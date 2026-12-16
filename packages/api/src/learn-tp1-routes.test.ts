@@ -208,31 +208,14 @@ describe("a hub, a course and a sheet", () => {
 });
 
 describe("the console's catalog", () => {
-  it("reads the built-in tree for content:read, and answers every write 501 after its permission", async () => {
+  it("reads the built-in tree for content:read (the writes: learn-catalog-routes.test.ts)", async () => {
     const tree = await ok("GET", owner, "/practice-admin/catalog");
     expect(tree).toMatchObject({ builtIn: true, missing: {} });
     expect(tree.nodes).toHaveLength(LAUNCH_CATALOG.nodes.length);
     expect(tree.nodes[0]).toMatchObject({ id: "hub-learn", version: 0, updatedBy: "built-in" });
     expect((await call("GET", viewer, "/practice-admin/catalog")).statusCode).toBe(403);
     expect((await call("GET", null, "/practice-admin/catalog")).statusCode).toBe(401);
-    const node = { kind: "course", slug: "python", textLanguage: "en", title: "Python" };
-    expect((await call("POST", viewer, "/practice-admin/catalog/nodes", node)).statusCode).toBe(403);
-    for (const [method, url, body] of [
-      ["POST", "/practice-admin/catalog/nodes", node],
-      ["PUT", "/practice-admin/catalog/nodes/course-cpp", { ...node, version: 1 }],
-      ["POST", "/practice-admin/catalog/nodes/course-cpp/publish", { version: 1 }],
-      ["POST", "/practice-admin/catalog/nodes/course-cpp/unpublish", { version: 1 }],
-      ["PUT", "/practice-admin/catalog/nodes/hub-learn/children", { order: [], version: 1 }],
-      ["POST", "/practice-admin/catalog/nodes/course-cpp/move", { parentId: "x", position: 0, version: 1 }],
-      ["PUT", "/practice-admin/catalog/steps/step-dsa-cp-1/cards", { cards: [] }],
-      ["PUT", "/practice-admin/catalog/nodes/course-cpp/items", { items: [] }],
-      ["DELETE", "/practice-admin/catalog/nodes/course-cpp", undefined],
-      ["POST", "/practice-admin/catalog/seed", { template: "dsa-cp-launch" }],
-    ] as const) {
-      const res = await call(method, owner, url, body);
-      expect(res.statusCode, `${method} ${url}`).toBe(501);
-      expect(res.json().error).toBe("not_built");
-    }
+    expect((await call("POST", viewer, "/practice-admin/catalog/nodes", { kind: "course", slug: "python", textLanguage: "en", title: "Python" })).statusCode).toBe(403);
   });
 });
 

@@ -3,17 +3,18 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { CARD_BADGES, CATALOG_KINDS, CODE_LANGS, COVER_MOTIFS, COVER_TONES, SHEET_OPENINGS, TEXT_LANGUAGES } from "@parikshaa/core";
 import { textLang } from "./content-view.js";
-import type { LearnCatalog } from "./learn-catalog.js";
+import { CatalogNodeChanged } from "@parikshaa/store";
+import { CatalogRefused, type LearnCatalog } from "./learn-catalog.js";
 import type { PracticeService } from "./practice.js";
 import * as S from "./schemas.js";
-import { KEYS_UPLOAD_INSTEAD, type Actor, type Permission } from "./staff-auth.js";
+import { can, KEYS_UPLOAD_INSTEAD, type Actor, type Permission } from "./staff-auth.js";
 
 type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, RawReplyDefaultExpression, FastifyBaseLogger, ZodTypeProvider>;
 
 export interface LearnCatalogRouteDeps {
   readonly practice: PracticeService;
   readonly catalog: LearnCatalog;
-  readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | null) => Promise<Actor | null>;
+  readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | ((actor: Actor) => Permission) | null) => Promise<Actor | null>;
   readonly bearer: (request: FastifyRequest) => string | null;
 }
 
@@ -216,7 +217,7 @@ export function registerLearnCatalogRoutes(routes: Routes, deps: LearnCatalogRou
   };
   const maybeLearner = (site: Awaited<ReturnType<typeof siteOf>>, request: FastifyRequest) => practice.learner(site, bearer(request) ?? undefined);
   /** The person, with the permission; a key is refused (the catalog is written by people). */
-  const person = async (request: FastifyRequest, reply: FastifyReply, permission: Permission): Promise<Actor | null> => {
+  const person = async (request: FastifyRequest, reply: FastifyReply, permission: Permission | ((actor: Actor) => Permission)): Promise<Actor | null> => {
     const actor = await staff(request, reply, permission);
     if (actor === null) return null;
     if (actor.kind !== "user") {
@@ -323,11 +324,21 @@ export function registerLearnCatalogRoutes(routes: Routes, deps: LearnCatalogRou
     },
   );
 
-  /** A console write the seam declares and lane L1 builds: permission first, then 501. */
-  const write = (permission: Permission) => async (request: FastifyRequest, reply: FastifyReply) => {
-    const actor = await person(request, reply, permission);
-    if (actor === null) return;
-    return reply.code(501).send(NOT_BUILT);
+  /**
+   * A console write: the person (never a key) with `content:edit`, or `content:publish` for a reviewer, whose role
+   * has no edit (map-catalog §3.4); the service then asks what the node's state needs (`CatalogRefused`: 403 with
+   * why). A version someone saved past: 409 `stale`.
+   */
+  const writer = (request: FastifyRequest, reply: FastifyReply) => person(request, reply, (actor) => (can(actor, "content:edit") ? "content:edit" : "content:publish"));
+  const answer = async <T>(reply: FastifyReply, status: number, work: () => Promise<T>) => {
+    try {
+      const result = await work();
+      return status === 204 ? reply.code(204).send() : reply.code(status).send(result);
+    } catch (error) {
+      if (error instanceof CatalogRefused) return reply.code(403).send(error.refusal);
+      if (error instanceof CatalogNodeChanged) return reply.code(409).send({ error: "stale", message: error.message });
+      throw error;
+    }
   };
   const nodeView = { 200: staffNode, 201: staffNode, ...refusals };
 
@@ -337,13 +348,18 @@ export function registerLearnCatalogRoutes(routes: Routes, deps: LearnCatalogRou
       schema: {
         tags: ADMIN,
         summary: "Make a catalog node",
-        description: "`content:edit` (made unpublished), people only. 422 names every problem; 409 `slug_taken`. Audit `learn.catalog_node_created`.",
+        description:
+          "`content:edit` (made unpublished, last among its siblings), people only. 422 names every problem; 409 `slug_taken`; 409 `not_configured` while the site has no rows (copy the launch catalog first: one draft node would replace it for learners). Audit `learn.catalog_node_created`.",
         security: STAFF,
         body: nodeBody,
         response: nodeView,
       },
     },
-    write("content:edit"),
+    async (request, reply) => {
+      const actor = await writer(request, reply);
+      if (actor === null) return;
+      return answer(reply, 201, () => catalog.createNode(actor, request.body));
+    },
   );
 
   routes.put(
@@ -352,14 +368,19 @@ export function registerLearnCatalogRoutes(routes: Routes, deps: LearnCatalogRou
       schema: {
         tags: ADMIN,
         summary: "Change a catalog node",
-        description: "`content:edit` while it is unpublished, `content:publish` once published. With the `version` it was read at: 409 `stale`. Audit `learn.catalog_node_changed`.",
+        description: "`content:edit` while it is unpublished, `content:publish` once published. Its kind and parent stay (move it instead). With the `version` it was read at: 409 `stale`. Audit `learn.catalog_node_changed`.",
         security: STAFF,
         params: idParams,
         body: nodeBody.extend({ version: z.number().int().min(1) }),
         response: nodeView,
       },
     },
-    write("content:edit"),
+    async (request, reply) => {
+      const actor = await writer(request, reply);
+      if (actor === null) return;
+      const { version, ...input } = request.body;
+      return answer(reply, 200, () => catalog.saveNode(actor, request.params.id, input, version));
+    },
   );
 
   for (const [action, summary] of [
@@ -369,7 +390,11 @@ export function registerLearnCatalogRoutes(routes: Routes, deps: LearnCatalogRou
     routes.post(
       `/practice-admin/catalog/nodes/:id/${action}`,
       { schema: { tags: ADMIN, summary, description: `\`content:publish\` (two-step sign-in). 409 \`stale\`. Audit \`learn.catalog_node_${action}ed\`.`, security: STAFF, params: idParams, body: versionBody, response: nodeView } },
-      write("content:publish"),
+      async (request, reply) => {
+        const actor = await person(request, reply, "content:publish");
+        if (actor === null) return;
+        return answer(reply, 200, () => catalog.publishNode(actor, request.params.id, action === "publish", request.body.version));
+      },
     );
 
   routes.put(
@@ -378,14 +403,18 @@ export function registerLearnCatalogRoutes(routes: Routes, deps: LearnCatalogRou
       schema: {
         tags: ADMIN,
         summary: "Reorder a node's children (one drop)",
-        description: "`content:edit` under an unpublished parent, `content:publish` under a published one. `order`: every child's id once. Audit `learn.catalog_node_reordered`.",
+        description: "`content:edit` under an unpublished parent, `content:publish` under a published one. `order`: every child's id once (else 422); `version`: the parent's. Audit `learn.catalog_node_reordered`.",
         security: STAFF,
         params: idParams,
         body: z.object({ order: z.array(z.string().min(1).max(64)).max(500), version: z.number().int().min(1) }),
         response: nodeView,
       },
     },
-    write("content:edit"),
+    async (request, reply) => {
+      const actor = await writer(request, reply);
+      if (actor === null) return;
+      return answer(reply, 200, () => catalog.orderChildren(actor, request.params.id, request.body.order, request.body.version));
+    },
   );
 
   routes.post(
@@ -394,14 +423,37 @@ export function registerLearnCatalogRoutes(routes: Routes, deps: LearnCatalogRou
       schema: {
         tags: ADMIN,
         summary: "Move a node under another parent",
-        description: "`content:edit`, or `content:publish` when either parent is published. The new parent must take the node's kind.",
+        description: "`content:edit`, or `content:publish` when the node or either parent is published. The new parent must take the node's kind, and never be the node or under it (422).",
         security: STAFF,
         params: idParams,
         body: z.object({ parentId: z.string().min(1).max(64), position: z.number().int().min(0), version: z.number().int().min(1) }),
         response: nodeView,
       },
     },
-    write("content:edit"),
+    async (request, reply) => {
+      const actor = await writer(request, reply);
+      if (actor === null) return;
+      return answer(reply, 200, () => catalog.moveNode(actor, request.params.id, request.body.parentId, request.body.position, request.body.version));
+    },
+  );
+
+  routes.put(
+    "/practice-admin/catalog/order",
+    {
+      schema: {
+        tags: ADMIN,
+        summary: "Reorder the hubs, the courses or the sheets",
+        description: "The Courses page's order. `content:edit`, or `content:publish` once one of the kind is published. `order`: every one of the kind once (else 422). Audit `learn.catalog_node_reordered`.",
+        security: STAFF,
+        body: z.object({ kind: z.enum(["hub", "course", "sheet"]), order: z.array(z.string().min(1).max(64)).max(500) }),
+        response: { 200: staffCatalog, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const actor = await writer(request, reply);
+      if (actor === null) return;
+      return answer(reply, 200, () => catalog.orderRoots(actor, request.body.kind, request.body.order));
+    },
   );
 
   routes.put(
@@ -417,7 +469,11 @@ export function registerLearnCatalogRoutes(routes: Routes, deps: LearnCatalogRou
         response: { 200: staffCatalog.shape.cards, ...refusals },
       },
     },
-    write("content:edit"),
+    async (request, reply) => {
+      const actor = await writer(request, reply);
+      if (actor === null) return;
+      return answer(reply, 200, () => catalog.setCards(actor, request.params.id, request.body.cards));
+    },
   );
 
   routes.put(
@@ -426,7 +482,7 @@ export function registerLearnCatalogRoutes(routes: Routes, deps: LearnCatalogRou
       schema: {
         tags: ADMIN,
         summary: "Set a hand-picked section's items",
-        description: "`content:edit` (`content:publish` under a published sheet). The whole list, at most 500: a problem or a lesson by id, a tier override, resources.",
+        description: "`content:edit` (`content:publish` on a published section). The whole list, at most 500: a problem or a lesson by id, a tier override, resources. Only a hand-picked section or sub-section (no stage or module).",
         security: STAFF,
         params: idParams,
         body: z.object({
@@ -437,13 +493,21 @@ export function registerLearnCatalogRoutes(routes: Routes, deps: LearnCatalogRou
         response: { 200: staffCatalog.shape.items, ...refusals },
       },
     },
-    write("content:edit"),
+    async (request, reply) => {
+      const actor = await writer(request, reply);
+      if (actor === null) return;
+      return answer(reply, 200, () => catalog.setItems(actor, request.params.id, request.body.items));
+    },
   );
 
   routes.delete(
     "/practice-admin/catalog/nodes/:id",
-    { schema: { tags: ADMIN, summary: "Delete a catalog node and everything under it", description: "`content:delete`. Audit `learn.catalog_node_deleted`.", security: STAFF, params: idParams, response: { 204: z.null(), ...refusals } } },
-    write("content:delete"),
+    { schema: { tags: ADMIN, summary: "Delete a catalog node and everything under it", description: "`content:delete` (two-step sign-in). Audit `learn.catalog_node_deleted`.", security: STAFF, params: idParams, response: { 204: z.null(), ...refusals } } },
+    async (request, reply) => {
+      const actor = await person(request, reply, "content:delete");
+      if (actor === null) return;
+      return answer(reply, 204, () => catalog.deleteNode(actor, request.params.id));
+    },
   );
 
   routes.post(
@@ -452,13 +516,17 @@ export function registerLearnCatalogRoutes(routes: Routes, deps: LearnCatalogRou
       schema: {
         tags: ADMIN,
         summary: "Copy the built-in launch catalog into this site's rows",
-        description: "`content:publish`. Idempotent: a slug already there is skipped. From then on the site's rows are what Learn serves. Audit `learn.catalog_seeded`.",
+        description: "`content:publish`. Idempotent: a slug already there is kept with what is under it. From then on the site's rows are what Learn serves. Audit `learn.catalog_seeded`.",
         security: STAFF,
         body: z.object({ template: z.literal("dsa-cp-launch") }),
         response: { 200: staffCatalog, ...refusals },
       },
     },
-    write("content:publish"),
+    async (request, reply) => {
+      const actor = await person(request, reply, "content:publish");
+      if (actor === null) return;
+      return answer(reply, 200, () => catalog.seed(actor));
+    },
   );
 
   // ---- TP1 L1 ----

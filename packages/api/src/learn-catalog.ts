@@ -1,6 +1,12 @@
+import { randomUUID } from "node:crypto";
 import {
+  CATALOG_AUDIT,
+  CATALOG_LIMITS,
+  CATALOG_PARENTS,
+  CATALOG_PERMISSIONS,
   CATALOG_SLUG,
   catalogMissingLanguages,
+  catalogNodeProblems,
   catalogText,
   LAUNCH_CATALOG,
   readCatalogItemExtras,
@@ -9,7 +15,13 @@ import {
   readCatalogTranslations,
   readCatalogWidget,
   sheetTier,
+  SLUG_KINDS,
+  socialProof,
   type BuiltInNode,
+  type CatalogCounts,
+  type CatalogItemExtras,
+  type CatalogKind,
+  type LearnConfig,
   type CatalogCodeLang,
   type CatalogIndex,
   type CatalogStats,
@@ -27,11 +39,12 @@ import {
   type StepCard,
   type TextLanguage,
 } from "@parikshaa/core";
-import type { Learner, LearnCatalogStore, PracticeSite } from "@parikshaa/store";
-import { practiceStaff } from "@parikshaa/store";
+import type { CatalogItemRow, CatalogNodeRow, Learner, LearnCatalogStore, PracticeSite, StoredCatalogNode } from "@parikshaa/store";
+import { CatalogItemMissing, CatalogMoveCycle, CatalogNodeMissing, CatalogOrderWrong, CatalogSlugTaken, practiceLearner, practiceStaff } from "@parikshaa/store";
 import { CURRICULA } from "./content/curricula.js";
 import { PracticeError } from "./practice.js";
 import type { ItemView, PrepService } from "./prep.js";
+import { refusalOf, type Actor, type Permission, type Refusal } from "./staff-auth.js";
 
 /**
  * Learn's catalog (TUF-PARITY-PLAN §4 TP1, migration 0099; @parikshaa/core learn-catalog.ts): the Courses page and its
@@ -42,8 +55,15 @@ import type { ItemView, PrepService } from "./prep.js";
  * (web courses.ts `courseModules`, the same rule), and its items those of its code language. Every number is counted
  * from what is published; a course with nothing published is not `live`, and Learn does not list it.
  *
- * Seam (S0b): every site is served the built-in launch catalog (learn-catalog-default.ts); the hub's public counts
- * are null and a sheet's `online` is null. Lane L1 serves an organisation's own rows once it has any, and writes them.
+ * A site with no catalog rows is served the built-in launch catalog (learn-catalog-default.ts), exactly what Learn
+ * showed before; once it has rows (the console's "Use the launch courses" copies the built-in one in), those, and only
+ * what is published under published parents. A hand-filled course or sheet (no `source`) lists the items picked for
+ * its sections and sub-sections. The hub's counts and a sheet's `online` are real, through the site's floor
+ * (learn-config `socialProof`): null below it, never made up.
+ *
+ * The console's writes (map-catalog §3.4): `content:edit` makes and changes what learners do not see yet;
+ * `content:publish` (two-step sign-in) publishes, and changes, reorders or moves anything they do; `content:delete`
+ * deletes. Each write carries the version it read and goes to the audit log.
  */
 
 /** A node as the service reads it: the built-in's or a row's. */
@@ -141,9 +161,9 @@ export class LearnCatalog {
     this.#store = options.store;
   }
 
-  /** The catalog a site's learners read. Seam: the built-in one for every site (lane L1: the site's rows once it has any). */
-  async #tree(_site: PracticeSite): Promise<Tree> {
-    return BUILT_IN;
+  /** The catalog a site's learners read: its rows once it has any, else the built-in one. */
+  #tree(site: PracticeSite): Promise<Tree> {
+    return this.#rows(site);
   }
 
   /** The track views a request needs, each read once (null: no such track published). */
@@ -174,20 +194,27 @@ export class LearnCatalog {
     return reading.codeLang ?? own ?? (fallback === undefined ? null : readCatalogMeta("course", fallback.meta).codeLang);
   }
 
-  /** A course's or a sheet's modules and items, from its track, in its code language (`#codeLang`). */
-  async #filled(node: Node, tree: Tree, track: (slug: string) => Promise<TrackView | null>, reading: Reading) {
+  /**
+   * A course's or a sheet's modules and items: from its track, in its code language (`#codeLang`); or, filled by hand,
+   * its sections' lists (`manual`), each list one module.
+   */
+  async #filled(node: Node, tree: Tree, track: (slug: string) => Promise<TrackView | null>, reading: Reading, site: PracticeSite, learner: Learner | null) {
     const source = readCatalogSource(node.kind as "course", node.source);
     const meta = readCatalogMeta("course", node.meta);
-    if (source === null) return { source, meta, stages: [] as readonly Stage[], range: null, modules: [] as readonly PlacedModule[] };
+    if (source === null) {
+      const manual = await this.#manual(node, tree, site, learner, track);
+      const modules: PlacedModule[] = manual.flatMap((s) => s.lists.map((l) => ({ title: l.node.title, stage: null, items: l.items.map((i) => i.item) }))).filter((m) => m.items.length > 0);
+      return { source, meta, stages: [] as readonly Stage[], range: null, modules: modules as readonly PlacedModule[], manual };
+    }
     const stages = stagesOf(source.track);
     const index = (id: string | null) => (id === null ? -1 : stages.findIndex((s) => s.id === id));
     const range: readonly [number, number] | null = source.from === null || index(source.from) < 0 || index(source.to) < 0 ? null : [index(source.from), index(source.to)];
     const modules = placeModules(await track(source.track), stages, range, this.#codeLang(node, tree, reading), tree.langOnly);
-    return { source, meta, stages, range, modules };
+    return { source, meta, stages, range, modules, manual: null };
   }
 
-  async #card(node: Node, tree: Tree, track: (slug: string) => Promise<TrackView | null>, learner: Learner | null, reading: Reading): Promise<CourseCard | SheetCard> {
-    const { source, meta, modules } = await this.#filled(node, tree, track, reading);
+  async #card(node: Node, tree: Tree, track: (slug: string) => Promise<TrackView | null>, learner: Learner | null, reading: Reading, site: PracticeSite): Promise<CourseCard | SheetCard> {
+    const { source, meta, modules } = await this.#filled(node, tree, track, reading, site, learner);
     const items = modules.flatMap((m) => m.items);
     const sections = tree.nodes.filter((n) => n.parentId === node.id && n.kind === "section").length;
     const stats: CatalogStats = {
@@ -233,8 +260,8 @@ export class LearnCatalog {
     const published = tree.nodes.filter((n) => n.published);
     const ordered = (kind: string) => published.filter((n) => n.kind === kind && n.parentId === null).sort((a, b) => a.position - b.position);
     const [courses, sheets] = await Promise.all([
-      Promise.all(ordered("course").map((n) => this.#card(n, tree, track, learner, reading) as Promise<CourseCard>)),
-      Promise.all(ordered("sheet").map((n) => this.#card(n, tree, track, learner, reading) as Promise<SheetCard>)),
+      Promise.all(ordered("course").map((n) => this.#card(n, tree, track, learner, reading, site) as Promise<CourseCard>)),
+      Promise.all(ordered("sheet").map((n) => this.#card(n, tree, track, learner, reading, site) as Promise<SheetCard>)),
     ]);
     const hubs = ordered("hub").map((hub) => {
       const text = catalogText({ ...hub, translations: readCatalogTranslations(hub.translations, hub.textLanguage) }, reading.textLang ?? null);
@@ -250,7 +277,7 @@ export class LearnCatalog {
       .map((r) => ({ slug: r.slug!, title: catalogText({ ...r, translations: readCatalogTranslations(r.translations, r.textLanguage) }, reading.textLang ?? null).title }));
   }
 
-  /** GET /practice/:site/catalog/hubs/:hub?roadmap=: its tabs and one roadmap's timeline. Counts: null (seam; lane L1/L5a count them through the floor). */
+  /** GET /practice/:site/catalog/hubs/:hub?roadmap=: its tabs and one roadmap's timeline, and the headline's counts through the floor. */
   async hub(site: PracticeSite, slug: string, roadmapSlug: string | undefined, learner: Learner | null, reading: Reading = {}): Promise<HubView> {
     const tree = await this.#tree(site);
     const hub = this.#find(tree, "hub", slug);
@@ -273,7 +300,7 @@ export class LearnCatalog {
                 for (const card of tree.cards.filter((c) => c.stepId === step.id).sort((a, b) => a.position - b.position)) {
                   if (card.targetId !== null) {
                     const target = byId.get(card.targetId);
-                    if (target !== undefined && (target.kind === "course" || target.kind === "sheet")) cards.push(await this.#card(target, tree, track, learner, reading));
+                    if (target !== undefined && (target.kind === "course" || target.kind === "sheet")) cards.push(await this.#card(target, tree, track, learner, reading, site));
                   } else {
                     const widget = readCatalogWidget(card.widget);
                     if (widget !== null) cards.push({ kind: "widget", widget });
@@ -288,7 +315,7 @@ export class LearnCatalog {
       hub: { slug: hub.slug!, title: h.title, subtitle: h.subtitle, textLanguage: h.textLanguage },
       roadmaps,
       roadmap: chosen === undefined ? null : { slug: chosen.slug!, title: text(chosen).title, subtitle: text(chosen).subtitle, steps },
-      counts: { learners: null, problems: null, lessons: null },
+      counts: await this.#counts(site),
     };
   }
 
@@ -297,7 +324,7 @@ export class LearnCatalog {
     const tree = await this.#tree(site);
     const node = this.#find(tree, "course", slug);
     const track = this.#tracks(site, learner, reading);
-    const card = (await this.#card(node, tree, track, learner, reading)) as CourseCard;
+    const card = (await this.#card(node, tree, track, learner, reading, site)) as CourseCard;
     const meta = readCatalogMeta("course", node.meta);
     const source = readCatalogSource("course", node.source);
     const stages = source === null ? [] : stagesOf(source.track);
@@ -325,10 +352,10 @@ export class LearnCatalog {
     const tree = await this.#tree(site);
     const node = this.#find(tree, "sheet", slug);
     const track = this.#tracks(site, learner, reading);
-    const card = (await this.#card(node, tree, track, learner, reading)) as SheetCard;
+    const card = (await this.#card(node, tree, track, learner, reading, site)) as SheetCard;
     const meta = readCatalogMeta("sheet", node.meta);
-    const { modules, stages } = await this.#filled(node, tree, track, reading);
-    const itemOf = (i: Item): SheetItem => ({
+    const { modules, stages, manual } = await this.#filled(node, tree, track, reading, site, learner);
+    const itemOf = (i: Item, own: { readonly tier: 1 | 2 | 3 | null; readonly extras: CatalogItemExtras } = { tier: null, extras: readCatalogItemExtras(null) }): SheetItem => ({
       kind: i.kind,
       slug: i.slug,
       title: i.title,
@@ -338,32 +365,46 @@ export class LearnCatalog {
       locked: i.locked,
       languages: i.languages,
       quiz: i.quiz ?? 0,
-      tier: sheetTier({ tier: null, difficulty: i.difficulty }, meta.levels),
-      extras: readCatalogItemExtras(null),
+      tier: sheetTier({ tier: own.tier, difficulty: i.difficulty }, meta.levels),
+      extras: own.extras,
     });
     const tally = (items: readonly { status: string | null }[]) => ({ done: items.filter((i) => i.status === "done").length, total: items.length });
     const subsectionsOf = (list: readonly PlacedModule[], prefix: string) =>
       list.map((m, k) => {
-        const items = m.items.map(itemOf);
+        const items = m.items.map((i) => itemOf(i));
         return { id: `${prefix}-m${k + 1}`, title: m.title, ...tally(items), items };
       });
     const text = (n: Node) => catalogText({ ...n, translations: readCatalogTranslations(n.translations, n.textLanguage) }, reading.textLang ?? null);
     const sectionNodes = tree.nodes.filter((n) => n.published && n.kind === "section" && n.parentId === node.id).sort((a, b) => a.position - b.position);
     const sections: SheetSection[] = [];
-    for (const s of sectionNodes) {
-      const src = readCatalogSource("section", s.source);
-      const index = src !== null && "stage" in src ? stages.findIndex((x) => x.id === src.stage) : -1;
-      const subsections = subsectionsOf(index < 0 ? [] : modules.filter((m) => m.stage === index), s.id);
-      if (subsections.length === 0) continue;
-      sections.push({ id: s.id, title: text(s).title, ...tally(subsections.flatMap((x) => x.items)), subsections });
+    if (manual !== null) {
+      for (const s of manual) {
+        const subsections = s.lists
+          .map((l) => {
+            const items = l.items.map((i) => itemOf(i.item, i));
+            return { id: l.node.id, title: text(l.node).title, ...tally(items), items };
+          })
+          .filter((l) => l.items.length > 0);
+        if (subsections.length > 0) sections.push({ id: s.section.id, title: text(s.section).title, ...tally(subsections.flatMap((x) => x.items)), subsections });
+      }
+    } else {
+      for (const s of sectionNodes) {
+        const src = readCatalogSource("section", s.source);
+        const index = src !== null && "stage" in src ? stages.findIndex((x) => x.id === src.stage) : -1;
+        const subsections = subsectionsOf(index < 0 ? [] : modules.filter((m) => m.stage === index), s.id);
+        if (subsections.length === 0) continue;
+        sections.push({ id: s.id, title: text(s).title, ...tally(subsections.flatMap((x) => x.items)), subsections });
+      }
+      // Modules in no section's stage: one more section at the end.
+      const shown = new Set(
+        sectionNodes.flatMap((s) => {
+          const src = readCatalogSource("section", s.source);
+          return src !== null && "stage" in src ? [stages.findIndex((x) => x.id === src.stage)] : [];
+        }),
+      );
+      const rest = subsectionsOf(modules.filter((m) => m.stage === null || !shown.has(m.stage)), `${node.id}-more`);
+      if (rest.length > 0) sections.push({ id: `${node.id}-more`, title: "More", ...tally(rest.flatMap((x) => x.items)), subsections: rest });
     }
-    // Modules in no section's stage: one more section at the end.
-    const shown = new Set(sectionNodes.flatMap((s) => {
-      const src = readCatalogSource("section", s.source);
-      return src !== null && "stage" in src ? [stages.findIndex((x) => x.id === src.stage)] : [];
-    }));
-    const rest = subsectionsOf(modules.filter((m) => m.stage === null || !shown.has(m.stage)), `${node.id}-more`);
-    if (rest.length > 0) sections.push({ id: `${node.id}-more`, title: "More", ...tally(rest.flatMap((x) => x.items)), subsections: rest });
     const items = sections.flatMap((s) => s.subsections.flatMap((x) => x.items));
     const next = learner === null ? undefined : items.find((i) => i.status !== "done" && !i.locked);
     const t = catalogText({ ...node, faq: meta.faq, translations: readCatalogTranslations(node.translations, node.textLanguage) }, reading.textLang ?? null);
@@ -375,7 +416,7 @@ export class LearnCatalog {
       // Every item with a tier (each problem; a lesson only by its own override): a level's count is what it lists.
       levels: meta.levels.map((l) => ({ tier: l.tier, label: l.label, ...tally(items.filter((i) => i.tier === l.tier)) })),
       sections,
-      online: null,
+      online: await this.#online(site, items),
       next: next === undefined ? null : { kind: next.kind, slug: next.slug, title: next.title },
     };
   }
@@ -410,7 +451,337 @@ export class LearnCatalog {
   }
 
   // ---- TP1 L1 ----
+
+  /**
+   * What the catalog needs from the rest of the server (server.ts, lane L1's block): the site's Learn settings, for
+   * the floor every public count goes through, and the audit log the console's writes go to. Unconnected (a test
+   * that does not need them): counts stay null, nothing is audited.
+   */
+  connect(parts: CatalogParts): void {
+    this.#parts = { ...this.#parts, ...parts };
+  }
+
+  #parts: CatalogParts = {};
+
+  #now(): number {
+    return this.#parts.now?.() ?? Date.now();
+  }
+
+  /** The site's rows a learner reaches; none at all: the built-in launch catalog. */
+  async #rows(site: PracticeSite): Promise<Tree> {
+    const stored = await this.#store.tree(practiceLearner(site.orgId, null));
+    if (stored.nodes.length === 0 && !(await this.#store.hasRows(site.orgId))) return BUILT_IN;
+    return {
+      nodes: stored.nodes.map((n) => ({ ...n, kind: n.kind as Node["kind"], textLanguage: n.textLanguage as TextLanguage, translations: (n.translations ?? {}) as Node["translations"], meta: (n.meta ?? {}) as Node["meta"], source: (n.source ?? null) as Node["source"] })),
+      cards: stored.cards,
+      items: stored.items,
+      langOnly: LAUNCH_CATALOG.langOnly,
+    };
+  }
+
+  /**
+   * A hand-filled course's or sheet's lists: each section's sub-sections, or the section itself when it has items of
+   * its own and no sub-section, with their items as the learner sees them (a lesson Plus locks in every track that
+   * holds it is locked here too).
+   */
+  async #manual(node: Node, tree: Tree, site: PracticeSite, learner: Learner | null, track: (slug: string) => Promise<TrackView | null>) {
+    const ordered = (parent: string, kind: string) => tree.nodes.filter((n) => n.parentId === parent && n.kind === kind && n.published).sort((a, b) => a.position - b.position);
+    const lists = ordered(node.id, "section").map((section) => {
+      const subs = ordered(section.id, "subsection");
+      return { section, lists: subs.length > 0 ? subs : [section] };
+    });
+    const ids = new Set(lists.flatMap((s) => s.lists.map((l) => l.id)));
+    const rows = tree.items.filter((i) => ids.has(i.nodeId)).sort((a, b) => a.position - b.position);
+    const briefs = await this.#store.itemBriefs(practiceLearner(site.orgId, learner?.id ?? null), {
+      problems: rows.flatMap((r) => (r.problemId === null ? [] : [r.problemId])),
+      lessons: rows.flatMap((r) => (r.lessonId === null ? [] : [r.lessonId])),
+    });
+    const byId = new Map(briefs.map((b) => [`${b.kind}:${b.id}`, b]));
+    const locked = briefs.some((b) => b.kind === "lesson") ? await this.#lockedLessons(site, learner, track) : new Set<string>();
+    return lists.map(({ section, lists: subs }) => ({
+      section,
+      lists: subs.map((list) => ({
+        node: list,
+        items: rows
+          .filter((r) => r.nodeId === list.id)
+          .flatMap((r) => {
+            const brief = byId.get(r.problemId === null ? `lesson:${r.lessonId}` : `problem:${r.problemId}`);
+            if (brief === undefined) return [];
+            const item: Item = { kind: brief.kind, slug: brief.slug, title: brief.title, difficulty: brief.difficulty, estMinutes: brief.estMinutes, status: brief.status, locked: brief.kind === "lesson" && locked.has(brief.slug), languages: [...brief.languages], quiz: brief.quiz };
+            return [{ item, tier: (r.tier ?? null) as 1 | 2 | 3 | null, extras: readCatalogItemExtras(r.extras) }];
+          }),
+      })),
+    }));
+  }
+
+  /** Lessons Plus locks for this learner: locked in every published track that holds them. */
+  async #lockedLessons(site: PracticeSite, learner: Learner | null, track: (slug: string) => Promise<TrackView | null>): Promise<ReadonlySet<string>> {
+    const tracks = await this.#prep.tracks(site, learner);
+    const free = new Set<string>();
+    const locked = new Set<string>();
+    for (const t of tracks) {
+      const view = await track(t.slug);
+      for (const m of view?.modules ?? []) for (const i of m.items) if (i.kind === "lesson") (i.locked ? locked : free).add(i.slug);
+    }
+    return new Set([...locked].filter((slug) => !free.has(slug)));
+  }
+
+  /** A public count through the site's floor (null below it, or while the settings are not connected). */
+  async #proof(site: PracticeSite, count: () => Promise<number>): Promise<number | null> {
+    const settings = this.#parts.settings;
+    if (settings === undefined) return null;
+    const config = await settings(site.orgId);
+    return socialProof(await count(), config);
+  }
+
+  /** The hub's headline counts: learners, published problems and lessons, each through the floor. */
+  async #counts(site: PracticeSite): Promise<CatalogCounts> {
+    const settings = this.#parts.settings;
+    if (settings === undefined) return { learners: null, problems: null, lessons: null };
+    const [config, raw] = await Promise.all([settings(site.orgId), this.#store.headline(site.orgId)]);
+    return { learners: socialProof(raw.learners, config), problems: socialProof(raw.problems, config), lessons: socialProof(raw.lessons, config) };
+  }
+
+  /** Learners on a sheet's items in the last ONLINE_MS, through the floor. */
+  #online(site: PracticeSite, items: readonly SheetItem[]): Promise<number | null> {
+    const problemSlugs = items.filter((i) => i.kind === "problem").map((i) => i.slug);
+    const lessonSlugs = items.filter((i) => i.kind === "lesson").map((i) => i.slug);
+    return this.#proof(site, () => this.#store.activeLearners(site.orgId, { problemSlugs, lessonSlugs }, new Date(this.#now() - ONLINE_MS)));
+  }
+
+  // --- the console's writes -------------------------------------------------------------------------------------
+
+  /** The permission a write needs (map-catalog §3.4), refused with its reason. */
+  #allow(actor: Actor, permission: Permission): void {
+    const refusal = refusalOf(actor, permission);
+    if (refusal !== null) throw new CatalogRefused(refusal);
+  }
+
+  async #audit(actor: Actor, action: (typeof CATALOG_AUDIT)[number], target: string, detail: Record<string, unknown>): Promise<void> {
+    await this.#parts.audit?.(actor, action, target, detail);
+  }
+
+  async #node(orgId: OrgId, id: string): Promise<StoredCatalogNode> {
+    const node = await this.#store.node(orgId, id);
+    if (node === null) throw new PracticeError("not_found", "That part of the catalog is not there any more; reload it");
+    return node;
+  }
+
+  /** A node a person saves, checked whole (every problem named in one 422), normalised as it is stored. */
+  async #checked(orgId: OrgId, input: CatalogNodeInput, parentKind: CatalogKind | null, self: string | null): Promise<CatalogNodeRow> {
+    const problems = [...catalogNodeProblems(input, parentKind)];
+    const kind = input.kind;
+    if (problems.length === 0 && (kind === "course" || kind === "sheet") && readCatalogMeta(kind, input.meta).default) {
+      const others = (await this.#store.tree(practiceStaff(orgId))).nodes.filter((n) => n.id !== self && (n.kind === "course" || n.kind === "sheet") && readCatalogMeta("course", n.meta).default);
+      if (others.length > 0) problems.push(`meta.default: one course at most; ${others[0]!.slug} is the default now`);
+    }
+    if (problems.length > 0) throw new PracticeError("invalid", problems.join("; "));
+    const textLanguage = input.textLanguage as TextLanguage;
+    return {
+      kind,
+      parentId: input.parentId ?? null,
+      slug: SLUG_KINDS.includes(kind) ? (input.slug ?? null) : null,
+      textLanguage,
+      title: input.title.trim(),
+      subtitle: input.subtitle ?? "",
+      body: input.body ?? "",
+      translations: readCatalogTranslations(input.translations, textLanguage),
+      meta: readCatalogMeta(kind, input.meta),
+      source: readCatalogSource(kind, input.source),
+    };
+  }
+
+  /**
+   * POST /practice-admin/catalog/nodes: a new node, unpublished, last among its siblings. Never while the site still
+   * has no rows: Learn would swap the launch catalog for this one node, so the console copies the launch one first.
+   */
+  async createNode(actor: Actor, input: CatalogNodeInput): Promise<StaffNode> {
+    this.#allow(actor, CATALOG_PERMISSIONS.editDraft);
+    if (!(await this.#store.hasRows(actor.orgId))) throw new PracticeError("not_configured", "Use the launch courses first: until the site has its own catalog, Learn shows the built-in one");
+    const parent = input.parentId === undefined || input.parentId === null ? null : await this.#node(actor.orgId, input.parentId);
+    const row = await this.#checked(actor.orgId, input, parent === null ? null : (parent.kind as CatalogKind), null);
+    const made = await this.#stored(() => this.#store.create(actor.orgId, randomUUID(), row, actor.name));
+    await this.#audit(actor, "learn.catalog_node_created", made.id, { kind: made.kind, slug: made.slug, title: made.title });
+    return staffNodeOf(made);
+  }
+
+  /** PUT /practice-admin/catalog/nodes/:id: its text, meta and source; a published node's are `content:publish`'s. */
+  async saveNode(actor: Actor, id: string, input: CatalogNodeInput, version: number): Promise<StaffNode> {
+    const node = await this.#node(actor.orgId, id);
+    this.#allow(actor, node.published ? CATALOG_PERMISSIONS.editLive : CATALOG_PERMISSIONS.editDraft);
+    if (input.kind !== node.kind) throw new PracticeError("invalid", `kind: a ${node.kind} stays a ${node.kind}`);
+    if (input.parentId !== undefined && input.parentId !== node.parentId) throw new PracticeError("invalid", "parentId: move it instead");
+    const parent = node.parentId === null ? null : await this.#node(actor.orgId, node.parentId);
+    const row = await this.#checked(actor.orgId, { ...input, parentId: node.parentId }, parent === null ? null : (parent.kind as CatalogKind), node.id);
+    const saved = await this.#stored(() => this.#store.update(actor.orgId, id, row, version, actor.name));
+    await this.#audit(actor, "learn.catalog_node_changed", id, { kind: saved.kind, slug: saved.slug, title: saved.title, version: saved.version, live: saved.published });
+    return staffNodeOf(saved);
+  }
+
+  /** POST …/publish, …/unpublish: one node; its children stay as they are. */
+  async publishNode(actor: Actor, id: string, published: boolean, version: number): Promise<StaffNode> {
+    this.#allow(actor, CATALOG_PERMISSIONS.editLive);
+    await this.#node(actor.orgId, id);
+    const saved = await this.#stored(() => this.#store.setPublished(actor.orgId, id, published, version, actor.name));
+    await this.#audit(actor, published ? "learn.catalog_node_published" : "learn.catalog_node_unpublished", id, { kind: saved.kind, slug: saved.slug, title: saved.title });
+    return staffNodeOf(saved);
+  }
+
+  /** PUT …/nodes/:id/children: one drop's order; under a published parent `content:publish`'s. */
+  async orderChildren(actor: Actor, id: string, order: readonly string[], version: number): Promise<StaffNode> {
+    const parent = await this.#node(actor.orgId, id);
+    this.#allow(actor, parent.published ? CATALOG_PERMISSIONS.editLive : CATALOG_PERMISSIONS.editDraft);
+    const saved = await this.#stored(() => this.#store.reorder(actor.orgId, id, order, version, actor.name));
+    await this.#audit(actor, "learn.catalog_node_reordered", id, { order });
+    return staffNodeOf(saved);
+  }
+
+  /** PUT /practice-admin/catalog/order: the hubs', courses' or sheets' own order (the Courses page's); `content:publish` once one is published. */
+  async orderRoots(actor: Actor, kind: "hub" | "course" | "sheet", order: readonly string[]): Promise<StaffCatalog> {
+    const roots = (await this.#store.tree(practiceStaff(actor.orgId))).nodes.filter((n) => n.parentId === null && n.kind === kind);
+    this.#allow(actor, roots.some((n) => n.published) ? CATALOG_PERMISSIONS.editLive : CATALOG_PERMISSIONS.editDraft);
+    await this.#stored(() => this.#store.reorderRoots(actor.orgId, kind, order));
+    await this.#audit(actor, "learn.catalog_node_reordered", kind, { order });
+    return this.staffTree(actor.orgId);
+  }
+
+  /** POST …/nodes/:id/move: under a parent that takes its kind; `content:publish` when it or either parent is published. */
+  async moveNode(actor: Actor, id: string, parentId: string, position: number, version: number): Promise<StaffNode> {
+    const node = await this.#node(actor.orgId, id);
+    const from = node.parentId === null ? null : await this.#store.node(actor.orgId, node.parentId);
+    const to = await this.#node(actor.orgId, parentId);
+    this.#allow(actor, node.published || from?.published === true || to.published ? CATALOG_PERMISSIONS.editLive : CATALOG_PERMISSIONS.editDraft);
+    const kind = node.kind as CatalogKind;
+    if (!CATALOG_PARENTS[kind].includes(to.kind as CatalogKind)) {
+      const allowed = CATALOG_PARENTS[kind].filter((k) => k !== null);
+      throw new PracticeError("invalid", allowed.length === 0 ? `parentId: a ${kind} stands alone` : `parentId: a ${kind} goes under a ${allowed.join(" or ")}`);
+    }
+    const saved = await this.#stored(() => this.#store.move(actor.orgId, id, parentId, position, version, actor.name));
+    await this.#audit(actor, "learn.catalog_node_reordered", id, { parentId, position });
+    return staffNodeOf(saved);
+  }
+
+  /** PUT …/steps/:id/cards: a step's cards, whole; each a course or a sheet, or a widget. */
+  async setCards(actor: Actor, stepId: string, cards: readonly ({ readonly targetId: string } | { readonly widget: unknown })[]): Promise<StaffCatalog["cards"]> {
+    const step = await this.#node(actor.orgId, stepId);
+    this.#allow(actor, step.published ? CATALOG_PERMISSIONS.editLive : CATALOG_PERMISSIONS.editDraft);
+    if (step.kind !== "step") throw new PracticeError("invalid", "Only a roadmap's step has cards");
+    if (cards.length > CATALOG_LIMITS.cards) throw new PracticeError("invalid", `cards: at most ${CATALOG_LIMITS.cards}`);
+    const nodes = new Map((await this.#store.tree(practiceStaff(actor.orgId))).nodes.map((n) => [n.id, n]));
+    const problems: string[] = [];
+    const checked = cards.map((card, i) => {
+      if ("targetId" in card) {
+        const target = nodes.get(card.targetId);
+        if (target === undefined || (target.kind !== "course" && target.kind !== "sheet")) problems.push(`cards[${i}]: a course or a sheet of this site`);
+        return { targetId: card.targetId };
+      }
+      const found: string[] = [];
+      const widget = readCatalogWidget(card.widget, found);
+      problems.push(...found.map((p) => `cards[${i}].${p}`));
+      return { widget: widget ?? {} };
+    });
+    if (problems.length > 0) throw new PracticeError("invalid", problems.join("; "));
+    const saved = await this.#stored(() => this.#store.setCards(actor.orgId, stepId, checked));
+    await this.#audit(actor, "learn.catalog_node_changed", stepId, { cards: saved.length });
+    return saved.map((c) => ({ ...c, widget: c.widget === null ? null : readCatalogWidget(c.widget) }));
+  }
+
+  /** PUT …/nodes/:id/items: a hand-filled section's or sub-section's items, whole (at most 500). */
+  async setItems(actor: Actor, nodeId: string, items: readonly CatalogItemInput[]): Promise<StaffCatalog["items"]> {
+    const node = await this.#node(actor.orgId, nodeId);
+    this.#allow(actor, node.published ? CATALOG_PERMISSIONS.editLive : CATALOG_PERMISSIONS.editDraft);
+    if (node.kind !== "section" && node.kind !== "subsection") throw new PracticeError("invalid", "Only a section or a sub-section holds items");
+    if (node.source !== null) throw new PracticeError("invalid", "This section is filled from its track; make it hand-picked (no stage or module) to pick its items");
+    if (items.length > CATALOG_LIMITS.items) throw new PracticeError("invalid", `items: at most ${CATALOG_LIMITS.items}`);
+    const problems: string[] = [];
+    const rows: CatalogItemRow[] = items.map((item, i) => {
+      if ((item.problemId === undefined) === (item.lessonId === undefined)) problems.push(`items[${i}]: a problem or a lesson`);
+      const found: string[] = [];
+      const extras = readCatalogItemExtras(item.extras, found);
+      problems.push(...found.map((p) => `items[${i}].${p}`));
+      return { problemId: item.problemId ?? null, lessonId: item.lessonId ?? null, tier: item.tier ?? null, extras };
+    });
+    if (problems.length > 0) throw new PracticeError("invalid", problems.join("; "));
+    const saved = await this.#stored(() => this.#store.setItems(actor.orgId, nodeId, rows));
+    await this.#audit(actor, "learn.catalog_node_changed", nodeId, { items: saved.length });
+    return saved.map((i) => ({ ...i, tier: (i.tier ?? null) as 1 | 2 | 3 | null, extras: readCatalogItemExtras(i.extras) }));
+  }
+
+  /** DELETE …/nodes/:id: it and everything under it. */
+  async deleteNode(actor: Actor, id: string): Promise<void> {
+    this.#allow(actor, CATALOG_PERMISSIONS.delete);
+    const node = await this.#node(actor.orgId, id);
+    await this.#store.delete(actor.orgId, id);
+    await this.#audit(actor, "learn.catalog_node_deleted", id, { kind: node.kind, slug: node.slug, title: node.title });
+  }
+
+  /** POST /practice-admin/catalog/seed: the launch catalog copied into the site's rows (what Learn showed, published); idempotent. */
+  async seed(actor: Actor): Promise<StaffCatalog> {
+    this.#allow(actor, CATALOG_PERMISSIONS.editLive);
+    const made = await this.#store.seed(actor.orgId, { nodes: LAUNCH_CATALOG.nodes, cards: LAUNCH_CATALOG.cards }, actor.name);
+    await this.#audit(actor, "learn.catalog_seeded", LAUNCH_CATALOG.template, { nodes: made.length });
+    return this.staffTree(actor.orgId);
+  }
+
+  /** A store write, its refusals as the API's errors (a stale version stays CatalogNodeChanged: the route's 409 `stale`). */
+  async #stored<T>(write: () => Promise<T>): Promise<T> {
+    try {
+      return await write();
+    } catch (error) {
+      if (error instanceof CatalogSlugTaken) throw new PracticeError("slug_taken", error.message);
+      if (error instanceof CatalogNodeMissing) throw new PracticeError("not_found", error.message);
+      if (error instanceof CatalogMoveCycle || error instanceof CatalogOrderWrong || error instanceof CatalogItemMissing) throw new PracticeError("invalid", error.message);
+      throw error;
+    }
+  }
   // ---- end L1 ----
 }
 
 const missingOf = (nodes: readonly StaffNode[]) => Object.fromEntries(nodes.flatMap((n) => (catalogMissingLanguages(n).length === 0 ? [] : [[n.id, catalogMissingLanguages(n)]])));
+
+/** How long ago a learner's last step still counts them as on a sheet ("online"). */
+export const ONLINE_MS = 15 * 60_000;
+
+/** What the catalog is connected to (`LearnCatalog.connect`). */
+export interface CatalogParts {
+  readonly settings?: (orgId: OrgId) => Promise<LearnConfig>;
+  readonly audit?: (actor: Actor, action: string, target: string, detail: Record<string, unknown>) => Promise<void>;
+  readonly now?: () => number;
+}
+
+/** A write this person may not make, with why (a route answers 403 with it). */
+export class CatalogRefused extends Error {
+  constructor(readonly refusal: Refusal) {
+    super(refusal.message);
+  }
+}
+
+/** A node as the console sends it (the route's schema; the service checks the rest). */
+export interface CatalogNodeInput {
+  readonly kind: CatalogKind;
+  readonly parentId?: string | null | undefined;
+  readonly slug?: string | null | undefined;
+  readonly textLanguage: string;
+  readonly title: string;
+  readonly subtitle?: string | undefined;
+  readonly body?: string | undefined;
+  readonly translations?: unknown;
+  readonly meta?: unknown;
+  readonly source?: unknown;
+}
+
+export interface CatalogItemInput {
+  readonly problemId?: string | undefined;
+  readonly lessonId?: string | undefined;
+  readonly tier?: 1 | 2 | 3 | null | undefined;
+  readonly extras?: unknown;
+}
+
+const staffNodeOf = (n: StoredCatalogNode): StaffNode => ({
+  ...n,
+  kind: n.kind as CatalogKind,
+  textLanguage: n.textLanguage as TextLanguage,
+  translations: readCatalogTranslations(n.translations, n.textLanguage as TextLanguage),
+  meta: (n.meta ?? {}) as Record<string, unknown>,
+  source: (n.source ?? null) as Record<string, unknown> | null,
+});

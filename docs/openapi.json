@@ -68950,7 +68950,7 @@
         "tags": [
           "Practice (staff)"
         ],
-        "description": "`content:edit` (made unpublished), people only. 422 names every problem; 409 `slug_taken`. Audit `learn.catalog_node_created`.",
+        "description": "`content:edit` (made unpublished, last among its siblings), people only. 422 names every problem; 409 `slug_taken`; 409 `not_configured` while the site has no rows (copy the launch catalog first: one draft node would replace it for learners). Audit `learn.catalog_node_created`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -69501,7 +69501,7 @@
         "tags": [
           "Practice (staff)"
         ],
-        "description": "`content:edit` while it is unpublished, `content:publish` once published. With the `version` it was read at: 409 `stale`. Audit `learn.catalog_node_changed`.",
+        "description": "`content:edit` while it is unpublished, `content:publish` once published. Its kind and parent stay (move it instead). With the `version` it was read at: 409 `stale`. Audit `learn.catalog_node_changed`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -70068,7 +70068,7 @@
         "tags": [
           "Practice (staff)"
         ],
-        "description": "`content:delete`. Audit `learn.catalog_node_deleted`.",
+        "description": "`content:delete` (two-step sign-in). Audit `learn.catalog_node_deleted`.",
         "parameters": [
           {
             "schema": {
@@ -71286,7 +71286,7 @@
         "tags": [
           "Practice (staff)"
         ],
-        "description": "`content:edit` under an unpublished parent, `content:publish` under a published one. `order`: every child's id once. Audit `learn.catalog_node_reordered`.",
+        "description": "`content:edit` under an unpublished parent, `content:publish` under a published one. `order`: every child's id once (else 422); `version`: the parent's. Audit `learn.catalog_node_reordered`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -71809,7 +71809,7 @@
         "tags": [
           "Practice (staff)"
         ],
-        "description": "`content:edit`, or `content:publish` when either parent is published. The new parent must take the node's kind.",
+        "description": "`content:edit`, or `content:publish` when the node or either parent is published. The new parent must take the node's kind, and never be the node or under it (422).",
         "requestBody": {
           "required": true,
           "content": {
@@ -72328,6 +72328,621 @@
         }
       }
     },
+    "/practice-admin/catalog/order": {
+      "put": {
+        "summary": "Reorder the hubs, the courses or the sheets",
+        "tags": [
+          "Practice (staff)"
+        ],
+        "description": "The Courses page's order. `content:edit`, or `content:publish` once one of the kind is published. `order`: every one of the kind once (else 422). Audit `learn.catalog_node_reordered`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "hub",
+                      "course",
+                      "sheet"
+                    ]
+                  },
+                  "order": {
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "order"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "nodes": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "hub",
+                              "roadmap",
+                              "step",
+                              "course",
+                              "sheet",
+                              "section",
+                              "subsection"
+                            ]
+                          },
+                          "parentId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "slug": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "position": {
+                            "type": "number"
+                          },
+                          "textLanguage": {
+                            "type": "string",
+                            "enum": [
+                              "en",
+                              "hi-Latn"
+                            ]
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "subtitle": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "translations": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {
+                              "type": "object",
+                              "properties": {
+                                "title": {
+                                  "type": "string"
+                                },
+                                "subtitle": {
+                                  "type": "string"
+                                },
+                                "body": {
+                                  "type": "string"
+                                },
+                                "faq": {
+                                  "readOnly": true,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "q": {
+                                        "type": "string"
+                                      },
+                                      "a": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "q",
+                                      "a"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "additionalProperties": false
+                            }
+                          },
+                          "meta": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {}
+                          },
+                          "source": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string"
+                                },
+                                "additionalProperties": {}
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "published": {
+                            "type": "boolean"
+                          },
+                          "version": {
+                            "type": "number",
+                            "description": "0: the built-in catalog, not saved. A save names the version it read."
+                          },
+                          "updatedBy": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "parentId",
+                          "slug",
+                          "position",
+                          "textLanguage",
+                          "title",
+                          "subtitle",
+                          "body",
+                          "translations",
+                          "meta",
+                          "source",
+                          "published",
+                          "version",
+                          "updatedBy",
+                          "updatedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "cards": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "stepId": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "number"
+                          },
+                          "targetId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "widget": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "topics"
+                                        ]
+                                      },
+                                      "tags": {
+                                        "readOnly": true,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "tags"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "companies"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "type"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "link"
+                                        ]
+                                      },
+                                      "href": {
+                                        "type": "string"
+                                      },
+                                      "label": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "href",
+                                      "label"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "stepId",
+                          "position",
+                          "targetId",
+                          "widget"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "items": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "nodeId": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "number"
+                          },
+                          "problemId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "lessonId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "tier": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "number",
+                                    "enum": [
+                                      1
+                                    ]
+                                  },
+                                  {
+                                    "type": "number",
+                                    "enum": [
+                                      2
+                                    ]
+                                  },
+                                  {
+                                    "type": "number",
+                                    "enum": [
+                                      3
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "extras": {
+                            "type": "object",
+                            "properties": {
+                              "video": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "url": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "url"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "links": {
+                                "readOnly": true,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "href": {
+                                      "type": "string"
+                                    },
+                                    "label": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "href",
+                                    "label"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "video",
+                              "links"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "nodeId",
+                          "position",
+                          "problemId",
+                          "lessonId",
+                          "tier",
+                          "extras"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "missing": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "readOnly": true,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "en",
+                            "hi-Latn"
+                          ]
+                        }
+                      },
+                      "description": "Per node, the content language it still lacks (Hinglish)."
+                    },
+                    "builtIn": {
+                      "type": "boolean",
+                      "description": "The site has no rows: Learn serves the built-in launch catalog."
+                    }
+                  },
+                  "required": [
+                    "nodes",
+                    "cards",
+                    "items",
+                    "missing",
+                    "builtIn"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/practice-admin/catalog/steps/{id}/cards": {
       "put": {
         "summary": "Set a roadmap step's cards",
@@ -72675,7 +73290,7 @@
         "tags": [
           "Practice (staff)"
         ],
-        "description": "`content:edit` (`content:publish` under a published sheet). The whole list, at most 500: a problem or a lesson by id, a tier override, resources.",
+        "description": "`content:edit` (`content:publish` on a published section). The whole list, at most 500: a problem or a lesson by id, a tier override, resources. Only a hand-picked section or sub-section (no stage or module).",
         "requestBody": {
           "required": true,
           "content": {
@@ -73049,7 +73664,7 @@
         "tags": [
           "Practice (staff)"
         ],
-        "description": "`content:publish`. Idempotent: a slug already there is skipped. From then on the site's rows are what Learn serves. Audit `learn.catalog_seeded`.",
+        "description": "`content:publish`. Idempotent: a slug already there is kept with what is under it. From then on the site's rows are what Learn serves. Audit `learn.catalog_seeded`.",
         "requestBody": {
           "required": true,
           "content": {

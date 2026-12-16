@@ -1593,6 +1593,14 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         registerMediaAdminRoutes(routes, { staff });
       }
       // ---- TP1 L1 ----
+      // The catalog's public counts go through the site's floor, and the console's writes to the audit log.
+      if (options.learnCatalog !== undefined) {
+        const settings = options.learnSettings;
+        options.learnCatalog.connect({
+          ...(settings === undefined ? {} : { settings: (orgId) => settings.config(orgId) }),
+          audit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+        });
+      }
       // ---- end L1 ----
       // ---- TP1 L4a ----
       // ---- end L4a ----
