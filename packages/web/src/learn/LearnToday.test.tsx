@@ -8,7 +8,7 @@ import { courseKey } from "./courses.ts";
 import { addressOn, minutesToIstMidnight, screenOfAddress } from "./dash.ts";
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { CATALOG, COUNTS_ABOVE, COUNTS_BELOW, COURSE_CPP, COURSE_DSA_CPP, COURSE_TRACK_CPP, PROGRESS, SHEET_CARD, TOPICS } from "./fixtures-tp1.ts";
-import { subjectsOf } from "./level-donut.tsx";
+import { shownSubjects, subjectsOf } from "./level-donut.tsx";
 import { followedKey, MAX_PINS, pinnable, pinnedCards, pinsKey, readPins, startingPins, togglePin, writePins } from "./pins.ts";
 import { topicMeta } from "./popular-topics.tsx";
 import { leftText } from "./potd-card.tsx";
@@ -34,7 +34,7 @@ async function violations(container: Element): Promise<string[]> {
 const on = (ids: readonly string[]): LearnConfig["screens"] => DEFAULT_LEARN_CONFIG.screens.map((s) => (ids.includes(s.id) ? { ...s, state: "on" } : s));
 const SETTINGS: LearnConfig = {
   ...DEFAULT_LEARN_CONFIG,
-  screens: on(["potd", "practice", "plan", "sheet"]),
+  screens: on(["potd", "practice", "plan", "sheet", "sql", "aptitude"]),
   levelNames: { easy: "Warm-up", medium: "Core", hard: "Stretch" },
   promos: [
     { id: "plan", enabled: true, screen: "plan", title: "Make a plan that fits your days", body: "Pick a deadline and your minutes a day.", cta: { label: "Build my plan", to: "plan" }, count: "plans" },
@@ -153,6 +153,15 @@ describe("the dashboard's rules", () => {
     const before = { solved: PROGRESS.solved, available: PROGRESS.available };
     expect(subjectsOf(before)).toEqual([{ id: "dsa", split: before }]);
   });
+
+  it("counts a subject only while the screen that opens it is on", () => {
+    expect([...shownSubjects(DEFAULT_LEARN_CONFIG)]).toEqual([]);
+    const sqlOnly = { ...DEFAULT_LEARN_CONFIG, screens: on(["sql"]) };
+    expect([...shownSubjects(sqlOnly)]).toEqual(["sql"]);
+    expect(subjectsOf(PROGRESS, shownSubjects(sqlOnly)).map((s) => s.id)).toEqual(["sql"]);
+    const before = { solved: PROGRESS.solved, available: PROGRESS.available };
+    expect(subjectsOf(before, shownSubjects(sqlOnly))).toEqual([]);
+  });
 });
 
 describe("Aaj in launch mode, with the dashboard's cards", () => {
@@ -170,18 +179,20 @@ describe("Aaj in launch mode, with the dashboard's cards", () => {
     // Started from staff's default course, and written down.
     expect(within(pins).getByRole("link", { name: /C\+\+, DSA and CP/ })).toHaveAttribute("href", `/practice/${SITE}/course/track-cpp`);
     expect(readPins(localStorage, SITE)).toEqual(["course/track-cpp"]);
-    // Signed in, the levels show (any settings), the problem of the day does not (its screen is off).
-    expect(await within(side()).findByRole("group", { name: DB.levels + ", DSA" })).toBeInTheDocument();
+    // Practice, SQL and the quizzes are off: no levels (they would count problems no one can open), and no problem
+    // of the day (its screen is off either).
+    expect(screen.queryByRole("region", { name: DB.levelsShort })).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: DB.potd })).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: DB.topics })).not.toBeInTheDocument();
-    expect(api.calls.some((c) => c.path === "/practice/demo/potd" || c.path === "/practice/demo/topics" || c.path === "/practice/demo/counts")).toBe(false);
+    expect(api.calls.some((c) => ["/practice/demo/potd", "/practice/demo/topics", "/practice/demo/counts", "/practice/demo/progress"].includes(c.path))).toBe(false);
   });
 
   it("with the site's settings on: the problem of the day with its time left, the levels in the site's words, a promo with a real count, the topics", async () => {
     serve(SETTINGS);
     const { container } = renderLearn(SITE, { launch: "switch" });
-    const potd = await screen.findByRole("region", { name: DB.potd });
-    expect(within(potd).getByText("Koko eating bananas")).toBeInTheDocument();
+    // A skeleton first, then the card.
+    await screen.findByText("Koko eating bananas");
+    const potd = screen.getByRole("region", { name: DB.potd });
     expect(within(potd).getByText("Core")).toBeInTheDocument();
     expect(within(potd).getByText(leftText(minutesToIstMidnight(Date.now())))).toBeInTheDocument();
     expect(within(potd).getByRole("link", { name: "Solve now: Koko eating bananas" })).toHaveAttribute("href", `/practice/${SITE}/problems/koko`);
@@ -202,6 +213,26 @@ describe("Aaj in launch mode, with the dashboard's cards", () => {
     expect(within(topics).getByRole("link", { name: /Arrays/ })).toHaveTextContent("120 problems · 540 solved in 30 days");
     expect(within(topics).getByRole("link", { name: /Dynamic programming/ })).toHaveTextContent(/^Dynamic programming90 problems$/);
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("says when the problem of the day or the levels fail to load, and tries again", async () => {
+    serve(SETTINGS);
+    let fail = true;
+    const potdRoute = api.routes["GET /practice/demo/potd"]!;
+    const progressRoute = api.routes["GET /practice/demo/progress"]!;
+    api.routes["GET /practice/demo/potd"] = (...a) => (fail ? { status: 503, body: { error: "unavailable" } } : potdRoute(...a));
+    api.routes["GET /practice/demo/progress"] = (...a) => (fail ? { status: 503, body: { error: "unavailable" } } : progressRoute(...a));
+    const { container } = renderLearn(SITE, { launch: "switch" });
+    const potd = await screen.findByRole("region", { name: DB.potd });
+    const levels = await within(side()).findByRole("region", { name: DB.levelsShort });
+    expect(await within(potd).findByText(DB.sectionFailed)).toBeInTheDocument();
+    expect(await within(levels).findByText(DB.sectionFailed)).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+    fail = false;
+    await userEvent.click(within(potd).getByRole("button", { name: DB.retry }));
+    expect(within(await screen.findByRole("region", { name: DB.potd })).getByText("Koko eating bananas")).toBeInTheDocument();
+    await userEvent.click(within(levels).getByRole("button", { name: DB.retry }));
+    expect(await within(side()).findByRole("group", { name: `${DB.levels}, DSA` })).toBeInTheDocument();
   });
 
   it("hides a promo's count below the floor, never a number made up", async () => {
@@ -256,7 +287,7 @@ describe("Aaj in launch mode, with the dashboard's cards", () => {
     serve(SETTINGS);
     localStorage.removeItem(SESSION);
     renderLearn(SITE, { launch: "switch" });
-    expect(await screen.findByRole("region", { name: DB.potd })).toBeInTheDocument();
+    expect(await screen.findByText("Koko eating bananas")).toBeInTheDocument();
     expect(await screen.findByRole("region", { name: DB.pinned })).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: /Problems solved by level/ })).not.toBeInTheDocument();
     expect(api.calls.some((c) => c.path === "/practice/demo/progress")).toBe(false);

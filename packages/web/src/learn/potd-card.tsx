@@ -1,9 +1,10 @@
 import { useEffect, useId, useState } from "react";
+import { Skel } from "@parikshaa/brand/kit";
 import type { LearnConfig } from "@parikshaa/core/browser";
 import type { PotdDay } from "../practice/client.ts";
 import { ScreenLink } from "./context.tsx";
 import { minutesToIstMidnight, screenOn } from "./dash.ts";
-import { usePotd } from "./data.tsx";
+import { useOnline, usePotd } from "./data.tsx";
 import { ArrowRight, icon, Timer } from "./icons.tsx";
 import { DB, fill } from "./text.ts";
 import "./learn-dash.css";
@@ -73,7 +74,10 @@ export function PotdCard({ potd, config }: { readonly potd: PotdDay; readonly co
   );
 }
 
-/** Today's problem from `GET /potd` (open: signed out too), as a card; nothing while it loads, fails or is not set. */
+/**
+ * Today's problem from `GET /potd` (open: signed out too), as a card: a skeleton while it loads, a retry if it fails,
+ * nothing offline before it loaded or on a day without one.
+ */
 export function TodayPotdCard({ config }: { readonly config: LearnConfig }) {
   const shown = potdShown(config);
   if (!shown) return null;
@@ -82,6 +86,29 @@ export function TodayPotdCard({ config }: { readonly config: LearnConfig }) {
 
 function FetchedPotd({ config }: { readonly config: LearnConfig }) {
   const potd = usePotd(null);
-  const today = potd.data?.today ?? null;
-  return today === null ? null : <PotdCard potd={today} config={config} />;
+  const online = useOnline();
+  const id = useId();
+  if (potd.data !== undefined) return potd.data.today === null ? null : <PotdCard potd={potd.data.today} config={config} />;
+  if (potd.isPending && !online) return null;
+  return (
+    <section className="ln-card ln-card-pad ld-potd" aria-labelledby={`${id}-h`} aria-busy={potd.isPending}>
+      <h2 className="ln-eyebrow" id={`${id}-h`}>
+        {DB.potd}
+      </h2>
+      {potd.isError ? (
+        <p className="ld-failed">
+          <span className="ln-grow">{DB.sectionFailed}</span>
+          <button type="button" className="ln-btn ln-btn-sm" onClick={() => void potd.refetch()} disabled={potd.isFetching}>
+            {DB.retry}
+          </button>
+        </p>
+      ) : (
+        <div className="ld-potd-skel" aria-hidden="true">
+          <Skel width="80%" height={18} />
+          <Skel width="30%" height={14} />
+          <Skel width={120} height={32} />
+        </div>
+      )}
+    </section>
+  );
 }
