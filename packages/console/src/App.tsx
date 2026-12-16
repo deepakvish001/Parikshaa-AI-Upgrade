@@ -22,6 +22,9 @@ import {
   LockKeyhole,
   Library,
   LogOut,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plug,
   Receipt,
   ScrollText,
@@ -59,6 +62,7 @@ import { OrgSignInPanel, TwoFactorPanel } from "./components/Security.tsx";
 // A type only: the content kit itself loads with the practice chunk (F4-A11).
 import type { Allowed } from "./components/admin-kit.tsx";
 import { remembered, SignIn } from "./components/SignIn.tsx";
+import { useSideNav } from "./components/nav-shell.tsx";
 import { groupTabs, LEARN_GROUPS, type LearnGroup } from "./learn-nav.ts";
 
 /** The practice site's admin is opened by few, so it loads when opened. */
@@ -475,6 +479,7 @@ function Console({
   const [startingDirect, setStartingDirect] = useState(false);
   const [searching, setSearching] = useState(false);
   useCommandKey(useCallback(() => setSearching(true), []));
+  const side = useSideNav();
   const actionFailure = [grade.error, assess.error, voidAttempt.error].find((e) => e !== null);
 
   const learnSeen = can("content:read") && LEARN_GROUPS.some((g) => groupTabs(g.id, learnCan).length > 0);
@@ -525,6 +530,7 @@ function Console({
       return;
     }
     setView(next);
+    side.closeDrawer();
     window.scrollTo?.({ top: 0 });
   };
   const navItem = (target: View, label: string, Icon: LucideIcon) => (
@@ -534,10 +540,11 @@ function Console({
       className={`nav-item${isSection(target) ? " active" : ""}`}
       aria-current={isSection(target) ? "page" : undefined}
       data-tour={target.name}
+      data-tip={label}
       onClick={() => go(target)}
     >
       <Icon aria-hidden="true" />
-      {label}
+      <span className="nav-label">{label}</span>
     </button>
   );
   const visible = tabs.filter((tab) => can(tab.permission));
@@ -572,11 +579,27 @@ function Console({
   }
 
   return (
-    <div className="shell">
-      <aside className="sidebar">
+    <div className={`shell${side.collapsed ? " nav-collapsed" : ""}${side.drawer ? " drawer-open" : ""}`}>
+      {side.drawer ? <div className="nav-scrim" aria-hidden="true" onClick={side.closeDrawer} /> : null}
+      <aside className="sidebar" id="console-sidebar">
         <div className="sidebar-inner">
           <div className="sidebar-brand">
             <Wordmark size={30} product="Console" />
+            <button
+              type="button"
+              className="nav-toggle"
+              aria-label="Sidebar"
+              aria-expanded={!side.collapsed}
+              aria-controls="console-sidebar"
+              aria-keyshortcuts="Control+\"
+              title={side.collapsed ? "Expand sidebar (Ctrl+\\)" : "Collapse sidebar (Ctrl+\\)"}
+              onClick={side.toggle}
+            >
+              {side.collapsed ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
+            </button>
+            <button type="button" className="nav-close" aria-label="Close menu" onClick={side.closeDrawer}>
+              <PanelLeftClose aria-hidden="true" />
+            </button>
           </div>
           {me.data === undefined ? null : (
             <div className="org">
@@ -593,7 +616,7 @@ function Console({
               </span>
             </div>
           )}
-          <nav className="side-nav account" aria-label="Account">
+          <nav className="side-nav account" aria-label="Account" {...side.tipEvents}>
             {navItem({ name: "home" }, "Home", LayoutDashboard)}
             <p className="nav-group">Assess</p>
             {navItem({ name: "exams" }, "Exams", ClipboardList)}
@@ -610,7 +633,7 @@ function Console({
             ) : null}
             <div className="sidebar-foot">
               {me.data === undefined ? null : (
-                <div className="me">
+                <div className="me" data-tip={`${me.data.name} · ${me.data.role}`}>
                   <Avatar name={me.data.name} size={34} />
                   <span className="me-text">
                     <span className="me-name">{me.data.name}</span>
@@ -620,18 +643,26 @@ function Console({
               )}
               <div className="me-actions">
                 {me.data?.kind === "user" ? navItem({ name: "account" }, "Account", KeyRound) : null}
-                <button type="button" className="nav-item" onClick={() => signOut.mutate()}>
+                <button type="button" className="nav-item" data-tip="Sign out" onClick={() => signOut.mutate()}>
                   <LogOut aria-hidden="true" />
-                  Sign out
+                  <span className="nav-label">Sign out</span>
                 </button>
               </div>
             </div>
           </nav>
+          {side.tip === null ? null : (
+            <span className="nav-tip" role="tooltip" style={{ top: side.tip.top }}>
+              {side.tip.label}
+            </span>
+          )}
         </div>
       </aside>
 
       <div className="main">
         <header className="topbar crumbs">
+          <button type="button" className="nav-menu" aria-label="Menu" aria-expanded={side.drawer} aria-controls="console-sidebar" onClick={side.openDrawer}>
+            <Menu aria-hidden="true" />
+          </button>
           <nav className="breadcrumbs" aria-label="Breadcrumb">
             {view.name === "exams" ? (
               <span>Exams</span>
