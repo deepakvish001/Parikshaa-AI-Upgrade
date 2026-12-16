@@ -8,6 +8,7 @@ import { DSA, fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-a
 import { PREDICT_ANSWER, PROBLEM_EXTRAS } from "./fixtures-tp1.ts";
 import { LW } from "./LearnWorkspace.tsx";
 import { PREDICT } from "./predict.tsx";
+import { sharedKey } from "./solutions.tsx";
 import { clock, PX } from "./problem-extras.tsx";
 
 /**
@@ -332,12 +333,22 @@ describe("the Solutions tab (other learners' accepted code)", () => {
     expect(tab).toHaveFocus();
     expect(tab).toHaveAttribute("aria-selected", "true");
     const panel = screen.getByRole("tabpanel", { name: LW.tabSolutions[0] });
-    const first = await within(panel).findByRole("button", { name: /neha_codes's solution: Show the code/ });
+    const first = await within(panel).findByRole("button", { name: /^neha_codes/ });
+    expect(first).toHaveAttribute("aria-expanded", "false");
     expect(within(panel).getByText("Ravi")).toBeInTheDocument();
     expect(within(panel).getByText(/64 likes/)).toBeInTheDocument();
     await userEvent.click(first);
     expect(within(panel).getByText("int main() { /* map */ }")).toHaveAttribute("data-content");
     expect(await violations(panel)).toEqual([]);
+  });
+
+  it("is not there on a choice problem (only code is shared), even with the site's switch on", async () => {
+    on();
+    withProblem({ question: { id: "q", stem: "Pick one", maxScore: 1, translations: {}, images: [], passage: null, kind: "mcq", options: ["a", "b"], multiple: false, negativeMarks: 0 } as unknown as Problem["question"] });
+    await workspace();
+    await screen.findByRole("tab", { name: LW.tabEditorial[0] });
+    expect(screen.queryByRole("tab", { name: LW.tabSolutions[0] })).toBeNull();
+    expect(solutionCalls()).toHaveLength(0);
   });
 
   it("stays locked until the editorial opens, and asks the API for nothing then", async () => {
@@ -391,9 +402,31 @@ describe("the Solutions tab (other learners' accepted code)", () => {
     await userEvent.click(await screen.findByRole("tab", { name: LW.tabSolutions[0] }));
     await userEvent.click(await screen.findByRole("button", { name: "Share my accepted solution" }));
     expect(api.calls.find((c) => c.method === "POST" && c.path.endsWith("/solutions"))?.body).toEqual({ submissionId: "s8" });
-    await userEvent.click(await screen.findByRole("button", { name: "Take it back" }));
+    await screen.findByRole("button", { name: "Take it back" });
+    // A reload still knows the share (kept on this device): "Take it back", not a second share.
+    document.body.innerHTML = "";
+    await workspace();
+    await userEvent.click(await screen.findByRole("tab", { name: LW.tabSolutions[0] }));
+    const back = await screen.findByRole("button", { name: "Take it back" });
+    expect(screen.queryByRole("button", { name: "Share my accepted solution" })).toBeNull();
+    await userEvent.click(back);
     await waitFor(() => expect(api.calls.some((c) => c.method === "DELETE" && c.path.endsWith("/solutions/share-000002"))).toBe(true));
     expect(await screen.findByRole("button", { name: "Share my accepted solution" })).toBeInTheDocument();
+    expect(localStorage.getItem(sharedKey(SITE, "two-sum"))).toBeNull();
+  });
+
+  it("forgets a share the API no longer has (taken back elsewhere or hidden): offers to share again", async () => {
+    on();
+    localStorage.setItem(sharedKey(SITE, "two-sum"), "gone-1");
+    api.routes["GET /practice/demo/problems/two-sum/submissions"] = () => ({
+      body: { submissions: [{ id: "s8", language: "cpp", answer: "y", status: "passed", passed: 4, total: 4, timeMs: 3, memoryKb: 100, createdAt: "2026-10-27T10:00:00Z", inContest: false }] },
+    });
+    api.routes["DELETE /practice/demo/problems/two-sum/solutions/gone-1"] = () => ({ status: 404, body: { error: "not_found" } });
+    await workspace();
+    await userEvent.click(await screen.findByRole("tab", { name: LW.tabSolutions[0] }));
+    await userEvent.click(await screen.findByRole("button", { name: "Take it back" }));
+    expect(await screen.findByRole("button", { name: "Share my accepted solution" })).toBeInTheDocument();
+    expect(localStorage.getItem(sharedKey(SITE, "two-sum"))).toBeNull();
   });
 
   it("says why a share was refused; with no accepted submission there is nothing to share; signed out asks to sign in", async () => {

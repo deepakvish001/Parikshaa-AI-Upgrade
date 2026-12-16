@@ -38,8 +38,6 @@ export const SOL = {
   by: "{author} · {language}",
   likes: "{n} likes",
   code: "{author}'s solution",
-  showCode: "Show the code",
-  hideCode: "Hide the code",
 } as const;
 
 /** What an API refusal of the list means: locked, switched off, or nothing special. */
@@ -111,7 +109,7 @@ function SolutionRow({ solution }: { readonly solution: PeerSolution }) {
   const name = fill(SOL.code, { author: solution.author });
   return (
     <li className="lw-sub">
-      <button type="button" className="lw-sub-row" aria-expanded={open} aria-label={`${name}: ${open ? SOL.hideCode : SOL.showCode}`} onClick={() => setOpen(!open)}>
+      <button type="button" className="lw-sub-row" aria-expanded={open} onClick={() => setOpen(!open)}>
         <Users aria-hidden="true" />
         <span className="lw-sub-main">
           <b>{solution.author}</b>
@@ -135,6 +133,34 @@ function SolutionRow({ solution }: { readonly solution: PeerSolution }) {
   );
 }
 
+/** Where this device keeps the id of the solution the learner shared on a problem, so "Take it back" survives a reload. */
+export const sharedKey = (site: string, problem: string) => `parikshaa.learn.shared.${site}.${problem}`;
+
+/**
+ * The shared solution's id, kept on this device: the API's list does not say which solution is the learner's own
+ * (TP1 L4b asks for a `mine` flag on it), so this is how a reload still offers "Take it back" and not a second share.
+ */
+function useSharedId(site: string, problem: string): readonly [string | null, (id: string | null) => void] {
+  const key = sharedKey(site, problem);
+  const [id, setId] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  });
+  const save = (next: string | null) => {
+    setId(next);
+    try {
+      if (next === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, next);
+    } catch {
+      // A private window: for this page only.
+    }
+  };
+  return [id, save];
+}
+
 /** "Share my accepted solution": the learner's latest accepted submission, on purpose; taken back the same way. */
 function ShareMine({ problem }: { readonly problem: Problem }) {
   const { site, notify } = useLearn();
@@ -142,7 +168,7 @@ function ShareMine({ problem }: { readonly problem: Problem }) {
   const online = useOnline();
   const queryClient = useQueryClient();
   const mine = useSubmissions(signedIn ? problem.slug : null);
-  const [shared, setShared] = useState<string | null>(null);
+  const [shared, setShared] = useSharedId(site, problem.slug);
   const refresh = () => queryClient.invalidateQueries({ queryKey: learnKey(site, "solutions", problem.slug) });
   const share = useMutation({
     mutationFn: (submission: string) => client.shareSolution(problem.slug, submission),
@@ -159,6 +185,14 @@ function ShareMine({ problem }: { readonly problem: Problem }) {
       notify({ tone: "ok", text: SOL.unshared });
       await refresh();
     },
+    // Already gone (taken back elsewhere, or hidden by staff), or not this account's: nothing left to take back here.
+    onError: (error) => {
+      if (error instanceof ApiError && (error.status === 403 || error.status === 404)) {
+        setShared(null);
+        unshare.reset();
+        void refresh();
+      }
+    },
   });
   if (!signedIn) {
     return (
@@ -170,11 +204,11 @@ function ShareMine({ problem }: { readonly problem: Problem }) {
     );
   }
   const accepted = (mine.data ?? []).find((s) => s.status === "passed" && !s.inContest);
-  if (accepted === undefined) return null;
+  if (accepted === undefined && shared === null) return null;
   const refused = share.error instanceof ApiError ? (share.error.status === 422 ? SOL.notPassed : share.error.status === 429 ? SOL.tooMany : null) : null;
   return (
     <div className="lw-sol-share">
-      {shared === null ? (
+      {shared === null && accepted !== undefined ? (
         <>
           <button type="button" className="ln-btn ln-btn-sm ln-btn-pri" disabled={share.isPending || !online} onClick={() => share.mutate(accepted.id)}>
             {share.isPending ? SOL.sharing : SOL.share}
@@ -184,7 +218,7 @@ function ShareMine({ problem }: { readonly problem: Problem }) {
       ) : (
         <p className="ln-notice ln-notice-ok">
           <span className="ln-grow">{SOL.shared}</span>
-          <button type="button" className="ln-btn ln-btn-sm" disabled={unshare.isPending || !online} onClick={() => unshare.mutate(shared)}>
+          <button type="button" className="ln-btn ln-btn-sm" disabled={unshare.isPending || !online} onClick={() => shared && unshare.mutate(shared)}>
             {SOL.unshare}
           </button>
         </p>
@@ -194,7 +228,7 @@ function ShareMine({ problem }: { readonly problem: Problem }) {
           {refused}
         </p>
       ) : share.isError ? (
-        <Failed error={share.error} onRetry={() => share.mutate(accepted.id)} headingLevel={3} />
+        <Failed error={share.error} onRetry={() => accepted && share.mutate(accepted.id)} headingLevel={3} />
       ) : unshare.isError ? (
         <Failed error={unshare.error} onRetry={() => unshare.mutate(shared ?? "")} headingLevel={3} />
       ) : null}

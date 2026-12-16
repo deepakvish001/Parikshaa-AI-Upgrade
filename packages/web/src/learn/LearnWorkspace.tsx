@@ -545,9 +545,10 @@ function ProblemPane({
   const submissions = useSubmissions(signedIn ? problem.slug : null);
   // The statement's reading language: `EN | HG` in the pane's head; on a phone, where the head is the tabs', atop the statement (as the mock).
   const phone = useMedia(PHONE_QUERY);
-  // Other learners' solutions: a tab only while the site has them on (Learn settings; off by default).
+  // Other learners' solutions: a tab only while the site has them on (Learn settings; off by default), and only for
+  // code (the API shares and lists code only; a choice problem has nothing to share).
   const { config } = useLearnConfig();
-  const peers = config.peerSolutions === "on";
+  const peers = config.peerSolutions === "on" && problem.question.kind === "code";
   const tabs: readonly [Side, Tri, ReactNode][] = [
     ["statement", LW.tabStatement, <FileText key="i" />],
     ["editorial", LW.tabEditorial, <BookOpen key="i" />],
