@@ -18,7 +18,7 @@ import {
 } from "@parikshaa/store";
 import { achievementCard, type CardFormat, type CardLanguage } from "./achievement-card.js";
 import { patternCounts } from "./patterns.js";
-import { PracticeError, istDay, scoreboard, slugOf, streaks } from "./practice.js";
+import { PracticeError, istDay, scoreboard, slugOf, streaks, type ProblemCompanyEntry } from "./practice.js";
 import { addDays } from "./prep-plan.js";
 import type { PrepPlus } from "./prep-plus.js";
 
@@ -179,19 +179,19 @@ export class PrepCommunity {
 
   /** Of a company's most asked problems, how many this learner has solved. */
   /**
-   * For the problem list's company filter: each problem's companies, as this
-   * learner may see them — a company's top five in the last 180 days without
-   * Plus or a Company Pass, all of them with one. The filter shows nothing
-   * the company page would not.
+   * For the problem list's company filter and its "most asked" view: each problem's companies, as this learner may
+   * see them — a company's top five in the last 180 days without Plus or a Company Pass, all of them with one — and
+   * `asked`, how many times those companies were reported asking it in the 180 days (a company the learner may not
+   * see adds nothing, so nothing locked leaks through the number). The filter shows nothing the company page would not.
    */
-  async problemCompanies(site: PracticeSite, learner: Learner | null): Promise<ReadonlyMap<string, readonly { readonly slug: string; readonly name: string }[]>> {
+  async problemCompanies(site: PracticeSite, learner: Learner | null): Promise<ReadonlyMap<string, ProblemCompanyEntry>> {
     const scope = practiceLearner(site.orgId, null);
     const [companies, reports, plus] = await Promise.all([this.#store.companies(scope), this.#store.reports(scope), this.#holdsPlus(site, learner)]);
     // Only which reported problems are shown: their briefs by id (the learner's scope reads the published ones alone).
     const problems = await this.#practice.problemBriefsByIds(scope, reports.map((r) => r.problemId));
     const published = new Set(problems.filter((p) => p.published).map((p) => p.id));
     const since = addDays(this.#today(), -180);
-    const out = new Map<string, { slug: string; name: string }[]>();
+    const out = new Map<string, { companies: { slug: string; name: string }[]; asked: number }>();
     for (const company of companies) {
       const asked = new Map<string, { times: number; last: string }>();
       for (const r of reports) {
@@ -200,7 +200,12 @@ export class PrepCommunity {
         asked.set(r.problemId, { times: seen.times + 1, last: seen.last > r.reportedOn ? seen.last : r.reportedOn });
       }
       const ranked = [...asked.entries()].sort((a, b) => b[1].times - a[1].times || b[1].last.localeCompare(a[1].last)).map(([id]) => id);
-      for (const id of plus ? ranked : ranked.slice(0, FREE_COMPANY_PROBLEMS)) out.set(id, [...(out.get(id) ?? []), { slug: company.slug, name: company.name }]);
+      for (const id of plus ? ranked : ranked.slice(0, FREE_COMPANY_PROBLEMS)) {
+        const entry = out.get(id) ?? { companies: [], asked: 0 };
+        entry.companies.push({ slug: company.slug, name: company.name });
+        entry.asked += asked.get(id)!.times;
+        out.set(id, entry);
+      }
     }
     return out;
   }
@@ -289,6 +294,8 @@ export class PrepCommunity {
       problems: new Set(reports.filter((r) => r.companyId === c.id && r.reportedOn >= since && published.has(r.problemId)).map((r) => r.problemId)).size,
       experiences: experiences.filter((e) => e.companyId === c.id).length,
       logo: this.#logoUrl(site, c.slug, logos.get(c.id)),
+      // Seam (S0b): every company is global until lane L5b reads prep_companies.region (0100).
+      region: "global" as const,
     }));
   }
 

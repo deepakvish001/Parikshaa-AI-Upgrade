@@ -553,6 +553,8 @@ describe("a site past 2000 problems (staging, 3 Dec 2026: 2,839 problems)", () =
     expect((await ok("GET", null, `${S}/tracks`)).tracks).toEqual([expect.objectContaining({ slug: "long-track", items: 3 })]);
     const track = await ok("GET", null, `${S}/tracks/long-track`);
     expect(track.modules[0].items.map((i: { slug: string }) => i.slug)).toEqual(["choosing-well", late.slug, problems.arrays!.slug]);
+    // A lesson says how many questions its quiz asks (a course card's "quizzes", TP1); a problem says nothing.
+    expect(track.modules[0].items.map((i: { quiz?: number }) => i.quiz)).toEqual([2, undefined, undefined]);
     expect((await ok("GET", null, `${S}/lessons/choosing-well`)).quiz.map((q: { slug: string }) => q.slug)).toEqual([late.slug, problems.arrays!.slug]);
     expect((await ok("GET", null, `${S}/problems`)).problems.map((p: { slug: string }) => p.slug)).toContain(late.slug);
     expect((await ok("GET", null, `${S}/potd`)).today).toMatchObject({ slug: late.slug });

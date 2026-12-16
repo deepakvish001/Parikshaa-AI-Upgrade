@@ -189,6 +189,10 @@ export function launchCatalog(curriculum) {
       source: { type: "track", track: curriculum.id, from: null, to: null },
     }),
   );
+  // The sheet's sections are the stages; their sub-sections, the track's modules placed in each (served, not stored).
+  stages.forEach((stage, position) => {
+    nodes.push(node({ id: `sheet-${curriculum.id}-${stage.id.toLowerCase()}`, kind: "section", parentId: `sheet-${curriculum.id}`, position, title: stage.en, translations: { "hi-Latn": { title: stage.hg } }, source: { stage: stage.id } }));
+  });
   return { template: `${curriculum.id}-launch`, nodes: nodes.map((n) => ({ ...n, published: true })), cards, langOnly: LANG_ONLY };
 }
 
@@ -220,7 +224,7 @@ export const BUILT_IN_BY = ${json(BY)};
 
 /**
  * The launch catalog (${curriculum.id} v${curriculum.version}): hub \`learn\`, roadmap \`${curriculum.id}\` with ${STEPS.length} steps, ${COURSES.length} courses
- * (${COURSES.map((c) => c[0]).join(", ")}; default ${DEFAULT_COURSE}) with a section per stage, and the sheet \`${curriculum.id}\`.
+ * (${COURSES.map((c) => c[0]).join(", ")}; default ${DEFAULT_COURSE}) with a section per stage, and the sheet \`${curriculum.id}\` (a section per stage).
  */
 export const LAUNCH_CATALOG: BuiltInCatalog = {
   template: ${json(catalog.template)},

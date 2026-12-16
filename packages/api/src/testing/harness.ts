@@ -26,7 +26,7 @@ import {
   PracticeStore,
   PrepStore,
   LearnSettingsStore,
-  LearnAnnouncementStore,
+  LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore,
   PrepCommunityStore,
   PrepPlusStore,
   PrepEngageStore,
@@ -93,6 +93,10 @@ import { LearnMedia } from "../content-view.js";
 import { PrepService } from "../prep.js";
 import { LearnSettings } from "../learn-settings.js";
 import { LearnAnnouncements } from "../learn-announcements.js";
+import { LearnCatalog } from "../learn-catalog.js";
+import { LearnSearch } from "../learn-search.js";
+import { LearnHome } from "../learn-home.js";
+import { ContentManager } from "../content-manager.js";
 import { PrepPlus } from "../prep-plus.js";
 import { PrepCommunity } from "../prep-community.js";
 import { PrepEngage } from "../prep-engage.js";
@@ -415,6 +419,7 @@ export async function wire(
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   prepService.usePeople((orgId, ids) => prepCommunity.people(orgId, ids));
+  practice.usePotd((site) => prepService.potdToday(site));
   const starterPacks = new StarterPacks({ practice: new PracticeStore(sql), prep: new PrepStore(sql), service: prepService, pending: options.pendingPacks === true });
   const prepEngage = new PrepEngage({
     store: new PrepEngageStore(sql),
@@ -631,6 +636,10 @@ export async function wire(
     prepEngage,
     learnSettings,
     learnAnnouncements: new LearnAnnouncements({ store: new LearnAnnouncementStore(sql) }),
+    learnCatalog: new LearnCatalog({ prep: prepService, store: new LearnCatalogStore(sql) }),
+    learnSearch: new LearnSearch({ store: new LearnSearchStore(sql) }),
+    learnHome: new LearnHome({ store: new LearnCountsStore(sql), settings: (orgId) => learnSettings.config(orgId) }),
+    contentManager: new ContentManager({ store: new ContentStore(sql) }),
     prepCampus,
     prepPlus: {
       plus: prepPlus,

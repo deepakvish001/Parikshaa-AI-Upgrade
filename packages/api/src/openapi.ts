@@ -7,7 +7,8 @@ import { HirePipeline } from "./hire-pipeline.js";
 import { HireApplications } from "./hire-apply.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { BillingStore, FeedbackStore, IdentityStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, PracticeStore, PrepCampusStore, LearnSettingsStore, LearnAnnouncementStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, ContentStore, DataKeys, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, PracticeStore, PrepCampusStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, ContentStore, DataKeys, type SqlExecutor } from "@parikshaa/store";
+import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core";
 import { LabService } from "./lab.js";
 import { RecheckService } from "./rechecks.js";
 import { MarkingService } from "./marking.js";
@@ -45,6 +46,10 @@ import { PracticeIdentity } from "./practice-identity.js";
 import { buildServer } from "./server.js";
 import { LearnSettings } from "./learn-settings.js";
 import { LearnAnnouncements } from "./learn-announcements.js";
+import { LearnCatalog } from "./learn-catalog.js";
+import { LearnSearch } from "./learn-search.js";
+import { LearnHome } from "./learn-home.js";
+import { ContentManager } from "./content-manager.js";
 import { ExamService } from "./service.js";
 import { StaffAuth } from "./staff-auth.js";
 import { StaffSecrets } from "./staff-secrets.js";
@@ -165,6 +170,10 @@ export async function specDocument(): Promise<Record<string, unknown>> {
     }),
     learnSettings: new LearnSettings({ store: new LearnSettingsStore(unusable) }),
     learnAnnouncements: new LearnAnnouncements({ store: new LearnAnnouncementStore(unusable) }),
+    learnCatalog: new LearnCatalog({ prep: new PrepService({ practice: new PracticeStore(unusable), store: new PrepStore(unusable) }), store: new LearnCatalogStore(unusable) }),
+    learnSearch: new LearnSearch({ store: new LearnSearchStore(unusable) }),
+    learnHome: new LearnHome({ store: new LearnCountsStore(unusable), settings: async () => DEFAULT_LEARN_CONFIG }),
+    contentManager: new ContentManager({ store: new ContentStore(unusable) }),
     prepCampus: new PrepCampus({ store: new PrepCampusStore(unusable), plus: new PrepPlusStore(unusable) }),
     prepPlus: (() => {
       const plus = new PrepPlus({ store: new PrepPlusStore(unusable), practice: new PracticeStore(unusable) });

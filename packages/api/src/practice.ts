@@ -11,8 +11,14 @@ import {
   sampleTests,
   scoreDeterministic,
   similarPairs,
+  EMPTY_PROBLEM_EXTRAS,
+  publicExtras,
   type CandidateQuestion,
   type CodeAnswer,
+  type ProblemApproach,
+  type ProblemFollowUp,
+  type ProblemLevel,
+  type ProblemQA,
   type CodeQuestion,
   type OrgId,
   type Question,
@@ -162,6 +168,8 @@ export interface ProblemListItem {
   readonly patterns: readonly string[];
   /** Companies that asked it lately, as far as the learner may see. */
   readonly companies: readonly { readonly slug: string; readonly name: string }[];
+  /** How often those companies were reported asking it in 180 days ("most asked"); 0 for none. */
+  readonly asked: number;
   readonly kind: Question["kind"];
   /** A code problem's languages (`sql` for an SQL one, so Learn can list those apart); empty for the rest. */
   readonly languages: readonly string[];
@@ -204,6 +212,30 @@ export interface ProblemView {
   readonly status: "solved" | "attempted" | null;
   /** The contest this was opened from, while it runs: submissions count on its scoreboard. */
   readonly contest: { readonly slug: string; readonly title: string; readonly endsAt: string } | null;
+  // TP1 (migration 0100, @parikshaa/core problem-extras.ts): the page's extras, through `publicExtras`'s locks.
+  /** The content's level, L0-L4; null for a problem published without one. */
+  readonly level: ProblemLevel | null;
+  /** Companies that asked it lately, as far as the learner may see (the list's rule: a company's top five without Plus). */
+  readonly companies: readonly { readonly slug: string; readonly name: string }[];
+  /** Every hint rung, free; none while a contest it was opened from runs. */
+  readonly hints: readonly string[];
+  readonly hintCount: number;
+  /** "Now your turn": without its answer (POST …/predict checks it); null for none and during a contest. */
+  readonly predict: { readonly input: string; readonly options: readonly [string, string, string, string] } | null;
+  readonly doubts: readonly ProblemQA[];
+  readonly facts: readonly string[];
+  /** Answers once the editorial is open. */
+  readonly followUps: readonly ProblemFollowUp[];
+  /** Once the editorial is open. */
+  readonly approaches: readonly ProblemApproach[];
+  /** A solution video, once the editorial is open. */
+  readonly video: { readonly url: string } | null;
+  /** Published problems like it. */
+  readonly similar: readonly { readonly slug: string; readonly title: string; readonly difficulty: Difficulty; readonly status: "solved" | "attempted" | null }[];
+  /** Likes through the site's floor (null below it); the learner's own (0 signed out). A dislike count is never served. */
+  readonly reactions: { readonly up: number | null; readonly mine: -1 | 0 | 1 };
+  /** Today's problem of the day. */
+  readonly isPotd: boolean;
   /** Asked with a reading language (`textLang`) only: the one served (the problem's own when it lacks the one asked for). */
   readonly textLanguage?: TextLanguage;
   /** Asked with a reading language only: the languages the problem has. */
@@ -272,9 +304,23 @@ export interface Verdict {
   readonly firstSolve: boolean;
 }
 
+export interface LevelCounts {
+  readonly easy: number;
+  readonly medium: number;
+  readonly hard: number;
+  readonly total: number;
+}
+
+/** Problems by subject: code but SQL, SQL, and the rest (multiple choice, short and numeric answers, lesson quizzes). */
+export const PROGRESS_SUBJECTS = ["dsa", "sql", "mcq"] as const;
+export type ProgressSubject = (typeof PROGRESS_SUBJECTS)[number];
+export const subjectOf = (p: Pick<ProblemBrief, "kind" | "languages">): ProgressSubject => (p.kind !== "code" ? "mcq" : p.languages.includes("sql") ? "sql" : "dsa");
+
 export interface ProgressView {
-  readonly solved: { readonly easy: number; readonly medium: number; readonly hard: number; readonly total: number };
-  readonly available: { readonly easy: number; readonly medium: number; readonly hard: number; readonly total: number };
+  readonly solved: LevelCounts;
+  readonly available: LevelCounts;
+  /** The same split by subject (TP1 dashboard #27: the donut shows DSA alone). */
+  readonly bySubject: { readonly [S in ProgressSubject]: { readonly solved: LevelCounts; readonly available: LevelCounts } };
   readonly streak: number;
   readonly longestStreak: number;
   readonly activeDays: number;
@@ -373,8 +419,13 @@ export interface Person {
   readonly username: string | null;
 }
 export type People = (orgId: OrgId, learnerIds: readonly string[]) => Promise<ReadonlyMap<string, Person>>;
-/** Each problem's companies, as a learner may see them (Prep's reports). */
-export type ProblemCompanies = (site: PracticeSite, learner: Learner | null) => Promise<ReadonlyMap<string, readonly { readonly slug: string; readonly name: string }[]>>;
+/** A problem's companies as a learner may see them, and how often those asked it in 180 days (Prep's reports). */
+export interface ProblemCompanyEntry {
+  readonly companies: readonly { readonly slug: string; readonly name: string }[];
+  readonly asked: number;
+}
+/** Each problem's companies, as a learner may see them (Prep's reports), by problem id. */
+export type ProblemCompanies = (site: PracticeSite, learner: Learner | null) => Promise<ReadonlyMap<string, ProblemCompanyEntry>>;
 const NOBODY: Person = { title: null, username: null };
 
 export class PracticeService {
@@ -386,6 +437,8 @@ export class PracticeService {
   readonly #boards = new Map<string, { readonly key: string; readonly at: number; readonly board: (ScoreboardRow & Person)[] }>();
   #people: People = async () => new Map();
   #companies: ProblemCompanies = async () => new Map();
+  /** Today's problem of the day's id (Prep's), or null. */
+  #potdToday: (site: PracticeSite) => Promise<string | null> = async () => null;
   readonly #now: () => number;
   /** Where a problem's tests are, when they are not in its row (test-sets.ts). */
   readonly #tests: TestSets;
@@ -552,7 +605,8 @@ export class PracticeService {
         difficulty: p.difficulty,
         tags: p.tags,
         patterns: patternsOf(p.tags),
-        companies: companies.get(p.id) ?? [],
+        companies: companies.get(p.id)?.companies ?? [],
+        asked: companies.get(p.id)?.asked ?? 0,
         kind: p.kind,
         languages: p.languages,
         acceptance: s === undefined || s.submissions === 0 ? null : s.accepted / s.submissions,
@@ -602,7 +656,12 @@ export class PracticeService {
     const localized = want === undefined ? null : localizeProblem(found.problem, want);
     const problem = localized?.value ?? found.problem;
     const contest = found.contest;
-    const [stats, mine] = await Promise.all([this.#store.problemStats(site.orgId), this.#mine(site, learner, problem)]);
+    const [stats, mine, companies, potd] = await Promise.all([
+      this.#store.problemStats(site.orgId),
+      this.#mine(site, learner, problem),
+      this.#companies(site, learner),
+      this.#potdToday(site).catch(() => null),
+    ]);
     const s = stats.find((x) => x.problemId === problem.id);
     const running = this.#running(contest);
     const editorialOpen = this.#editorialOpen(problem, contest, mine);
@@ -615,6 +674,7 @@ export class PracticeService {
       editorialOpen ? this.#visuals.list(site.orgId, { kind: "problem", id: problem.id }) : [],
       this.#pictures(site, problem, [...questionTexts(question), editorial], questionFigures(question), problemMediaAccess(problem, editorialOpen), learner, lang),
     ]);
+    const extras = publicExtras({ ...EMPTY_PROBLEM_EXTRAS, hints: problem.hint.trim() === "" ? [] : [problem.hint] }, { editorialOpen, contestRunning: running });
     // Last, after every lock (D9): the markers of what is listed for a reader that draws them, else each one's alt.
     const served = (md: string) => servedMarkdown(md, { visuals, media }, lang, reading.embeds === true);
     return {
@@ -632,6 +692,21 @@ export class PracticeService {
       solvedBy: s?.solvedBy ?? 0,
       status: mine.some((m) => m.status === "passed") ? "solved" : mine.length > 0 ? "attempted" : null,
       contest: running && contest !== null ? { slug: contest.slug, title: contest.title, endsAt: contest.endsAt } : null,
+      // Seam (S0b): the author's first hint as the only rung, nothing else yet. Lane L4a projects the extras at
+      // publish (0100) and serves them here through publicExtras, with similar problems and reactions.
+      level: null,
+      companies: running ? [] : (companies.get(problem.id)?.companies ?? []),
+      hints: extras.hints,
+      hintCount: extras.hintCount,
+      predict: extras.predict,
+      doubts: extras.doubts,
+      facts: extras.facts,
+      followUps: extras.followUps,
+      approaches: extras.approaches,
+      video: extras.video,
+      similar: [],
+      reactions: { up: null, mine: 0 },
+      isPotd: !running && potd === problem.id,
       ...(localized === null ? {} : { textLanguage: localized.served, textLanguages: localized.available }),
     };
   }
@@ -700,6 +775,11 @@ export class PracticeService {
   }
 
   /** Where a problem's companies come from, for the list's filter. */
+  /** Where today's problem of the day comes from (Prep), for a problem page's tag. */
+  usePotd(potdToday: (site: PracticeSite) => Promise<string | null>): void {
+    this.#potdToday = potdToday;
+  }
+
   useCompanies(companies: ProblemCompanies): void {
     this.#companies = companies;
   }
@@ -948,9 +1028,13 @@ export class PracticeService {
     const solvedProblems = progress.solved.map((s) => bySlug.get(s.problemId)).filter((p): p is ProblemBrief => p !== undefined);
     const { current, longest } = streaks(progress.days, istDay(this.#now()));
     const rank = board.findIndex((r) => r.learnerId === learner.id);
+    const bySubject = Object.fromEntries(
+      PROGRESS_SUBJECTS.map((subject) => [subject, { solved: count(solvedProblems.filter((p) => subjectOf(p) === subject)), available: count(problems.filter((p) => subjectOf(p) === subject)) }]),
+    ) as unknown as ProgressView["bySubject"];
     return {
       solved: count(solvedProblems),
       available: count(problems),
+      bySubject,
       streak: current,
       longestStreak: longest,
       activeDays: progress.days.filter((d) => d.submitted > 0).length,

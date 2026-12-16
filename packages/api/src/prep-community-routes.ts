@@ -72,7 +72,14 @@ const experience = z.object({
 });
 const readiness = z.object({ solved: z.number(), of: z.number(), percent: z.number() });
 const logo = z.string().nullable().describe("The company's logo's address; null without one.");
-const companyCard = z.object({ slug: z.string(), name: z.string(), problems: z.number().describe("Problems asked in the last 180 days."), experiences: z.number(), logo });
+const companyCard = z.object({
+  slug: z.string(),
+  name: z.string(),
+  problems: z.number().describe("Problems asked in the last 180 days."),
+  experiences: z.number(),
+  logo,
+  region: z.enum(["global", "india"]).describe("The practice page's company panel shows global or Indian companies."),
+});
 const companyPage = z.object({
   slug: z.string(),
   name: z.string(),

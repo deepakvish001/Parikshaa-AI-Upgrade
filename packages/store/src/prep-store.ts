@@ -755,6 +755,14 @@ export class PrepStore {
 
   // --- a lesson's quiz -------------------------------------------------------------------------------
 
+  /** How many questions each lesson's quiz asks, by lesson id (a lesson with none is not in it). */
+  async lessonQuizCounts(scope: PracticeScope): Promise<ReadonlyMap<string, number>> {
+    const rows = await scoped(this.#sql, scope, (tx) =>
+      tx.query<{ lesson_id: string; n: number }>(`SELECT lesson_id, count(*)::int AS n FROM prep_lesson_quiz WHERE org_id = $1 GROUP BY lesson_id`, [scope.orgId]),
+    );
+    return new Map(rows.map((r) => [r.lesson_id, r.n]));
+  }
+
   /** The problems a lesson's quiz asks, in order. */
   async lessonQuiz(scope: PracticeScope, lessonId: string): Promise<readonly string[]> {
     return scoped(this.#sql, scope, async (tx) =>

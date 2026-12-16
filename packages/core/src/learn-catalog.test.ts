@@ -162,7 +162,9 @@ describe("the built-in launch catalog (learn-catalog-default.ts)", () => {
       expect(sections.map((s) => (s.source as { stage: string }).stage), c.slug!).toEqual(stages.slice(stages.indexOf(source.from), stages.indexOf(source.to) + 1));
       for (const s of sections) expect(s.translations["hi-Latn"]?.title).toBe(curriculum.levels.find((l) => l.id === (s.source as { stage: string }).stage)!.title);
     }
-    expect(nodes.filter((n) => n.kind === "section")).toHaveLength(13 + 13 + 4 + 4 + 5 + 5 + 4 + 4);
+    expect(nodes.filter((n) => n.kind === "section")).toHaveLength(13 + 13 + 4 + 4 + 5 + 5 + 4 + 4 + 13);
+    const sheet = nodes.find((n) => n.kind === "sheet")!;
+    expect(nodes.filter((n) => n.parentId === sheet.id).map((s) => (s.source as { stage: string }).stage)).toEqual(stages);
   });
 
   it("is a right tree: every node passes the checks under its parent, slugs are unique per kind, cards point at courses and sheets", () => {
