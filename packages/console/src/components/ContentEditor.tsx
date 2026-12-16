@@ -13,7 +13,15 @@ const ContentForm = lazy(() => import("./ContentForm.tsx").then((m) => ({ defaul
  * null is a new one. TP1 S0c's stub, a lazy chunk of its own (Practice.tsx), with the form view a further chunk;
  * lanes L6 (JSON) and L7 (form) build it, keeping these props.
  */
-export function ContentEditor({ item }: { readonly client: ConsoleClient; readonly can: ContentCan; readonly item: ContentRef | null; readonly onDone: () => void }) {
+export function ContentEditor({
+  item,
+}: {
+  readonly client: ConsoleClient;
+  readonly can: ContentCan;
+  readonly item: ContentRef | null;
+  /** Leave the editor: with the item saved (a new one's address once it has one), or null for nothing saved. */
+  readonly onDone: (saved: ContentRef | null) => void;
+}) {
   return (
     <section className="card" aria-label="Content editor">
       <EmptyState icon={PencilLine}>The editor opens soon.</EmptyState>
