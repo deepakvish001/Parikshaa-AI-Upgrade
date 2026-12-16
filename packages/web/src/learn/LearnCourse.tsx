@@ -29,7 +29,7 @@ import { deviceStore } from "./flag.ts";
 import { ArrowRight, BookOpen, CodeXml, icon } from "./icons.tsx";
 import { LAUNCH_TRACK } from "./launch.ts";
 import { COURSE_SCREEN, screenById, type Tri } from "./screens.ts";
-import { A, D, fill } from "./text.ts";
+import { A, D, fill, T } from "./text.ts";
 import "./learn-course.css";
 
 /**
@@ -806,5 +806,28 @@ function ChaptersCard({ module, next, at }: { readonly module: CourseModule; rea
         })}
       </ol>
     </section>
+  );
+}
+
+/** A screen Learn's settings mark "Soon": its name, that it is coming, and the way home. */
+export function SoonPage({ id, home }: { readonly id: string; readonly home: string }) {
+  const { t } = useLearn();
+  const screen = screenById(id)!;
+  const to = screenById(home);
+  return (
+    <div className="ln-placeholder">
+      <h1 className="ln-page-h1">{t(screen.title)}</h1>
+      <Empty
+        title={t(T.soonTitle)}
+        body={t(T.soonBody)}
+        action={
+          to === undefined ? undefined : (
+            <ScreenLink to={to.id} className="ln-btn ln-btn-pri">
+              {t(to.title)}
+            </ScreenLink>
+          )
+        }
+      />
+    </div>
   );
 }

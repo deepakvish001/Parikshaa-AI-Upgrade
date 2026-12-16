@@ -1,4 +1,4 @@
-import type { CandidateQuestion } from "@parikshaa/core/browser";
+import type { CandidateQuestion, LiveAnnouncement } from "@parikshaa/core/browser";
 import { ApiError, type RunOutcome, type SubmitOutcome } from "../api.ts";
 import type { ContestCard } from "../contest/client.ts";
 import { keepQueued, ownerOf, queuedAnswers, queuedOffline } from "./offline-queue.ts";
@@ -356,6 +356,21 @@ export class PracticeClient {
 
   site(): Promise<Site> {
     return this.#request("");
+  }
+
+  /** Learn's settings (migration 0097): screens on, off or Soon, streak and coin rules. Open; as stored, unchecked (normalizeLearnConfig reads it). */
+  learnConfig(): Promise<unknown> {
+    return this.#request("/learn-config");
+  }
+
+  /** Learn's announcement to show now (migration 0098), for this learner; null when none. Open. */
+  async announcement(): Promise<LiveAnnouncement | null> {
+    return (await this.#request<{ announcement: LiveAnnouncement | null }>("/announcement")).announcement;
+  }
+
+  /** This learner closes it, on every device (signed in only; signed out, Learn keeps it on the device). */
+  async dismissAnnouncement(id: string): Promise<void> {
+    await this.#post(`/announcements/${encodeURIComponent(id)}/dismiss`);
   }
 
   signInOptions(): Promise<SignInOptions> {

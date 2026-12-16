@@ -151,7 +151,8 @@ describe("Learn v2's shell", () => {
     expect(window.location.pathname).toBe(`/practice/${SITE}/roadmap`);
     expect(screen.getByRole("heading", { level: 1, name: "Roadmaps" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Role roadmap you can follow" })).toBeInTheDocument();
-    expect(screen.getByText("Step 2 connects this to real data.")).toBeInTheDocument();
+    expect(screen.getByText("This part opens soon. Until then, Today has your next step.")).toBeInTheDocument();
+    expect(screen.queryByText(/Step 2 connects/)).toBeNull();
     expect(screen.getByRole("main")).toHaveFocus();
     expect(within(sideNav()).getByRole("link", { name: "Roadmaps" })).toHaveAttribute("aria-current", "page");
     expect(screen.queryByRole("complementary", { name: en(T.rail) })).not.toBeInTheDocument();
