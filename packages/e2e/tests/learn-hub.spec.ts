@@ -7,8 +7,9 @@ import { seedLearnLaunch } from "./learn-day.js";
  * built-in launch catalog's hub, its headline, its one roadmap's four steps (a language first, then DSA, then
  * competing, then everything in one), the courses S0 and S1 make live as links to their pages (C++ and Java from
  * zero, the two tracks), the DSA and CP courses as "Coming soon" cards, and where the learner is. The Roadmaps
- * screen is off in launch mode, so the full app is asked for (`?learn_full=1`). At a laptop's width and a phone's,
- * axe finds nothing serious or critical. Its images are in learn.visual.ts (`learn-roadmap-*`).
+ * screen is off in launch mode, so the full app is asked for (`?learn_full=1`), and Learn v2 too (`?learn_v2=1`: the
+ * e2e build has the flag off, so a fresh browser gets the old Practice app). At a laptop's width and a phone's, axe
+ * finds nothing serious or critical. Its images are in learn.visual.ts (`learn-roadmap-*`).
  */
 let SITE = "";
 let session = "";
@@ -35,7 +36,7 @@ for (const [name, viewport] of [
   test(`the launch hub on ${name}: its steps in order, the live courses to open, the rest coming soon`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${SITE}.session`, session]);
-    await page.goto(`/practice/${SITE}/roadmap?learn_full=1`);
+    await page.goto(`/practice/${SITE}/roadmap?learn_v2=1&learn_full=1`);
     await expect(page.getByRole("heading", { level: 1, name: "Courses" })).toBeVisible();
     const steps = page.getByRole("list", { name: "Steps" }).locator(":scope > li");
     await expect(steps.locator("h2")).toHaveText(["Step 1: Start with a language", "Step 2: Learn DSA", "Step 3: Compete", "Step 4: Everything in one"]);
@@ -62,11 +63,11 @@ for (const [name, viewport] of [
 }
 
 test("the hub's own address opens it, and an address that is no hub says so", async ({ page }) => {
-  await page.goto(`/practice/${SITE}/roadmap/learn?learn_full=1`);
+  await page.goto(`/practice/${SITE}/roadmap/learn?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: "Courses" })).toBeVisible();
   // Signed out: the way to sign in that comes back here.
   await expect(page.getByRole("link", { name: "Sign in to keep your progress" })).toHaveAttribute("href", `/practice/${SITE}/signin?next=roadmap`);
-  await page.goto(`/practice/${SITE}/roadmap/nope`);
+  await page.goto(`/practice/${SITE}/roadmap/nope?learn_v2=1`);
   await expect(page.getByRole("heading", { level: 2, name: "No roadmap at this address" })).toBeVisible();
   await expect(page.getByRole("link", { name: "See the roadmaps" })).toHaveAttribute("href", `/practice/${SITE}/roadmap`);
 });
