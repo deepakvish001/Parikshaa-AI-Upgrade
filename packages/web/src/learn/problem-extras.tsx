@@ -2,11 +2,13 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import type { Difficulty, Problem } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { useLearnConfig, useLearnData, useReaction } from "./data.tsx";
+import { useLearnConfig } from "./data.tsx";
 import { Building2, icon, Lightbulb, Timer } from "./icons.tsx";
 import { courseFromAddress } from "./launch.ts";
-import { useSequence, type Sequence, type SequenceStep } from "./sequence.ts";
+import { sequenceFromAddress, useSequence, type Sequence, type SequenceStep } from "./sequence.ts";
 import { langOf } from "./text-lang.ts";
+import { Reactions } from "./reactions.tsx";
+import { VideoEmbed } from "./video-embed.tsx";
 import { fill } from "./text.ts";
 import { RichText } from "./visuals.tsx";
 
@@ -44,10 +46,6 @@ export const PX = {
   similar: "Similar problems",
   solved: "Solved",
   tried: "Tried",
-  like: "Like",
-  dislike: "Dislike",
-  likes: "{n} likes",
-  reactFailed: "Could not save that just now. Nothing else is lost; try again.",
   report: "Report a mistake",
   reportSubject: "A mistake in the problem {slug}",
   order: "Where this problem sits",
@@ -67,24 +65,8 @@ export const PX = {
   time: "Time",
   space: "Space",
   idea: "The idea",
-  video: "Watch the solution video",
-  videoNote: "Opens in a new tab.",
 } as const;
 
-const ThumbsUp = icon(
-  "thumbs-up",
-  <>
-    <path d="M7 10v12" />
-    <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
-  </>,
-);
-const ThumbsDown = icon(
-  "thumbs-down",
-  <>
-    <path d="M17 14V2" />
-    <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z" />
-  </>,
-);
 const Flag = icon(
   "flag",
   <>
@@ -331,12 +313,13 @@ export function useLevelName(): { readonly levelName: (difficulty: Difficulty) =
 /* ---------------- the editorial's extras ---------------- */
 
 /**
- * Above the editorial, once it is open: each approach's time and space in one table, and the solution video as a link
- * (the API sends both only then). The video opens in a new tab; playing it inside Learn is the lesson player's
- * (video-embed, lane L3), to be shared here when that lands.
+ * Above the editorial, once it is open: each approach's time and space in one table, and the solution video (the API
+ * sends both only then), played inside Learn from a host the site allows (learn-config `video.hosts`), else a link
+ * out: the lesson player's video-embed.tsx (TP1 L3).
  */
 export function EditorialExtras({ problem }: { readonly problem: Problem }) {
   const id = useId();
+  const { config } = useLearnConfig();
   const approaches = problem.approaches ?? [];
   const video = problem.video ?? null;
   if (approaches.length === 0 && video === null) return null;
@@ -372,63 +355,22 @@ export function EditorialExtras({ problem }: { readonly problem: Problem }) {
           </div>
         </section>
       )}
-      {video === null || !/^https:\/\//.test(video.url) ? null : (
-        <p className="lw-ed-video">
-          <a className="ln-btn ln-btn-sm" href={video.url} target="_blank" rel="noopener noreferrer">
-            <Play aria-hidden="true" />
-            {PX.video}
-            <span className="ln-sr"> ({PX.videoNote})</span>
-          </a>
-        </p>
-      )}
+      {video === null ? null : <VideoEmbed url={video.url} title={problem.title} hosts={config.video.hosts} className="lw-ed-video" />}
     </div>
   );
 }
 
-/* ---------------- likes ---------------- */
-
-function Reactions({ problem }: { readonly problem: Problem }) {
-  const { notify } = useLearn();
-  const { signedIn } = useLearnData();
-  const react = useReaction("problem", problem.slug);
-  const view = react.data ?? problem.reactions;
-  if (view === undefined) return null;
-  const count = view.up === null ? null : <span className="lw-react-n">{view.up}</span>;
-  if (!signedIn) {
-    return count === null ? null : (
-      <span className="lw-react lw-small ln-faint">
-        <ThumbsUp aria-hidden="true" />
-        <span className="ln-sr">{fill(PX.likes, { n: view.up ?? 0 })}</span>
-        <span aria-hidden="true">{count}</span>
-      </span>
-    );
-  }
-  const send = (value: -1 | 0 | 1) =>
-    react.mutate(value, {
-      onError: () => notify({ tone: "error", text: PX.reactFailed }),
-    });
-  return (
-    <span className="lw-react">
-      <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" aria-pressed={view.mine === 1} disabled={react.isPending} onClick={() => send(view.mine === 1 ? 0 : 1)}>
-        <ThumbsUp aria-hidden="true" />
-        {PX.like}
-        {count === null ? null : (
-          <>
-            <span aria-hidden="true">{count}</span>
-            <span className="ln-sr"> ({fill(PX.likes, { n: view.up ?? 0 })})</span>
-          </>
-        )}
-      </button>
-      <button type="button" className="ln-icon-btn ln-sm" aria-pressed={view.mine === -1} disabled={react.isPending} aria-label={PX.dislike} title={PX.dislike} onClick={() => send(view.mine === -1 ? 0 : -1)}>
-        <ThumbsDown aria-hidden="true" />
-      </button>
-    </span>
-  );
-}
+/** Where signing in comes back to: the problem, in the course it was opened in. */
+const problemNext = (slug: string): string => {
+  const course = courseFromAddress();
+  const seq = sequenceFromAddress();
+  const kept = [course === null ? null : `course=${course}`, seq === null ? null : `seq=${seq}`].filter((x) => x !== null);
+  return `problems/${slug}${kept.length === 0 ? "" : `?${kept.join("&")}`}`;
+};
 
 /* ---------------- the order the problem was opened in ---------------- */
 
-/** The course or track the problem was opened in, from the address; null when it was opened on its own. */
+/** The course, track or sheet (`?seq=`) the problem was opened in, from the address; null when it was opened on its own. */
 interface Place {
   readonly course: string | null;
   readonly track: string | null;
@@ -437,7 +379,8 @@ function placeOfAddress(): Place | null {
   const course = courseFromAddress();
   const raw = new URLSearchParams(window.location.search).get("track");
   const track = raw !== null && /^[a-z0-9][a-z0-9-]{0,40}$/.test(raw) ? raw : null;
-  return course === null && track === null ? null : { course, track };
+  // Opened from a sheet's Focus mode (`?seq=`): useSequence walks that sheet's order itself.
+  return course === null && track === null && sequenceFromAddress() === null ? null : { course, track };
 }
 
 /** The neighbours in that order (sequence.ts); null while it loads or when the problem is not in it. */
@@ -482,7 +425,8 @@ export function StatementFoot({ problem }: { readonly problem: Problem }) {
   const email = config.supportEmail;
   return (
     <div className="lw-foot">
-      <Reactions problem={problem} />
+      {/* Like and dislike: the lesson's own (reactions.tsx, TP1 L3); none from a server before TP1. */}
+      {problem.reactions === undefined ? null : <Reactions kind="problem" slug={problem.slug} view={problem.reactions} next={problemNext(problem.slug)} />}
       <span className="ln-grow" />
       {email === null ? null : (
         <a className="ln-btn ln-btn-ghost ln-btn-sm" href={`mailto:${email}?subject=${encodeURIComponent(fill(PX.reportSubject, { slug: problem.slug }))}`}>

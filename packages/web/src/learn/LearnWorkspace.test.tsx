@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Problem, Verdict } from "../practice/client.ts";
 import { DRY_RUN_FIXTURES } from "@parikshaa/brand/dryrun-fixtures";
 import { bilingual, fakeApi, PLUS_SOON, renderLearn, SESSION, SITE, visualDoc, visualOf, type FakeApi } from "./fake-api.tsx";
+import { CATALOG, COURSE_CPP } from "./fixtures-tp1.ts";
 import { LW, statementBody, verdictWord } from "./LearnWorkspace.tsx";
 import { T } from "./text.ts";
 
@@ -642,6 +643,8 @@ describe("the problem workspace", () => {
 
   it("opened in a course from a link: back goes to the course, and signing in comes back to the problem in it", async () => {
     localStorage.removeItem(SESSION);
+    // The site's catalog has the course (the shell checks `?course=` against it: catalog-id.ts useCourseIdValid).
+    api.routes["GET /practice/demo/catalog"] = () => ({ body: { ...CATALOG, courses: [...CATALOG.courses, { ...COURSE_CPP, slug: "java", title: "Java from zero", label: "Java" }] } });
     at("/problems/pair-sum?course=java");
     await workspace();
     expect(screen.getByRole("link", { name: en(LW.back) })).toHaveAttribute("href", `/practice/${SITE}/course/java`);
@@ -652,6 +655,14 @@ describe("the problem workspace", () => {
     at("/problems/pair-sum?course=nope-java");
     await workspace();
     expect(screen.getByRole("link", { name: en(LW.back) })).toHaveAttribute("href", `/practice/${SITE}/practice`);
+  });
+
+  it("opened from a sheet's Focus mode (`?seq=`): \"Back to list\" goes to the sheet, and signing in keeps it", async () => {
+    localStorage.removeItem(SESSION);
+    at("/problems/pair-sum?seq=dsa-sheet");
+    await workspace();
+    expect(screen.getByRole("link", { name: en(LW.backToList) })).toHaveAttribute("href", `/practice/${SITE}/sheet/dsa-sheet`);
+    expect(screen.getByRole("link", { name: en(LW.signInToRun) })).toHaveAttribute("href", `/practice/${SITE}/signin?next=${encodeURIComponent("problems/pair-sum?seq=dsa-sheet")}`);
   });
 
   it("offers the statement's reading language in the problem pane's head (EN | HG), and the statement follows it", async () => {

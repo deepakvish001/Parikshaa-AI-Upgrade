@@ -6,10 +6,10 @@ import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import { LearnProvider, ScreenLink, useLearn, type LearnState, type Notice, type SahayakAbout } from "./context.tsx";
 import { DEFAULT_LEARN_CONFIG, type LearnConfig } from "@parikshaa/core/browser";
-import { LearnDataProvider, Loading, SignedOut, SoonTag, useAiSoon, useLearnConfig, useLearnData, useMe, useSignInOptions } from "./data.tsx";
+import { LearnDataProvider, Loading, SignedOut, SoonTag, useAiSoon, useLearnConfig, useLearnData, useMe, useReadingGate, useSignInOptions } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { Search, Sparkles, Target } from "./icons.tsx";
-import { courseIdValid } from "./catalog-id.ts";
+import { useCourseIdValid } from "./catalog-id.ts";
 import { courseFromAddress, FULL_CONFIG, homeOf, LAUNCH_HOME, launchRoute, launchShows, learnFullOn, placeQuery, screenSetting } from "./launch.ts";
 import { EDITORIAL_ROUTE, LEARN_GROUPS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen, type Tri } from "./screens.ts";
 import { A, AI, D, fill, T, useLearnLang } from "./text.ts";
@@ -200,11 +200,25 @@ function openingPath(site: string, arrived: ReturnType<typeof useLearnData>["arr
   return window.location.pathname;
 }
 
+/**
+ * A problem's workspace, with the way back: where the learner came from; opened straight from a link in a course
+ * (`?course=`), that course, checked against the site's catalog (`useCourseIdValid`, TP1 L2a: it reads Learn's data,
+ * so it lives inside the provider), else the home screen.
+ */
+function FocusWorkspace({ slug, from, launch, ai, setAi }: { readonly slug: string; readonly from: string | null; readonly launch: boolean; readonly ai: boolean; readonly setAi: (open: boolean) => void }) {
+  const [inCourse] = useState(courseFromAddress);
+  const inCourseOk = useCourseIdValid(inCourse);
+  const back = from ?? (inCourseOk && inCourse !== null ? `course/${inCourse}` : launch ? LAUNCH_HOME : "practice");
+  return <Workspace slug={slug} more={<MoreMenu />} back={back} ai={ai} setAi={setAi} />;
+}
+
 function Shell({ site, forced }: { readonly site: string; readonly forced: LearnConfig | null }) {
   const { lang, t } = useLearnLang();
   const [theme, setTheme] = useLearnTheme();
   const { signedIn, arrived, client } = useLearnData();
   const read = useLearnConfig(forced === null);
+  // The site's `reading.hinglish`, read once for the whole page: off, every content read asks for English and no switch shows (TP1 L3).
+  useReadingGate();
   const config = forced ?? read.config;
   const settled = forced !== null || read.settled;
   const launch = config.launch;
@@ -332,9 +346,6 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
 
   const focus = route === null ? null : FOCUS.exec(route);
   if (focus !== null) {
-    // Back from a problem: where the learner came from; opened straight from a link in a course (`?course=`), that course.
-    const inCourse = courseFromAddress();
-    const back = from ?? (courseIdValid(inCourse) ? `course/${inCourse}` : launch ? LAUNCH_HOME : "practice");
     return (
       <LearnProvider value={state}>
         <div className="ln-app ln-focus" lang="en">
@@ -351,7 +362,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
           <main id="ln-main" ref={main} tabIndex={-1} className="ln-focus-main">
             {noticeLine}
             <Suspense fallback={<Loading shape="workspace" />}>
-              <Workspace key={focus[1]} slug={focus[1]!} more={<MoreMenu />} back={back} ai={ai} setAi={setAi} />
+              <FocusWorkspace key={focus[1]} slug={focus[1]!} from={from} launch={launch} ai={ai} setAi={setAi} />
             </Suspense>
           </main>
         </div>

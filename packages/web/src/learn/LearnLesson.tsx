@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Empty } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
 import { ApiError } from "../api.ts";
-import type { Lesson, QuizResult, ReactionView, TrackItem, TrackView } from "../practice/client.ts";
+import type { Lesson, QuizResult, TrackItem, TrackView } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { trackOf, useCourseDef, type CourseDef } from "./catalog.ts";
 import { courseTrack, forLanguage, inLanguageQuiz, type CodeLang } from "./courses.ts";
@@ -17,7 +17,7 @@ import { langOf, useTextLang } from "./text-lang.ts";
 import { TextLangSwitch, useReadingGate } from "./TextLang.tsx";
 import { LessonTree } from "./lesson-tree.tsx";
 import { Reactions } from "./reactions.tsx";
-import { stepPath, useSequence } from "./sequence.ts";
+import { sequenceFromAddress, stepPath, useSequence } from "./sequence.ts";
 import { goTo, Toc, TOC, type TocEntry } from "./toc.tsx";
 import { VideoEmbed } from "./video-embed.tsx";
 import { OptionText, QuestionFigures, questionSources, RichSourcesProvider, RichText, sourcesOf, useRichSources, type CodeAction } from "./visuals.tsx";
@@ -69,6 +69,7 @@ import "./learn-lesson.css";
 
 export const LL = {
   minutes: ["{n} min read"],
+  backToList: ["Back to list"],
   where: ["Module {m} · item {i} of {n}"],
   done: ["Mark as done"],
   doneAlready: ["Done"],
@@ -484,11 +485,15 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
   const lang = langOf(lesson.textLanguage);
   // Where signing in comes back to: this lesson, in the sheet and the course it is read in.
   const sheet = trackFromAddress();
-  const kept = [sheet === null ? null : `track=${sheet}`, inCourse === null ? null : `course=${inCourse}`].filter((x) => x !== null);
+  // Opened from a sheet's Focus mode (`?seq=<sheet>`, sequence.ts; TP1 L2b): before and next follow that sheet, and the way back is to it.
+  const seq = sequenceFromAddress();
+  const kept = [sheet === null ? null : `track=${sheet}`, inCourse === null ? null : `course=${inCourse}`, seq === null ? null : `seq=${seq}`].filter((x) => x !== null);
   const next = `lessons/${lesson.slug}${kept.length === 0 ? "" : `?${kept.join("&")}`}`;
-  // The way back: to the course it is read in; in launch mode, else, to the Courses page; else to its sheet.
+  // The way back: to the sheet it was opened from; else to the course it is read in; in launch mode, else, to the
+  // Courses page; else to its track's sheet.
   const back =
-    course !== null ? { to: `course/${course.id}`, label: t(course.title) }
+    seq !== null ? { to: `sheet/${seq}`, label: t(LL.backToList) }
+    : course !== null ? { to: `course/${course.id}`, label: t(course.title) }
     : track.data === undefined ? null
     : launch ? { to: LAUNCH_HOME, label: t(screenById(LAUNCH_HOME)!.title) }
     : { to: `sheet/${encodeURIComponent(track.data.slug)}`, label: track.data.title };
@@ -502,7 +507,7 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
     box.scrollIntoView?.({ block: "start", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true ? "auto" : "smooth" });
     box.focus({ preventScroll: true });
   };
-  const reactions = (lesson as Lesson & { readonly reactions?: ReactionView }).reactions;
+  const reactions = lesson.reactions;
   const treeTitle = course !== null ? t(course.title) : (track.data?.title ?? null);
   const tree =
     held === undefined || track.data === undefined || treeTitle === null ? null : (onFollow?: () => void) => (

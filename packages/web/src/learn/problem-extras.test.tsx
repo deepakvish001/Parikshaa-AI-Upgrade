@@ -10,6 +10,8 @@ import { LW } from "./LearnWorkspace.tsx";
 import { PREDICT } from "./predict.tsx";
 import { sharedKey } from "./solutions.tsx";
 import { clock, PX } from "./problem-extras.tsx";
+import { RX } from "./reactions.tsx";
+import { VE } from "./video-embed.tsx";
 
 /**
  * A problem's extras in the workspace (TP1 L4b: #44, #45, #47, #48) against the fake API's problem with every extra
@@ -197,28 +199,29 @@ describe("the statement's foot and the focus bar's middle", () => {
     await waitFor(() => expect(within(statement).getByRole("button", { name: /^Like/ })).toHaveAttribute("aria-pressed", "false"));
     expect(api.calls.find((c) => c.method === "PUT" && c.path.endsWith("/reaction"))?.body).toEqual({ value: 0 });
     api.routes["PUT /practice/demo/problems/two-sum/reaction"] = () => ({ body: { up: 119, mine: -1 } });
-    await userEvent.click(within(statement).getByRole("button", { name: PX.dislike }));
-    await waitFor(() => expect(within(statement).getByRole("button", { name: PX.dislike })).toHaveAttribute("aria-pressed", "true"));
+    await userEvent.click(within(statement).getByRole("button", { name: RX.dislike[0] }));
+    await waitFor(() => expect(within(statement).getByRole("button", { name: RX.dislike[0] })).toHaveAttribute("aria-pressed", "true"));
   });
 
-  it("below the site's floor no count shows; signed out only a count, no buttons", async () => {
+  it("below the site's floor no count shows", async () => {
     withProblem({ reactions: { up: null, mine: 0 } });
     const statement = await workspace();
-    expect(await within(statement).findByRole("button", { name: PX.like })).not.toHaveTextContent(/\d/);
+    expect(await within(statement).findByRole("button", { name: RX.like[0] })).not.toHaveTextContent(/\d/);
   });
 
-  it("signed out: the count, no buttons", async () => {
+  it("signed out: the count on the like, and a press asks to sign in (nothing is sent)", async () => {
     localStorage.removeItem(SESSION);
     const statement = await workspace();
-    expect(await within(statement).findByText("120 likes")).toBeInTheDocument();
-    expect(within(statement).queryByRole("button", { name: /^Like/ })).toBeNull();
+    const like = await within(statement).findByRole("button", { name: /^Like, 120 likes$/ });
+    await userEvent.click(like);
+    expect(api.calls.find((c) => c.method === "PUT" && c.path.endsWith("/reaction"))).toBeUndefined();
   });
 
   it("says when a like could not be saved", async () => {
     api.routes["PUT /practice/demo/problems/two-sum/reaction"] = () => ({ status: 500, body: { error: "internal" } });
     const statement = await workspace();
     await userEvent.click(await within(statement).findByRole("button", { name: /^Like/ }));
-    expect(await screen.findByText(PX.reactFailed)).toBeInTheDocument();
+    expect(await screen.findByText(RX.failed[0])).toBeInTheDocument();
   });
 
   it("\"Report a mistake\" only when the site gives an address, as an email about this problem", async () => {
@@ -462,9 +465,8 @@ describe("the editorial's extras", () => {
     const table = await screen.findByRole("table");
     expect(within(table).getByRole("rowheader", { name: "Optimal" })).toBeInTheDocument();
     expect(within(table).getAllByText("O(n)")).toHaveLength(2);
-    const video = screen.getByRole("link", { name: /Watch the solution video/ });
-    expect(video).toHaveAttribute("href", PROBLEM_EXTRAS.video!.url);
-    expect(video).toHaveAttribute("target", "_blank");
+    // The lesson player's video (video-embed.tsx): a host the site allows plays inside Learn once pressed.
+    expect(screen.getByRole("button", { name: new RegExp(VE.play[0]) })).toBeInTheDocument();
     expect(await violations(screen.getByRole("tabpanel", { name: LW.tabEditorial[0] }))).toEqual([]);
   });
 });

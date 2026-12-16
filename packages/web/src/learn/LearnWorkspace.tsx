@@ -14,6 +14,7 @@ import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, Sparkles, Table2, U
 import { forLanguage, type CodeLang } from "./code-language.ts";
 import { codeLangOf } from "./catalog-id.ts";
 import { courseFromAddress } from "./launch.ts";
+import { sequenceFromAddress } from "./sequence.ts";
 import { PROBLEM_SCREEN, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
@@ -69,6 +70,7 @@ import "./learn-workspace.css";
 
 export const LW = {
   back: ["Back"],
+  backToList: ["Back to list"],
   problem: ["Problem"],
   code: ["Code"],
   answer: ["Answer"],
@@ -308,7 +310,9 @@ const useCourseLang = (): CodeLang | null => useState(() => codeLangOf(courseFro
 /** Where signing in comes back to: the problem, in the course it was opened in. */
 const problemNext = (slug: string): string => {
   const course = courseFromAddress();
-  return `problems/${slug}${course === null ? "" : `?course=${course}`}`;
+  const seq = sequenceFromAddress();
+  const kept = [course === null ? null : `course=${course}`, seq === null ? null : `seq=${seq}`].filter((x) => x !== null);
+  return `problems/${slug}${kept.length === 0 ? "" : `?${kept.join("&")}`}`;
 };
 
 /** A verdict's name: the judge's statuses, and a word for any it may add later; on SQL a runtime error is the query's. */
@@ -343,12 +347,15 @@ export interface WorkspaceProps {
 export function Workspace({ slug, more, back, ai, setAi }: WorkspaceProps) {
   const { t, href, go } = useLearn();
   const problem = useProblem(slug);
+  // Opened from a sheet's Focus mode (`?seq=<sheet>`, sequence.ts; TP1 L2b): "Back to list", to that sheet.
+  const [seq] = useState(sequenceFromAddress);
+  const to = seq === null ? back : `sheet/${seq}`;
   const backLink: KitLink = {
-    href: href(back),
-    label: t(LW.back),
+    href: href(to),
+    label: t(seq === null ? LW.back : LW.backToList),
     onNavigate: (event) => {
       event.preventDefault();
-      go(back);
+      go(to);
     },
   };
   const bar = (title: string, sub?: string, right?: ReactNode, center?: ReactNode) => (

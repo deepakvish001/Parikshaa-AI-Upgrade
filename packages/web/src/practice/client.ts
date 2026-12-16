@@ -1168,6 +1168,8 @@ export interface Lesson {
   readonly textLanguage?: TextLanguage;
   /** The reading languages this lesson has. */
   readonly textLanguages?: readonly TextLanguage[];
+  /** Its likes and the learner's own (TP1 L4a; PUT …/reaction). Absent from a server that predates them. */
+  readonly reactions?: ReactionView;
 }
 
 export interface QuizResult {

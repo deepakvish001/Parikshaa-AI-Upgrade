@@ -518,6 +518,14 @@ describe("a lesson read in a course (?course=)", () => {
     expect(await screen.findByRole("link", { name: "Sign in" })).toHaveAttribute("href", `/practice/${SITE}/signin?next=${encodeURIComponent("lessons/hello-world-in-studio?track=dsa-cp&course=java")}`);
   });
 
+  it("opened from a sheet's Focus mode (`?seq=`): \"Back to list\" goes to the sheet, and signing in keeps it", async () => {
+    localStorage.removeItem(SESSION);
+    at("/lessons/hello-world-in-studio?track=dsa-cp&seq=dsa-sheet");
+    renderLearn(SITE, { launch: true });
+    expect(await screen.findByRole("link", { name: en(LL.backToList) })).toHaveAttribute("href", `/practice/${SITE}/sheet/dsa-sheet`);
+    expect(await screen.findByRole("link", { name: "Sign in" })).toHaveAttribute("href", `/practice/${SITE}/signin?next=${encodeURIComponent("lessons/hello-world-in-studio?track=dsa-cp&seq=dsa-sheet")}`);
+  });
+
   it("a missing lesson in launch mode offers the courses", async () => {
     at("/lessons/gone?course=cpp");
     renderLearn(SITE, { launch: true });
