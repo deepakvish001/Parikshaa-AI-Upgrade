@@ -1,5 +1,7 @@
-import { LAUNCH_COURSES } from "@parikshaa/core/browser";
+import { useEffect } from "react";
+import { LAUNCH_COURSES, type CatalogIndex } from "@parikshaa/core/browser";
 import type { CodeLang } from "./code-language.ts";
+import { useCatalogWhen, useLearnData } from "./data.tsx";
 import { langOfCourse } from "./launch.ts";
 
 /**
@@ -11,6 +13,27 @@ import { langOfCourse } from "./launch.ts";
 
 /** Where this device keeps the last catalog it read for a site (catalog.ts writes it). */
 export const catalogKey = (site: string): string => `parikshaa.learn.catalog.${site}`;
+
+/**
+ * The catalog without the learner's own data (each card's `progress`), as this device keeps it: the copy is the site's,
+ * shared by whoever uses the device, so a signed-out visitor or the next learner never sees another's progress.
+ */
+export function withoutLearner(index: CatalogIndex): CatalogIndex {
+  return {
+    ...index,
+    courses: index.courses.map((c) => (c.progress === null ? c : { ...c, progress: null })),
+    sheets: index.sheets.map((s) => (s.progress === null ? s : { ...s, progress: null })),
+  };
+}
+
+/** Keep a site's catalog on this device for the next visit and the shell's checks (without the learner's data). */
+export function keepCatalog(site: string, index: CatalogIndex): void {
+  try {
+    localStorage.setItem(catalogKey(site), JSON.stringify(withoutLearner(index)));
+  } catch {
+    // Not kept: the next visit waits for the site's answer.
+  }
+}
 
 /** What a course's slug may be (core CATALOG_SLUG; launch.ts `courseFromAddress` reads it so). */
 const SLUG = /^[a-z0-9][a-z0-9-]{0,40}$/;
@@ -59,6 +82,25 @@ function keptCourses(): Courses | null {
 /** Whether `id` names a course: one of the site's catalog as last read here, else of the built-in one (the shell's way back from a problem opened in one). */
 export function courseIdValid(id: string | null): id is string {
   return id !== null && SLUG.test(id) && (keptCourses() ?? BUILT_IN).has(id);
+}
+
+/**
+ * Whether `id` names one of the site's courses, for the shell's way back from a problem opened in a course. First what
+ * this device knows (`courseIdValid`); when that has no copy of the site's catalog, or its copy lacks a slug-shaped
+ * `id` (a course added since, or a site that replaced the built-in courses), it reads the catalog, keeps the answer,
+ * and the answer decides. Until it comes, what the device knows.
+ */
+export function useCourseIdValid(id: string | null): boolean {
+  const { site } = useLearnData();
+  const known = courseIdValid(id);
+  const ask = id !== null && SLUG.test(id) && (!known || keptCourses() === null);
+  const query = useCatalogWhen(ask);
+  const fresh = ask && !query.isPlaceholderData ? query.data : undefined;
+  useEffect(() => {
+    if (fresh !== undefined) keepCatalog(site, fresh);
+  }, [fresh, site]);
+  if (fresh === undefined) return known;
+  return fresh.courses.some((c) => c.slug === id);
 }
 
 /** A course's one code language: the catalog's (the site's as last read here, else the built-in one), else from its slug (`cpp`, `java`, `…-cpp`, `…-java`), null for none. */

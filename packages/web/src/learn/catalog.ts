@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { CatalogIndex, CourseCard, CourseDetail } from "@parikshaa/core/browser";
-import { catalogKey } from "./catalog-id.ts";
+import { catalogKey, keepCatalog, withoutLearner } from "./catalog-id.ts";
 import { courseFromDetail, type CourseDef } from "./courses.ts";
 import { useCatalog, useCourseDetail, useLearnData } from "./data.tsx";
 import { LAUNCH_TRACK } from "./launch.ts";
@@ -16,14 +16,15 @@ import { LAUNCH_TRACK } from "./launch.ts";
  */
 
 export type { CourseDef };
-export { catalogKey, codeLangOf, courseIdValid } from "./catalog-id.ts";
+export { catalogKey, codeLangOf, courseIdValid, useCourseIdValid } from "./catalog-id.ts";
 
 function keptCatalog(site: string): CatalogIndex | undefined {
   try {
     const kept = localStorage.getItem(catalogKey(site));
     if (kept === null) return undefined;
     const index = JSON.parse(kept) as CatalogIndex;
-    return Array.isArray(index.courses) && Array.isArray(index.hubs) && Array.isArray(index.sheets) ? index : undefined;
+    // A copy kept before copies left the learner's data out loses it here too.
+    return Array.isArray(index.courses) && Array.isArray(index.hubs) && Array.isArray(index.sheets) ? withoutLearner(index) : undefined;
   } catch {
     return undefined;
   }
@@ -40,7 +41,8 @@ export interface CatalogRead {
 /**
  * The site's catalog (hubs, every course and sheet with its counts and the learner's progress, the default course).
  * Until it comes, the last copy this device read, so the Courses page does not flash empty; each answer is kept for
- * the next visit, where the shell reads the catalog's slugs too (catalog-id.ts).
+ * the next visit, where the shell reads the catalog's slugs too (catalog-id.ts). The copy has no learner's progress
+ * (the device may be shared): until the answer comes, cards show none.
  */
 export function useCatalogIndex(): CatalogRead {
   const { site } = useLearnData();
@@ -48,12 +50,7 @@ export function useCatalogIndex(): CatalogRead {
   const [kept] = useState(() => keptCatalog(site));
   const real = query.isPlaceholderData ? undefined : query.data;
   useEffect(() => {
-    if (real === undefined) return;
-    try {
-      localStorage.setItem(catalogKey(site), JSON.stringify(real));
-    } catch {
-      // Not kept: the next visit waits for the site's answer.
-    }
+    if (real !== undefined) keepCatalog(site, real);
   }, [real, site]);
   const index = query.data ?? kept;
   return { index, kept: query.data === undefined && kept !== undefined, query };

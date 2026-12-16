@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { catalogKey, codeLangOf, courseIdValid, trackOf, useCatalogIndex, useCourseDef } from "./catalog.ts";
+import { catalogKey, codeLangOf, courseIdValid, trackOf, useCatalogIndex, useCourseDef, useCourseIdValid } from "./catalog.ts";
 import { LearnProvider, type LearnState } from "./context.tsx";
 import { LearnDataProvider } from "./data.tsx";
 import { fakeApi, SITE, type FakeApi } from "./fake-api.tsx";
@@ -119,5 +119,61 @@ describe("the catalog facade", () => {
     expect(trackOf({ track: "sql" })).toBe("sql");
     expect(trackOf(null)).toBe(LAUNCH_TRACK);
     expect(trackOf(undefined)).toBe(LAUNCH_TRACK);
+  });
+
+  it("keeps no learner's progress on the device, so the next visitor sees none while the answer comes", async () => {
+    const mine = { ...CATALOG, courses: CATALOG.courses.map((c) => ({ ...c, progress: { done: 9, total: 25 } })), sheets: CATALOG.sheets.map((c) => ({ ...c, progress: { done: 3, total: 10 } })) };
+    api.routes["GET /practice/demo/catalog"] = () => ({ body: mine });
+    const first = renderHook(() => useCatalogIndex(), { wrapper: wrapper() });
+    await waitFor(() => expect(first.result.current.index?.courses[0]?.progress).toEqual({ done: 9, total: 25 }));
+    await waitFor(() => expect(localStorage.getItem(catalogKey(SITE))).not.toBeNull());
+    const kept = JSON.parse(localStorage.getItem(catalogKey(SITE)) ?? "null") as typeof CATALOG;
+    expect([...kept.courses, ...kept.sheets].map((c) => c.progress)).toEqual([...mine.courses, ...mine.sheets].map(() => null));
+    expect(kept.courses.map((c) => c.slug)).toEqual(CATALOG.courses.map((c) => c.slug));
+    first.unmount();
+    // Signed out on the same device, the site not answering yet: the kept copy shows, with no one's progress.
+    api.routes["GET /practice/demo/catalog"] = () => new Promise(() => undefined);
+    const next = renderHook(() => useCatalogIndex(), { wrapper: wrapper() });
+    expect(next.result.current.kept).toBe(true);
+    expect(next.result.current.index?.courses.map((c) => c.progress)).toEqual(CATALOG.courses.map(() => null));
+  });
+
+  it("drops the progress from a copy kept before copies left it out", () => {
+    const old = { ...CATALOG, courses: CATALOG.courses.map((c) => ({ ...c, progress: { done: 1, total: 2 } })), sheets: CATALOG.sheets.map((c) => ({ ...c, progress: { done: 1, total: 2 } })) };
+    localStorage.setItem(catalogKey(SITE), JSON.stringify(old));
+    api.routes["GET /practice/demo/catalog"] = () => new Promise(() => undefined);
+    const { result } = renderHook(() => useCatalogIndex(), { wrapper: wrapper() });
+    expect([...(result.current.index?.courses ?? []), ...(result.current.index?.sheets ?? [])].map((c) => c.progress)).toEqual([...old.courses, ...old.sheets].map(() => null));
+  });
+
+  it("checks a ?course= this device's copy does not know against the site's catalog, and keeps the answer", async () => {
+    // The device's copy is from before the staff added a course.
+    const before = { ...CATALOG, courses: CATALOG.courses.filter((c) => c.slug !== "cpp") };
+    localStorage.setItem(catalogKey(SITE), JSON.stringify(before));
+    expect(courseIdValid("cpp")).toBe(false);
+    const { result } = renderHook(() => ({ added: useCourseIdValid("cpp"), known: useCourseIdValid("track-cpp") }), { wrapper: wrapper() });
+    expect(result.current).toEqual({ added: false, known: true });
+    await waitFor(() => expect(result.current.added).toBe(true));
+    expect(result.current.known).toBe(true);
+    expect(courseIdValid("cpp")).toBe(true);
+  });
+
+  it("with no copy on the device, lets the site's catalog overrule the built-in courses", async () => {
+    // A site whose catalog replaced the built-in courses: `cp-java` is built in, but not the site's.
+    expect(courseIdValid("cp-java")).toBe(true);
+    const { result } = renderHook(() => ({ builtIn: useCourseIdValid("cp-java"), site: useCourseIdValid("cpp"), none: useCourseIdValid("nope-java"), bad: useCourseIdValid("Rust"), empty: useCourseIdValid(null) }), {
+      wrapper: wrapper(),
+    });
+    expect(result.current).toEqual({ builtIn: true, site: true, none: false, bad: false, empty: false });
+    await waitFor(() => expect(result.current.builtIn).toBe(false));
+    expect(result.current).toEqual({ builtIn: false, site: true, none: false, bad: false, empty: false });
+  });
+
+  it("keeps to what the device knows when the site's catalog cannot be read", async () => {
+    api.routes["GET /practice/demo/catalog"] = () => ({ status: 500, body: { error: "down" } });
+    const { result } = renderHook(() => ({ builtIn: useCourseIdValid("cp-java"), other: useCourseIdValid("new-course") }), { wrapper: wrapper() });
+    await waitFor(() => expect(api.calls.some((c) => c.path === "/practice/demo/catalog")).toBe(true));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(result.current).toEqual({ builtIn: true, other: false });
   });
 });

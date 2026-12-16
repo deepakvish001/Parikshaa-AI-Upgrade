@@ -554,6 +554,9 @@ export function usePredict(slug: string): UseMutationResult<PredictResult, Error
 }
 
 // ---- TP1 L2a ----
+/** The catalog as `useCatalog()` reads it (the same answer), only when `enabled`: the shell's check of a `?course=` (catalog-id.ts). */
+export const useCatalogWhen = (enabled: boolean): UseQueryResult<CatalogIndex> =>
+  useReading(["catalog", null], (client, reading) => client.catalog({ ...reading, lang: undefined }), { session: false, enabled });
 // ---- end L2a ----
 // ---- TP1 L2b ----
 // ---- end L2b ----
