@@ -2,6 +2,7 @@ import type { SheetView } from "@parikshaa/core/browser";
 import type { TrackItem } from "../practice/client.ts";
 import { trackOf, useCourseDef } from "./catalog.ts";
 import { courseTrack } from "./courses.ts";
+import { courseFromAddress } from "./launch.ts";
 import { useSheet, useTrack } from "./data.tsx";
 
 /**
@@ -74,6 +75,19 @@ const SHEET_SLUG = /^[a-z0-9][a-z0-9-]{0,40}$/;
 export function sequenceFromAddress(search: string = typeof window === "undefined" ? "" : window.location.search): string | null {
   const raw = new URLSearchParams(search).get(SEQ_PARAM);
   return raw !== null && SHEET_SLUG.test(raw) ? raw : null;
+}
+
+/**
+ * Where signing in (or a press that asks for it) comes back to on a problem: the problem, in the order it was opened
+ * in, so its previous and next stay: the course (`?course=`), the track (`?track=`) and the sheet (`?seq=`).
+ */
+export function problemReturnPath(slug: string, search: string = typeof window === "undefined" ? "" : window.location.search): string {
+  const course = courseFromAddress(search);
+  const raw = new URLSearchParams(search).get("track");
+  const track = raw !== null && SHEET_SLUG.test(raw) ? raw : null;
+  const seq = sequenceFromAddress(search);
+  const kept = [course === null ? null : `course=${course}`, track === null ? null : `track=${track}`, seq === null ? null : `${SEQ_PARAM}=${seq}`].filter((x) => x !== null);
+  return `problems/${slug}${kept.length === 0 ? "" : `?${kept.join("&")}`}`;
 }
 
 /**

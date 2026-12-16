@@ -5,7 +5,7 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { useLearnConfig } from "./data.tsx";
 import { Building2, icon, Lightbulb, Timer } from "./icons.tsx";
 import { courseFromAddress } from "./launch.ts";
-import { sequenceFromAddress, useSequence, type Sequence, type SequenceStep } from "./sequence.ts";
+import { problemReturnPath, sequenceFromAddress, useSequence, type Sequence, type SequenceStep } from "./sequence.ts";
 import { langOf } from "./text-lang.ts";
 import { Reactions } from "./reactions.tsx";
 import { VideoEmbed } from "./video-embed.tsx";
@@ -360,13 +360,6 @@ export function EditorialExtras({ problem }: { readonly problem: Problem }) {
   );
 }
 
-/** Where signing in comes back to: the problem, in the course it was opened in. */
-const problemNext = (slug: string): string => {
-  const course = courseFromAddress();
-  const seq = sequenceFromAddress();
-  const kept = [course === null ? null : `course=${course}`, seq === null ? null : `seq=${seq}`].filter((x) => x !== null);
-  return `problems/${slug}${kept.length === 0 ? "" : `?${kept.join("&")}`}`;
-};
 
 /* ---------------- the order the problem was opened in ---------------- */
 
@@ -426,7 +419,7 @@ export function StatementFoot({ problem }: { readonly problem: Problem }) {
   return (
     <div className="lw-foot">
       {/* Like and dislike: the lesson's own (reactions.tsx, TP1 L3); none from a server before TP1. */}
-      {problem.reactions === undefined ? null : <Reactions kind="problem" slug={problem.slug} view={problem.reactions} next={problemNext(problem.slug)} />}
+      {problem.reactions === undefined ? null : <Reactions kind="problem" slug={problem.slug} view={problem.reactions} next={problemReturnPath(problem.slug)} />}
       <span className="ln-grow" />
       {email === null ? null : (
         <a className="ln-btn ln-btn-ghost ln-btn-sm" href={`mailto:${email}?subject=${encodeURIComponent(fill(PX.reportSubject, { slug: problem.slug }))}`}>

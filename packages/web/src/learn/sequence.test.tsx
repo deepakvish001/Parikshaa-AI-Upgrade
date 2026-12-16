@@ -7,7 +7,7 @@ import { LearnProvider, type LearnState } from "./context.tsx";
 import { LearnDataProvider } from "./data.tsx";
 import { DSA, fakeApi, SITE } from "./fake-api.tsx";
 import { SHEET } from "./fixtures-tp1.ts";
-import { pickUnsolved, sequenceFromAddress, sequenceIn, sheetItems, sheetSequenceIn, sheetStepPath, useSequence } from "./sequence.ts";
+import { pickUnsolved, problemReturnPath, sequenceFromAddress, sequenceIn, sheetItems, sheetSequenceIn, sheetStepPath, useSequence } from "./sequence.ts";
 
 /** TP1 S0c: a lesson's or a problem's place in its order, for previous and next (lanes L2b, L3, L4b build on it). */
 
@@ -133,5 +133,14 @@ describe("a sheet's order (TP1 L2b, Focus mode)", () => {
     expect(pickUnsolved(items, () => 0)?.slug).toBe("exact-output");
     expect(pickUnsolved(items, () => 0.999)?.slug).toBe("pair-sum");
     expect(pickUnsolved([{ status: "solved" }, { status: "done" }, { status: null, locked: true }])).toBeNull();
+  });
+});
+
+describe("problemReturnPath (where signing in on a problem comes back to)", () => {
+  it("keeps the course, the track and the sheet the problem was opened in, and nothing else", () => {
+    expect(problemReturnPath("two-sum", "")).toBe("problems/two-sum");
+    expect(problemReturnPath("two-sum", "?track=dsa&learn_full=1")).toBe("problems/two-sum?track=dsa");
+    expect(problemReturnPath("two-sum", "?course=track-cpp&seq=blind-75")).toBe("problems/two-sum?course=track-cpp&seq=blind-75");
+    expect(problemReturnPath("two-sum", "?track=Bad%20One&seq=../x")).toBe("problems/two-sum");
   });
 });

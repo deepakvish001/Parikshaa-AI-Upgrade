@@ -14,7 +14,7 @@ import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, Sparkles, Table2, U
 import { forLanguage, type CodeLang } from "./code-language.ts";
 import { codeLangOf } from "./catalog-id.ts";
 import { courseFromAddress } from "./launch.ts";
-import { sequenceFromAddress } from "./sequence.ts";
+import { problemReturnPath, sequenceFromAddress } from "./sequence.ts";
 import { PROBLEM_SCREEN, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
@@ -307,13 +307,6 @@ export function loadDraft(site: string, slug: string): string {
  */
 const useCourseLang = (): CodeLang | null => useState(() => codeLangOf(courseFromAddress()))[0];
 
-/** Where signing in comes back to: the problem, in the course it was opened in. */
-const problemNext = (slug: string): string => {
-  const course = courseFromAddress();
-  const seq = sequenceFromAddress();
-  const kept = [course === null ? null : `course=${course}`, seq === null ? null : `seq=${seq}`].filter((x) => x !== null);
-  return `problems/${slug}${kept.length === 0 ? "" : `?${kept.join("&")}`}`;
-};
 
 /** A verdict's name: the judge's statuses, and a word for any it may add later; on SQL a runtime error is the query's. */
 export const verdictWord = (status: string, sql = false): Tri =>
@@ -798,7 +791,7 @@ function Hints({ problem }: { readonly problem: Problem }) {
       <section className="lw-hints" aria-labelledby={`${id}-h`}>
         {head}
         <p className="ln-faint lw-small">
-          <ScreenLink to={`signin?next=${encodeURIComponent(problemNext(problem.slug))}`}>{t(LW.hintSignIn)}</ScreenLink>
+          <ScreenLink to={`signin?next=${encodeURIComponent(problemReturnPath(problem.slug))}`}>{t(LW.hintSignIn)}</ScreenLink>
         </p>
       </section>
     );
@@ -904,7 +897,7 @@ function Submissions({ problem, onLoad }: { readonly problem: Problem; readonly 
   if (!signedIn) {
     return (
       <p className="lw-pad">
-        <ScreenLink to={`signin?next=${encodeURIComponent(problemNext(problem.slug))}`} className="ln-btn ln-btn-pri">
+        <ScreenLink to={`signin?next=${encodeURIComponent(problemReturnPath(problem.slug))}`} className="ln-btn ln-btn-pri">
           {t(LW.subsSignIn)}
         </ScreenLink>
       </p>
@@ -991,7 +984,7 @@ function ProblemNote({ slug }: { readonly slug: string }) {
   if (!signedIn) {
     return (
       <p className="lw-pad">
-        <ScreenLink to={`signin?next=${encodeURIComponent(problemNext(slug))}`} className="ln-btn ln-btn-pri">
+        <ScreenLink to={`signin?next=${encodeURIComponent(problemReturnPath(slug))}`} className="ln-btn ln-btn-pri">
           {t(LW.noteSignIn)}
         </ScreenLink>
       </p>
@@ -1296,7 +1289,7 @@ function CodePane({
             </button>
           </>
         ) : (
-          <ScreenLink to={`signin?next=${encodeURIComponent(problemNext(problem.slug))}`} className="ln-btn ln-btn-sm ln-btn-pri">
+          <ScreenLink to={`signin?next=${encodeURIComponent(problemReturnPath(problem.slug))}`} className="ln-btn ln-btn-sm ln-btn-pri">
             {t(LW.signInToRun)}
           </ScreenLink>
         )}
@@ -1576,7 +1569,7 @@ function AnswerPane({
             {submit.isPending ? t(LW.judging) : t(LW.submit)}
           </button>
         ) : (
-          <ScreenLink to={`signin?next=${encodeURIComponent(problemNext(problem.slug))}`} className="ln-btn ln-btn-sm ln-btn-pri">
+          <ScreenLink to={`signin?next=${encodeURIComponent(problemReturnPath(problem.slug))}`} className="ln-btn ln-btn-sm ln-btn-pri">
             {t(LW.signInToRun)}
           </ScreenLink>
         )}
