@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { EMPTY_ANNOUNCEMENT, type AnnouncementDraft, type OrgId } from "@parikshaa/core";
 import { pgliteExecutor, type LearnAnnouncementStore } from "@parikshaa/store";
 import { ANNOUNCEMENT_CACHE_MS, LearnAnnouncements } from "./learn-announcements.js";
+import { specDocument } from "./openapi.js";
 import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
@@ -161,5 +162,18 @@ describe("LearnAnnouncements' cache", () => {
     // Past its end it is not shown, even from the kept copy.
     now += 15_000;
     expect(await service.live(org, null)).toBeNull();
+  });
+});
+
+describe("Learn's announcements (0098): the API document", () => {
+  it("says what the API does: English only, `hg` and `hi` always empty and not kept", async () => {
+    const spec = (await specDocument()) as unknown as { paths: Record<string, unknown> };
+    const learnPaths = ["/practice/{site}/announcement", "/practice/{site}/announcements/{id}/dismiss", "/practice-admin/announcements", "/practice-admin/announcements/{id}"];
+    const paths = learnPaths.map((path) => spec.paths[path]);
+    for (const [i, path] of paths.entries()) expect(path, learnPaths[i]).toBeDefined();
+    const text = JSON.stringify(paths);
+    // Nothing tells a client that Hinglish or Hindi words are taken, or shown "when written".
+    expect(text).not.toMatch(/Hinglish|Hindi|when not written/);
+    expect(text).toContain("English only");
   });
 });

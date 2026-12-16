@@ -28,7 +28,9 @@ const refusals = { 400: S.errorResponse, 401: S.errorResponse, 403: S.errorRespo
 const siteParams = z.object({ site: z.string().min(1).max(40) });
 const idParams = z.object({ id: z.string().min(1).max(64) });
 
-const words = z.object({ en: z.string(), hg: z.string().describe("Hinglish; empty when not written yet."), hi: z.string().describe("Hindi; empty when not written yet.") });
+// Announcements are English only (owner, 16 Dec 2026). `hg` and `hi` stay in the shape migration 0098 stores, always "".
+const unused = "Always empty: announcements are English only. Kept for the stored shape; a value sent here is not kept.";
+const words = z.object({ en: z.string().describe("The words, in English."), hg: z.string().describe(unused), hi: z.string().describe(unused) });
 const link = z.object({ href: z.string().describe("`/…` on this site, or https."), label: words }).nullable();
 
 const live = z.object({
@@ -125,7 +127,7 @@ export function registerLearnAnnouncementRoutes(routes: Routes, deps: LearnAnnou
       schema: {
         tags: ADMIN,
         summary: "Write an announcement for Learn",
-        description: "`exam:write`. English required; Hinglish and Hindi may be empty (Learn then shows English). Audit logged.",
+        description: "`exam:write`. English only: `en` is required, and `hg` and `hi` may be left out (any words sent there are not kept). Audit logged.",
         security: STAFF,
         body: createBody,
         response: { 201: announcementSchema, ...refusals },
