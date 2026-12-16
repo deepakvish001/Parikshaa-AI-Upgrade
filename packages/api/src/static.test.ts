@@ -99,7 +99,7 @@ describe("serving the clients", () => {
     expect(candidate.headers["cross-origin-opener-policy"]).toBe("same-origin");
     // Proctoring takes photos and listens for voices on this origin; nothing framed or elsewhere may.
     expect(candidate.headers["permissions-policy"]).toBe(
-      "camera=(self), microphone=(self), geolocation=(), payment=(self), display-capture=(self), fullscreen=(self), screen-wake-lock=(self), keyboard-map=(self)",
+      'camera=(self), microphone=(self), geolocation=(), payment=(self), display-capture=(self), fullscreen=(self "https://www.youtube-nocookie.com" "https://player.vimeo.com"), screen-wake-lock=(self), keyboard-map=(self)',
     );
 
     // The console's Billing page opens Razorpay Checkout; the candidate's page never can.
@@ -108,6 +108,10 @@ describe("serving the clients", () => {
     // So does a practice site's page, where learners buy Plus.
     const practice = await app.inject({ method: "GET", url: "/practice/nit-practice/plus", headers: html });
     expect(String(practice.headers["content-security-policy"])).toContain("frame-src https://*.razorpay.com");
+    // And frames a lesson's video from the privacy-friendly players only (TP1 L3).
+    const lesson = await app.inject({ method: "GET", url: "/practice/nit-practice/lessons/two-pointers", headers: html });
+    expect(String(lesson.headers["content-security-policy"])).toContain("frame-src https://*.razorpay.com https://www.youtube-nocookie.com https://player.vimeo.com;");
+    expect(String(staff.headers["content-security-policy"])).not.toContain("youtube");
 
     // JSON carries the plain headers, not a page's policy.
     const api = await app.inject({ method: "GET", url: "/health" });
