@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import type { EditorView } from "@codemirror/view";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Empty, FocusBar, PaneHead, Panes, PHONE_QUERY, useMedia, usePanes, type KitLink } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
@@ -8,8 +9,8 @@ import { argumentsOf, LANGUAGE_NAMES, memory, readCodeAnswer, starterIn } from "
 import type { Problem, Submission, TutorAnswer, Verdict } from "../practice/client.ts";
 import { ChoiceField, statementBody } from "./choice.tsx";
 import { ScreenLink, useLearn, type SahayakAbout } from "./context.tsx";
-import { Failed, Loading, Offline, SoonTag, useAiSoon, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
-import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, Sparkles, Table2 } from "./icons.tsx";
+import { Failed, Loading, Offline, SoonTag, useAiSoon, useLearnConfig, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
+import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, Sparkles, Table2, Users } from "./icons.tsx";
 import { forLanguage, type CodeLang } from "./code-language.ts";
 import { codeLangOf } from "./catalog-id.ts";
 import { courseFromAddress } from "./launch.ts";
@@ -18,6 +19,7 @@ import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
 import { AI, fill, T } from "./text.ts";
 import { QuestionFigures, RichSourcesProvider, RichText, sourcesOf } from "./visuals.tsx";
+import { CodeTabStrip, CopyButton, ED, EditorSettingsButton, FullscreenButton, indentOf, ReindentButton, TestsPanel, useCodeTabs, useEditorSettings, type CodeTabs } from "./editor-tools.tsx";
 import "./learn-workspace.css";
 
 /**
@@ -49,8 +51,14 @@ import "./learn-workspace.css";
  * in place of the editor. The kit's panes (Problem | Code | Sahayak) resize
  * with the keyboard and turn into tabs on a phone; Sahayak's own panel comes
  * with K2-6 ("Fail kyun? Poochho" opens its pane already). Not shown (no
- * backend yet): the mock's smallest failing test, faster-than percentages,
- * the task timer, likes, and "report a mistake".
+ * backend yet): the mock's smallest failing test and faster-than percentages.
+ *
+ * TP1 L4b: the problem's extras (problem-extras.tsx, a chunk of its own: the
+ * chip row, predict the output, every authored hint, doubts, follow-ups, good
+ * to know, similar problems, likes, "Report a mistake", previous and next in
+ * the course, a stopwatch, the Solutions tab) and the code pane's tools
+ * (editor-tools.tsx: code tabs, copy, re-indent, settings, full screen, the
+ * Tests tab, "Guide me").
  *
  * An SQL problem (K2-7: a code problem in the language `sql`) opens in the
  * same panes: its tables (columns and types) and each example's rows, the
@@ -71,6 +79,7 @@ export const LW = {
   paneToggles: ["Panes"],
   tabStatement: ["Problem"],
   tabEditorial: ["Editorial"],
+  tabSolutions: ["Solutions"],
   tabSubmissions: ["Submissions"],
   tabNote: ["My note"],
   noteNone: ["No note on this problem yet: the one line you would want before an interview."],
@@ -195,7 +204,7 @@ export const LW = {
 } as const satisfies Record<string, Tri>;
 
 type Pane = "stmt" | "code" | "ai";
-type Side = "statement" | "editorial" | "submissions" | "note";
+type Side = "statement" | "editorial" | "solutions" | "submissions" | "note";
 
 const Play = icon("play", <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />);
 const Send = icon(
@@ -259,6 +268,20 @@ const SqlCompare = lazy(() => sqlChunk().then((m) => ({ default: m.SqlCompare })
 /** An SQL problem: a code problem in the language `sql`. */
 export const isSql = (question: CandidateQuestion): boolean => question.kind === "code" && question.language === "sql";
 
+/**
+ * A problem's extras (TP1 L4b), a chunk of their own: the chip row, predict the output, every authored hint, the
+ * statement's closing sections and foot, and the focus bar's middle (the course's order, a stopwatch).
+ */
+const extrasChunk = () => import("./problem-extras.tsx");
+const ExtrasChips = lazy(() => extrasChunk().then((m) => ({ default: m.ExtrasChips })));
+const Predict = lazy(() => extrasChunk().then((m) => ({ default: m.Predict })));
+const AuthoredHints = lazy(() => extrasChunk().then((m) => ({ default: m.AuthoredHints })));
+const ExtrasSections = lazy(() => extrasChunk().then((m) => ({ default: m.ExtrasSections })));
+const StatementFoot = lazy(() => extrasChunk().then((m) => ({ default: m.StatementFoot })));
+const ProblemCenter = lazy(() => extrasChunk().then((m) => ({ default: m.ProblemCenter })));
+const Solutions = lazy(() => extrasChunk().then((m) => ({ default: m.Solutions })));
+const EditorialExtras = lazy(() => extrasChunk().then((m) => ({ default: m.EditorialExtras })));
+
 /** Sahayak's panel (K2-6), the shell's own chunk: loaded when its pane first opens. */
 const SahayakPanel = lazy(() => import("./LearnSahayak.tsx").then((m) => ({ default: m.SahayakPanel })));
 /** The editorial's short form, from the editorial page's chunk (LearnEditorial.tsx): fetched when the tab opens. */
@@ -271,13 +294,6 @@ export function loadDraft(site: string, slug: string): string {
     return localStorage.getItem(draftKey(site, slug)) ?? "";
   } catch {
     return "";
-  }
-}
-function saveDraft(site: string, slug: string, value: string): void {
-  try {
-    localStorage.setItem(draftKey(site, slug), value);
-  } catch {
-    // A private window: the draft lasts this page.
   }
 }
 
@@ -335,7 +351,9 @@ export function Workspace({ slug, more, back, ai, setAi }: WorkspaceProps) {
       go(back);
     },
   };
-  const bar = (title: string, sub?: string, right?: ReactNode) => <FocusBar back={backLink} title={title} {...(sub === undefined ? {} : { sub })} right={right} more={more} />;
+  const bar = (title: string, sub?: string, right?: ReactNode, center?: ReactNode) => (
+    <FocusBar back={backLink} title={title} {...(sub === undefined ? {} : { sub })} {...(center === undefined ? {} : { center })} right={right} more={more} />
+  );
   if (problem.data === undefined) {
     let body: ReactNode;
     if (waitingForNetwork(problem)) body = <Offline waiting />;
@@ -373,7 +391,7 @@ function Loaded({
 }: {
   readonly problem: Problem;
   readonly refetch: () => unknown;
-  readonly bar: (title: string, sub?: string, right?: ReactNode) => ReactNode;
+  readonly bar: (title: string, sub?: string, right?: ReactNode, center?: ReactNode) => ReactNode;
   readonly ai: boolean;
   readonly setAi: (open: boolean) => void;
 }) {
@@ -381,12 +399,11 @@ function Loaded({
   const panes = usePanes<"stmt" | "code">({ stmt: true, code: true });
   const [phoneTab, setPhoneTab] = useState<Pane>("code");
   const [side, setSide] = useState<Side>("statement");
-  const [value, setValue] = useState(() => loadDraft(site, problem.slug));
+  // The draft on this device: code tabs, each its own (editor-tools.tsx); one tab is the draft as it always was.
+  const tabs = useCodeTabs(site, problem.slug);
+  const value = tabs.value;
+  const change = tabs.change;
   const preferred = useCourseLang();
-  const change = (next: string) => {
-    setValue(next);
-    saveDraft(site, problem.slug, next);
-  };
   // "Fail kyun? Poochho": Sahayak opens on the learner's last verdict, until its pane closes.
   const [why, setWhy] = useState(false);
   const open = { ...panes.open, ai };
@@ -397,6 +414,12 @@ function Loaded({
   const toggle = (id: Pane) => (id === "ai" ? (ai ? closeAi() : setAi(true)) : panes.toggle(id));
   const openAi = () => {
     setWhy(true);
+    setAi(true);
+    setPhoneTab("ai");
+  };
+  // "Guide me": Sahayak on the problem as it stands, not on a verdict.
+  const guide = () => {
+    setWhy(false);
     setAi(true);
     setPhoneTab("ai");
   };
@@ -431,7 +454,8 @@ function Loaded({
     </span>
   );
   const icons: Record<Pane, ReactNode> = { stmt: <FileText />, code: sql ? <Database /> : <CodeXml />, ai: <Sparkles /> };
-  const sub = [t(LW[problem.difficulty]), ...problem.tags.slice(0, 2)].join(" · ");
+  const { config } = useLearnConfig();
+  const sub = [config.levelNames[problem.difficulty], ...problem.tags.slice(0, 2)].join(" · ");
   const toggles = (
     <div className="lw-toggles" role="group" aria-label={t(LW.paneToggles)}>
       {(["stmt", "code", "ai"] as const).map((id) => (
@@ -445,7 +469,14 @@ function Loaded({
   );
   const page = (
     <div className="lw">
-      {bar(problem.title, sub, toggles)}
+      {bar(
+        problem.title,
+        sub,
+        toggles,
+        <Suspense fallback={null}>
+          <ProblemCenter slug={problem.slug} />
+        </Suspense>,
+      )}
       <Panes<Pane>
         className="lw-panes"
         open={open}
@@ -471,7 +502,16 @@ function Loaded({
             weight: 0.42,
             min: 380,
             content: code ? (
-              <CodePane problem={problem} question={problem.question as CandidateCodeQuestion} preferred={preferred} value={value} onChange={change} onClose={() => panes.toggle("code")} onAskWhy={openAi} onEditorial={() => setSide("editorial")} />
+              <CodePane
+                problem={problem}
+                question={problem.question as CandidateCodeQuestion}
+                preferred={preferred}
+                tabs={tabs}
+                onClose={() => panes.toggle("code")}
+                onAskWhy={openAi}
+                onGuide={guide}
+                onEditorial={() => setSide("editorial")}
+              />
             ) : (
               <AnswerPane problem={problem} value={value} onChange={change} onClose={() => panes.toggle("code")} onAskWhy={openAi} onEditorial={() => setSide("editorial")} />
             ),
@@ -505,12 +545,21 @@ function ProblemPane({
   const submissions = useSubmissions(signedIn ? problem.slug : null);
   // The statement's reading language: `EN | HG` in the pane's head; on a phone, where the head is the tabs', atop the statement (as the mock).
   const phone = useMedia(PHONE_QUERY);
+  // Other learners' solutions: a tab only while the site has them on (Learn settings; off by default), and only for
+  // code (the API shares and lists code only; a choice problem has nothing to share).
+  const { config } = useLearnConfig();
+  const peers = config.peerSolutions === "on" && problem.question.kind === "code";
   const tabs: readonly [Side, Tri, ReactNode][] = [
     ["statement", LW.tabStatement, <FileText key="i" />],
     ["editorial", LW.tabEditorial, <BookOpen key="i" />],
+    ...(peers ? [["solutions", LW.tabSolutions, <Users key="i" />] satisfies [Side, Tri, ReactNode]] : []),
     ["submissions", LW.tabSubmissions, null],
     ["note", LW.tabNote, null],
   ];
+  // The site turned them off while the tab was open: back to the statement.
+  useEffect(() => {
+    if (!peers && side === "solutions") setSide("statement");
+  }, [peers, side, setSide]);
   const count = submissions.data?.length ?? 0;
   const onKey = (event: KeyboardEvent, index: number) => {
     const to = event.key === "ArrowRight" ? (index + 1) % tabs.length : event.key === "ArrowLeft" ? (index - 1 + tabs.length) % tabs.length : null;
@@ -549,7 +598,11 @@ function ProblemPane({
           <Statement problem={problem} langSwitch={phone} />
         ) : side === "editorial" ? (
           <Editorial problem={problem} failures={(submissions.data ?? []).filter((s) => s.status !== "passed").length} />
-        ) : side === "submissions" ? (
+        ) : side === "solutions" && peers ? (
+          <Suspense fallback={<Loading shape="list" />}>
+            <Solutions problem={problem} />
+          </Suspense>
+        ) : side === "submissions" || side === "solutions" ? (
           <Submissions problem={problem} onLoad={onLoad} />
         ) : (
           <ProblemNote slug={problem.slug} />
@@ -561,6 +614,7 @@ function ProblemPane({
 
 function Statement({ problem, langSwitch = false }: { readonly problem: Problem; readonly langSwitch?: boolean }) {
   const { t } = useLearn();
+  const { config } = useLearnConfig();
   const q = problem.question;
   const copy = { label: t(LW.copy), done: t(LW.copied) };
   const percent = problem.acceptance === null ? null : Math.round(problem.acceptance * 100);
@@ -570,7 +624,7 @@ function Statement({ problem, langSwitch = false }: { readonly problem: Problem;
         {problem.title}
       </h2>
       <div className="lw-meta">
-        <span className={`ln-badge lw-lvl lw-lvl-${problem.difficulty}`}>{t(LW[problem.difficulty])}</span>
+        <span className={`ln-badge lw-lvl lw-lvl-${problem.difficulty}`}>{config.levelNames[problem.difficulty]}</span>
         {problem.status === "solved" ? (
           <span className="ln-badge ln-tone-tick">
             <CircleCheck aria-hidden="true" />
@@ -589,13 +643,30 @@ function Statement({ problem, langSwitch = false }: { readonly problem: Problem;
           {percent === null ? null : ` · ${fill(t(LW.acceptance), { p: percent })}`}
         </span>
       </div>
+      <Suspense fallback={null}>
+        <ExtrasChips problem={problem} />
+      </Suspense>
       {langSwitch ? <TextLangSwitch compact languages={problem.textLanguages} served={problem.textLanguage} /> : null}
       <div className="ln-md" data-content lang={langOf(problem.textLanguage)}>
         <RichText source={statementBody(q.stem, problem.title)} copy={copy} />
         <QuestionFigures images={q.images} />
       </div>
       {q.kind === "code" ? <CodeSections question={q} /> : null}
-      <Hints problem={problem} />
+      <Suspense fallback={null}>
+        <Predict problem={problem} />
+      </Suspense>
+      {/* A server with TP1 sends every authored hint, free; one before it, the tutor's ladder. */}
+      {problem.hints === undefined ? (
+        <Hints problem={problem} />
+      ) : (
+        <Suspense fallback={null}>
+          <AuthoredHints problem={problem} />
+        </Suspense>
+      )}
+      <Suspense fallback={null}>
+        <ExtrasSections problem={problem} />
+        <StatementFoot problem={problem} />
+      </Suspense>
     </div>
   );
 }
@@ -812,6 +883,7 @@ function Editorial({ problem, failures }: { readonly problem: Problem; readonly 
   }
   return (
     <Suspense fallback={<Loading />}>
+      <EditorialExtras problem={problem} />
       <EditorialBrief problem={problem} editorial={editorial} />
     </Suspense>
   );
@@ -988,23 +1060,26 @@ function CodePane({
   problem,
   question,
   preferred,
-  value,
-  onChange,
+  tabs,
   onClose,
   onAskWhy,
+  onGuide,
   onEditorial,
 }: {
   readonly problem: Problem;
   readonly question: CandidateCodeQuestion;
   /** The language to open in with no draft: the course's (`useCourseLang`), when the problem offers it. */
   readonly preferred: string | null;
-  readonly value: string;
-  readonly onChange: (value: string) => void;
+  /** The code tabs; Run and Submit take the one in front. */
+  readonly tabs: CodeTabs;
   readonly onClose: () => void;
   readonly onAskWhy: () => void;
+  readonly onGuide: () => void;
   readonly onEditorial: () => void;
 }) {
   const { t, theme, site } = useLearn();
+  const value = tabs.value;
+  const onChange = tabs.change;
   const { signedIn, client } = useLearnData();
   const online = useOnline();
   const queryClient = useQueryClient();
@@ -1013,7 +1088,13 @@ function CodePane({
   const sql = isSql(question);
   // The time limit of the language chosen (P35u): its own, else the problem's (limitsFor, as the judge reads it).
   const tl = limitsFor(question.limits, language).timeMs;
-  const [tab, setTab] = useState<"testcase" | "result">("testcase");
+  const [tab, setTab] = useState<"testcase" | "result" | "tests">("testcase");
+  // The Tests tab: the last Run on the examples, the last Submit's verdict.
+  const [lastRun, setLastRun] = useState<RunOutcome | null>(null);
+  const [lastVerdict, setLastVerdict] = useState<Verdict | null>(null);
+  const editorView = useRef<EditorView | null>(null);
+  const editorBox = useRef<HTMLDivElement>(null);
+  const [settings, setSettings] = useEditorSettings();
   const [picked, setPicked] = useState<number | "custom">(question.samples.length > 0 ? 0 : "custom");
   const [custom, setCustom] = useState(question.samples[0]?.input ?? "");
   const [shown, setShown] = useState<Shown | null>(null);
@@ -1023,13 +1104,17 @@ function CodePane({
   const run = useMutation({
     mutationFn: () => client.run(problem.slug, language, source, picked === "custom" ? custom : undefined),
     onMutate: () => setTab("result"),
-    onSuccess: (outcome) => setShown({ kind: "run", outcome, custom: picked === "custom" }),
+    onSuccess: (outcome) => {
+      setShown({ kind: "run", outcome, custom: picked === "custom" });
+      if (picked !== "custom") setLastRun(outcome);
+    },
   });
   const submit = useMutation({
     mutationFn: () => client.submit(problem.slug, source, language),
     onMutate: () => setTab("result"),
     onSuccess: async (verdict) => {
       setShown({ kind: "submit", verdict });
+      setLastVerdict(verdict);
       await queryClient.invalidateQueries({ queryKey: ["practice", site] });
     },
   });
@@ -1062,9 +1147,10 @@ function CodePane({
   const plain = (
     <textarea className="lw-plain" aria-label={t(sql ? LW.queryEditor : LW.editor)} spellCheck={false} value={source} onChange={(event) => write({ language, source: event.target.value })} />
   );
-  const tabs = [
-    ["testcase", LW.testcase],
-    ["result", LW.result],
+  const consoleTabs = [
+    ["testcase", t(LW.testcase)],
+    ["result", t(LW.result)],
+    ["tests", ED.tests],
   ] as const;
   const trouble_ = failed === null ? null : trouble(failed);
   return (
@@ -1095,17 +1181,38 @@ function CodePane({
         <button type="button" className="ln-icon-btn ln-sm" onClick={reset} aria-label={t(LW.reset)} title={t(LW.reset)}>
           <RotateCcw aria-hidden="true" />
         </button>
+        <CopyButton source={source} />
+        {sql ? null : <ReindentButton view={editorView} />}
+        <EditorSettingsButton settings={settings} onChange={setSettings} />
+        <FullscreenButton inside={editorBox} />
       </PaneHead>
-      <div className="lw-editor" data-content>
+      {/* SQL keeps its one query (K2-7); code gets tabs, each a draft of its own. */}
+      {sql ? null : <CodeTabStrip tabs={tabs} panel={`${id}-editor`} />}
+      <div className="lw-editor" data-content ref={editorBox} id={`${id}-editor`} {...(sql ? {} : { role: "tabpanel", "aria-label": fill(ED.tabN, { n: tabs.active + 1 }) })}>
         <Suspense fallback={plain}>
-          <CodeEditor value={source} language={language} label={t(sql ? LW.queryEditor : LW.editor)} disabled={false} onChange={(next) => write({ language, source: next })} dark={theme === "dark"} completion onRunShortcut={doRun} onSubmitShortcut={doSubmit} />
+          <CodeEditor
+            value={source}
+            language={language}
+            label={t(sql ? LW.queryEditor : LW.editor)}
+            disabled={false}
+            onChange={(next) => write({ language, source: next })}
+            dark={theme === "dark"}
+            completion
+            onRunShortcut={doRun}
+            onSubmitShortcut={doSubmit}
+            fontSize={settings.fontSize}
+            tabSize={settings.tabSize ?? indentOf(source)}
+            onReady={(view) => {
+              editorView.current = view;
+            }}
+          />
         </Suspense>
       </div>
       <section className="lw-console" aria-label={t(LW.console)}>
         <div className="lw-console-tabs" role="tablist" aria-label={t(LW.console)}>
-          {tabs.map(([name, label]) => (
+          {consoleTabs.map(([name, label]) => (
             <button key={name} type="button" role="tab" id={`${id}-${name}`} aria-selected={tab === name} aria-controls={`${id}-console`} className={tab === name ? "lw-tab lw-on" : "lw-tab"} onClick={() => setTab(name)}>
-              {t(label)}
+              {label}
             </button>
           ))}
         </div>
@@ -1132,6 +1239,8 @@ function CodePane({
               )}
               <p className="ln-faint lw-small">{t(sql ? LW.sqlRunNote : LW.runNote)}</p>
             </>
+          ) : tab === "tests" ? (
+            <TestsPanel samples={question.samples.length} run={lastRun} verdict={lastVerdict} word={(status) => t(verdictWord(status, sql))} />
           ) : busy ? (
             <p className="ln-faint" role="status">
               {run.isPending ? t(LW.running) : t(LW.judging)}
@@ -1165,6 +1274,11 @@ function CodePane({
         {signedIn ? (
           <>
             <span className="ln-faint lw-small lw-keys">{t(LW.shortcuts)}</span>
+            <button type="button" className="ln-btn ln-btn-sm ln-btn-ai" onClick={onGuide} aria-keyshortcuts="Control+J">
+              <Sparkles aria-hidden="true" />
+              {ED.guide}
+              <SoonTag />
+            </button>
             <button type="button" className="ln-btn ln-btn-sm" disabled={!canAct} onClick={doRun} aria-keyshortcuts="Control+Enter">
               <Play aria-hidden="true" />
               {run.isPending ? t(LW.running) : t(LW.run)}

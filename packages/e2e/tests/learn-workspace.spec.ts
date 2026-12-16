@@ -8,7 +8,9 @@ import { PAIR_SOLUTION, seedLearnDay, type LearnDay } from "./learn-day.js";
  * workspace; a code problem is run on its examples and submitted wrong (the
  * first failing visible test shown) and then right (accepted, the editorial's
  * short form in its tab, then its own page: lane 2F); the author's first hint
- * opens free; the submissions list both; a choice problem is answered in the
+ * opens free (from the "Hints (n)" chip, TP1 L4b); the submissions list both;
+ * the code pane's tools (code tabs, re-indent, the Tests tab, the editor's
+ * settings, a like); a choice problem is answered in the
  * same panes; a 10,000-word editorial's page on a 320 px phone and at a
  * laptop's width ("On this page" following the reading, nothing spilling
  * sideways); axe finding nothing serious or critical at a laptop's width
@@ -57,7 +59,8 @@ test("a code problem on a laptop: run, a wrong answer, a hint, the right answer,
   await page.goto(`/practice/${site}/problems/${day.code.slug}?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: day.code.title })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Example 1" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Open hint 1 · free/ })).toBeVisible();
+  // The author's hints come with the problem, free (TP1 L4b): the chip says how many.
+  await expect(page.getByRole("button", { name: "Hints (1)" })).toBeVisible();
   await write(page, "print(-1)");
   expect(await seriousOrCritical(page)).toEqual([]);
 
@@ -78,12 +81,17 @@ test("a code problem on a laptop: run, a wrong answer, a hint, the right answer,
   await expect(failing.getByText("The judge stops at the first failing test: the tests after it were not run.")).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
 
-  // The editorial is still shut; the author's first hint opens free.
+  // The editorial is still shut; the author's first hint opens free from its chip.
   await page.getByRole("tab", { name: "Editorial" }).click();
   await expect(page.getByText("The editorial opens once you solve this problem, or after 3 wrong submissions.")).toBeVisible();
   await page.getByRole("tab", { name: "Problem", exact: true }).click();
-  await page.getByRole("button", { name: /Open hint 1/ }).click();
+  await page.getByRole("button", { name: "Hints (1)" }).click();
   await expect(page.getByText("The array is sorted. What does a sum that is too small tell you?")).toBeVisible();
+  // Only the statement's pane scrolls to the hints: the page itself is exactly one screen tall and stays put
+  // (nothing absolute, such as a screen-reader-only span, escapes the pane to stretch it).
+  expect(await page.evaluate(() => ({ tall: document.scrollingElement!.scrollHeight - window.innerHeight, y: window.scrollY }))).toEqual({ tall: 0, y: 0 });
+  // Other learners' solutions are off until the site turns them on (Learn settings): no tab.
+  await expect(page.getByRole("tab", { name: "Solutions" })).toHaveCount(0);
 
   // "Why does it fail? Ask" opens Sahayak's pane (with "Soon" on it while AI comes with the paid plan: learn-ai-soon.spec.ts).
   await result.getByRole("button", { name: /^Why does it fail\? Ask/ }).click();
@@ -219,5 +227,47 @@ test("on a phone, on paper: the panes are tabs, a choice problem is answered, an
   await page.getByRole("button", { name: "Submit", exact: true }).click();
   await expect(page.getByRole("status").filter({ hasText: /^Correct/ })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(await seriousOrCritical(page)).toEqual([]);
+});
+
+test("the code pane's tools on a laptop: code tabs, re-indent, the Tests tab, settings, and a like (TP1 L4b)", async ({ page, request }) => {
+  const { site, day } = await seeded(page, request, "dark");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/practice/${site}/problems/${day.code.slug}?learn_v2=1&learn_full=1`);
+  await expect(page.getByRole("heading", { level: 1, name: day.code.title })).toBeVisible();
+  await write(page, "print(-1)");
+
+  // A second code tab is its own draft (from the starter); Run takes the tab in front; the first keeps its code.
+  const strip = page.getByRole("tablist", { name: "Code tabs" });
+  await page.getByRole("button", { name: "Add a code tab" }).click();
+  await expect(strip.getByRole("tab", { name: "Code 2" })).toHaveAttribute("aria-selected", "true");
+  await write(page, PAIR_SOLUTION);
+  await page.getByRole("button", { name: "Run" }).click();
+  await expect(page.getByRole("tabpanel", { name: "Result" }).getByText("2 of 2 examples pass")).toBeVisible({ timeout: 30_000 });
+  await strip.getByRole("tab", { name: "Code 1" }).click();
+  await expect(page.locator(".cm-content")).toContainText("print(-1)");
+
+  // The Tests tab: each example's pass or fail from the last Run.
+  await page.getByRole("tab", { name: "Tests" }).click();
+  const tests = page.getByRole("tabpanel", { name: "Tests" });
+  await expect(tests.getByText("Pass")).toHaveCount(2);
+  await expect(tests.getByText("Submit to see how many hidden tests pass. Their inputs stay hidden.")).toBeVisible();
+
+  // Re-indent; the editor's settings on this device (Escape closes them).
+  await strip.getByRole("tab", { name: "Code 2" }).click();
+  await page.getByRole("button", { name: "Re-indent" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /Indentation fixed|already right/ })).toBeVisible();
+  await page.getByRole("button", { name: "Editor settings" }).click();
+  await page.getByRole("combobox", { name: "Font size" }).selectOption("18");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Editor settings" })).toBeFocused();
+  expect(await page.evaluate(() => localStorage.getItem("parikshaa.learn.editor"))).toContain("18");
+
+  // A like, and taking it back (counts show only at the site's floor, so none here).
+  const like = page.getByRole("button", { name: "Like" });
+  await like.click();
+  await expect(like).toHaveAttribute("aria-pressed", "true");
+  await like.click();
+  await expect(like).toHaveAttribute("aria-pressed", "false");
   expect(await seriousOrCritical(page)).toEqual([]);
 });

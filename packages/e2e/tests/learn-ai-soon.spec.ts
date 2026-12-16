@@ -110,13 +110,13 @@ test("on a laptop: Soon on every way in, the card from each, the author's hint 1
   await card(page.getByRole("complementary", { name: "Sahayak" }));
   await page.keyboard.press("Control+j");
 
-  // The workspace: the author's first hint opens free; the next is coming; the pane and "Why does it fail? Ask" open the card.
+  // The workspace: the author's hints come with the problem, free (TP1 L4b: "Hints (n)" opens the first), the tutor is
+  // asked nothing; the pane and "Why does it fail? Ask" open the card.
   await page.goto(`/practice/${site}/problems/${day.code!.slug}?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: day.code!.title })).toBeVisible();
   await expect(page.locator(".cm-content")).toBeVisible();
-  await page.getByRole("button", { name: "Open hint 1 · free" }).click();
+  await page.getByRole("button", { name: "Hints (1)" }).click();
   await expect(page.getByText("The array is sorted. What does a sum that is too small tell you?")).toBeVisible();
-  await expect(page.getByText("Hint 2 · Coming soon in paid plan")).toBeVisible();
   await expect(page.getByRole("button", { name: /Open hint 2/ })).toHaveCount(0);
   await page.getByRole("textbox", { name: "Your code" }).fill("print(-1)");
   await page.getByRole("button", { name: "Submit", exact: true }).click();
@@ -128,8 +128,8 @@ test("on a laptop: Soon on every way in, the card from each, the author's hint 1
   await chromeIsEnglish(page);
   expect(await seriousOrCritical(page)).toEqual([]);
 
-  // Only the author's hint was opened; no answer was asked of the tutor, and no credits were read.
-  expect(asked.filter((r) => r.method() !== "GET").map((r) => new URL(r.url()).pathname)).toEqual([`/api/practice/${site}/problems/${day.code!.slug}/tutor/hint`]);
+  // The author's hint came with the problem; nothing was asked of the tutor, and no credits were read.
+  expect(asked.filter((r) => r.method() !== "GET").map((r) => new URL(r.url()).pathname)).toEqual([]);
   expect(asked.filter((r) => r.url().endsWith("/credits"))).toEqual([]);
 });
 
