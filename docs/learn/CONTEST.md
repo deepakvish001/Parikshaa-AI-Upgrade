@@ -109,8 +109,9 @@ column, route) bilkul waise hi likhe hain jaise code me hain ya banenge.
 
 ### 2.2 Admin (console → Contests)
 
-1. **New contest wizard** (6 kadam, `content:edit`): Basics → Problems → Rules & scoring → Proctoring → Eligibility &
-   registration → Review & publish.
+1. **New contest wizard** (4 kadam, `content:edit`, 16 Dec owner: "simple"): Basics (andar mudha "Who can enter",
+   default anyone signed in) → Problems → Rules & proctoring (level/Custom upar; scoring defaults ke saath mudha) →
+   Review & schedule. Start PIN wale contest ko schedule se pehle room ka network chahiye (checklist `room_network`).
 2. **Problems:** private pool (unpublished `practice_problems`, kisi practice contest me nahi) se chuno ya Practice ke
    problem editor me naya banao; letter A–Z, points, IOI groups; har problem ka "Check": reference/solution sab tests
    par judge me (`checkProblem`). Published problem ya practice contest wala problem **refuse** (409

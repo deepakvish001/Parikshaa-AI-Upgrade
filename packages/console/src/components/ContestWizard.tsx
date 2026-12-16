@@ -22,7 +22,8 @@ import { Banner, PageActions, PageStatus, SkeletonRows } from "./kit.tsx";
 import { Checklist, ContestStateBadge, failureText, Gate, ist, lengthOf, NEEDS, plural, PRESET_LINES, PRESET_WORDS, ScheduleRefusal, type ContestCan, type ContestRules } from "./Contests.tsx";
 
 /**
- * Setting a contest up (docs/learn/CONTEST.md §2.2, §3.3 A2): six steps, each checked as it is filled, saved as a draft
+ * Setting a contest up (docs/learn/CONTEST.md §2.2, §3.3 A2): four steps (Basics with who may enter, Problems, Rules &
+ * proctoring with scoring folded under its defaults, Review & schedule), each checked as it is filled, saved as a draft
  * at any point, and scheduled from the last one by a person with two-step sign-in. Every time is entered and shown in
  * IST. The proctoring step starts from a level and lets each field change; it shows what the candidate's notice will
  * say and what will happen by itself, so nothing proctoring does comes as a surprise to anyone.
@@ -36,12 +37,13 @@ export const THIRD_EYE_READY = true;
 const STEPS = [
   { id: "basics", label: "Basics" },
   { id: "problems", label: "Problems" },
-  { id: "rules", label: "Rules & scoring" },
-  { id: "proctoring", label: "Proctoring" },
-  { id: "eligibility", label: "Eligibility & registration" },
+  { id: "rules", label: "Rules & proctoring" },
   { id: "review", label: "Review & schedule" },
 ] as const;
 type Step = (typeof STEPS)[number]["id"];
+/** The parts the steps hold: Basics holds who may enter; Rules holds scoring and proctoring. */
+type Part = "basics" | "scoring" | "proctoring" | "eligibility";
+const PARTS: Readonly<Record<Step, readonly Part[]>> = { basics: ["basics", "eligibility"], problems: [], rules: ["proctoring", "scoring"], review: [] };
 
 /** The judge's languages a contest may allow (core CODE_LANGUAGES but SQL; see ContestRules on why not imported). */
 export const CONTEST_LANGUAGES: readonly string[] = ["cpp", "c", "java", "python", "javascript"];
@@ -194,6 +196,10 @@ type Problems = Partial<Record<string, string>>;
 
 /** What is wrong with each step, field by field: empty when the step is whole. */
 export function stepProblems(f: Form, step: Step, rules: ContestRules, now = Date.now()): Problems {
+  return Object.assign({}, ...PARTS[step].map((part) => partProblems(f, part, rules, now))) as Problems;
+}
+
+function partProblems(f: Form, step: Part, rules: ContestRules, now: number): Problems {
   const p: Problems = {};
   const range = (field: keyof Form, value: string, min: number, max: number, what: string) => {
     const n = whole(value);
@@ -209,7 +215,7 @@ export function stepProblems(f: Form, step: Step, rules: ContestRules, now = Dat
     range("lobbyMinutes", f.lobbyMinutes, 10, 120, "Lobby minutes");
     range("lateEntryMinutes", f.lateEntryMinutes, 0, 60, "Late entry minutes");
   }
-  if (step === "rules") {
+  if (step === "scoring") {
     range("penaltyMinutes", f.penaltyMinutes, 0, 120, "Penalty minutes");
     range("wrongPenaltyPoints", f.wrongPenaltyPoints, 0, 1000, "Points off");
     range("freezeMinutes", f.freezeMinutes, 0, 720, "Freeze minutes");
@@ -569,10 +575,25 @@ function Wizard({
         ) : null}
         <fieldset disabled={!mayEdit} className="ct-fields">
           <legend className="visually-hidden">{STEPS[at]!.label}</legend>
-          {step === "basics" ? <Basics form={form} set={set} problems={showProblems} slugTouched={slugTouched} onSlug={() => setSlugTouched(true)} /> : null}
-          {step === "rules" ? <Rules form={form} set={set} problems={showProblems} /> : null}
-          {step === "proctoring" ? <Proctoring form={form} set={set} problems={showProblems} rules={rules} minReviewers={contest?.minReviewers} client={client} examId={contest?.examId ?? null} /> : null}
-          {step === "eligibility" ? <Eligibility client={client} form={form} set={set} problems={showProblems} /> : null}
+          {step === "basics" ? (
+            <>
+              <Basics form={form} set={set} problems={showProblems} slugTouched={slugTouched} onSlug={() => setSlugTouched(true)} />
+              <More
+                summary={`Who can enter: ${whoOf(form)}`}
+                open={form.eligibility !== "open" || Object.keys(pick(showProblems, partProblems(form, "eligibility", rules, Date.now()))).length > 0}
+              >
+                <Eligibility client={client} form={form} set={set} problems={showProblems} />
+              </More>
+            </>
+          ) : null}
+          {step === "rules" ? (
+            <>
+              <Proctoring form={form} set={set} problems={showProblems} rules={rules} minReviewers={contest?.minReviewers} client={client} examId={contest?.examId ?? null} />
+              <More summary={`Scoring: ${form.scoring.toUpperCase()}, ${form.maxSubmitsPerProblem} submits a problem`} open={Object.keys(pick(showProblems, partProblems(form, "scoring", rules, Date.now()))).length > 0}>
+                <Rules form={form} set={set} problems={showProblems} />
+              </More>
+            </>
+          ) : null}
         </fieldset>
         {step === "problems" ? <ProblemsStep api={api} client={client} contest={contest} can={can} rules={rules} rated={form.rated} readOnly={!mayEdit} onChange={setContest} /> : null}
         {step === "review" ? <Review form={form} contest={contest} rules={rules} dirty={dirty} onStep={(s) => void go(s)} /> : null}
@@ -1248,15 +1269,15 @@ function Eligibility({ client, form: f, set, problems: p }: { client: ConsoleCli
 }
 
 function Review({ form: f, contest, rules, dirty, onStep }: { form: Form; contest: Contest | null; rules: ContestRules; dirty: boolean; onStep: (s: Step) => void }) {
-  const bad = (["basics", "rules", "proctoring", "eligibility"] as const).filter((s) => Object.keys(stepProblems(f, s, rules)).length > 0);
+  const bad = (["basics", "rules"] as const).filter((s) => Object.keys(stepProblems(f, s, rules)).length > 0);
   const policy = f.proctoring;
   const rows: readonly (readonly [string, ReactNode, Step])[] = [
     ["Contest", `${f.title || "—"} · ${f.rated ? "Rated" : "Unrated"} · ${f.visibility === "listed" ? "Listed" : "By link only"}`, "basics"],
     ["When", f.startsAt === "" ? "—" : `${ist(fromIstInput(f.startsAt))} IST · ${lengthOf(whole(f.length) || 0)} · lobby ${f.lobbyMinutes} min before`, "basics"],
     ["Problems", contest === null ? "Saved with the draft" : `${plural(contest.problems.length, "problem")}${contest.problems.some((x) => x.testCount === 0) ? ", some without tests" : ""}`, "problems"],
     ["Scoring", `${f.scoring.toUpperCase()} · ${f.maxSubmitsPerProblem} submits a problem · ${f.languages.map((l) => LANGUAGE_NAMES[l] ?? l).join(", ")}`, "rules"],
-    ["Proctoring", `${PRESET_WORDS[rules.presetOf(policy)]}: ${PRESET_LINES[rules.presetOf(policy)]}`, "proctoring"],
-    ["Who", `${f.eligibility === "open" ? "Anyone signed in" : f.eligibility === "domains" ? "Some domains" : f.eligibility === "list" ? "A list of addresses" : "A class"}${f.adultsOnly ? " · 18+" : ""}`, "eligibility"],
+    ["Proctoring", `${PRESET_WORDS[rules.presetOf(policy)]}: ${PRESET_LINES[rules.presetOf(policy)]}`, "rules"],
+    ["Who", `${whoOf(f)}${f.adultsOnly ? " · 18+" : ""}`, "basics"],
   ];
   return (
     <>
@@ -1741,5 +1762,22 @@ function Pool({ api, client, contest, unsavedRated, onChange }: { api: ContestAp
         </Banner>
       )}
     </section>
+  );
+}
+
+/** Who may enter, in words. */
+const whoOf = (f: Form) => (f.eligibility === "open" ? "Anyone signed in" : f.eligibility === "domains" ? "Some domains" : f.eligibility === "list" ? "A list of addresses" : "A class");
+
+/** The shown problems that belong to a part (its fields), to open its folded section when one needs fixing. */
+const pick = (shown: Problems, part: Problems): Problems => Object.fromEntries(Object.keys(part).filter((k) => shown[k] !== undefined).map((k) => [k, shown[k]]));
+
+/** A section folded under its defaults: opened by a click, or by itself when it has something to fix. */
+function More({ summary, open, children }: { readonly summary: string; readonly open: boolean; readonly children: ReactNode }) {
+  const [wanted, setWanted] = useState(false);
+  return (
+    <details className="ct-more" open={open || wanted} onToggle={(e) => setWanted((e.currentTarget as HTMLDetailsElement).open)}>
+      <summary>{summary}</summary>
+      <div className="ct-more-body">{children}</div>
+    </details>
   );
 }
