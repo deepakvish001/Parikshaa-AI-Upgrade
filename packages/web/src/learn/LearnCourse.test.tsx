@@ -5,7 +5,6 @@ import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TrackItem, TrackView } from "../practice/client.ts";
 import { catalogKey } from "./catalog.ts";
-import { forgetCourses } from "./catalog-id.ts";
 import { chaptersOf, courseFromDetail, courseKey, courseOf } from "./courses.ts";
 import { bilingual, fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
@@ -131,7 +130,6 @@ beforeEach(() => {
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
   media(() => false);
   localStorage.setItem(SESSION, "pl_good");
-  forgetCourses();
   api = fakeApi();
   api.routes["GET /practice/demo/tracks/dsa-cp"] = () => ({ body: TRACK });
   // The built-in launch catalog, counted on whatever the track's route answers (as the API counts it).

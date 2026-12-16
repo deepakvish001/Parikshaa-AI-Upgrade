@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { CatalogIndex, CourseCard, CourseDetail } from "@parikshaa/core/browser";
-import { knowCourses } from "./catalog-id.ts";
+import { catalogKey } from "./catalog-id.ts";
 import { courseFromDetail, type CourseDef } from "./courses.ts";
 import { useCatalog, useCourseDetail, useLearnData } from "./data.tsx";
 import { LAUNCH_TRACK } from "./launch.ts";
@@ -11,15 +11,12 @@ import { LAUNCH_TRACK } from "./launch.ts";
  * the hubs, courses and sheets (`useCatalogIndex`), `GET …/catalog/courses/<slug>` for one course's stages
  * (`useCourseDef`). The lesson, the workspace, the editorial and the shell read courses only through here, so a
  * course the staff add or change in the console shows everywhere at once. What needs no course data
- * (`courseIdValid`, `codeLangOf`) is catalog-id.ts, which the shell loads without the courses; it learns the
- * catalog's slugs once a page here has read them.
+ * (`courseIdValid`, `codeLangOf`) is catalog-id.ts, which the shell loads without the courses: it reads the copy of
+ * the catalog this file keeps on the device.
  */
 
 export type { CourseDef };
-export { codeLangOf, courseIdValid } from "./catalog-id.ts";
-
-/** Where this device keeps the last catalog it read for a site, to show the courses at once on the next visit. */
-export const catalogKey = (site: string): string => `parikshaa.learn.catalog.${site}`;
+export { catalogKey, codeLangOf, courseIdValid } from "./catalog-id.ts";
 
 function keptCatalog(site: string): CatalogIndex | undefined {
   try {
@@ -43,7 +40,7 @@ export interface CatalogRead {
 /**
  * The site's catalog (hubs, every course and sheet with its counts and the learner's progress, the default course).
  * Until it comes, the last copy this device read, so the Courses page does not flash empty; each answer is kept for
- * the next visit and tells the shell the catalog's slugs (catalog-id.ts).
+ * the next visit, where the shell reads the catalog's slugs too (catalog-id.ts).
  */
 export function useCatalogIndex(): CatalogRead {
   const { site } = useLearnData();
@@ -52,7 +49,6 @@ export function useCatalogIndex(): CatalogRead {
   const real = query.isPlaceholderData ? undefined : query.data;
   useEffect(() => {
     if (real === undefined) return;
-    knowCourses(real.courses);
     try {
       localStorage.setItem(catalogKey(site), JSON.stringify(real));
     } catch {

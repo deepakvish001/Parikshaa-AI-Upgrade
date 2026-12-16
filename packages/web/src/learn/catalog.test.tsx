@@ -3,7 +3,6 @@ import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { catalogKey, codeLangOf, courseIdValid, trackOf, useCatalogIndex, useCourseDef } from "./catalog.ts";
-import { forgetCourses } from "./catalog-id.ts";
 import { LearnProvider, type LearnState } from "./context.tsx";
 import { LearnDataProvider } from "./data.tsx";
 import { fakeApi, SITE, type FakeApi } from "./fake-api.tsx";
@@ -20,7 +19,6 @@ let api: FakeApi;
 
 beforeEach(() => {
   localStorage.clear();
-  forgetCourses();
   window.history.replaceState(null, "", `/practice/${SITE}`);
   api = fakeApi();
 });
@@ -54,19 +52,21 @@ function wrapper() {
 }
 
 describe("the catalog facade", () => {
-  it("reads the site's catalog, keeps it for the next visit, and tells the shell its courses", async () => {
-    // Before: any slug of a course's shape, its language from its ending.
-    expect(courseIdValid("rust-basics")).toBe(true);
+  it("reads the site's catalog, keeps it for the next visit, where the shell reads its courses", async () => {
+    // Before: the built-in catalog's courses (the API's default), a language from a slug's ending.
+    expect(courseIdValid("cp-java")).toBe(true);
+    expect(courseIdValid("rust-basics")).toBe(false);
     expect(courseIdValid("Rust")).toBe(false);
     expect(courseIdValid(null)).toBe(false);
     expect(codeLangOf("graphs-java")).toBe("java");
+    expect(codeLangOf("cp-java")).toBe("java");
     const { result } = renderHook(() => useCatalogIndex(), { wrapper: wrapper() });
     await waitFor(() => expect(result.current.index?.default).toBe(CATALOG.default));
     expect(result.current.kept).toBe(false);
     expect(JSON.parse(localStorage.getItem(catalogKey(SITE)) ?? "null")).toMatchObject({ default: CATALOG.default });
     // After: the catalog's courses only, each with its own language.
     for (const c of CATALOG.courses) expect(courseIdValid(c.slug), c.slug).toBe(true);
-    expect(courseIdValid("rust-basics")).toBe(false);
+    expect(courseIdValid("cp-java")).toBe(false);
     expect(codeLangOf("cpp")).toBe("cpp");
     expect(codeLangOf("graphs-java")).toBe("java");
   });
@@ -90,8 +90,9 @@ describe("the catalog facade", () => {
     expect(result.current.index?.courses).toHaveLength(CATALOG.courses.length);
   });
 
-  it("ignores a kept copy it cannot read", async () => {
+  it("ignores a kept copy it cannot read, and the shell then knows the built-in courses", async () => {
     localStorage.setItem(catalogKey(SITE), "{not json");
+    expect(courseIdValid("cp-java")).toBe(true);
     const { result } = renderHook(() => useCatalogIndex(), { wrapper: wrapper() });
     expect(result.current.index).toBeUndefined();
     await waitFor(() => expect(result.current.index).toBeDefined());

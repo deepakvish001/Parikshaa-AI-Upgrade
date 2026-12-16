@@ -190,6 +190,14 @@ ${catalog.cards.map((c) => `    ${json(c)},`).join("\n")}
   ],
   langOnly: ${json(catalog.langOnly)},
 };
+
+/**
+ * The built-in courses' slugs and code languages, in order: what Learn's shell checks a \`?course=\` against before it
+ * has read the site's catalog (web catalog-id.ts), small enough to load without the catalog itself.
+ */
+export const LAUNCH_COURSES: readonly { readonly slug: string; readonly codeLang: CatalogCodeLang | null }[] = [
+${COURSES.map((c) => `  { slug: ${json(c[0])}, codeLang: ${json(c[2])} },`).join("\n")}
+];
 `;
 }
 

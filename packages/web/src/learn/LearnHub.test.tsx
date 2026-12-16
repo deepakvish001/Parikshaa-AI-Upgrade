@@ -4,7 +4,6 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CourseCard, HubView, SheetCard, StepView } from "@parikshaa/core/browser";
-import { forgetCourses } from "./catalog-id.ts";
 import { C } from "./course-parts.tsx";
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { launchHub } from "./fixtures-courses.ts";
@@ -61,7 +60,6 @@ let api: FakeApi;
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
-  forgetCourses();
   at("/roadmap");
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
   media(() => false);
