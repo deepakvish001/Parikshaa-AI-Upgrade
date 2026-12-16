@@ -151,6 +151,21 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "learn.announcement_created": "wrote an announcement for Learn",
   "learn.announcement_saved": "changed an announcement in Learn",
   "learn.announcement_deleted": "deleted an announcement from Learn",
+  // TP1 (0099, 0100): Learn's catalog (core CATALOG_AUDIT) and peer solutions.
+  "learn.catalog_node_created": "added to Learn's catalog",
+  "learn.catalog_node_changed": "changed a part of Learn's catalog",
+  "learn.catalog_node_published": "published a part of Learn's catalog",
+  "learn.catalog_node_unpublished": "took a part of Learn's catalog off Learn",
+  "learn.catalog_node_deleted": "deleted a part of Learn's catalog",
+  "learn.catalog_node_reordered": "reordered Learn's catalog",
+  "learn.catalog_seeded": "started Learn's catalog from the built-in courses",
+  "prep.solution_hidden": "hid a learner's listed solution",
+  // ---- TP1 L4a ----
+  // ---- end L4a ----
+  // ---- TP1 L6 ----
+  // ---- end L6 ----
+  // ---- TP1 L7 ----
+  // ---- end L7 ----
   "practice.sign_in_saved": "changed how learners sign in",
   "practice.learner_email_confirmed": "confirmed a learner's email by hand",
   "practice.problem_published": "published a practice problem",

@@ -27,3 +27,10 @@ describe("the audit log's words", () => {
     expect(missing).toEqual([]);
   });
 });
+
+describe("TP1's audit words", () => {
+  it("has words for every catalog action core names", async () => {
+    const { CATALOG_AUDIT } = await import("@parikshaa/core/browser");
+    expect(CATALOG_AUDIT.filter((a) => !(a in ACTIONS))).toEqual([]);
+  });
+});
