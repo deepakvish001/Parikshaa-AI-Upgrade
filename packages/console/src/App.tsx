@@ -595,7 +595,7 @@ function Console({
             >
               <PanelLeft aria-hidden="true" />
             </button>
-            <button type="button" className="nav-close" aria-label="Close menu" onClick={side.closeDrawer}>
+            <button type="button" className="nav-close" aria-label="Close menu" ref={side.closeRef} onClick={side.closeDrawer}>
               <PanelLeft aria-hidden="true" />
             </button>
           </div>
@@ -656,9 +656,9 @@ function Console({
         </div>
       </aside>
 
-      <div className="main">
+      <div className="main" inert={side.drawer}>
         <header className="topbar crumbs">
-          <button type="button" className="nav-menu" aria-label="Menu" aria-expanded={side.drawer} aria-controls="console-sidebar" onClick={side.openDrawer}>
+          <button type="button" className="nav-menu" aria-label="Menu" ref={side.menuRef} aria-expanded={side.drawer} aria-controls="console-sidebar" onClick={side.openDrawer}>
             <PanelLeft aria-hidden="true" />
           </button>
           <nav className="breadcrumbs" aria-label="Breadcrumb">

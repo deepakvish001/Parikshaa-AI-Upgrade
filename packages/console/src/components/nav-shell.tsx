@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FocusEvent, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FocusEvent, type MouseEvent } from "react";
 
 /**
  * The console's left sidebar, open or closed (owner, 16 Dec). On a wide window it folds to an icon
@@ -6,6 +6,9 @@ import { useCallback, useEffect, useState, type FocusEvent, type MouseEvent } fr
  * (DESIGN-SYSTEM.md, learner shell). On a phone it is a drawer the menu button slides in.
  * While folded, each item's name shows in a tooltip on hover and on keyboard focus; it stays the
  * item's accessible name throughout.
+ *
+ * The drawer takes focus as it opens (its close button), the page behind it is inert while it is
+ * open, and when it closes focus goes back to the menu button rather than falling to the page.
  */
 
 export const NAV_KEY = "parikshaa.console.nav";
@@ -27,6 +30,30 @@ export function useSideNav() {
   const [collapsed, setCollapsed] = useState(storedCollapsed);
   const [drawer, setDrawer] = useState(false);
   const [tip, setTip] = useState<NavTip | null>(null);
+  const menuRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+
+  useEffect(() => {
+    if (drawer) {
+      wasOpen.current = true;
+      closeRef.current?.focus();
+      // Widened past the phone layout while open: the drawer is gone, so is its inert page.
+      const wide = typeof window.matchMedia === "function" ? window.matchMedia("(min-width: 60.0625rem)") : null;
+      const onWide = () => {
+        if (wide?.matches === true) setDrawer(false);
+      };
+      wide?.addEventListener("change", onWide);
+      return () => wide?.removeEventListener("change", onWide);
+    }
+    if (wasOpen.current) {
+      wasOpen.current = false;
+      const at = document.activeElement;
+      const lost = at === null || at === document.body || at.closest("#console-sidebar") !== null;
+      if (lost) menuRef.current?.focus();
+    }
+    return undefined;
+  }, [drawer]);
 
   const toggle = useCallback(() => {
     setTip(null);
@@ -69,6 +96,8 @@ export function useSideNav() {
     collapsed,
     toggle,
     drawer,
+    menuRef,
+    closeRef,
     openDrawer: () => setDrawer(true),
     closeDrawer: () => setDrawer(false),
     tip: collapsed ? tip : null,

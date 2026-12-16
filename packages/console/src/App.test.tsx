@@ -2802,8 +2802,19 @@ describe("the sidebar", () => {
     await userEvent.click(menu);
     expect(menu).toHaveAttribute("aria-expanded", "true");
     expect(container.querySelector(".shell")).toHaveClass("drawer-open");
+    // Focus moves into the drawer, and the page behind it cannot be reached.
+    expect(screen.getByRole("button", { name: "Close menu" })).toHaveFocus();
+    expect(container.querySelector(".main")).toHaveAttribute("inert");
     await userEvent.keyboard("{Escape}");
     expect(menu).toHaveAttribute("aria-expanded", "false");
+    expect(container.querySelector(".main")).not.toHaveAttribute("inert");
+    expect(menu).toHaveFocus();
+
+    // Its close button hands focus back to the menu button too.
+    await userEvent.click(menu);
+    await userEvent.click(screen.getByRole("button", { name: "Close menu" }));
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    expect(menu).toHaveFocus();
 
     await userEvent.click(menu);
     await userEvent.click(within(screen.getByRole("navigation", { name: "Account" })).getByRole("button", { name: "Exams" }));

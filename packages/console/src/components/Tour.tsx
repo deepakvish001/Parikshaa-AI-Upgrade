@@ -32,8 +32,9 @@ const rectOf = (target: string | undefined): Rect | null => {
   const el = document.querySelector<HTMLElement>(`[data-tour="${target}"]`);
   if (el === null) return null;
   const r = el.getBoundingClientRect();
-  // Hidden (display: none, or a sidebar folded away on a phone).
+  // Hidden: display: none (0x0), or the phone's closed drawer, full size but invisible and off the left edge.
   if (r.width === 0 && r.height === 0) return null;
+  if (getComputedStyle(el).visibility === "hidden" || r.right <= 0) return null;
   return { top: r.top, left: r.left, width: r.width, height: r.height };
 };
 
