@@ -101,6 +101,29 @@ export interface UploadDraft {
   readonly gates?: GateMode;
   /** The picture files its waiting items name, kept for the worker phase (migration 0096), once each by their hash. */
   readonly files?: readonly { readonly sourceSha256: string; readonly bytes: Uint8Array }[];
+  /**
+   * The console editor's save (TP1 L6, plan P29a-lite): what the item's slug must hold as the upload is recorded, checked in
+   * its transaction, else ContentChanged and nothing is kept. `current` null: nothing may be kept under the slug yet (a new
+   * item). Either way no other upload of the slug may still wait for its checks. Only with `caps` (a console upload).
+   */
+  readonly expect?: { readonly namespace: ContentNamespace; readonly slug: string; readonly current: { readonly version: number; readonly hash: string } | null };
+}
+
+/**
+ * The console editor's save refused as it was recorded (UploadDraft.expect): `changed`, the item is not the version it was
+ * read at; `taken`, a new item's slug is kept already; `checking`, another save or upload of it still waits for its checks.
+ */
+export class ContentChanged extends Error {
+  constructor(readonly reason: "changed" | "taken" | "checking") {
+    super(
+      reason === "taken"
+        ? "Something is kept under this address already: open it from the content list"
+        : reason === "checking"
+          ? "Another save of this item is still being checked: wait for its report, then open it again"
+          : "Someone saved this item since you opened it: open it again to see their version",
+    );
+    this.name = "ContentChanged";
+  }
 }
 
 /**
@@ -376,6 +399,24 @@ async function intakeCounts(tx: SqlExecutor, orgId: OrgId, since: Date): Promise
   return { waiting: Number(rows[0]?.waiting ?? 0), uploads: Number(rows[0]?.uploads ?? 0) };
 }
 
+/** UploadDraft.expect, under the intake lock: the slug as the editor read it, and nothing of it waiting. */
+async function expectKept(tx: SqlExecutor, orgId: OrgId, expect: NonNullable<UploadDraft["expect"]>): Promise<void> {
+  const kept = await tx.query<{ version: number; hash: string }>(`SELECT version, hash FROM content_items WHERE org_id = $1 AND namespace = $2 AND slug = $3 FOR UPDATE`, [
+    orgId,
+    expect.namespace,
+    expect.slug,
+  ]);
+  const now = kept[0];
+  if (expect.current === null && now !== undefined) throw new ContentChanged("taken");
+  if (expect.current !== null && (now === undefined || Number(now.version) !== expect.current.version || now.hash !== expect.current.hash)) throw new ContentChanged("changed");
+  const waiting = await tx.query(`SELECT 1 FROM content_upload_items WHERE org_id = $1 AND namespace = $2 AND slug = $3 AND status IN ('pending', 'checking') LIMIT 1`, [
+    orgId,
+    expect.namespace,
+    expect.slug,
+  ]);
+  if (waiting.length > 0) throw new ContentChanged("checking");
+}
+
 interface UploadRow {
   id: string;
   bundle_id: string;
@@ -530,6 +571,7 @@ export class ContentStore {
         const now = await intakeCounts(tx, orgId, caps.since);
         if (now.uploads >= caps.uploadsPerHour) throw new IntakeFull("uploads", now.waiting, now.uploads);
         if (pending > 0 && now.waiting + pending > caps.waiting) throw new IntakeFull("waiting", now.waiting, now.uploads);
+        if (draft.expect !== undefined) await expectKept(tx, orgId, draft.expect);
       }
       await tx.query(
         `INSERT INTO content_uploads (org_id, id, bundle_id, bundle_version, title, file_name, bytes, manifest, problems, state, created_by_id, created_by_name, created_at, finished_at, source, gates)
@@ -1765,7 +1807,219 @@ export class ContentStore {
       return rows.map((r) => r.manifest);
     }, move(orgId));
   }
+
+  // --- the console's content manager (TP1 L6: plans P17, P26) ----------------------------------
+
+  /**
+   * Every kept item, a page at a time, newest change first (keyset `updated_at`, `namespace`, `slug`), filtered on the
+   * row's own columns only: its type, its state, a language it lacks, a few letters of its title or slug. Never reads
+   * `item` or `built` (an item can be large; map-console.md §3.5).
+   */
+  async catalog(orgId: OrgId, filter: CatalogFilter): Promise<CatalogPage> {
+    const limit = Math.min(Math.max(1, Math.floor(filter.limit)), 100);
+    const where = ["org_id = $1"];
+    const args: unknown[] = [orgId];
+    const arg = (value: unknown) => {
+      args.push(value);
+      return `$${args.length}`;
+    };
+    if (filter.types !== undefined) where.push(`type = ANY(${arg([...filter.types])})`);
+    if (filter.state === "draft") where.push("state = 'draft' AND published_version IS NULL");
+    else if (filter.state === "changed") where.push("state = 'draft' AND published_version IS NOT NULL");
+    else if (filter.state === "published") where.push("state = 'published'");
+    if (filter.lacking !== undefined) where.push(`NOT (${arg(filter.lacking)} = ANY(languages))`);
+    const q = filter.q?.trim() ?? "";
+    if (q !== "") {
+      const like = arg(`%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+      where.push(`(title ILIKE ${like} OR slug ILIKE ${like})`);
+    }
+    const after = filter.after === undefined || filter.after === null ? null : catalogCursor(filter.after);
+    if (after !== null) {
+      const at = arg(after.at);
+      where.push(`(updated_at < ${at}::timestamptz OR (updated_at = ${at}::timestamptz AND (namespace, slug) > (${arg(after.namespace)}, ${arg(after.slug)})))`);
+    }
+    return this.#sql.transaction(async (tx) => {
+      const rows = await tx.query<CatalogDbRow>(
+        `SELECT namespace, slug, type, title, version, hash, state, published_version, languages, updated_at, updated_at::text AS at
+           FROM content_items WHERE ${where.join(" AND ")}
+          ORDER BY updated_at DESC, namespace, slug LIMIT ${arg(limit + 1)}`,
+        args,
+      );
+      const page = rows.slice(0, limit);
+      const last = page[page.length - 1];
+      return {
+        items: page.map(toCatalogRow),
+        next: rows.length > limit && last !== undefined ? Buffer.from(JSON.stringify([last.at, last.namespace, last.slug])).toString("base64url") : null,
+      };
+    }, staff(orgId));
+  }
+
+  /** How many kept items there are of each type in each state (`catalog`'s), and how many lack a language. */
+  async summary(orgId: OrgId, lacking: string): Promise<CatalogSummary> {
+    return this.#sql.transaction(async (tx) => {
+      const rows = await tx.query<{ type: ContentType; state: CatalogState; n: number | string }>(
+        `SELECT type, CASE WHEN state = 'published' THEN 'published' WHEN published_version IS NULL THEN 'draft' ELSE 'changed' END AS state, count(*) AS n
+           FROM content_items WHERE org_id = $1 GROUP BY 1, 2 ORDER BY 1, 2`,
+        [orgId],
+      );
+      const missing = await tx.query<{ n: number | string }>(`SELECT count(*) AS n FROM content_items WHERE org_id = $1 AND NOT ($2 = ANY(languages))`, [orgId, lacking]);
+      return { counts: rows.map((r) => ({ type: r.type, state: r.state, n: Number(r.n) })), lacking: Number(missing[0]?.n ?? 0) };
+    }, staff(orgId));
+  }
+
+  /**
+   * One kept item for its page: the item (its latest version, as `item()`), its languages, and its slug's latest report,
+   * whichever upload or editor save made it (a save that failed its checks included), so its page shows what the last
+   * try found. Null when nothing is kept under the slug.
+   */
+  async detail(orgId: OrgId, namespace: ContentNamespace, slug: string): Promise<CatalogDetail | null> {
+    return this.#sql.transaction(async (tx) => {
+      const rows = await tx.query<ItemRow & { languages: string[] }>(`SELECT ${ITEM_COLUMNS}, languages FROM content_items WHERE org_id = $1 AND namespace = $2 AND slug = $3`, [
+        orgId,
+        namespace,
+        slug,
+      ]);
+      const row = rows[0];
+      if (row === undefined) return null;
+      const reports = await tx.query<{
+        upload_id: string;
+        version: number;
+        hash: string;
+        status: UploadItemStatus;
+        problems: GateProblem[];
+        warnings: string[];
+        checked_at: string | Date | null;
+      }>(
+        `SELECT i.upload_id, i.version, i.hash, i.status, i.problems, i.warnings, i.checked_at
+           FROM content_upload_items i JOIN content_uploads u ON u.org_id = i.org_id AND u.id = i.upload_id
+          WHERE i.org_id = $1 AND i.namespace = $2 AND i.slug = $3
+          ORDER BY u.created_at DESC, i.upload_id DESC LIMIT 1`,
+        [orgId, namespace, slug],
+      );
+      const r = reports[0];
+      return {
+        ...toItem(row),
+        languages: row.languages ?? [],
+        report:
+          r === undefined
+            ? null
+            : {
+                uploadId: r.upload_id,
+                version: Number(r.version),
+                hash: r.hash,
+                status: r.status,
+                problems: r.problems,
+                warnings: r.warnings,
+                checkedAt: isoOrNull(r.checked_at),
+              },
+      };
+    }, staff(orgId));
+  }
 }
+
+/** `ContentStore.catalog`'s state of an item: never published, live as it is, or a draft newer than what is live. */
+export type CatalogState = "draft" | "published" | "changed";
+
+export interface CatalogFilter {
+  readonly types?: readonly ContentType[];
+  readonly state?: CatalogState;
+  /** Only items without this language (their own or a translation): `hi-Latn`, "Hinglish missing". */
+  readonly lacking?: string;
+  /** A few letters of the title or the slug. */
+  readonly q?: string;
+  /** The last page's `next`. */
+  readonly after?: string | null;
+  /** 1-100. */
+  readonly limit: number;
+}
+
+export interface CatalogRow {
+  readonly namespace: ContentNamespace;
+  readonly slug: string;
+  readonly type: ContentType;
+  readonly title: string;
+  readonly state: CatalogState;
+  /** Its own language first, then its translations (migration 0079). */
+  readonly languages: readonly string[];
+  readonly version: number;
+  readonly hash: string;
+  readonly publishedVersion: number | null;
+  readonly updatedAt: string;
+}
+
+export interface CatalogPage {
+  readonly items: readonly CatalogRow[];
+  /** For the next page, or null at the end. */
+  readonly next: string | null;
+}
+
+export interface CatalogSummary {
+  readonly counts: readonly { readonly type: ContentType; readonly state: CatalogState; readonly n: number }[];
+  /** Items without the language asked about. */
+  readonly lacking: number;
+}
+
+export interface CatalogDetail extends ContentItem {
+  readonly languages: readonly string[];
+  /** The slug's latest report: the upload or editor save that last brought it, whether or not it was kept. */
+  readonly report: {
+    readonly uploadId: string;
+    readonly version: number;
+    readonly hash: string;
+    readonly status: UploadItemStatus;
+    readonly problems: readonly GateProblem[];
+    readonly warnings: readonly string[];
+    readonly checkedAt: string | null;
+  } | null;
+}
+
+/** A catalog page's `next`, read back; refused as InvalidCursor when it is not one this store made. */
+export class InvalidCursor extends Error {
+  constructor() {
+    super("That page cursor is not one this list gave");
+    this.name = "InvalidCursor";
+  }
+}
+
+function catalogCursor(value: string): { readonly at: string; readonly namespace: ContentNamespace; readonly slug: string } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(Buffer.from(value, "base64url").toString("utf8"));
+  } catch {
+    throw new InvalidCursor();
+  }
+  if (!Array.isArray(parsed) || parsed.length !== 3) throw new InvalidCursor();
+  const [at, namespace, slug] = parsed as unknown[];
+  if (typeof at !== "string" || Number.isNaN(Date.parse(at)) || (namespace !== "problem" && namespace !== "lesson") || typeof slug !== "string" || slug.length > 200) throw new InvalidCursor();
+  return { at, namespace, slug };
+}
+
+interface CatalogDbRow {
+  namespace: ContentNamespace;
+  slug: string;
+  type: ContentType;
+  title: string;
+  version: number;
+  hash: string;
+  state: "draft" | "published";
+  published_version: number | null;
+  languages: string[] | null;
+  updated_at: string | Date;
+  at: string;
+}
+
+const toCatalogRow = (r: CatalogDbRow): CatalogRow => ({
+  namespace: r.namespace,
+  slug: r.slug,
+  type: r.type,
+  title: r.title,
+  state: r.state === "published" ? "published" : r.published_version === null ? "draft" : "changed",
+  languages: r.languages ?? [],
+  version: Number(r.version),
+  hash: r.hash,
+  publishedVersion: r.published_version === null ? null : Number(r.published_version),
+  updatedAt: iso(r.updated_at),
+});
 
 /** The strict schemas every write of a row's texts in other languages is checked with (practice-store.ts, prep-store.ts). */
 const PROBLEM_TRANSLATIONS = translationsOf(problemTextOverlay);
