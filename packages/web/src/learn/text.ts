@@ -194,6 +194,47 @@ export const A = {
 // ---- TP1 L4b ----
 // ---- end L4b ----
 // ---- TP1 L5a ----
+/** The dashboard's words (TP1 L5a; English only, plain strings: TP1-PLAN §0.2): the problem of the day card, the late-night greeting, pins, promos, topics, levels. */
+export const DB = {
+  lateNight: "Up late, {name}?",
+  lateNightSub: "Keep it short tonight: what you learn settles while you sleep.",
+  potd: "Problem of the day",
+  left: "{h} h {m} m left",
+  leftMin: "{m} m left",
+  leftLabel: "Time left today, India time",
+  solveNow: "Solve now",
+  openAgain: "Open it again",
+  solvedToday: "Solved today",
+  pinned: "Pinned",
+  pinAdd: "Pin a course",
+  pinTitle: "Pin courses and sheets",
+  pinHint: "Pin up to {n}. They stay on this device.",
+  pinEdit: "Change pins",
+  pinDone: "Done",
+  pinFull: "{n} pinned: that is the most.",
+  pinCourse: "Course",
+  pinSheet: "Sheet",
+  pinProgress: "{done} of {total} done",
+  pinFirst: "Pin the courses you are on, to open them from here.",
+  promoOpen: "Open",
+  countPlans: "{n} plans made",
+  countLearners: "{n} learners",
+  countSolved: "{n} problems solved",
+  topics: "Popular topics",
+  topicProblems: "{n} problems",
+  topicProblem: "1 problem",
+  topicSolved: "{n} solved in 30 days",
+  topicsAll: "All problems",
+  sectionFailed: "This part did not load. Nothing of yours is lost.",
+  retry: "Try again",
+  levels: "Problems solved by level",
+  levelsShort: "Your levels",
+  subject: "Subject",
+  sDsa: "DSA",
+  sSql: "SQL",
+  sMcq: "Quizzes",
+  levelsFirst: "Solve your first problem and it shows here, by level.",
+} as const;
 // ---- end L5a ----
 // ---- TP1 L5b ----
 // ---- end L5b ----

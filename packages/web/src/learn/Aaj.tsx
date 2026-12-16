@@ -5,8 +5,14 @@ import type { ContestSummary, Difficulty, Home, PlanTask, ProctoredContestCard, 
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, SignedOut, SoonTag, useContests, useHome, useLearnData, useOnline, useProctoredContests, useSubmissions, useTargets, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, CodeXml, Flame, Snowflake, Sparkles, Timer } from "./icons.tsx";
+import { useShownConfig } from "./dash.ts";
+import { LevelDonut } from "./level-donut.tsx";
+import { PinnedCards } from "./pinned-cards.tsx";
+import { PopularTopics } from "./popular-topics.tsx";
+import { PotdCard, potdShown } from "./potd-card.tsx";
+import { PromoCards } from "./promo-card.tsx";
 import { screenById, type Tri } from "./screens.ts";
-import { A, fill } from "./text.ts";
+import { A, DB, fill, pick } from "./text.ts";
 
 /**
  * Aaj, roop A "Ek kaam" (DESIGN-SYSTEM §7a; the mock's `AajBody` and
@@ -36,8 +42,14 @@ export function longDay(day: string): string {
 const shortDay = (day: string) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
 const when = (iso: string) => new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(new Date(iso));
 
-/** The greeting for the learner's own hour. */
-export const greeting = (hour: number): Tri => (hour < 12 ? A.morning : hour < 17 ? A.afternoon : A.evening);
+/**
+ * The greeting for the learner's own hour (this device's clock: "late" is late where they are): late night until 5,
+ * then morning, afternoon, evening. The problem of the day's countdown is India's (potd-card.tsx), where the day turns.
+ */
+export const greeting = (hour: number): string => (hour < 5 ? DB.lateNight : pick(hour < 12 ? A.morning : hour < 17 ? A.afternoon : A.evening));
+
+/** The one line under the greeting late at night; none at other hours. */
+export const greetingLine = (hour: number): string | null => (hour < 5 ? DB.lateNightSub : null);
 
 /** What a task is, in words: its kind and, for a problem, how hard. */
 const KIND_WORD: Record<PlanTask["kind"], Tri> = { learn: A.kLearn, practice: A.kPractice, revise: A.kRevise, custom: A.kCustom };
@@ -133,6 +145,8 @@ export function AajBody() {
 
 function Day({ home, offline }: { readonly home: Home; readonly offline: boolean }) {
   const { t } = useLearn();
+  const config = useShownConfig();
+  const hour = new Date().getHours();
   const plan = home.plan;
   const tasks = plan?.today ?? [];
   const left = tasks.filter((task) => !task.done);
@@ -155,9 +169,10 @@ function Day({ home, offline }: { readonly home: Home; readonly offline: boolean
             {started === null ? null : <> · {fill(t(A.dayOf), { n: Math.max(1, daysBetween(started, home.today) + 1), of: Math.max(1, daysBetween(started, plan!.deadline) + 1) })}</>}
           </p>
           <h1 className="ln-aaj-h1">
-            {fill(t(greeting(new Date().getHours())), { name })}
+            {fill(greeting(hour), { name })}
             {sub === null ? null : <> <span className="ln-aaj-sub">{sub}</span></>}
           </h1>
+          {greetingLine(hour) === null ? null : <p className="ln-faint ld-late">{greetingLine(hour)}</p>}
         </div>
         <Pace home={home} />
       </div>
@@ -169,6 +184,8 @@ function Day({ home, offline }: { readonly home: Home; readonly offline: boolean
         <Now task={now} at={tasks.indexOf(now) + 1} tasks={tasks} />
       )}
       {plan === null ? null : <Then tasks={tasks.filter((task) => task !== now)} all={tasks} />}
+      <PinnedCards config={config} />
+      <PopularTopics config={config} />
     </div>
   );
 }
@@ -372,8 +389,11 @@ export function AajRail() {
   const contests = useContests();
   const proctored = useProctoredContests();
   const { site } = useLearnData();
+  const config = useShownConfig();
   if (home.data === undefined) return null;
   const h = home.data;
+  // The problem of the day is a card of its own above the week while its screen is on; else a line in what is coming up.
+  const potdCard = h.potd !== null && potdShown(config);
   const target = targets.data?.[0];
   const sprint = h.plan?.sprints.find((s) => s.sprint === h.plan?.sprint);
   // A proctored contest the learner registered for comes first (CONTEST.md §8.4 #4); else the practice contest.
@@ -381,6 +401,7 @@ export function AajRail() {
   const contest = registered === null ? nextContest(contests.data) : null;
   return (
     <>
+      {potdCard ? <PotdCard potd={h.potd!} config={config} /> : null}
       <section className="ln-card ln-card-pad" aria-labelledby="ln-week-title">
         <h2 className="ln-h3" id="ln-week-title">
           {t(A.week)}
@@ -410,7 +431,7 @@ export function AajRail() {
           </h2>
         </div>
         <ul className="ln-agenda">
-          {h.potd === null ? null : (
+          {h.potd === null || potdCard ? null : (
             <Agenda
               icon={<Timer aria-hidden="true" />}
               title={t(A.potd)}
@@ -450,8 +471,10 @@ export function AajRail() {
             />
           )}
         </ul>
-        {h.potd === null && h.dueCards === 0 && sprint === undefined && contest === null && registered === null ? <p className="ln-rail-none ln-faint">{t(A.nothingAhead)}</p> : null}
+        {(h.potd === null || potdCard) && h.dueCards === 0 && sprint === undefined && contest === null && registered === null ? <p className="ln-rail-none ln-faint">{t(A.nothingAhead)}</p> : null}
       </section>
+      <LevelDonut config={config} />
+      <PromoCards config={config} />
     </>
   );
 }
