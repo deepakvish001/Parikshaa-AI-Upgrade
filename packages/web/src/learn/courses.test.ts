@@ -118,6 +118,8 @@ describe("a course from the catalog", () => {
     // With the track's only course, or one filled by hand, it is its own whole.
     expect(spansTrack(DETAILS[2]!, [DETAILS[2]!])).toBe(true);
     expect(spansTrack({ ...DETAILS[2]!, from: null, to: null }, DETAILS)).toBe(true);
+    // The catalog not read yet: no course with a range spans.
+    expect(spansTrack(DETAILS[0]!, undefined)).toBe(false);
     // Another track's courses do not count.
     expect(spansTrack(DETAILS[2]!, DETAILS.map((d) => ({ ...d, track: "sql" })))).toBe(true);
   });

@@ -66,10 +66,12 @@ export function useCatalogIndex(): CatalogRead {
 /**
  * Whether a course spans every stage of its track: every other course of the track starts and ends on one of its
  * stages. Then the track's modules that are no curriculum chapter show in it too, after its stages (as the API's
- * `placeModules` does). A course filled by hand (no range) is its own whole.
+ * `placeModules` does). A course filled by hand (no range) is its own whole; with the catalog not read (offline before
+ * it ever came), a course with a range is taken as not spanning, so nothing outside its stages shows in it.
  */
-export function spansTrack(detail: Pick<CourseDetail, "track" | "from" | "to" | "sections">, courses: readonly Pick<CourseCard, "track" | "from" | "to">[]): boolean {
+export function spansTrack(detail: Pick<CourseDetail, "track" | "from" | "to" | "sections">, courses: readonly Pick<CourseCard, "track" | "from" | "to">[] | undefined): boolean {
   if (detail.from === null || detail.to === null) return true;
+  if (courses === undefined) return false;
   const stages = new Set(detail.sections.flatMap((s) => (s.stage === null ? [] : [s.stage])));
   return courses.filter((c) => c.track === detail.track && c.from !== null && c.to !== null).every((c) => stages.has(c.from!) && stages.has(c.to!));
 }
@@ -88,7 +90,7 @@ export function useCourseRead(id: string | null): CourseRead {
   const settled = catalog.index !== undefined || !catalog.query.isPending || catalog.query.fetchStatus === "paused";
   const data = detail.data;
   const courses = catalog.index?.courses;
-  const course = useMemo(() => (data === undefined || !settled ? undefined : courseFromDetail(data, spansTrack(data, courses ?? []))), [data, settled, courses]);
+  const course = useMemo(() => (data === undefined || !settled ? undefined : courseFromDetail(data, spansTrack(data, courses))), [data, settled, courses]);
   return { course, detail, catalog };
 }
 
