@@ -1,4 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
+import type { LearnConfig } from "@parikshaa/core/browser";
 import type { TextLanguage } from "../practice/client.ts";
 import type { Tri } from "./screens.ts";
 
@@ -13,6 +14,9 @@ import type { Tri } from "./screens.ts";
  *   blocked it lasts for the page.
  * - One choice for the page: every switch and every content read (data.tsx) follows this one store, so a pick on a
  *   lesson turns the sheet's titles too; another tab follows through the `storage` event.
+ * - The site may turn Hinglish off (learn-config `reading.hinglish`, admin; TP1 L3): then content is read in
+ *   English whatever was chosen, and no switch shows (`setReadingOn`, set from the site's settings by
+ *   `useReadingGate`, TextLang.tsx). The learner's choice is kept: it comes back when Hinglish does.
  *
  * Small and free of Learn's other modules: data.tsx reads it, so it rides in the shared data chunk.
  */
@@ -26,7 +30,21 @@ const isTextLang = (value: unknown): value is TextLang => value === "en" || valu
 
 /** A choice storage would not take (blocked, full): kept for the page. */
 let unsaved: TextLang | null = null;
+/** The site turned Hinglish off (learn-config `reading.hinglish`). */
+let hinglishOff = false;
 const listeners = new Set<() => void>();
+
+/** Whether the site's settings let content be read in Hinglish (learn-config `reading.hinglish`). */
+export const readingOn = (config: Pick<LearnConfig, "reading">): boolean => config.reading.hinglish;
+
+/** Follow the site's settings: off, content is read in English and no switch shows; every reader on the page follows. */
+export function setReadingOn(on: boolean): void {
+  if (hinglishOff === !on) return;
+  hinglishOff = !on;
+  for (const listener of listeners) listener();
+}
+
+const isReadingOn = (): boolean => !hinglishOff;
 
 function stored(): TextLang | null {
   try {
@@ -37,9 +55,9 @@ function stored(): TextLang | null {
   }
 }
 
-/** The learner's own choice, or null while they have made none. */
+/** The learner's own choice, or null while they have made none (or while the site has Hinglish off). */
 export function textChoice(): TextLang | null {
-  return unsaved ?? stored();
+  return hinglishOff ? null : (unsaved ?? stored());
 }
 
 /** Pick a reading language: kept, and every reader on the page follows. */
@@ -72,6 +90,11 @@ export interface TextLangState {
   /** The learner picked it themselves (a switch, onboarding): only then does an English-only item say so (F1-A5). */
   readonly chosen: boolean;
   readonly setTextLang: (next: TextLang) => void;
+}
+
+/** Whether a reading-language choice is offered (the site has Hinglish on), following the site's settings. */
+export function useReadingOn(): boolean {
+  return useSyncExternalStore(subscribe, isReadingOn, () => true);
 }
 
 /** The reading language, following every change on the page. */

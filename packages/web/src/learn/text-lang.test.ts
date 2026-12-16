@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { chooseTextLang, langOf, servedIn, shownIn, TEXT_KEY, textChoice, useTextLang } from "./text-lang.ts";
+import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
+import { chooseTextLang, langOf, readingOn, servedIn, setReadingOn, shownIn, TEXT_KEY, textChoice, useReadingOn, useTextLang } from "./text-lang.ts";
 
 /**
  * The reading language (tracker row 142q, H5 + H6; F1 §3.8): English until the learner picks, the pick kept on the
@@ -79,5 +80,27 @@ describe("the reading language", () => {
     expect(shownIn("hi-Latn", true)).toBe("en");
     expect(shownIn("en", false)).toBe("en");
     expect(shownIn("en", true)).toBe("hi-Latn");
+  });
+});
+
+describe("the site's Hinglish switch (learn-config reading.hinglish, TP1 L3)", () => {
+  afterEach(() => setReadingOn(true));
+
+  it("reads the setting", () => {
+    expect(readingOn(DEFAULT_LEARN_CONFIG)).toBe(true);
+    expect(readingOn({ reading: { hinglish: false } })).toBe(false);
+  });
+
+  it("off, reads content in English whatever was chosen, and every reader follows; on again, the choice comes back", () => {
+    const { result } = renderHook(() => ({ lang: useTextLang(), on: useReadingOn() }));
+    act(() => chooseTextLang("hi-Latn"));
+    expect(result.current.lang.textLang).toBe("hi-Latn");
+    act(() => setReadingOn(false));
+    expect(result.current).toMatchObject({ lang: { textLang: "en", chosen: false }, on: false });
+    expect(textChoice()).toBeNull();
+    // The learner's choice is kept on the device.
+    expect(localStorage.getItem(TEXT_KEY)).toBe("hi-Latn");
+    act(() => setReadingOn(true));
+    expect(result.current).toMatchObject({ lang: { textLang: "hi-Latn", chosen: true }, on: true });
   });
 });

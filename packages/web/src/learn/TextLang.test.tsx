@@ -1,11 +1,15 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LearnProvider, type LearnState } from "./context.tsx";
-import { chooseTextLang, TEXT_KEY, type TextLang } from "./text-lang.ts";
-import { OneLangNote, TextLangSwitch, TL } from "./TextLang.tsx";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
+import { LearnDataProvider } from "./data.tsx";
+import { fakeApi } from "./fake-api.tsx";
+import { chooseTextLang, setReadingOn, TEXT_KEY, type TextLang } from "./text-lang.ts";
+import { OneLangNote, ReadingChoice, TextLangSwitch, TL } from "./TextLang.tsx";
 
 /**
  * The reading-language switch and the one-language note (tracker row 142q, H6; F1 §3.8 + F1-A5, DESIGN-SYSTEM §8a):
@@ -134,5 +138,46 @@ describe("the one-language note", () => {
   it("names a Hinglish-only item's language, marked en-IN", () => {
     inLearn(<OneLangNote served="hi-Latn" />);
     expect(screen.getByText(TL.hg[0])).toHaveAttribute("lang", "en-IN");
+  });
+});
+
+describe("the site's Hinglish switch (learn-config reading.hinglish, TP1 L3)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    act(() => setReadingOn(true));
+  });
+
+  it("off, shows neither the switch nor the note", () => {
+    act(() => setReadingOn(false));
+    const { container } = inLearn(
+      <>
+        <TextLangSwitch languages={BOTH} />
+        <OneLangNote served="en" />
+      </>,
+    );
+    expect(container).toBeEmptyDOMElement();
+    act(() => setReadingOn(true));
+    expect(screen.getByRole("radiogroup", { name: TL.label[0] })).toBeInTheDocument();
+  });
+
+  it("onboarding's question follows the site's settings", async () => {
+    const api = fakeApi();
+    api.routes["GET /practice/demo/learn-config"] = () => ({ body: { ...DEFAULT_LEARN_CONFIG, reading: { hinglish: false } } });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { container } = render(
+      <QueryClientProvider client={queryClient}>
+        <LearnProvider value={learn}>
+          <LearnDataProvider site="demo">
+            <ReadingChoice className="lp-read">
+              <TextLangSwitch languages={BOTH} compact={false} />
+              <p>Help</p>
+            </ReadingChoice>
+          </LearnDataProvider>
+        </LearnProvider>
+      </QueryClientProvider>,
+    );
+    // The default (on) until the site answers; then off: no question.
+    expect(screen.getByText("Help")).toBeInTheDocument();
+    await waitFor(() => expect(container).toBeEmptyDOMElement());
   });
 });
