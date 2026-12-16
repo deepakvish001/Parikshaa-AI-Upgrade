@@ -1,6 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { KeyRound, Lock, MailWarning } from "lucide-react";
 import { Banner } from "./kit.tsx";
+import { CONFIRMED_EMAIL, NEEDS, TWO_STEP, waitsOnTwoStep, type Allowed } from "./admin-kit.tsx";
 
 /**
  * Who may take a step on Learn content (F4 §3.8, P06), for the practice
@@ -8,17 +9,8 @@ import { Banner } from "./kit.tsx";
  * file (F4-A11), so the console's first chunk does not grow.
  */
 
-/**
- * Whether this account may take a step: yes; once its address is confirmed
- * (an owner who signed up); once two-step sign-in is turned on (D32); once
- * it signs in again with its code, when it is on but this session was opened
- * without one (before it was turned on, or through the organisation's own
- * sign-in); or not with its role.
- */
-export type Allowed = "yes" | "email" | "two-step" | "sign-in-again" | "no";
-
-/** Waiting on the second factor, either way. */
-export const waitsOnTwoStep = (may: Allowed): boolean => may === "two-step" || may === "sign-in-again";
+// The shared admin vocabulary lives in admin-kit.tsx; said again here so today's imports keep working.
+export { CONFIRMED_EMAIL, NEEDS, TWO_STEP, waitsOnTwoStep, type Allowed };
 
 export interface ContentCan {
   /** Read it, answer keys and solutions included (`content:read`). */
@@ -28,15 +20,6 @@ export interface ContentCan {
   /** Show to learners or hide, place in tracks, set the problem of the day, schedule contests (`content:publish`). */
   readonly publish: Allowed;
 }
-
-/** The roles that may take each step, two at most (DESIGN-SYSTEM §1 "Gate: taala + kaun kar sakta"). */
-export const NEEDS = {
-  edit: "Content editor or Owner",
-  publish: "Content reviewer or Owner",
-} as const;
-
-export const TWO_STEP = "Needs two-step sign-in";
-export const CONFIRMED_EMAIL = "Needs a confirmed email address";
 
 /**
  * A button for a Learn-content step. It works when the account may take the

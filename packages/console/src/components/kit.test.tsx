@@ -1,5 +1,5 @@
 /// <reference types="node" />
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
@@ -548,6 +548,74 @@ describe("kit.css", () => {
     // --kit-m and --kit-c are set by kit.tsx on the element itself.
     const unknown = [...used].filter((name) => !defined.has(name) && name !== "--kit-m" && name !== "--kit-c");
     expect(unknown).toEqual([]);
+  });
+
+  describe("one button, card and eyebrow for Learn and the console (TUF-PARITY-PLAN §3 Step 2)", () => {
+    const pkgs = join(brandSrc, "../..");
+    const file = (path: string) => readFileSync(join(pkgs, path), "utf8");
+    const rule = (css: string, selector: string) => {
+      const at = css.indexOf(`\n${selector} {`);
+      return at < 0 ? null : css.slice(at, css.indexOf("}", at));
+    };
+
+    it("draws .ln-btn, .ln-card and .ln-eyebrow in kit.css and nowhere else", () => {
+      for (const selector of [".ln-btn", ".ln-btn-ai", ".ln-btn-ghost", ".ln-btn-sm", ".ln-btn-lg", ".ln-card", ".ln-card-h", ".ln-eyebrow"]) {
+        expect(rule(kit, selector), selector).not.toBeNull();
+      }
+      // A selector that draws one of them on its own, alone, grouped (".a,\n.ln-btn,\n") or with a state
+      // (":hover", ":is(...)"), outside kit.css. A page may still place one inside its own block (".lp-acts .ln-btn").
+      const draws = /(^|[,{}])\s*\.ln-(btn|card|eyebrow)(-[a-z]+)?(\s*[,{]|:(hover|active|focus|focus-visible|disabled|is|not|where)\b)/m;
+      const learnDir = join(pkgs, "web/src/learn");
+      const others = [
+        "web/src/learn/learn.css",
+        "web/src/contest/contest.css",
+        ...readdirSync(learnDir).filter((name) => /^learn-.*\.css$/.test(name)).map((name) => `web/src/learn/${name}`),
+      ];
+      expect(others.length).toBeGreaterThan(3);
+      for (const path of others) {
+        const css = file(path).replace(/\/\*[\s\S]*?\*\//g, "");
+        expect(css.match(draws)?.[0] ?? null, `${path} still draws a kit class`).toBeNull();
+      }
+    });
+
+    it("grows the console's base button on the same media query as .ln-btn", () => {
+      const query = (css: string, needle: string) => {
+        const at = css.indexOf(needle);
+        const open = css.lastIndexOf("@media", at);
+        return css.slice(open, css.indexOf("{", open)).trim();
+      };
+      const kitQuery = query(kit, "  .ln-btn,\n  .ln-btn-sm {\n    height: auto;");
+      expect(kitQuery).toBe("@media (max-width: 860px), (pointer: coarse)");
+      expect(query(file("console/src/styles.css"), "min-height: var(--btn-h-touch);")).toBe(kitQuery);
+    });
+
+    it("sizes .ln-btn and the console's base button from the same --btn-* tokens", () => {
+      const tokens = read("tokens.css");
+      for (const name of ["--btn-h", "--btn-px", "--btn-h-sm", "--btn-h-lg", "--btn-h-touch"]) expect(tokens).toMatch(new RegExp(`${name}:\\s*\\d+px;`));
+      const btn = rule(kit, ".ln-btn")!;
+      expect(btn).toContain("height: var(--btn-h);");
+      expect(btn).toContain("padding: 0 var(--btn-px);");
+      expect(btn).toContain("border-radius: var(--r-sm);");
+      const consoleCss = file("console/src/styles.css");
+      const at = consoleCss.indexOf("\nbutton,\n.button {");
+      const base = consoleCss.slice(at, consoleCss.indexOf("}", at));
+      expect(base).toContain("min-height: var(--btn-h);");
+      expect(base).toContain("padding: 0 var(--btn-px);");
+      expect(base).toContain("border-radius: var(--r-sm);");
+      expect(read("base.css")).toContain("min-height: var(--btn-h);");
+    });
+
+    it("loads the kit in the console only from the lazy Learn admin chunk", () => {
+      // The console's first CSS is budgeted at 20 KB gzipped; kit.css and learn.css stay out of it.
+      for (const eager of ["console/src/main.tsx", "console/src/App.tsx", "console/src/styles.css"]) {
+        expect(file(eager), eager).not.toMatch(/brand\/(kit|learn)\.css|learn-kit\.css/);
+      }
+      expect(file("console/src/components/Practice.tsx")).toContain('import "./learn-kit.css";');
+      expect(file("console/src/App.tsx")).toMatch(/lazy\(\(\) => import\("\.\/components\/Practice\.tsx"\)/);
+      const learnKit = file("console/src/components/learn-kit.css");
+      expect(learnKit).toContain('@import "@parikshaa/brand/learn.css";');
+      expect(learnKit).toContain('@import "@parikshaa/brand/kit.css";');
+    });
   });
 
   it("turns animation and transition off for reduced motion", () => {
