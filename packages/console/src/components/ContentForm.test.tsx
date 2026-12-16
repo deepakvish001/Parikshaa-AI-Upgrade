@@ -253,6 +253,19 @@ describe("ContentForm: an MCQ", () => {
     expect(held()["correct"]).toBe(2);
   });
 
+  it("keeps each wrong option's mistake with its option, and asks again when the right option is removed", async () => {
+    const { held } = show({ ...mcq(), options: ["5", "10", "15", "50", "1"], distractors: [{ option: 1, mistake: "Took 20%" }] });
+    await userEvent.click(screen.getByRole("button", { name: "Move option 2 up" }));
+    expect(held()["options"]).toEqual(["10", "5", "15", "50", "1"]);
+    expect(held()["correct"]).toBe(1);
+    expect(held()["distractors"]).toEqual([{ option: 0, mistake: "Took 20%" }]);
+    await userEvent.click(screen.getByRole("button", { name: "Remove option 2" }));
+    expect(held()).not.toHaveProperty("correct");
+    expect(held()["distractors"]).toEqual([{ option: 0, mistake: "Took 20%" }]);
+    expect(screen.getByText("Choose the right option.")).toBeInTheDocument();
+    expect(screen.getByLabelText("The right option")).toHaveAttribute("aria-invalid", "true");
+  });
+
   it("asks for the number when the answer is typed", async () => {
     const { held, container } = show(mcq());
     await userEvent.selectOptions(screen.getByLabelText("Answer kind"), "numeric");

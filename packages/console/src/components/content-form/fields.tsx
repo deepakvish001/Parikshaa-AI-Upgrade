@@ -1,6 +1,6 @@
 import { createContext, useContext, useId, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
-import { changeList, getIn, LANG_NAME, pathKey, readText, textPath, textProblem, writePlain, writeText, type Item, type Lang, type ListChange, type Path } from "./model.ts";
+import { changeList, followOptions, getIn, LANG_NAME, pathKey, readText, textPath, textProblem, writePlain, writeText, type Item, type Lang, type ListChange, type Path } from "./model.ts";
 
 /**
  * The form view's fields (TP1 L7). Each reads and writes one path of the item through the form's context: a text in
@@ -86,9 +86,12 @@ export function PlainField({
   number,
   rows = 1,
   help,
+  required,
 }: {
   readonly label: string;
   readonly path: Path;
+  /** What to say when it is left empty in the item's own language ("Choose the right option."). */
+  readonly required?: string;
   readonly choices?: readonly (readonly [string, string])[];
   readonly number?: { readonly min: number; readonly max: number };
   readonly rows?: number;
@@ -99,7 +102,8 @@ export function PlainField({
   const raw = getIn(item, path);
   const value = raw === undefined || raw === null ? "" : String(raw);
   const outOfRange = number !== undefined && value !== "" && (Number(value) < number.min || Number(value) > number.max) ? `From ${number.min} to ${number.max}.` : null;
-  const problem = outOfRange ?? problems.get(pathKey(path))?.[0] ?? null;
+  const missing = required !== undefined && value === "" && lang === base ? required : null;
+  const problem = outOfRange ?? missing ?? problems.get(pathKey(path))?.[0] ?? null;
   const write = (next: string) => set(writePlain(item, path, number === undefined ? next : next === "" ? undefined : Number(next)));
   const common = {
     id: `${id}-f`,
@@ -220,20 +224,6 @@ export function ListField({
   );
 }
 
-/** An MCQ's right option follows its option when options move or go (an option removed before it moves it up one). */
-export const followCorrect =
-  (correctPath: Path) =>
-  (item: Item, change: ListChange): Item => {
-    const correct = getIn(item, correctPath);
-    if (typeof correct !== "number" || "add" in change) return item;
-    let next = correct;
-    if ("remove" in change) next = change.remove === correct ? 0 : change.remove < correct ? correct - 1 : correct;
-    else if (change.move === correct) next = change.to;
-    else if (change.move < correct && change.to >= correct) next = correct - 1;
-    else if (change.move > correct && change.to <= correct) next = correct + 1;
-    return writePlain(item, correctPath, next);
-  };
-
 /**
  * An inline multiple-choice question (CONTENT-FORMAT `mcq_inline`): its question, options with the right one marked,
  * and why. `fixed` options (a problem's predict question has exactly four) cannot be added or removed.
@@ -247,7 +237,7 @@ export function McqFields({ path, options, stemLabel = "Question" }: { readonly 
   return (
     <>
       <TextField label={stemLabel} path={[...path, "stem"]} rows={3} required />
-      <ListField label="Options" noun="option" path={[...path, "options"]} min={options.min} max={options.max} make={options.min === options.max ? undefined : () => ""} after={followCorrect([...path, "correct"])}>
+      <ListField label="Options" noun="option" path={[...path, "options"]} min={options.min} max={options.max} make={options.min === options.max ? undefined : () => ""} after={(next, c) => followOptions(next, c, path)}>
         {(at, i) => (
           <>
             <TextField label={`Option ${i + 1}`} path={at} required />
@@ -265,6 +255,7 @@ export function McqFields({ path, options, stemLabel = "Question" }: { readonly 
           </>
         )}
       </ListField>
+      {typeof correct === "number" || lang !== base ? null : <p className="cf-problem">Choose the right answer: mark one option right.</p>}
       {same ? <p className="cf-problem">Two options say the same thing: make each one different.</p> : null}
       <TextField label="Why (shown after the answer)" path={[...path, "explanation"]} rows={3} required />
     </>

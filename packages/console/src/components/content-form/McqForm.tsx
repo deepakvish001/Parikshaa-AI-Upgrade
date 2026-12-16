@@ -1,8 +1,10 @@
-import { followCorrect, ListField, PlainField, TextField, useForm } from "./fields.tsx";
+import { ListField, PlainField, TextField, useForm } from "./fields.tsx";
+import { followOptions } from "./model.ts";
 
 /**
  * A multiple-choice or number question (CONTENT-FORMAT mcq@1): what it asks, its options and the right one (or the
- * number, with how close counts), why, and a shortcut. A passage, figures and variants stay in the JSON view.
+ * number, with how close counts), why, and a shortcut. Each wrong option's mistake (`distractors`) is edited in the JSON
+ * view; it follows its option when options move or go. A passage, figures and variants stay in the JSON view.
  */
 export function McqForm() {
   const { item } = useForm();
@@ -30,7 +32,7 @@ export function McqForm() {
           <TextField label="Unit" path={["unit"]} optional />
         </div>
       ) : (
-        <ListField label="Options" noun="option" path={["options"]} min={4} max={5} make={() => ""} after={followCorrect(["correct"])}>
+        <ListField label="Options" noun="option" path={["options"]} min={4} max={5} make={() => ""} after={followOptions}>
           {(at, i) => <TextField label={`Option ${i + 1}`} path={at} max={400} required />}
         </ListField>
       )}
@@ -38,6 +40,7 @@ export function McqForm() {
         <PlainField
           label="The right option"
           path={["correct"]}
+          required="Choose the right option."
           number={{ min: 0, max: 4 }}
           choices={(Array.isArray(item["options"]) ? item["options"] : []).map((_, i) => [String(i), `Option ${i + 1}`] as const)}
         />

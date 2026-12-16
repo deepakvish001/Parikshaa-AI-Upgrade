@@ -141,6 +141,44 @@ export function changeList(item: Item, path: Path, change: ListChange, optional 
   return out;
 }
 
+/** Where the entry at `index` is after a list change; null when it was the one removed. */
+export function followIndex(index: number, change: ListChange): number | null {
+  if ("add" in change) return index;
+  if ("remove" in change) return change.remove === index ? null : change.remove < index ? index - 1 : index;
+  if (change.move === index) return change.to;
+  if (change.move < index && change.to >= index) return index - 1;
+  if (change.move > index && change.to <= index) return index + 1;
+  return index;
+}
+
+/**
+ * An MCQ's option numbers follow their options when options move or go (`at`: where the question is in the item).
+ * The right option follows its option; when it is the one removed, `correct` is removed too, so the form asks for the
+ * right option again rather than marking a wrong one. Each wrong option's mistake (`distractors[].option`, in the item
+ * and, matched by option, in every translation) follows its option, and goes with it when it is removed.
+ */
+export function followOptions(item: Item, change: ListChange, at: Path = []): Item {
+  if ("add" in change) return item;
+  let out = item;
+  const correct = getIn(out, [...at, "correct"]);
+  if (typeof correct === "number") out = setIn(out, [...at, "correct"], followIndex(correct, change) ?? undefined) as Item;
+  const remap = (list: unknown): unknown[] | undefined => {
+    if (!Array.isArray(list)) return undefined;
+    const kept = list.flatMap((entry: unknown) => {
+      if (!isObject(entry) || typeof entry["option"] !== "number") return [entry];
+      const option = followIndex(entry["option"], change);
+      return option === null ? [] : [{ ...entry, option }];
+    });
+    return kept.length === 0 ? undefined : kept;
+  };
+  if (Array.isArray(getIn(out, [...at, "distractors"]))) out = setIn(out, [...at, "distractors"], remap(getIn(out, [...at, "distractors"]))) as Item;
+  for (const lang of translated(out)) {
+    if (!Array.isArray(getIn(out, ["translations", lang, ...at, "distractors"]))) continue;
+    out = tidyTranslation(setIn(out, ["translations", lang, ...at, "distractors"], remap(getIn(out, ["translations", lang, ...at, "distractors"]))) as Item, lang);
+  }
+  return out;
+}
+
 /** A path as the gates write it: `check.options[2]`. */
 export const pathKey = (path: Path): string => path.map((key, i) => (typeof key === "number" ? `[${key}]` : i === 0 ? key : `.${key}`)).join("");
 

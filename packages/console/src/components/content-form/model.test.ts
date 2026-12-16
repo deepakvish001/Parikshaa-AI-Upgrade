@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formKindOf } from "./kind.ts";
-import { baseOf, changeList, dropEverywhere, normalPath, pathKey, readText, textProblem, writePlain, writeText, type Item } from "./model.ts";
+import { baseOf, changeList, dropEverywhere, followIndex, followOptions, normalPath, pathKey, readText, textProblem, writePlain, writeText, type Item } from "./model.ts";
 
 /** The form view's edits (TP1 L7): one path changed, the rest of the item as it was, the two languages matched. */
 
@@ -125,6 +125,76 @@ describe("content form model", () => {
     expect(normalPath("hints[1]")).toBe("hints[1]");
   });
 
+  it("follows an entry's place through a list change", () => {
+    expect(followIndex(2, { add: "" })).toBe(2);
+    expect(followIndex(2, { remove: 2 })).toBeNull();
+    expect(followIndex(2, { remove: 0 })).toBe(1);
+    expect(followIndex(2, { remove: 3 })).toBe(2);
+    expect(followIndex(0, { move: 0, to: 2 })).toBe(2);
+    expect(followIndex(1, { move: 0, to: 2 })).toBe(0);
+    expect(followIndex(1, { move: 3, to: 0 })).toBe(2);
+  });
+
+  describe("an MCQ's option numbers", () => {
+    const mcq = (): Item => ({
+      schema: "parikshaa.content/mcq@1",
+      text_language: "en",
+      options: ["5 s", "10 s", "20 s", "2 s"],
+      correct: 1,
+      distractors: [
+        { option: 0, mistake: "Used one train length" },
+        { option: 2, mistake: "Added the speeds" },
+      ],
+      translations: {
+        "hi-Latn": {
+          options: ["5 s", "10 s", "20 s", "2 s"],
+          distractors: [
+            { option: 0, mistake: "Ek hi train ki length li" },
+            { option: 2, mistake: "Speeds jod di" },
+          ],
+        },
+      },
+    });
+    /** Each mistake's option text, so a test reads what the learner would see. */
+    const mistakes = (item: Item, lang?: "hi-Latn"): Record<string, string> => {
+      const options = item["options"] as string[];
+      const list = (lang === undefined ? item["distractors"] : (item["translations"] as Record<string, Record<string, unknown>>)[lang]!["distractors"]) as { option: number; mistake: string }[];
+      return Object.fromEntries(list.map((d) => [options[d.option]!, d.mistake]));
+    };
+
+    it("keep each mistake with its option text when options move, in every language", () => {
+      const next = followOptions(changeList(mcq(), ["options"], { move: 0, to: 2 }), { move: 0, to: 2 });
+      expect(next["options"]).toEqual(["10 s", "20 s", "5 s", "2 s"]);
+      expect(next["correct"]).toBe(0);
+      expect(mistakes(next)).toEqual(mistakes(mcq()));
+      expect(mistakes(next, "hi-Latn")).toEqual(mistakes(mcq(), "hi-Latn"));
+      // No mistake sits on the right answer.
+      expect((next["distractors"] as { option: number }[]).map((d) => d.option)).not.toContain(next["correct"]);
+    });
+
+    it("drop the mistake of a removed option, and the list when none is left", () => {
+      const once = followOptions(changeList(mcq(), ["options"], { remove: 0 }), { remove: 0 });
+      expect(once["correct"]).toBe(0);
+      expect(once["distractors"]).toEqual([{ option: 1, mistake: "Added the speeds" }]);
+      expect(getTranslation(once)["distractors"]).toEqual([{ option: 1, mistake: "Speeds jod di" }]);
+      const twice = followOptions(changeList(once, ["options"], { remove: 1 }), { remove: 1 });
+      expect(twice).not.toHaveProperty("distractors");
+      expect(getTranslation(twice)).not.toHaveProperty("distractors");
+    });
+
+    it("unmark the right option when it is removed, rather than marking a wrong one", () => {
+      const next = followOptions(changeList(mcq(), ["options"], { remove: 1 }), { remove: 1 });
+      expect(next["options"]).toEqual(["5 s", "20 s", "2 s"]);
+      expect(next).not.toHaveProperty("correct");
+    });
+
+    it("work on a question inside the item (a lesson's quiz) and leave an added option alone", () => {
+      const lesson: Item = { quiz: [{ options: ["a", "b", "c"], correct: 2 }] };
+      expect(followOptions(lesson, { move: 2, to: 0 }, ["quiz", 0])).toEqual({ quiz: [{ options: ["a", "b", "c"], correct: 0 }] });
+      expect(followOptions(lesson, { add: "" }, ["quiz", 0])).toBe(lesson);
+    });
+  });
+
   it("says what is wrong with a text at once", () => {
     expect(textProblem("", { required: true })).toBe("Write this.");
     expect(textProblem("", { min: 10 })).toBeNull();
@@ -134,3 +204,5 @@ describe("content form model", () => {
     expect(textProblem("https://x", { https: true })).toBeNull();
   });
 });
+
+const getTranslation = (item: Item): Record<string, unknown> => (item["translations"] as Record<string, Record<string, unknown>>)["hi-Latn"]!;
