@@ -3,6 +3,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { pgliteExecutor } from "@parikshaa/store";
+import type { ServerOptions } from "./server.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
@@ -35,7 +36,7 @@ beforeEach(async () => {
   ids.length = 0;
   db = await freshDatabase();
   let identity;
-  ({ app, identity } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, now: () => clock, server: { learnHome: undefined } }));
+  ({ app, identity } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, now: () => clock, server: { learnHome: undefined } as unknown as Partial<ServerOptions> }));
   const org = await addOrganisation(identity, "org-a", "NIT Trichy");
   await addStaff(identity, org, "owner@nit.test", "owner", "Ravi Kumar");
   await addStaff(identity, org, "viewer@nit.test", "viewer");
