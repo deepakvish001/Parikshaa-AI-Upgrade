@@ -273,6 +273,8 @@ describe("a problem's page and engagement", () => {
     expect((await call("GET", null, `${S}/problems/${slug}/solutions`)).json()).toMatchObject({ error: "off" });
     expect((await call("POST", asha, `${S}/problems/${slug}/solutions`, { submissionId: "s-1" })).statusCode).toBe(403);
     expect((await call("DELETE", asha, `${S}/problems/${slug}/solutions/x`)).statusCode).toBe(403);
+    // Staff's list too: while learners see none, moderators are told so.
+    expect((await call("GET", owner, "/practice-admin/solutions?problem=x")).json()).toMatchObject({ error: "off" });
     await ok("PUT", owner, "/practice-admin/learn-config", { config: { ...DEFAULT_LEARN_CONFIG, peerSolutions: "on" }, version: 0 });
     expect((await call("GET", null, `${S}/problems/${slug}/solutions`)).json()).toMatchObject({ error: "editorial_locked" });
     expect((await call("GET", viewer, "/practice-admin/solutions?problem=x")).statusCode).toBe(403);

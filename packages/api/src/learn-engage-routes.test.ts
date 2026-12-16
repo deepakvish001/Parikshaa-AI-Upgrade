@@ -259,15 +259,16 @@ describe("peer solutions", () => {
     await ok("PUT", asha.token, `${S}/profile`, { username: "asha_codes", public: true }, 200);
     expect((await ok("GET", ravi.token, `${S}/problems/list-total/solutions`)).solutions[0].author).toBe("asha_codes");
     expect((await ok("GET", null, `${S}/shares/${listed.id}`)).author).toBe("asha_codes");
-    expect(await ok("PUT", owner, `/practice-admin/solutions/${listed.id}`, { hidden: true }, 200)).toMatchObject({ id: listed.id, hiddenBy: "Ravi Kumar" });
+    expect((await call("PUT", owner, `/practice-admin/solutions/${listed.id}`, { hidden: true, reason: "short" })).statusCode).toBe(400);
+    expect(await ok("PUT", owner, `/practice-admin/solutions/${listed.id}`, { hidden: true, reason: "Copied from a public site." }, 200)).toMatchObject({ id: listed.id, hiddenBy: "Ravi Kumar" });
     expect((await ok("GET", ravi.token, `${S}/problems/list-total/solutions`)).solutions).toEqual([]);
     // Hidden by staff: its link opens nothing either.
     expect((await call("GET", null, `${S}/shares/${listed.id}`)).statusCode).toBe(404);
     expect((await ok("GET", owner, `/practice-admin/solutions?problem=${total.id}`)).solutions).toHaveLength(1);
     await db.exec("RESET ROLE");
-    const audit = await db.query<{ action: string; target: string }>(`SELECT action, target FROM audit_log WHERE action LIKE 'prep.solution_%' ORDER BY at`);
+    const audit = await db.query<{ action: string; target: string; detail: unknown }>(`SELECT action, target, detail FROM audit_log WHERE action LIKE 'prep.solution_%' ORDER BY at`);
     await db.exec("SET ROLE parikshaa_app");
-    expect(audit.rows).toEqual([{ action: "prep.solution_hidden", target: listed.id }]);
+    expect(audit.rows).toEqual([{ action: "prep.solution_hidden", target: listed.id, detail: { reason: "Copied from a public site." } }]);
     await ok("PUT", owner, `/practice-admin/solutions/${listed.id}`, { hidden: false }, 200);
     expect((await ok("GET", ravi.token, `${S}/problems/list-total/solutions`)).solutions).toHaveLength(1);
     expect((await call("GET", null, `${S}/shares/${listed.id}`)).statusCode).toBe(200);

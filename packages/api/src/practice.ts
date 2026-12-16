@@ -511,7 +511,7 @@ export class PracticeService {
   /** The site's Learn settings (TP1 L4a: likes' floor), until `useLearnConfig`: the defaults. */
   #learnConfig: (orgId: OrgId) => Promise<LearnConfig> = async () => DEFAULT_LEARN_CONFIG;
   /** Staff's moderation's audit (TP1 L4a), until `useAudit`: none. */
-  #audit: (actor: Actor, action: string, target: string) => Promise<void> = async () => undefined;
+  #audit: (actor: Actor, action: string, target: string, detail?: Record<string, unknown>) => Promise<void> = async () => undefined;
   /** The published problems as briefs, per site, while their titles' stamp holds (`#publishedBriefs`). */
   readonly #briefs = new Map<OrgId, { readonly stamp: string; readonly briefs: Promise<readonly ProblemBrief[]> }>();
   readonly #now: () => number;
@@ -957,11 +957,14 @@ export class PracticeService {
     return this.#staffViews(orgId, rows, new Map([[found.id, found.slug]]));
   }
 
-  /** Hides a listed solution from learners, or shows it again; audited (`prep.solution_hidden` / `prep.solution_shown`). Not found: no such listed solution. */
-  async hideSolution(actor: Actor, id: string, hidden: boolean): Promise<StaffPeerSolution> {
+  /**
+   * Hides a listed solution from learners, or shows it again; audited (`prep.solution_hidden` / `prep.solution_shown`,
+   * with the moderator's `reason` when given). Not found: no such listed solution.
+   */
+  async hideSolution(actor: Actor, id: string, hidden: boolean, reason?: string): Promise<StaffPeerSolution> {
     const by = actor.kind === "user" ? actor.name : actor.id;
     if (!(await this.#store.peerSolutions.setHidden(actor.orgId, id, hidden, by))) throw new PracticeError("not_found", "No such listed solution");
-    await this.#audit(actor, hidden ? "prep.solution_hidden" : "prep.solution_shown", id);
+    await this.#audit(actor, hidden ? "prep.solution_hidden" : "prep.solution_shown", id, reason === undefined ? undefined : { reason });
     const row = await this.#store.peerSolutions.byId(actor.orgId, id);
     if (row === null) throw new PracticeError("not_found", "No such listed solution");
     const [problem] = await this.#store.problemsByIds(practiceStaff(actor.orgId), [row.problemId]);
@@ -1003,7 +1006,7 @@ export class PracticeService {
   }
 
   /** Where staff's moderation of peer solutions is audited (the service's audit log). Until set, nowhere. */
-  useAudit(audit: (actor: Actor, action: string, target: string) => Promise<void>): void {
+  useAudit(audit: (actor: Actor, action: string, target: string, detail?: Record<string, unknown>) => Promise<void>): void {
     this.#audit = audit;
   }
 

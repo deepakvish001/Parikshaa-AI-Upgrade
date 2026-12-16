@@ -202,7 +202,7 @@ export function registerLearnEngageRoutes(routes: Routes, deps: LearnEngageRoute
       schema: {
         tags: ADMIN,
         summary: "A problem's listed peer solutions, hidden ones too",
-        description: "`content:review` (two-step sign-in).",
+        description: "`content:review` (two-step sign-in). 403 `off` while the site's peer solutions are off (learners see none).",
         security: STAFF,
         querystring: z.object({ problem: z.string().min(1).max(200) }),
         response: { 200: z.object({ solutions: z.array(staffSolution).readonly() }), ...refusals },
@@ -211,6 +211,7 @@ export function registerLearnEngageRoutes(routes: Routes, deps: LearnEngageRoute
     async (request, reply) => {
       const actor = await staff(request, reply, "content:review");
       if (actor === null) return;
+      if (!(await peerOn(actor.orgId))) return reply.code(403).send(OFF);
       return reply.send({ solutions: await practice.staffSolutions(actor.orgId, request.query.problem) });
     },
   );
@@ -221,17 +222,17 @@ export function registerLearnEngageRoutes(routes: Routes, deps: LearnEngageRoute
       schema: {
         tags: ADMIN,
         summary: "Hide a peer solution, or show it again",
-        description: "`content:review` (two-step sign-in). Audit `prep.solution_hidden` / `prep.solution_shown`.",
+        description: "`content:review` (two-step sign-in). Audit `prep.solution_hidden` / `prep.solution_shown`, with the `reason` when given.",
         security: STAFF,
         params: idParams,
-        body: z.object({ hidden: z.boolean() }),
+        body: z.object({ hidden: z.boolean(), reason: z.string().trim().min(10).max(300).optional().describe("Why, for the audit log (10 to 300 characters).") }),
         response: { 200: staffSolution, ...refusals },
       },
     },
     async (request, reply) => {
       const actor = await staff(request, reply, "content:review");
       if (actor === null) return;
-      return reply.send(await practice.hideSolution(actor, request.params.id, request.body.hidden));
+      return reply.send(await practice.hideSolution(actor, request.params.id, request.body.hidden, request.body.reason));
     },
   );
 }

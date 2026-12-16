@@ -316,7 +316,7 @@ function ReasonDialog({
               : `${solution.learner}'s ${solution.language} solution to ${problem.title} is listed again, and shows on Learn while peer solutions are on.`}
           </dd>
           <dt>Who it affects</dt>
-          <dd>Learners who open this problem's solutions. {solution.learner} is not told. The audit log records that you did it.</dd>
+          <dd>Learners who open this problem's solutions. {solution.learner} is not told. The audit log records that you did it, and your reason.</dd>
         </dl>
         <label htmlFor="ps-why">Reason</label>
         <textarea id="ps-why" rows={3} maxLength={300} value={why} aria-describedby="ps-why-note" onChange={(e) => setWhy(e.target.value)} />

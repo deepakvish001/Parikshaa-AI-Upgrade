@@ -103,10 +103,6 @@ export class LearnAdminApi {
     return (await this.#client.request<{ solutions: StaffPeerSolution[] }>(`/practice-admin/solutions?problem=${encodeURIComponent(problemId)}`)).solutions;
   }
 
-  hidePeerSolution(id: string, hidden: boolean): Promise<StaffPeerSolution> {
-    return this.#client.request(`/practice-admin/solutions/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify({ hidden }) });
-  }
-
   /** The picture library (503 `not_configured` until pictures are set up). */
   async pictures(): Promise<readonly LibraryPicture[]> {
     return (await this.#client.request<{ pictures: LibraryPicture[] }>("/practice-admin/content/media")).pictures;

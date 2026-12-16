@@ -66,7 +66,7 @@ describe("the console's TP1 calls", () => {
     await client.createContentItem({});
     await client.saveContentDraft("lesson", "arrays", {}, { version: 2, hash: "h" });
     await client.peerSolutions("p-1");
-    await client.hidePeerSolution("share-1", true);
+    await client.moderatePeerSolution("share-1", true, "Copied from a public site.");
     await client.fillPotd("2026-12-20", 7, ["p-1", "p-2"]);
     await client.pictures();
     await client.addPicture("aGk=", { en: "A tree" });
