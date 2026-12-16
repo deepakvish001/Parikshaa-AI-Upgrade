@@ -101,6 +101,12 @@ test("practice views, filters in the address, the company panel and the ring (TP
 
   // The company panel: Infosys, asked 3 times lately, as a filter.
   const panel = page.getByRole("complementary", { name: /^Top companies/ });
+  // The rail's search box keeps its own height in the panel's column (no empty box under it).
+  const box = await panel.locator(".lp-panel-search").boundingBox();
+  expect(box?.height ?? 0).toBeLessThanOrEqual(48);
+  // A hovered chip keeps the quiet hover, readable (never base.css's primary button fill under ink text).
+  await panel.getByRole("button", { name: /Infosys/ }).hover();
+  expect(await seriousOrCritical(page)).toEqual([]);
   await panel.getByRole("button", { name: /Infosys/ }).click();
   await expect(page).toHaveURL(/[?&]company=infosys/);
   await expect(page.getByRole("status")).toHaveText("3 of 3 problems");
