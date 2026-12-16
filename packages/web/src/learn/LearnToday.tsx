@@ -82,7 +82,7 @@ function Today({ course, laid }: { readonly course: CourseDef; readonly laid: Re
               </p>
             </div>
             <div className="ln-now-act">
-              <ScreenLink to={itemPath(next.item, course.id)} className="ln-btn ln-btn-pri ln-btn-lg">
+              <ScreenLink to={itemPath(next.item, course.id, course.track)} className="ln-btn ln-btn-pri ln-btn-lg">
                 <ArrowRight aria-hidden="true" />
                 {t(next.item.status === "attempted" || started ? C.resume : C.start)}
               </ScreenLink>
@@ -92,7 +92,7 @@ function Today({ course, laid }: { readonly course: CourseDef; readonly laid: Re
         </section>
       )}
 
-      {module === null ? null : <ChaptersCard module={module} next={next} at={course.id} />}
+      {module === null ? null : <ChaptersCard module={module} next={next} at={course.id} track={course.track} />}
 
       <section className="ln-card" aria-labelledby="lc-your-course">
         <div className="ln-card-h">
@@ -135,7 +135,7 @@ function Today({ course, laid }: { readonly course: CourseDef; readonly laid: Re
 }
 
 /** The chapters of the module at hand, each with its lesson's standing and how many of its problems are done. */
-function ChaptersCard({ module, next, at }: { readonly module: CourseModule; readonly next: CourseNext | null; readonly at: string }): ReactNode {
+function ChaptersCard({ module, next, at, track }: { readonly module: CourseModule; readonly next: CourseNext | null; readonly at: string; readonly track: string }): ReactNode {
   const { t } = useLearn();
   return (
     <section className="ln-card" aria-labelledby="lc-chapters-h">
@@ -152,7 +152,7 @@ function ChaptersCard({ module, next, at }: { readonly module: CourseModule; rea
           return (
             <li key={`${i}-${first.slug}`} className={`lc-row${chapter.total > 0 && chapter.done === chapter.total ? " lc-is-done" : ""}${next?.chapter === chapter ? " lc-here" : ""}`}>
               <Standing item={chapter.lesson ?? { status: chapter.done === chapter.total ? "done" : chapter.done > 0 ? "attempted" : null, locked: false }} />
-              <ScreenLink to={itemPath(first, at)} className="lc-link ln-grow">
+              <ScreenLink to={itemPath(first, at, track)} className="lc-link ln-grow">
                 {first.title}
               </ScreenLink>
               {chapter.problems.length === 0 ? null : <span className="lc-num ln-faint">{fill(t(C.chapterProblems), { done: problemsDone, n: chapter.problems.length })}</span>}

@@ -542,6 +542,21 @@ describe("a course in the reading language (tracker row 142q, H6)", () => {
 });
 
 describe("Aaj in launch mode", () => {
+  it("opens a course on a track of its own with that track (not the launch one) in its lesson links", async () => {
+    // A course the console's builder put on another track (dsa-py): the same plan, served under that track's slug.
+    const onTrack = <B,>(route: (url: URL) => Promise<{ status?: number; body: unknown }> | { status?: number; body: unknown }, edit: (body: B) => B) => async (url: URL) => {
+      const answer = await route(url);
+      return (answer.status ?? 200) >= 400 ? answer : { ...answer, body: edit(answer.body as B) };
+    };
+    type Card = { slug: string; track?: string | null };
+    api.routes["GET /practice/demo/catalog"] = onTrack(api.routes["GET /practice/demo/catalog"]!, (body: { courses: Card[] }) => ({ ...body, courses: body.courses.map((c) => (c.slug === "track-cpp" ? { ...c, track: "dsa-py" } : c)) }));
+    api.routes["GET /practice/demo/catalog/courses/track-cpp"] = onTrack(api.routes["GET /practice/demo/catalog/courses/track-cpp"]!, (body: Card) => ({ ...body, track: "dsa-py" }));
+    api.routes["GET /practice/demo/tracks/dsa-py"] = () => ({ body: { ...TRACK, slug: "dsa-py" } });
+    renderLearn(SITE, { launch: true });
+    const chapters = await screen.findByRole("region", { name: "Chapters in First program and first mistakes" });
+    expect(within(chapters).getByRole("link", { name: "Errors are friends" })).toHaveAttribute("href", `/practice/${SITE}/lessons/errors-are-friends?track=dsa-py&course=track-cpp`);
+  });
+
   it("is the default course: the next thing with where it is, the module's chapters, every stage's progress; nothing of the hidden screens", async () => {
     const { container } = renderLearn(SITE, { launch: true });
     expect(await screen.findByRole("heading", { level: 1, name: /Good evening, Aarav\./ })).toHaveTextContent("4 of 12 done so far.");
