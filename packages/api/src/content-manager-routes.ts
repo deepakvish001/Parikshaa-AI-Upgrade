@@ -1,9 +1,11 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, RawReplyDefaultExpression, RawRequestDefaultExpression, RawServerDefault } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { CONTENT_ITEM_STATES, CONTENT_ITEM_TYPES, type ContentManager } from "./content-manager.js";
-import { NOT_BUILT } from "./learn-catalog-routes.js";
+import { InvalidCursor } from "@parikshaa/store";
+import { CONTENT_ITEM_STATES, CONTENT_ITEM_TYPES, locate, type ContentManager } from "./content-manager.js";
+import { ContentEditRefused, INTAKE_LIMITS, type ContentUploads, type EditSaved } from "./content-uploads.js";
 import * as S from "./schemas.js";
+import type { ExamService } from "./service.js";
 import { KEYS_UPLOAD_INSTEAD, type Actor, type Permission } from "./staff-auth.js";
 
 type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, RawReplyDefaultExpression, FastifyBaseLogger, ZodTypeProvider>;
@@ -13,9 +15,20 @@ export interface ContentManagerRouteDeps {
   readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | null) => Promise<Actor | null>;
 }
 
+/** The item page and the editor's routes: they write through the upload intake and audit (server.ts, TP1 L6's block). */
+export interface ContentEditRouteDeps extends ContentManagerRouteDeps {
+  readonly uploads: ContentUploads;
+  readonly service: Pick<ExamService, "recordAudit">;
+  /** Whether this read of an item's page goes in the audit log: one in `AUDIT_READS_ONE_IN` by default. */
+  readonly sampleRead?: () => boolean;
+}
+
+/** An item's page shows its answer keys and solutions: one read in this many is audited (`content.item_viewed`). */
+export const AUDIT_READS_ONE_IN = 20;
+
 const ADMIN = ["Practice (staff)"];
 const STAFF = [{ staffAuth: [] }];
-const refusals = { 400: S.errorResponse, 401: S.errorResponse, 403: S.errorResponse, 404: S.errorResponse, 409: S.errorResponse, 422: S.errorResponse, 501: S.errorResponse, 503: S.errorResponse } as const;
+const refusals = { 400: S.errorResponse, 401: S.errorResponse, 403: S.errorResponse, 404: S.errorResponse, 409: S.errorResponse, 422: S.errorResponse, 429: S.errorResponse, 503: S.errorResponse } as const;
 const key = z.object({ ns: z.enum(["problem", "lesson"]), slug: z.string().min(1).max(200) });
 
 const row = z.object({
@@ -30,19 +43,28 @@ const row = z.object({
   publishedVersion: z.number().nullable(),
   updatedAt: z.string(),
 });
-const gateProblem = z.object({ gate: z.string(), path: z.string().nullable(), message: z.string() });
-const draftView = z.object({ namespace: z.enum(["problem", "lesson"]), slug: z.string(), version: z.number(), hash: z.string() });
+const gateProblem = z.object({
+  gate: z.string().describe("The gate that found it: schema, rules, duplicate, version, manifest, media, runner…"),
+  path: z.string().nullable().describe("The field it is about (`tags.topics`, `translations.hi-Latn.title`), when its message names one."),
+  message: z.string(),
+});
+const draftView = z.object({
+  namespace: z.enum(["problem", "lesson"]),
+  slug: z.string(),
+  version: z.number().describe("The version saved: past the live one by itself, so a published version is never changed."),
+  hash: z.string(),
+  uploadId: z.string().describe("Its one-item upload: read GET /practice-admin/content/uploads/:id until its state is done, then publish from it."),
+  status: z
+    .enum(["pending", "checking", "passed", "failed", "skipped", "unchanged"])
+    .describe("pending: waits for the code runner's gates. failed: not kept (problems). unchanged: the same content is kept already; nothing was uploaded."),
+  problems: z.array(gateProblem).readonly(),
+  warnings: z.array(z.string()).readonly(),
+});
+const saved = (s: EditSaved) => ({ ...s, problems: s.problems.map(locate) });
 
-/** The console's content manager (P17, P26, P29a-lite): list, item page, check and save a draft. */
+/** The console's content manager (P17, P26): the list and its counts. The item page and the editor: `registerContentEditRoutes`. */
 export function registerContentManagerRoutes(routes: Routes, deps: ContentManagerRouteDeps): void {
-  const { staff } = deps;
-  /** Permission first, people only where `person`; then the lane's 501. */
-  const stub = (permission: Permission, person: boolean) => async (request: FastifyRequest, reply: FastifyReply) => {
-    const actor = await staff(request, reply, permission);
-    if (actor === null) return;
-    if (person && actor.kind !== "user") return reply.code(403).send(KEYS_UPLOAD_INSTEAD);
-    return reply.code(501).send(NOT_BUILT);
-  };
+  const { manager, staff } = deps;
 
   routes.get(
     "/practice-admin/content/items",
@@ -50,7 +72,7 @@ export function registerContentManagerRoutes(routes: Routes, deps: ContentManage
       schema: {
         tags: ADMIN,
         summary: "Every content item, a page at a time",
-        description: "`content:read`. Filters: type, state, `lang=missing-hi-Latn` (no Hinglish yet), `q` (title or slug). Newest change first; `after` from the last page's `next`.",
+        description: "`content:read`. Filters: type, state, `lang=missing-hi-Latn` (no Hinglish yet), `q` (title or slug). Newest change first; `after` from the last page's `next` (400 when it is not one).",
         security: STAFF,
         querystring: z.object({
           type: z.enum(CONTENT_ITEM_TYPES).optional(),
@@ -63,7 +85,16 @@ export function registerContentManagerRoutes(routes: Routes, deps: ContentManage
         response: { 200: z.object({ items: z.array(row).readonly(), next: z.string().nullable() }), ...refusals },
       },
     },
-    stub("content:read", false),
+    async (request, reply) => {
+      const actor = await staff(request, reply, "content:read");
+      if (actor === null) return;
+      try {
+        return reply.send(await manager.list(actor.orgId, request.query));
+      } catch (error) {
+        if (error instanceof InvalidCursor) return reply.code(400).send({ error: "invalid_request", message: error.message });
+        throw error;
+      }
+    },
   );
 
   routes.get(
@@ -77,8 +108,38 @@ export function registerContentManagerRoutes(routes: Routes, deps: ContentManage
         response: { 200: z.object({ counts: z.array(z.object({ type: z.string(), state: z.enum(CONTENT_ITEM_STATES), n: z.number() })).readonly(), missingHinglish: z.number() }), ...refusals },
       },
     },
-    stub("content:read", false),
+    async (request, reply) => {
+      const actor = await staff(request, reply, "content:read");
+      if (actor === null) return;
+      return reply.send(await manager.summary(actor.orgId));
+    },
   );
+}
+
+/**
+ * An item's page and the editor (P17, P29a-lite): read an item, check one, save a new one or a new draft. A save is a
+ * one-item console upload (ContentUploads.editItem): every gate, the upload report, the intake caps. People only, for
+ * the page (it shows answer keys) and the saves (an API key uploads bundles instead).
+ */
+export function registerContentEditRoutes(routes: Routes, deps: ContentEditRouteDeps): void {
+  const { manager, uploads, service, staff } = deps;
+  const sampleRead = deps.sampleRead ?? (() => Math.random() < 1 / AUDIT_READS_ONE_IN);
+  /** The permission, then people only; null when the reply is sent already. */
+  const person = async (request: FastifyRequest, reply: FastifyReply, permission: Permission) => {
+    const actor = await staff(request, reply, permission);
+    if (actor === null) return null;
+    if (actor.kind !== "user") {
+      await reply.code(403).send(KEYS_UPLOAD_INSTEAD);
+      return null;
+    }
+    return actor;
+  };
+  const refused = (reply: FastifyReply, error: unknown) => {
+    if (!(error instanceof ContentEditRefused)) throw error;
+    return reply.code(error.code === "stale" || error.code === "slug_taken" ? 409 : 422).send({ error: error.code, message: error.message });
+  };
+  const asActor = (actor: Actor) => ({ orgId: actor.orgId, id: actor.id, name: actor.name });
+  const caps = `Counts as a console upload: ${INTAKE_LIMITS.uploadsPerHour} an hour for the organisation, else 429.`;
 
   routes.get(
     "/practice-admin/content/items/:ns/:slug",
@@ -86,7 +147,7 @@ export function registerContentManagerRoutes(routes: Routes, deps: ContentManage
       schema: {
         tags: ADMIN,
         summary: "One content item: the latest version, what is live, its last report",
-        description: "`content:read`, people only.",
+        description: `\`content:read\`, people only (it shows answer keys). One read in ${AUDIT_READS_ONE_IN} is audited (\`content.item_viewed\`).`,
         security: STAFF,
         params: key,
         response: {
@@ -95,12 +156,29 @@ export function registerContentManagerRoutes(routes: Routes, deps: ContentManage
             problems: z.array(gateProblem).readonly().describe("Its last check's problems."),
             warnings: z.array(z.string()).readonly(),
             checkedAt: z.string().nullable(),
+            uploadId: z.string().describe("The upload the latest version came from: publish it from there."),
+            publishedHash: z.string().nullable(),
+            publishedAt: z.string().nullable(),
+            publishedBy: z.string().nullable(),
+            report: z
+              .object({ uploadId: z.string(), version: z.number(), hash: z.string(), status: z.string() })
+              .nullable()
+              .describe("The slug's last report: an upload or save after the kept version (one that failed, or still waits) shows here."),
+            places: z.array(z.object({ track: z.string(), module: z.string(), position: z.number().nullable() })).readonly(),
           }),
           ...refusals,
         },
       },
     },
-    stub("content:read", true),
+    async (request, reply) => {
+      const actor = await person(request, reply, "content:read");
+      if (actor === null) return;
+      const { ns, slug } = request.params;
+      const detail = await manager.detail(actor.orgId, ns, slug);
+      if (detail === null) return reply.code(404).send({ error: "not_found", message: "No content item at this address" });
+      if (sampleRead()) await service.recordAudit(actor, "content.item_viewed", `${ns}:${slug}`, { version: detail.version });
+      return reply.send(detail);
+    },
   );
 
   routes.post(
@@ -109,13 +187,22 @@ export function registerContentManagerRoutes(routes: Routes, deps: ContentManage
       schema: {
         tags: ADMIN,
         summary: "Check an item against the format and the gates, saving nothing",
-        description: "`content:edit`. The same gates as an upload; answers every problem.",
+        description: "`content:edit`. What a save would find before the code runner: the format, the rules, the duplicate check, the version rule, its pictures. Not counted as an upload.",
         security: STAFF,
         body: z.object({ item: z.unknown() }),
         response: { 200: z.object({ ok: z.boolean(), problems: z.array(gateProblem).readonly(), warnings: z.array(z.string()).readonly() }), ...refusals },
       },
     },
-    stub("content:edit", false),
+    async (request, reply) => {
+      const actor = await staff(request, reply, "content:edit");
+      if (actor === null) return;
+      try {
+        const check = await uploads.checkItem(asActor(actor), request.body.item);
+        return reply.send({ ...check, problems: check.problems.map(locate) });
+      } catch (error) {
+        return refused(reply, error);
+      }
+    },
   );
 
   routes.post(
@@ -124,13 +211,23 @@ export function registerContentManagerRoutes(routes: Routes, deps: ContentManage
       schema: {
         tags: ADMIN,
         summary: "Save a new item as a draft",
-        description: "`content:edit`, people only. Through the gates; 422 names every problem; 409 `slug_taken`. Audit `content.item_drafted`.",
+        description: `\`content:edit\`, people only. Through the gates, as a one-item upload; 409 \`slug_taken\` when its address is kept already. ${caps} Audit \`content.item_drafted\`.`,
         security: STAFF,
         body: z.object({ item: z.unknown() }),
         response: { 201: draftView, ...refusals },
       },
     },
-    stub("content:edit", true),
+    async (request, reply) => {
+      const actor = await person(request, reply, "content:edit");
+      if (actor === null) return;
+      try {
+        const result = await uploads.editItem(asActor(actor), { item: request.body.item, expect: null });
+        await service.recordAudit(actor, "content.item_drafted", `${result.namespace}:${result.slug}`, { version: result.version, upload: result.uploadId, status: result.status, new: true });
+        return reply.code(201).send(saved(result));
+      } catch (error) {
+        return refused(reply, error);
+      }
+    },
   );
 
   routes.put(
@@ -139,14 +236,27 @@ export function registerContentManagerRoutes(routes: Routes, deps: ContentManage
       schema: {
         tags: ADMIN,
         summary: "Save a new draft version of an item",
-        description: "`content:edit`, people only. `expect`: the version and hash it was read at, else 409 `stale`. Through the gates. Publishing stays a reviewer's (POST /practice-admin/content/publish). Audit `content.item_drafted`.",
+        description: `\`content:edit\`, people only. \`expect\`: the version and hash it was read at, else 409 \`stale\` (also while another save of it is being checked). Its address and type stay (422 \`slug_fixed\`, \`type_fixed\`). Through the gates, as a one-item upload; its version goes past a live one by itself. ${caps} Publishing stays a reviewer's (POST /practice-admin/content/publish with \`uploadId\`). Audit \`content.item_drafted\`.`,
         security: STAFF,
         params: key,
         body: z.object({ item: z.unknown(), expect: z.object({ version: z.number().int().min(1), hash: z.string().min(1).max(128) }) }),
         response: { 200: draftView, ...refusals },
       },
     },
-    stub("content:edit", true),
+    async (request, reply) => {
+      const actor = await person(request, reply, "content:edit");
+      if (actor === null) return;
+      const { ns, slug } = request.params;
+      try {
+        const result = await uploads.editItem(asActor(actor), { item: request.body.item, expect: { namespace: ns, slug, ...request.body.expect } });
+        if (result.status !== "unchanged") {
+          await service.recordAudit(actor, "content.item_drafted", `${ns}:${slug}`, { version: result.version, upload: result.uploadId, status: result.status });
+        }
+        return reply.send(saved(result));
+      } catch (error) {
+        return refused(reply, error);
+      }
+    },
   );
 
   // ---- TP1 L6 ----

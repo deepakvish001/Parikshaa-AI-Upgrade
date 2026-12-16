@@ -1,4 +1,5 @@
-import type { ContentStore } from "@parikshaa/store";
+import type { OrgId } from "@parikshaa/core";
+import type { ContentNamespace, ContentStore, ContentType, GateProblem } from "@parikshaa/store";
 
 /**
  * The console's content manager (plans P17, P26 and P29a-lite; TUF-PARITY-PLAN §4 TP1 lane L6;
@@ -49,5 +50,109 @@ export class ContentManager {
   }
 
   // ---- TP1 L6 ----
+  /** A page of the list, newest change first. `after`: the last page's `next` (InvalidCursor when it is not one). */
+  async list(orgId: OrgId, filter: ContentItemFilter): Promise<{ readonly items: readonly ContentItemRow[]; readonly next: string | null }> {
+    const page = await this.#store.catalog(orgId, {
+      ...(filter.type === undefined ? {} : { types: [STORE_TYPE[filter.type]] }),
+      ...(filter.state === undefined ? {} : { state: filter.state }),
+      ...(filter.lang === undefined ? {} : { lacking: HINGLISH }),
+      ...(filter.q === undefined ? {} : { q: filter.q }),
+      after: filter.after ?? null,
+      limit: filter.limit ?? 50,
+    });
+    return { items: page.items.map((r) => ({ ...r, type: shortType(r.type) })), next: page.next };
+  }
+
+  async summary(orgId: OrgId): Promise<ContentItemSummary> {
+    const s = await this.#store.summary(orgId, HINGLISH);
+    return { counts: s.counts.map((c) => ({ ...c, type: shortType(c.type) })), missingHinglish: s.lacking };
+  }
+
+  /** An item's page: its latest version whole, what is live, and its slug's last report (a failed save's included). Null: nothing kept. */
+  async detail(orgId: OrgId, namespace: ContentNamespace, slug: string): Promise<ContentItemDetail | null> {
+    const d = await this.#store.detail(orgId, namespace, slug);
+    if (d === null) return null;
+    const state = d.state === "published" ? "published" : d.publishedVersion === null ? "draft" : "changed";
+    return {
+      namespace: d.namespace,
+      slug: d.slug,
+      type: shortType(d.type),
+      title: d.title,
+      state,
+      languages: d.languages,
+      version: d.version,
+      hash: d.hash,
+      publishedVersion: d.publishedVersion,
+      updatedAt: d.updatedAt,
+      item: d.item,
+      problems: (d.report?.problems ?? []).map(locate),
+      warnings: d.report?.warnings ?? d.warnings,
+      checkedAt: d.report?.checkedAt ?? null,
+      uploadId: d.uploadId,
+      publishedHash: d.publishedHash,
+      publishedAt: d.publishedAt,
+      publishedBy: d.publishedBy?.name ?? null,
+      report: d.report === null ? null : { uploadId: d.report.uploadId, version: d.report.version, hash: d.report.hash, status: d.report.status },
+      places: placesOf(d.item),
+    };
+  }
   // ---- end L6 ----
 }
+
+// ---- TP1 L6 ----
+/** The language an item may lack in the list's filter (owner, 16 Dec: content is English and Hinglish). */
+export const HINGLISH = "hi-Latn";
+
+const STORE_TYPE: Record<ContentItemType, ContentType> = { dsa: "dsa-problem", sql: "sql-problem", mcq: "mcq", lesson: "lesson" };
+/** The list's type words: `dsa`, `sql`, `mcq`, `lesson`; a project or a system-design case as the store names it. */
+export const shortType = (type: string): string => (type === "dsa-problem" ? "dsa" : type === "sql-problem" ? "sql" : type);
+
+export interface ContentItemFilter {
+  readonly type?: ContentItemType | undefined;
+  readonly state?: ContentItemState | undefined;
+  readonly lang?: "missing-hi-Latn" | undefined;
+  readonly q?: string | undefined;
+  readonly after?: string | undefined;
+  readonly limit?: number | undefined;
+}
+
+export interface LocatedProblem {
+  readonly gate: string;
+  /** Where in the item, as the message starts with it (`tags.topics`, `translations.hi-Latn.title`); null when it names no field. */
+  readonly path: string | null;
+  readonly message: string;
+}
+
+export interface ContentItemDetail extends ContentItemRow {
+  readonly item: unknown;
+  readonly problems: readonly LocatedProblem[];
+  readonly warnings: readonly string[];
+  readonly checkedAt: string | null;
+  /** The upload the latest version came from: what Publish names. */
+  readonly uploadId: string;
+  readonly publishedHash: string | null;
+  readonly publishedAt: string | null;
+  readonly publishedBy: string | null;
+  /** The slug's last report, if a later save than the kept version made it (a failed or waiting one). */
+  readonly report: { readonly uploadId: string; readonly version: number; readonly hash: string; readonly status: string } | null;
+  /** Where its placement puts it: track, module, position. */
+  readonly places: readonly { readonly track: string; readonly module: string; readonly position: number | null }[];
+}
+
+const FIELD = /^(\(item\)|[A-Za-z_$][\w$-]*(?:\[\d+\])*(?:\.[\w$-]+(?:\[\d+\])*)*): /;
+
+/** A gate's problem with the field it is about, when its message starts with one (`stem: missing`), for the editor to point at. */
+export function locate(problem: GateProblem): LocatedProblem {
+  const at = FIELD.exec(problem.message)?.[1] ?? null;
+  return { gate: problem.gate, path: at === null || at === "(item)" ? null : at, message: problem.message };
+}
+
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+function placesOf(item: unknown): ContentItemDetail["places"] {
+  const placement = isObject(item) && Array.isArray(item.placement) ? item.placement : [];
+  return placement.flatMap((p) =>
+    isObject(p) && typeof p.track === "string" && typeof p.module === "string" ? [{ track: p.track, module: p.module, position: typeof p.position === "number" ? p.position : null }] : [],
+  );
+}
+// ---- end L6 ----

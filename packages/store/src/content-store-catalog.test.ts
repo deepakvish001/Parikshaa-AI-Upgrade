@@ -184,7 +184,7 @@ describe("detail", () => {
   it("gives the item, its languages and its slug's latest report", async () => {
     const id = await keep("q1", { item: { slug: "q1", translations: { "hi-Latn": { stem: "Kya" } } } });
     const d = await store.detail(A, "problem", "q1");
-    expect(d).toMatchObject({ slug: "q1", version: 1, languages: ["en", "hi-Latn"], uploadId: id, item: { slug: "q1" } });
+    expect(d).toMatchObject({ slug: "q1", version: 1, languages: ["en", "hi-Latn"], uploadId: id, item: { slug: "q1" }, manifest: { bundle_id: "apt-batch-01" } });
     expect(d?.report).toEqual({ uploadId: id, version: 1, hash: HASH(1), status: "passed", problems: [], warnings: ["a note"], checkedAt: expect.any(String) });
 
     // A later save that failed its checks: the item stays as it was, and its page shows what failed.

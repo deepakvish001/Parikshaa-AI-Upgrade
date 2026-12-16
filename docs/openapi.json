@@ -90853,7 +90853,7 @@
         "tags": [
           "Practice (staff)"
         ],
-        "description": "`content:read`. Filters: type, state, `lang=missing-hi-Latn` (no Hinglish yet), `q` (title or slug). Newest change first; `after` from the last page's `next`.",
+        "description": "`content:read`. Filters: type, state, `lang=missing-hi-Latn` (no Hinglish yet), `q` (title or slug). Newest change first; `after` from the last page's `next` (400 when it is not one).",
         "parameters": [
           {
             "schema": {
@@ -91160,7 +91160,7 @@
               }
             }
           },
-          "501": {
+          "429": {
             "description": "A failed request. `error` is a stable code; `message` is for people.",
             "content": {
               "application/json": {
@@ -91213,7 +91213,7 @@
         "tags": [
           "Practice (staff)"
         ],
-        "description": "`content:edit`, people only. Through the gates; 422 names every problem; 409 `slug_taken`. Audit `content.item_drafted`.",
+        "description": "`content:edit`, people only. Through the gates, as a one-item upload; 409 `slug_taken` when its address is kept already. Counts as a console upload: 60 an hour for the organisation, else 429. Audit `content.item_drafted`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -91254,17 +91254,74 @@
                       "type": "string"
                     },
                     "version": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "The version saved: past the live one by itself, so a published version is never changed."
                     },
                     "hash": {
                       "type": "string"
+                    },
+                    "uploadId": {
+                      "type": "string",
+                      "description": "Its one-item upload: read GET /practice-admin/content/uploads/:id until its state is done, then publish from it."
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "checking",
+                        "passed",
+                        "failed",
+                        "skipped",
+                        "unchanged"
+                      ],
+                      "description": "pending: waits for the code runner's gates. failed: not kept (problems). unchanged: the same content is kept already; nothing was uploaded."
+                    },
+                    "problems": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "gate": {
+                            "type": "string",
+                            "description": "The gate that found it: schema, rules, duplicate, version, manifest, media, runner…"
+                          },
+                          "path": {
+                            "description": "The field it is about (`tags.topics`, `translations.hi-Latn.title`), when its message names one.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "gate",
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "warnings": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   },
                   "required": [
                     "namespace",
                     "slug",
                     "version",
-                    "hash"
+                    "hash",
+                    "uploadId",
+                    "status",
+                    "problems",
+                    "warnings"
                   ],
                   "additionalProperties": false
                 }
@@ -91409,7 +91466,7 @@
               }
             }
           },
-          "501": {
+          "429": {
             "description": "A failed request. `error` is a stable code; `message` is for people.",
             "content": {
               "application/json": {
@@ -91658,919 +91715,7 @@
               }
             }
           },
-          "501": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/practice-admin/content/items/{ns}/{slug}": {
-      "get": {
-        "summary": "One content item: the latest version, what is live, its last report",
-        "tags": [
-          "Practice (staff)"
-        ],
-        "description": "`content:read`, people only.",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "enum": [
-                "problem",
-                "lesson"
-              ]
-            },
-            "in": "path",
-            "name": "ns",
-            "required": true
-          },
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            },
-            "in": "path",
-            "name": "slug",
-            "required": true
-          }
-        ],
-        "security": [
-          {
-            "staffAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Default Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "namespace": {
-                      "type": "string",
-                      "enum": [
-                        "problem",
-                        "lesson"
-                      ]
-                    },
-                    "slug": {
-                      "type": "string"
-                    },
-                    "type": {
-                      "type": "string",
-                      "description": "dsa, sql, mcq or lesson."
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "state": {
-                      "type": "string",
-                      "enum": [
-                        "draft",
-                        "published",
-                        "changed"
-                      ],
-                      "description": "draft: never published; published: live is the latest; changed: a draft newer than the live version."
-                    },
-                    "languages": {
-                      "readOnly": true,
-                      "description": "Its own language first, then its translations.",
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
-                    "version": {
-                      "type": "number"
-                    },
-                    "hash": {
-                      "type": "string"
-                    },
-                    "publishedVersion": {
-                      "type": [
-                        "number",
-                        "null"
-                      ]
-                    },
-                    "updatedAt": {
-                      "type": "string"
-                    },
-                    "item": {
-                      "description": "The latest version as the format has it."
-                    },
-                    "problems": {
-                      "readOnly": true,
-                      "description": "Its last check's problems.",
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "gate": {
-                            "type": "string"
-                          },
-                          "path": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "message": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "gate",
-                          "path",
-                          "message"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "warnings": {
-                      "readOnly": true,
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
-                    "checkedAt": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "namespace",
-                    "slug",
-                    "type",
-                    "title",
-                    "state",
-                    "languages",
-                    "version",
-                    "hash",
-                    "publishedVersion",
-                    "updatedAt",
-                    "item",
-                    "problems",
-                    "warnings",
-                    "checkedAt"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/practice-admin/content/check": {
-      "post": {
-        "summary": "Check an item against the format and the gates, saving nothing",
-        "tags": [
-          "Practice (staff)"
-        ],
-        "description": "`content:edit`. The same gates as an upload; answers every problem.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "item": {}
-                },
-                "required": [
-                  "item"
-                ]
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "staffAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Default Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ok": {
-                      "type": "boolean"
-                    },
-                    "problems": {
-                      "readOnly": true,
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "gate": {
-                            "type": "string"
-                          },
-                          "path": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "message": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "gate",
-                          "path",
-                          "message"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "warnings": {
-                      "readOnly": true,
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    }
-                  },
-                  "required": [
-                    "ok",
-                    "problems",
-                    "warnings"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/practice-admin/content/items/{ns}/{slug}/draft": {
-      "put": {
-        "summary": "Save a new draft version of an item",
-        "tags": [
-          "Practice (staff)"
-        ],
-        "description": "`content:edit`, people only. `expect`: the version and hash it was read at, else 409 `stale`. Through the gates. Publishing stays a reviewer's (POST /practice-admin/content/publish). Audit `content.item_drafted`.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "item": {},
-                  "expect": {
-                    "type": "object",
-                    "properties": {
-                      "version": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 9007199254740991
-                      },
-                      "hash": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 128
-                      }
-                    },
-                    "required": [
-                      "version",
-                      "hash"
-                    ]
-                  }
-                },
-                "required": [
-                  "item",
-                  "expect"
-                ]
-              }
-            }
-          }
-        },
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "enum": [
-                "problem",
-                "lesson"
-              ]
-            },
-            "in": "path",
-            "name": "ns",
-            "required": true
-          },
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            },
-            "in": "path",
-            "name": "slug",
-            "required": true
-          }
-        ],
-        "security": [
-          {
-            "staffAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Default Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "namespace": {
-                      "type": "string",
-                      "enum": [
-                        "problem",
-                        "lesson"
-                      ]
-                    },
-                    "slug": {
-                      "type": "string"
-                    },
-                    "version": {
-                      "type": "number"
-                    },
-                    "hash": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "namespace",
-                    "slug",
-                    "version",
-                    "hash"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "A failed request. `error` is a stable code; `message` is for people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": false,
-                  "description": "A failed request. `error` is a stable code; `message` is for people."
-                }
-              }
-            }
-          },
-          "501": {
+          "429": {
             "description": "A failed request. `error` is a stable code; `message` is for people.",
             "content": {
               "application/json": {
@@ -93152,6 +92297,1066 @@
             }
           },
           "422": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/practice-admin/content/items/{ns}/{slug}": {
+      "get": {
+        "summary": "One content item: the latest version, what is live, its last report",
+        "tags": [
+          "Practice (staff)"
+        ],
+        "description": "`content:read`, people only (it shows answer keys). One read in 20 is audited (`content.item_viewed`).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "problem",
+                "lesson"
+              ]
+            },
+            "in": "path",
+            "name": "ns",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "in": "path",
+            "name": "slug",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "staffAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "namespace": {
+                      "type": "string",
+                      "enum": [
+                        "problem",
+                        "lesson"
+                      ]
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "dsa, sql, mcq or lesson."
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "draft",
+                        "published",
+                        "changed"
+                      ],
+                      "description": "draft: never published; published: live is the latest; changed: a draft newer than the live version."
+                    },
+                    "languages": {
+                      "readOnly": true,
+                      "description": "Its own language first, then its translations.",
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "version": {
+                      "type": "number"
+                    },
+                    "hash": {
+                      "type": "string"
+                    },
+                    "publishedVersion": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "item": {
+                      "description": "The latest version as the format has it."
+                    },
+                    "problems": {
+                      "readOnly": true,
+                      "description": "Its last check's problems.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "gate": {
+                            "type": "string",
+                            "description": "The gate that found it: schema, rules, duplicate, version, manifest, media, runner…"
+                          },
+                          "path": {
+                            "description": "The field it is about (`tags.topics`, `translations.hi-Latn.title`), when its message names one.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "gate",
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "warnings": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "checkedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "uploadId": {
+                      "type": "string",
+                      "description": "The upload the latest version came from: publish it from there."
+                    },
+                    "publishedHash": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "publishedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "publishedBy": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "report": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "uploadId": {
+                              "type": "string"
+                            },
+                            "version": {
+                              "type": "number"
+                            },
+                            "hash": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "uploadId",
+                            "version",
+                            "hash",
+                            "status"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The slug's last report: an upload or save after the kept version (one that failed, or still waits) shows here."
+                    },
+                    "places": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "track": {
+                            "type": "string"
+                          },
+                          "module": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "track",
+                          "module",
+                          "position"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "namespace",
+                    "slug",
+                    "type",
+                    "title",
+                    "state",
+                    "languages",
+                    "version",
+                    "hash",
+                    "publishedVersion",
+                    "updatedAt",
+                    "item",
+                    "problems",
+                    "warnings",
+                    "checkedAt",
+                    "uploadId",
+                    "publishedHash",
+                    "publishedAt",
+                    "publishedBy",
+                    "report",
+                    "places"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/practice-admin/content/check": {
+      "post": {
+        "summary": "Check an item against the format and the gates, saving nothing",
+        "tags": [
+          "Practice (staff)"
+        ],
+        "description": "`content:edit`. What a save would find before the code runner: the format, the rules, the duplicate check, the version rule, its pictures. Not counted as an upload.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "item": {}
+                },
+                "required": [
+                  "item"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "problems": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "gate": {
+                            "type": "string",
+                            "description": "The gate that found it: schema, rules, duplicate, version, manifest, media, runner…"
+                          },
+                          "path": {
+                            "description": "The field it is about (`tags.topics`, `translations.hi-Latn.title`), when its message names one.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "gate",
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "warnings": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "problems",
+                    "warnings"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/practice-admin/content/items/{ns}/{slug}/draft": {
+      "put": {
+        "summary": "Save a new draft version of an item",
+        "tags": [
+          "Practice (staff)"
+        ],
+        "description": "`content:edit`, people only. `expect`: the version and hash it was read at, else 409 `stale` (also while another save of it is being checked). Its address and type stay (422 `slug_fixed`, `type_fixed`). Through the gates, as a one-item upload; its version goes past a live one by itself. Counts as a console upload: 60 an hour for the organisation, else 429. Publishing stays a reviewer's (POST /practice-admin/content/publish with `uploadId`). Audit `content.item_drafted`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "item": {},
+                  "expect": {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "hash": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      }
+                    },
+                    "required": [
+                      "version",
+                      "hash"
+                    ]
+                  }
+                },
+                "required": [
+                  "item",
+                  "expect"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "problem",
+                "lesson"
+              ]
+            },
+            "in": "path",
+            "name": "ns",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "in": "path",
+            "name": "slug",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "staffAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "namespace": {
+                      "type": "string",
+                      "enum": [
+                        "problem",
+                        "lesson"
+                      ]
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "number",
+                      "description": "The version saved: past the live one by itself, so a published version is never changed."
+                    },
+                    "hash": {
+                      "type": "string"
+                    },
+                    "uploadId": {
+                      "type": "string",
+                      "description": "Its one-item upload: read GET /practice-admin/content/uploads/:id until its state is done, then publish from it."
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "checking",
+                        "passed",
+                        "failed",
+                        "skipped",
+                        "unchanged"
+                      ],
+                      "description": "pending: waits for the code runner's gates. failed: not kept (problems). unchanged: the same content is kept already; nothing was uploaded."
+                    },
+                    "problems": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "gate": {
+                            "type": "string",
+                            "description": "The gate that found it: schema, rules, duplicate, version, manifest, media, runner…"
+                          },
+                          "path": {
+                            "description": "The field it is about (`tags.topics`, `translations.hi-Latn.title`), when its message names one.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "gate",
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "warnings": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "namespace",
+                    "slug",
+                    "version",
+                    "hash",
+                    "uploadId",
+                    "status",
+                    "problems",
+                    "warnings"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "429": {
             "description": "A failed request. `error` is a stable code; `message` is for people.",
             "content": {
               "application/json": {

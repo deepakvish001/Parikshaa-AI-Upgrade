@@ -1897,9 +1897,11 @@ export class ContentStore {
         [orgId, namespace, slug],
       );
       const r = reports[0];
+      const manifest = await tx.query<{ manifest: unknown }>(`SELECT manifest FROM content_uploads WHERE org_id = $1 AND id = $2`, [orgId, row.upload_id]);
       return {
         ...toItem(row),
         languages: row.languages ?? [],
+        manifest: manifest[0]?.manifest ?? null,
         report:
           r === undefined
             ? null
@@ -1961,6 +1963,8 @@ export interface CatalogSummary {
 
 export interface CatalogDetail extends ContentItem {
   readonly languages: readonly string[];
+  /** The manifest of the upload this version came from (its licence, originality, tracks): an editor's save carries them on. */
+  readonly manifest: unknown;
   /** The slug's latest report: the upload or editor save that last brought it, whether or not it was kept. */
   readonly report: {
     readonly uploadId: string;

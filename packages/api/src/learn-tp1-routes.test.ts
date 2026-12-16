@@ -315,15 +315,16 @@ describe("search, counts, topics and the console's other TP1 pages", () => {
   it("declares the bulk problem-of-the-day fill, the content manager and the picture library", async () => {
     expect((await call("POST", viewer, "/practice-admin/potd/fill", { from: "2026-10-06", days: 3, problemIds: ["x"] })).statusCode).toBe(403);
     expect((await call("POST", owner, "/practice-admin/potd/fill", { from: "2026-10-06", days: 3, problemIds: ["x"] })).statusCode).toBe(501);
-    for (const [method, url, body] of [
-      ["GET", "/practice-admin/content/items?type=dsa&lang=missing-hi-Latn", undefined],
-      ["GET", "/practice-admin/content/items/summary", undefined],
-      ["GET", "/practice-admin/content/items/problem/two-sum", undefined],
-      ["POST", "/practice-admin/content/check", { item: {} }],
-      ["POST", "/practice-admin/content/items", { item: {} }],
-      ["PUT", "/practice-admin/content/items/problem/two-sum/draft", { item: {}, expect: { version: 1, hash: "x" } }],
+    // Built by lane L6 (content-manager-routes.test.ts): an empty site lists nothing, and an item that names no type is refused.
+    for (const [method, url, body, status] of [
+      ["GET", "/practice-admin/content/items?type=dsa&lang=missing-hi-Latn", undefined, 200],
+      ["GET", "/practice-admin/content/items/summary", undefined, 200],
+      ["GET", "/practice-admin/content/items/problem/two-sum", undefined, 404],
+      ["POST", "/practice-admin/content/check", { item: {} }, 422],
+      ["POST", "/practice-admin/content/items", { item: {} }, 422],
+      ["PUT", "/practice-admin/content/items/problem/two-sum/draft", { item: {}, expect: { version: 1, hash: "x" } }, 422],
     ] as const)
-      expect((await call(method, owner, url, body)).statusCode, `${method} ${url}`).toBe(501);
+      expect((await call(method, owner, url, body)).statusCode, `${method} ${url}`).toBe(status);
     expect((await call("GET", viewer, "/practice-admin/content/items")).statusCode).toBe(403);
     expect((await call("GET", owner, "/practice-admin/content/media")).json()).toMatchObject({ error: "not_configured" });
     expect((await call("DELETE", owner, "/practice-admin/content/media/x")).statusCode).toBe(503);
