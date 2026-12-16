@@ -1514,10 +1514,15 @@ export class PrepService {
   async sharedCode(site: PracticeSite, id: string) {
     const share = /^[A-Za-z0-9_-]{10,24}$/.test(id) ? await this.#store.share(site.orgId, id) : null;
     if (share === null) throw new PracticeError("not_found", "No such shared solution");
-    const [[problem], author] = await Promise.all([this.#practice.problemsByIds(practiceStaff(site.orgId), [share.problemId]), this.#practice.learnerById(site.orgId, share.learnerId)]);
+    const [[problem], author, people] = await Promise.all([
+      this.#practice.problemsByIds(practiceStaff(site.orgId), [share.problemId]),
+      this.#practice.learnerById(site.orgId, share.learnerId),
+      share.listed ? this.#people(site.orgId, [share.learnerId]) : null,
+    ]);
     return {
       problem: problem === undefined || !problem.published ? null : { slug: problem.slug, title: problem.title },
-      author: author?.name ?? "A learner",
+      // A listed (peer) solution names its author as the peer list does: the public username, else the name (TP1 L4a).
+      author: people?.get(share.learnerId)?.username ?? author?.name ?? "A learner",
       language: share.language,
       source: share.source,
       createdAt: share.createdAt,

@@ -254,8 +254,15 @@ describe("peer solutions", () => {
     expect((await ok("GET", owner, `/practice-admin/solutions?problem=list-total`)).solutions).toEqual([
       { id: listed.id, problem: "list-total", learner: "Asha", language: "cpp", source: "int main() { /* asha */ }", createdAt: listed.createdAt, hiddenAt: null, hiddenBy: null },
     ]);
+    // Its id is also its open share link, which names the author as the peer list does.
+    expect(await ok("GET", null, `${S}/shares/${listed.id}`)).toMatchObject({ author: "Asha", source: "int main() { /* asha */ }" });
+    await ok("PUT", asha.token, `${S}/profile`, { username: "asha_codes", public: true }, 200);
+    expect((await ok("GET", ravi.token, `${S}/problems/list-total/solutions`)).solutions[0].author).toBe("asha_codes");
+    expect((await ok("GET", null, `${S}/shares/${listed.id}`)).author).toBe("asha_codes");
     expect(await ok("PUT", owner, `/practice-admin/solutions/${listed.id}`, { hidden: true }, 200)).toMatchObject({ id: listed.id, hiddenBy: "Ravi Kumar" });
     expect((await ok("GET", ravi.token, `${S}/problems/list-total/solutions`)).solutions).toEqual([]);
+    // Hidden by staff: its link opens nothing either.
+    expect((await call("GET", null, `${S}/shares/${listed.id}`)).statusCode).toBe(404);
     expect((await ok("GET", owner, `/practice-admin/solutions?problem=${total.id}`)).solutions).toHaveLength(1);
     await db.exec("RESET ROLE");
     const audit = await db.query<{ action: string; target: string }>(`SELECT action, target FROM audit_log WHERE action LIKE 'prep.solution_%' ORDER BY at`);
@@ -263,6 +270,7 @@ describe("peer solutions", () => {
     expect(audit.rows).toEqual([{ action: "prep.solution_hidden", target: listed.id }]);
     await ok("PUT", owner, `/practice-admin/solutions/${listed.id}`, { hidden: false }, 200);
     expect((await ok("GET", ravi.token, `${S}/problems/list-total/solutions`)).solutions).toHaveLength(1);
+    expect((await call("GET", null, `${S}/shares/${listed.id}`)).statusCode).toBe(200);
 
     expect(await ok("DELETE", asha.token, `${S}/problems/list-total/solutions/${listed.id}`, undefined, 204)).toBeNull();
     expect((await ok("GET", ravi.token, `${S}/problems/list-total/solutions`)).solutions).toEqual([]);
