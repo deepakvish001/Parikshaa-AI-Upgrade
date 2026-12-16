@@ -345,7 +345,7 @@ export const PRESET_LINES: Readonly<Record<ProctoringPreset, string>> = {
   standard: "No camera: full screen, tabs, pastes and keys recorded, one device",
   strict: "Camera, photo ID, face check, the whole screen shared, outside pastes refused",
   maximum: "Strict, and a phone on the desk as a second camera",
-  classroom: "One room, no camera: start PIN, one device, full screen, shuffled, submitted at 3 tab switches",
+  classroom: "One room, no camera: start PIN, one device, full screen, MCQs shuffled, submitted at 3 tab switches",
   custom: "Changed from a level, field by field",
 };
 

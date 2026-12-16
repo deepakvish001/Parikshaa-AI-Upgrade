@@ -386,15 +386,18 @@ export function noticeLines(policy: ProctoringPolicy, contest: NoticeContest): {
   return { lines, automatic };
 }
 
-/** What proctoring does by itself, said plainly (§2.2 step 4): everything else waits on a person. */
-export function automatic(policy: ProctoringPolicy): readonly string[] {
+/**
+ * What proctoring does by itself, said plainly (§2.2 step 4): everything else waits on a person. The shuffle is said
+ * only for a contest with multiple-choice questions (`mcq`): it reorders nothing else, and a code-only contest has none.
+ */
+export function automatic(policy: ProctoringPolicy, { mcq = false }: { readonly mcq?: boolean } = {}): readonly string[] {
   const out: string[] = [];
   const n = policy.fullscreen?.autoSubmitAfter ?? null;
   if (n !== null) out.push(`If you leave full screen ${n} times, your contest is submitted. An invigilator can reopen it.`);
   const t = policy.tabSwitchAutoSubmitAfter ?? null;
   if (t !== null) out.push(`If you switch to another tab or window ${t} times, your contest is submitted. An invigilator can reopen it.`);
   if (policy.startPin === true) out.push("A first entry needs the start PIN shown on the invigilator's screen.");
-  if (policy.shuffle === true) out.push("Each candidate gets the multiple-choice questions in an order of their own.");
+  if (policy.shuffle === true && mcq) out.push("Each candidate gets the multiple-choice questions in an order of their own.");
   if (policy.singleScreen === "require") out.push("The contest does not start while a second screen or a virtual camera is connected.");
   if (policy.singleDevice === true) out.push("It is open on one device at a time; opening it on another asks first, and the move is recorded.");
   if (policy.clipboard === "block_outside") out.push("A paste of anything not copied inside the contest page is refused.");
@@ -1092,7 +1095,7 @@ function Proctoring({
         <fieldset>
           <legend>Room</legend>
           {check("ct-p-startPin", "Start PIN from the invigilator's screen", policy.startPin === true, (v) => put({ startPin: v }), "Only those in the room can read it: entering asks for it.")}
-          {check("ct-p-shuffle", "Shuffle the multiple-choice questions for each candidate", policy.shuffle === true, (v) => put({ shuffle: v }), "Neighbours see them in different orders.")}
+          {check("ct-p-shuffle", "Shuffle the multiple-choice questions for each candidate", policy.shuffle === true, (v) => put({ shuffle: v }), "Neighbours see them in different orders. Only multiple-choice questions are reordered (not their options, not code problems).")}
         </fieldset>
         <fieldset>
           <legend>Phone</legend>

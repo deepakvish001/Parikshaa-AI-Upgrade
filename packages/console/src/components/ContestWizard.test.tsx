@@ -74,6 +74,12 @@ describe("times and words", () => {
     expect(automatic(PROCTORING_PRESETS.maximum)).toContain("If you leave full screen 5 times, your contest is submitted. An invigilator can reopen it.");
     expect(automatic(PROCTORING_PRESETS.maximum)).toContain("The contest does not start while a second screen or a virtual camera is connected.");
   });
+
+  it("promises shuffled questions only to a contest that has multiple-choice ones", () => {
+    const line = "Each candidate gets the multiple-choice questions in an order of their own.";
+    expect(automatic(PROCTORING_PRESETS.classroom)).not.toContain(line);
+    expect(automatic(PROCTORING_PRESETS.classroom, { mcq: true })).toContain(line);
+  });
 });
 
 describe("a new contest", () => {
