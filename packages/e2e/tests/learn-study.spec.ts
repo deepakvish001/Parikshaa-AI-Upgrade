@@ -4,8 +4,9 @@ import { seedLearnDay, type LearnDay } from "./learn-day.js";
 
 /**
  * Learn's DSA sheet and lesson reader on the real API (tracker rows 140 +
- * 142v, K2-4 + STAGING-FINISH 2E), flag `learn_v2` on: a seeded learner's plan
- * track, module by module with their standing; a lesson read as Markdown on
+ * 142v, K2-4 + STAGING-FINISH 2E; TP1 L2b), flag `learn_v2` on: a seeded learner's plan
+ * track, module by module with their standing in tables, by level, and Focus mode
+ * opening the next item; a lesson read as Markdown on
  * the mock's paper (`##` as h2, the reading-progress bar, the module in the
  * rail), bookmarked on the device, marked done, its quick check answered one
  * question at a time and a note written; axe finding nothing serious or
@@ -42,10 +43,15 @@ test("the sheet and a lesson on a laptop: standing from the API, done, quiz and 
   await page.goto(`/practice/${site}/sheet?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: day.track.title })).toBeVisible();
   await expect(page.getByRole("progressbar", { name: "Sheet progress" })).toHaveAttribute("aria-valuetext", "2 of 5 done");
-  await expect(page.getByRole("button", { name: /Sorting/ })).toHaveAttribute("aria-expanded", "true");
-  const tried = page.getByRole("listitem").filter({ has: page.getByRole("link", { name: day.now.title, exact: true }) }).filter({ hasText: "Problem" });
+  await expect(page.getByRole("button", { name: /·\s*Sorting/ })).toHaveAttribute("aria-expanded", "true");
+  // Each item a row of its module's table (TP1 L2b): the problem tried, the lesson done (ticked, as a lesson can be here).
+  const tried = page.getByRole("row").filter({ has: page.getByRole("link", { name: day.now.title, exact: true }) }).filter({ hasText: "Problem" });
   await expect(tried).toContainText("Tried, not solved yet");
-  await expect(page.getByRole("listitem").filter({ has: page.getByRole("link", { name: sorting!.title, exact: true }) }).filter({ hasText: "Lesson" })).toContainText("Done");
+  await expect(tried.getByRole("link", { name: `Editorial of ${day.now.title}` })).toBeVisible();
+  const doneLesson = page.getByRole("row").filter({ has: page.getByRole("link", { name: sorting!.title, exact: true }) }).filter({ hasText: "Lesson" });
+  await expect(doneLesson.getByRole("checkbox", { name: `Mark ${sorting!.title} done` })).toBeChecked();
+  // Progress by level: the donut's legend says every number.
+  await expect(page.getByRole("group", { name: "Problems by level" })).toBeVisible();
   const next = page.getByRole("region", { name: "Up next" });
   await expect(next).toContainText(day.now.title);
   expect(await seriousOrCritical(page)).toEqual([]);
@@ -114,6 +120,12 @@ test("the sheet and a lesson on a laptop: standing from the API, done, quiz and 
   // Back on the sheet, the lesson is done.
   await page.getByRole("link", { name: day.track.title }).first().click();
   await expect(page.getByRole("progressbar", { name: "Sheet progress" })).toHaveAttribute("aria-valuetext", "3 of 5 done");
+
+  // Focus mode (TP1 L2b, #32): the next item opens, in the sheet's order; the filters stay in the address.
+  await page.getByRole("radio", { name: /^To do/ }).click();
+  await expect(page).toHaveURL(/[?&]show=todo/);
+  await page.getByRole("button", { name: "Start focus mode" }).click();
+  await expect(page).toHaveURL(new RegExp(`/practice/${site}/problems/${day.now.slug}`));
 });
 
 test("on a phone, on paper: the sheet and a lesson fit and pass axe; signed out the lesson still reads", async ({ page, request }) => {
