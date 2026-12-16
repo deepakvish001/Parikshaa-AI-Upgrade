@@ -183,10 +183,19 @@ const PAGES: readonly (readonly [string, (page: Page) => Promise<void>])[] = [
       await expect(page.getByRole("region", { name: "Add staff from a sheet" })).toBeVisible();
     },
   ],
+  [
+    // TP1 L1: Learn's catalog builder, as a site still on the built-in launch catalog first sees it.
+    "catalog",
+    async (page) => {
+      await nav(page, "Content");
+      await page.getByRole("tab", { name: "Catalog", exact: true }).click();
+      await expect(page.getByRole("region", { name: "Catalog" }).getByText(/Learn is showing the built-in launch catalog/)).toBeVisible();
+    },
+  ],
 ];
 
-/** What an invigilator opens on a phone. */
-const ON_A_PHONE = new Set(["exams", "exam-overview", "results", "live"]);
+/** What an invigilator opens on a phone, and (TP1) the catalog builder in its one-pane phone layout. */
+const ON_A_PHONE = new Set(["exams", "exam-overview", "results", "live", "catalog"]);
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`1440 · ${scheme}`, () => {
