@@ -487,11 +487,16 @@ export function patternsOfTags(tags: readonly string[], patterns: readonly Patte
   return patterns.filter((p) => p.words.some((w) => slugs.includes(w))).map((p) => p.name);
 }
 
-/** May a video play inside Learn: https, a host in `video.hosts`; anything else opens as a link. */
+/**
+ * May a video play inside Learn: https, a host in `video.hosts` that is also one of `DEFAULT_VIDEO_HOSTS`; anything
+ * else opens as a link. The page's content security policy lets frames come from the default hosts only (api
+ * `page-headers.ts`, `VIDEO_FRAME_ORIGINS`): a host the admin adds beyond them would play nothing (a frame the
+ * browser blocks), so it opens as a link until that policy is widened with it.
+ */
 export function videoEmbeddable(url: string, config: Pick<LearnConfig, "video">): boolean {
   try {
     const u = new URL(url);
-    return u.protocol === "https:" && u.username === "" && u.password === "" && u.port === "" && config.video.hosts.includes(u.hostname);
+    return u.protocol === "https:" && u.username === "" && u.password === "" && u.port === "" && config.video.hosts.includes(u.hostname) && DEFAULT_VIDEO_HOSTS.includes(u.hostname);
   } catch {
     return false;
   }

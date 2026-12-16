@@ -165,6 +165,12 @@ describe("Learn's settings (0097)", () => {
       expect(videoEmbeddable("https://www.youtube.com/watch?v=abc", DEFAULT_LEARN_CONFIG)).toBe(false);
       expect(videoEmbeddable("https://user@player.vimeo.com/video/1", DEFAULT_LEARN_CONFIG)).toBe(false);
       expect(videoEmbeddable("not a url", DEFAULT_LEARN_CONFIG)).toBe(false);
+      // A host the site adds beyond the defaults: the page's CSP has no frame for it, so it opens as a link.
+      const more = { video: { hosts: [...DEFAULT_VIDEO_HOSTS, "videos.example.com"] } };
+      expect(videoEmbeddable("https://videos.example.com/embed/1", more)).toBe(false);
+      expect(videoEmbeddable("https://player.vimeo.com/video/1", more)).toBe(true);
+      // A default the site took off does not play inside.
+      expect(videoEmbeddable("https://player.vimeo.com/video/1", { video: { hosts: ["www.youtube-nocookie.com"] } })).toBe(false);
     });
   });
 });

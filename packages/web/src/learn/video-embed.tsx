@@ -18,8 +18,9 @@ import "./video-embed.css";
  *   host it plays from); pressed, the player's frame takes its place, plays, and has the focus. The frame: a title,
  *   `loading="lazy"`, a referrer of this origin only (the players refuse to play without one), the few powers a
  *   player needs, sandboxed.
- * - The page's content security policy lets frames come from the two default hosts only (api `page-headers.ts`):
- *   a host the admin adds beyond them needs that list widened too.
+ * - The page's content security policy lets frames come from the two default hosts only (api `page-headers.ts`),
+ *   so only those of the site's hosts play inside (`videoEmbeddable`); one the admin adds beyond them opens as a link
+ *   until that list is widened too.
  */
 
 export const VE = {

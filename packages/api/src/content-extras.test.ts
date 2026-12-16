@@ -127,7 +127,7 @@ describe("gate 2's v1.2 rules", () => {
     const elsewhere = ruleProblems("dsa-problem", dsaItem({ ...V12, video_url: "https://videos.example.com/watch/1" }));
     expect(elsewhere.errors).toEqual([]);
     expect(elsewhere.warnings).toContain(
-      "video_url: videos.example.com is not one Learn plays inside the page (www.youtube-nocookie.com, player.vimeo.com): it opens as a link unless the site adds its host",
+      "video_url: videos.example.com is not one Learn plays inside the page (www.youtube-nocookie.com, player.vimeo.com): it opens as a link",
     );
   });
 

@@ -249,7 +249,7 @@ export function LearnSettings({ client, canManage }: { readonly client: ConsoleC
             ))}
           </div>
           <label>
-            Video hosts played inside Learn, one a line (a video from any other host opens in a new tab)
+            Video hosts played inside Learn, one a line (a video from any other host opens in a new tab; only www.youtube-nocookie.com and player.vimeo.com can play inside until the page security policy allows more)
             <textarea
               rows={3}
               spellCheck={false}

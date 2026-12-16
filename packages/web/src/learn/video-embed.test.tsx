@@ -57,10 +57,11 @@ describe("where a video plays", () => {
     expect(embedUrl("https://vimeo.com/channels/staff", HOSTS)).toBeNull();
   });
 
-  it("plays only from the site's hosts, over https: the admin's list decides", () => {
+  it("plays only from the site's hosts that the page's CSP lets frame, over https: the admin's list narrows", () => {
     expect(embedUrl("http://www.youtube.com/watch?v=dQw4w9WgXcQ", HOSTS)).toBeNull();
     expect(embedUrl("https://videos.example.com/v/1", HOSTS)).toBeNull();
-    expect(embedUrl("https://videos.example.com/v/1", [...HOSTS, "videos.example.com"])).toBe("https://videos.example.com/v/1");
+    // A host added beyond the defaults has no frame in the CSP (api page-headers.ts): a link, not a blank frame.
+    expect(embedUrl("https://videos.example.com/v/1", [...HOSTS, "videos.example.com"])).toBeNull();
     // YouTube taken off the list: YouTube opens as a link.
     expect(embedUrl("https://youtu.be/dQw4w9WgXcQ", ["player.vimeo.com"])).toBeNull();
     expect(embedUrl("not an address", HOSTS)).toBeNull();

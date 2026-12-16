@@ -52,7 +52,7 @@ export function videoHost(url: string): string | null {
 /**
  * Gate 2's v1.2 rules for a DSA or SQL item's extras: what core refuses of them (each text's length, four different
  * options and an answer 0-3 for the predict question, its `why`, an https video), each an error; a video whose host
- * Learn does not play inside the page by default, a warning (it opens as a link unless the site adds its host).
+ * Learn does not play inside the page by default, a warning (it opens as a link).
  */
 export function extrasRules(type: ContentType, item: unknown, r: { readonly errors: string[]; readonly warnings: string[] }): void {
   if (type !== "dsa-problem" && type !== "sql-problem") return;
@@ -67,6 +67,6 @@ export function extrasRules(type: ContentType, item: unknown, r: { readonly erro
   if (problem.video_url !== undefined) {
     const host = videoHost(problem.video_url);
     if (host === null) r.errors.push("video_url: an https link");
-    else if (!DEFAULT_VIDEO_HOSTS.includes(host)) r.warnings.push(`video_url: ${host} is not one Learn plays inside the page (${DEFAULT_VIDEO_HOSTS.join(", ")}): it opens as a link unless the site adds its host`);
+    else if (!DEFAULT_VIDEO_HOSTS.includes(host)) r.warnings.push(`video_url: ${host} is not one Learn plays inside the page (${DEFAULT_VIDEO_HOSTS.join(", ")}): it opens as a link`);
   }
 }
