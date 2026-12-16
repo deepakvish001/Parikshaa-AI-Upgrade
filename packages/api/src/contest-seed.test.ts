@@ -54,4 +54,18 @@ describe("a contest made from the site's practice problems (the owner's first st
     expect(made.problems[0]).toMatchObject({ letter: "A", checked: false, note: expect.stringMatching(/console/) });
     expect(f.checkProblem).not.toHaveBeenCalled();
   });
+
+  it("adds the 15 test MCQs with --mcqs, their pictures uploaded first, and may have no problems then", async () => {
+    const f = fakes();
+    const replace = vi.fn(async (_a: unknown, _id: string, items: readonly unknown[]) => ({ mcqs: items, locked: false }));
+    const upload = vi.fn(async () => "a".repeat(64));
+    const made = await seedContest(actor, { ...f.deps, mcqs: { replace } as unknown as NonNullable<SeedDeps["mcqs"]>, upload }, { ...plan, problems: [], mcqs: true });
+    expect(f.addProblems).not.toHaveBeenCalled();
+    expect(upload).toHaveBeenCalledTimes(3);
+    const items = replace.mock.calls[0]![2] as { draft: { images?: { media: string }[] } }[];
+    expect(items).toHaveLength(15);
+    expect(items.filter((i) => i.draft.images?.[0]?.media === "a".repeat(64))).toHaveLength(3);
+    expect(made.mcqs).toBe(15);
+    await expect(seedContest(actor, f.deps, { ...plan, problems: [] })).rejects.toThrow(/between 1 and 26/);
+  });
 });

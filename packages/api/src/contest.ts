@@ -655,7 +655,9 @@ export class ContestService {
   async #checklist(orgId: OrgId, contest: ContestRecord, problems: readonly ContestProblemRecord[], exam: Exam) {
     const items: { item: string; ok: boolean; message: string }[] = [];
     const add = (item: string, ok: boolean, message: string) => items.push({ item, ok, message });
-    add("problems", problems.length > 0, problems.length > 0 ? `${problems.length} problem(s)` : "Add at least one problem");
+    // contest CB: MCQs count as questions too, so a contest of MCQs alone may be scheduled.
+    const mcqs = exam.questions.filter((q) => q.kind === "mcq").length;
+    add("problems", problems.length + mcqs > 0, problems.length + mcqs > 0 ? `${problems.length} problem(s)${mcqs > 0 ? `, ${mcqs} MCQ(s)` : ""}` : "Add at least one problem or MCQ");
     // Asked again here: the contest may have been made rated, or a source published, since its problems were added.
     const publicLetters = contest.rated ? await this.#publicLetters(orgId, problems) : [];
     add(
@@ -664,7 +666,7 @@ export class ContestService {
       publicLetters.length === 0 ? (contest.rated ? "No problem is published on Learn or in a practice contest" : "Unrated: problems may be public") : `${publicLetters.join(", ")} published on Learn or in a practice contest: use private problems, or make the contest unrated`,
     );
     const unchecked = problems.filter((p) => p.checkedAt === null).map((p) => p.letter);
-    add("problems_checked", problems.length > 0 && unchecked.length === 0, unchecked.length === 0 ? "Every problem's reference passed every test" : `Check ${unchecked.join(", ")} with a reference solution`);
+    add("problems_checked", (problems.length > 0 || mcqs > 0) && unchecked.length === 0, unchecked.length === 0 ? "Every problem's reference passed every test" : `Check ${unchecked.join(", ")} with a reference solution`);
     const ahead = Date.parse(contest.startsAt) - this.#now() >= SCHEDULE_LEAD_MS;
     add("start_ahead", ahead || contest.state !== "draft", ahead ? "The start is at least 30 minutes away" : "The start must be at least 30 minutes away");
     const offered = new Set(exam.questions.flatMap((q) => (q.kind === "code" ? [q.language, ...(q.languages ?? [])] : [])));

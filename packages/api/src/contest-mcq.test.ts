@@ -1,0 +1,202 @@
+import type Anthropic from "@anthropic-ai/sdk";
+import type { PGlite } from "@electric-sql/pglite";
+import type { FastifyInstance } from "fastify";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { DEVICE_HEADER, type McqQuestion } from "@parikshaa/core";
+import type { CodeRunner } from "@parikshaa/runner";
+import { PracticeStore, pgliteExecutor, type IdentityStore } from "@parikshaa/store";
+import { CONTEST_MCQ_SEED } from "./content/contest-mcqs.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
+
+/**
+ * MCQs in a proctored contest (lane CB): written in the wizard or copied from a practice MCQ, a contest of MCQs alone
+ * scheduled, each attempt shown its own order, answers checked and recorded, marks never told while it runs, and staff
+ * reading everyone's marks (JSON and CSV). Runs as `parikshaa_app`, so row-level security is live.
+ */
+
+const START = Date.parse("2026-12-22T10:00:00Z");
+const END = Date.parse("2026-12-22T11:00:00Z");
+let now = START - 2 * 60 * 60_000;
+const SITE = "/practice/class-quiz";
+const runner: CodeRunner = { run: async () => ({ compiled: true, tests: [] }) };
+
+describe("MCQs in a proctored contest", () => {
+  let db: PGlite;
+  let app: FastifyInstance;
+  let identity: IdentityStore;
+  let owner = "";
+  let learnerA = "";
+  let learnerB = "";
+  let contestId = "";
+  let practiceMcq = "";
+  let publishedMcq = "";
+  const tokens: Record<string, { token: string; device: string }> = {};
+
+  const call = (method: string, url: string, token: string | null, body?: object, device?: string) =>
+    app.inject({ method: method as "GET", url, headers: { ...(token === null ? {} : bearer(token)), ...(device === undefined ? {} : { [DEVICE_HEADER]: device }) }, ...(body === undefined ? {} : { payload: body }) });
+  const ok = async <T = Record<string, unknown>>(method: string, url: string, token: string | null, body?: object, status = 200, device?: string): Promise<T> => {
+    const res = await call(method, url, token, body, device);
+    expect(res.statusCode, `${method} ${url} ${res.payload}`).toBe(status);
+    return (res.payload === "" ? null : res.json()) as T;
+  };
+  const refused = async (method: string, url: string, token: string | null, body: object | undefined, status: number, error: string, device?: string) => {
+    const res = await call(method, url, token, body, device);
+    expect(res.statusCode, `${method} ${url} ${res.payload}`).toBe(status);
+    expect(res.json()).toMatchObject({ error });
+  };
+
+  beforeAll(async () => {
+    db = await freshDatabase();
+    const sql = pgliteExecutor(db);
+    ({ app, identity } = await wire(sql, { client: {} as unknown as Anthropic, runner, now: () => now }));
+    const org = await addOrganisation(identity, "org-q", "Class College");
+    await addStaff(identity, org, "owner@class.test", "owner");
+    await db.exec(`UPDATE organisations SET integrity_min_reviewers = 1 WHERE id = 'org-q'`);
+    await db.exec(`SET ROLE parikshaa_app`);
+    owner = await signIn(app, "owner@class.test");
+    await enrolTotp(app, owner, now);
+    await ok("PUT", "/practice-admin/site", owner, { slug: "class-quiz", title: "Class Quiz", welcome: "", open: true });
+    await ok("PUT", "/privacy", owner, { controllerName: "Class College", grievanceName: "Grievance Officer", grievanceEmail: "grievance@class.test", purpose: "To run tests fairly.", retentionDays: 365 });
+    learnerA = (await ok<{ token: string }>("POST", `${SITE}/signup`, null, { name: "Asha", email: "asha@example.com", password: "a long enough password" }, 201)).token;
+    learnerB = (await ok<{ token: string }>("POST", `${SITE}/signup`, null, { name: "Bala", email: "bala@example.com", password: "a long enough password" }, 201)).token;
+    await db.exec(`RESET ROLE`);
+    await db.exec(`UPDATE learners SET email_verified_at = now()`);
+    await db.exec(`SET ROLE parikshaa_app`);
+    const practice = new PracticeStore(sql);
+    const mcq = (id: string): McqQuestion => ({ id: id as never, kind: "mcq", stem: `Pick B in ${id}.`, options: ["A", "B", "C"], correctIndex: 1, maxScore: 2, rubric: [] });
+    practiceMcq = (await practice.addProblem(org, { slug: "pick-b", title: "Pick B", question: mcq("pick-b"), difficulty: "easy", tags: [], editorial: "", fromBank: null, position: 0, published: false })).id;
+    publishedMcq = (await practice.addProblem(org, { slug: "pick-b-public", title: "Pick B public", question: mcq("pick-b-public"), difficulty: "easy", tags: [], editorial: "", fromBank: null, position: 1, published: true })).id;
+  });
+
+  afterAll(async () => {
+    await app.close();
+    await db.close();
+  });
+
+  it("is set up in the wizard: written, copied from practice, refused when wrong, and schedulable with MCQs alone", async () => {
+    const draft = await ok<{ id: string; checklist: { item: string; ok: boolean }[] }>(
+      "POST",
+      "/contests",
+      owner,
+      { slug: "class-quiz-1", title: "Class quiz 1", startsAt: new Date(START).toISOString(), endsAt: new Date(END).toISOString(), preset: "standard", languages: ["python"] },
+      201,
+    );
+    contestId = draft.id;
+    expect(draft.checklist.find((c) => c.item === "problems")?.ok).toBe(false);
+
+    const bank = await ok<{ questions: { id: string; published: boolean }[] }>("GET", "/contests/mcq-bank", owner);
+    expect(bank.questions.map((q) => [q.id, q.published])).toEqual([
+      [practiceMcq, false],
+      [publishedMcq, true],
+    ]);
+    // A rated contest refuses a published practice MCQ, and a draft with a problem is refused with its words.
+    await refused("PUT", `/contests/${contestId}/mcqs`, owner, { mcqs: [{ problemId: publishedMcq }] }, 409, "problem_public");
+    const bad = await call("PUT", `/contests/${contestId}/mcqs`, owner, { mcqs: [{ draft: { stem: "Q", options: ["a", "b"], correct: [0, 1], points: 2, partialCredit: false, multiple: false } }] });
+    expect(bad.statusCode).toBe(422);
+    expect(bad.json()).toMatchObject({ error: "invalid_mcq", message: "Question 1: Several right options: let the candidate choose several." });
+
+    const set = await ok<{ mcqs: { id: string; stem: string; correct: number[]; multiple: boolean }[]; locked: boolean }>("PUT", `/contests/${contestId}/mcqs`, owner, {
+      mcqs: [
+        { draft: CONTEST_MCQ_SEED[0] },
+        { draft: { stem: "Which are stable sorts?", options: ["Merge sort", "Heap sort", "Insertion sort"], correct: [0, 2], points: 4, negativeMarks: 1, partialCredit: true } },
+        { problemId: practiceMcq, points: 3 },
+      ],
+    });
+    expect(set.locked).toBe(false);
+    expect(set.mcqs).toHaveLength(3);
+    expect(set.mcqs[1]).toMatchObject({ correct: [0, 2], multiple: true });
+    expect(set.mcqs[2]).toMatchObject({ stem: "Pick B in pick-b.", correct: [1] });
+    for (const m of set.mcqs) expect(m.id).toMatch(/^q_[A-Za-z0-9_-]{22}$/);
+    // Kept by id, in a new order: the ids stay.
+    const reordered = await ok<{ mcqs: { id: string }[] }>("PUT", `/contests/${contestId}/mcqs`, owner, { mcqs: [set.mcqs[2], set.mcqs[0], set.mcqs[1]].map((m) => ({ id: m.id })) });
+    expect(reordered.mcqs.map((m) => m.id)).toEqual([set.mcqs[2]!.id, set.mcqs[0]!.id, set.mcqs[1]!.id]);
+
+    const view = await ok<{ checklist: { item: string; ok: boolean; message: string }[] }>("GET", `/contests/${contestId}`, owner);
+    expect(view.checklist.find((c) => c.item === "problems")).toMatchObject({ ok: true, message: "0 problem(s), 3 MCQ(s)" });
+    expect(await ok<{ state: string }>("POST", `/contests/${contestId}/schedule`, owner)).toMatchObject({ state: "scheduled" });
+  });
+
+  it("shows each attempt its own order only from the start, records checked answers, and keeps the marks back", async () => {
+    for (const [who, token] of [
+      ["asha", learnerA],
+      ["bala", learnerB],
+    ] as const) {
+      const brief = await ok<{ rulesVersion: string }>("GET", `${SITE}/proctored-contests/class-quiz-1`, token);
+      await ok("POST", `${SITE}/proctored-contests/class-quiz-1/registration`, token, { displayName: who, adult: true, rulesVersion: brief.rulesVersion }, 201);
+    }
+    now = START - 10 * 60_000;
+    // The lobby has opened: the questions are fixed.
+    await refused("PUT", `/contests/${contestId}/mcqs`, owner, { mcqs: [] }, 409, "problems_locked");
+    for (const [who, token] of [
+      ["asha", learnerA],
+      ["bala", learnerB],
+    ] as const) {
+      const device = `device-${who}`;
+      const asking = await call("POST", `${SITE}/proctored-contests/class-quiz-1/enter`, token, { deviceId: device, camera: false });
+      const notice = (asking.json() as { notice: { version: number; hash: string } }).notice;
+      const entered = await ok<{ attemptToken: string }>("POST", `${SITE}/proctored-contests/class-quiz-1/enter`, token, { deviceId: device, camera: false, consent: { noticeVersion: notice.version, noticeHash: notice.hash } });
+      tokens[who] = { token: entered.attemptToken, device };
+    }
+    const asha = tokens["asha"]!;
+    expect(await ok("GET", "/attempts/me/contest/mcqs", asha.token, undefined, 200, asha.device)).toMatchObject({ started: false, mcqs: [], maxScore: 2 + 3 + 4 });
+
+    now = START + 60_000;
+    type Sheet = { started: boolean; score: number | null; mcqs: { id: string; number: number; stem: string; options: { index: number; text: string }[]; multiple: boolean; answer: string; review: unknown }[] };
+    const sheet = await ok<Sheet>("GET", "/attempts/me/contest/mcqs", asha.token, undefined, 200, asha.device);
+    expect(sheet.started).toBe(true);
+    expect(sheet.mcqs.map((m) => m.number)).toEqual([1, 2, 3]);
+    expect(sheet.mcqs.every((m) => m.review === null && m.answer === "")).toBe(true);
+    // Nothing of the key in what the page is given.
+    expect(JSON.stringify(sheet)).not.toMatch(/correct/);
+    const again = await ok<Sheet>("GET", "/attempts/me/contest/mcqs", asha.token, undefined, 200, asha.device);
+    expect(again.mcqs.map((m) => [m.id, m.options.map((o) => o.index)])).toEqual(sheet.mcqs.map((m) => [m.id, m.options.map((o) => o.index)]));
+
+    const byStem = (s: Sheet, text: string) => s.mcqs.find((m) => m.stem.includes(text))!;
+    const pick = byStem(sheet, "Pick B");
+    const stable = byStem(sheet, "stable sorts");
+    await refused("PUT", `/attempts/me/contest/mcqs/${pick.id}`, asha.token, { answer: "0,1" }, 422, "invalid_answer", asha.device);
+    await refused("PUT", "/attempts/me/contest/mcqs/q_notarealquestionidxxxx", asha.token, { answer: "0" }, 404, "unknown_question", asha.device);
+    expect(await ok("PUT", `/attempts/me/contest/mcqs/${pick.id}`, asha.token, { answer: "1" }, 200, asha.device)).toEqual({ answer: "1" });
+    expect(await ok("PUT", `/attempts/me/contest/mcqs/${stable.id}`, asha.token, { answer: "2,0" }, 200, asha.device)).toEqual({ answer: "0,2" });
+    const after = await ok<Sheet>("GET", "/attempts/me/contest/mcqs", asha.token, undefined, 200, asha.device);
+    expect(byStem(after, "Pick B").answer).toBe("1");
+    expect(after.score).toBeNull();
+
+    const bala = tokens["bala"]!;
+    const balaSheet = await ok<Sheet>("GET", "/attempts/me/contest/mcqs", bala.token, undefined, 200, bala.device);
+    await ok("PUT", `/attempts/me/contest/mcqs/${byStem(balaSheet, "stable sorts").id}`, bala.token, { answer: "1" }, 200, bala.device);
+  });
+
+  it("gives staff everyone's marks, best first, and a CSV safe for a spreadsheet", async () => {
+    const results = await ok<{ maxScore: number; questions: number; rows: { displayName: string; score: number; answered: number; right: number }[] }>("GET", `/contests/${contestId}/mcq-results`, owner);
+    expect(results).toMatchObject({ maxScore: 9, questions: 3 });
+    expect(results.rows.map((r) => [r.displayName, r.score, r.answered, r.right])).toEqual([
+      ["asha", 7, 2, 2],
+      ["bala", -1, 1, 0],
+    ]);
+    const csv = await call("GET", `/contests/${contestId}/mcq-results.csv`, owner);
+    expect(csv.statusCode, csv.payload).toBe(200);
+    expect(csv.headers["content-type"]).toMatch(/text\/csv/);
+    const lines = csv.payload.replace(/^﻿/, "").trim().split("\n");
+    expect(lines[0]).toBe("rank,display_name,name,email,mcq_score,answered,right,set_aside,q1,q2,q3");
+    expect(lines[1]).toMatch(/^1,asha,Asha,asha@example.com,7,2,2,,B,,A\+C$/);
+  });
+});
+
+describe("the seed's MCQs", () => {
+  it("are fifteen good drafts: four or more with code, three with a picture that is a real PNG", async () => {
+    const { mcqDraftProblems } = await import("@parikshaa/core");
+    const { CONTEST_MCQ_PICTURES } = await import("./content/contest-mcqs.js");
+    expect(CONTEST_MCQ_SEED).toHaveLength(15);
+    for (const draft of CONTEST_MCQ_SEED) expect(mcqDraftProblems(draft), draft.stem).toEqual([]);
+    expect(CONTEST_MCQ_SEED.filter((d) => d.stem.includes("```")).length).toBeGreaterThanOrEqual(4);
+    const pictured = Object.keys(CONTEST_MCQ_PICTURES).map(Number);
+    expect(pictured).toHaveLength(3);
+    for (const i of pictured) {
+      expect(CONTEST_MCQ_SEED[i]!.stem).toContain("[[img:1]]");
+      const png = CONTEST_MCQ_PICTURES[i]!.png();
+      expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
+      expect(png.length).toBeLessThan(20_000);
+    }
+  });
+});

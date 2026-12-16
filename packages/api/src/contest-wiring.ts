@@ -36,6 +36,7 @@ import type { AttemptSessionLock } from "./server.js";
 import type { ExamService, ServiceOptions } from "./service.js";
 import type { TestSets } from "./test-sets.js";
 import { ContestClocks, ContestService } from "./contest.js";
+import { ContestMcqService } from "./contest-mcq.js";
 import { ContestExports, EXPORT_SWEEP_MS, exportJobSource, exportPartBytesFromEnv } from "./contest-export.js";
 
 /**
@@ -166,6 +167,10 @@ export interface ContestServices {
   // C7: the phone's third eye (contest-eye.ts).
   /** The phone's pairing, photos and events, and the check for a phone gone quiet (`sweep`, for C1b's sweep to call). */
   readonly eye?: EyeService;
+  // ---- contest CB (MCQs) ----
+  /** MCQs in a contest: the wizard's list, the practice MCQs to copy, marks, and the candidate's sheet (contest-mcq.ts). */
+  readonly mcq?: ContestMcqService;
+  // ---- end contest CB ----
 }
 
 /** The contest's services, built once from {@link ContestBase}. Each lane sets its own under its line. */
@@ -324,5 +329,8 @@ export function contestServices(base: ContestBase): ContestServices {
   });
   // A paired phone gone quiet, or an attempt with none, is timed as third_eye_lost by the contest's sweep (§6.6).
   services.sweep.use(services.eye.sweepHook());
+  // ---- contest CB (MCQs) ----
+  services.mcq = new ContestMcqService({ contests: base.stores.contests, exams: base.exams, practiceStore: base.practiceStore, ...(base.now === undefined ? {} : { now: base.now }) });
+  // ---- end contest CB ----
   return services;
 }

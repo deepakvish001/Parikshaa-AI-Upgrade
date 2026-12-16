@@ -19,6 +19,7 @@ import type {
   StaffProblem,
 } from "../contest-api.ts";
 import { Banner, PageActions, PageStatus, SkeletonRows } from "./kit.tsx";
+import { McqStep } from "./ContestMcqStep.tsx"; // contest CB (MCQs)
 import { Checklist, ContestStateBadge, failureText, Gate, ist, lengthOf, NEEDS, plural, PRESET_LINES, PRESET_WORDS, ScheduleRefusal, type ContestCan, type ContestRules } from "./Contests.tsx";
 
 /**
@@ -566,6 +567,7 @@ function Wizard({
           {step === "eligibility" ? <Eligibility client={client} form={form} set={set} problems={showProblems} /> : null}
         </fieldset>
         {step === "problems" ? <ProblemsStep api={api} client={client} contest={contest} can={can} rules={rules} rated={form.rated} readOnly={!mayEdit} onChange={setContest} /> : null}
+        {step === "problems" && contest !== null ? <McqStep client={client} contestId={contest.id} readOnly={!mayEdit} /> : null}{/* contest CB (MCQs) */}
         {step === "review" ? <Review form={form} contest={contest} rules={rules} dirty={dirty} onStep={(s) => void go(s)} /> : null}
         {refusal === null ? null : step === "review" ? <ScheduleRefusal error={refusal} minReviewers={contest?.minReviewers ?? 3} /> : <Banner tone="danger" title="Not saved">{failureText(refusal)}</Banner>}
         {Object.keys(showProblems).length > 0 ? (
