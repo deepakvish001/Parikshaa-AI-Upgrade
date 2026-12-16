@@ -360,6 +360,37 @@ describe("the editor", () => {
     expect(onDone).toHaveBeenCalledWith({ ns: "problem", slug: "two-piles" });
   });
 
+  it("edits the same item in a form (TP1 L7), in either language, and saves what the form wrote", async () => {
+    const saves: unknown[] = [];
+    const s = stub({
+      "GET /practice-admin/content/items/problem/two-piles": () => PAGE,
+      "PUT /practice-admin/content/items/problem/two-piles/draft": (init) => {
+        saves.push(JSON.parse(String(init.body)));
+        return { namespace: "problem", slug: "two-piles", version: 3, hash: "h3", uploadId: "up-3", status: "pending", problems: [], warnings: [] };
+      },
+    });
+    const { container } = show(<ContentEditor client={asClient(s)} can={OWNER} item={{ ns: "problem", slug: "two-piles" }} onDone={vi.fn()} />);
+    await screen.findByLabelText("The item in English, as JSON");
+    await userEvent.click(screen.getByRole("radio", { name: "Form" }));
+    const form = await screen.findByRole("group", { name: "Form: two-piles" });
+    expect(screen.queryByLabelText("The item in English, as JSON")).toBeNull();
+    const stem = within(form).getByLabelText("Question (Markdown)");
+    expect(stem).toHaveValue("How many mangoes in all?");
+    await userEvent.clear(stem);
+    await userEvent.type(stem, "How many mangoes are there?");
+    // The editor's own language switch drives the form: the Hinglish words, the English under them.
+    await userEvent.click(screen.getByRole("radio", { name: "Hinglish" }));
+    expect(within(screen.getByRole("group", { name: "Form: two-piles" })).getByLabelText("Question (Markdown)")).toHaveValue("Kul kitne aam hain?");
+    expect(await violations(container)).toEqual([]);
+    // Back in the JSON view, the text is what the form wrote.
+    await userEvent.click(screen.getByRole("radio", { name: "JSON" }));
+    await userEvent.click(screen.getByRole("radio", { name: /English/ }));
+    expect((screen.getByLabelText("The item in English, as JSON") as HTMLTextAreaElement).value).toContain('"stem": "How many mangoes are there?"');
+    await userEvent.click(screen.getByRole("button", { name: "Save draft" }));
+    await waitFor(() => expect(saves).toHaveLength(1));
+    expect(saves[0]).toMatchObject({ item: { stem: "How many mangoes are there?", translations: { "hi-Latn": { stem: "Kul kitne aam hain?" } } } });
+  });
+
   it("lets a save that failed its checks be fixed and saved again, and asks before leaving the fix", async () => {
     const saves: { item: { title: string } }[] = [];
     const s = stub({

@@ -5,6 +5,7 @@ import { Seg } from "@parikshaa/brand/kit";
 import { ConsoleError, type ConsoleClient } from "../api.ts";
 import type { ContentGateProblem } from "../learn-admin-api.ts";
 import { namespaceOf, type ContentRef } from "./Content.tsx";
+import { formKindOf } from "./content-form/kind.ts";
 import { Gate, NEEDS, type ContentCan } from "./content-kit.tsx";
 import { failure, GATE_WORDS, HINGLISH, itemPage, LANGUAGE_NAMES, OfflineNote, UploadReport, useLearnAdmin, useOnline, type ItemPage, type SavedDraft } from "./content-shared.tsx";
 import { Banner, SkeletonRows } from "./kit.tsx";
@@ -149,6 +150,16 @@ function Editor({
   const problem = parseProblem(text) ?? parseProblem(editing === "base" ? other : base);
   const joined = joinItem(base, other, own, page?.item);
   const dirty = base !== start.base || other !== start.other;
+  // Two views of the one item (TP1 L7): its JSON, or a form for the types that have one (content-form/kind.ts). The
+  // form writes back into the two texts, so Check, Save draft and the version check are the same for both.
+  const formKind = formKindOf(joined);
+  const [view, setView] = useState<"json" | "form">("json");
+  const inForm = view === "form" && formKind !== null;
+  const fromForm = (next: Readonly<Record<string, unknown>>) => {
+    const split = splitItem(next);
+    setBase(split.base);
+    setOther(split.other);
+  };
 
   useEffect(() => {
     if (!dirty) return;
@@ -201,6 +212,8 @@ function Editor({
     const translated = path.startsWith(`translations.${otherLang}.`);
     const field = (translated ? path.slice(`translations.${otherLang}.`.length) : path).split(".").pop()!.replace(/\[\d+\]$/, "");
     setLanguage(translated ? otherLang : own);
+    // The form shows each problem at its field; the JSON view is where the cursor can be put on it.
+    setView("json");
     requestAnimationFrame(() => {
       const el = area.current;
       if (el === null) return;
@@ -248,6 +261,19 @@ function Editor({
         </label>
       ) : null}
 
+      {formKind === null ? null : (
+        <div className="row">
+          <Seg
+            label="View"
+            value={inForm ? "form" : "json"}
+            onChange={setView}
+            items={[
+              { id: "form", label: "Form" },
+              { id: "json", label: "JSON" },
+            ]}
+          />
+        </div>
+      )}
       <div className="row">
         <Seg
           label="Language to edit"
@@ -259,20 +285,28 @@ function Editor({
           ]}
         />
       </div>
-      <label htmlFor="content-json" className="visually-hidden">
-        {editing === "base" ? `The item in ${LANGUAGE_NAMES[own] ?? own}, as JSON` : `Its ${LANGUAGE_NAMES[otherLang] ?? otherLang}, as JSON: translations.${otherLang}`}
-      </label>
-      <textarea
-        id="content-json"
-        ref={area}
-        className="mono"
-        spellCheck={false}
-        value={text}
-        placeholder={editing === "other" ? `No ${LANGUAGE_NAMES[otherLang]} yet: write its fields here as JSON, such as { "title": "…" }` : undefined}
-        aria-invalid={parseProblem(text) !== null}
-        aria-describedby="content-json-state"
-        onChange={(e) => (editing === "base" ? setBase(e.target.value) : setOther(e.target.value))}
-      />
+      {inForm ? (
+        <Suspense fallback={<SkeletonRows rows={6} columns={1} label="Opening the form…" />}>
+          <ContentForm item={item} value={joined} onChange={fromForm} lang={language === HINGLISH ? HINGLISH : "en"} problems={problems} client={client} />
+        </Suspense>
+      ) : (
+        <>
+        <label htmlFor="content-json" className="visually-hidden">
+          {editing === "base" ? `The item in ${LANGUAGE_NAMES[own] ?? own}, as JSON` : `Its ${LANGUAGE_NAMES[otherLang] ?? otherLang}, as JSON: translations.${otherLang}`}
+        </label>
+        <textarea
+          id="content-json"
+          ref={area}
+          className="mono"
+          spellCheck={false}
+          value={text}
+          placeholder={editing === "other" ? `No ${LANGUAGE_NAMES[otherLang]} yet: write its fields here as JSON, such as { "title": "…" }` : undefined}
+          aria-invalid={parseProblem(text) !== null}
+          aria-describedby="content-json-state"
+          onChange={(e) => (editing === "base" ? setBase(e.target.value) : setOther(e.target.value))}
+        />
+        </>
+      )}
       <p id="content-json-state" className={problem === null ? "notice" : "error"} role={problem === null ? undefined : "alert"}>
         {problem === null ? (joined === null ? "The item must be one JSON object." : kept ? "Saved as a draft." : dirty ? "Not saved yet." : "No changes.") : `Not JSON yet. ${problem}`}
       </p>
@@ -342,9 +376,6 @@ function Editor({
         </>
       ) : null}
 
-      <Suspense fallback={null}>
-        <ContentForm item={item} />
-      </Suspense>
     </section>
   );
 }
