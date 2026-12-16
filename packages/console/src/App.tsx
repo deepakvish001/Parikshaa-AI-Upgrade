@@ -22,9 +22,7 @@ import {
   LockKeyhole,
   Library,
   LogOut,
-  Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
+  PanelLeft,
   Plug,
   Receipt,
   ScrollText,
@@ -595,10 +593,10 @@ function Console({
               title={side.collapsed ? "Expand sidebar (Ctrl+\\)" : "Collapse sidebar (Ctrl+\\)"}
               onClick={side.toggle}
             >
-              {side.collapsed ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
+              <PanelLeft aria-hidden="true" />
             </button>
             <button type="button" className="nav-close" aria-label="Close menu" onClick={side.closeDrawer}>
-              <PanelLeftClose aria-hidden="true" />
+              <PanelLeft aria-hidden="true" />
             </button>
           </div>
           {me.data === undefined ? null : (
@@ -661,7 +659,7 @@ function Console({
       <div className="main">
         <header className="topbar crumbs">
           <button type="button" className="nav-menu" aria-label="Menu" aria-expanded={side.drawer} aria-controls="console-sidebar" onClick={side.openDrawer}>
-            <Menu aria-hidden="true" />
+            <PanelLeft aria-hidden="true" />
           </button>
           <nav className="breadcrumbs" aria-label="Breadcrumb">
             {view.name === "exams" ? (
