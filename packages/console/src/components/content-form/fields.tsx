@@ -165,6 +165,15 @@ export function ListField({
   const change = (c: ListChange) => {
     const next = changeList(item, path, c, optional);
     set(after === undefined ? next : after(next, c));
+    // Focus goes with the entry that moved, or to the entry now in the removed one's place (else the Add button).
+    const last = list.length - ("remove" in c ? 2 : 1);
+    const to = "move" in c ? c.to : "remove" in c ? Math.min(c.remove, last) : -1;
+    const button = "move" in c ? (c.to < c.move ? (to === 0 ? "d" : "u") : to === last ? "u" : "d") : "r";
+    if (!("add" in c)) {
+      requestAnimationFrame(() =>
+        [document.getElementById(`${id}-${button}${to}`), document.getElementById(`${id}-add`)].find((el): el is HTMLButtonElement => el instanceof HTMLButtonElement && !el.disabled)?.focus(),
+      );
+    }
   };
   const count = list.length < min && !(optional && list.length === 0) ? `Needs at least ${min}.` : null;
   const problem = count ?? problems.get(pathKey(path))?.[0] ?? null;
@@ -184,13 +193,13 @@ export function ListField({
                 </strong>
                 {own ? (
                   <span className="cf-entry-tools">
-                    <button type="button" className="quiet icon" aria-label={`Move ${noun} ${i + 1} up`} disabled={i === 0} onClick={() => change({ move: i, to: i - 1 })}>
+                    <button type="button" id={`${id}-u${i}`} className="quiet icon" aria-label={`Move ${noun} ${i + 1} up`} disabled={i === 0} onClick={() => change({ move: i, to: i - 1 })}>
                       <ArrowUp aria-hidden="true" />
                     </button>
-                    <button type="button" className="quiet icon" aria-label={`Move ${noun} ${i + 1} down`} disabled={i === list.length - 1} onClick={() => change({ move: i, to: i + 1 })}>
+                    <button type="button" id={`${id}-d${i}`} className="quiet icon" aria-label={`Move ${noun} ${i + 1} down`} disabled={i === list.length - 1} onClick={() => change({ move: i, to: i + 1 })}>
                       <ArrowDown aria-hidden="true" />
                     </button>
-                    <button type="button" className="quiet icon danger-quiet" aria-label={`Remove ${noun} ${i + 1}`} disabled={list.length <= min && !optional} onClick={() => change({ remove: i })}>
+                    <button type="button" id={`${id}-r${i}`} className="quiet icon danger-quiet" aria-label={`Remove ${noun} ${i + 1}`} disabled={list.length <= min && !optional} onClick={() => change({ remove: i })}>
                       <Trash2 aria-hidden="true" />
                     </button>
                   </span>
@@ -203,7 +212,7 @@ export function ListField({
       )}
       <Note id={`${id}-n`} problem={problem} />
       {own && make !== undefined ? (
-        <button type="button" className="secondary" disabled={list.length >= max} onClick={() => change({ add: make() })}>
+        <button type="button" id={`${id}-add`} className="secondary" disabled={list.length >= max} onClick={() => change({ add: make() })}>
           <Plus aria-hidden="true" className="inline-icon" /> Add {list.length === 0 ? "a" : "another"} {noun}
         </button>
       ) : null}

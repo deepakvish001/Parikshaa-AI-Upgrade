@@ -108,12 +108,15 @@ describe("ContentForm: a problem's extras", () => {
     const { held } = show(dsa());
     await userEvent.click(screen.getByRole("button", { name: "Move hint 1 down" }));
     expect((held()["hints"] as string[])[1]).toBe("Look at every pair of numbers first.");
+    // Focus goes with the hint: it is hint 2 now, the last, so its "up" button.
+    await waitFor(() => expect(screen.getByRole("button", { name: "Move hint 2 up" })).toHaveFocus());
     expect((held()["translations"] as Record<string, { hints: string[] }>)["hi-Latn"]!.hints).toEqual(["", "Pehle har pair ko dekho, dhyan se."]);
     await userEvent.click(screen.getByRole("button", { name: "Add a doubt" }));
     await userEvent.type(screen.getByLabelText("Question"), "Why a map?");
     expect(held()["doubts"]).toEqual([{ q: "Why a map?", a: "" }]);
     await userEvent.click(screen.getByRole("button", { name: "Remove doubt 1" }));
     expect(held()).not.toHaveProperty("doubts");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Add a doubt" })).toHaveFocus());
   });
 
   it("adds a predict question with exactly four options and marks the right one", async () => {
