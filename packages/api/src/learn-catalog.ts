@@ -557,6 +557,19 @@ export class LearnCatalog {
     if (refusal !== null) throw new CatalogRefused(refusal);
   }
 
+  /**
+   * A change to a node: `content:publish` once learners see it; a draft is an editor's, or a publisher's (a reviewer
+   * has no `content:edit` of their own). Refused, a person who could publish once their second factor is on hears that.
+   */
+  #allowChange(actor: Actor, live: boolean): void {
+    if (live) return this.#allow(actor, CATALOG_PERMISSIONS.editLive);
+    const asEditor = refusalOf(actor, CATALOG_PERMISSIONS.editDraft);
+    if (asEditor === null) return;
+    const asPublisher = refusalOf(actor, CATALOG_PERMISSIONS.editLive);
+    if (asPublisher === null) return;
+    throw new CatalogRefused(asPublisher.error === "forbidden" ? asEditor : asPublisher);
+  }
+
   async #audit(actor: Actor, action: (typeof CATALOG_AUDIT)[number], target: string, detail: Record<string, unknown>): Promise<void> {
     await this.#parts.audit?.(actor, action, target, detail);
   }
@@ -596,7 +609,7 @@ export class LearnCatalog {
    * has no rows: Learn would swap the launch catalog for this one node, so the console copies the launch one first.
    */
   async createNode(actor: Actor, input: CatalogNodeInput): Promise<StaffNode> {
-    this.#allow(actor, CATALOG_PERMISSIONS.editDraft);
+    this.#allowChange(actor, false);
     if (!(await this.#store.hasRows(actor.orgId))) throw new PracticeError("not_configured", "Use the launch courses first: until the site has its own catalog, Learn shows the built-in one");
     const parent = input.parentId === undefined || input.parentId === null ? null : await this.#node(actor.orgId, input.parentId);
     const row = await this.#checked(actor.orgId, input, parent === null ? null : (parent.kind as CatalogKind), null);
@@ -608,7 +621,7 @@ export class LearnCatalog {
   /** PUT /practice-admin/catalog/nodes/:id: its text, meta and source; a published node's are `content:publish`'s. */
   async saveNode(actor: Actor, id: string, input: CatalogNodeInput, version: number): Promise<StaffNode> {
     const node = await this.#node(actor.orgId, id);
-    this.#allow(actor, node.published ? CATALOG_PERMISSIONS.editLive : CATALOG_PERMISSIONS.editDraft);
+    this.#allowChange(actor, node.published);
     if (input.kind !== node.kind) throw new PracticeError("invalid", `kind: a ${node.kind} stays a ${node.kind}`);
     if (input.parentId !== undefined && input.parentId !== node.parentId) throw new PracticeError("invalid", "parentId: move it instead");
     const parent = node.parentId === null ? null : await this.#node(actor.orgId, node.parentId);
@@ -630,7 +643,7 @@ export class LearnCatalog {
   /** PUT …/nodes/:id/children: one drop's order; under a published parent `content:publish`'s. */
   async orderChildren(actor: Actor, id: string, order: readonly string[], version: number): Promise<StaffNode> {
     const parent = await this.#node(actor.orgId, id);
-    this.#allow(actor, parent.published ? CATALOG_PERMISSIONS.editLive : CATALOG_PERMISSIONS.editDraft);
+    this.#allowChange(actor, parent.published);
     const saved = await this.#stored(() => this.#store.reorder(actor.orgId, id, order, version, actor.name));
     await this.#audit(actor, "learn.catalog_node_reordered", id, { order });
     return staffNodeOf(saved);
@@ -639,7 +652,7 @@ export class LearnCatalog {
   /** PUT /practice-admin/catalog/order: the hubs', courses' or sheets' own order (the Courses page's); `content:publish` once one is published. */
   async orderRoots(actor: Actor, kind: "hub" | "course" | "sheet", order: readonly string[]): Promise<StaffCatalog> {
     const roots = (await this.#store.tree(practiceStaff(actor.orgId))).nodes.filter((n) => n.parentId === null && n.kind === kind);
-    this.#allow(actor, roots.some((n) => n.published) ? CATALOG_PERMISSIONS.editLive : CATALOG_PERMISSIONS.editDraft);
+    this.#allowChange(actor, roots.some((n) => n.published));
     await this.#stored(() => this.#store.reorderRoots(actor.orgId, kind, order));
     await this.#audit(actor, "learn.catalog_node_reordered", kind, { order });
     return this.staffTree(actor.orgId);
@@ -650,7 +663,7 @@ export class LearnCatalog {
     const node = await this.#node(actor.orgId, id);
     const from = node.parentId === null ? null : await this.#store.node(actor.orgId, node.parentId);
     const to = await this.#node(actor.orgId, parentId);
-    this.#allow(actor, node.published || from?.published === true || to.published ? CATALOG_PERMISSIONS.editLive : CATALOG_PERMISSIONS.editDraft);
+    this.#allowChange(actor, node.published || from?.published === true || to.published);
     const kind = node.kind as CatalogKind;
     if (!CATALOG_PARENTS[kind].includes(to.kind as CatalogKind)) {
       const allowed = CATALOG_PARENTS[kind].filter((k) => k !== null);
@@ -664,7 +677,7 @@ export class LearnCatalog {
   /** PUT …/steps/:id/cards: a step's cards, whole; each a course or a sheet, or a widget. */
   async setCards(actor: Actor, stepId: string, cards: readonly ({ readonly targetId: string } | { readonly widget: unknown })[]): Promise<StaffCatalog["cards"]> {
     const step = await this.#node(actor.orgId, stepId);
-    this.#allow(actor, step.published ? CATALOG_PERMISSIONS.editLive : CATALOG_PERMISSIONS.editDraft);
+    this.#allowChange(actor, step.published);
     if (step.kind !== "step") throw new PracticeError("invalid", "Only a roadmap's step has cards");
     if (cards.length > CATALOG_LIMITS.cards) throw new PracticeError("invalid", `cards: at most ${CATALOG_LIMITS.cards}`);
     const nodes = new Map((await this.#store.tree(practiceStaff(actor.orgId))).nodes.map((n) => [n.id, n]));
@@ -689,7 +702,7 @@ export class LearnCatalog {
   /** PUT …/nodes/:id/items: a hand-filled section's or sub-section's items, whole (at most 500). */
   async setItems(actor: Actor, nodeId: string, items: readonly CatalogItemInput[]): Promise<StaffCatalog["items"]> {
     const node = await this.#node(actor.orgId, nodeId);
-    this.#allow(actor, node.published ? CATALOG_PERMISSIONS.editLive : CATALOG_PERMISSIONS.editDraft);
+    this.#allowChange(actor, node.published);
     if (node.kind !== "section" && node.kind !== "subsection") throw new PracticeError("invalid", "Only a section or a sub-section holds items");
     if (node.source !== null) throw new PracticeError("invalid", "This section is filled from its track; make it hand-picked (no stage or module) to pick its items");
     if (items.length > CATALOG_LIMITS.items) throw new PracticeError("invalid", `items: at most ${CATALOG_LIMITS.items}`);

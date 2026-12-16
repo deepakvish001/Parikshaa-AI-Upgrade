@@ -107,6 +107,9 @@ describe("the builder's writes under the content roles", () => {
     // Live now: the editor may no longer change it; the reviewer (who has no content:edit) may.
     expect((await refused("PUT", editor, `/practice-admin/catalog/nodes/${made.id}`, { ...course(), version: 3 }, 403)).error).toBe("forbidden");
     expect(await ok("PUT", reviewer, `/practice-admin/catalog/nodes/${made.id}`, { ...course({ subtitle: "Start here" }), version: 3 }, 200)).toMatchObject({ subtitle: "Start here", version: 4 });
+    // A reviewer has no content:edit of their own, and still makes and changes drafts.
+    const draft = await ok("POST", reviewer, "/practice-admin/catalog/nodes", course({ slug: "go", meta: { group: "lang" } }));
+    expect(await ok("PUT", reviewer, `/practice-admin/catalog/nodes/${draft.id}`, { ...course({ slug: "go", title: "Go", meta: {} }), version: 1 }, 200)).toMatchObject({ title: "Go", published: false });
     // Deleting: content:delete.
     expect((await refused("DELETE", editor, `/practice-admin/catalog/nodes/${made.id}`, undefined, 403)).error).toBe("forbidden");
     await ok("DELETE", reviewer, `/practice-admin/catalog/nodes/${made.id}`, undefined, 204);
