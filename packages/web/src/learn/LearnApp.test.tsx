@@ -150,11 +150,9 @@ describe("Learn v2's shell", () => {
     renderLearn();
     await userEvent.click(within(sideNav()).getByRole("link", { name: "Roadmaps" }));
     expect(window.location.pathname).toBe(`/practice/${SITE}/roadmap`);
-    // Roadmaps is the hub's own chunk (LearnHub.tsx; TP1), a placeholder until lane L2a.
-    expect(await screen.findByRole("heading", { level: 1, name: "Roadmaps" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "Role roadmap you can follow" })).toBeInTheDocument();
-    expect(screen.getByText("This part opens soon. Until then, Today has your next step.")).toBeInTheDocument();
-    expect(screen.queryByText(/Step 2 connects/)).toBeNull();
+    // Roadmaps is the hub's own chunk (LearnHub.tsx; TP1 L2a): the catalog's first hub, its headline the hub's own.
+    expect(await screen.findByRole("heading", { level: 1, name: "Courses" })).toBeInTheDocument();
+    expect(screen.getByText("Roadmaps", { selector: ".ln-eyebrow" })).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveFocus();
     expect(within(sideNav()).getByRole("link", { name: "Roadmaps" })).toHaveAttribute("aria-current", "page");
     expect(screen.queryByRole("complementary", { name: en(T.rail) })).not.toBeInTheDocument();
@@ -171,7 +169,7 @@ describe("Learn v2's shell", () => {
   it("opens a hub's address (TP1) under Roadmaps", async () => {
     at(`/practice/${SITE}/roadmap/learn`);
     renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: "Roadmaps" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Courses" })).toBeInTheDocument();
     expect(within(sideNav()).getByRole("link", { name: "Roadmaps" })).toHaveAttribute("aria-current", "page");
   });
 
