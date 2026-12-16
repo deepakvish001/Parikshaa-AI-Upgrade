@@ -84,7 +84,8 @@ export const PROBLEM_EXTRAS_LIMITS = {
   hint: 2_000,
   approaches: 6,
   approachName: 60,
-  complexity: 60,
+  /** An approach's time or space line: the content format sets no cap, and launch problems explain theirs (up to ~90 characters). */
+  complexity: 200,
   approachSummary: 4_000,
   related: 20,
   tags: 20,

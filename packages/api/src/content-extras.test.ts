@@ -1,5 +1,10 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { extrasOf, videoHost } from "./content-extras.js";
+import { contentTypeOf } from "./content-bundle.js";
+import { extrasOf, extrasRules, videoHost } from "./content-extras.js";
+import { readFolder } from "./content-import.js";
 import { overlaysOf, project, projectIn, textOf, type Projection } from "./content-publish.js";
 import type { Built } from "./content-gates.js";
 import { schemaProblems } from "./content-bundle.js";
@@ -140,5 +145,31 @@ describe("gate 2's v1.2 rules", () => {
     expect(videoHost("https://player.vimeo.com/video/1")).toBe("player.vimeo.com");
     expect(videoHost("http://player.vimeo.com/video/1")).toBeNull();
     expect(videoHost("not a link")).toBeNull();
+  });
+});
+
+const LAUNCH = fileURLToPath(new URL("../../../content/launch", import.meta.url));
+
+describe("the repository's launch problems' extras", () => {
+  // A cap tighter than the content format would refuse live items at gate 2 and drop their approaches from the row.
+  it("pass gate 2's v1.2 rules, and keep every approach, hint and claim the item has", () => {
+    const stages = readdirSync(LAUNCH).filter((s) => /^S\d+$/.test(s)).sort();
+    let problems = 0;
+    for (const stage of stages) {
+      for (const b of readFolder(join(LAUNCH, stage)).bundle.items) {
+        const type = contentTypeOf(b.item);
+        if (type !== "dsa-problem" && type !== "sql-problem") continue;
+        problems++;
+        const where = `${stage}/${b.file}`;
+        const r = { errors: [] as string[], warnings: [] as string[] };
+        extrasRules(type, b.item, r);
+        expect(r.errors, where).toEqual([]);
+        const item = b.item as DsaItem | SqlItem;
+        const extras = extrasOf(item);
+        if (type === "dsa-problem") expect(extras.approaches.length, where).toBe((item as DsaItem).approaches.length);
+        expect(extras.hints.length, where).toBeGreaterThan(0);
+      }
+    }
+    expect(problems).toBeGreaterThan(1_000);
   });
 });

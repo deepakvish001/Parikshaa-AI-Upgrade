@@ -58,6 +58,14 @@ describe("a problem's extras (0100)", () => {
     expect(read.approaches).toHaveLength(2);
   });
 
+  it("keeps an approach whose time or space is explained at length, as launch problems do; past 200 characters, refuses it", () => {
+    const long = "O(R*C*4^L) worst case, but pruning on the first letter cuts it far below that bound";
+    const approaches = [{ name: "Backtracking", time: long, space: "O(L) for the path", summary: "Walk from each cell." }];
+    expect(problemExtrasProblems({ approaches })).toEqual([]);
+    expect(readProblemExtras({ approaches }).approaches).toHaveLength(1);
+    expect(problemExtrasProblems({ approaches: [{ ...approaches[0], time: "x".repeat(201) }] })).toHaveLength(1);
+  });
+
   it("serves a learner the predict question without its answer, and answers, approaches and the video once the editorial is open", () => {
     const extras = readProblemExtras(FULL);
     const shut = publicExtras(extras, { editorialOpen: false, contestRunning: false });
