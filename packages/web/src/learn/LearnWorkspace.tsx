@@ -9,7 +9,7 @@ import type { Problem, Submission, TutorAnswer, Verdict } from "../practice/clie
 import { ChoiceField, statementBody } from "./choice.tsx";
 import { ScreenLink, useLearn, type SahayakAbout } from "./context.tsx";
 import { Failed, Loading, Offline, SoonTag, useAiSoon, useLearnConfig, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
-import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, Sparkles, Table2 } from "./icons.tsx";
+import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, Sparkles, Table2, Users } from "./icons.tsx";
 import { forLanguage, type CodeLang } from "./code-language.ts";
 import { codeLangOf } from "./catalog-id.ts";
 import { courseFromAddress } from "./launch.ts";
@@ -71,6 +71,7 @@ export const LW = {
   paneToggles: ["Panes"],
   tabStatement: ["Problem"],
   tabEditorial: ["Editorial"],
+  tabSolutions: ["Solutions"],
   tabSubmissions: ["Submissions"],
   tabNote: ["My note"],
   noteNone: ["No note on this problem yet: the one line you would want before an interview."],
@@ -195,7 +196,7 @@ export const LW = {
 } as const satisfies Record<string, Tri>;
 
 type Pane = "stmt" | "code" | "ai";
-type Side = "statement" | "editorial" | "submissions" | "note";
+type Side = "statement" | "editorial" | "solutions" | "submissions" | "note";
 
 const Play = icon("play", <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />);
 const Send = icon(
@@ -270,6 +271,8 @@ const AuthoredHints = lazy(() => extrasChunk().then((m) => ({ default: m.Authore
 const ExtrasSections = lazy(() => extrasChunk().then((m) => ({ default: m.ExtrasSections })));
 const StatementFoot = lazy(() => extrasChunk().then((m) => ({ default: m.StatementFoot })));
 const ProblemCenter = lazy(() => extrasChunk().then((m) => ({ default: m.ProblemCenter })));
+const Solutions = lazy(() => extrasChunk().then((m) => ({ default: m.Solutions })));
+const EditorialExtras = lazy(() => extrasChunk().then((m) => ({ default: m.EditorialExtras })));
 
 /** Sahayak's panel (K2-6), the shell's own chunk: loaded when its pane first opens. */
 const SahayakPanel = lazy(() => import("./LearnSahayak.tsx").then((m) => ({ default: m.SahayakPanel })));
@@ -527,12 +530,20 @@ function ProblemPane({
   const submissions = useSubmissions(signedIn ? problem.slug : null);
   // The statement's reading language: `EN | HG` in the pane's head; on a phone, where the head is the tabs', atop the statement (as the mock).
   const phone = useMedia(PHONE_QUERY);
+  // Other learners' solutions: a tab only while the site has them on (Learn settings; off by default).
+  const { config } = useLearnConfig();
+  const peers = config.peerSolutions === "on";
   const tabs: readonly [Side, Tri, ReactNode][] = [
     ["statement", LW.tabStatement, <FileText key="i" />],
     ["editorial", LW.tabEditorial, <BookOpen key="i" />],
+    ...(peers ? [["solutions", LW.tabSolutions, <Users key="i" />] satisfies [Side, Tri, ReactNode]] : []),
     ["submissions", LW.tabSubmissions, null],
     ["note", LW.tabNote, null],
   ];
+  // The site turned them off while the tab was open: back to the statement.
+  useEffect(() => {
+    if (!peers && side === "solutions") setSide("statement");
+  }, [peers, side, setSide]);
   const count = submissions.data?.length ?? 0;
   const onKey = (event: KeyboardEvent, index: number) => {
     const to = event.key === "ArrowRight" ? (index + 1) % tabs.length : event.key === "ArrowLeft" ? (index - 1 + tabs.length) % tabs.length : null;
@@ -571,7 +582,11 @@ function ProblemPane({
           <Statement problem={problem} langSwitch={phone} />
         ) : side === "editorial" ? (
           <Editorial problem={problem} failures={(submissions.data ?? []).filter((s) => s.status !== "passed").length} />
-        ) : side === "submissions" ? (
+        ) : side === "solutions" && peers ? (
+          <Suspense fallback={<Loading shape="list" />}>
+            <Solutions problem={problem} />
+          </Suspense>
+        ) : side === "submissions" || side === "solutions" ? (
           <Submissions problem={problem} onLoad={onLoad} />
         ) : (
           <ProblemNote slug={problem.slug} />
@@ -852,6 +867,7 @@ function Editorial({ problem, failures }: { readonly problem: Problem; readonly 
   }
   return (
     <Suspense fallback={<Loading />}>
+      <EditorialExtras problem={problem} />
       <EditorialBrief problem={problem} editorial={editorial} />
     </Suspense>
   );

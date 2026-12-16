@@ -11,6 +11,7 @@ import { fill } from "./text.ts";
 import { RichText } from "./visuals.tsx";
 
 export { Predict } from "./predict.tsx";
+export { Solutions } from "./solutions.tsx";
 
 /**
  * A problem's extras (TP1 L4b: #44, #47, #48), a chunk of its own so the workspace's first chunk stays small: the
@@ -61,6 +62,13 @@ export const PX = {
   resume: "Start the timer",
   reset: "Reset the timer",
   minutes: "{n} min",
+  approaches: "Approaches at a glance",
+  approach: "Approach",
+  time: "Time",
+  space: "Space",
+  idea: "The idea",
+  video: "Watch the solution video",
+  videoNote: "Opens in a new tab.",
 } as const;
 
 const ThumbsUp = icon(
@@ -317,6 +325,63 @@ export function ExtrasSections({ problem }: { readonly problem: Problem }) {
 export function useLevelName(): { readonly levelName: (difficulty: Difficulty) => string } {
   const { config } = useLearnConfig();
   return { levelName: (difficulty) => config.levelNames[difficulty] };
+}
+
+/* ---------------- the editorial's extras ---------------- */
+
+/**
+ * Above the editorial, once it is open: each approach's time and space in one table, and the solution video as a link
+ * (the API sends both only then). The video opens in a new tab; playing it inside Learn is the lesson player's
+ * (video-embed, lane L3), to be shared here when that lands.
+ */
+export function EditorialExtras({ problem }: { readonly problem: Problem }) {
+  const id = useId();
+  const approaches = problem.approaches ?? [];
+  const video = problem.video ?? null;
+  if (approaches.length === 0 && video === null) return null;
+  const lang = langOf(problem.textLanguage);
+  return (
+    <div className="lw-ed-x">
+      {approaches.length === 0 ? null : (
+        <section className="lw-part" aria-labelledby={`${id}-a`}>
+          <h3 className="lw-part-h" id={`${id}-a`}>
+            {PX.approaches}
+          </h3>
+          <div className="lw-ed-table" tabIndex={0} role="region" aria-labelledby={`${id}-a`}>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">{PX.approach}</th>
+                  <th scope="col">{PX.time}</th>
+                  <th scope="col">{PX.space}</th>
+                  <th scope="col">{PX.idea}</th>
+                </tr>
+              </thead>
+              <tbody data-content lang={lang}>
+                {approaches.map((a, i) => (
+                  <tr key={i}>
+                    <th scope="row">{a.name}</th>
+                    <td className="lw-mono">{a.time}</td>
+                    <td className="lw-mono">{a.space}</td>
+                    <td>{a.summary}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+      {video === null || !/^https:\/\//.test(video.url) ? null : (
+        <p className="lw-ed-video">
+          <a className="ln-btn ln-btn-sm" href={video.url} target="_blank" rel="noopener noreferrer">
+            <Play aria-hidden="true" />
+            {PX.video}
+            <span className="ln-sr"> ({PX.videoNote})</span>
+          </a>
+        </p>
+      )}
+    </div>
+  );
 }
 
 /* ---------------- likes ---------------- */

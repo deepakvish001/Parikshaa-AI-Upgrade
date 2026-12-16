@@ -295,3 +295,129 @@ describe("the stopwatch", () => {
     expect(clock(3_725_000)).toBe("1:02:05");
   });
 });
+
+describe("the Solutions tab (other learners' accepted code)", () => {
+  const on = () => {
+    api.routes["GET /practice/demo/learn-config"] = () => ({ body: { ...DEFAULT_LEARN_CONFIG, peerSolutions: "on" } });
+  };
+  const solutionCalls = () => api.calls.filter((c) => c.path.endsWith("/solutions"));
+
+  it("is not there while the site has it off (the default), and asks for nothing", async () => {
+    await workspace();
+    await screen.findByRole("tab", { name: LW.tabEditorial[0] });
+    expect(screen.queryByRole("tab", { name: LW.tabSolutions[0] })).toBeNull();
+    expect(solutionCalls()).toHaveLength(0);
+  });
+
+  it("on: lists them newest first, opens one's code, and keeps arrow keys across the tabs; passes axe", async () => {
+    on();
+    await workspace();
+    const tab = await screen.findByRole("tab", { name: LW.tabSolutions[0] });
+    screen.getByRole("tab", { name: LW.tabEditorial[0] }).focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(tab).toHaveFocus();
+    expect(tab).toHaveAttribute("aria-selected", "true");
+    const panel = screen.getByRole("tabpanel", { name: LW.tabSolutions[0] });
+    const first = await within(panel).findByRole("button", { name: /neha_codes's solution: Show the code/ });
+    expect(within(panel).getByText("Ravi")).toBeInTheDocument();
+    expect(within(panel).getByText(/64 likes/)).toBeInTheDocument();
+    await userEvent.click(first);
+    expect(within(panel).getByText("int main() { /* map */ }")).toHaveAttribute("data-content");
+    expect(await violations(panel)).toEqual([]);
+  });
+
+  it("stays locked until the editorial opens, and asks the API for nothing then", async () => {
+    on();
+    withProblem({ editorial: null, editorialLocked: true });
+    await workspace();
+    await userEvent.click(await screen.findByRole("tab", { name: LW.tabSolutions[0] }));
+    expect(screen.getByText(/open with the editorial/)).toBeInTheDocument();
+    expect(solutionCalls()).toHaveLength(0);
+  });
+
+  it("says so when the API has them off, and when there are none yet", async () => {
+    on();
+    api.routes["GET /practice/demo/problems/two-sum/solutions"] = () => ({ status: 403, body: { error: "off" } });
+    const first = await workspace();
+    expect(first).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("tab", { name: LW.tabSolutions[0] }));
+    expect(await screen.findByText("Learners' solutions are not open on this site.")).toBeInTheDocument();
+    document.body.innerHTML = "";
+    api.routes["GET /practice/demo/problems/two-sum/solutions"] = () => ({ body: { solutions: [], next: null } });
+    await workspace();
+    await userEvent.click(await screen.findByRole("tab", { name: LW.tabSolutions[0] }));
+    expect(await screen.findByText(/No one has shared a solution yet/)).toBeInTheDocument();
+  });
+
+  it("pages back with \"Show older solutions\"", async () => {
+    on();
+    api.routes["GET /practice/demo/problems/two-sum/solutions"] = (url) =>
+      url.searchParams.get("before") === null
+        ? { body: { solutions: [{ id: "s3", author: "Mira", language: "python", source: "print(1)\n", createdAt: "2026-10-27T10:00:00Z", up: null }], next: "2026-10-27T10:00:00Z" } }
+        : { body: { solutions: [{ id: "s1", author: "Old Timer", language: "cpp", source: "int main(){}\n", createdAt: "2026-10-01T10:00:00Z", up: null }], next: null } };
+    await workspace();
+    await userEvent.click(await screen.findByRole("tab", { name: LW.tabSolutions[0] }));
+    await userEvent.click(await screen.findByRole("button", { name: "Show older solutions" }));
+    expect(await screen.findByText("Old Timer")).toBeInTheDocument();
+    expect(screen.getByText("Mira")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Show older solutions" })).toBeNull();
+  });
+
+  it("shares the learner's latest accepted submission on purpose, and takes it back", async () => {
+    on();
+    api.routes["GET /practice/demo/problems/two-sum/submissions"] = () => ({
+      body: {
+        submissions: [
+          { id: "s9", language: "cpp", answer: "x", status: "wrong_answer", passed: 1, total: 4, timeMs: 3, memoryKb: 100, createdAt: "2026-10-27T11:00:00Z", inContest: false },
+          { id: "s8", language: "cpp", answer: "y", status: "passed", passed: 4, total: 4, timeMs: 3, memoryKb: 100, createdAt: "2026-10-27T10:00:00Z", inContest: false },
+        ],
+      },
+    });
+    await workspace();
+    await userEvent.click(await screen.findByRole("tab", { name: LW.tabSolutions[0] }));
+    await userEvent.click(await screen.findByRole("button", { name: "Share my accepted solution" }));
+    expect(api.calls.find((c) => c.method === "POST" && c.path.endsWith("/solutions"))?.body).toEqual({ submissionId: "s8" });
+    await userEvent.click(await screen.findByRole("button", { name: "Take it back" }));
+    await waitFor(() => expect(api.calls.some((c) => c.method === "DELETE" && c.path.endsWith("/solutions/share-000002"))).toBe(true));
+    expect(await screen.findByRole("button", { name: "Share my accepted solution" })).toBeInTheDocument();
+  });
+
+  it("says why a share was refused; with no accepted submission there is nothing to share; signed out asks to sign in", async () => {
+    on();
+    api.routes["GET /practice/demo/problems/two-sum/submissions"] = () => ({
+      body: { submissions: [{ id: "s8", language: "cpp", answer: "y", status: "passed", passed: 4, total: 4, timeMs: 3, memoryKb: 100, createdAt: "2026-10-27T10:00:00Z", inContest: false }] },
+    });
+    api.routes["POST /practice/demo/problems/two-sum/solutions"] = () => ({ status: 429, body: { error: "too_many" } });
+    await workspace();
+    await userEvent.click(await screen.findByRole("tab", { name: LW.tabSolutions[0] }));
+    await userEvent.click(await screen.findByRole("button", { name: "Share my accepted solution" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("You have shared enough for today");
+    document.body.innerHTML = "";
+
+    api.routes["GET /practice/demo/problems/two-sum/submissions"] = () => ({ body: { submissions: [] } });
+    await workspace();
+    await userEvent.click(await screen.findByRole("tab", { name: LW.tabSolutions[0] }));
+    await screen.findByText("Ravi");
+    expect(screen.queryByRole("button", { name: "Share my accepted solution" })).toBeNull();
+    document.body.innerHTML = "";
+
+    localStorage.removeItem(SESSION);
+    await workspace();
+    await userEvent.click(await screen.findByRole("tab", { name: LW.tabSolutions[0] }));
+    expect(await screen.findByRole("link", { name: "Sign in to share your solution" })).toBeInTheDocument();
+  });
+});
+
+describe("the editorial's extras", () => {
+  it("shows each approach's time and space and the solution video once the editorial is open", async () => {
+    await workspace();
+    await userEvent.click(screen.getByRole("tab", { name: LW.tabEditorial[0] }));
+    const table = await screen.findByRole("table");
+    expect(within(table).getByRole("rowheader", { name: "Optimal" })).toBeInTheDocument();
+    expect(within(table).getAllByText("O(n)")).toHaveLength(2);
+    const video = screen.getByRole("link", { name: /Watch the solution video/ });
+    expect(video).toHaveAttribute("href", PROBLEM_EXTRAS.video!.url);
+    expect(video).toHaveAttribute("target", "_blank");
+    expect(await violations(screen.getByRole("tabpanel", { name: LW.tabEditorial[0] }))).toEqual([]);
+  });
+});
