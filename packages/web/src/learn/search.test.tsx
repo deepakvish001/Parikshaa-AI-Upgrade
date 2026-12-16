@@ -1,0 +1,187 @@
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
+import { fakeApi, HOME, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
+import { SEARCH } from "./fixtures-tp1.ts";
+import { learnPath, optionsOf, readRecent, rememberRecent, RECENT_MAX } from "./search.tsx";
+import { TopStreak } from "./top-streak.tsx";
+
+/** Learn's search (Ctrl+K, TP1 L5b) and the top bar's streak, in the full app over the fake API. */
+
+const SITE = "demo";
+let api: FakeApi;
+
+function mockMedia() {
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia;
+}
+
+async function violations(container: Element) {
+  const result = await axe.run(container, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }, rules: { "color-contrast": { enabled: false } } });
+  return result.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id);
+}
+
+const open = async () => {
+  fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+  const dialog = await screen.findByRole("dialog", { name: "Search and go" });
+  return { dialog, box: within(dialog).getByRole("combobox", { name: "Search pages" }) };
+};
+const groups = (dialog: HTMLElement) => within(dialog).queryAllByRole("group").map((g) => g.getAttribute("aria-label"));
+
+beforeEach(() => {
+  localStorage.clear();
+  window.history.replaceState(null, "", `/practice/${SITE}`);
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+  mockMedia();
+  localStorage.setItem(SESSION, "pl_good");
+  api = fakeApi();
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  // @ts-expect-error jsdom has none; each test sets its own.
+  delete window.matchMedia;
+});
+
+describe("search", () => {
+  it("finds courses, lessons, problems, topics and companies under their headings, and the arrows run through them all", async () => {
+    const { container, unmount } = renderLearn();
+    const { dialog, box } = await open();
+    await userEvent.type(box, "sum");
+    // The API answers after the last key: its groups follow the pages that match.
+    await waitFor(() => expect(groups(dialog)).toEqual(["Pages", "Courses", "Lessons", "Problems", "Topics", "Companies"]));
+    expect(api.calls.filter((c) => c.path === "/practice/demo/search")).toHaveLength(1);
+    const problems = within(dialog).getByRole("group", { name: "Problems" });
+    expect(within(problems).getAllByRole("option").map((o) => o.textContent)).toEqual(["Two sum · Easy · Solved", "Range sum · Easy"]);
+    expect(within(within(dialog).getByRole("group", { name: "Topics" })).getByRole("option")).toHaveTextContent("Prefix sums · 24 problems");
+    expect(await violations(container)).toEqual([]);
+
+    const options = within(dialog).getAllByRole("option");
+    const at = options.findIndex((o) => o.textContent?.startsWith("Two sum"));
+    for (let i = 0; i < at; i++) await userEvent.keyboard("{ArrowDown}");
+    expect(options[at]).toHaveAttribute("aria-selected", "true");
+    expect(box).toHaveAttribute("aria-activedescendant", options[at]!.id);
+    await userEvent.keyboard("{Enter}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(window.location.pathname).toBe(`/practice/${SITE}/problems/two-sum`);
+    // Kept as a recent result: listed first when the box is empty.
+    expect(readRecent()).toEqual([{ to: "problems/two-sum", title: "Two sum", type: "problem" }]);
+    unmount();
+    window.history.replaceState(null, "", `/practice/${SITE}`);
+    renderLearn();
+    const again = await open();
+    expect(groups(again.dialog)[0]).toBe("Recent");
+    expect(within(within(again.dialog).getByRole("group", { name: "Recent" })).getByRole("option")).toHaveTextContent("Two sum · Problem");
+  });
+
+  it("never shows an answer to older words for the words in the box", async () => {
+    let answer: (() => void) | null = null;
+    api.routes["GET /practice/demo/search"] = (url) =>
+      new Promise((resolve) => {
+        answer = () => resolve({ body: { ...SEARCH, q: url.searchParams.get("q") ?? "" } });
+      });
+    renderLearn();
+    const { dialog, box } = await open();
+    await userEvent.type(box, "sum");
+    await waitFor(() => expect(answer).not.toBeNull());
+    expect(within(dialog).getByText("Searching courses, lessons and problems…")).toBeInTheDocument();
+    await userEvent.type(box, "x");
+    act(() => answer!());
+    // "sum" answered, but the box says "sumx": only pages (none match), never the old answer.
+    await waitFor(() => expect(within(dialog).queryByRole("group", { name: "Problems" })).not.toBeInTheDocument());
+  });
+
+  it("says when search could not answer, keeps the pages, and asks again", async () => {
+    let fail = true;
+    api.routes["GET /practice/demo/search"] = (url) => (fail ? { status: 500, body: { error: "internal" } } : { body: { ...SEARCH, q: url.searchParams.get("q") ?? "" } });
+    const { container } = renderLearn();
+    const { dialog, box } = await open();
+    await userEvent.type(box, "sql");
+    expect(await within(dialog).findByText(/Search could not reach Learn/)).toBeInTheDocument();
+    expect(groups(dialog)).toEqual(["Pages"]);
+    expect(await violations(container)).toEqual([]);
+    fail = false;
+    await userEvent.click(within(dialog).getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(groups(dialog)).toContain("Problems"));
+  });
+
+  it("searches only the pages offline, and says so", async () => {
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    renderLearn();
+    const { dialog, box } = await open();
+    await userEvent.type(box, "sql");
+    expect(within(dialog).getByText(/You are offline: only pages are searched/)).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 300));
+    expect(api.calls.some((c) => c.path === "/practice/demo/search")).toBe(false);
+    expect(groups(dialog)).toEqual(["Pages"]);
+  });
+
+  it("opens a topic on the practice page filtered, and keeps only Learn's own addresses", () => {
+    const [course, , problem, topic] = optionsOf(SEARCH.groups, { easy: "Warm-up", medium: "Steady", hard: "Stretch" });
+    expect(course!.options[0]).toMatchObject({ title: "DSA and CP sheet", detail: "Sheet", to: "sheet/dsa-cp" });
+    expect(problem!.options.map((o) => o.detail)).toEqual(["Warm-up · Solved", "Warm-up"]);
+    expect(topic!.options[0]!.to).toBe("practice?topic=prefix-sums");
+    expect(learnPath("practice?company=acme")).toBe(true);
+    for (const bad of ["https://evil.example", "//evil.example", "../admin", "problems/../x", "Problems/x", "practice?x=<y>"]) expect(learnPath(bad)).toBe(false);
+    const evil = optionsOf([{ type: "lesson", items: [{ slug: "x", title: "X", minutes: 1, path: "https://evil.example" }] }], DEFAULT_LEARN_CONFIG.levelNames);
+    expect(evil[0]!.options).toEqual([]);
+  });
+
+  it("keeps five recent results, newest first, each once, and drops what it cannot read", () => {
+    for (let i = 0; i < 7; i++) rememberRecent({ to: `problems/p-${i}`, title: `P${i}`, type: "problem" });
+    rememberRecent({ to: "problems/p-4", title: "P4", type: "problem" });
+    expect(readRecent().map((r) => r.to)).toEqual(["problems/p-4", "problems/p-6", "problems/p-5", "problems/p-3", "problems/p-2"]);
+    expect(readRecent()).toHaveLength(RECENT_MAX);
+    localStorage.setItem("parikshaa.learn.search.recent", JSON.stringify([{ to: "https://evil.example", title: "x", type: "problem" }, { to: "lessons/a", title: "A", type: "nope" }, "junk"]));
+    expect(readRecent()).toEqual([]);
+    localStorage.setItem("parikshaa.learn.search.recent", "{not json");
+    expect(readRecent()).toEqual([]);
+  });
+});
+
+describe("the top bar's streak", () => {
+  const withScreens = (on: readonly string[]) => ({ ...DEFAULT_LEARN_CONFIG, screens: DEFAULT_LEARN_CONFIG.screens.map((s) => ({ ...s, state: on.includes(s.id) ? "on" : s.state })) });
+
+  it("shows a signed-in learner's streak, opening the problem of the day, else the plan", async () => {
+    api.routes["GET /practice/demo/learn-config"] = () => ({ body: withScreens(["potd", "plan"]) });
+    const { container } = renderLearn();
+    const link = await screen.findByRole("link", { name: `Streak: ${HOME.streak} days. Open the problem of the day` });
+    expect(link).toHaveAttribute("href", `/practice/${SITE}/potd`);
+    expect(link).toHaveTextContent(String(HOME.streak));
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("opens the plan when the problem of the day is off", async () => {
+    api.routes["GET /practice/demo/learn-config"] = () => ({ body: withScreens(["plan"]) });
+    renderLearn();
+    expect(await screen.findByRole("link", { name: /^Streak: .* Open your plan$/ })).toHaveAttribute("href", `/practice/${SITE}/plan`);
+  });
+
+  it("is not shown signed out, nor with nowhere to open", async () => {
+    api.routes["GET /practice/demo/learn-config"] = () => ({ body: withScreens([]) });
+    renderLearn();
+    await screen.findAllByRole("button", { name: "Search" });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByRole("link", { name: /^Streak/ })).not.toBeInTheDocument();
+    expect(TopStreak).toBeTypeOf("function");
+  });
+
+  it("is not shown to a visitor", async () => {
+    localStorage.removeItem(SESSION);
+    api.routes["GET /practice/demo/learn-config"] = () => ({ body: withScreens(["potd"]) });
+    renderLearn();
+    await screen.findAllByRole("button", { name: "Search" });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByRole("link", { name: /^Streak/ })).not.toBeInTheDocument();
+    expect(api.calls.some((c) => c.path === "/practice/demo/home")).toBe(false);
+  });
+});
