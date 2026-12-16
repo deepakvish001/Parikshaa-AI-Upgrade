@@ -39,7 +39,8 @@ afterEach(async () => {
 async function withoutThem(): Promise<string> {
   const all = (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith(".sql")).sort();
   const dir = await mkdtemp(join(tmpdir(), "parikshaa-0091-"));
-  for (const f of all.filter((f) => !FILES.includes(f))) await copyFile(join(MIGRATIONS_DIR, f), join(dir, f));
+  // Only those before: a later one (0106 changes exam_contests) comes after these, as it did on staging.
+  for (const f of all.filter((f) => f < FILES[0]!)) await copyFile(join(MIGRATIONS_DIR, f), join(dir, f));
   await migrate(sql, dir);
   return dir;
 }
