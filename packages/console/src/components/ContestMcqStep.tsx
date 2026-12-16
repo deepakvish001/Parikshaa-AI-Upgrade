@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Download, ImagePlus, Pencil, Plus, Trash2 } from "l
 import { Markdown } from "@parikshaa/brand/markdown";
 import { useToast } from "@parikshaa/brand/ui";
 import type { ConsoleClient } from "../api.ts";
+import { ContestApi, type McqDraft, type McqItem, type StaffMcq } from "../contest-api.ts";
 import { Banner } from "./kit.tsx";
 import "./ContestMcqStep.css";
 
@@ -14,51 +15,6 @@ import "./ContestMcqStep.css";
  * opens the list is fixed, and the step shows each entrant's MCQ marks instead, with a CSV.
  */
 
-export interface McqImage {
-  readonly media: string;
-  readonly alt: string;
-}
-
-export interface McqDraft {
-  readonly stem: string;
-  readonly options: readonly string[];
-  readonly correct: readonly number[];
-  readonly points: number;
-  readonly negativeMarks: number;
-  readonly partialCredit: boolean;
-  readonly multiple: boolean;
-  readonly shuffleOptions: boolean;
-  readonly images: readonly McqImage[];
-}
-
-export interface StaffMcq extends McqDraft {
-  readonly id: string;
-}
-
-interface McqList {
-  readonly mcqs: readonly StaffMcq[];
-  readonly locked: boolean;
-}
-
-interface BankMcq {
-  readonly id: string;
-  readonly slug: string;
-  readonly title: string;
-  readonly published: boolean;
-  readonly stem: string;
-  readonly options: number;
-  readonly points: number;
-}
-
-interface McqResults {
-  readonly maxScore: number;
-  readonly questions: number;
-  readonly rows: readonly { readonly attemptId: string; readonly displayName: string; readonly email: string; readonly setAside: string | null; readonly score: number; readonly answered: number; readonly right: number }[];
-}
-
-type Item = { readonly id: string; readonly draft?: McqDraft } | { readonly draft: McqDraft } | { readonly problemId: string };
-
-const path = (contestId: string, rest = "") => `/contests/${encodeURIComponent(contestId)}${rest}`;
 const LETTERS = "ABCDEFGH";
 
 export const EMPTY_MCQ: McqDraft = { stem: "", options: ["", "", "", ""], correct: [], points: 4, negativeMarks: 0, partialCredit: false, multiple: false, shuffleOptions: true, images: [] };
@@ -78,17 +34,20 @@ export function mcqFormProblems(d: McqDraft): string[] {
   return out;
 }
 
-const itemsOf = (mcqs: readonly StaffMcq[]): Item[] => mcqs.map((m) => ({ id: m.id }));
+export type { McqDraft, StaffMcq };
+
+const itemsOf = (mcqs: readonly StaffMcq[]): McqItem[] => mcqs.map((m) => ({ id: m.id }));
 
 export function McqStep({ client, contestId, readOnly }: { readonly client: ConsoleClient; readonly contestId: string; readonly readOnly: boolean }) {
   const toast = useToast();
   const queryClient = useQueryClient();
   const key = ["contest-mcqs", contestId] as const;
-  const list = useQuery({ queryKey: key, queryFn: () => client.request<McqList>(path(contestId, "/mcqs")) });
+  const api = new ContestApi(client);
+  const list = useQuery({ queryKey: key, queryFn: () => api.mcqs(contestId) });
   const [editing, setEditing] = useState<{ readonly id: string | null; readonly draft: McqDraft } | null>(null);
   const [picking, setPicking] = useState(false);
   const save = useMutation({
-    mutationFn: (items: readonly Item[]) => client.request<McqList>(path(contestId, "/mcqs"), { method: "PUT", body: JSON.stringify({ mcqs: items }) }),
+    mutationFn: (items: readonly McqItem[]) => api.setMcqs(contestId, items),
     onSuccess: (data) => {
       queryClient.setQueryData(key, data);
       setEditing(null);
@@ -342,7 +301,7 @@ export function McqEditor({ client, initial, busy, onSave, onCancel }: { readonl
 }
 
 function McqPicker({ client, busy, onAdd, onCancel }: { readonly client: ConsoleClient; readonly busy: boolean; readonly onAdd: (ids: readonly string[]) => void; readonly onCancel: () => void }) {
-  const bank = useQuery({ queryKey: ["contest-mcq-bank"], queryFn: () => client.request<{ questions: readonly BankMcq[] }>("/contests/mcq-bank") });
+  const bank = useQuery({ queryKey: ["contest-mcq-bank"], queryFn: async () => ({ questions: await new ContestApi(client).mcqBank() }) });
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
   const [filter, setFilter] = useState("");
   const shown = (bank.data?.questions ?? []).filter((q) => `${q.title} ${q.stem}`.toLowerCase().includes(filter.trim().toLowerCase()));
@@ -379,9 +338,10 @@ function McqPicker({ client, busy, onAdd, onCancel }: { readonly client: Console
 }
 
 function McqMarks({ client, contestId }: { readonly client: ConsoleClient; readonly contestId: string }) {
-  const results = useQuery({ queryKey: ["contest-mcq-results", contestId], queryFn: () => client.request<McqResults>(path(contestId, "/mcq-results")) });
+  const api = new ContestApi(client);
+  const results = useQuery({ queryKey: ["contest-mcq-results", contestId], queryFn: () => api.mcqResults(contestId) });
   const download = async () => {
-    const blob = await client.download(path(contestId, "/mcq-results.csv"));
+    const blob = await api.mcqResultsCsv(contestId);
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;

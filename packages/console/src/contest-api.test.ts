@@ -104,6 +104,12 @@ async function callEverything(api: ContestApi): Promise<void> {
     () => api.exportJob(c, "j1"),
     () => api.exportLink(c, "j1"),
     () => api.deleteExport(c, "j1"),
+    // contest CB (MCQs)
+    () => api.mcqs(c),
+    () => api.setMcqs(c, [{ id: "q_1" }]),
+    () => api.mcqBank(),
+    () => api.mcqResults(c),
+    () => api.mcqResultsCsv(c),
   ];
   for (const call of calls) await call();
 }
