@@ -1,9 +1,8 @@
 import { useCallback, useState, type MouseEvent } from "react";
 import { Megaphone, X } from "lucide-react";
-import { announcementIn, type AnnouncementLang, type LiveAnnouncement } from "@parikshaa/core/browser";
+import type { LiveAnnouncement } from "@parikshaa/core/browser";
 import { useLearn } from "./context.tsx";
 import { useLearnData, useLearnQuery } from "./data.tsx";
-import { useTextLang } from "./text-lang.ts";
 import { T } from "./text.ts";
 import "./learn-banner.css";
 
@@ -11,8 +10,8 @@ import "./learn-banner.css";
  * Learn's announcement (migration 0098, TUF-PARITY-PLAN §2 item 4): one quiet line above the page, as staff wrote
  * it in the console. Its own chunk (with its CSS), so the shell stays light.
  *
- * - Words in the learner's reading language (text-lang.ts): Hinglish when they read Hinglish and staff wrote it,
- *   else English. (Hindi is kept for when Learn reads Devanagari.)
+ * - In English, whatever the learner reads content in: an announcement is one of Learn's own messages, and those
+ *   are English only (owner, 16 Dec 2026; core/learn-announcement.ts).
  * - The five states (DESIGN-SYSTEM §9), quietly: loading, nothing to say and a failed read show nothing (no
  *   skeleton, no error: it is not the page's content); offline keeps the one read on this page; else the line.
  * - Closed: kept on this device at once (signed out, that is all), and for a signed-in learner on the server too,
@@ -40,12 +39,9 @@ function keepClosed(site: string, ids: readonly string[]): void {
   }
 }
 
-const READ_AS: Readonly<Record<AnnouncementLang, string>> = { en: "en", hg: "en-IN", hi: "hi" };
-
 export function LearnBanner() {
   const { site, client, signedIn } = useLearnData();
   const { t, go } = useLearn();
-  const { textLang } = useTextLang();
   const query = useLearnQuery(["announcement"], (c) => c.announcement(), { session: false, staleTime: 30_000 });
   const [closed, setClosed] = useState(() => closedHere(site));
   const close = useCallback(
@@ -64,8 +60,6 @@ export function LearnBanner() {
   if (a.dismissible && closed.includes(a.id)) return null;
   if (a.endsAt !== null && Date.parse(a.endsAt) <= Date.now()) return null;
 
-  const { words, lang } = announcementIn(a.text, textLang === "hi-Latn" ? "hg" : "en");
-  const label = a.link === null ? null : announcementIn(a.link.label, lang);
   // Any address on this site (`/…`) opens in this tab; only one inside Learn (`/practice/<site>` with or without
   // more) is followed without a page load. An https address opens apart.
   const href = a.link?.href ?? "";
@@ -80,13 +74,13 @@ export function LearnBanner() {
   return (
     <aside className="ln-notice ln-notice-info ln-banner" aria-label={t(T.announcement)}>
       <Megaphone aria-hidden="true" />
-      <p className="ln-grow ln-banner-text" data-content="" lang={READ_AS[lang]}>
-        {words}
-        {a.link === null || label === null ? null : (
+      <p className="ln-grow ln-banner-text" data-content="" lang="en">
+        {a.text.en}
+        {a.link === null ? null : (
           <>
             {" "}
-            <a href={a.link.href} lang={READ_AS[label.lang]} onClick={follow} {...(onSite ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
-              {label.words}
+            <a href={a.link.href} onClick={follow} {...(onSite ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
+              {a.link.label.en}
             </a>
           </>
         )}

@@ -1,22 +1,23 @@
 /**
  * Learn's announcements (TUF-PARITY-PLAN §2 item 4, §4 TP0, migration 0098): one quiet line at the top of Learn's
- * pages, written by staff in the console in three languages (English, Hinglish, Hindi; the Tri pattern), shown
- * between a start and an end, to everyone or only to signed-in learners, and closable by a learner when staff allow.
+ * pages, written by staff in the console, shown between a start and an end, to everyone or only to signed-in
+ * learners, and closable by a learner when staff allow.
  *
- * - English is required; Hinglish and Hindi may be left empty, and are then flagged as missing (`missingLanguages`)
- *   and read in English (`announcementIn`).
- * - A link is optional: an address on this site (`/…`) or an https address, with its words in the same three
- *   languages.
+ * - An announcement is a message of Learn's own (chrome), so it is in English only (owner, 16 Dec 2026). Migration
+ *   0098 keeps each text as `{en, hg, hi}`; `en` holds the words, and `hg`/`hi` are kept empty. A save may leave
+ *   them out; one written before the rule has them, and they are dropped on its next save and never sent to Learn.
+ * - A link is optional: an address on this site (`/…`) or an https address, with its words in English.
  * - Several may be live at once; Learn shows one (`liveAnnouncement`): the one that started last.
  *
  * Pure and shared: the API checks and serves them, the console edits them, Learn reads them.
  */
 
-export const ANNOUNCEMENT_LANGS = ["en", "hg", "hi"] as const;
-export type AnnouncementLang = (typeof ANNOUNCEMENT_LANGS)[number];
-
-/** The words in each language; "" where a language is not written yet (English never). */
-export type AnnouncementText = Readonly<Record<AnnouncementLang, string>>;
+/** The words as 0098 stores them: `en` is the announcement's; `hg` and `hi` are always "" now (see above). */
+export interface AnnouncementText {
+  readonly en: string;
+  readonly hg: string;
+  readonly hi: string;
+}
 
 /** all: anyone who opens Learn, signed in or not. signed_in: only a signed-in learner. */
 export const ANNOUNCEMENT_AUDIENCES = ["all", "signed_in"] as const;
@@ -73,6 +74,9 @@ export const ANNOUNCEMENT_LIMITS = {
 
 export const EMPTY_ANNOUNCEMENT_TEXT: AnnouncementText = { en: "", hg: "", hi: "" };
 
+/** Words in English, as kept and sent: the two other slots of 0098's shape empty. */
+export const englishText = (en: string): AnnouncementText => ({ en, hg: "", hi: "" });
+
 export const EMPTY_ANNOUNCEMENT: AnnouncementDraft = {
   text: EMPTY_ANNOUNCEMENT_TEXT,
   link: null,
@@ -90,17 +94,15 @@ const hasControl = (value: string) => /[\u0000-\u0008\u000b-\u001f\u007f]/.test(
 // browsers read as `//host`).
 const isHref = (value: string) => (/^\/(?![/\\])[^\s]*$/.test(value) || /^https:\/\/[^\s/]+[^\s]*$/.test(value)) && value.length <= ANNOUNCEMENT_LIMITS.href;
 
+/** English words only: `hg` and `hi` may be left out, and are not kept (cleanAnnouncement). */
 function textProblems(field: string, value: unknown, max: number): string[] {
-  if (!isRecord(value)) return [`${field}: English, Hinglish and Hindi`];
-  const problems: string[] = [];
-  for (const lang of ANNOUNCEMENT_LANGS) {
-    const words = value[lang];
-    if (typeof words !== "string") problems.push(`${field}.${lang}: words (or empty)`);
-    else if (words.length > max) problems.push(`${field}.${lang}: at most ${max} characters`);
-    else if (hasControl(words)) problems.push(`${field}.${lang}: one line of plain text`);
-  }
-  if (typeof value["en"] === "string" && value["en"].trim() === "") problems.push(`${field}.en: English is required`);
-  return problems;
+  if (!isRecord(value)) return [`${field}: words in English`];
+  const words = value["en"];
+  if (typeof words !== "string") return [`${field}.en: words in English`];
+  if (words.trim() === "") return [`${field}.en: English is required`];
+  if (words.length > max) return [`${field}.en: at most ${max} characters`];
+  if (hasControl(words)) return [`${field}.en: one line of plain text`];
+  return [];
 }
 
 /** What is wrong with an announcement a person saves, in words the console shows; empty when it is right. */
@@ -126,9 +128,9 @@ export function announcementProblems(input: unknown): readonly string[] {
   return problems;
 }
 
-const trimText = (text: AnnouncementText): AnnouncementText => ({ en: text.en.trim(), hg: text.hg.trim(), hi: text.hi.trim() });
+const trimText = (text: Pick<AnnouncementText, "en">): AnnouncementText => englishText(text.en.trim());
 
-/** A checked draft (announcementProblems is empty) as it is kept: words trimmed, times as ISO, nothing extra. */
+/** A checked draft (announcementProblems is empty) as it is kept: English words trimmed, times as ISO, nothing extra. */
 export function cleanAnnouncement(input: AnnouncementDraft): AnnouncementDraft {
   return {
     text: trimText(input.text),
@@ -139,11 +141,6 @@ export function cleanAnnouncement(input: AnnouncementDraft): AnnouncementDraft {
     dismissible: input.dismissible,
     enabled: input.enabled,
   };
-}
-
-/** The languages not written yet (Hinglish, Hindi): its words, or its link's words, are empty. */
-export function missingLanguages(a: Pick<AnnouncementDraft, "text" | "link">): readonly AnnouncementLang[] {
-  return ANNOUNCEMENT_LANGS.filter((lang) => a.text[lang].trim() === "" || (a.link !== null && a.link.label[lang].trim() === ""));
 }
 
 /** Where it stands at `now`: off, waiting to start, showing, or over. */
@@ -172,10 +169,11 @@ export function liveAnnouncement(all: readonly Announcement[], now: number, sign
   return best;
 }
 
-export const toLive = (a: Announcement): LiveAnnouncement => ({ id: a.id, text: a.text, link: a.link, dismissible: a.dismissible, endsAt: a.endsAt });
-
-/** Its words in a language: that language's when written, else English; and which language they are in. */
-export function announcementIn(text: AnnouncementText, lang: AnnouncementLang): { readonly words: string; readonly lang: AnnouncementLang } {
-  const words = text[lang].trim();
-  return words === "" ? { words: text.en, lang: "en" } : { words, lang };
-}
+/** What Learn is sent: English only, even for one saved before the rule with Hinglish or Hindi in it. */
+export const toLive = (a: Announcement): LiveAnnouncement => ({
+  id: a.id,
+  text: englishText(a.text.en),
+  link: a.link === null ? null : { href: a.link.href, label: englishText(a.link.label.en) },
+  dismissible: a.dismissible,
+  endsAt: a.endsAt,
+});

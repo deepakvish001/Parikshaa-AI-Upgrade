@@ -1,34 +1,37 @@
 import { describe, expect, it } from "vitest";
 import {
-  announcementIn,
   announcementPhase,
   announcementProblems,
   cleanAnnouncement,
   EMPTY_ANNOUNCEMENT,
   liveAnnouncement,
-  missingLanguages,
+  toLive,
   type Announcement,
   type AnnouncementDraft,
 } from "./learn-announcement.js";
 
 /** Learn's announcements (migration 0098): what staff may save, and which one Learn shows. */
 
-const draft = (change: Partial<AnnouncementDraft> = {}): AnnouncementDraft => ({ ...EMPTY_ANNOUNCEMENT, text: { en: "Contest on Sunday", hg: "Sunday ko contest", hi: "रविवार को contest" }, ...change });
+const draft = (change: Partial<AnnouncementDraft> = {}): AnnouncementDraft => ({ ...EMPTY_ANNOUNCEMENT, text: { en: "Contest on Sunday", hg: "", hi: "" }, ...change });
 const saved = (id: string, change: Partial<Announcement> = {}): Announcement => ({ ...draft(), id, version: 1, updatedBy: "Ravi", updatedAt: "2026-12-01T00:00:00.000Z", createdAt: "2026-12-01T00:00:00.000Z", ...change });
 const NOW = Date.parse("2026-12-15T10:00:00.000Z");
 
 describe("announcementProblems", () => {
-  it("takes a whole announcement, English required, the other two may wait", () => {
+  it("takes a whole announcement in English (owner, 16 Dec 2026); Hinglish and Hindi may be left out", () => {
     expect(announcementProblems(draft())).toEqual([]);
-    expect(announcementProblems(draft({ text: { en: "Only English", hg: "", hi: "" } }))).toEqual([]);
+    expect(announcementProblems({ ...draft(), text: { en: "Only English" }, link: { href: "/x", label: { en: "Go" } } })).toEqual([]);
+    // One written before the rule, with the other two slots filled, still saves (they are dropped, below).
+    expect(announcementProblems(draft({ text: { en: "Contest", hg: "Contest hai", hi: "प्रतियोगिता" } }))).toEqual([]);
     expect(announcementProblems(draft({ text: { en: "  ", hg: "x", hi: "" } }))).toContain("text.en: English is required");
+    expect(announcementProblems({ ...draft(), text: { hg: "Sirf Hinglish" } })).toContain("text.en: words in English");
+    expect(announcementProblems({ ...draft(), text: "Hello" })).toContain("text: words in English");
     expect(announcementProblems(null)).toEqual(["The announcement is not an object"]);
   });
 
   it("names every problem: length, a line break, a bad link, an end before its start, audience", () => {
     const problems = announcementProblems({
       ...draft(),
-      text: { en: "x".repeat(241), hg: "a\u0007b", hi: "" },
+      text: { en: "x".repeat(241), hg: "", hi: "" },
       link: { href: "javascript:alert(1)", label: { en: "", hg: "", hi: "" } },
       startsAt: "2026-12-20T00:00:00Z",
       endsAt: "2026-12-19T00:00:00Z",
@@ -38,7 +41,6 @@ describe("announcementProblems", () => {
     expect(problems).toEqual(
       expect.arrayContaining([
         "text.en: at most 240 characters",
-        "text.hg: one line of plain text",
         "link.href: an address on this site (/…) or https://…",
         "link.label.en: English is required",
         "endsAt: after it starts",
@@ -57,14 +59,13 @@ describe("announcementProblems", () => {
 });
 
 describe("the rest", () => {
-  it("cleans a draft: words trimmed, times as ISO", () => {
+  it("cleans a draft: English words trimmed, the other two slots emptied, times as ISO", () => {
     expect(cleanAnnouncement(draft({ text: { en: " Hi ", hg: "", hi: "" }, startsAt: "2026-12-20T05:30:00+05:30" }))).toMatchObject({ text: { en: "Hi" }, startsAt: "2026-12-20T00:00:00.000Z" });
-  });
-
-  it("flags a language missing in its words or its link's", () => {
-    expect(missingLanguages(draft())).toEqual([]);
-    expect(missingLanguages(draft({ text: { en: "a", hg: "", hi: "b" } }))).toEqual(["hg"]);
-    expect(missingLanguages(draft({ link: { href: "/x", label: { en: "Go", hg: "Jao", hi: "" } } }))).toEqual(["hi"]);
+    const old = cleanAnnouncement(draft({ text: { en: "Contest", hg: "Contest hai", hi: "प्रतियोगिता" }, link: { href: " /x ", label: { en: " Go ", hg: "Jao", hi: "जाओ" } } }));
+    expect(old.text).toEqual({ en: "Contest", hg: "", hi: "" });
+    expect(old.link).toEqual({ href: "/x", label: { en: "Go", hg: "", hi: "" } });
+    // A save with the two left out is kept in 0098's shape all the same.
+    expect(cleanAnnouncement({ ...draft(), text: { en: "Hi" } } as unknown as AnnouncementDraft).text).toEqual({ en: "Hi", hg: "", hi: "" });
   });
 
   it("knows where it stands", () => {
@@ -95,8 +96,9 @@ describe("the rest", () => {
     expect(liveAnnouncement([older, newer], NOW, false, new Set())?.id).toBe("new");
   });
 
-  it("reads in the language asked, else English", () => {
-    expect(announcementIn({ en: "Hello", hg: "Namaste", hi: "" }, "hg")).toEqual({ words: "Namaste", lang: "hg" });
-    expect(announcementIn({ en: "Hello", hg: "Namaste", hi: " " }, "hi")).toEqual({ words: "Hello", lang: "en" });
+  it("sends Learn English only, even for one saved with Hinglish or Hindi before the rule", () => {
+    const old = saved("old", { text: { en: "Hello", hg: "Namaste", hi: "नमस्ते" }, link: { href: "/x", label: { en: "Open", hg: "Kholo", hi: "खोलें" } } });
+    expect(toLive(old)).toEqual({ id: "old", text: { en: "Hello", hg: "", hi: "" }, link: { href: "/x", label: { en: "Open", hg: "", hi: "" } }, dismissible: true, endsAt: null });
+    expect(toLive(saved("plain", { link: null })).link).toBeNull();
   });
 });
