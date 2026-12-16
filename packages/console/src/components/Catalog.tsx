@@ -637,6 +637,7 @@ function NodeEditor({
         </div>
       </form>
 
+      {node !== null && node.parentId !== null ? <MoveTo key={`move:${node.id}:${node.version}`} api={api} can={can} catalog={catalog} node={node} onSaid={onSaid} /> : null}
       {node !== null && kind === "step" ? <CardsEditor key={`cards:${node.id}`} api={api} can={can} catalog={catalog} step={node} onSaid={onSaid} /> : null}
       {node !== null && (kind === "section" || kind === "subsection") && node.source === null ? (
         <ItemsEditor key={`items:${node.id}`} api={api} client={client} can={can} catalog={catalog} node={node} onSaid={onSaid} />
@@ -933,6 +934,61 @@ function SourceFields({
         </label>
       ) : null}
     </fieldset>
+  );
+}
+
+/** Under another parent of the kind it goes under (a section to another course or sheet, a step to another roadmap): last there. */
+function MoveTo({ api, can, catalog, node, onSaid }: { api: LearnAdminApi; can: ContentCan; catalog: StaffCatalog; node: StaffNode; onSaid: (line: string) => void }) {
+  const queryClient = useQueryClient();
+  const id = useId();
+  const below = useMemo(() => {
+    const out = new Set([node.id]);
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const n of catalog.nodes) if (n.parentId !== null && out.has(n.parentId) && !out.has(n.id)) (out.add(n.id), (grew = true));
+    }
+    return out;
+  }, [catalog.nodes, node.id]);
+  const places = catalog.nodes.filter((n) => CATALOG_PARENTS[node.kind].includes(n.kind) && n.id !== node.parentId && !below.has(n.id));
+  const [to, setTo] = useState(places[0]?.id ?? "");
+  const from = catalog.nodes.find((n) => n.id === node.parentId);
+  const target = places.find((n) => n.id === to);
+  const moved = useMutation({
+    mutationFn: () => api.moveCatalogNode(node.id, to, catalog.nodes.filter((n) => n.parentId === to).length, node.version),
+    onSuccess: (saved) => {
+      queryClient.setQueryData<StaffCatalog>(KEY, (t) => replaceNode(t, saved));
+      onSaid(`${saved.title}: moved under ${target?.title ?? "its new place"}.`);
+    },
+    onError: (error) => {
+      if (isStale(error)) void queryClient.invalidateQueries({ queryKey: KEY });
+    },
+  });
+  if (places.length === 0) return null;
+  const live = node.published || from?.published === true || target?.published === true;
+  return (
+    <section className="catalog-sub" aria-labelledby={`${id}-move`}>
+      <h4 id={`${id}-move`}>Move {node.title}</h4>
+      <div className="row">
+        <label className="grow">
+          Under
+          <select value={to} onChange={(e) => setTo(e.target.value)}>
+            {places.map((p) => (
+              <option key={p.id} value={p.id}>
+                {KIND_NAME[p.kind]}: {p.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Gate allowed={changeAllowed(can, live)} needs={live ? NEEDS.publish : NEEDS_DRAFT} disabled={moved.isPending || to === ""} onClick={() => moved.mutate()}>
+          Move
+        </Gate>
+      </div>
+      {moved.isError ? (
+        <p className="error" role="alert">
+          {failure(moved.error, "It did not move; try again.")}
+        </p>
+      ) : null}
+    </section>
   );
 }
 

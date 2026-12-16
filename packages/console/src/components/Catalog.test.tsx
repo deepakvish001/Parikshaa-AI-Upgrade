@@ -79,6 +79,8 @@ function server(start: StaffCatalog) {
       tree = { ...tree, nodes: tree.nodes.map((n) => (order.includes(n.id) ? { ...n, position: order.indexOf(n.id) } : n)) };
       return put({ ...find(children[1]!), version: find(children[1]!).version + 1 });
     }
+    const moveTo = /^\/practice-admin\/catalog\/nodes\/([^/]+)\/move$/.exec(path);
+    if (moveTo !== null) return put({ ...find(moveTo[1]!), parentId: body!["parentId"] as string, position: body!["position"] as number, version: find(moveTo[1]!).version + 1 });
     const publish = /^\/practice-admin\/catalog\/nodes\/([^/]+)\/(publish|unpublish)$/.exec(path);
     if (publish !== null) return put({ ...find(publish[1]!), published: publish[2] === "publish", version: find(publish[1]!).version + 1 });
     const one = /^\/practice-admin\/catalog\/nodes\/([^/]+)$/.exec(path);
@@ -189,6 +191,19 @@ describe("the catalog builder", () => {
       body: { kind: "course", slug: "alpha", textLanguage: "en", title: "Alpha course", translations: { "hi-Latn": { title: "Alpha ka course" } }, meta: { group: "lang" }, version: 1 },
     });
     await waitFor(() => expect(within(screen.getByRole("region", { name: "Courses" })).queryByText("Hinglish missing")).toBeNull());
+  });
+
+  it("moves a step under another roadmap, at the end there", async () => {
+    const api = server({
+      ...ROWS,
+      nodes: [...ROWS.nodes, node({ id: "rm-2", kind: "roadmap", parentId: "hub", slug: "web", position: 1, title: "Web", published: false, translations: { "hi-Latn": { title: "Web" } } })],
+    });
+    show(api);
+    await userEvent.click(await screen.findByRole("button", { name: "Step Practise" }));
+    const move = screen.getByRole("region", { name: "Move Practise" });
+    expect(within(move).getByLabelText("Under")).toHaveValue("rm-2");
+    await userEvent.click(within(move).getByRole("button", { name: "Move" }));
+    await waitFor(() => expect(api.calls.at(-1)).toEqual({ method: "POST", path: "/practice-admin/catalog/nodes/st-2/move", body: { parentId: "rm-2", position: 0, version: 1 } }));
   });
 
   it("switches off what this account may not do, and says who may", async () => {
