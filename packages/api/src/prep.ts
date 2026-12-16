@@ -113,6 +113,8 @@ export interface ItemView {
   readonly locked: boolean;
   /** A code problem's languages (`sql` for an SQL one); empty for a lesson and any other problem. */
   readonly languages: readonly string[];
+  /** A lesson's quiz questions (0 for none); absent on a problem. */
+  readonly quiz?: number;
   /** Asked with a reading language (`textLang`) only: the reading languages the item has (its title is in the one asked for where it has it). */
   readonly textLanguages?: readonly TextLanguage[];
 }
@@ -137,6 +139,8 @@ interface State {
   readonly doneDays: readonly string[];
   /** Days taken off on purpose. */
   readonly frozen: ReadonlySet<string>;
+  /** Each lesson's quiz questions, by lesson id. */
+  readonly quizzes: ReadonlyMap<string, number>;
 }
 
 /** What a plan is made from: and, to plan only part of the track, how many of its remaining items. */
@@ -261,12 +265,13 @@ export class PrepService {
 
   async #state(site: PracticeSite, learner: Learner | null, withTranslations = false): Promise<State> {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
-    const [lessons, tracks, progress, done, frozen] = await Promise.all([
+    const [lessons, tracks, progress, done, frozen, quizzes] = await Promise.all([
       this.#store.lessons(scope),
       this.#store.tracks(scope, { withTranslations }),
       this.#practice.progress(scope),
       this.#store.lessonsDone(scope),
       this.#store.freezes(scope),
+      this.#store.lessonQuizCounts(scope),
     ]);
     // By their ids, wherever they stand: a list of the site's problems once stopped at 2,000 and dropped
     // the rest from every track without a word (staging, 3 Dec 2026: dsa-cp showed 1,366 of its 1,990 items).
@@ -286,6 +291,7 @@ export class PrepService {
       progress,
       doneDays: done.map((d) => istDay(Date.parse(d.at))),
       frozen: new Set(frozen),
+      quizzes,
     };
   }
 
@@ -320,7 +326,18 @@ export class PrepService {
           return [];
         }
         return [
-          { id: l.id, kind: "lesson", slug: l.slug, title: l.title, difficulty: null, estMinutes: l.estMinutes, status: state.lessonsDone.has(l.id) ? "done" : null, locked: locked.has(l.id), languages: [] },
+          {
+            id: l.id,
+            kind: "lesson",
+            slug: l.slug,
+            title: l.title,
+            difficulty: null,
+            estMinutes: l.estMinutes,
+            status: state.lessonsDone.has(l.id) ? "done" : null,
+            locked: locked.has(l.id),
+            languages: [],
+            quiz: state.quizzes.get(l.id) ?? 0,
+          },
         ];
       }),
     }));
@@ -1323,6 +1340,13 @@ export class PrepService {
    * to today (`month`, YYYY-MM), newest first; with today's date and the
    * learner's days off in that range, so a month can be drawn whole.
    */
+  /** Today's problem of the day's id, or null (a problem page's "Problem of the day" tag). */
+  async potdToday(site: PracticeSite): Promise<string | null> {
+    const today = this.#today();
+    const [potd] = await this.#store.potd(practiceLearner(site.orgId, null), today, today);
+    return potd?.problemId ?? null;
+  }
+
   async potd(site: PracticeSite, learner: Learner | null, month?: string) {
     const today = this.#today();
     let from = addDays(today, -29);

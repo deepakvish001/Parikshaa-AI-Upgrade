@@ -755,6 +755,24 @@ export class PrepStore {
 
   // --- a lesson's quiz -------------------------------------------------------------------------------
 
+  /**
+   * How many questions each lesson's quiz asks, by lesson id (a lesson that asks none is not in it): the published
+   * mcq and numeric problems only, as prep.ts `#quiz` asks them; a hidden one or one of another kind is not counted.
+   */
+  async lessonQuizCounts(scope: PracticeScope): Promise<ReadonlyMap<string, number>> {
+    const rows = await scoped(this.#sql, scope, (tx) =>
+      tx.query<{ lesson_id: string; n: number }>(
+        `SELECT q.lesson_id, count(*)::int AS n
+           FROM prep_lesson_quiz q
+           JOIN practice_problems p ON p.org_id = q.org_id AND p.id = q.problem_id
+          WHERE q.org_id = $1 AND p.published AND p.question->>'kind' IN ('mcq', 'numeric')
+          GROUP BY q.lesson_id`,
+        [scope.orgId],
+      ),
+    );
+    return new Map(rows.map((r) => [r.lesson_id, r.n]));
+  }
+
   /** The problems a lesson's quiz asks, in order. */
   async lessonQuiz(scope: PracticeScope, lessonId: string): Promise<readonly string[]> {
     return scoped(this.#sql, scope, async (tx) =>

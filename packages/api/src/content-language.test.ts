@@ -405,6 +405,8 @@ describe("the learner routes in a reading language", () => {
       ...v,
       title: "",
       textLanguage: "",
+      // The hints are words too (TP1: served on the page in the language read).
+      hints: [],
       question: { ...v.question, stem: "", inputFormat: "", outputFormat: "", constraints: "", samples: (v.question["samples"] as { explanation: string }[]).map((x) => ({ ...x, explanation: "" })) },
     });
     expect(words(hg)).toEqual(words(english));

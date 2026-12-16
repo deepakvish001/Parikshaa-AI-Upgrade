@@ -53,6 +53,16 @@ import type { LearnSettings } from "./learn-settings.js";
 import { registerLearnSettingsRoutes } from "./learn-settings-routes.js";
 import type { LearnAnnouncements } from "./learn-announcements.js";
 import { registerLearnAnnouncementRoutes } from "./learn-announcement-routes.js";
+import type { LearnCatalog } from "./learn-catalog.js";
+import { registerLearnCatalogRoutes } from "./learn-catalog-routes.js";
+import { registerLearnEngageRoutes } from "./learn-engage-routes.js";
+import type { LearnSearch } from "./learn-search.js";
+import { registerLearnSearchRoutes } from "./learn-search-routes.js";
+import type { LearnHome } from "./learn-home.js";
+import { registerLearnHomeRoutes } from "./learn-home-routes.js";
+import type { ContentManager } from "./content-manager.js";
+import { registerContentManagerRoutes } from "./content-manager-routes.js";
+import { registerMediaAdminRoutes } from "./media-admin-routes.js";
 import { registerPrepCampusRoutes } from "./prep-campus-routes.js";
 import type { PrepCampus } from "./prep-campus.js";
 import type { PrepEngage } from "./prep-engage.js";
@@ -199,6 +209,14 @@ export interface ServerOptions {
   readonly learnSettings?: LearnSettings;
   /** Learn's announcements (migration 0098): the banner, closed per learner, written in the console. Needs `practice`. */
   readonly learnAnnouncements?: LearnAnnouncements;
+  /** Learn's catalog (migration 0099): hubs, roadmaps, courses, sheets, and the console's builder. Needs `practice`. */
+  readonly learnCatalog?: LearnCatalog;
+  /** Learn's global search (TP1). Needs `practice`. */
+  readonly learnSearch?: LearnSearch;
+  /** Learn's public counts and popular topics (TP1). Needs `practice`. */
+  readonly learnHome?: LearnHome;
+  /** The console's content manager and picture library (P17, P26, P28, P29a). */
+  readonly contentManager?: ContentManager;
   readonly prepCampus?: PrepCampus;
   /** Companies, interview experiences, the coin store and ratings (ROADMAP §16). Needs `practice`. */
   readonly prepCommunity?: PrepCommunity;
@@ -1537,9 +1555,19 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       if (options.prepEngage !== undefined) registerPrepEngageRoutes(routes, { practice: options.practice, engage: options.prepEngage, staff, bearer });
       if (options.learnSettings !== undefined) registerLearnSettingsRoutes(routes, { practice: options.practice, settings: options.learnSettings, service, staff });
       if (options.learnAnnouncements !== undefined) registerLearnAnnouncementRoutes(routes, { practice: options.practice, announcements: options.learnAnnouncements, service, staff, bearer });
+      // TP1 (migrations 0099, 0100).
+      if (options.learnCatalog !== undefined) registerLearnCatalogRoutes(routes, { practice: options.practice, catalog: options.learnCatalog, staff, bearer });
+      const learnSettings = options.learnSettings;
+      if (learnSettings !== undefined) registerLearnEngageRoutes(routes, { practice: options.practice, settings: (orgId) => learnSettings.config(orgId), staff, bearer });
+      if (options.learnSearch !== undefined) registerLearnSearchRoutes(routes, { practice: options.practice, search: options.learnSearch, bearer });
+      if (options.learnHome !== undefined) registerLearnHomeRoutes(routes, { practice: options.practice, home: options.learnHome, staff });
       if (options.prepCampus !== undefined) registerPrepCampusRoutes(routes, { campus: options.prepCampus, service, staff });
       if (options.prepCommunity !== undefined) registerPrepCommunityRoutes(routes, { practice: options.practice, community: options.prepCommunity, packs: options.starterPacks, service, staff, bearer });
       if (options.contentUploads !== undefined) registerContentRoutes(routes, { uploads: options.contentUploads, service, staff });
+      if (options.contentManager !== undefined) {
+        registerContentManagerRoutes(routes, { manager: options.contentManager, staff });
+        registerMediaAdminRoutes(routes, { staff });
+      }
       if (identity !== undefined) registerPracticeIdentityRoutes(routes, { practice: options.practice, identity, service, bearer, staff });
     }
 

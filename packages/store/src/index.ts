@@ -53,3 +53,8 @@ export * from "./code-counter-store.js";
 export * from "./export-job-store.js";
 export * from "./learn-settings-store.js";
 export * from "./learn-announcement-store.js";
+export * from "./learn-catalog-store.js";
+export * from "./learn-reaction-store.js";
+export * from "./peer-solution-store.js";
+export * from "./learn-search-store.js";
+export * from "./learn-counts-store.js";

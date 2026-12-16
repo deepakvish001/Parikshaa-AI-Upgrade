@@ -1539,6 +1539,9 @@ export class ConsoleClient {
     await this.#request(`/practice-admin/potd/${encodeURIComponent(day)}`, { method: "PUT", body: JSON.stringify({ problemId }) });
   }
 
+  // TP1's staff calls (catalog, content manager, peer solutions, POTD fill, pictures) are LearnAdminApi
+  // (learn-admin-api.ts): only their lazy pages load them, so the console's first chunk stays as it was.
+
   plusAdmin(): Promise<{ readonly settings: PlusSettings; readonly products: readonly PlusProduct[] }> {
     return this.#request("/practice-admin/plus");
   }

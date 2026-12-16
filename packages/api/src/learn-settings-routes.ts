@@ -1,7 +1,7 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, RawReplyDefaultExpression, RawRequestDefaultExpression, RawServerDefault } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { LEARN_SCREEN_IDS, SCREEN_STATES } from "@parikshaa/core";
+import { LEARN_SCREEN_IDS, PEER_SOLUTION_STATES, PROMO_COUNTS, SCREEN_STATES } from "@parikshaa/core";
 import { LearnSettingsChanged } from "@parikshaa/store";
 import { LEARN_CONFIG_CACHE_MS, type LearnSettings } from "./learn-settings.js";
 import type { PracticeService } from "./practice.js";
@@ -53,6 +53,27 @@ export const learnConfigSchema = z.object({
   freezesPerMonth: z.number().describe("Days off a month that keep the streak."),
   coins,
   socialProofFloor: z.number().describe("A public count is hidden below this."),
+  reading: z.object({ hinglish: z.boolean().describe("Content may be read in Hinglish; off, English only.") }),
+  levelNames: z.object({ easy: z.string(), medium: z.string(), hard: z.string() }).describe("What Learn calls the three difficulties."),
+  patterns: z.array(z.object({ name: z.string(), words: z.array(z.string()).readonly() })).readonly().describe("The patterns problems are grouped by, each with the tag words that mean it."),
+  promos: z
+    .array(
+      z.object({
+        id: z.string(),
+        enabled: z.boolean(),
+        screen: z.enum(LEARN_SCREEN_IDS).describe("The screen it sits on; hidden while that screen is off."),
+        title: z.string(),
+        body: z.string(),
+        cta: z.object({ label: z.string(), to: z.string().describe("A Learn address.") }).nullable(),
+        count: z.enum(PROMO_COUNTS).nullable().describe("A real count from GET /practice/:site/counts, hidden below the floor."),
+      }),
+    )
+    .readonly()
+    .describe("Up to 6 cards pointing at a screen."),
+  popularTopics: z.array(z.object({ tag: z.string(), label: z.string() })).readonly().describe("The dashboard's topics in staff's order; empty: picked from use."),
+  video: z.object({ hosts: z.array(z.string()).readonly() }).describe("Hosts a video may play from inside Learn; others open as a link."),
+  peerSolutions: z.enum(PEER_SOLUTION_STATES).describe("Whether learners may list their accepted code for others."),
+  supportEmail: z.string().nullable().describe("Where Report a mistake writes; null hides it."),
 });
 
 const staffView = z.object({

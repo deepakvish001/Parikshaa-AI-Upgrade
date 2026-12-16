@@ -49,6 +49,7 @@ const itemView = z.object({
     .array(z.string())
     .readonly()
     .describe("A code problem's languages (`sql` for an SQL one); empty for a lesson and any other problem. A course in one language shows the items offered in it."),
+  quiz: z.number().optional().describe("A lesson's quiz questions (0 for none); absent on a problem."),
   textLanguages: servedText.textLanguages.describe("With `textLang` only: the reading languages the item has; its title is in the one asked for where it has it."),
 });
 const trackSummary = z.object({ slug: z.string(), title: z.string(), description: z.string(), modules: z.number(), items: z.number(), done: z.number(), ...servedText });

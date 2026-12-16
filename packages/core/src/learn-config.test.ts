@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as browser from "./browser.js";
-import { DEFAULT_COINS, DEFAULT_LEARN_CONFIG, LEARN_SCREEN_IDS, learnConfigProblems, normalizeLearnConfig, socialProof } from "./learn-config.js";
+import { DEFAULT_COINS, DEFAULT_LEARN_CONFIG, DEFAULT_PATTERNS, DEFAULT_VIDEO_HOSTS, LEARN_SCREEN_IDS, learnConfigProblems, levelName, normalizeLearnConfig, patternsOfTags, socialProof, videoEmbeddable } from "./learn-config.js";
 
 describe("Learn's settings (0097)", () => {
   it("defaults to what Learn did before the setting: launch mode, Aaj + Courses + Contests on, 2 freezes, today's coins", () => {
@@ -66,5 +66,105 @@ describe("Learn's settings (0097)", () => {
     expect(socialProof(49, { socialProofFloor: 50 })).toBeNull();
     expect(socialProof(50, { socialProofFloor: 50 })).toBe(50);
     expect(socialProof(0, { socialProofFloor: 0 })).toBeNull();
+  });
+
+  describe("TP1 keys", () => {
+    const promo = { id: "plan-card", enabled: true, screen: "plan", title: "Make a plan", body: "Ten minutes a day.", cta: { label: "Start", to: "plan" }, count: "plans" };
+
+    it("defaults to Hinglish reading on, Easy/Medium/Hard, the 17 patterns, no promos or topics, two video hosts, peer solutions off, no support email", () => {
+      expect(DEFAULT_LEARN_CONFIG.reading).toEqual({ hinglish: true });
+      expect(DEFAULT_LEARN_CONFIG.levelNames).toEqual({ easy: "Easy", medium: "Medium", hard: "Hard" });
+      expect(DEFAULT_LEARN_CONFIG.patterns).toBe(DEFAULT_PATTERNS);
+      expect(DEFAULT_PATTERNS).toHaveLength(17);
+      expect(DEFAULT_LEARN_CONFIG.promos).toEqual([]);
+      expect(DEFAULT_LEARN_CONFIG.popularTopics).toEqual([]);
+      expect(DEFAULT_LEARN_CONFIG.video.hosts).toEqual(DEFAULT_VIDEO_HOSTS);
+      expect(DEFAULT_LEARN_CONFIG.peerSolutions).toBe("off");
+      expect(DEFAULT_LEARN_CONFIG.supportEmail).toBeNull();
+    });
+
+    it("reads a setting saved before TP1 with the defaults, and is right as it is", () => {
+      const before = { launch: true, screens: DEFAULT_LEARN_CONFIG.screens, freezesPerMonth: 2, coins: DEFAULT_COINS, socialProofFloor: 50 };
+      expect(learnConfigProblems(before)).toEqual([]);
+      expect(normalizeLearnConfig(before)).toEqual(DEFAULT_LEARN_CONFIG);
+    });
+
+    it("keeps what a person set right", () => {
+      const set = {
+        ...DEFAULT_LEARN_CONFIG,
+        reading: { hinglish: false },
+        levelNames: { easy: "Warm-up", medium: "Steady", hard: "Stretch" },
+        patterns: [{ name: "Two pointers", words: ["two-pointers", "two-pointers"] }],
+        promos: [promo, { ...promo, id: "solve", cta: null, count: null, body: "" }],
+        popularTopics: [{ tag: "dp", label: "Dynamic programming" }],
+        video: { hosts: ["www.youtube-nocookie.com"] },
+        peerSolutions: "on",
+        supportEmail: "help@example.in",
+      };
+      expect(learnConfigProblems(set)).toEqual([]);
+      const read = normalizeLearnConfig(set);
+      expect(read.reading.hinglish).toBe(false);
+      expect(read.levelNames.hard).toBe("Stretch");
+      expect(read.patterns).toEqual([{ name: "Two pointers", words: ["two-pointers"] }]);
+      expect(read.promos).toHaveLength(2);
+      expect(read.promos[1]!.cta).toBeNull();
+      expect(read.popularTopics).toEqual([{ tag: "dp", label: "Dynamic programming" }]);
+      expect(read.peerSolutions).toBe("on");
+      expect(read.supportEmail).toBe("help@example.in");
+    });
+
+    it("names every wrong TP1 key, and reads a wrong one as its default", () => {
+      const bad = {
+        ...DEFAULT_LEARN_CONFIG,
+        reading: { hinglish: "yes" },
+        levelNames: { easy: "x".repeat(25), medium: "Same", hard: "same" },
+        patterns: [{ name: "", words: ["Two Pointers"] }],
+        promos: Array.from({ length: 7 }, (_, i) => ({ ...promo, id: `p${i}` })),
+        popularTopics: [{ tag: "dp", label: "" }, { tag: "dp", label: "DP" }],
+        video: { hosts: ["https://evil.example"] },
+        peerSolutions: "maybe",
+        supportEmail: "not an email",
+      };
+      expect(learnConfigProblems(bad)).toEqual(
+        expect.arrayContaining([
+          "reading.hinglish: on or off",
+          "levelNames.easy: 1 to 24 characters",
+          "patterns[0].name: 1 to 40 characters",
+          "patterns[0].words: 1 to 40 tag words (a-z, 0-9, -)",
+          "promos: a list of at most 6",
+          "popularTopics[0].label: 1 to 40 characters",
+          "popularTopics: dp is listed twice",
+          "video.hosts: at most 10 host names such as www.youtube-nocookie.com",
+          "peerSolutions: on or off",
+          "supportEmail: an email address, or none",
+        ]),
+      );
+      expect(learnConfigProblems({ ...DEFAULT_LEARN_CONFIG, levelNames: { easy: "A", medium: "B", hard: "b" } })).toEqual(["levelNames: three different names"]);
+      const read = normalizeLearnConfig(bad);
+      for (const key of ["reading", "levelNames", "patterns", "promos", "popularTopics", "video", "peerSolutions", "supportEmail"] as const) expect(read[key]).toEqual(DEFAULT_LEARN_CONFIG[key]);
+    });
+
+    it("holds a promo to a screen of Learn, a Learn address and a real count", () => {
+      const problems = (p: object) => learnConfigProblems({ ...DEFAULT_LEARN_CONFIG, promos: [{ ...promo, ...p }] });
+      expect(problems({ screen: "nowhere" })).toEqual(["promos[0].screen: a screen of Learn"]);
+      for (const to of ["https://example.com", "//example.com", "javascript:alert(1)", "../admin", "Plan"]) expect(problems({ cta: { label: "Go", to } })).toEqual(["promos[0].cta.to: a Learn address such as plan or practice?topic=dp"]);
+      for (const to of ["plan", "practice?topic=dp", "course/track-cpp", "sheet/dsa-cp?level=1"]) expect(problems({ cta: { label: "Go", to } })).toEqual([]);
+      expect(problems({ count: "online" })).toEqual(["promos[0].count: plans, learners, problemsSolved or none"]);
+      expect(problems({ id: "Bad Id" })).toEqual(["promos[0].id: 1 to 40 characters (a-z, 0-9, -)"]);
+      expect(learnConfigProblems({ ...DEFAULT_LEARN_CONFIG, promos: [promo, promo] })).toEqual(["promos: plan-card is listed twice"]);
+    });
+
+    it("names a problem's level, its patterns and whether a video plays inside Learn", () => {
+      expect(levelName("medium", DEFAULT_LEARN_CONFIG)).toBe("Medium");
+      expect(levelName("hard", { levelNames: { easy: "A", medium: "B", hard: "C" } })).toBe("C");
+      expect(patternsOfTags(["Prefix-Sum", "DP", "arrays"])).toEqual(["Prefix sums", "Dynamic programming"]);
+      expect(patternsOfTags(["dp"], [{ name: "Tabulation", words: ["dp"] }])).toEqual(["Tabulation"]);
+      expect(videoEmbeddable("https://www.youtube-nocookie.com/embed/abc", DEFAULT_LEARN_CONFIG)).toBe(true);
+      expect(videoEmbeddable("https://player.vimeo.com/video/1", DEFAULT_LEARN_CONFIG)).toBe(true);
+      expect(videoEmbeddable("http://www.youtube-nocookie.com/embed/abc", DEFAULT_LEARN_CONFIG)).toBe(false);
+      expect(videoEmbeddable("https://www.youtube.com/watch?v=abc", DEFAULT_LEARN_CONFIG)).toBe(false);
+      expect(videoEmbeddable("https://user@player.vimeo.com/video/1", DEFAULT_LEARN_CONFIG)).toBe(false);
+      expect(videoEmbeddable("not a url", DEFAULT_LEARN_CONFIG)).toBe(false);
+    });
   });
 });

@@ -329,6 +329,13 @@ describe("solving", () => {
       rank: 2,
       recent: [{ slug: mcq.slug }],
     });
+    // By subject (TP1 #27): the multiple choice apart from the code.
+    const none = { easy: 0, medium: 0, hard: 0, total: 0 };
+    expect(progress.bySubject).toEqual({
+      dsa: { solved: none, available: { ...none, medium: 1, total: 1 } },
+      sql: { solved: none, available: none },
+      mcq: { solved: { ...none, easy: 1, total: 1 }, available: { ...none, easy: 1, total: 1 } },
+    });
     expect((await call("GET", null, "/practice/nit-practice/problems")).json().problems[0]).toMatchObject({ solvedBy: 2, acceptance: 1, status: null });
     expect((await call("GET", token, "/practice/nit-practice/problems")).json().problems.map((p: { status: string }) => p.status)).toEqual(["solved", null]);
 

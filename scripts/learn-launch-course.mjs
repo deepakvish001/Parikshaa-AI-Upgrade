@@ -11,6 +11,14 @@
 //
 // The Hinglish titles are the curriculum's own; English and Hindi are here.
 // packages/web/src/learn/launch-course.test.ts fails when the two disagree.
+//
+// It also writes packages/core/src/learn-catalog-default.ts (TP1, migration
+// 0099): the built-in launch catalog Learn serves a site with no catalog rows,
+// and the console's "use the launch courses" copies: hub `learn`, roadmap
+// `dsa-cp` with four steps, the eight launch courses (slugs = today's course
+// ids, web courses.ts COURSES) with a section per stage of their range, and
+// the sheet `dsa-cp`. English and Hinglish only (no Devanagari); the courses'
+// words are here, the stages' Hinglish is the curriculum's.
 
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -67,9 +75,176 @@ ${lines.join("\n")}
 `;
 }
 
+/**
+ * The launch courses (web courses.ts COURSES, owner 1 Dec 2026), in the Courses page's order: [slug, group, codeLang,
+ * from, to, English title, Hinglish title, English line, Hinglish line, tone, motif, label].
+ */
+const COURSES = [
+  ["track-cpp", "track", "cpp", "S0", "S12", "C++, DSA and CP", "C++, DSA aur CP", "All 13 stages in C++: from your first program to interviews, contests and ICPC.", "Saare 13 stage C++ me: pehle program se interview, contest aur ICPC tak.", "pen", "grid", "C++ · DSA · CP"],
+  ["track-java", "track", "java", "S0", "S12", "Java, DSA and CP", "Java, DSA aur CP", "All 13 stages in Java: from your first program to interviews, contests and ICPC.", "Saare 13 stage Java me: pehle program se interview, contest aur ICPC tak.", "pen", "dots", "Java · DSA · CP"],
+  ["cpp", "lang", "cpp", "S0", "S3", "C++ from zero", "C++ shuru se", "From your first program to STL, complexity and a first contest, with C++ code only.", "Pehle program se STL, complexity aur pehle contest tak, sirf C++ code ke saath.", "coin", "grid", "C++"],
+  ["java", "lang", "java", "S0", "S3", "Java from zero", "Java shuru se", "From your first program to Collections, complexity and a first contest, with Java code only.", "Pehle program se Collections, complexity aur pehle contest tak, sirf Java code ke saath.", "coin", "dots", "Java"],
+  ["dsa-cpp", "dsa", "cpp", "S4", "S8", "DSA in C++", "DSA, C++ me", "Array techniques to trees, graphs, DP and interview rounds, in C++.", "Array techniques se trees, graphs, DP aur interview rounds tak, C++ me.", "teal", "grid", "DSA · C++"],
+  ["dsa-java", "dsa", "java", "S4", "S8", "DSA in Java", "DSA, Java me", "Array techniques to trees, graphs, DP and interview rounds, in Java.", "Array techniques se trees, graphs, DP aur interview rounds tak, Java me.", "teal", "dots", "DSA · Java"],
+  ["cp-cpp", "cp", "cpp", "S9", "S12", "CP in C++", "CP, C++ me", "Codeforces 1300 to 2200, contest craft and ICPC, in C++.", "Codeforces 1300 se 2200, contest craft aur ICPC, C++ me.", "ai", "grid", "CP · C++"],
+  ["cp-java", "cp", "java", "S9", "S12", "CP in Java", "CP, Java me", "Codeforces 1300 to 2200, contest craft and ICPC, in Java.", "Codeforces 1300 se 2200, contest craft aur ICPC, Java me.", "ai", "dots", "CP · Java"],
+];
+
+/** What Aaj and the bare /course follow while a device has opened no course (courses.ts DEFAULT_COURSE). */
+const DEFAULT_COURSE = "track-cpp";
+
+/** The roadmap's steps: [English title, Hinglish title, English line, Hinglish line, cards (course or sheet slugs)]. */
+const STEPS = [
+  ["Start with a language", "Ek bhasha se shuru karo", "C++ or Java from zero: programs, arrays, strings, STL or Collections.", "C++ ya Java shuru se: program, arrays, strings, STL ya Collections.", ["course:cpp", "course:java"]],
+  ["Learn DSA", "DSA seekho", "Array techniques to graphs and DP, then interview rounds.", "Array techniques se graphs aur DP, phir interview rounds.", ["course:dsa-cpp", "course:dsa-java", "sheet:dsa-cp"]],
+  ["Compete", "Contest karo", "Codeforces 1300 to 2200, contest craft and ICPC.", "Codeforces 1300 se 2200, contest craft aur ICPC.", ["course:cp-cpp", "course:cp-java"]],
+  ["Everything in one", "Sab ek saath", "All 13 stages in one course, in C++ or in Java.", "Saare 13 stage ek course me, C++ ya Java me.", ["course:track-cpp", "course:track-java"]],
+];
+
+/**
+ * The curriculum's chapters written in one code language (courses.ts LANGUAGE_CHAPTERS): each is only in that
+ * language's courses. "C++ for Java learners" (S9) is in CP in C++ and the C++ track; "Java for C++ learners" (S8)
+ * in the Java ones.
+ */
+const LANG_ONLY = {
+  "cpp-interview-deep-dive": "cpp",
+  "java-interview-deep-dive": "java",
+  "java-for-cpp-learners": "java",
+  "cpp-for-java-learners": "cpp",
+};
+
+const BY = "built-in";
+
+/** The built-in launch catalog, as rows (ids are stable: the seed writes them as they are). */
+export function launchCatalog(curriculum) {
+  const stages = curriculum.levels.map((level) => {
+    const titles = TITLES[level.id];
+    if (titles === undefined) throw new Error(`No English title for stage ${level.id}: add one to scripts/learn-launch-course.mjs`);
+    return { id: level.id, en: titles[0], hg: level.title };
+  });
+  const index = (id) => stages.findIndex((s) => s.id === id);
+  for (const slug of Object.keys(LANG_ONLY)) {
+    if (!curriculum.levels.some((l) => l.modules.some((m) => m.chapters.some((c) => c.slug === slug)))) throw new Error(`LANG_ONLY: ${slug} is not a chapter of ${curriculum.id}`);
+  }
+  const node = (n) => ({ id: n.id, kind: n.kind, parentId: null, slug: null, position: 0, textLanguage: "en", title: n.title, subtitle: "", body: "", translations: {}, meta: {}, source: null, ...n });
+  const nodes = [];
+  nodes.push(node({ id: "hub-learn", kind: "hub", slug: "learn", position: 0, title: "Courses", subtitle: "Pick a path: a language first, then DSA, then competitive programming.", translations: { "hi-Latn": { title: "Courses", subtitle: "Raasta chuno: pehle ek bhasha, phir DSA, phir competitive programming." } }, meta: { icon: null } }));
+  nodes.push(node({ id: `roadmap-${curriculum.id}`, kind: "roadmap", parentId: "hub-learn", slug: curriculum.id, position: 0, title: "DSA and CP", subtitle: "From your first program to interviews, contests and ICPC.", translations: { "hi-Latn": { title: "DSA aur CP", subtitle: "Pehle program se interview, contest aur ICPC tak." } } }));
+  const cards = [];
+  STEPS.forEach(([en, hg, enSub, hgSub, targets], i) => {
+    const id = `step-${curriculum.id}-${i + 1}`;
+    nodes.push(node({ id, kind: "step", parentId: `roadmap-${curriculum.id}`, position: i, title: en, subtitle: enSub, translations: { "hi-Latn": { title: hg, subtitle: hgSub } }, meta: { optional: false, badge: null } }));
+    targets.forEach((t, position) => {
+      const [kind, slug] = t.split(":");
+      cards.push({ stepId: id, position, targetId: `${kind}-${slug}`, widget: null });
+    });
+  });
+  COURSES.forEach(([slug, group, codeLang, from, to, en, hg, enSub, hgSub, tone, motif, label], i) => {
+    if (index(from) < 0 || index(to) < index(from)) throw new Error(`Course ${slug}: ${from}-${to} is not a range of ${curriculum.id}`);
+    const id = `course-${slug}`;
+    nodes.push(
+      node({
+        id,
+        kind: "course",
+        slug,
+        position: i,
+        title: en,
+        subtitle: enSub,
+        translations: { "hi-Latn": { title: hg, subtitle: hgSub } },
+        meta: { group, codeLang, tone, motif, label, badge: null, stats: { minutes: null }, default: slug === DEFAULT_COURSE, pinnable: true, faq: [] },
+        source: { type: "track", track: curriculum.id, from, to },
+      }),
+    );
+    stages.slice(index(from), index(to) + 1).forEach((stage, position) => {
+      nodes.push(node({ id: `${id}-${stage.id.toLowerCase()}`, kind: "section", parentId: id, position, title: stage.en, translations: { "hi-Latn": { title: stage.hg } }, source: { stage: stage.id } }));
+    });
+  });
+  nodes.push(
+    node({
+      id: `sheet-${curriculum.id}`,
+      kind: "sheet",
+      slug: curriculum.id,
+      position: 0,
+      title: "DSA and CP sheet",
+      subtitle: "Every published lesson and problem of the course, module by module.",
+      translations: { "hi-Latn": { title: "DSA aur CP sheet", subtitle: "Course ka har chhapa hua lesson aur sawaal, module dar module." } },
+      meta: {
+        group: "sheet",
+        codeLang: null,
+        tone: "teal",
+        motif: "lines",
+        label: "Sheet",
+        badge: null,
+        stats: { minutes: null },
+        default: false,
+        pinnable: true,
+        faq: [],
+        levels: [
+          { tier: 1, label: "Warm-up", difficulties: ["easy"] },
+          { tier: 2, label: "Steady", difficulties: ["medium"] },
+          { tier: 3, label: "Stretch", difficulties: ["hard"] },
+        ],
+        opening: "list",
+      },
+      source: { type: "track", track: curriculum.id, from: null, to: null },
+    }),
+  );
+  // The sheet's sections are the stages; their sub-sections, the track's modules placed in each (served, not stored).
+  stages.forEach((stage, position) => {
+    nodes.push(node({ id: `sheet-${curriculum.id}-${stage.id.toLowerCase()}`, kind: "section", parentId: `sheet-${curriculum.id}`, position, title: stage.en, translations: { "hi-Latn": { title: stage.hg } }, source: { stage: stage.id } }));
+  });
+  return { template: `${curriculum.id}-launch`, nodes: nodes.map((n) => ({ ...n, published: true })), cards, langOnly: LANG_ONLY };
+}
+
+/** The TypeScript file's text for packages/core/src/learn-catalog-default.ts. */
+export function launchCatalogSource(curriculum) {
+  const catalog = launchCatalog(curriculum);
+  const json = (v) => JSON.stringify(v);
+  return `// Generated by scripts/learn-launch-course.mjs from docs/content/curriculum/${curriculum.id}.json. Do not edit by hand.
+import type { CatalogCodeLang, CatalogNodeDraft, StaffCard } from "./learn-catalog.js";
+
+/** A node of the built-in catalog: a draft with its stable id and position, published. */
+export interface BuiltInNode extends CatalogNodeDraft {
+  readonly id: string;
+  readonly position: number;
+  readonly published: boolean;
+}
+
+/** A catalog Learn serves a site with no catalog rows, and the console's seed copies. */
+export interface BuiltInCatalog {
+  readonly template: string;
+  readonly nodes: readonly BuiltInNode[];
+  readonly cards: readonly StaffCard[];
+  /** Chapters written in one code language: only in that language's courses. */
+  readonly langOnly: Readonly<Record<string, CatalogCodeLang>>;
+}
+
+/** Who the built-in rows say wrote them. */
+export const BUILT_IN_BY = ${json(BY)};
+
+/**
+ * The launch catalog (${curriculum.id} v${curriculum.version}): hub \`learn\`, roadmap \`${curriculum.id}\` with ${STEPS.length} steps, ${COURSES.length} courses
+ * (${COURSES.map((c) => c[0]).join(", ")}; default ${DEFAULT_COURSE}) with a section per stage, and the sheet \`${curriculum.id}\` (a section per stage).
+ */
+export const LAUNCH_CATALOG: BuiltInCatalog = {
+  template: ${json(catalog.template)},
+  nodes: [
+${catalog.nodes.map((n) => `    ${json(n)},`).join("\n")}
+  ],
+  cards: [
+${catalog.cards.map((c) => `    ${json(c)},`).join("\n")}
+  ],
+  langOnly: ${json(catalog.langOnly)},
+};
+`;
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const curriculum = JSON.parse(readFileSync(new URL("../docs/content/curriculum/dsa-cp.json", import.meta.url), "utf8"));
   const out = new URL("../packages/web/src/learn/launch-course.ts", import.meta.url);
   writeFileSync(out, launchCourseSource(curriculum));
   console.log(`Wrote ${out.pathname}`);
+  const catalog = new URL("../packages/core/src/learn-catalog-default.ts", import.meta.url);
+  writeFileSync(catalog, launchCatalogSource(curriculum));
+  console.log(`Wrote ${catalog.pathname}`);
 }
