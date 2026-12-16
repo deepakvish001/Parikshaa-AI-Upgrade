@@ -5,6 +5,7 @@ import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_LEARN_CONFIG, type LearnConfig } from "@parikshaa/core/browser";
 import { ConsoleError, type ConsoleClient, type LearnSettingsView } from "../api.ts";
+import { promoHidden, screenOfAddress } from "./LearnPromos.tsx";
 import { LearnSettings } from "./LearnSettings.tsx";
 
 /** The console's "Learn settings" (migration 0097), against a stub of its client. */
@@ -171,6 +172,34 @@ describe("Learn settings", () => {
     expect(config.promos).toEqual([
       { id: "card-1", enabled: true, screen: "plan", title: "Make a plan that fits your days", body: "Pick a deadline.", cta: { label: "Build my plan", to: "plan" }, count: "plans" },
     ]);
+  });
+
+  it("(TP1 L5a) warns when the screen the button opens is off, as Learn then hides the card", async () => {
+    show(stub());
+    const promos = await screen.findByRole("region", { name: "Promo cards" });
+    const p = within(promos);
+    await userEvent.click(p.getByRole("button", { name: "Add a card" }));
+    const f = within(p.getByRole("group", { name: "Card 1: New card" }));
+    await userEvent.selectOptions(f.getByLabelText("Screen"), "aaj");
+    expect(f.queryByText(/is not on, so learners do not see this card/)).toBeNull();
+    await userEvent.type(f.getByLabelText("Button"), "Make your plan");
+    await userEvent.type(f.getByLabelText("Button opens (a Learn address)"), "plan");
+    expect(f.getByText("My plan (where the button goes) is not on, so learners do not see this card.")).toBeInTheDocument();
+    await userEvent.clear(f.getByLabelText("Button opens (a Learn address)"));
+    await userEvent.type(f.getByLabelText("Button opens (a Learn address)"), "problems/two-sum");
+    expect(f.queryByText(/so learners do not see this card/)).toBeNull();
+  });
+
+  it("(TP1 L5a) reads a button's address the way Learn does", () => {
+    expect(screenOfAddress("practice?topic=dp")).toBe("practice");
+    expect(screenOfAddress("course/cpp")).toBe("courses");
+    expect(screenOfAddress("problems/two-sum")).toBe("");
+    const screens = Object.fromEntries(DEFAULT_LEARN_CONFIG.screens.map((s) => [s.id, s.id])) as Parameters<typeof promoHidden>[1];
+    const on = (id: string) => id === "aaj" || id === "practice";
+    const card = { id: "c", enabled: true, screen: "aaj" as const, title: "T", body: "", count: null };
+    expect(promoHidden({ ...card, cta: { label: "Go", to: "practice?topic=dp" } }, screens, on)).toEqual([]);
+    expect(promoHidden({ ...card, cta: { label: "Go", to: "nowhere" } }, screens, on)).toEqual(['The button opens "nowhere", which is not a Learn screen, so learners do not see this card.']);
+    expect(promoHidden({ ...card, screen: "plan", cta: { label: "Go", to: "sql" } }, screens, on)).toEqual(["plan is not on, so learners do not see this card.", "sql (where the button goes) is not on, so learners do not see this card."]);
   });
 
   it("(TP1 L5a) stops at six cards", async () => {

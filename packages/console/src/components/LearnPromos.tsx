@@ -37,6 +37,30 @@ function moved<T>(list: readonly T[], index: number, by: -1 | 1): readonly T[] {
   return next;
 }
 
+/**
+ * The screen a Learn address opens, read the way Learn reads it (web learn/dash.ts `screenOfAddress`):
+ * `practice?topic=dp` is practice's, `course/cpp` is Courses'; a problem or a lesson always opens ("").
+ */
+export function screenOfAddress(to: string): string {
+  const head = to.split(/[/?#]/, 1)[0] ?? "";
+  return head === "course" ? "courses" : head === "problems" || head === "lessons" ? "" : head;
+}
+
+/**
+ * Why learners would not see a card, in the order Learn checks (web learn/promo-card.tsx `shownPromos`): its own
+ * screen is off, or the screen its button opens is off or is not a Learn screen. Empty: nothing stops it.
+ */
+export function promoHidden(promo: PromoSetting, screens: Readonly<Record<LearnScreenId, string>>, on: (id: string) => boolean): readonly string[] {
+  const why: string[] = [];
+  if (!on(promo.screen)) why.push(`${screens[promo.screen]} is not on, so learners do not see this card.`);
+  const to = promo.cta?.to ?? "";
+  const opens = to === "" ? "" : screenOfAddress(to);
+  if (opens === "" || opens === promo.screen) return why;
+  if (!(opens in screens)) why.push(`The button opens "${to}", which is not a Learn screen, so learners do not see this card.`);
+  else if (!on(opens)) why.push(`${screens[opens as LearnScreenId]} (where the button goes) is not on, so learners do not see this card.`);
+  return why;
+}
+
 const replaced = <T,>(list: readonly T[], index: number, item: T): readonly T[] => list.map((x, i) => (i === index ? item : x));
 const without = <T,>(list: readonly T[], index: number): readonly T[] => list.filter((_, i) => i !== index);
 
@@ -93,7 +117,7 @@ export function LearnLists({ draft, setDraft, screens }: { readonly draft: Draft
 function Promos({ draft, setDraft, screens }: { readonly draft: Draft; readonly setDraft: SetDraft; readonly screens: Readonly<Record<LearnScreenId, string>> }) {
   const promos = draft.promos;
   const set = (next: readonly PromoSetting[]) => setDraft({ ...draft, promos: next });
-  const screenOn = (id: LearnScreenId) => draft.screens.find((s) => s.id === id)?.state === "on";
+  const on = (id: string) => draft.screens.find((s) => s.id === id)?.state === "on";
   return (
     <section className="card" aria-label="Promo cards">
       <div className="bar">
@@ -114,7 +138,7 @@ function Promos({ draft, setDraft, screens }: { readonly draft: Draft; readonly 
           index={i}
           count={promos.length}
           screens={screens}
-          screenOn={screenOn(promo.screen)}
+          hidden={promoHidden(promo, screens, on)}
           onChange={(next) => set(replaced(promos, i, next))}
           onMove={(by) => set(moved(promos, i, by))}
           onRemove={() => set(without(promos, i))}
@@ -140,7 +164,7 @@ function PromoEditor({
   index,
   count,
   screens,
-  screenOn,
+  hidden,
   onChange,
   onMove,
   onRemove,
@@ -149,7 +173,8 @@ function PromoEditor({
   readonly index: number;
   readonly count: number;
   readonly screens: Readonly<Record<LearnScreenId, string>>;
-  readonly screenOn: boolean;
+  /** Why learners would not see it (promoHidden); empty while nothing stops it. */
+  readonly hidden: readonly string[];
   readonly onChange: (next: PromoSetting) => void;
   readonly onMove: (by: -1 | 1) => void;
   readonly onRemove: () => void;
@@ -176,7 +201,7 @@ function PromoEditor({
         </label>
         <label>
           Screen
-          <select value={promo.screen} onChange={(e) => onChange({ ...promo, screen: e.target.value as LearnScreenId })} aria-describedby={screenOn ? undefined : `${id}-off`}>
+          <select value={promo.screen} onChange={(e) => onChange({ ...promo, screen: e.target.value as LearnScreenId })} aria-describedby={hidden.length === 0 ? undefined : `${id}-off`}>
             {(Object.keys(screens) as LearnScreenId[]).map((s) => (
               <option key={s} value={s}>
                 {screens[s]}
@@ -196,10 +221,12 @@ function PromoEditor({
           </select>
         </label>
       </div>
-      {screenOn ? null : (
-        <p className="notice" id={`${id}-off`}>
-          {screens[promo.screen]} is not on, so learners do not see this card.
-        </p>
+      {hidden.length === 0 ? null : (
+        <div className="notice" id={`${id}-off`}>
+          {hidden.map((why) => (
+            <p key={why}>{why}</p>
+          ))}
+        </div>
       )}
       <label>
         Words
@@ -238,7 +265,7 @@ function Topics({ draft, setDraft }: { readonly draft: Draft; readonly setDraft:
         </span>
       </div>
       <p className="notice">
-        The topics Today lists, in this order, each opening the practice list on its tag. With none here, Learn lists the topics most practised in the last 30 days. A topic with no published problem
+        The topics Today lists, in this order, each opening the practice list on its tag. With none here, Learn lists the patterns (below) most practised in the last 30 days. A topic with no published problem
         is left out. Shown while Practice is on.
       </p>
       {topics.length === 0 ? null : (
