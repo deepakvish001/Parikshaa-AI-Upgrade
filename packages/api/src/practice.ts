@@ -439,6 +439,8 @@ export class PracticeService {
   #companies: ProblemCompanies = async () => new Map();
   /** Today's problem of the day's id (Prep's), or null. */
   #potdToday: (site: PracticeSite) => Promise<string | null> = async () => null;
+  /** Whether the site serves the author's hints: its tutor switch (Plus settings), on by default as there. */
+  #hintsOn: (site: PracticeSite) => Promise<boolean> = async () => true;
   readonly #now: () => number;
   /** Where a problem's tests are, when they are not in its row (test-sets.ts). */
   readonly #tests: TestSets;
@@ -656,14 +658,19 @@ export class PracticeService {
     const localized = want === undefined ? null : localizeProblem(found.problem, want);
     const problem = localized?.value ?? found.problem;
     const contest = found.contest;
-    const [stats, mine, companies, potd] = await Promise.all([
+    const [stats, mine, companies, potd, inContest, hintsOn] = await Promise.all([
       this.#store.problemStats(site.orgId),
       this.#mine(site, learner, problem),
       this.#companies(site, learner),
       this.#potdToday(site).catch(() => null),
+      this.#inRunningContest(site, problem),
+      this.#hintsOn(site),
     ]);
     const s = stats.find((x) => x.problemId === problem.id);
     const running = this.#running(contest);
+    // The extras close while ANY contest that includes the problem runs, opened from it or not: the tutor's rule
+    // (sahayak.ts #problem), so the problem page is no way round it.
+    const closed = running || inContest;
     const editorialOpen = this.#editorialOpen(problem, contest, mine);
     const editorial = editorialOpen ? problem.editorial : null;
     const question = candidateQuestion(problem.question);
@@ -674,7 +681,9 @@ export class PracticeService {
       editorialOpen ? this.#visuals.list(site.orgId, { kind: "problem", id: problem.id }) : [],
       this.#pictures(site, problem, [...questionTexts(question), editorial], questionFigures(question), problemMediaAccess(problem, editorialOpen), learner, lang),
     ]);
-    const extras = publicExtras({ ...EMPTY_PROBLEM_EXTRAS, hints: problem.hint.trim() === "" ? [] : [problem.hint] }, { editorialOpen, contestRunning: running });
+    // The author's hint is served only where tutor/hint would give it: the site's tutor switch on (`hintsOn`).
+    const hint = hintsOn && problem.hint.trim() !== "" ? [problem.hint] : [];
+    const extras = publicExtras({ ...EMPTY_PROBLEM_EXTRAS, hints: hint }, { editorialOpen, contestRunning: closed });
     // Last, after every lock (D9): the markers of what is listed for a reader that draws them, else each one's alt.
     const served = (md: string) => servedMarkdown(md, { visuals, media }, lang, reading.embeds === true);
     return {
@@ -695,7 +704,7 @@ export class PracticeService {
       // Seam (S0b): the author's first hint as the only rung, nothing else yet. Lane L4a projects the extras at
       // publish (0100) and serves them here through publicExtras, with similar problems and reactions.
       level: null,
-      companies: running ? [] : (companies.get(problem.id)?.companies ?? []),
+      companies: closed ? [] : (companies.get(problem.id)?.companies ?? []),
       hints: extras.hints,
       hintCount: extras.hintCount,
       predict: extras.predict,
@@ -706,7 +715,7 @@ export class PracticeService {
       video: extras.video,
       similar: [],
       reactions: { up: null, mine: 0 },
-      isPotd: !running && potd === problem.id,
+      isPotd: !closed && potd === problem.id,
       ...(localized === null ? {} : { textLanguage: localized.served, textLanguages: localized.available }),
     };
   }
@@ -727,6 +736,12 @@ export class PracticeService {
   /** The learner's submissions of a problem, newest first (500 at most); none for a visitor who has not signed in. */
   #mine(site: PracticeSite, learner: Learner | null, problem: PracticeProblem): Promise<readonly Submission[]> {
     return this.#store.submissions(practiceLearner(site.orgId, learner?.id ?? null), { problemId: problem.id, limit: 500 });
+  }
+
+  /** Whether any contest that includes the problem is running now, whichever page it was opened from. */
+  async #inRunningContest(site: PracticeSite, problem: PracticeProblem): Promise<boolean> {
+    const now = this.#now();
+    return (await this.#store.contests(practiceStaff(site.orgId))).some((c) => c.problemIds.includes(problem.id) && stateOf(c, now) === "running");
   }
 
   /** Whether the problem was opened from a contest that is running now. */
@@ -774,12 +789,17 @@ export class PracticeService {
     this.#people = people;
   }
 
-  /** Where a problem's companies come from, for the list's filter. */
   /** Where today's problem of the day comes from (Prep), for a problem page's tag. */
   usePotd(potdToday: (site: PracticeSite) => Promise<string | null>): void {
     this.#potdToday = potdToday;
   }
 
+  /** Whether a site serves the author's hints on a problem's page: the tutor switch tutor/hint obeys (Plus settings). */
+  useHintsOn(hintsOn: (site: PracticeSite) => Promise<boolean>): void {
+    this.#hintsOn = hintsOn;
+  }
+
+  /** Where a problem's companies come from, for the list's filter. */
   useCompanies(companies: ProblemCompanies): void {
     this.#companies = companies;
   }

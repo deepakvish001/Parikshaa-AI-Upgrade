@@ -356,6 +356,8 @@ export function assemble(o: AssembleOptions): {
   const people = (orgId: Parameters<PrepCommunity["people"]>[0], ids: readonly string[]) => prepCommunity.people(orgId, ids);
   practice.usePeople(people);
   practice.useCompanies((site, learner) => prepCommunity.problemCompanies(site, learner));
+  // The author's hint on a problem's page obeys the tutor switch, as tutor/hint does.
+  practice.useHintsOn(async (site) => (await prepPlus.settings(site.orgId)).tutorEnabled);
   const prepService = new PrepService({ practice: practiceStore, store: prepStore, plus: prepPlus, settings: (orgId) => learnSettings.config(orgId), companyProblems: (site, learner) => prepCommunity.targetProblems(site, learner), planLate: (site, learner, plan) => prepEngage.queueLate(site, learner, plan), warn: (line) => app.log.warn(line), media: learnPictures });
   prepService.usePeople(people);
   practice.usePotd((site) => prepService.potdToday(site));

@@ -23,7 +23,7 @@ let owner: string;
 let viewer: string;
 const problems: Record<string, { id: string; slug: string }> = {};
 
-type Method = "GET" | "POST" | "PUT" | "DELETE";
+type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 function call(method: Method, token: string | null, url: string, payload?: object) {
   const headers = token === null ? {} : bearer(token);
   return payload === undefined ? app.inject({ method, url, headers }) : app.inject({ method, url, headers, payload });
@@ -215,6 +215,38 @@ describe("a problem's page and engagement", () => {
     expect(page).toMatchObject({ level: null, companies: [], hints: [], hintCount: 0, predict: null, doubts: [], facts: [], followUps: [], approaches: [], video: null, similar: [], reactions: { up: null, mine: 0 }, isPotd: false });
     await ok("PUT", owner, "/practice-admin/potd/2026-10-05", { problemId: problems.arrays!.id }, 200);
     expect((await ok("GET", null, `${S}/problems/${problems.arrays!.slug}`)).isPotd).toBe(true);
+  });
+
+  it("serves the author's hint free, but not while a contest that includes it runs, nor with the tutor switched off", async () => {
+    const slug = problems.arrays!.slug;
+    await ok("PATCH", owner, `/practice-admin/problems/${problems.arrays!.id}`, { hint: "Think about stability." }, 200);
+    const asha = await signUp();
+    for (const token of [null, asha]) {
+      expect(await ok("GET", token, `${S}/problems/${slug}`)).toMatchObject({ hints: ["Think about stability."], hintCount: 1 });
+    }
+    // A contest that includes it, running now: closed on the page opened from it and on the page opened without it,
+    // as tutor/hint is.
+    await ok("PUT", owner, "/practice-admin/potd/2026-10-05", { problemId: problems.arrays!.id }, 200);
+    const contest = await ok("POST", owner, "/practice-admin/contests", {
+      title: "Weekly",
+      description: "",
+      startsAt: new Date(clock - 60_000).toISOString(),
+      endsAt: new Date(clock + 3_600_000).toISOString(),
+      problemIds: [problems.arrays!.id],
+    });
+    for (const token of [null, asha]) {
+      for (const url of [`${S}/problems/${slug}`, `${S}/problems/${slug}?contest=${contest.slug}`]) {
+        expect(await ok("GET", token, url), url).toMatchObject({ hints: [], hintCount: 0, companies: [], isPotd: false });
+      }
+    }
+    expect((await call("POST", asha, `${S}/problems/${slug}/tutor/hint`, { replyIn: "en" })).json()).toMatchObject({ error: "tutor_closed" });
+    // Once it ends the hint is back; with the tutor switched off it is gone, as tutor/hint is.
+    clock += 2 * 3_600_000;
+    await ok("PUT", owner, "/practice-admin/potd/2026-10-05", { problemId: problems.search!.id }, 200);
+    expect(await ok("GET", asha, `${S}/problems/${slug}`)).toMatchObject({ hints: ["Think about stability."], hintCount: 1 });
+    await ok("PUT", owner, "/practice-admin/plus", { tutorEnabled: false }, 200);
+    expect(await ok("GET", asha, `${S}/problems/${slug}`)).toMatchObject({ hints: [], hintCount: 0 });
+    expect((await call("POST", asha, `${S}/problems/${slug}/tutor/hint`, { replyIn: "en" })).json()).toMatchObject({ error: "unavailable" });
   });
 
   it("declares predict, reactions and peer solutions with their refusals", async () => {
