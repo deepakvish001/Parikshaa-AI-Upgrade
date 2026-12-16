@@ -72,7 +72,11 @@ export function Reactions({ kind, slug, view, next, className }: ReactionsProps)
   // The press on show until the page's view catches up (or the API refuses it).
   const [shown, setShown] = useState<{ readonly from: ReactionView; readonly now: ReactionView } | null>(null);
   const now = shown !== null && shown.from === served ? shown.now : served;
+  // While a press is on its way the buttons only say they are busy (aria-disabled): a real `disabled` would drop the
+  // focus of a keyboard or screen-reader learner to the page's top.
+  const busy = react.isPending;
   const press = (value: Exclude<Value, 0>) => {
+    if (busy) return;
     if (!signedIn) {
       go(`signin?next=${encodeURIComponent(next)}`);
       return;
@@ -91,7 +95,7 @@ export function Reactions({ kind, slug, view, next, className }: ReactionsProps)
   const count = now.up;
   return (
     <div className={`rx${className === undefined ? "" : ` ${className}`}`} role="group" aria-label={t(RX.group)}>
-      <button type="button" className={`ln-btn ln-btn-sm ln-btn-ghost rx-btn${now.mine === 1 ? " rx-on" : ""}`} aria-pressed={now.mine === 1} title={t(RX.like)} disabled={!online || react.isPending} onClick={() => press(1)}>
+      <button type="button" className={`ln-btn ln-btn-sm ln-btn-ghost rx-btn${now.mine === 1 ? " rx-on" : ""}`} aria-pressed={now.mine === 1} title={t(RX.like)} disabled={!online} aria-disabled={busy || undefined} onClick={() => press(1)}>
         <ThumbsUp aria-hidden="true" />
         <span className="ln-sr">{t(RX.like)}</span>
         {count === null ? null : (
@@ -101,7 +105,7 @@ export function Reactions({ kind, slug, view, next, className }: ReactionsProps)
           </>
         )}
       </button>
-      <button type="button" className={`ln-btn ln-btn-sm ln-btn-ghost rx-btn${now.mine === -1 ? " rx-on" : ""}`} aria-pressed={now.mine === -1} title={t(RX.dislike)} disabled={!online || react.isPending} onClick={() => press(-1)}>
+      <button type="button" className={`ln-btn ln-btn-sm ln-btn-ghost rx-btn${now.mine === -1 ? " rx-on" : ""}`} aria-pressed={now.mine === -1} title={t(RX.dislike)} disabled={!online} aria-disabled={busy || undefined} onClick={() => press(-1)}>
         <ThumbsDown aria-hidden="true" />
         <span className="ln-sr">{t(RX.dislike)}</span>
       </button>

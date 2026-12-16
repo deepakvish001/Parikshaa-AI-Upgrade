@@ -105,6 +105,27 @@ describe("like and dislike", () => {
     expect(group()).not.toHaveTextContent(/\d/);
   });
 
+  it("keeps a keyboard learner's focus on the button while the press is on its way, and takes no second press", async () => {
+    let answer: (() => void) | undefined;
+    api.routes[ROUTE] = () =>
+      new Promise((done) => {
+        answer = () => done({ body: { up: 13, mine: 1 } });
+      });
+    draw({ up: 12, mine: 0 });
+    const like = within(group()).getByRole("button", { name: /^Like, 12 likes$/ });
+    like.focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(like).toHaveAttribute("aria-disabled", "true"));
+    expect(like).not.toBeDisabled();
+    expect(document.activeElement).toBe(like);
+    await userEvent.keyboard("{Enter}");
+    expect(api.calls.filter((c) => c.method === "PUT")).toHaveLength(1);
+    act(() => answer?.());
+    await waitFor(() => expect(like).not.toHaveAttribute("aria-disabled"));
+    expect(like).toHaveAttribute("aria-pressed", "true");
+    expect(document.activeElement).toBe(like);
+  });
+
   it("puts a refused press back and says so", async () => {
     api.routes[ROUTE] = () => ({ status: 501, body: { error: "not_built" } });
     const { notify } = draw({ up: 50, mine: 0 });
