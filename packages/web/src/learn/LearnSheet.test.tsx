@@ -5,7 +5,7 @@ import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TrackView } from "../practice/client.ts";
 import { bilingual, DSA, fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
-import { CATALOG, SHEET } from "./fixtures-tp1.ts";
+import { CATALOG, SHEET, SHEET_CARD } from "./fixtures-tp1.ts";
 import { FM } from "./focus-mode.tsx";
 import { filtersFrom, filtersQuery, fromTrack, SH } from "./LearnSheet.tsx";
 import { keptView, viewKey } from "./learn-mode.ts";
@@ -236,7 +236,7 @@ describe("a catalog sheet (0099)", () => {
     const lessonRow = screen.getByRole("link", { name: "How to learn coding" }).closest("tr")!;
     expect(lessonRow).toHaveClass("ls-is-done");
     expect(within(lessonRow).getByRole("checkbox", { name: "Mark How to learn coding done" })).toBeChecked();
-    expect(within(lessonRow).getByRole("link", { name: "How to learn coding" })).toHaveAttribute("href", `/practice/${SITE}/lessons/how-to-learn-coding?track=dsa-cp`);
+    expect(within(lessonRow).getByRole("link", { name: "How to learn coding" })).toHaveAttribute("href", `/practice/${SITE}/lessons/how-to-learn-coding?track=dsa-cp&seq=dsa-cp`);
     expect(within(lessonRow).getAllByText(SH.none).length).toBeGreaterThan(0);
     // Every cell named for a phone's card.
     expect(hello.querySelectorAll("td[data-label]")).toHaveLength(6);
@@ -269,7 +269,17 @@ describe("a catalog sheet (0099)", () => {
     // Random unsolved: the first item still to do (Math.random 0): exact-output.
     vi.spyOn(Math, "random").mockReturnValue(0);
     await userEvent.click(screen.getByRole("button", { name: SH.random }));
-    expect(window.location.pathname).toBe(`/practice/${SITE}/problems/exact-output`);
+    expect(`${window.location.pathname}${window.location.search}`).toBe(`/practice/${SITE}/problems/exact-output?seq=dsa-cp`);
+  });
+
+  it("a hand-picked sheet (its slug not its track's) keeps itself in every row, Next and Random unsolved", async () => {
+    api.routes["GET /practice/demo/catalog"] = bilingual({ ...CATALOG, sheets: [...CATALOG.sheets, { ...SHEET_CARD, slug: "blind-75", title: "Blind 75" }] });
+    api.routes["GET /practice/demo/catalog/sheets/blind-75"] = bilingual({ ...SHEET, slug: "blind-75", title: "Blind 75" });
+    await openList("/sheet/blind-75");
+    // A lesson row goes back to this sheet (`?seq=blind-75`), not to its track's own sheet (dsa-cp).
+    expect(screen.getByRole("link", { name: "How to learn coding" })).toHaveAttribute("href", `/practice/${SITE}/lessons/how-to-learn-coding?track=dsa-cp&seq=blind-75`);
+    expect(screen.getByRole("link", { name: "Hello, world" })).toHaveAttribute("href", `/practice/${SITE}/problems/hello-world?seq=blind-75`);
+    expect(screen.getByRole("link", { name: SH.nextProblem })).toHaveAttribute("href", `/practice/${SITE}/problems/exact-output?seq=blind-75`);
   });
 
   it("ticks a lesson done and saves a problem to Bookmarks", async () => {

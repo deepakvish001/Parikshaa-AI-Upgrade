@@ -511,9 +511,12 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
       return now;
     });
 
+  // Where an item opens from this sheet (its rows, "Random unsolved", Next, Focus mode): a catalog sheet's
+  // items carry the sheet (`?seq=`), so the item's way back and its previous/next follow the sheet; a track's
+  // items go by the track's own order (`?track=`).
+  const openPath = (item: Pick<SheetItem, "kind" | "slug">) => (model.catalog ? sheetStepPath(item, model.slug, model.track) : itemPath(item, model.track));
+
   // ---- Focus mode ----
-  // A catalog sheet's own order (`?seq=`); a track's is the order its items already go by (`?track=`).
-  const focusPath = (item: Pick<SheetItem, "kind" | "slug">) => (model.catalog ? sheetStepPath(item, model.slug, model.track) : itemPath(item, model.track));
   // This tab has already gone into Focus mode from this sheet: coming back (Back, or the list link) stays on the list.
   const focusOpenedKey = `parikshaa.learn.${site}.focus-opened.${model.slug}`;
   const markFocusOpened = () => {
@@ -527,7 +530,7 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
     const first = next ?? items[0];
     if (first === undefined) return;
     markFocusOpened();
-    go(focusPath(first));
+    go(openPath(first));
   };
   const [asking, setAsking] = useState(() => model.catalog && items.length > 0 && shouldAsk(site, model.slug));
   const choose = (view: LearnView, remember: boolean) => {
@@ -553,7 +556,7 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
     } catch {
       return;
     }
-    go(focusPath(next), true);
+    go(openPath(next), true);
     // Once, on opening.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -586,7 +589,7 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
   const random = () => {
     const pick = pickUnsolved(items);
     if (pick === null) notify({ tone: "info", text: SH.noneLeft });
-    else go(itemPath(pick, model.track));
+    else go(openPath(pick));
   };
   const knowMore = () => {
     aboutRef.current?.scrollIntoView?.({ block: "start" });
@@ -716,7 +719,7 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
               {next.tier === null ? "" : ` · ${levelOf.get(next.tier)?.label ?? ""}`} · {fill(SH.minutes, { n: next.estMinutes })}
             </span>
           </div>
-          <ScreenLink to={itemPath(next, model.track)} className="ln-btn ln-btn-pri">
+          <ScreenLink to={openPath(next)} className="ln-btn ln-btn-pri">
             {next.kind === "lesson" ? SH.nextLesson : SH.nextProblem}
             <ArrowRight aria-hidden="true" />
           </ScreenLink>
@@ -861,7 +864,7 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
                                     <Row
                                       key={`${item.kind}-${item.slug}`}
                                       item={item}
-                                      track={model.track}
+                                      to={openPath(item)}
                                       levelName={item.tier !== null ? (levelOf.get(item.tier)?.label ?? null) : item.difficulty === null ? null : config.levelNames[item.difficulty]}
                                       signedIn={signedIn}
                                       noted={noted.has(`${item.kind}:${item.slug}`)}
@@ -904,7 +907,7 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
 
 function Row({
   item,
-  track,
+  to,
   levelName,
   signedIn,
   noted,
@@ -914,7 +917,8 @@ function Row({
   onSave,
 }: {
   readonly item: SheetItem;
-  readonly track: string | null;
+  /** Where the row's title opens (the sheet's `openPath`). */
+  readonly to: string;
   readonly levelName: string | null;
   readonly signedIn: boolean;
   readonly noted: boolean;
@@ -937,7 +941,7 @@ function Row({
       </td>
       <th scope="row" className="ls-c-title">
         <span className={`ls-kind ${item.kind === "lesson" ? "ls-k-lesson" : "ls-k-problem"}`}>{item.kind === "lesson" ? SH.lesson : SH.problem}</span>
-        <ScreenLink to={itemPath(item, track)} className="ls-link">
+        <ScreenLink to={to} className="ls-link">
           {item.title}
         </ScreenLink>
       </th>
