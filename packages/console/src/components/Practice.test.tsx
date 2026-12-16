@@ -372,7 +372,8 @@ describe("TP1's content pages (S0c stubs)", () => {
     await waitFor(() => expect(client.learnSettings).toHaveBeenCalled());
     expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog"]);
     await userEvent.click(within(tabs).getByRole("tab", { name: "Content" }));
-    expect(await screen.findByText(/The content manager opens soon/)).toBeInTheDocument();
+    // Built by lane L6 (content-manager.test.tsx): its own page, whatever the stub client answers.
+    expect(await screen.findByRole("region", { name: "Content" })).toBeInTheDocument();
     await userEvent.click(within(tabs).getByRole("tab", { name: "Catalog" }));
     expect(await screen.findByText(/The catalog builder opens soon/)).toBeInTheDocument();
   });

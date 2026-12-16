@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { ConsoleError, type ConsoleClient, type ContentKey, type ContentProblem, type ContentUpload, type ContentUploadItem } from "../api.ts";
 import { LearnAdminApi, type ContentDraftSaved, type ContentGateProblem, type ContentItemDetail } from "../learn-admin-api.ts";
 import { Banner, SkeletonRows, StatBar } from "./kit.tsx";
@@ -373,5 +374,63 @@ export function UploadReport({ client, id, publish: may, pollMs }: { client: Con
         </p>
       ) : null}
     </section>
+  );
+}
+
+/**
+ * A list's search and filters in one row (mock akit `Toolbar`), here and not in content-kit.tsx so the practice chunk does not grow: a labelled search box, then the list's own labelled
+ * selects and filter buttons. Wraps on a narrow screen. Not ContestKit's (contest files stay as they are).
+ */
+export function Toolbar({
+  label,
+  search,
+  children,
+}: {
+  readonly label: string;
+  readonly search: { readonly label: string; readonly value: string; readonly placeholder?: string; readonly onChange: (value: string) => void };
+  readonly children?: ReactNode;
+}) {
+  return (
+    <div className="filter-toolbar" role="search" aria-label={label}>
+      <label className="search">
+        <span className="visually-hidden">{search.label}</span>
+        <Search aria-hidden="true" className="inline-icon" />
+        <input type="search" value={search.value} placeholder={search.placeholder} onChange={(e) => search.onChange(e.target.value)} />
+      </label>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Pages of a list read a page at a time (a keyset: no total, no jumping): which page this is, how many it shows, and
+ * the previous and next pages. Each button says where it goes; one with nowhere to go is switched off.
+ */
+export function Pager({
+  label,
+  page,
+  shown,
+  onPrevious,
+  onNext,
+}: {
+  readonly label: string;
+  readonly page: number;
+  readonly shown: number;
+  readonly onPrevious: (() => void) | null;
+  readonly onNext: (() => void) | null;
+}) {
+  return (
+    <nav className="pager" aria-label={label}>
+      <span className="notice">
+        Page {page}, {shown} shown
+      </span>
+      <span className="grow" />
+      <button type="button" className="quiet" disabled={onPrevious === null} onClick={() => onPrevious?.()}>
+        <ChevronLeft aria-hidden="true" className="inline-icon" /> Previous
+      </button>
+      <button type="button" className="quiet" disabled={onNext === null} onClick={() => onNext?.()}>
+        Next <ChevronRight aria-hidden="true" className="inline-icon" />
+      </button>
+    </nav>
   );
 }

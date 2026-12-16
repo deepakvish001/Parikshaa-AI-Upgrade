@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { ChevronLeft, ChevronRight, KeyRound, Lock, MailWarning, Search } from "lucide-react";
+import { KeyRound, Lock, MailWarning } from "lucide-react";
 import { Banner } from "./kit.tsx";
 import { CONFIRMED_EMAIL, NEEDS, TWO_STEP, waitsOnTwoStep, type Allowed } from "./admin-kit.tsx";
 
@@ -98,62 +98,4 @@ export function showingNote(publish: Allowed): string | null {
   if (publish === "yes") return null;
   if (publish === "email") return `${CONFIRMED_EMAIL} to change what learners see.`;
   return waitsOnTwoStep(publish) ? `${TWO_STEP} to change what learners see.` : `Showing or hiding it needs: ${NEEDS.publish}.`;
-}
-
-/**
- * A list's search and filters in one row (mock akit `Toolbar`): a labelled search box, then the list's own labelled
- * selects and filter buttons. Wraps on a narrow screen. Not ContestKit's (contest files stay as they are).
- */
-export function Toolbar({
-  label,
-  search,
-  children,
-}: {
-  readonly label: string;
-  readonly search: { readonly label: string; readonly value: string; readonly placeholder?: string; readonly onChange: (value: string) => void };
-  readonly children?: ReactNode;
-}) {
-  return (
-    <div className="filter-toolbar" role="search" aria-label={label}>
-      <label className="search">
-        <span className="visually-hidden">{search.label}</span>
-        <Search aria-hidden="true" className="inline-icon" />
-        <input type="search" value={search.value} placeholder={search.placeholder} onChange={(e) => search.onChange(e.target.value)} />
-      </label>
-      {children}
-    </div>
-  );
-}
-
-/**
- * Pages of a list read a page at a time (a keyset: no total, no jumping): which page this is, how many it shows, and
- * the previous and next pages. Each button says where it goes; one with nowhere to go is switched off.
- */
-export function Pager({
-  label,
-  page,
-  shown,
-  onPrevious,
-  onNext,
-}: {
-  readonly label: string;
-  readonly page: number;
-  readonly shown: number;
-  readonly onPrevious: (() => void) | null;
-  readonly onNext: (() => void) | null;
-}) {
-  return (
-    <nav className="pager" aria-label={label}>
-      <span className="notice">
-        Page {page}, {shown} shown
-      </span>
-      <span className="grow" />
-      <button type="button" className="quiet" disabled={onPrevious === null} onClick={() => onPrevious?.()}>
-        <ChevronLeft aria-hidden="true" className="inline-icon" /> Previous
-      </button>
-      <button type="button" className="quiet" disabled={onNext === null} onClick={() => onNext?.()}>
-        Next <ChevronRight aria-hidden="true" className="inline-icon" />
-      </button>
-    </nav>
-  );
 }

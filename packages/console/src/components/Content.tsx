@@ -4,8 +4,8 @@ import { FilePlus2, Files, SearchX } from "lucide-react";
 import { PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import type { ConsoleClient } from "../api.ts";
 import type { ContentItemFilter, ContentItemRow, ContentItemState } from "../learn-admin-api.ts";
-import { Gate, NEEDS, Pager, Toolbar, type ContentCan } from "./content-kit.tsx";
-import { failure, LangPills, OfflineNote, STATE_TONE, STATE_WORDS, TYPE_WORDS, useLearnAdmin, useOnline, when } from "./content-shared.tsx";
+import { Gate, NEEDS, type ContentCan } from "./content-kit.tsx";
+import { failure, LangPills, OfflineNote, Pager, STATE_TONE, STATE_WORDS, Toolbar, TYPE_WORDS, useLearnAdmin, useOnline, when } from "./content-shared.tsx";
 import { Banner, EmptyState, FigureStrip, SkeletonRows } from "./kit.tsx";
 
 /** A content item's address in the content manager: its namespace (`problem`: DSA, SQL, MCQ and the rest; `lesson`) and slug. */
