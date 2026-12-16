@@ -1569,7 +1569,7 @@ export class PrepService {
 
   async potdSchedule(orgId: OrgId) {
     const today = this.#today();
-    return { today, days: await this.#store.potd(practiceStaff(orgId), addDays(today, -30), addDays(today, 60)) };
+    return { today, days: await this.#store.potd(practiceStaff(orgId), addDays(today, -POTD_WINDOW.back), addDays(today, POTD_WINDOW.ahead)) };
   }
 
   async setPotd(orgId: OrgId, day: string, problemId: string | null): Promise<void> {
@@ -1581,7 +1581,50 @@ export class PrepService {
     }
     await this.#store.setPotd(orgId, day, problemId);
   }
+
+  /**
+   * The console's bulk fill (TP1 L5b): from `from` for `days` days, each day without a problem of the day takes the
+   * next of `problemIds` (in their order, each once); a day already set keeps its problem and is answered as skipped.
+   * The days stay in the schedule's window (30 days back to 60 ahead, as potdSchedule shows); every problem must be
+   * one of the site's, published. Stops when the list runs out.
+   */
+  async fillPotd(orgId: OrgId, from: string, days: number, problemIds: readonly string[]): Promise<{ set: { day: string; problemId: string }[]; skipped: string[] }> {
+    if (!DAY.test(from) || Number.isNaN(Date.parse(`${from}T00:00:00Z`)) || addDays(from, 0) !== from) throw new PracticeError("invalid", "A day is written YYYY-MM-DD");
+    if (!Number.isInteger(days) || days < 1 || days > POTD_FILL_MAX_DAYS) throw new PracticeError("invalid", `Fill 1 to ${POTD_FILL_MAX_DAYS} days at a time`);
+    const today = this.#today();
+    const to = addDays(from, days - 1);
+    if (from < addDays(today, -POTD_WINDOW.back) || to > addDays(today, POTD_WINDOW.ahead)) {
+      throw new PracticeError("invalid", `The days must be between ${addDays(today, -POTD_WINDOW.back)} and ${addDays(today, POTD_WINDOW.ahead)}`);
+    }
+    const wanted = [...new Set(problemIds)];
+    if (wanted.length === 0) throw new PracticeError("invalid", "Give at least one problem");
+    const found = new Map((await this.#practice.problemBriefsByIds(practiceStaff(orgId), wanted)).map((p) => [p.id, p]));
+    const missing = wanted.find((id) => found.get(id) === undefined);
+    if (missing !== undefined) throw new PracticeError("invalid", `The problem ${missing} is not one of the site's`);
+    const draft = wanted.find((id) => !found.get(id)!.published);
+    if (draft !== undefined) throw new PracticeError("invalid", `The problem of the day must be published: ${found.get(draft)!.title}`);
+    const filled = new Set((await this.#store.potd(practiceStaff(orgId), from, to)).map((d) => d.day));
+    const set: { day: string; problemId: string }[] = [];
+    const skipped: string[] = [];
+    let next = 0;
+    for (let i = 0; i < days && next < wanted.length; i++) {
+      const day = addDays(from, i);
+      if (filled.has(day)) {
+        skipped.push(day);
+        continue;
+      }
+      const problemId = wanted[next++]!;
+      await this.#store.setPotd(orgId, day, problemId);
+      set.push({ day, problemId });
+    }
+    return { set, skipped };
+  }
 }
+
+/** The days staff schedule the problem of the day in: 30 back, 60 ahead (potdSchedule). */
+export const POTD_WINDOW = { back: 30, ahead: 60 } as const;
+/** The most days one bulk fill covers. */
+export const POTD_FILL_MAX_DAYS = 60;
 
 function merge(rewards: readonly Reward[]): Reward {
   return { coins: rewards.reduce((sum, r) => sum + r.coins, 0), reasons: rewards.flatMap((r) => r.reasons) };

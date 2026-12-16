@@ -70,6 +70,7 @@ import { registerMediaAdminRoutes } from "./media-admin-routes.js";
 // ---- TP1 L5a ----
 // ---- end L5a ----
 // ---- TP1 L5b ----
+import { registerPotdFillRoute } from "./prep-routes.js";
 // ---- end L5b ----
 // ---- TP1 L6 ----
 // ---- end L6 ----
@@ -1599,6 +1600,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       // ---- TP1 L5a ----
       // ---- end L5a ----
       // ---- TP1 L5b ----
+      // The problem-of-the-day fill is Prep's (prep-routes.ts); while the seam's stub still answers it, the stub stays.
+      if (prep !== undefined && !routes.hasRoute({ method: "POST", url: "/practice-admin/potd/fill" })) registerPotdFillRoute(routes, { prep, service, staff });
       // ---- end L5b ----
       // ---- TP1 L6 ----
       // ---- end L6 ----
