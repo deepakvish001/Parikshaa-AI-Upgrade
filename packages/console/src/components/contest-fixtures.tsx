@@ -440,6 +440,7 @@ export function fakeApi(overrides: Partial<Record<keyof ContestApi, (...args: ne
     addProblems: async () => c,
     setProblem: async () => c,
     removeProblem: async () => undefined,
+    startPin: async () => ({ pin: "482913", required: true }),
     checkProblem: async () => ({ compiled: true, compileOutput: null, verdict: "accepted", passed: 2, total: 2, cases: [], checkedAt: "2027-01-01T00:00:00.000Z" }),
     rejudge: async () => ({ queued: 3 }),
     schedule: async () => ({ ...c, state: "scheduled" }),

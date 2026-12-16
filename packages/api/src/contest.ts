@@ -636,6 +636,14 @@ export class ContestService {
     return { compiled: true, compileOutput: null, verdict, passed, total: judged.tests.length, cases, checkedAt };
   }
 
+  /** The start PIN for the invigilator's screen (a classroom's), and whether the contest asks for it. */
+  async startPin(actor: Actor, id: string) {
+    this.#require(actor, "contest:read");
+    const contest = await this.#get(actor, id);
+    const exam = await this.#exam(actor.orgId, contest);
+    return { pin: startPinOf(this.#o.secret, contest.id), required: exam.policy.proctoring?.startPin === true };
+  }
+
   // --- staff: scheduling ------------------------------------------------------------------------------------------------------------
 
   /**
@@ -1508,7 +1516,13 @@ export class ContestService {
   async enter(
     access: LearnerAccess,
     slug: string,
-    body: { readonly deviceId: string; readonly consent?: { readonly noticeVersion: number; readonly noticeHash: string } | undefined; readonly camera: boolean; readonly takeover?: boolean | undefined },
+    body: {
+      readonly deviceId: string;
+      readonly consent?: { readonly noticeVersion: number; readonly noticeHash: string } | undefined;
+      readonly camera: boolean;
+      readonly takeover?: boolean | undefined;
+      readonly pin?: string | undefined;
+    },
     from: { readonly ip: string; readonly userAgent: string },
   ) {
     const learner = access.learner;
@@ -1529,6 +1543,9 @@ export class ContestService {
     if (!registration.adultDeclared) {
       const guardian = await this.#contests.guardian(scope, registration.id);
       if (guardian?.state !== "given") throw new ContestError(403, "guardian_consent_required", "A parent or guardian has not agreed yet");
+    }
+    if (registration.attemptId === null && policy.startPin === true && (body.pin ?? "").trim() !== startPinOf(this.#o.secret, contest.id)) {
+      throw new ContestError(403, "start_pin_required", "Enter the start PIN shown on the invigilator's screen");
     }
     if (registration.attemptId === null && needsCamera(policy) && !body.camera) throw new ContestError(403, "camera_required", "This contest uses the camera: allow it, then enter");
 
@@ -2244,6 +2261,13 @@ export function maskContact(channel: "email" | "phone", contact: string): string
 }
 
 /** HMAC-SHA256 under a key derived from the server's key for this use alone, hex. */
+/**
+ * A contest's start PIN: six digits from the server's secret and the contest's id, the same on every screen that
+ * asks, never stored and never in the policy the candidate's page reads.
+ */
+export const startPinOf = (secret: string, contestId: string): string =>
+  String(createHmac("sha256", secret).update(`parikshaa-start-pin.${contestId}`).digest().readUInt32BE(0) % 1_000_000).padStart(6, "0");
+
 const createHmacHex = (key: string, text: string): string =>
   createHmac("sha256", createHmac("sha256", key).update("parikshaa-guardian-links").digest()).update(text).digest("hex");
 

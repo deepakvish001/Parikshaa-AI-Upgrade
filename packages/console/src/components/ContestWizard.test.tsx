@@ -173,7 +173,7 @@ describe("a draft", () => {
     await step("Basics");
     await userEvent.click(screen.getByRole("button", { name: "Proctoring" }));
     const levels = await screen.findByRole("radiogroup", { name: "Level" });
-    expect(within(levels).getAllByRole("radio")).toHaveLength(4);
+    expect(within(levels).getAllByRole("radio")).toHaveLength(5);
     await userEvent.click(within(levels).getByRole("radio", { name: /^Custom/ }));
     expect(within(levels).getByRole("radio", { name: /^Custom/ })).toBeChecked();
     const start = screen.getByRole("group", { name: "Start custom from" });
@@ -186,6 +186,28 @@ describe("a draft", () => {
     await userEvent.click(screen.getByRole("button", { name: "Save draft" }));
     await waitFor(() => expect(api.update).toHaveBeenCalled());
     expect(api.update.mock.calls[0]![1]).toMatchObject({ preset: "custom", proctoring: { identity: false, browserEvents: false, fullscreen: { enforce: true, autoSubmitAfter: 2 } } });
+  });
+
+  it("offers a Classroom level: no camera, a start PIN, tab switches that submit, and the room's network in one click", async () => {
+    const api = fakeApi();
+    const client = fakeClient();
+    (client as unknown as { lab: unknown }).lab = vi.fn(async () => ({ networks: [], startTogether: false, startedAt: null, yourAddress: "198.51.100.7" }));
+    renderWith(<ContestWizard rules={RULES} api={api} client={client} can={canFor("owner")} contestId="c1" onClose={vi.fn()} />);
+    await step("Basics");
+    await userEvent.click(screen.getByRole("button", { name: "Proctoring" }));
+    const levels = await screen.findByRole("radiogroup", { name: "Level" });
+    await userEvent.click(within(levels).getByRole("radio", { name: /^Classroom/ }));
+    expect(screen.getByRole("region", { name: "Classroom" })).toBeInTheDocument();
+    expect(screen.getByText("If you switch to another tab or window 3 times, your contest is submitted. An invigilator can reopen it.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Add this room's network" }));
+    await waitFor(() => expect(screen.getByLabelText("Lab networks")).toHaveValue("198.51.100.7"));
+    await userEvent.click(screen.getByRole("button", { name: "Save draft" }));
+    await waitFor(() => expect(api.update).toHaveBeenCalled());
+    expect(api.update.mock.calls[0]![1]).toMatchObject({
+      preset: "classroom",
+      labNetworks: ["198.51.100.7"],
+      proctoring: { identity: false, snapshotEverySeconds: null, startPin: true, shuffle: true, tabSwitchAutoSubmitAfter: 3 },
+    });
   });
 
   it("checks the lab networks and does not go on with one that is not an address", async () => {

@@ -379,6 +379,18 @@ export interface ProctoringPolicy {
   readonly singleDevice?: boolean;
   /** A phone as a second camera on the desk, a photo every this many seconds; null or absent: none. */
   readonly thirdEye?: { readonly everySeconds: number } | null;
+  /**
+   * Submitted at this many times the candidate left the tab or window (a tab_hidden from the page), counted by the
+   * server; null or absent: never. The candidate's notice says so, and an invigilator may reopen it.
+   */
+  readonly tabSwitchAutoSubmitAfter?: number | null;
+  /**
+   * A first entry needs the start PIN the invigilator's screen shows (a classroom: only those in the room read it).
+   * The PIN itself is never in the policy, which the candidate's page reads.
+   */
+  readonly startPin?: boolean;
+  /** Each candidate gets the multiple-choice questions in an order of their own (seeded by the attempt, so stable). */
+  readonly shuffle?: boolean;
 }
 
 /**

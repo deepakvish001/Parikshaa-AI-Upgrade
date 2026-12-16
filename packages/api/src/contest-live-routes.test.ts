@@ -43,7 +43,7 @@ const A1 = attemptId("att-1");
 const A2 = attemptId("att-2");
 const DEV1 = "tab-0000000001";
 const DEV2 = "tab-0000000002";
-const STRICT: ProctoringPolicy = { ...PROCTORING_PRESETS.strict, fullscreen: { enforce: true, autoSubmitAfter: 3 } };
+const STRICT: ProctoringPolicy = { ...PROCTORING_PRESETS.strict, fullscreen: { enforce: true, autoSubmitAfter: 3 }, tabSwitchAutoSubmitAfter: 4 };
 const jpeg = (fill: number, size = 400) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(size, fill)]).toString("base64");
 
 let db: PGlite;
@@ -694,6 +694,17 @@ describe("what the page reports (§5.2 #74, §6.2)", () => {
     later(15_000);
     expect((await ask("POST", "/attempts/me/contest/beat", tok1, { body: beatOf() })).json().state).toBe("submitted");
     expect(await kinds(A1)).toContain("auto_submit*");
+  });
+
+  it("submits the attempt at the contest's limit of tab switches, counted by the server (a classroom's rule)", async () => {
+    const away = () => ask("POST", "/attempts/me/proctor-events", tok1, { body: { events: [{ kind: "tab_hidden", clientAt: Date.now() }, { kind: "tab_visible", clientAt: Date.now() }] } });
+    for (let i = 0; i < 3; i++) await away();
+    expect((await ask("POST", "/attempts/me/contest/beat", tok1, { body: beatOf() })).json().state).toBe("in_progress");
+    await away();
+    later(15_000);
+    expect((await ask("POST", "/attempts/me/contest/beat", tok1, { body: beatOf() })).json().state).toBe("submitted");
+    const auto = (await proctor.events(S, A1)).find((e) => e.kind === "auto_submit");
+    expect(auto).toMatchObject({ source: "server", detail: { reason: "tab_switches", n: 4, limit: 4 } });
   });
 
   it("keeps pictures of the shared screen, a JPEG of 300 KB at most", async () => {

@@ -820,6 +820,38 @@ describe("a proctored contest, from its draft to its published results", () => {
     for (const { display_name } of names) expect(display_name).toMatch(/^Deleted #/);
   });
 
+  it("runs a classroom contest: scheduled with no reference run, entered only with the invigilator's start PIN", async () => {
+    now = START - 3 * 60 * 60_000;
+    const T = START + 3 * 86_400_000;
+    const iso = (ms: number) => new Date(ms).toISOString();
+    const made = await ok<{ id: string; preset: string; proctoring: { startPin?: boolean; shuffle?: boolean } }>(
+      "POST",
+      "/contests",
+      owner,
+      { slug: "class-1", title: "Class test 1", startsAt: iso(T), endsAt: iso(T + 60 * 60_000), preset: "classroom", languages: ["python"] },
+      201,
+    );
+    expect(made.preset).toBe("classroom");
+    expect(made.proctoring).toMatchObject({ startPin: true, shuffle: true });
+    await ok("POST", `/contests/${made.id}/problems`, owner, { problems: [{ problemId: problems["A"], letter: "A", points: 100 }] });
+    await ok("POST", `/contests/${made.id}/schedule`, owner);
+    const pin = await ok<{ pin: string; required: boolean }>("GET", `/contests/${made.id}/start-pin`, invigilator);
+    expect(pin.required).toBe(true);
+    expect(pin.pin).toMatch(/^\d{6}$/);
+    expect((await ok<{ pin: string }>("GET", `/contests/${made.id}/start-pin`, owner)).pin).toBe(pin.pin);
+    const { rulesVersion } = await ok<{ rulesVersion: string }>("GET", `${SITE}/proctored-contests/class-1`, learnerC);
+    await ok("POST", `${SITE}/proctored-contests/class-1/registration`, learnerC, { displayName: "Chitra C", adult: true, rulesVersion }, 201);
+    now = T - 5 * 60_000;
+    const enter = `${SITE}/proctored-contests/class-1/enter`;
+    const wrong = pin.pin === "000000" ? "111111" : "000000";
+    await refused("POST", enter, learnerC, { deviceId: "device-chitra-class", camera: false, pin: wrong }, 403, "start_pin_required");
+    const asking = await call("POST", enter, learnerC, { deviceId: "device-chitra-class", camera: false, pin: pin.pin });
+    expect(asking.statusCode, asking.payload).toBe(409);
+    const notice = (asking.json() as { notice: { version: number; hash: string } }).notice;
+    const entered = await ok<{ attemptId: string }>("POST", enter, learnerC, { deviceId: "device-chitra-class", camera: false, pin: pin.pin, consent: { noticeVersion: notice.version, noticeHash: notice.hash } });
+    expect(entered.attemptId).toBeTruthy();
+  });
+
   it("keeps a rated contest's problems private: made rated, or a source published after it was added, it is refused", async () => {
     now = START - 3 * 60 * 60_000;
     const T = START + 3 * 86_400_000;

@@ -380,6 +380,8 @@ export function noticeLines(policy: ProctoringPolicy, contest: NoticeContest): {
   const automatic: string[] = [];
   const exits = policy.fullscreen?.autoSubmitAfter ?? null;
   if (exits !== null) automatic.push(`Automatic: if you leave full screen ${exits} times, your contest is submitted. An invigilator can reopen it.`);
+  const switches = policy.tabSwitchAutoSubmitAfter ?? null;
+  if (switches !== null) automatic.push(`Automatic: if you switch to another tab or window ${switches} times, your contest is submitted. An invigilator can reopen it.`);
   if (policy.singleScreen === "require") automatic.push("Automatic: the contest does not start while a second screen or a virtual camera is connected.");
   return { lines, automatic };
 }
@@ -389,6 +391,10 @@ export function automatic(policy: ProctoringPolicy): readonly string[] {
   const out: string[] = [];
   const n = policy.fullscreen?.autoSubmitAfter ?? null;
   if (n !== null) out.push(`If you leave full screen ${n} times, your contest is submitted. An invigilator can reopen it.`);
+  const t = policy.tabSwitchAutoSubmitAfter ?? null;
+  if (t !== null) out.push(`If you switch to another tab or window ${t} times, your contest is submitted. An invigilator can reopen it.`);
+  if (policy.startPin === true) out.push("A first entry needs the start PIN shown on the invigilator's screen.");
+  if (policy.shuffle === true) out.push("Each candidate gets the multiple-choice questions in an order of their own.");
   if (policy.singleScreen === "require") out.push("The contest does not start while a second screen or a virtual camera is connected.");
   if (policy.singleDevice === true) out.push("It is open on one device at a time; opening it on another asks first, and the move is recorded.");
   if (policy.clipboard === "block_outside") out.push("A paste of anything not copied inside the contest page is refused.");
@@ -562,7 +568,7 @@ function Wizard({
           <legend className="visually-hidden">{STEPS[at]!.label}</legend>
           {step === "basics" ? <Basics form={form} set={set} problems={showProblems} slugTouched={slugTouched} onSlug={() => setSlugTouched(true)} /> : null}
           {step === "rules" ? <Rules form={form} set={set} problems={showProblems} /> : null}
-          {step === "proctoring" ? <Proctoring form={form} set={set} problems={showProblems} rules={rules} minReviewers={contest?.minReviewers} /> : null}
+          {step === "proctoring" ? <Proctoring form={form} set={set} problems={showProblems} rules={rules} minReviewers={contest?.minReviewers} client={client} examId={contest?.examId ?? null} /> : null}
           {step === "eligibility" ? <Eligibility client={client} form={form} set={set} problems={showProblems} /> : null}
         </fieldset>
         {step === "problems" ? <ProblemsStep api={api} client={client} contest={contest} can={can} rules={rules} rated={form.rated} readOnly={!mayEdit} onChange={setContest} /> : null}
@@ -831,11 +837,74 @@ export function customSummary(p: ProctoringPolicy): readonly (readonly [string, 
     ["Developer tools", on(p.devtools === true, "Recorded")],
     ["One device", on(p.singleDevice === true, "Required")],
     ["Phone camera", on((p.thirdEye ?? null) !== null, "Recorded")],
+    ["Submit at tab switches", on((p.tabSwitchAutoSubmitAfter ?? null) !== null, "Required")],
+    ["Start PIN", on(p.startPin === true, "Required")],
+    ["Shuffled questions", on(p.shuffle === true, "Required")],
   ];
 }
 const every = (s: number | null) => (s === null ? "None" : s < 60 ? `Every ${s} seconds` : `Every ${s / 60} minute${s === 60 ? "" : "s"}`);
 
-function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: Form; set: Setter; problems: Problems; rules: ContestRules; minReviewers: number | undefined }) {
+/** What a classroom contest needs besides its checks, said once where it is chosen. */
+function ClassroomHelp() {
+  return (
+    <section className="ct-auto" aria-label="Classroom">
+      <h3>A classroom, without cameras</h3>
+      <ul>
+        <li>Add the room&apos;s network below, so it is taken from the room only.</li>
+        <li>Show the start PIN from the contest&apos;s Live page on the room&apos;s screen; entering asks for it.</li>
+        <li>One device a student; leaving full screen or switching tabs three times submits, and the Live page shows each student&apos;s flags.</li>
+      </ul>
+    </section>
+  );
+}
+
+/** Adds the address this console is using (the room's network, when the invigilator is in it) to the lab networks. */
+function RoomNetwork({ client, examId, value, onAdd }: { client: ConsoleClient; examId: string; value: string; onAdd: (v: string) => void }) {
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="row">
+      <button
+        type="button"
+        className="secondary"
+        disabled={busy}
+        onClick={() => {
+          setBusy(true);
+          setError(null);
+          client
+            .lab(examId)
+            .then((lab) => {
+              const have = value.split("\n").map((l) => l.trim()).filter((l) => l !== "");
+              if (!have.includes(lab.yourAddress)) onAdd([...have, lab.yourAddress].join("\n"));
+            })
+            .catch((e: unknown) => setError(failureText(e)))
+            .finally(() => setBusy(false));
+        }}
+      >
+        Add this room&apos;s network
+      </button>
+      {error === null ? null : <p className="error">{error}</p>}
+    </div>
+  );
+}
+
+function Proctoring({
+  form: f,
+  set,
+  problems: p,
+  rules,
+  minReviewers,
+  client,
+  examId,
+}: {
+  form: Form;
+  set: Setter;
+  problems: Problems;
+  rules: ContestRules;
+  minReviewers: number | undefined;
+  client: ConsoleClient;
+  examId: string | null;
+}) {
   const policy = f.proctoring;
   const preset = rules.presetOf(policy);
   // Custom is chosen, not only fallen into: once chosen it stays, even when the checks happen to match a level.
@@ -859,7 +928,7 @@ function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: 
       <fieldset className="field">
         <legend>Level</legend>
         <div className="ct-presets" role="radiogroup" aria-label="Level">
-          {(["standard", "strict", "maximum"] as const).map((name) => {
+          {(["classroom", "standard", "strict", "maximum"] as const).map((name) => {
             const off = name === "maximum" && !THIRD_EYE_READY;
             const on = !custom && preset === name;
             return (
@@ -893,7 +962,7 @@ function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: 
             <p className="notice small">Custom: changed from a level, field by field.</p>
             <p className="notice small">Start from a level&apos;s checks or from none, then turn each one on or off below.</p>
             <div className="row">
-              {(["standard", "strict"] as const).map((name) => (
+              {(["classroom", "standard", "strict"] as const).map((name) => (
                 <button key={name} type="button" className="secondary" onClick={() => set("proctoring", rules.presets[name])}>
                   {PRESET_WORDS[name]}&apos;s checks
                 </button>
@@ -915,6 +984,9 @@ function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: 
           </div>
         ) : null}
       </fieldset>
+      {preset === "classroom" && !custom ? <ClassroomHelp /> : null}
+      <details className="ct-checks" open={custom}>
+        <summary>{custom ? "Each check" : "See or change each check"}</summary>
       <div className="ct-toggle-groups">
         <fieldset>
           <legend>Camera</legend>
@@ -998,6 +1070,29 @@ function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: 
           {check("ct-p-blockKeys", "Refuse right-click, print and developer-tools keys", policy.blockKeys === true, (v) => put({ blockKeys: v }))}
           {check("ct-p-devtools", "Record developer tools opened", policy.devtools === true, (v) => put({ devtools: v }))}
           {check("ct-p-singleDevice", "One device at a time", policy.singleDevice === true, (v) => put({ singleDevice: v }))}
+          <div className="ct-toggle">
+            <label htmlFor="ct-p-tabSwitch">Submit at tab or window switches</label>
+            <select
+              id="ct-p-tabSwitch"
+              value={String(policy.tabSwitchAutoSubmitAfter ?? null)}
+              disabled={!policy.browserEvents}
+              aria-invalid={p["tabSwitchAutoSubmitAfter"] !== undefined}
+              onChange={(e) => put({ tabSwitchAutoSubmitAfter: e.target.value === "null" ? null : Number(e.target.value) })}
+            >
+              <option value="null">Never</option>
+              {AUTO_SUBMIT_AT.map((n) => (
+                <option key={n} value={String(n)}>
+                  At {n} switches
+                </option>
+              ))}
+            </select>
+            {p["tabSwitchAutoSubmitAfter"] === undefined ? null : <p className="field-error">{p["tabSwitchAutoSubmitAfter"]}</p>}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Room</legend>
+          {check("ct-p-startPin", "Start PIN from the invigilator's screen", policy.startPin === true, (v) => put({ startPin: v }), "Only those in the room can read it: entering asks for it.")}
+          {check("ct-p-shuffle", "Shuffle the multiple-choice questions for each candidate", policy.shuffle === true, (v) => put({ shuffle: v }), "Neighbours see them in different orders.")}
         </fieldset>
         <fieldset>
           <legend>Phone</legend>
@@ -1011,6 +1106,7 @@ function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: 
           )}
         </fieldset>
       </div>
+      </details>
       <section className="ct-auto" aria-label="What happens by itself">
         <h3>What happens by itself</h3>
         {auto.length === 0 ? (
@@ -1055,6 +1151,7 @@ function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: 
       >
         {(a) => <textarea {...a} className="mono" value={f.labNetworks} onChange={(e) => set("labNetworks", e.target.value)} placeholder={"203.0.113.0/24"} />}
       </Field>
+      {examId === null ? null : <RoomNetwork client={client} examId={examId} value={f.labNetworks} onAdd={(v) => set("labNetworks", v)} />}
       <label className="inline ct-check">
         <input type="checkbox" checked={f.startTogether} onChange={(e) => set("startTogether", e.target.checked)} /> Everyone starts together, when an invigilator starts the sitting
       </label>

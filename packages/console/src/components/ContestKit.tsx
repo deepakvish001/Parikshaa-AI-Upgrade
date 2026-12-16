@@ -82,6 +82,24 @@ const PRESETS: ContestRules["presets"] = {
     singleDevice: true,
     thirdEye: { everySeconds: 30 },
   },
+  classroom: {
+    identity: false,
+    snapshotEverySeconds: null,
+    browserEvents: true,
+    screenShare: false,
+    audio: false,
+    fullscreen: { enforce: true, autoSubmitAfter: 3 },
+    clipboard: "block_outside",
+    blockKeys: true,
+    devtools: true,
+    faceCheck: false,
+    screenSnapshotEverySeconds: null,
+    singleDevice: true,
+    thirdEye: null,
+    tabSwitchAutoSubmitAfter: 3,
+    startPin: true,
+    shuffle: true,
+  },
 };
 
 /** Every field of a policy said, an absent one as what absent means: two policies alike are equal here (core settled). */
@@ -101,6 +119,9 @@ const settled = (p: ProctoringPolicy) => ({
   singleScreen: p.singleScreen ?? "none",
   singleDevice: p.singleDevice ?? false,
   thirdEyeEverySeconds: p.thirdEye?.everySeconds ?? null,
+  tabSwitchAutoSubmitAfter: p.tabSwitchAutoSubmitAfter ?? null,
+  startPin: p.startPin ?? false,
+  shuffle: p.shuffle ?? false,
 });
 
 const sameProctoring = (a: ProctoringPolicy, b: ProctoringPolicy): boolean => {
@@ -113,7 +134,7 @@ const whole = (n: number, min: number, max: number) => Number.isInteger(n) && n 
 
 export const RULES: ContestRules = {
   presets: PRESETS,
-  presetOf: (policy) => (["standard", "strict", "maximum"] as const).find((name) => sameProctoring(PRESETS[name], policy)) ?? "custom",
+  presetOf: (policy) => (["standard", "strict", "maximum", "classroom"] as const).find((name) => sameProctoring(PRESETS[name], policy)) ?? "custom",
   proctoringProblems: (policy) => {
     const problems: ExamProblem[] = [];
     const at = (field: string, message: string) => problems.push({ path: `policy.proctoring.${field}`, message });
@@ -128,6 +149,9 @@ export const RULES: ContestRules = {
     else if (exits !== null && !whole(exits, 2, 20)) at("fullscreen.autoSubmitAfter", "Submit at between 2 and 20 exits from full screen.");
     const eye = policy.thirdEye ?? null;
     if (eye !== null && !whole(eye.everySeconds, 15, 300)) at("thirdEye.everySeconds", "The phone takes a photo between every 15 seconds and every 5 minutes.");
+    const tabs = policy.tabSwitchAutoSubmitAfter ?? null;
+    if (tabs !== null && policy.browserEvents !== true) at("tabSwitchAutoSubmitAfter", "Submitting at tab switches needs the browser recorded.");
+    else if (tabs !== null && !whole(tabs, 2, 20)) at("tabSwitchAutoSubmitAfter", "Submit at between 2 and 20 tab switches.");
     return problems;
   },
   groupProblems: (groups, tests, points) => {
@@ -313,6 +337,7 @@ export const PRESET_WORDS: Readonly<Record<ProctoringPreset, string>> = {
   standard: "Standard",
   strict: "Strict",
   maximum: "Maximum",
+  classroom: "Classroom",
   custom: "Custom",
 };
 /** What a level asks of a candidate, in a few words (§0). */
@@ -320,6 +345,7 @@ export const PRESET_LINES: Readonly<Record<ProctoringPreset, string>> = {
   standard: "No camera: full screen, tabs, pastes and keys recorded, one device",
   strict: "Camera, photo ID, face check, the whole screen shared, outside pastes refused",
   maximum: "Strict, and a phone on the desk as a second camera",
+  classroom: "One room, no camera: start PIN, one device, full screen, shuffled, submitted at 3 tab switches",
   custom: "Changed from a level, field by field",
 };
 

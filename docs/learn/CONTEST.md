@@ -1186,6 +1186,15 @@ bharta.
 | `thirdEye` | `null` | `null` | `{ everySeconds: 30 }` |
 | Lab networks (`LabService`) | khaali | khaali | khaali (admin bhare) |
 
+**Classroom** (16 Dec, owner): ek kamre me baithe students, camera/mic nahi. `identity`, webcam, face, audio,
+screen share sab ✗; `fullscreen { enforce, autoSubmitAfter: 3 }`, `clipboard: block_outside`, `blockKeys`, `devtools`,
+`singleDevice` ✓; naye fields: `tabSwitchAutoSubmitAfter: 3` (server `tab_hidden` ginta, limit par auto-submit,
+`auto_submit { reason: "tab_switches" }`), `startPin: true` (pehli entry par invigilator ki screen ka 6-digit PIN,
+`GET /contests/{id}/start-pin`, secret + contest id ka HMAC, policy me kabhi nahi), `shuffle: true` (har attempt ke MCQ
+apne order me, `resolvePaper`, attempt se seeded). Wizard "Add this room's network" se lab network bharta. Custom me
+ye teeno bhi alag toggle hain. Preset naam migration 0106 se DB check me. Reference solution ab schedule ki shart
+nahi: tests wala problem kaafi (`problems_tested`); "Try a solution" optional.
+
 IP + device record hamesha (koi toggle nahi): HMAC/hash (lock aur rules ke liye) **aur** contest attempts me asli IP +
 User-Agent string, attempt ki data key se sealed (`contest_devices.origin_sealed`), taaki admin "har detail" dekh aur
 download kar sake (owner ki maang; `attempt:review` / `contest:export_evidence` ko hi; attempt ke saath erase). Owner se

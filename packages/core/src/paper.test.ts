@@ -25,6 +25,26 @@ const exam: Exam = {
 };
 
 describe("resolvePaper", () => {
+  it("shuffles the multiple-choice questions per attempt when the policy says so, and keeps a code question in place", () => {
+    const code = { id: questionId("code-1"), kind: "code", stem: "Code", maxScore: 10, rubric: [], language: "cpp", tests: [] } as unknown as Question;
+    const ids = ["m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8"];
+    const shuffled: Exam = {
+      id: examId("e2"),
+      title: "Classroom",
+      questions: [code, ...ids.map((id) => mcq(id))],
+      policy: { durationMs: 1, allowRevision: true, vivaTriggerRatio: 0.5, proctoring: { identity: false, snapshotEverySeconds: null, browserEvents: true, shuffle: true } },
+    };
+    const papers = ["a1", "a2", "a3", "a4"].map((a) => resolvePaper(shuffled, attemptId(a)));
+    for (const paper of papers) {
+      expect(paper[0]).toBe("code-1");
+      expect([...paper.slice(1)].sort()).toEqual(ids);
+    }
+    expect(new Set(papers.map((p) => p.join())).size).toBeGreaterThan(1);
+    expect(resolvePaper(shuffled, attemptId("a1"))).toEqual(papers[0]);
+    const plain = { ...shuffled, policy: { ...shuffled.policy, proctoring: { ...shuffled.policy.proctoring!, shuffle: false } } };
+    expect(resolvePaper(plain, attemptId("a1"))).toEqual(["code-1", ...ids]);
+  });
+
   it("gives everyone the fixed questions and draws the rest per section", () => {
     const paper = resolvePaper(exam, attemptId("a1"));
 

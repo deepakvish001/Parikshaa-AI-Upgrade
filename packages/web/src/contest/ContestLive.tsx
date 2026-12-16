@@ -80,6 +80,8 @@ const ENTER_REFUSED: Readonly<Record<string, string>> = {
   camera_required: "This contest needs the camera on. Turn it on above.",
   privacy_notice_missing: "This contest cannot open yet: its organisers have not set up their privacy notice.",
   guardian_consent_required: "A parent's or guardian's consent is needed first.",
+  start_pin_required: "That is not the start PIN. Type the six digits on the invigilator's screen.",
+  outside_network: "This contest is taken from its room's network only.",
 };
 
 export function ContestLive({ slug }: { readonly slug: string }) {
@@ -171,6 +173,7 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
   const [goLive, setGoLive] = useState(false);
   const [entering, setEntering] = useState(false);
   const [enterProblem, setEnterProblem] = useState<string | null>(null);
+  const [pin, setPin] = useState("");
   const [inUse, setInUse] = useState<{ since?: string; lastSeenAt?: string; sameNetwork?: boolean } | null>(null);
   const [superseded, setSuperseded] = useState(false);
   const [takingBack, setTakingBack] = useState<"no" | "busy" | "failed">("no");
@@ -327,7 +330,13 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
     setEntering(true);
     setEnterProblem(null);
     try {
-      const entered = await client.enter(slug, { deviceId, camera: media.camera !== null, ...(consent === null ? {} : { consent }), ...(takeover ? { takeover: true } : {}) });
+      const entered = await client.enter(slug, {
+        deviceId,
+        camera: media.camera !== null,
+        ...(consent === null ? {} : { consent }),
+        ...(takeover ? { takeover: true } : {}),
+        ...(pin === "" ? {} : { pin }),
+      });
       setSession({ token: entered.attemptToken, attemptId: entered.attemptId, registrationId: registration?.id ?? "" });
       setDevicesDone(true);
       setInUse(null);
@@ -419,6 +428,8 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
               onMedia={onMedia}
               entering={entering}
               enterProblem={enterProblem}
+              pin={pin}
+              onPin={setPin}
               onReady={() => {
                 if (session === null) void enter();
                 else setDevicesDone(true);

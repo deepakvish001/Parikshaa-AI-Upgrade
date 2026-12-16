@@ -75,8 +75,20 @@ describe("proctoring presets (§6.1)", () => {
     }
   });
 
+  it("has a classroom level: no camera or microphone, a start PIN, tab switches and full-screen exits submit, shuffled", () => {
+    const { classroom } = PROCTORING_PRESETS;
+    expect(classroom.identity || classroom.snapshotEverySeconds !== null || classroom.audio || classroom.screenShare || classroom.faceCheck).toBe(false);
+    expect(classroom).toMatchObject({ startPin: true, shuffle: true, singleDevice: true, tabSwitchAutoSubmitAfter: 3, fullscreen: { enforce: true, autoSubmitAfter: 3 }, clipboard: "block_outside" });
+    expect(proctoringProblems(classroom)).toEqual([]);
+    expect(presetOf(classroom)).toBe("classroom");
+    expect(presetOf({ ...classroom, startPin: false })).toBe("custom");
+    expect(presetOf({ ...PROCTORING_PRESETS.standard, shuffle: true })).toBe("custom");
+    expect(proctoringProblems({ ...classroom, tabSwitchAutoSubmitAfter: 1 }).map((x) => x.path)).toEqual(["policy.proctoring.tabSwitchAutoSubmitAfter"]);
+    expect(proctoringProblems({ ...classroom, browserEvents: false }).map((x) => x.path)).toEqual(["policy.proctoring.tabSwitchAutoSubmitAfter"]);
+  });
+
   it("are told apart by what they ask, however it was written; any change makes it custom", () => {
-    for (const name of ["standard", "strict", "maximum"] as const) expect(presetOf(PROCTORING_PRESETS[name])).toBe(name);
+    for (const name of ["standard", "strict", "maximum", "classroom"] as const) expect(presetOf(PROCTORING_PRESETS[name])).toBe(name);
     // The same policy with absent fields said as their defaults, and in another order.
     const standard: ProctoringPolicy = {
       thirdEye: null,
