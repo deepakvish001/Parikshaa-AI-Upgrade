@@ -32,40 +32,30 @@ export function useSideNav() {
   const [tip, setTip] = useState<NavTip | null>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const wasOpen = useRef(false);
 
   useEffect(() => {
-    if (drawer) {
-      wasOpen.current = true;
-      closeRef.current?.focus();
-      // Widened past the phone layout while open: the drawer is gone, so is its inert page.
-      const wide = typeof window.matchMedia === "function" ? window.matchMedia("(min-width: 60.0625rem)") : null;
-      const onWide = () => {
-        if (wide?.matches === true) setDrawer(false);
-      };
-      wide?.addEventListener("change", onWide);
-      return () => wide?.removeEventListener("change", onWide);
-    }
-    if (wasOpen.current) {
-      wasOpen.current = false;
-      const at = document.activeElement;
-      const lost = at === null || at === document.body || at.closest("#console-sidebar") !== null;
-      if (lost) menuRef.current?.focus();
-    }
-    return undefined;
+    if (!drawer) return undefined;
+    closeRef.current?.focus();
+    // Widening past the phone layout (60rem) closes it too, or the page would stay inert.
+    const shut = () => innerWidth > 960 && setDrawer(false);
+    addEventListener("resize", shut);
+    return () => {
+      removeEventListener("resize", shut);
+      // Closed: focus left in the hidden drawer (or dropped to the page) goes back to the menu button.
+      if (document.querySelector(".main :focus") === null) menuRef.current?.focus();
+    };
   }, [drawer]);
 
   const toggle = useCallback(() => {
     setTip(null);
     setCollapsed((was) => {
-      const next = !was;
       try {
-        if (next) localStorage.setItem(NAV_KEY, "collapsed");
-        else localStorage.removeItem(NAV_KEY);
+        if (was) localStorage.removeItem(NAV_KEY);
+        else localStorage.setItem(NAV_KEY, "collapsed");
       } catch {
         // Private mode: the choice lasts this visit.
       }
-      return next;
+      return !was;
     });
   }, []);
 

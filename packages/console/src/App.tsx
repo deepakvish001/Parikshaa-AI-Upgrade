@@ -583,19 +583,17 @@ function Console({
         <div className="sidebar-inner">
           <div className="sidebar-brand">
             <Wordmark size={30} product="Console" />
+            {/* Folds the sidebar on a wide window; in the phone's open drawer, closes it. */}
             <button
               type="button"
-              className="nav-toggle"
-              aria-label="Sidebar"
-              aria-expanded={!side.collapsed}
+              aria-label={side.drawer ? "Close menu" : "Sidebar"}
+              aria-expanded={side.drawer || !side.collapsed}
               aria-controls="console-sidebar"
               aria-keyshortcuts="Control+\"
-              title={side.collapsed ? "Expand sidebar (Ctrl+\\)" : "Collapse sidebar (Ctrl+\\)"}
-              onClick={side.toggle}
+              title="Sidebar (Ctrl+\)"
+              ref={side.closeRef}
+              onClick={side.drawer ? side.closeDrawer : side.toggle}
             >
-              <PanelLeft aria-hidden="true" />
-            </button>
-            <button type="button" className="nav-close" aria-label="Close menu" ref={side.closeRef} onClick={side.closeDrawer}>
               <PanelLeft aria-hidden="true" />
             </button>
           </div>
@@ -631,7 +629,7 @@ function Console({
             ) : null}
             <div className="sidebar-foot">
               {me.data === undefined ? null : (
-                <div className="me" data-tip={`${me.data.name} · ${me.data.role}`}>
+                <div className="me" data-tip={me.data.name}>
                   <Avatar name={me.data.name} size={34} />
                   <span className="me-text">
                     <span className="me-name">{me.data.name}</span>
