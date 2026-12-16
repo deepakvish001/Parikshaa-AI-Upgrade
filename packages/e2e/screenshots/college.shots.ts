@@ -8,7 +8,8 @@ import { shoot, shootPart } from "./shoot.js";
  * outcomes, internal marks, shortlists), the placement cell (readiness,
  * funnel, colleges, offers), the public pages (apply, status, offer,
  * shortlist, candidate report, demo test), interviews with a panel, paper review, staff and
- * departments, and the console in Hindi.
+ * departments. (The console is English only since 16 Dec 2026, so there is no
+ * Hindi console shot; the old shot number 22 is left unused.)
  */
 
 const NUMERIC = { id: "q3", kind: "numeric", stem: "A train covers 180 km in 2.5 hours. What is its average speed in km/h?", maxScore: 2, rubric: [], expected: 72, tolerance: 0 };
@@ -174,7 +175,7 @@ test("an interview with a panel", async ({ page, request }) => {
   await shoot(page, "college-18-candidate-interview-room");
 });
 
-test("paper review, staff from a sheet, departments, and the console in Hindi", async ({ page, request }) => {
+test("paper review, staff from a sheet, departments", async ({ page, request }) => {
   test.setTimeout(180_000);
   const sitting = await seedSitting(request, { questions: [MCQ, SHORT, NUMERIC], title: "End-semester — Operating systems", refs: REFS.slice(0, 2), names: PEOPLE.slice(0, 2) });
   const headers = { authorization: `Bearer ${sitting.token}` };
@@ -196,9 +197,6 @@ test("paper review, staff from a sheet, departments, and the console in Hindi", 
 
   await nav(page, "Exams");
   await shoot(page, "college-21-exams-with-department");
-  await page.getByRole("button", { name: "कंसोल हिन्दी में दिखाएँ" }).click();
-  await shoot(page, "college-22-console-in-hindi");
-  await page.getByRole("button", { name: "Show the console in English" }).click();
 
   await nav(page, "Billing");
   await page.waitForLoadState("networkidle");

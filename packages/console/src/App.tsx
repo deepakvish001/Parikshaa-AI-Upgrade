@@ -55,7 +55,6 @@ import { Home } from "./components/Home.tsx";
 import { Gallery } from "./components/Gallery.tsx";
 import { Dialog, ToastProvider, useToast } from "@parikshaa/brand/ui";
 import { ThemeSwitch, useTheme, type Theme } from "./components/ThemeSwitch.tsx";
-import { useConsoleLanguage } from "./language.ts";
 import { OrgSignInPanel, TwoFactorPanel } from "./components/Security.tsx";
 // A type only: the content kit itself loads with the practice chunk (F4-A11).
 import type { Allowed } from "./components/admin-kit.tsx";
@@ -173,7 +172,21 @@ function arrival(): { sso: string | null; ssoError: string | null; reset: string
   return found;
 }
 
+/**
+ * The console is English only (owner, 16 Dec 2026): an earlier console could
+ * show its menus in Hindi and remembered that on the device. That choice is
+ * forgotten once, on the first visit after.
+ */
+function forgetOldLanguage(): void {
+  try {
+    localStorage.removeItem("parikshaa.console.language");
+  } catch {
+    // Unavailable; nothing was kept.
+  }
+}
+
 export function App({ client: injected }: { client?: ConsoleClient } = {}) {
+  useEffect(forgetOldLanguage, []);
   const queryClient = useQueryClient();
   const [theme, setTheme] = useTheme();
   const [arrived] = useState(arrival);
@@ -238,7 +251,6 @@ function Console({
 }) {
   const queryClient = useQueryClient();
   const toast = useToast();
-  const [language, setLanguage, t] = useConsoleLanguage();
   useEffect(() => {
     if (emailVerified === null || emailVerified === "pending") return;
     if (emailVerified === "done") {
@@ -525,7 +537,7 @@ function Console({
       onClick={() => go(target)}
     >
       <Icon aria-hidden="true" />
-      {t(label)}
+      {label}
     </button>
   );
   const visible = tabs.filter((tab) => can(tab.permission));
@@ -583,12 +595,12 @@ function Console({
           )}
           <nav className="side-nav account" aria-label="Account">
             {navItem({ name: "home" }, "Home", LayoutDashboard)}
-            <p className="nav-group">{t("Assess")}</p>
+            <p className="nav-group">Assess</p>
             {navItem({ name: "exams" }, "Exams", ClipboardList)}
             {visible.filter((tab) => tab.group === "assess").map((tab) => navItem(tab.view, tab.label, tab.icon))}
-            {visible.some((tab) => tab.group === "learn") ? <p className="nav-group">{t("Learn")}</p> : null}
+            {visible.some((tab) => tab.group === "learn") ? <p className="nav-group">Learn</p> : null}
             {visible.filter((tab) => tab.group === "learn").map((tab) => navItem(tab.view, tab.label, tab.icon))}
-            {visible.some((tab) => tab.group === "org") ? <p className="nav-group">{t("Organisation")}</p> : null}
+            {visible.some((tab) => tab.group === "org") ? <p className="nav-group">Organisation</p> : null}
             {visible.filter((tab) => tab.group === "org").map((tab) => navItem(tab.view, tab.label, tab.icon))}
             {me.data?.operator === true ? (
               <>
@@ -610,7 +622,7 @@ function Console({
                 {me.data?.kind === "user" ? navItem({ name: "account" }, "Account", KeyRound) : null}
                 <button type="button" className="nav-item" onClick={() => signOut.mutate()}>
                   <LogOut aria-hidden="true" />
-                  {t("Sign out")}
+                  Sign out
                 </button>
               </div>
             </div>
@@ -628,7 +640,7 @@ function Console({
                 Exams
               </button>
             ) : (
-              <span>{t(visible.find((tab) => isSection(tab.view))?.label ?? OTHER_PAGES[section] ?? "")}</span>
+              <span>{visible.find((tab) => isSection(tab.view))?.label ?? OTHER_PAGES[section] ?? ""}</span>
             )}
             {onExam ? (
               <>
@@ -654,17 +666,8 @@ function Console({
           <span className="spacer" />
           <button type="button" className="search-trigger" data-tour="search" onClick={() => setSearching(true)} aria-keyshortcuts="Control+K">
             <Search aria-hidden="true" />
-            <span>{t("Search")}</span>
+            <span>Search</span>
             <kbd>Ctrl K</kbd>
-          </button>
-          <button
-            type="button"
-            className="quiet language-switch"
-            lang={language === "hi" ? "en" : "hi"}
-            aria-label={language === "hi" ? "Show the console in English" : "कंसोल हिन्दी में दिखाएँ"}
-            onClick={() => setLanguage(language === "hi" ? "en" : "hi")}
-          >
-            {language === "hi" ? "English" : "हिन्दी"}
           </button>
           <ThemeSwitch theme={theme} onChange={onTheme} />
         </header>
@@ -718,7 +721,7 @@ function Console({
 
         <main className="content">
           {me.data?.emailVerified === false && me.data.email !== null && emailVerified !== "done" ? <ConfirmEmail client={client} email={me.data.email} /> : null}
-          <PageFrame title={t(pageTitle(view, examTitle))} note={t(view.name === "practice" && view.group !== undefined ? PRACTICE_NOTE[view.group] : PAGE_NOTE[view.name])}>
+          <PageFrame title={pageTitle(view, examTitle)} note={view.name === "practice" && view.group !== undefined ? PRACTICE_NOTE[view.group] : PAGE_NOTE[view.name]}>
             {view.name === "home" ? (
               <Home
                 dashboard={dashboard.data}
@@ -1018,7 +1021,6 @@ function Console({
                 <PracticePanel
                   key={view.group}
                   client={client}
-                  t={t}
                   {...(view.group === undefined ? {} : { group: view.group })}
                   {...(can("contest:read") ? { onProctoredContests: () => go({ name: "contests" }) } : {})}
                   can={{

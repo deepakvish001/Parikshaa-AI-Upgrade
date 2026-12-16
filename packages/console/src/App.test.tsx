@@ -587,22 +587,15 @@ describe("signing in", () => {
 });
 
 describe("console", () => {
-  it("shows its navigation, titles and page notes in Hindi on request, and remembers it", async () => {
-    const user = userEvent.setup();
-    const first = renderApp(<App client={stubClient()} />);
-    await screen.findByRole("button", { name: "Algorithms" });
-    await user.click(screen.getByRole("button", { name: "कंसोल हिन्दी में दिखाएँ" }));
-    expect(await screen.findByRole("button", { name: "परीक्षाएँ" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1, name: "होम" })).toBeInTheDocument();
-    expect(screen.getByText("अभी और आगे कौन-सी परीक्षा है, अभी क्या हुआ, और क्या सेट करना बाक़ी है।")).toBeInTheDocument();
-    expect(document.documentElement.lang).toBe("hi");
-    first.unmount();
+  it("is English only: no language switch, and a Hindi choice kept from an earlier console is ignored and forgotten (owner, 16 Dec 2026)", async () => {
+    localStorage.setItem("parikshaa.console.language", "hi");
     renderApp(<App client={stubClient()} />);
     await screen.findByRole("button", { name: "Algorithms" });
-    expect(await screen.findByRole("button", { name: "होम" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Show the console in English" }));
     expect(screen.getByRole("button", { name: "Home" })).toBeInTheDocument();
-    expect(document.documentElement.lang).toBe("en");
+    expect(screen.getByRole("heading", { level: 1, name: "Home" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /हिन्दी|English/ })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/[\u0900-\u097F]/);
+    expect(localStorage.getItem("parikshaa.console.language")).toBeNull();
   });
 
   it("lists exams", async () => {
@@ -1118,17 +1111,13 @@ describe("administration", () => {
     expect(screen.queryByText(/A practice site for your learners/)).toBeNull();
   });
 
-  it("names a Learn group's tabs, and its tab strip, in Hindi on request", async () => {
-    const user = userEvent.setup();
+  it("names a Learn group's tabs, and its tab strip, in English", async () => {
     renderApp(<App client={stubClient({ me: vi.fn(async () => who("owner", ["exam:read", "attempt:read", "org:manage", "content:read"])) })} />);
     const nav = await screen.findByRole("navigation", { name: "Account" });
-    await within(nav).findByRole("button", { name: "Commerce" });
-    await user.click(screen.getByRole("button", { name: "कंसोल हिन्दी में दिखाएँ" }));
-    await user.click(await within(nav).findByRole("button", { name: "बिक्री" }));
-    const tabs = await screen.findByRole("tablist", { name: "बिक्री" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Plus", "कूपन और सेल", "कैंपस", "कॉइन स्टोर"]);
-    expect(screen.getByText("Plus, कूपन और सेल, कैंपस की सीटें और कॉइन स्टोर।")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Show the console in English" }));
+    await userEvent.click(await within(nav).findByRole("button", { name: "Commerce" }));
+    const tabs = await screen.findByRole("tablist", { name: "Commerce" });
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Plus", "Coupons and sales", "Campus", "Coin store"]);
+    expect(document.body.textContent).not.toMatch(/[\u0900-\u097F]/);
   });
 
   it("keeps an invigilator's proctored contests under Assess, with no Learn heading over them", async () => {

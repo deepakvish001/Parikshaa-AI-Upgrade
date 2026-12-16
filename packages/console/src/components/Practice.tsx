@@ -70,14 +70,11 @@ export function PracticePanel({
   can,
   group,
   onProctoredContests,
-  t = (text) => text,
 }: {
   client: ConsoleClient;
   can: PracticeCan;
   group?: LearnGroup;
   onProctoredContests?: () => void;
-  /** The console's language (language.ts), for the tab strip's names. */
-  t?: (text: string) => string;
 }) {
   const allowed: PracticeTabCan = { content: can.content.read, read: can.read, manage: can.manage, learners: can.readLearners };
   const tabs = group === undefined ? ALL.filter((name) => tabAllowed(name, allowed)).map((name): readonly [Tab, string] => [name, LABEL.get(name)!]) : groupTabs(group, allowed);
@@ -85,10 +82,10 @@ export function PracticePanel({
   return (
     <>
       {group !== undefined && tabs.length < 2 ? null : (
-        <div className="tabs" role="tablist" aria-label={t(group === undefined ? "Practice" : (LEARN_GROUPS.find((g) => g.id === group)?.label ?? "Practice"))}>
+        <div className="tabs" role="tablist" aria-label={group === undefined ? "Practice" : (LEARN_GROUPS.find((g) => g.id === group)?.label ?? "Practice")}>
           {tabs.map(([name, label]) => (
             <button key={name} type="button" role="tab" aria-selected={tab === name} className={tab === name ? "tab on" : "tab"} onClick={() => setTab(name)}>
-              {t(label)}
+              {label}
             </button>
           ))}
         </div>
