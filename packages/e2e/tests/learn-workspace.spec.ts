@@ -87,6 +87,9 @@ test("a code problem on a laptop: run, a wrong answer, a hint, the right answer,
   await page.getByRole("tab", { name: "Problem", exact: true }).click();
   await page.getByRole("button", { name: "Hints (1)" }).click();
   await expect(page.getByText("The array is sorted. What does a sum that is too small tell you?")).toBeVisible();
+  // Only the statement's pane scrolls to the hints: the page itself is exactly one screen tall and stays put
+  // (nothing absolute, such as a screen-reader-only span, escapes the pane to stretch it).
+  expect(await page.evaluate(() => ({ tall: document.scrollingElement!.scrollHeight - window.innerHeight, y: window.scrollY }))).toEqual({ tall: 0, y: 0 });
   // Other learners' solutions are off until the site turns them on (Learn settings): no tab.
   await expect(page.getByRole("tab", { name: "Solutions" })).toHaveCount(0);
 
