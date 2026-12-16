@@ -220,6 +220,16 @@ describe("the rules", () => {
     expect(hits(countsOf([{ kind: "camera_off", source: "server", detail: { gapMs: 180_000 }, at: 3 * MIN }]), strict, 3 * MIN)).toEqual(["camera:warn"]);
   });
 
+  it("call reaching a classroom's tab-switch limit high, the count the server submits at", () => {
+    const classroom: RuleContext = { policy: PROCTORING_PRESETS.classroom };
+    const hidden = (k: number) => countsOf(times(k, () => ({ kind: "tab_hidden" })));
+    expect(hits(hidden(2), classroom)).toEqual([]);
+    expect(hits(hidden(3), classroom)).toEqual(["tab_switches:high"]);
+    expect(evaluateRules(hidden(3), classroom, 0)[0]).toMatchObject({ rule: "tab_switches>=auto_submit", summary: "Left the tab 3 times, up to the contest's limit" });
+    // Without a limit, 3 switches open nothing.
+    expect(hits(hidden(3), strict)).toEqual([]);
+  });
+
   it("count only the exits the page did not expect, and call reaching the auto-submit limit high", () => {
     const exits = (k: number, expected = false) => countsOf(times(k, () => ({ kind: "fullscreen_exit", detail: { expected } })));
     expect(hits(exits(3))).toEqual([]);
