@@ -142,7 +142,7 @@ describe("the list", () => {
     const table = await screen.findByRole("table");
     expect(within(table).getAllByRole("row")).toHaveLength(3);
     const strip = screen.getByRole("region", { name: "Content at a glance" });
-    expect(strip).toHaveTextContent("3 Items");
+    expect(strip).toHaveTextContent(/Items\s*3/);
     expect(strip).toHaveTextContent("2 Hinglish missing");
     expect(within(table).getByText("Hinglish missing")).toBeInTheDocument();
     expect(within(table).getByText("Live")).toBeInTheDocument();
@@ -162,6 +162,46 @@ describe("the list", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "two piles" }));
     expect(onOpen).toHaveBeenCalledWith({ ns: "problem", slug: "two-piles" });
+  });
+
+  it("counts in each figure exactly what its filter lists, and opens that filter alone", async () => {
+    const s = stub({});
+    s.request.mockImplementation(async (path: string) => {
+      if (path.endsWith("/summary")) {
+        return {
+          counts: [
+            { type: "mcq", state: "published", n: 4 },
+            { type: "mcq", state: "changed", n: 2 },
+            { type: "lesson", state: "draft", n: 3 },
+          ],
+          missingHinglish: 1,
+        };
+      }
+      return { items: [row("two-piles")], next: null };
+    });
+    show(<Content client={asClient(s)} can={OWNER} onOpen={vi.fn()} onNew={vi.fn()} />);
+    await screen.findByRole("table");
+    const strip = screen.getByRole("region", { name: "Content at a glance" });
+    expect(strip).toHaveTextContent(/Items\s*9/);
+    expect(strip).toHaveTextContent("4 Live");
+    expect(strip).toHaveTextContent("2 Live, newer draft");
+    expect(strip).toHaveTextContent("3 Drafts");
+    const lastList = () => new URLSearchParams(String(s.request.mock.calls.filter(([p]) => !String(p).endsWith("/summary")).at(-1)![0]).split("?")[1]);
+
+    await userEvent.click(screen.getByRole("button", { name: "Missing Hinglish" }));
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Type" }), "lesson");
+    await waitFor(() => expect(lastList().get("type")).toBe("lesson"));
+    for (const [figure, state] of [
+      [/Live, newer draft/, "changed"],
+      [/^4 Live$/, "published"],
+      [/Drafts/, "draft"],
+    ] as const) {
+      await userEvent.click(within(strip).getByRole("button", { name: figure }));
+      await waitFor(() => expect(lastList().get("state")).toBe(state));
+      expect(lastList().get("type")).toBeNull();
+      expect(lastList().get("lang")).toBeNull();
+      expect(screen.getByRole("combobox", { name: "State" })).toHaveValue(state);
+    }
   });
 
   it("says when there is no content yet, when nothing matches, and when it could not load", async () => {
@@ -248,6 +288,16 @@ describe("an item's page", () => {
     expect(await screen.findByText(/No item at this address/)).toBeInTheDocument();
   });
 
+  it("says why the editor cannot save an item, and keeps Edit off", async () => {
+    const why = 'images[0] names its picture by a file from its upload, which the editor cannot send: name it from the picture library by its "media" id instead, or upload the item again as a bundle';
+    const s = stub({ "GET /practice-admin/content/items/problem/two-piles": () => ({ ...PAGE, notEditable: why }) });
+    const { container } = show(<ContentItem client={asClient(s)} can={OWNER} item={{ ns: "problem", slug: "two-piles" }} onEdit={vi.fn()} onBack={vi.fn()} />);
+    expect(await screen.findByText("The editor cannot save this item as it is")).toBeInTheDocument();
+    expect(screen.getByText(/^Images\[0\] names its picture by a file/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit" })).toBeDisabled();
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("draws each type's texts, a translation laid over its own", () => {
     const md = previewOf({ title: "T", text_language: "en", sections: [{ heading: "Why", body: "Because." }], translations: { "hi-Latn": { title: "T hg", sections: [{ heading: "Kyun", body: "Isliye." }] } } }, "hi-Latn");
     expect(md).toContain("## T hg");
@@ -308,6 +358,86 @@ describe("the editor", () => {
     expect(await screen.findByRole("region", { name: "Report: Edited: Two piles of mangoes" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Open the item" }));
     expect(onDone).toHaveBeenCalledWith({ ns: "problem", slug: "two-piles" });
+  });
+
+  it("lets a save that failed its checks be fixed and saved again, and asks before leaving the fix", async () => {
+    const saves: { item: { title: string } }[] = [];
+    const s = stub({
+      "GET /practice-admin/content/items/problem/two-piles": () => PAGE,
+      "PUT /practice-admin/content/items/problem/two-piles/draft": (init) => {
+        const body = JSON.parse(String(init.body)) as { item: { title: string } };
+        saves.push(body);
+        return saves.length === 1
+          ? { namespace: "problem", slug: "two-piles", version: 3, hash: "h3", uploadId: "up-bad", status: "failed", problems: [{ gate: "schema", path: "tier", message: "tier: must be one of public, premium" }], warnings: [] }
+          : { namespace: "problem", slug: "two-piles", version: 3, hash: "h4", uploadId: "up-3", status: "pending", problems: [], warnings: [] };
+      },
+    });
+    const passed = await s.contentUpload();
+    const failed: ContentUpload = {
+      ...passed,
+      id: "up-bad",
+      counts: { total: 1, pending: 0, checking: 0, passed: 0, failed: 1, skipped: 0 },
+      items: [{ ...passed.items[0]!, status: "failed", current: null }],
+    };
+    s.contentUpload.mockImplementation(async (id?: string) => (id === "up-bad" ? failed : passed));
+    const confirm = vi.fn(() => false);
+    vi.stubGlobal("confirm", confirm);
+    const onDone = vi.fn();
+    show(<ContentEditor client={asClient(s)} can={OWNER} item={{ ns: "problem", slug: "two-piles" }} onDone={onDone} />);
+    const area = (await screen.findByLabelText("The item in English, as JSON")) as HTMLTextAreaElement;
+    const setTitle = async (title: string) => {
+      const it = JSON.parse(area.value) as Record<string, unknown>;
+      await userEvent.clear(area);
+      await act(async () => {
+        await userEvent.paste(JSON.stringify({ ...it, title }));
+      });
+    };
+    const saveButton = () => screen.getByRole("button", { name: "Save draft" });
+
+    await setTitle("Two piles, first try");
+    await userEvent.click(saveButton());
+    expect(await screen.findByText(/Not kept: version 3 failed its checks/)).toBeInTheDocument();
+    expect(screen.queryByText(/Saved as version/)).toBeNull();
+    // The same text again would fail the same way.
+    expect(saveButton()).toBeDisabled();
+    // The fix: the problem's link still leads to its field, and the fixed text can be saved.
+    expect(within(screen.getByRole("list", { name: "What the checks found" })).getByRole("button", { name: "tier" })).toBeInTheDocument();
+    await setTitle("Two piles, fixed");
+    expect(saveButton()).toBeEnabled();
+
+    // Leaving now asks first: nothing of the fix is kept yet.
+    await userEvent.click(screen.getByRole("button", { name: /Back to the item/ }));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(onDone).not.toHaveBeenCalled();
+
+    await userEvent.click(saveButton());
+    await waitFor(() => expect(saves).toHaveLength(2));
+    expect(saves[1]!.item.title).toBe("Two piles, fixed");
+    expect(await screen.findByText(/Saved as version 3/)).toBeInTheDocument();
+    expect(saveButton()).toBeDisabled();
+    // Kept now: leaving asks nothing and opens the item.
+    await userEvent.click(screen.getByRole("button", { name: /Back to the item/ }));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(onDone).toHaveBeenCalledWith({ ns: "problem", slug: "two-piles" });
+  });
+
+  it("says when a check could not be made, and keeps Check to those who may edit", async () => {
+    const s = stub({
+      "GET /practice-admin/content/items/problem/two-piles": () => PAGE,
+      "POST /practice-admin/content/check": () => {
+        throw new ConsoleError(422, "invalid", [], '"schema" must name a content type');
+      },
+    });
+    const edit = show(<ContentEditor client={asClient(s)} can={OWNER} item={{ ns: "problem", slug: "two-piles" }} onDone={vi.fn()} />);
+    await screen.findByLabelText("The item in English, as JSON");
+    await userEvent.click(screen.getByRole("button", { name: "Check" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Not checked\. "schema" must name a content type/);
+    edit.unmount();
+
+    show(<ContentEditor client={asClient(s)} can={READER} item={{ ns: "problem", slug: "two-piles" }} onDone={vi.fn()} />);
+    await screen.findByLabelText("The item in English, as JSON");
+    expect(screen.getByRole("button", { name: /^Check/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^Save draft/ })).toBeDisabled();
   });
 
   it("says a stale save changed nothing, and starts a new item from its type", async () => {

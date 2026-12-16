@@ -94,6 +94,11 @@ export function Content({
     setState("");
     setMissing(false);
   };
+  /** A figure's filter, alone. */
+  const only = (set: () => void) => () => {
+    clear();
+    set();
+  };
 
   const counts = summary.data?.counts ?? [];
   const count = (pick: (state: ContentItemState) => boolean) => counts.filter((c) => pick(c.state)).reduce((n, c) => n + c.n, 0);
@@ -118,15 +123,17 @@ export function Content({
       {summary.data === undefined ? null : (
         <FigureStrip
           label="Content at a glance"
+          line={[{ label: "Items", value: count(() => true) }]}
           figures={[
-            { label: "Items", value: count(() => true), onOpen: clear },
-            { label: "Live", value: count((s) => s !== "draft"), onOpen: () => setState("published") },
-            { label: "Drafts", value: count((s) => s !== "published"), onOpen: () => setState("draft") },
+            // Each figure counts exactly what its filter lists, and opens that filter alone (the others are cleared).
+            { label: "Live", value: count((s) => s === "published"), onOpen: only(() => setState("published")) },
+            { label: "Live, newer draft", value: count((s) => s === "changed"), onOpen: only(() => setState("changed")) },
+            { label: "Drafts", value: count((s) => s === "draft"), onOpen: only(() => setState("draft")) },
             {
               label: "Hinglish missing",
               value: summary.data.missingHinglish,
               ...(summary.data.missingHinglish > 0 ? { tone: "attention" as const } : {}),
-              onOpen: () => setMissing(true),
+              onOpen: only(() => setMissing(true)),
             },
           ]}
         />

@@ -32,6 +32,8 @@ export interface ItemPage extends ContentItemDetail {
   /** The slug's last report: a later save that failed, or still waits, shows here. */
   readonly report: { readonly uploadId: string; readonly version: number; readonly hash: string; readonly status: string } | null;
   readonly places: readonly { readonly track: string; readonly module: string; readonly position: number | null }[];
+  /** Why the JSON editor cannot save it as it is kept (a picture named by a file, hands-on tests in storage); null: it can. */
+  readonly notEditable?: string | null;
 }
 
 /** An editor's save as the API answers it: its one-item upload, and that item's report so far. */

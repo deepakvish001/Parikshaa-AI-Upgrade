@@ -144,13 +144,14 @@ export function ContentItem({
   const newer = d.report !== null && d.report.uploadId !== d.uploadId ? d.report : null;
   const waiting = newer !== null && (newer.status === "pending" || newer.status === "checking");
   const name = d.title === "" ? d.slug : d.title;
+  const cannotEdit = d.notEditable ?? null;
 
   return (
     <section className="card prep-card content-item-page" aria-label={`Content item: ${name}`}>
       <div className="bar">
         {back}
         <span className="grow" />
-        <Gate allowed={can.edit} needs={NEEDS.edit} onClick={onEdit} disabled={waiting}>
+        <Gate allowed={can.edit} needs={NEEDS.edit} onClick={onEdit} disabled={waiting || cannotEdit !== null}>
           <PencilLine aria-hidden="true" className="inline-icon" /> Edit
         </Gate>
         {live || later !== undefined ? null : (
@@ -171,6 +172,11 @@ export function ContentItem({
       ) : newer !== null && newer.status === "failed" ? (
         <Banner tone="warning" title="The last save did not pass its checks">
           <p>Nothing of it was kept: the version below is still the current one. What failed is in the report below; edit the item and save again.</p>
+        </Banner>
+      ) : null}
+      {cannotEdit !== null ? (
+        <Banner tone="info" title="The editor cannot save this item as it is">
+          <p>{cannotEdit[0]!.toUpperCase() + cannotEdit.slice(1)}.</p>
         </Banner>
       ) : null}
       {publish.isSuccess ? (

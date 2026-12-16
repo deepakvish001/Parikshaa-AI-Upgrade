@@ -160,19 +160,41 @@ function Editor({
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  const check = useMutation({ mutationFn: (it: unknown) => api.checkContentItem(it), onSuccess: setChecked });
+  // What the last check or save found: it stays listed while the text is fixed, so each problem's link still leads there.
+  const [found, setFound] = useState<readonly ContentGateProblem[]>([]);
+  const check = useMutation({
+    mutationFn: (it: unknown) => api.checkContentItem(it),
+    onSuccess: (result) => {
+      setChecked(result);
+      setFound(result.problems);
+    },
+  });
   const save = useMutation({
     mutationFn: (it: unknown) =>
       (page === null ? api.createContentItem(it) : api.saveContentDraft(page.namespace, page.slug, it, { version: page.version, hash: page.hash })) as Promise<SavedDraft>,
-    onSuccess: () => setChecked(null),
+    onSuccess: (result) => {
+      setChecked(null);
+      setFound(result.problems);
+    },
   });
   const saved = save.data ?? null;
-  const problems = saved?.problems ?? checked?.problems ?? [];
+  // How the save's one item stands now: its report (the same query UploadReport polls), else the save's answer.
+  const followed = useQuery({
+    queryKey: ["content", "upload", saved?.uploadId ?? ""],
+    queryFn: () => client.contentUpload(saved!.uploadId),
+    enabled: saved !== null && saved.status !== "unchanged",
+  });
+  const outcome = followed.data?.items[0]?.status ?? saved?.status ?? null;
+  // Kept, or on its way: the item moved on, so another save from this text would be stale. A failed, skipped or
+  // unchanged save kept nothing: fix the text and save again.
+  const kept = saved !== null && (outcome === "pending" || outcome === "checking" || outcome === "passed");
+  const sameAsSent = saved !== null && JSON.stringify(save.variables) === JSON.stringify(joined);
+  const problems = found;
   const stale = save.error instanceof ConsoleError && (save.error.code === "stale" || save.error.code === "slug_taken");
 
   const leave = () => {
-    if (dirty && saved === null && !window.confirm("Leave without saving? Your changes here are not kept.")) return;
-    onDone(saved === null ? (item ?? null) : { ns: saved.namespace, slug: saved.slug });
+    if (dirty && !kept && !window.confirm("Leave without saving? Your changes here are not kept.")) return;
+    onDone(saved !== null && kept ? { ns: saved.namespace, slug: saved.slug } : (item ?? null));
   };
   /** Put the cursor on the field a problem names, in the language it is in. */
   const goTo = (path: string) => {
@@ -252,19 +274,29 @@ function Editor({
         onChange={(e) => (editing === "base" ? setBase(e.target.value) : setOther(e.target.value))}
       />
       <p id="content-json-state" className={problem === null ? "notice" : "error"} role={problem === null ? undefined : "alert"}>
-        {problem === null ? (joined === null ? "The item must be one JSON object." : dirty ? "Not saved yet." : "No changes.") : `Not JSON yet. ${problem}`}
+        {problem === null ? (joined === null ? "The item must be one JSON object." : kept ? "Saved as a draft." : dirty ? "Not saved yet." : "No changes.") : `Not JSON yet. ${problem}`}
       </p>
 
       <div className="row">
-        <button type="button" className="secondary" disabled={joined === null || check.isPending} onClick={() => joined !== null && check.mutate(joined)}>
+        <Gate allowed={can.edit} needs={NEEDS.edit} className="secondary" disabled={joined === null || check.isPending} onClick={() => joined !== null && check.mutate(joined)}>
           {check.isPending ? "Checking…" : "Check"}
-        </button>
-        <Gate allowed={can.edit} needs={NEEDS.edit} disabled={joined === null || save.isPending || saved !== null || (!dirty && page !== null)} onClick={() => joined !== null && save.mutate(joined)}>
+        </Gate>
+        <Gate
+          allowed={can.edit}
+          needs={NEEDS.edit}
+          disabled={joined === null || save.isPending || kept || sameAsSent || (!dirty && page !== null)}
+          onClick={() => joined !== null && save.mutate(joined)}
+        >
           {save.isPending ? "Saving…" : "Save draft"}
         </Gate>
       </div>
 
-      {checked !== null && saved === null ? (
+      {check.isError ? (
+        <p className="error" role="alert">
+          Not checked. {failure(check.error, "The server did not answer: try again.")}
+        </p>
+      ) : null}
+      {checked !== null ? (
         <p className={checked.ok ? "notice" : "error"} role="status">
           {checked.ok ? "The format and the rules find nothing wrong. Save it to run the code runner's checks." : "Fix what is listed below, then check again."}
         </p>
@@ -291,18 +323,22 @@ function Editor({
           </p>
         </Banner>
       ) : null}
-      {saved?.status === "unchanged" ? <p className="notice" role="status">The same content is kept already: nothing to save.</p> : null}
+      {saved?.status === "unchanged" && sameAsSent ? <p className="notice" role="status">The same content is kept already: nothing to save.</p> : null}
       {saved !== null && saved.status !== "unchanged" ? (
         <>
-          <p className="notice" role="status">
-            Saved as version {saved.version}. Its report follows below until every check is done.
+          <p className={kept ? "notice" : "error"} role="status">
+            {kept
+              ? `Saved as version ${saved.version}. Its report follows below until every check is done.`
+              : `Not kept: version ${saved.version} failed its checks, and the item is as it was. Fix what the report lists, then save again.`}
           </p>
           <UploadReport key={saved.uploadId} client={client} id={saved.uploadId} publish={can.publish} pollMs={2000} />
-          <div className="row">
-            <button type="button" onClick={() => onDone({ ns: saved.namespace, slug: saved.slug })}>
-              Open the item
-            </button>
-          </div>
+          {kept || page !== null ? (
+            <div className="row">
+              <button type="button" onClick={() => (kept ? onDone({ ns: saved.namespace, slug: saved.slug }) : leave())}>
+                Open the item
+              </button>
+            </div>
+          ) : null}
         </>
       ) : null}
 
