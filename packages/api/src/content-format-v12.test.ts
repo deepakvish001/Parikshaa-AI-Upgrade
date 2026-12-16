@@ -33,7 +33,7 @@ describe("content format v1.2: a problem's extras", () => {
   });
 
   it("holds the predict question to four options and a key from 0 to 3, a video to https, and each list to its size", () => {
-    const problems = (extra: object) => schemaProblems("dsa-problem", dsaItem(extra)).join("\n");
+    const problems = (extra: Record<string, unknown>) => schemaProblems("dsa-problem", dsaItem(extra)).join("\n");
     for (const [extra, said] of [
       [{ check: { ...EXTRAS.check, options: ["a", "b", "c"] } }, "check.options"],
       [{ check: { ...EXTRAS.check, options: ["a", "b", "c", "d", "e"] } }, "check.options"],
