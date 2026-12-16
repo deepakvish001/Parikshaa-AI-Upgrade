@@ -1,82 +1,135 @@
-import { useId, useState, type ReactNode } from "react";
-import { Empty, Meter, Ring, Seg } from "@parikshaa/brand/kit";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import type { CatalogFaq, SheetItem, SheetLevelView, SheetOpening, SheetSection, SheetView } from "@parikshaa/core/browser";
+import { Donut, Empty, Meter, Seg } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
-import type { Difficulty, TrackItem, TrackView } from "../practice/client.ts";
+import { Menu, TabPanel, Tabs } from "@parikshaa/brand/ui";
+import type { TrackView } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, Loading, Offline, useLearnData, useOnline, usePlan, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
-import { ArrowRight, BookOpen, CodeXml, icon, ListChecks, Search } from "./icons.tsx";
-import { screenById, type Tri } from "./screens.ts";
-import { A, fill } from "./text.ts";
+import { Failed, Loading, Offline, useCatalog, useLearnConfig, useLearnData, useLists, useNotes, useOnline, usePlan, useSheet, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
+import { ArrowRight, Bookmark, BookOpen, CodeXml, icon, ListChecks, Lock, Search, Target, Users } from "./icons.tsx";
+import { screenSetting } from "./launch.ts";
+import { keepView, keptView, markAsked, shouldAsk, type LearnView } from "./learn-mode.ts";
+import { screenById } from "./screens.ts";
+import { pickUnsolved, sheetItems, sheetStepPath } from "./sequence.ts";
+import { fill } from "./text.ts";
+import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf, type TextLang } from "./text-lang.ts";
 import "./learn-sheet.css";
 
+// "Choose how you learn" shows at most once per sheet (and from the ⋯ menu), so it loads only when asked: its own chunk.
+const ViewChooser = lazy(() => import("./focus-mode.tsx").then((m) => ({ default: m.ViewChooser })));
+
 /**
- * The DSA sheet (tracker row 140, K2-4; the mock's `SheetBody`,
- * docs/learn/mock-v3/app/src/screens/practice.tsx) on what the practice
- * site's API already does: `GET /tracks` lists the site's tracks (sheets),
- * `GET /tracks/<track>` gives one module by module, each lesson and problem
- * with the learner's standing (done, tried, locked behind Plus).
+ * A sheet (TP1 L2b: #32-#38; the mock's `SheetBody`, docs/learn/mock-v3/app/src/screens/practice.tsx): a curated
+ * list of lessons and problems in two levels, section and sub-section, everything on it from the console.
  *
- * `sheet` opens the learner's plan's track (or the site's first);
- * `sheet/<track>` a chosen one. Above the modules: how much is done, by level,
- * and the next thing to do; the modules fold, the first unfinished one open;
- * a search and a filter (to do, done) open every module with a match.
- * Lessons open in Learn's reader; a problem still opens on the current site
- * until the workspace comes (K2-5). Open to anyone: signed out, the sheet
- * shows without the learner's standing, and says how to keep it.
+ * - Where it comes from: the catalog (`GET /catalog/sheets/<slug>`, migration 0099; console ▸ Catalog), a sheet
+ *   filled from a track (sections = stages, sub-sections = modules) or by hand. `sheet` opens the catalog's live sheet
+ *   on the learner's plan's track, else its first live one; with none live (a site without the launch track), the
+ *   plan's track (or the site's first) as before TP1, one level: each module a section. `sheet/<slug>`: the catalog's
+ *   sheet of that slug, else the track.
+ * - The header: what it is, its size, "N learning now" only when the API counts at least the site's floor
+ *   (learn-config `socialProofFloor`, never made up), "Start focus mode", "Plan with My plan" while the plan screen is
+ *   on, and "Know more" (to About / FAQ).
+ * - Progress: done of total, by level (the sheet's own level names: catalog `meta.levels`; a track's, learn-config
+ *   `levelNames`) as a donut whose legend says every number, the lessons, and Share (signed in: the device's share
+ *   sheet, else the link copied). No picture is made of it.
+ * - The toolbar: search, All / To do / Done, the levels, "Random unsolved", and ⋯ (open or fold every section, clear
+ *   the filters, change the learning view). The filters are in the address (`q`, `show`, `level`), so a filtered
+ *   sheet can be shared.
+ * - The list: sections fold (the first unfinished one open); each sub-section a table (status, item, level, time,
+ *   editorial, video, note, saved); on a phone each row is a card, every cell named. A lesson can be ticked done here;
+ *   a problem is done when a solution passes, so it has no tick.
+ * - Focus mode (#32, focus-mode.tsx, learn-mode.ts): the first opening of a catalog sheet asks List or Focus mode;
+ *   Focus opens the next item with the sheet in the address (`?seq=`), so its previous and next follow the sheet.
+ * - About / FAQ (#38) at the bottom, in the reading language, with the reading-language switch.
  *
- * Titles and the description come in the learner's reading language (tracker
- * row 142q; data.tsx), with no switch of its own here: a lesson or a problem
- * has it, and the sheet follows.
- *
- * Not shown (no backend yet, Kadam 3/4): the mock's "your pace" forecast,
- * today's picks beside the sheet (Aaj has them), how many companies asked a
- * problem (the problems page filters by company), and starring a problem
- * for revision from here (revision takes the problems solved).
+ * Open to anyone: signed out, the sheet shows without the learner's standing, and says how to keep it.
  */
 
 export const SH = {
-  eyebrow: ["Sheet"],
-  sub: ["{items} lessons and problems in {modules} modules, in the order the plan teaches them."],
-  sheets: ["Sheets"],
-  progress: ["{done} of {items} done"],
-  sheetProgress: ["Sheet progress"],
-  byLevel: ["Problems by level"],
-  lessons: ["Lessons"],
-  levelProgress: ["{level}: {done} of {total} done"],
-  next: ["Up next"],
-  nextLesson: ["Read the lesson"],
-  nextProblem: ["Solve the problem"],
-  allDone: ["Every item on this sheet is done."],
-  search: ["Search this sheet"],
-  show: ["Show"],
-  all: ["All"],
-  todo: ["To do"],
-  done: ["Done"],
-  module: ["Module {n}"],
-  moduleDone: ["Done"],
-  moduleProgress: ["{title}: {done} of {total} done"],
-  lesson: ["Lesson"],
-  problem: ["Problem"],
-  minutes: ["{n} min"],
-  stDone: ["Done"],
-  stTried: ["Tried, not solved yet"],
-  stLocked: ["Needs Plus"],
-  stOpen: ["Not started"],
-  noMatch: ["Nothing on this sheet matches."],
-  matches: ["{n} match"],
-  signedOut: ["You are not signed in, so the sheet shows without your progress."],
-  signIn: ["Sign in to keep your progress"],
-  noneTitle: ["No sheet here yet"],
-  noneBody: ["When the site's team publishes a track, its lessons and problems show here in order."],
-  emptyTrack: ["This track has nothing in it yet."],
-  allProblems: ["All problems"],
-  toToday: ["Back to Today"],
-} as const satisfies Record<string, Tri>;
+  eyebrow: "Sheet",
+  sub: "{items} lessons and problems in {sections} sections.",
+  online: "{n} learning now",
+  knowMore: "Know more",
+  startFocus: "Start focus mode",
+  plan: "Plan with My plan",
+  sheets: "Sheets",
+  progress: "{done} of {items} done",
+  sheetProgress: "Sheet progress",
+  byLevel: "Problems by level",
+  done: "done",
+  lessons: "Lessons",
+  share: "Share progress",
+  shareText: "I have done {done} of {items} in {sheet}.",
+  copied: "Link copied. Paste it anywhere to share your progress.",
+  shareFailed: "Could not share or copy the link. Copy it from the address bar.",
+  next: "Up next",
+  nextLesson: "Read the lesson",
+  nextProblem: "Solve the problem",
+  allDone: "Every item on this sheet is done.",
+  search: "Search this sheet",
+  show: "Show",
+  all: "All",
+  todo: "To do",
+  doneFilter: "Done",
+  levels: "Level",
+  random: "Random unsolved",
+  noneLeft: "Nothing is left to do on this sheet.",
+  more: "More sheet options",
+  expandAll: "Open every section",
+  collapseAll: "Fold every section",
+  reset: "Clear the filters",
+  noFilter: "No filter is on.",
+  changeView: "Change learning view",
+  module: "Module {n}",
+  sectionDone: "Done",
+  sectionProgress: "{title}: {done} of {total} done",
+  colStatus: "Status",
+  colItem: "Item",
+  colLevel: "Level",
+  colTime: "Time",
+  colEditorial: "Editorial",
+  colVideo: "Video",
+  colNote: "Note",
+  colSaved: "Saved",
+  lesson: "Lesson",
+  problem: "Problem",
+  minutes: "{n} min",
+  stDone: "Done",
+  stTried: "Tried, not solved yet",
+  stLocked: "Needs Plus",
+  stOpen: "Not started",
+  markDone: "Mark {title} done",
+  doneByJudge: "A problem ticks itself when a solution passes; a lesson you can tick here.",
+  editorial: "Editorial of {title}",
+  editorialLocked: "Editorial of {title}: needs Plus",
+  video: "Video for {title} (opens on another site)",
+  hasNote: "You have a note on {title}",
+  save: "Save {title}",
+  none: "None",
+  noMatch: "Nothing on this sheet matches.",
+  matches: "{n} match",
+  signedOut: "You are not signed in, so the sheet shows without your progress.",
+  signIn: "Sign in to keep your progress",
+  noneTitle: "No sheet here yet",
+  noneBody: "When the site's team publishes a sheet, its lessons and problems show here in order.",
+  emptySheet: "This sheet has nothing in it yet.",
+  allProblems: "All problems",
+  toToday: "Back to Today",
+  about: "About this sheet",
+  aboutTab: "About",
+  faqTab: "FAQ",
+  actionFailed: "That did not go through. Nothing is lost; try again.",
+} as const;
 
-const LEVEL_WORD: Record<Difficulty, Tri> = { easy: A.easy, medium: A.medium, hard: A.hard };
-const LEVELS: readonly Difficulty[] = ["easy", "medium", "hard"];
 type Show = "all" | "todo" | "done";
+type Tier = 1 | 2 | 3;
+const TIER_TONE = { 1: "tick", 2: "coin", 3: "red" } as const;
+const BOOKMARKS = "Bookmarks";
+/** Where the lesson reader keeps the lessons saved on this device (LearnLesson.tsx `SAVED_LESSONS`; read here without loading the reader). */
+const SAVED_LESSONS = "parikshaa.learn.lessons.saved";
 
 // Drawn here: today's practice pages import these from lucide-react (icons.tsx says why).
 const CircleCheck = icon(
@@ -94,22 +147,180 @@ const CircleDot = icon(
   </>,
 );
 const Circle = icon("circle", <circle cx="12" cy="12" r="10" />);
-const Lock = icon(
-  "lock",
+const ChevronRight = icon("chevron-right", <path d="m9 18 6-6-6-6" />);
+const FileText = icon(
+  "file-text",
   <>
-    <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+    <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+    <path d="M16 13H8" />
+    <path d="M16 17H8" />
   </>,
 );
-const ChevronRight = icon("chevron-right", <path d="m9 18 6-6-6-6" />);
+const CirclePlay = icon(
+  "circle-play",
+  <>
+    <circle cx="12" cy="12" r="10" />
+    <polygon points="10 8 16 12 10 16 10 8" />
+  </>,
+);
+const StickyNote = icon(
+  "sticky-note",
+  <>
+    <path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z" />
+    <path d="M15 3v4a2 2 0 0 0 2 2h4" />
+  </>,
+);
+const Shuffle = icon(
+  "shuffle",
+  <>
+    <path d="m18 14 4 4-4 4" />
+    <path d="m18 2 4 4-4 4" />
+    <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-7.6a4 4 0 0 1 3.3-1.7H22" />
+    <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" />
+    <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" />
+  </>,
+);
+const Share = icon(
+  "share-2",
+  <>
+    <circle cx="18" cy="5" r="3" />
+    <circle cx="6" cy="12" r="3" />
+    <circle cx="18" cy="19" r="3" />
+    <path d="m8.59 13.51 6.83 3.98" />
+    <path d="m15.41 6.51-6.82 3.98" />
+  </>,
+);
+const CalendarCheck = icon(
+  "calendar-check",
+  <>
+    <path d="M8 2v4" />
+    <path d="M16 2v4" />
+    <rect width="18" height="18" x="3" y="4" rx="2" />
+    <path d="M3 10h18" />
+    <path d="m9 16 2 2 4-4" />
+  </>,
+);
 
-/** Where an item opens: a lesson in Learn's reader (with its sheet, for the way back), a problem at its address. */
-const itemPath = (item: Pick<TrackItem, "kind" | "slug">, track?: string): string =>
-  item.kind === "lesson" ? `lessons/${encodeURIComponent(item.slug)}${track === undefined ? "" : `?track=${encodeURIComponent(track)}`}` : `problems/${encodeURIComponent(item.slug)}`;
+/* ---------------- the sheet's model: a catalog sheet, or a track as one ---------------- */
+
+/** What the page draws: a catalog sheet as served, or a track made into one (one level: each module a section). */
+export interface SheetModel {
+  readonly slug: string;
+  readonly title: string;
+  readonly subtitle: string;
+  /** About (Markdown): the catalog's body, or the track's description. */
+  readonly body: string;
+  readonly faq: readonly CatalogFaq[];
+  readonly opening: SheetOpening;
+  readonly levels: readonly SheetLevelView[];
+  readonly sections: readonly SheetSection[];
+  readonly online: number | null;
+  /** The track a lesson's module is read from (none for a sheet filled by hand). */
+  readonly track: string | null;
+  readonly textLanguage: TextLang | undefined;
+  readonly textLanguages: readonly TextLang[] | undefined;
+  /** Served by the catalog (asks List or Focus mode on its first opening); false for a track shown as before TP1. */
+  readonly catalog: boolean;
+}
+
+export const fromCatalog = (view: SheetView): SheetModel => ({
+  slug: view.slug,
+  title: view.title,
+  subtitle: view.subtitle,
+  body: view.body,
+  faq: view.faq,
+  opening: view.opening,
+  levels: view.levels,
+  sections: view.sections,
+  online: view.online,
+  track: view.track,
+  textLanguage: view.textLanguage,
+  textLanguages: view.textLanguages,
+  catalog: true,
+});
+
+const TIER_OF = { easy: 1, medium: 2, hard: 3 } as const;
+
+/** A track as a one-level sheet: each module a section of one sub-section (itself); levels named by learn-config `levelNames`. */
+export function fromTrack(view: TrackView, levelNames: { readonly easy: string; readonly medium: string; readonly hard: string }): SheetModel {
+  const tally = (items: readonly SheetItem[]) => ({ done: items.filter((i) => i.status === "done").length, total: items.length });
+  const sections = view.modules.map((m, i): SheetSection => {
+    const items = m.items.map(
+      (x): SheetItem => ({
+        kind: x.kind,
+        slug: x.slug,
+        title: x.title,
+        difficulty: x.difficulty,
+        estMinutes: x.estMinutes,
+        status: x.status,
+        locked: x.locked,
+        languages: x.languages ?? [],
+        quiz: x.quiz ?? 0,
+        tier: x.difficulty === null ? null : TIER_OF[x.difficulty],
+        extras: { video: null, links: [] },
+      }),
+    );
+    const id = `${view.slug}-m${i + 1}`;
+    return { id, title: m.title, ...tally(items), subsections: [{ id, title: m.title, ...tally(items), items }] };
+  });
+  const items = sections.flatMap((s) => s.subsections.flatMap((x) => x.items));
+  const levels = (["easy", "medium", "hard"] as const)
+    .map((d): SheetLevelView => ({ tier: TIER_OF[d], label: levelNames[d], ...tally(items.filter((x) => x.difficulty === d)) }))
+    .filter((l) => l.total > 0);
+  return {
+    slug: view.slug,
+    title: view.title,
+    subtitle: "",
+    body: view.description,
+    faq: [],
+    opening: "list",
+    levels,
+    sections,
+    online: null,
+    track: view.slug,
+    textLanguage: view.textLanguage,
+    textLanguages: view.textLanguages,
+    catalog: false,
+  };
+}
+
+/** Where an item opens from the list: a lesson in Learn's reader (with the sheet's track, for the way back), a problem at its address. */
+const itemPath = (item: Pick<SheetItem, "kind" | "slug">, track: string | null): string =>
+  item.kind === "lesson" ? `lessons/${encodeURIComponent(item.slug)}${track === null ? "" : `?track=${encodeURIComponent(track)}`}` : `problems/${encodeURIComponent(item.slug)}`;
+
+/* ---------------- the filters, kept in the address ---------------- */
+
+export interface SheetFilters {
+  readonly q: string;
+  readonly show: Show;
+  readonly levels: ReadonlySet<Tier>;
+}
+
+/** The filters an address asks for (`?q=&show=todo|done&level=1,3`); anything else is no filter. */
+export function filtersFrom(search: string): SheetFilters {
+  const query = new URLSearchParams(search);
+  const show = query.get("show");
+  const levels = new Set<Tier>();
+  for (const part of (query.get("level") ?? "").split(",")) if (part === "1" || part === "2" || part === "3") levels.add(Number(part) as Tier);
+  return { q: (query.get("q") ?? "").slice(0, 80), show: show === "todo" || show === "done" ? show : "all", levels };
+}
+
+/** The address's query with the filters in it (the rest kept), "" for none. */
+export function filtersQuery(search: string, f: SheetFilters): string {
+  const query = new URLSearchParams(search);
+  const set = (key: string, value: string) => (value === "" ? query.delete(key) : query.set(key, value));
+  set("q", f.q.trim());
+  set("show", f.show === "all" ? "" : f.show);
+  set("level", [...f.levels].sort().join(","));
+  const out = query.toString();
+  return out === "" ? "" : `?${out}`;
+}
+
+/* ---------------- small parts ---------------- */
 
 /** An item's standing, as an icon with its words (never colour alone). */
-function Standing({ item }: { readonly item: Pick<TrackItem, "status" | "locked"> }) {
-  const { t } = useLearn();
+function Standing({ item }: { readonly item: Pick<SheetItem, "status" | "locked"> }) {
   const [Icon, tone, word] =
     item.status === "done" ? [CircleCheck, "ls-st-done", SH.stDone]
     : item.locked ? [Lock, "ls-st-lock", SH.stLocked]
@@ -118,127 +329,321 @@ function Standing({ item }: { readonly item: Pick<TrackItem, "status" | "locked"
   return (
     <span className={`ls-st ${tone}`}>
       <Icon aria-hidden="true" />
-      <span className="ln-sr">{t(word)}</span>
+      <span className="ln-sr">{word}</span>
     </span>
   );
 }
 
 function Frame({ children }: { readonly children: ReactNode }) {
   const { t } = useLearn();
+  const title = screenById("sheet")?.title;
   return (
     <div className="ln-stack">
-      <h1 className="ln-page-h1">{t(screenById("sheet")?.title ?? SH.eyebrow)}</h1>
+      <h1 className="ln-page-h1">{title === undefined ? SH.eyebrow : t(title)}</h1>
       {children}
     </div>
   );
 }
 
-export function Sheet({ track }: { readonly track: string | null }) {
-  const { t } = useLearn();
+/** An empty cell: a dash for the eye, "None" for a screen reader; dropped from a phone's card. */
+const NoneCell = ({ label }: { readonly label: string }) => (
+  <td className="ls-c-ic ls-c-none" data-label={label}>
+    <span aria-hidden="true">–</span>
+    <span className="ln-sr">{SH.none}</span>
+  </td>
+);
+
+function readSaved(): readonly { readonly slug: string; readonly title: string }[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(SAVED_LESSONS) ?? "[]");
+    return Array.isArray(value)
+      ? value.flatMap((x) => (typeof x === "object" && x !== null && typeof (x as { slug?: unknown }).slug === "string" ? [{ slug: (x as { slug: string }).slug, title: String((x as { title?: unknown }).title ?? "") }] : []))
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+const savedLessonSlugs = (): ReadonlySet<string> => new Set(readSaved().map((x) => x.slug));
+
+function saveLessonHere(item: Pick<SheetItem, "slug" | "title">, on: boolean): void {
+  const rest = readSaved().filter((x) => x.slug !== item.slug);
+  try {
+    localStorage.setItem(SAVED_LESSONS, JSON.stringify((on ? [{ slug: item.slug, title: item.title }, ...rest] : rest).slice(0, 200)));
+  } catch {
+    // Storage refused: saved for this page only.
+  }
+}
+
+/* ---------------- the page ---------------- */
+
+/** `track`: the address's slug (`sheet/<slug>`: a catalog sheet's, or a track's), null for the bare `sheet`. */
+export function Sheet({ track: asked }: { readonly track: string | null }) {
   const { signedIn } = useLearnData();
+  const { config } = useLearnConfig();
+  const catalog = useCatalog();
   const tracks = useTracks();
   const plan = usePlan();
-  // The address's track, or the plan's, or the site's first.
+  // The catalog answers first; a site whose API has none (or fails it) gets its tracks as before.
+  const catalogSettled = catalog.data !== undefined || catalog.isError || (catalog.isPending && catalog.fetchStatus === "idle");
+  const sheets = catalog.data?.sheets ?? [];
   const planned = plan.data?.track.slug ?? null;
-  const waitForPlan = track === null && signedIn && plan.isPending && plan.fetchStatus !== "idle";
-  const chosen = track ?? (waitForPlan ? null : (tracks.data?.find((x) => x.slug === planned)?.slug ?? tracks.data?.[0]?.slug ?? null));
-  const view = useTrack(chosen);
-  if (waitingForNetwork(tracks) || waitingForNetwork(view)) {
+  const waitForPlan = asked === null && signedIn && plan.isPending && plan.fetchStatus !== "idle";
+  let sheetSlug: string | null = null;
+  let trackSlug: string | null = null;
+  if (catalogSettled && !waitForPlan) {
+    if (asked !== null) {
+      if (sheets.some((s) => s.slug === asked)) sheetSlug = asked;
+      else trackSlug = asked;
+    } else {
+      const live = sheets.filter((s) => s.live);
+      sheetSlug = (live.find((s) => s.track !== null && s.track === planned) ?? live[0])?.slug ?? null;
+      if (sheetSlug === null) trackSlug = tracks.data?.find((x) => x.slug === planned)?.slug ?? tracks.data?.[0]?.slug ?? null;
+    }
+  }
+  const sheet = useSheet(sheetSlug);
+  const view = useTrack(trackSlug);
+  const model = useMemo(
+    () => (sheetSlug !== null && sheet.data !== undefined ? fromCatalog(sheet.data) : trackSlug !== null && view.data !== undefined ? fromTrack(view.data, config.levelNames) : null),
+    [sheetSlug, trackSlug, sheet.data, view.data, config.levelNames],
+  );
+
+  const reads = sheetSlug !== null ? [sheet] : [tracks, view];
+  if (waitingForNetwork(catalog) || reads.some((r) => waitingForNetwork(r))) {
     return (
       <Frame>
         <Offline waiting />
       </Frame>
     );
   }
-  if (tracks.isError || view.isError) {
-    const failed = tracks.isError ? tracks : view;
+  const failed = reads.find((r) => r.isError);
+  if (failed !== undefined) {
     return (
       <Frame>
         <Failed error={failed.error} onRetry={() => void failed.refetch()} retrying={failed.isFetching} />
       </Frame>
     );
   }
-  if (tracks.isPending || waitForPlan || (chosen !== null && view.isPending)) {
+  const loading = !catalogSettled || waitForPlan || (sheetSlug !== null ? sheet.isPending : tracks.isPending || (trackSlug !== null && view.isPending));
+  if (loading) {
     return (
       <Frame>
         <Loading shape="list" />
       </Frame>
     );
   }
-  if (chosen === null || view.data === undefined) {
+  if (model === null) {
     return (
       <Frame>
         <Empty
           icon={<ListChecks />}
-          title={t(SH.noneTitle)}
-          body={t(SH.noneBody)}
+          title={SH.noneTitle}
+          body={SH.noneBody}
           action={
             <ScreenLink to="aaj" className="ln-btn ln-btn-ghost">
-              {t(SH.toToday)}
+              {SH.toToday}
             </ScreenLink>
           }
         />
       </Frame>
     );
   }
-  return <SheetPage view={view.data} others={tracks.data} />;
+  const others = model.catalog ? sheets.filter((s) => s.live).map((s) => ({ slug: s.slug, title: s.title, textLanguage: s.textLanguage })) : (tracks.data ?? []);
+  return <SheetPage key={model.slug} model={model} others={others} />;
 }
 
-function SheetPage({ view, others }: { readonly view: TrackView; readonly others: readonly { readonly slug: string; readonly title: string; readonly textLanguage?: TextLang }[] }) {
-  const { t } = useLearn();
-  const { signedIn } = useLearnData();
+function SheetPage({ model, others }: { readonly model: SheetModel; readonly others: readonly { readonly slug: string; readonly title: string; readonly textLanguage?: TextLang }[] }) {
+  const { site, go, href, notify, setTitle } = useLearn();
+  const { signedIn, client } = useLearnData();
+  const { config } = useLearnConfig();
+  const queryClient = useQueryClient();
   const online = useOnline();
   const id = useId();
-  const [query, setQuery] = useState("");
-  const [show, setShow] = useState<Show>("all");
-  const items = view.modules.flatMap((m) => m.items);
+  const aboutRef = useRef<HTMLHeadingElement>(null);
+  const lang = langOf(model.textLanguage);
+
+  // ---- the filters (the address keeps them) ----
+  const [filters, setFilters] = useState<SheetFilters>(() => filtersFrom(window.location.search));
+  const change = (next: Partial<SheetFilters>) => {
+    const now = { ...filters, ...next };
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${filtersQuery(window.location.search, now)}${window.location.hash}`);
+    setFilters(now);
+  };
+  const words = filters.q.trim().toLowerCase();
+  const filtering = words !== "" || filters.show !== "all" || filters.levels.size > 0;
+  const keep = (x: SheetItem) =>
+    (words === "" || x.title.toLowerCase().includes(words)) &&
+    (filters.show === "all" || (filters.show === "done" ? x.status === "done" : x.status !== "done")) &&
+    (filters.levels.size === 0 || (x.tier !== null && filters.levels.has(x.tier)));
+
+  // ---- what the learner has ----
+  const items = sheetItems(model);
   const problems = items.filter((x) => x.kind === "problem");
   const lessons = items.filter((x) => x.kind === "lesson");
+  const doneCount = items.filter((x) => x.status === "done").length;
+  const lessonsDone = lessons.filter((x) => x.status === "done").length;
   const next = items.find((x) => x.status !== "done" && !x.locked) ?? null;
-  // The first unfinished module is open to begin with; the learner opens and folds the rest.
-  const firstOpen = Math.max(0, view.modules.findIndex((m) => m.done < m.items.length));
-  const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set([firstOpen]));
-  const words = query.trim().toLowerCase();
-  const filtering = words !== "" || show !== "all";
-  const keep = (x: TrackItem) => (words === "" || x.title.toLowerCase().includes(words)) && (show === "all" || (show === "done" ? x.status === "done" : x.status !== "done"));
-  const shown = view.modules.map((m) => m.items.filter(keep));
-  const matches = shown.reduce((n, m) => n + m.length, 0);
-  const toggle = (i: number) =>
+  const notes = useNotes();
+  const lists = useLists();
+  const noted = new Set((notes.data ?? []).map((n) => `${n.kind}:${n.ref}`));
+  const bookmarks = new Set((lists.data ?? []).find((l) => l.name === BOOKMARKS)?.problems.map((p) => p.slug) ?? []);
+  const [savedLessons, setSavedLessons] = useState(savedLessonSlugs);
+  const levelOf = new Map(model.levels.map((l) => [l.tier, l]));
+  const planOn = screenSetting(config, "plan")?.state === "on";
+  const levelTotal = model.levels.reduce((n, l) => n + l.total, 0);
+  const levelDone = model.levels.reduce((n, l) => n + l.done, 0);
+
+  useEffect(() => {
+    setTitle?.(model.title);
+    return () => setTitle?.(null);
+  }, [model.title, setTitle]);
+
+  // ---- the sections that are open: the first unfinished one to begin with ----
+  const [open, setOpen] = useState<ReadonlySet<string>>(() => {
+    const first = model.sections.find((s) => s.done < s.total) ?? model.sections[0];
+    return new Set(first === undefined ? [] : [first.id]);
+  });
+  const toggle = (sid: string) =>
     setOpen((was) => {
       const now = new Set(was);
-      if (now.has(i)) now.delete(i);
-      else now.add(i);
+      if (now.has(sid)) now.delete(sid);
+      else now.add(sid);
       return now;
     });
+
+  // ---- Focus mode ----
+  // A catalog sheet's own order (`?seq=`); a track's is the order its items already go by (`?track=`).
+  const focusPath = (item: Pick<SheetItem, "kind" | "slug">) => (model.catalog ? sheetStepPath(item, model.slug, model.track) : itemPath(item, model.track));
+  // This tab has already gone into Focus mode from this sheet: coming back (Back, or the list link) stays on the list.
+  const focusOpenedKey = `parikshaa.learn.${site}.focus-opened.${model.slug}`;
+  const markFocusOpened = () => {
+    try {
+      sessionStorage.setItem(focusOpenedKey, "1");
+    } catch {
+      // Storage blocked: the kept view simply asks nothing more of this tab.
+    }
+  };
+  const startFocus = () => {
+    const first = next ?? items[0];
+    if (first === undefined) return;
+    markFocusOpened();
+    go(focusPath(first));
+  };
+  const [asking, setAsking] = useState(() => model.catalog && items.length > 0 && shouldAsk(site, model.slug));
+  const choose = (view: LearnView, remember: boolean) => {
+    markAsked(site, model.slug);
+    if (remember) keepView(site, view);
+    setAsking(false);
+    if (view === "focus") startFocus();
+  };
+  const closeChooser = () => {
+    markAsked(site, model.slug);
+    setAsking(false);
+  };
+  const changeView = () => {
+    keepView(site, null);
+    setAsking(true);
+  };
+  // A kept Focus mode opens the next item once per visit of the browser tab; back on the sheet, it stays the list.
+  useEffect(() => {
+    if (!model.catalog || next === null || keptView(site) !== "focus") return;
+    try {
+      if (sessionStorage.getItem(focusOpenedKey) !== null) return;
+      sessionStorage.setItem(focusOpenedKey, "1");
+    } catch {
+      return;
+    }
+    go(focusPath(next), true);
+    // Once, on opening.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ---- actions ----
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["practice", site] });
+  const failedAction = () => notify({ tone: "error", text: SH.actionFailed });
+  const markDone = useMutation({ mutationFn: (slug: string) => client.lessonDone(slug), onSettled: refresh, onError: failedAction });
+  const bookmark = useMutation({
+    mutationFn: ({ slug, on }: { readonly slug: string; readonly on: boolean }) => (on ? client.saveTo(BOOKMARKS, slug) : client.removeFrom(BOOKMARKS, slug)),
+    onSettled: refresh,
+    onError: failedAction,
+  });
+  const share = async () => {
+    const url = `${window.location.origin}${href(`sheet/${encodeURIComponent(model.slug)}`)}`;
+    const text = fill(SH.shareText, { done: doneCount, items: items.length, sheet: model.title });
+    try {
+      if (typeof navigator.share === "function") {
+        await navigator.share({ title: model.title, text, url });
+        return;
+      }
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      notify({ tone: "ok", text: SH.copied });
+    } catch (error) {
+      // The learner closing the share sheet is not a failure.
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      notify({ tone: "error", text: SH.shareFailed });
+    }
+  };
+  const random = () => {
+    const pick = pickUnsolved(items);
+    if (pick === null) notify({ tone: "info", text: SH.noneLeft });
+    else go(itemPath(pick, model.track));
+  };
+  const knowMore = () => {
+    aboutRef.current?.scrollIntoView?.({ block: "start" });
+    aboutRef.current?.focus({ preventScroll: true });
+  };
+
+  const shown = model.sections.map((s) => s.subsections.map((x) => x.items.filter(keep)));
+  const matches = shown.reduce((n, s) => n + s.reduce((m, x) => m + x.length, 0), 0);
+  const hasAbout = model.body.trim() !== "" || model.faq.length > 0;
 
   return (
     <div className="ln-stack ls-page">
       {online ? null : <Offline />}
       <header className="ls-head">
-        <div className="ls-head-text">
-          <p className="ln-eyebrow">{t(SH.eyebrow)}</p>
-          <h1 className="ln-page-h1" lang={langOf(view.textLanguage)}>
-            {view.title}
-          </h1>
-          <p className="ls-sub">{fill(t(SH.sub), { items: view.items, modules: view.modules.length })}</p>
-          {view.description.trim() === "" ? null : (
-            <div className="ln-md ls-desc" data-content lang={langOf(view.textLanguage)}>
-              <Markdown source={view.description} />
-            </div>
+        <p className="ln-eyebrow">{SH.eyebrow}</p>
+        <h1 className="ln-page-h1" lang={lang}>
+          {model.title}
+        </h1>
+        {model.subtitle.trim() === "" ? null : (
+          <p className="ls-sub" data-content lang={lang}>
+            {model.subtitle}
+          </p>
+        )}
+        <p className="ls-size ln-faint">
+          <span>{fill(SH.sub, { items: items.length, sections: model.sections.length })}</span>
+          {model.online === null ? null : (
+            <span className="ls-online">
+              <Users aria-hidden="true" />
+              {fill(SH.online, { n: model.online })}
+            </span>
           )}
+        </p>
+        <div className="ls-actions">
+          {items.length === 0 ? null : (
+            <button type="button" className="ln-btn ln-btn-pri" onClick={startFocus}>
+              <Target aria-hidden="true" />
+              {SH.startFocus}
+            </button>
+          )}
+          {planOn ? (
+            <ScreenLink to="plan" className="ln-btn">
+              <CalendarCheck aria-hidden="true" />
+              {SH.plan}
+            </ScreenLink>
+          ) : null}
+          {hasAbout ? (
+            <button type="button" className="ln-btn ln-btn-ghost" onClick={knowMore}>
+              {SH.knowMore}
+            </button>
+          ) : null}
         </div>
-        <Ring label={t(SH.sheetProgress)} value={view.done} max={Math.max(1, view.items)} valueText={fill(t(SH.progress), { done: view.done, items: view.items })} size={96} stroke={9} tone={view.items > 0 && view.done === view.items ? "tick" : "pen"}>
-          <span className="ls-ring-in">
-            <b>{view.done}</b>
-            <span className="ln-faint">/ {view.items}</span>
-          </span>
-        </Ring>
       </header>
 
       {others.length > 1 ? (
-        <nav className="ls-tracks" aria-label={t(SH.sheets)}>
+        <nav className="ls-tracks" aria-label={SH.sheets}>
           {others.map((x) => (
-            <ScreenLink key={x.slug} to={`sheet/${encodeURIComponent(x.slug)}`} className="ls-track" current={x.slug === view.slug}>
+            <ScreenLink key={x.slug} to={`sheet/${encodeURIComponent(x.slug)}`} className="ls-track" current={x.slug === model.slug}>
               <span lang={langOf(x.textLanguage)}>{x.title}</span>
             </ScreenLink>
           ))}
@@ -247,49 +652,55 @@ function SheetPage({ view, others }: { readonly view: TrackView; readonly others
 
       {signedIn ? null : (
         <p className="ln-notice ln-notice-info ls-signed-out">
-          <span className="ln-grow">{t(SH.signedOut)}</span>
-          <ScreenLink to={`signin?next=${encodeURIComponent(`sheet/${view.slug}`)}`} className="ln-btn ln-btn-sm ln-btn-pri">
-            {t(SH.signIn)}
+          <span className="ln-grow">{SH.signedOut}</span>
+          <ScreenLink to={`signin?next=${encodeURIComponent(`sheet/${model.slug}`)}`} className="ln-btn ln-btn-sm ln-btn-pri">
+            {SH.signIn}
           </ScreenLink>
         </p>
       )}
 
-      <section className="ls-levels" aria-label={t(SH.byLevel)}>
-        {LEVELS.map((level) => {
-          const all = problems.filter((x) => x.difficulty === level);
-          if (all.length === 0) return null;
-          const done = all.filter((x) => x.status === "done").length;
-          return (
-            <div key={level} className={`ls-level ls-lv-${level}`}>
-              <span className="ls-level-name">{t(LEVEL_WORD[level])}</span>
-              <span className="ls-num">
-                <b>{done}</b>
-                <span className="ln-faint"> / {all.length}</span>
-              </span>
-              <Meter label={fill(t(SH.levelProgress), { level: t(LEVEL_WORD[level]), done, total: all.length })} value={done} max={all.length} size="thin" tone={level === "easy" ? "tick" : level === "medium" ? "coin" : "red"} />
+      {items.length === 0 ? null : (
+        <section className="ln-card ls-progress" aria-labelledby={`${id}-progress`}>
+          <div className="ls-total">
+            <h2 className="ln-eyebrow ls-progress-h" id={`${id}-progress`}>
+              {SH.sheetProgress}
+            </h2>
+            <p className="ls-big">
+              <b>{doneCount}</b>
+              <span className="ln-faint"> / {items.length}</span> <span className="ls-big-word ln-faint">{SH.done}</span>
+            </p>
+            <Meter label={SH.sheetProgress} value={doneCount} max={Math.max(1, items.length)} valueText={fill(SH.progress, { done: doneCount, items: items.length })} size="thin" tone={doneCount === items.length ? "tick" : "pen"} />
+            <div className="ls-total-foot">
+              {lessons.length === 0 ? null : (
+                <span className="ls-lessons ln-faint">
+                  <BookOpen aria-hidden="true" />
+                  {SH.lessons}{" "}
+                  <span className="ls-num">
+                    {lessonsDone} / {lessons.length}
+                  </span>
+                </span>
+              )}
+              {signedIn ? (
+                <button type="button" className="ln-btn ln-btn-sm ls-share" onClick={() => void share()}>
+                  <Share aria-hidden="true" />
+                  {SH.share}
+                </button>
+              ) : null}
             </div>
-          );
-        })}
-        {lessons.length === 0 ? null : (
-          <div className="ls-level">
-            <span className="ls-level-name">{t(SH.lessons)}</span>
-            <span className="ls-num">
-              <b>{lessons.filter((x) => x.status === "done").length}</b>
-              <span className="ln-faint"> / {lessons.length}</span>
-            </span>
-            <Meter
-              label={fill(t(SH.levelProgress), { level: t(SH.lessons), done: lessons.filter((x) => x.status === "done").length, total: lessons.length })}
-              value={lessons.filter((x) => x.status === "done").length}
-              max={lessons.length}
-              size="thin"
-              tone="ai"
-            />
           </div>
-        )}
-      </section>
+          {problems.length === 0 || levelTotal === 0 ? null : (
+            <Donut className="ls-donut" label={SH.byLevel} parts={model.levels.map((l) => ({ label: l.label, value: l.done, of: l.total, tone: TIER_TONE[l.tier] }))} max={levelTotal} size={104} stroke={12}>
+              <span className="ls-donut-in">
+                <b>{levelDone}</b>
+                <span className="ln-faint">/ {levelTotal}</span>
+              </span>
+            </Donut>
+          )}
+        </section>
+      )}
 
       {items.length === 0 ? null : next === null ? (
-        <p className="ln-notice ln-notice-ok">{t(SH.allDone)}</p>
+        <p className="ln-notice ln-notice-ok">{SH.allDone}</p>
       ) : (
         <section className="ln-card ls-next" aria-labelledby={`${id}-next`}>
           <span className={`ls-next-ic ${next.kind === "lesson" ? "ls-k-lesson" : "ls-k-problem"}`} aria-hidden="true">
@@ -297,88 +708,181 @@ function SheetPage({ view, others }: { readonly view: TrackView; readonly others
           </span>
           <div className="ln-grow ls-next-text">
             <p className="ln-eyebrow" id={`${id}-next`}>
-              {t(SH.next)}
+              {SH.next}
             </p>
             <b className="ls-next-title">{next.title}</b>
             <span className="ln-faint">
-              {t(next.kind === "lesson" ? SH.lesson : SH.problem)}
-              {next.difficulty === null ? "" : ` · ${t(LEVEL_WORD[next.difficulty])}`} · {fill(t(SH.minutes), { n: next.estMinutes })}
+              {next.kind === "lesson" ? SH.lesson : SH.problem}
+              {next.tier === null ? "" : ` · ${levelOf.get(next.tier)?.label ?? ""}`} · {fill(SH.minutes, { n: next.estMinutes })}
             </span>
           </div>
-          <ScreenLink to={itemPath(next, view.slug)} className="ln-btn ln-btn-pri">
-            {t(next.kind === "lesson" ? SH.nextLesson : SH.nextProblem)}
+          <ScreenLink to={itemPath(next, model.track)} className="ln-btn ln-btn-pri">
+            {next.kind === "lesson" ? SH.nextLesson : SH.nextProblem}
             <ArrowRight aria-hidden="true" />
           </ScreenLink>
         </section>
       )}
 
       {items.length === 0 ? (
-        <Empty title={t(SH.emptyTrack)} headingLevel={2} />
+        <Empty title={SH.emptySheet} headingLevel={2} />
       ) : (
         <>
           <div className="ls-tools" role="search">
             <label className="ls-search">
               <Search aria-hidden="true" />
-              <span className="ln-sr">{t(SH.search)}</span>
-              <input type="search" className="ln-input" value={query} placeholder={t(SH.search)} onChange={(event) => setQuery(event.target.value)} />
+              <span className="ln-sr">{SH.search}</span>
+              <input type="search" className="ln-input" value={filters.q} maxLength={80} placeholder={SH.search} onChange={(event) => change({ q: event.target.value })} />
             </label>
             <Seg<Show>
-              label={t(SH.show)}
-              value={show}
-              onChange={setShow}
+              label={SH.show}
+              value={filters.show}
+              onChange={(show) => change({ show })}
               items={[
-                { id: "all", label: t(SH.all) },
-                { id: "todo", label: `${t(SH.todo)} ${items.filter((x) => x.status !== "done").length}` },
-                { id: "done", label: `${t(SH.done)} ${items.filter((x) => x.status === "done").length}` },
+                { id: "all", label: SH.all },
+                { id: "todo", label: `${SH.todo} ${items.length - doneCount}` },
+                { id: "done", label: `${SH.doneFilter} ${doneCount}` },
+              ]}
+            />
+            {model.levels.length === 0 ? null : (
+              <div className="ls-chips" role="group" aria-label={SH.levels}>
+                {model.levels.map((l) => {
+                  const on = filters.levels.has(l.tier);
+                  return (
+                    <button
+                      key={l.tier}
+                      type="button"
+                      className={`ls-chip ls-tier-${l.tier}`}
+                      aria-pressed={on}
+                      onClick={() => {
+                        const now = new Set(filters.levels);
+                        if (on) now.delete(l.tier);
+                        else now.add(l.tier);
+                        change({ levels: now });
+                      }}
+                    >
+                      {l.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            <button type="button" className="ln-btn ls-random" onClick={random}>
+              <Shuffle aria-hidden="true" />
+              {SH.random}
+            </button>
+            <Menu
+              label={SH.more}
+              className="ls-menu"
+              items={[
+                { label: SH.expandAll, onSelect: () => setOpen(new Set(model.sections.map((s) => s.id))) },
+                { label: SH.collapseAll, onSelect: () => setOpen(new Set()) },
+                { label: SH.reset, onSelect: () => change({ q: "", show: "all", levels: new Set() }), ...(filtering ? {} : { disabled: SH.noFilter }) },
+                ...(model.catalog ? [{ label: SH.changeView, onSelect: changeView }] : []),
               ]}
             />
             <ScreenLink to="practice" className="ln-btn ln-btn-ghost ls-all">
-              {t(SH.allProblems)}
+              {SH.allProblems}
               <ArrowRight aria-hidden="true" />
             </ScreenLink>
           </div>
           <p className="ln-sr" role="status">
-            {filtering ? fill(t(SH.matches), { n: matches }) : ""}
+            {filtering ? fill(SH.matches, { n: matches }) : ""}
           </p>
-          {filtering && matches === 0 ? <p className="ln-faint ls-none">{t(SH.noMatch)}</p> : null}
+          {signedIn && lessons.length > 0 ? <p className="ls-judge ln-faint">{SH.doneByJudge}</p> : null}
+          {filtering && matches === 0 ? <p className="ln-faint ls-none">{SH.noMatch}</p> : null}
           <div className="ls-modules">
-            {view.modules.map((m, i) => {
+            {model.sections.map((section, i) => {
               const rows = shown[i] ?? [];
-              if (filtering && rows.length === 0) return null;
-              const isOpen = filtering || open.has(i);
-              const total = m.items.length;
-              const complete = total > 0 && m.done === total;
-              const panel = `${id}-m${i}`;
+              if (filtering && rows.every((r) => r.length === 0)) return null;
+              const isOpen = filtering || open.has(section.id);
+              const complete = section.total > 0 && section.done === section.total;
+              const panel = `${id}-s${i}`;
+              const oneLevel = section.subsections.length === 1 && section.subsections[0]!.title === section.title;
               return (
-                <section key={`${i}-${m.title}`} className={`ls-mod${isOpen ? " ls-open" : ""}`} aria-labelledby={`${panel}-h`}>
+                <section key={section.id} className={`ls-mod${isOpen ? " ls-open" : ""}`} aria-labelledby={`${panel}-h`}>
                   <h2 className="ls-mod-h" id={`${panel}-h`}>
-                    <button type="button" className="ls-mod-btn" aria-expanded={isOpen} aria-controls={panel} onClick={() => toggle(i)} disabled={filtering}>
+                    <button type="button" className="ls-mod-btn" aria-expanded={isOpen} aria-controls={panel} onClick={() => toggle(section.id)} disabled={filtering}>
                       <ChevronRight aria-hidden="true" className="ls-chev" />
                       <span className="ln-grow ls-mod-title">
-                        <span className="ln-faint">{fill(t(SH.module), { n: i + 1 })} · </span>
-                        {m.title}
+                        {model.catalog ? null : <span className="ln-faint">{fill(SH.module, { n: i + 1 })} · </span>}
+                        {section.title}
                       </span>
-                      {complete ? <span className="ln-badge ln-tone-tick">{t(SH.moduleDone)}</span> : null}
+                      {complete ? <span className="ln-badge ln-tone-tick">{SH.sectionDone}</span> : null}
                       <span className="ls-num ln-faint">
-                        {m.done} / {total}
+                        {section.done} / {section.total}
                       </span>
                     </button>
                   </h2>
-                  <Meter className="ls-mod-meter" label={fill(t(SH.moduleProgress), { title: m.title, done: m.done, total })} value={m.done} max={Math.max(1, total)} size="thin" tone={complete ? "tick" : "pen"} />
+                  <Meter className="ls-mod-meter" label={fill(SH.sectionProgress, { title: section.title, done: section.done, total: section.total })} value={section.done} max={Math.max(1, section.total)} size="thin" tone={complete ? "tick" : "pen"} />
                   {isOpen ? (
-                    <ul className="ls-items" id={panel}>
-                      {rows.map((item) => (
-                        <li key={`${item.kind}-${item.slug}`} className={`ls-item${item.status === "done" ? " ls-is-done" : ""}`}>
-                          <Standing item={item} />
-                          <span className={`ls-kind ${item.kind === "lesson" ? "ls-k-lesson" : "ls-k-problem"}`}>{t(item.kind === "lesson" ? SH.lesson : SH.problem)}</span>
-                          <ScreenLink to={itemPath(item, view.slug)} className="ls-link ln-grow">
-                            {item.title}
-                          </ScreenLink>
-                          {item.difficulty === null ? null : <span className={`ls-lvl ls-lv-${item.difficulty}`}>{t(LEVEL_WORD[item.difficulty])}</span>}
-                          <span className="ls-min ln-faint">{fill(t(SH.minutes), { n: item.estMinutes })}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <div className="ls-panel" id={panel}>
+                      {section.subsections.map((sub, k) => {
+                        const subRows = rows[k] ?? [];
+                        if (subRows.length === 0) return null;
+                        const subId = `${panel}-x${k}`;
+                        return (
+                          <div key={sub.id} className="ls-sub-group">
+                            {oneLevel ? null : (
+                              <h3 className="ls-sub-h" id={subId}>
+                                <span className="ln-grow">{sub.title}</span>
+                                <span className="ls-num ln-faint">
+                                  {sub.done} / {sub.total}
+                                </span>
+                              </h3>
+                            )}
+                            <div className="ls-scroll" role="region" aria-labelledby={oneLevel ? `${panel}-h` : subId} tabIndex={0}>
+                              <table className="ls-table">
+                                <thead>
+                                  <tr>
+                                    <th scope="col" className="ls-c-st">
+                                      <span className="ln-sr">{SH.colStatus}</span>
+                                    </th>
+                                    <th scope="col">{SH.colItem}</th>
+                                    <th scope="col">{SH.colLevel}</th>
+                                    <th scope="col" className="ls-r">
+                                      {SH.colTime}
+                                    </th>
+                                    <th scope="col" className="ls-c-ic">
+                                      {SH.colEditorial}
+                                    </th>
+                                    <th scope="col" className="ls-c-ic">
+                                      {SH.colVideo}
+                                    </th>
+                                    <th scope="col" className="ls-c-ic">
+                                      {SH.colNote}
+                                    </th>
+                                    <th scope="col" className="ls-c-ic">
+                                      {SH.colSaved}
+                                    </th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {subRows.map((item) => (
+                                    <Row
+                                      key={`${item.kind}-${item.slug}`}
+                                      item={item}
+                                      track={model.track}
+                                      levelName={item.tier !== null ? (levelOf.get(item.tier)?.label ?? null) : item.difficulty === null ? null : config.levelNames[item.difficulty]}
+                                      signedIn={signedIn}
+                                      noted={noted.has(`${item.kind}:${item.slug}`)}
+                                      saved={item.kind === "lesson" ? savedLessons.has(item.slug) : bookmarks.has(item.slug)}
+                                      onDone={() => markDone.mutate(item.slug)}
+                                      marking={markDone.isPending && markDone.variables === item.slug}
+                                      onSave={(on) => {
+                                        if (item.kind === "lesson") {
+                                          saveLessonHere(item, on);
+                                          setSavedLessons(savedLessonSlugs());
+                                        } else bookmark.mutate({ slug: item.slug, on });
+                                      }}
+                                    />
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   ) : null}
                 </section>
               );
@@ -386,6 +890,162 @@ function SheetPage({ view, others }: { readonly view: TrackView; readonly others
           </div>
         </>
       )}
+
+      {hasAbout ? <About model={model} headingRef={aboutRef} /> : null}
+
+      {asking ? (
+        <Suspense fallback={null}>
+          <ViewChooser suggested={model.opening} onChoose={choose} onClose={closeChooser} />
+        </Suspense>
+      ) : null}
     </div>
+  );
+}
+
+function Row({
+  item,
+  track,
+  levelName,
+  signedIn,
+  noted,
+  saved,
+  onDone,
+  marking,
+  onSave,
+}: {
+  readonly item: SheetItem;
+  readonly track: string | null;
+  readonly levelName: string | null;
+  readonly signedIn: boolean;
+  readonly noted: boolean;
+  readonly saved: boolean;
+  readonly onDone: () => void;
+  readonly marking: boolean;
+  readonly onSave: (on: boolean) => void;
+}) {
+  const video = item.extras.video?.url ?? null;
+  // A lesson is saved on this device, signed out too; a problem's bookmark is in the learner's lists.
+  const canSave = item.kind === "lesson" || signedIn;
+  return (
+    <tr className={item.status === "done" ? "ls-is-done" : undefined}>
+      <td className="ls-c-st">
+        {item.kind === "lesson" && signedIn && !item.locked ? (
+          <input className="ls-tick" type="checkbox" checked={item.status === "done"} disabled={item.status === "done" || marking} aria-label={fill(SH.markDone, { title: item.title })} onChange={onDone} />
+        ) : (
+          <Standing item={item} />
+        )}
+      </td>
+      <th scope="row" className="ls-c-title">
+        <span className={`ls-kind ${item.kind === "lesson" ? "ls-k-lesson" : "ls-k-problem"}`}>{item.kind === "lesson" ? SH.lesson : SH.problem}</span>
+        <ScreenLink to={itemPath(item, track)} className="ls-link">
+          {item.title}
+        </ScreenLink>
+      </th>
+      {levelName === null ? (
+        <NoneCell label={SH.colLevel} />
+      ) : (
+        <td className="ls-c-lvl" data-label={SH.colLevel}>
+          <span className={`ls-lvl ls-tier-${item.tier ?? 0}`}>{levelName}</span>
+        </td>
+      )}
+      <td className="ls-r ls-num ls-c-time" data-label={SH.colTime}>
+        {fill(SH.minutes, { n: item.estMinutes })}
+      </td>
+      {item.kind === "problem" ? (
+        <td className="ls-c-ic" data-label={SH.colEditorial}>
+          {item.locked ? (
+            <span className="ls-ic ls-ic-off" role="img" aria-label={fill(SH.editorialLocked, { title: item.title })}>
+              <Lock aria-hidden="true" />
+            </span>
+          ) : (
+            <ScreenLink to={`problems/${encodeURIComponent(item.slug)}/editorial`} className="ls-ic" label={fill(SH.editorial, { title: item.title })}>
+              <FileText aria-hidden="true" />
+            </ScreenLink>
+          )}
+        </td>
+      ) : (
+        <NoneCell label={SH.colEditorial} />
+      )}
+      {video === null ? (
+        <NoneCell label={SH.colVideo} />
+      ) : (
+        <td className="ls-c-ic" data-label={SH.colVideo}>
+          <a className="ls-ic" href={video} target="_blank" rel="noopener noreferrer" aria-label={fill(SH.video, { title: item.title })}>
+            <CirclePlay aria-hidden="true" />
+          </a>
+        </td>
+      )}
+      {noted ? (
+        <td className="ls-c-ic" data-label={SH.colNote}>
+          <span className="ls-ic ls-ic-on" role="img" aria-label={fill(SH.hasNote, { title: item.title })}>
+            <StickyNote aria-hidden="true" />
+          </span>
+        </td>
+      ) : (
+        <NoneCell label={SH.colNote} />
+      )}
+      {canSave ? (
+        <td className="ls-c-ic" data-label={SH.colSaved}>
+          <button type="button" className={`ls-ic ls-save${saved ? " ls-ic-on" : ""}`} aria-pressed={saved} aria-label={fill(SH.save, { title: item.title })} onClick={() => onSave(!saved)}>
+            <Bookmark aria-hidden="true" />
+          </button>
+        </td>
+      ) : (
+        <NoneCell label={SH.colSaved} />
+      )}
+    </tr>
+  );
+}
+
+type AboutTab = "about" | "faq";
+
+/** About / FAQ (#38): the sheet's long text and its questions, in the reading language, with the switch. */
+function About({ model, headingRef }: { readonly model: SheetModel; readonly headingRef: RefObject<HTMLHeadingElement | null> }) {
+  const id = useId();
+  const lang = langOf(model.textLanguage);
+  const hasBody = model.body.trim() !== "";
+  const hasFaq = model.faq.length > 0;
+  const [tab, setTab] = useState<AboutTab>(hasBody ? "about" : "faq");
+  const body = (
+    <div className="ln-md ls-about-body" data-content lang={lang}>
+      <Markdown source={model.body} />
+    </div>
+  );
+  const faq = (
+    <div className="ls-faq" data-content lang={lang}>
+      {model.faq.map((f, i) => (
+        <details key={`${i}-${f.q}`} className="ls-faq-item">
+          <summary>{f.q}</summary>
+          <div className="ln-md">
+            <Markdown source={f.a} />
+          </div>
+        </details>
+      ))}
+    </div>
+  );
+  return (
+    <section className="ln-card ls-about" aria-labelledby={`${id}-h`}>
+      <div className="ls-about-head">
+        <h2 className="ls-about-h" id={`${id}-h`} ref={headingRef} tabIndex={-1}>
+          {SH.about}
+        </h2>
+        <TextLangSwitch languages={model.textLanguages} served={model.textLanguage} compact />
+      </div>
+      {hasBody && hasFaq ? (
+        <>
+          <Tabs<AboutTab> className="ls-tabs" label={SH.about} idBase={id} value={tab} onChange={setTab} items={[{ id: "about", label: SH.aboutTab }, { id: "faq", label: SH.faqTab }]} />
+          <TabPanel idBase={id} id="about" value={tab}>
+            {body}
+          </TabPanel>
+          <TabPanel idBase={id} id="faq" value={tab}>
+            {faq}
+          </TabPanel>
+        </>
+      ) : hasBody ? (
+        body
+      ) : (
+        faq
+      )}
+    </section>
   );
 }

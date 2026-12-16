@@ -6,7 +6,8 @@ import type { TrackItem } from "../practice/client.ts";
 import { LearnProvider, type LearnState } from "./context.tsx";
 import { LearnDataProvider } from "./data.tsx";
 import { DSA, fakeApi, SITE } from "./fake-api.tsx";
-import { sequenceIn, useSequence } from "./sequence.ts";
+import { SHEET } from "./fixtures-tp1.ts";
+import { pickUnsolved, sequenceFromAddress, sequenceIn, sheetItems, sheetSequenceIn, sheetStepPath, useSequence } from "./sequence.ts";
 
 /** TP1 S0c: a lesson's or a problem's place in its order, for previous and next (lanes L2b, L3, L4b build on it). */
 
@@ -82,5 +83,55 @@ describe("useSequence", () => {
     expect(result.current.prev?.item.slug).toBe("binary-search");
     expect(result.current.prev?.path).toBe("lessons/binary-search?track=dsa");
     expect(result.current.next?.item.slug).toBe("bellman");
+  });
+
+  it("reads a sheet's order when the address names one (`?seq=`), each neighbour keeping it", async () => {
+    window.history.replaceState(null, "", `/practice/${SITE}/problems/exact-output?seq=dsa-cp`);
+    const { result } = renderHook(() => useSequence({ kind: "problem", slug: "exact-output" }), { wrapper });
+    await waitFor(() => expect(result.current.index).toBe(2));
+    expect(result.current.total).toBe(8);
+    expect(result.current.prev?.path).toBe("problems/hello-world?seq=dsa-cp");
+    expect(result.current.next?.path).toBe("problems/sum-two?seq=dsa-cp");
+  });
+
+  it("a place that says no sheet (`seq: null`) keeps the track's order whatever the address says", async () => {
+    window.history.replaceState(null, "", `/practice/${SITE}/problems/pair-sum?seq=dsa-cp`);
+    const { result } = renderHook(() => useSequence({ kind: "problem", slug: "pair-sum", track: "dsa", seq: null }), { wrapper });
+    await waitFor(() => expect(result.current.index).toBe(3));
+    expect(result.current.total).toBe(5);
+  });
+});
+
+describe("a sheet's order (TP1 L2b, Focus mode)", () => {
+  it("goes section by section, sub-section by sub-section", () => {
+    expect(sheetItems(SHEET).map((i) => i.slug)).toEqual(["how-to-learn-coding", "hello-world", "exact-output", "sum-two", "range-sum", "subarray-k", "pair-sum", "trap-rain"]);
+  });
+
+  it("opens a neighbour in the sheet: a lesson with the sheet's track when it has one, a problem in its workspace", () => {
+    expect(sheetStepPath({ kind: "lesson", slug: "intro" }, "dsa-cp", "dsa-cp")).toBe("lessons/intro?track=dsa-cp&seq=dsa-cp");
+    expect(sheetStepPath({ kind: "lesson", slug: "intro" }, "picked", null)).toBe("lessons/intro?seq=picked");
+    expect(sheetStepPath({ kind: "problem", slug: "two-sum" }, "picked", null)).toBe("problems/two-sum?seq=picked");
+    const at = sheetSequenceIn(SHEET, { kind: "problem", slug: "hello-world" });
+    expect(at.prev?.path).toBe("lessons/how-to-learn-coding?track=dsa-cp&seq=dsa-cp");
+    expect(at.prev?.item.kind).toBe("lesson");
+    // From one section into the next.
+    const edge = sheetSequenceIn(SHEET, { kind: "problem", slug: "sum-two" });
+    expect(edge.next?.item.slug).toBe("range-sum");
+    expect(sheetSequenceIn(SHEET, { kind: "problem", slug: "nope" })).toEqual({ prev: null, next: null, index: null, total: 8 });
+  });
+
+  it("reads the sheet from the address only when it is a sheet's slug", () => {
+    expect(sequenceFromAddress("?seq=dsa-cp&course=cpp")).toBe("dsa-cp");
+    expect(sequenceFromAddress("?seq=Bad Slug")).toBeNull();
+    expect(sequenceFromAddress("")).toBeNull();
+  });
+
+  it("picks a random item still to do: never done, solved or locked; none when nothing is left", () => {
+    const items = sheetItems(SHEET);
+    const left = items.filter((i) => i.status !== "done" && !i.locked).map((i) => i.slug);
+    expect(left).toEqual(["exact-output", "sum-two", "subarray-k", "pair-sum"]);
+    expect(pickUnsolved(items, () => 0)?.slug).toBe("exact-output");
+    expect(pickUnsolved(items, () => 0.999)?.slug).toBe("pair-sum");
+    expect(pickUnsolved([{ status: "solved" }, { status: "done" }, { status: null, locked: true }])).toBeNull();
   });
 });
