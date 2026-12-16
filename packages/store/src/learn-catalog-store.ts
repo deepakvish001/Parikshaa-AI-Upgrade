@@ -249,12 +249,21 @@ export class LearnCatalogStore {
 
   /**
    * Puts the hubs, the courses or the sheets (the nodes that stand alone) in the order given: the Courses page's
-   * order. They have no parent to hold a version, so the order must name every one of the kind (CatalogOrderWrong).
+   * order. They have no parent to hold a version, so the order must name every one of the kind (CatalogOrderWrong),
+   * and `was`, the order the person read, must still be the order (else CatalogNodeChanged, so nobody's newer order
+   * is overwritten by a stale screen).
    */
-  async reorderRoots(orgId: OrgId, kind: "hub" | "course" | "sheet", order: readonly string[]): Promise<void> {
+  async reorderRoots(orgId: OrgId, kind: "hub" | "course" | "sheet", order: readonly string[], was: readonly string[]): Promise<void> {
     await learnScoped(this.#sql, practiceStaffScope(orgId), async (tx) => {
-      const roots = await tx.query<{ id: string }>(`SELECT id FROM learn_catalog_nodes WHERE org_id = $1 AND parent_id IS NULL AND kind = $2 FOR UPDATE`, [orgId, kind]);
+      const roots = await tx.query<{ id: string; position: number }>(
+        `SELECT id, position FROM learn_catalog_nodes WHERE org_id = $1 AND parent_id IS NULL AND kind = $2 ORDER BY position, id FOR UPDATE`,
+        [orgId, kind],
+      );
       sameSet(roots.map((r) => r.id), order);
+      // Still the order read: every one of the kind, each no earlier than the one before it (ties read either way).
+      const at = new Map(roots.map((r) => [r.id, r.position]));
+      const same = was.length === roots.length && new Set(was).size === was.length && was.every((id, i) => at.has(id) && (i === 0 || at.get(was[i - 1]!)! <= at.get(id)!));
+      if (!same) throw new CatalogNodeChanged(0);
       await tx.query(
         `UPDATE learn_catalog_nodes n SET position = o.position - 1 FROM unnest($3::text[]) WITH ORDINALITY AS o(id, position) WHERE n.org_id = $1 AND n.parent_id IS NULL AND n.kind = $2 AND n.id = o.id`,
         [orgId, kind, order],

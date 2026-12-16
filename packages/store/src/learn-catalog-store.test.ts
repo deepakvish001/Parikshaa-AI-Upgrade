@@ -119,9 +119,20 @@ describe("LearnCatalogStore", () => {
     await expect(store.reorder(A, "rm", ["st", "st", "st2"], 2, "Ravi")).rejects.toBeInstanceOf(CatalogOrderWrong);
     await expect(store.reorder(A, "rm", ["st", "st2"], 1, "Ravi")).rejects.toBeInstanceOf(CatalogNodeChanged);
     // The courses themselves: every one of the kind.
-    await store.reorderRoots(A, "course", ["c1", "c2"]);
-    expect((await store.tree(practiceStaff(A))).nodes.filter((n) => n.kind === "course").map((n) => n.id)).toEqual(["c1", "c2"]);
-    await expect(store.reorderRoots(A, "course", ["c1"])).rejects.toBeInstanceOf(CatalogOrderWrong);
+    const courses = async () =>
+      (await store.tree(practiceStaff(A))).nodes
+        .filter((n) => n.kind === "course")
+        .sort((a, b) => a.position - b.position || a.id.localeCompare(b.id))
+        .map((n) => n.id);
+    const read = await courses();
+    const flipped = [...read].reverse();
+    await store.reorderRoots(A, "course", flipped, read);
+    expect(await courses()).toEqual(flipped);
+    await expect(store.reorderRoots(A, "course", ["c1"], flipped)).rejects.toBeInstanceOf(CatalogOrderWrong);
+    // A screen that read the old order: refused, nothing moves.
+    await expect(store.reorderRoots(A, "course", read, read)).rejects.toBeInstanceOf(CatalogNodeChanged);
+    await expect(store.reorderRoots(A, "course", read, [flipped[0]!])).rejects.toBeInstanceOf(CatalogNodeChanged);
+    expect(await courses()).toEqual(flipped);
   });
 
   it("moves a node under another parent at a place, and never under itself", async () => {

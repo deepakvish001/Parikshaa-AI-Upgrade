@@ -40,7 +40,7 @@ async function refused(method: Method, token: string | null, url: string, payloa
   return res.json() as { error: string; message?: string };
 }
 
-const course = (over: object = {}) => ({ kind: "course", slug: "python", textLanguage: "en", title: "Python from zero", subtitle: "Your first language", meta: { codeLang: "python", group: "lang", tone: "teal" }, ...over });
+const course = (over: object = {}) => ({ kind: "course", slug: "python", textLanguage: "en", title: "Python from zero", subtitle: "Your first language", meta: { codeLang: "python", group: "lang", tone: "teal" }, source: { type: "track", track: "dsa-cp", from: "S0", to: "S3" }, ...over });
 
 beforeEach(async () => {
   clock = Date.parse("2026-10-05T04:00:00Z");
@@ -124,7 +124,7 @@ describe("the builder's writes under the content roles", () => {
     expect((await refused("GET", key, "/practice-admin/catalog", undefined, 403)).error).toBe("forbidden");
     expect(await refused("POST", key, "/practice-admin/catalog/nodes", course(), 403)).toEqual(KEYS_UPLOAD_INSTEAD);
     expect((await refused("POST", viewer, "/practice-admin/catalog/nodes", course(), 403)).error).toBe("forbidden");
-    expect((await refused("PUT", viewer, "/practice-admin/catalog/order", { kind: "course", order: [] }, 403)).error).toBe("forbidden");
+    expect((await refused("PUT", viewer, "/practice-admin/catalog/order", { kind: "course", order: [], was: [] }, 403)).error).toBe("forbidden");
     expect((await call("POST", null, "/practice-admin/catalog/nodes", course())).statusCode).toBe(401);
   });
 
@@ -167,6 +167,15 @@ describe("the builder's writes under the content roles", () => {
     expect((await refused("PUT", editor, `/practice-admin/catalog/nodes/${sub.id}/items`, { items: [{ problemId: problem.id, extras: { links: [{ href: "javascript:alert(1)", label: "x" }] } }] }, 422)).message).toContain("items[0].extras.links[0]");
     // A track-bound section takes its items from its track.
     expect((await refused("PUT", reviewer, "/practice-admin/catalog/nodes/course-cpp-s0/items", { items: [] }, 422)).message).toContain("filled from its track");
+    // Only what Learn shows: no hand-picked course, no section filled from a module, no stage under a hand-picked sheet,
+    // and no items under a track-bound sheet (Learn lays that one out from its track).
+    expect((await refused("POST", editor, "/practice-admin/catalog/nodes", course({ slug: "by-hand", source: null }), 422)).message).toContain("a course is filled from a track");
+    expect((await refused("POST", editor, "/practice-admin/catalog/nodes", { kind: "section", parentId: sheet.id, textLanguage: "en", title: "Trees", source: { module: "trees-basics" } }, 422)).message).toContain("a curriculum module does not fill");
+    expect((await refused("POST", editor, "/practice-admin/catalog/nodes", { kind: "section", parentId: sheet.id, textLanguage: "en", title: "Trees", source: { stage: "S6" } }, 422)).message).toContain("this sheet is picked by hand");
+    expect((await refused("PUT", editor, `/practice-admin/catalog/nodes/${sub.id}`, { kind: "subsection", textLanguage: "en", title: "BFS", source: { module: "bfs" }, version: 2 }, 422)).message).toContain("a curriculum module does not fill");
+    const bound = await ok("POST", editor, "/practice-admin/catalog/nodes", { kind: "sheet", slug: "bound", textLanguage: "en", title: "Bound sheet", source: { type: "track", track: "dsa-cp", from: null, to: null } });
+    const loose = await ok("POST", editor, "/practice-admin/catalog/nodes", { kind: "section", parentId: bound.id, textLanguage: "en", title: "Extra" });
+    expect((await refused("PUT", editor, `/practice-admin/catalog/nodes/${loose.id}/items`, { items: [{ problemId: problem.id }] }, 422)).message).toContain("make the sheet hand-picked first");
     // Cards: a published step is a publisher's; a card is a course, a sheet or a widget.
     expect((await refused("PUT", editor, "/practice-admin/catalog/steps/step-dsa-cp-1/cards", { cards: [{ targetId: sheet.id }] }, 403)).error).toBe("forbidden");
     expect((await refused("PUT", reviewer, "/practice-admin/catalog/steps/step-dsa-cp-1/cards", { cards: [{ targetId: arrays.id }] }, 422)).message).toContain("cards[0]: a course or a sheet");
@@ -188,9 +197,12 @@ describe("Learn reading the site's rows", () => {
     expect((await ok("GET", null, `${S}/catalog`)).courses.find((c: { slug: string }) => c.slug === "cpp")).toMatchObject({ title: "C++ from zero", textLanguages: ["en", "hi-Latn"] });
     // The Courses page's order.
     const courses = tree.nodes.filter((n: { kind: string }) => n.kind === "course").map((n: { id: string }) => n.id);
-    await ok("PUT", owner, "/practice-admin/catalog/order", { kind: "course", order: [...courses].reverse() }, 200);
+    await ok("PUT", owner, "/practice-admin/catalog/order", { kind: "course", order: [...courses].reverse(), was: courses }, 200);
     expect((await ok("GET", null, `${S}/catalog`)).courses.map((c: { slug: string }) => c.slug)).toEqual(LAUNCH_CATALOG.nodes.filter((n) => n.kind === "course").map((n) => n.slug).reverse());
-    expect((await refused("PUT", owner, "/practice-admin/catalog/order", { kind: "course", order: courses.slice(1) }, 422)).error).toBe("invalid");
+    expect((await refused("PUT", owner, "/practice-admin/catalog/order", { kind: "course", order: courses.slice(1), was: [...courses].reverse() }, 422)).error).toBe("invalid");
+    // A screen still showing the old order: 409, and the newer order stays.
+    expect((await refused("PUT", owner, "/practice-admin/catalog/order", { kind: "course", order: courses, was: courses }, 409)).error).toBe("stale");
+    expect((await ok("GET", null, `${S}/catalog`)).courses.map((c: { slug: string }) => c.slug)).toEqual(LAUNCH_CATALOG.nodes.filter((n) => n.kind === "course").map((n) => n.slug).reverse());
     // Unpublished: gone from Learn, its page not found.
     await ok("POST", owner, "/practice-admin/catalog/nodes/course-cpp/unpublish", { version: 2 }, 200);
     expect((await ok("GET", null, `${S}/catalog`)).courses.map((c: { slug: string }) => c.slug)).not.toContain("cpp");

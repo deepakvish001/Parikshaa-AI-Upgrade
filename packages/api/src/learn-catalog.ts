@@ -580,10 +580,19 @@ export class LearnCatalog {
     return node;
   }
 
+  /** The course or sheet a section or sub-section belongs to, from its parent; null for any other parent. */
+  async #owner(orgId: OrgId, parent: StoredCatalogNode | null): Promise<StoredCatalogNode | null> {
+    if (parent === null) return null;
+    if (parent.kind === "course" || parent.kind === "sheet") return parent;
+    if (parent.kind !== "section" || parent.parentId === null) return null;
+    return this.#owner(orgId, await this.#store.node(orgId, parent.parentId));
+  }
+
   /** A node a person saves, checked whole (every problem named in one 422), normalised as it is stored. */
-  async #checked(orgId: OrgId, input: CatalogNodeInput, parentKind: CatalogKind | null, self: string | null): Promise<CatalogNodeRow> {
-    const problems = [...catalogNodeProblems(input, parentKind)];
+  async #checked(orgId: OrgId, input: CatalogNodeInput, parent: StoredCatalogNode | null, self: string | null): Promise<CatalogNodeRow> {
+    const problems = [...catalogNodeProblems(input, parent === null ? null : (parent.kind as CatalogKind))];
     const kind = input.kind;
+    if (problems.length === 0) problems.push(...fillProblems(kind, readCatalogSource(kind, input.source), await this.#owner(orgId, parent)));
     if (problems.length === 0 && (kind === "course" || kind === "sheet") && readCatalogMeta(kind, input.meta).default) {
       const others = (await this.#store.tree(practiceStaff(orgId))).nodes.filter((n) => n.id !== self && (n.kind === "course" || n.kind === "sheet") && readCatalogMeta("course", n.meta).default);
       if (others.length > 0) problems.push(`meta.default: one course at most; ${others[0]!.slug} is the default now`);
@@ -612,7 +621,7 @@ export class LearnCatalog {
     this.#allowChange(actor, false);
     if (!(await this.#store.hasRows(actor.orgId))) throw new PracticeError("not_configured", "Use the launch courses first: until the site has its own catalog, Learn shows the built-in one");
     const parent = input.parentId === undefined || input.parentId === null ? null : await this.#node(actor.orgId, input.parentId);
-    const row = await this.#checked(actor.orgId, input, parent === null ? null : (parent.kind as CatalogKind), null);
+    const row = await this.#checked(actor.orgId, input, parent, null);
     const made = await this.#stored(() => this.#store.create(actor.orgId, randomUUID(), row, actor.name));
     await this.#audit(actor, "learn.catalog_node_created", made.id, { kind: made.kind, slug: made.slug, title: made.title });
     return staffNodeOf(made);
@@ -625,7 +634,7 @@ export class LearnCatalog {
     if (input.kind !== node.kind) throw new PracticeError("invalid", `kind: a ${node.kind} stays a ${node.kind}`);
     if (input.parentId !== undefined && input.parentId !== node.parentId) throw new PracticeError("invalid", "parentId: move it instead");
     const parent = node.parentId === null ? null : await this.#node(actor.orgId, node.parentId);
-    const row = await this.#checked(actor.orgId, { ...input, parentId: node.parentId }, parent === null ? null : (parent.kind as CatalogKind), node.id);
+    const row = await this.#checked(actor.orgId, { ...input, parentId: node.parentId }, parent, node.id);
     const saved = await this.#stored(() => this.#store.update(actor.orgId, id, row, version, actor.name));
     await this.#audit(actor, "learn.catalog_node_changed", id, { kind: saved.kind, slug: saved.slug, title: saved.title, version: saved.version, live: saved.published });
     return staffNodeOf(saved);
@@ -649,11 +658,14 @@ export class LearnCatalog {
     return staffNodeOf(saved);
   }
 
-  /** PUT /practice-admin/catalog/order: the hubs', courses' or sheets' own order (the Courses page's); `content:publish` once one is published. */
-  async orderRoots(actor: Actor, kind: "hub" | "course" | "sheet", order: readonly string[]): Promise<StaffCatalog> {
+  /**
+   * PUT /practice-admin/catalog/order: the hubs', courses' or sheets' own order (the Courses page's); `content:publish`
+   * once one is published. `was` is the order the person read: a newer one is never overwritten (409 stale).
+   */
+  async orderRoots(actor: Actor, kind: "hub" | "course" | "sheet", order: readonly string[], was: readonly string[]): Promise<StaffCatalog> {
     const roots = (await this.#store.tree(practiceStaff(actor.orgId))).nodes.filter((n) => n.parentId === null && n.kind === kind);
     this.#allowChange(actor, roots.some((n) => n.published));
-    await this.#stored(() => this.#store.reorderRoots(actor.orgId, kind, order));
+    await this.#stored(() => this.#store.reorderRoots(actor.orgId, kind, order, was));
     await this.#audit(actor, "learn.catalog_node_reordered", kind, { order });
     return this.staffTree(actor.orgId);
   }
@@ -704,7 +716,9 @@ export class LearnCatalog {
     const node = await this.#node(actor.orgId, nodeId);
     this.#allowChange(actor, node.published);
     if (node.kind !== "section" && node.kind !== "subsection") throw new PracticeError("invalid", "Only a section or a sub-section holds items");
-    if (node.source !== null) throw new PracticeError("invalid", "This section is filled from its track; make it hand-picked (no stage or module) to pick its items");
+    if (node.source !== null) throw new PracticeError("invalid", "This section is filled from its track; make it hand-picked (no stage) to pick its items");
+    const owner = await this.#owner(actor.orgId, node.parentId === null ? null : await this.#store.node(actor.orgId, node.parentId));
+    if (owner === null || owner.source !== null) throw new PracticeError("invalid", "Its sheet is filled from a track, so Learn would not show items picked here; make the sheet hand-picked first");
     if (items.length > CATALOG_LIMITS.items) throw new PracticeError("invalid", `items: at most ${CATALOG_LIMITS.items}`);
     const problems: string[] = [];
     const rows: CatalogItemRow[] = items.map((item, i) => {
@@ -763,6 +777,21 @@ export interface CatalogParts {
 }
 
 /** A write this person may not make, with why (a route answers 403 with it). */
+/**
+ * What Learn can show, refused otherwise so nothing published silently disappears: a course is filled from a track
+ * (Learn lays out a course's sections from stages only; a hand-picked list is a sheet); no section or sub-section is
+ * filled from a curriculum module (nothing in Learn reads it yet); and under a hand-picked sheet its sections are
+ * hand-picked too (a stage there is never read). A section with no stage under a track-bound course or sheet is let
+ * through: it is a draft on its way to a stage.
+ */
+export function fillProblems(kind: CatalogKind, source: unknown, owner: Pick<StoredCatalogNode, "kind" | "source"> | null): readonly string[] {
+  const src = source as Record<string, unknown> | null;
+  if (kind === "course" && src === null) return ["source: a course is filled from a track; for problems and lessons picked by hand, make a sheet"];
+  if ((kind === "section" || kind === "subsection") && src !== null && "module" in src) return ["source: a curriculum module does not fill a section in Learn yet; use a stage, or pick by hand"];
+  if ((kind === "section" || kind === "subsection") && src !== null && owner !== null && owner.source === null) return [`source: this ${owner.kind} is picked by hand, so its sections are too`];
+  return [];
+}
+
 export class CatalogRefused extends Error {
   constructor(readonly refusal: Refusal) {
     super(refusal.message);

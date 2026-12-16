@@ -443,16 +443,16 @@ export function registerLearnCatalogRoutes(routes: Routes, deps: LearnCatalogRou
       schema: {
         tags: ADMIN,
         summary: "Reorder the hubs, the courses or the sheets",
-        description: "The Courses page's order. `content:edit`, or `content:publish` once one of the kind is published. `order`: every one of the kind once (else 422). Audit `learn.catalog_node_reordered`.",
+        description: "The Courses page's order. `content:edit`, or `content:publish` once one of the kind is published. `order`: every one of the kind once (else 422). `was`: the order the screen read; 409 `stale` when it is no longer the order, so a newer order is never overwritten. Audit `learn.catalog_node_reordered`.",
         security: STAFF,
-        body: z.object({ kind: z.enum(["hub", "course", "sheet"]), order: z.array(z.string().min(1).max(64)).max(500) }),
+        body: z.object({ kind: z.enum(["hub", "course", "sheet"]), order: z.array(z.string().min(1).max(64)).max(500), was: z.array(z.string().min(1).max(64)).max(500) }),
         response: { 200: staffCatalog, ...refusals },
       },
     },
     async (request, reply) => {
       const actor = await writer(request, reply);
       if (actor === null) return;
-      return answer(reply, 200, () => catalog.orderRoots(actor, request.body.kind, request.body.order));
+      return answer(reply, 200, () => catalog.orderRoots(actor, request.body.kind, request.body.order, request.body.was));
     },
   );
 
