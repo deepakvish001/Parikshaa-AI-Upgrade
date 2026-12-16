@@ -370,7 +370,7 @@ export function CopyButton({ source }: { readonly source: string }) {
     }
   };
   return (
-    <button type="button" className="ln-icon-btn ln-sm" aria-label={ED.copy} title={ED.copy} onClick={() => void copy()}>
+    <button type="button" className="ln-icon-btn ln-sm lw-copy" aria-label={ED.copy} title={ED.copy} onClick={() => void copy()}>
       <Copy aria-hidden="true" />
     </button>
   );
@@ -387,7 +387,7 @@ export function ReindentButton({ view }: { readonly view: RefObject<EditorView |
     editor.focus();
   };
   return (
-    <button type="button" className="ln-icon-btn ln-sm" aria-label={ED.reindent} title={ED.reindent} onClick={() => void run()}>
+    <button type="button" className="ln-icon-btn ln-sm lw-reindent" aria-label={ED.reindent} title={ED.reindent} onClick={() => void run()}>
       <IndentIncrease aria-hidden="true" />
     </button>
   );
@@ -411,7 +411,7 @@ export function FullscreenButton({ inside }: { readonly inside: RefObject<HTMLEl
     }
   };
   return (
-    <button type="button" className="ln-icon-btn ln-sm" aria-label={on ? ED.leaveFullscreen : ED.fullscreen} title={on ? ED.leaveFullscreen : ED.fullscreen} aria-pressed={on} onClick={() => void toggle()}>
+    <button type="button" className="ln-icon-btn ln-sm lw-fs" aria-label={on ? ED.leaveFullscreen : ED.fullscreen} title={on ? ED.leaveFullscreen : ED.fullscreen} aria-pressed={on} onClick={() => void toggle()}>
       {on ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
     </button>
   );
