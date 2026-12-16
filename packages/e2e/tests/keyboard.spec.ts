@@ -193,3 +193,24 @@ test("a learner searches Learn with the keyboard alone: Ctrl+K, words, the arrow
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Search and go" })).toHaveCount(0);
 });
+
+test("Ctrl+K opened first while offline still opens and searches the pages (TP1 L5b)", async ({ page, request, context }) => {
+  const id = Math.random().toString(36).slice(2, 8);
+  const site = `learn-kb-off-${id}`;
+  const day = await seedLearnDay(request, { org: `e2e-learn-kboff-${id}`, site, learner: { name: "Asha Verma", email: `asha.kboff.${id}@learners.e2e.test` } });
+  await page.addInitScript(([key, token]) => localStorage.setItem(key!, token!), [`parikshaa.practice.${site}.session`, day.token]);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // The shell fetches search's chunk while idle, before it is ever opened.
+  const fetched = page.waitForResponse((r) => /\/assets\/search-[^/]+\.js$/.test(new URL(r.url()).pathname));
+  await page.goto(`/practice/${site}/practice?learn_v2=1&learn_full=1`);
+  await expect(page.getByRole("status")).toHaveText("3 of 3 problems");
+  await fetched;
+  await context.setOffline(true);
+  await page.keyboard.press("ControlOrMeta+k");
+  const dialog = page.getByRole("dialog", { name: "Search and go" });
+  await expect(dialog.getByRole("combobox")).toBeFocused();
+  await page.keyboard.type("practice");
+  await expect(dialog.getByText(/You are offline: only pages are searched/)).toBeVisible();
+  await expect(dialog.getByRole("group", { name: "Pages" })).toBeVisible();
+  await context.setOffline(false);
+});
