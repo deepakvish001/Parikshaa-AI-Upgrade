@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import { LAUNCH_TRACK } from "./launch.ts";
 import { LAUNCH_STAGES } from "./launch-course.ts";
@@ -20,6 +21,12 @@ interface Curriculum {
 const ROOT = join(__dirname, "../../../..");
 const curriculum = JSON.parse(readFileSync(join(ROOT, "docs/content/curriculum/dsa-cp.json"), "utf8")) as Curriculum;
 
+/** The generator's own reading of the curriculum: what it would write into launch-course.ts. */
+interface Generator {
+  launchStages(curriculum: Curriculum): readonly { readonly id: string; readonly title: readonly string[] }[];
+}
+const generator = (await import(pathToFileURL(join(ROOT, "scripts/learn-launch-course.mjs")).href)) as Generator;
+
 describe("the launch course's stages", () => {
   it("are the curriculum's: its ids, module counts and chapters, in order (run node scripts/learn-launch-course.mjs)", () => {
     expect(curriculum.id).toBe(LAUNCH_TRACK);
@@ -37,6 +44,14 @@ describe("the launch course's stages", () => {
     for (const s of LAUNCH_STAGES) expect(s.title[0], s.id).not.toMatch(/[\u0900-\u097F]/);
     const slugs = LAUNCH_STAGES.flatMap((s) => s.chapters);
     expect(new Set(slugs).size).toBe(slugs.length);
+  });
+
+  it("carry the generator's English titles, so the file and scripts/learn-launch-course.mjs stay in step", () => {
+    // The file holds one-slot titles (Learn's chrome is English only, 16 Dec 2026). The generator's first slot is
+    // English, so a title changed in one place but not the other fails here, whatever else the generator emits.
+    expect(LAUNCH_STAGES.map((s) => ({ id: s.id, en: s.title[0] }))).toEqual(
+      generator.launchStages(curriculum).map((s) => ({ id: s.id, en: s.title[0] })),
+    );
   });
 
   it("place every lesson in the stage bundles on the branch in its own stage", () => {
