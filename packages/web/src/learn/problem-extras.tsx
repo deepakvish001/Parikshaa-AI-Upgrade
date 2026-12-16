@@ -132,7 +132,8 @@ export function openHints(slug: string): void {
   if (section === null) return;
   const hints = [...section.querySelectorAll("details")];
   if (hints.length > 0 && !hints.some((d) => d.open)) hints[0]!.open = true;
-  section.scrollIntoView?.({ block: "start", behavior: "smooth" });
+  const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+  section.scrollIntoView?.({ block: "start", behavior: still ? "auto" : "smooth" });
   section.querySelector<HTMLElement>("h3")?.focus({ preventScroll: true });
 }
 
