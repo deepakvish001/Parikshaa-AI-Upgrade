@@ -80,3 +80,54 @@ test("on a phone, on paper: the bank and the calendar fit and pass axe", async (
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await seriousOrCritical(page)).toEqual([]);
 });
+
+test("practice views, filters in the address, the company panel and the ring (TP1 L5b)", async ({ page, request }) => {
+  const { site, day } = await seeded(page, request, "dark");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/practice/${site}/practice?learn_v2=1&learn_full=1`);
+  await expect(page.getByRole("status")).toHaveText("3 of 3 problems");
+  // The learner's ring by level: every part said in words.
+  await expect(page.getByRole("group", { name: "Problems solved by level" })).toBeVisible();
+
+  // Views: by company (a section per company), most asked, back to all; each in the address.
+  const views = page.getByRole("radiogroup", { name: "View" });
+  await views.getByRole("radio", { name: "By company" }).click();
+  await expect(page).toHaveURL(/[?&]view=company/);
+  await expect(page.locator("details.lp-group").filter({ hasText: "Infosys" })).toContainText("3 problems");
+  await views.getByRole("radio", { name: "Most asked" }).click();
+  await expect(page.getByRole("columnheader", { name: "Asked" })).toBeVisible();
+  expect(await seriousOrCritical(page)).toEqual([]);
+  await views.getByRole("radio", { name: "All" }).click();
+
+  // The company panel: Infosys, asked 3 times lately, as a filter.
+  const panel = page.getByRole("complementary", { name: /^Top companies/ });
+  await panel.getByRole("button", { name: /Infosys/ }).click();
+  await expect(page).toHaveURL(/[?&]company=infosys/);
+  await expect(page.getByRole("status")).toHaveText("3 of 3 problems");
+  await panel.getByRole("button", { name: /Infosys/ }).click();
+
+  // A link carrying filters opens the page filtered (the dashboard's topics, search's results).
+  await page.goto(`/practice/${site}/practice?topic=graphs&learn_v2=1&learn_full=1`);
+  await expect(page.getByRole("button", { name: /^graphs/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("status")).toHaveText("1 of 3 problems");
+
+  // The top bar's streak, signed in: it opens the problem of the day.
+  await page.getByRole("link", { name: /^Streak: \d+ days?\. Open the problem of the day$/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: day.potd.title })).toBeVisible();
+});
+
+test("Ctrl+K finds a problem on the site and opens it (TP1 L5b)", async ({ page, request }) => {
+  const { site } = await seeded(page, request, "light");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/practice/${site}/practice?learn_v2=1&learn_full=1`);
+  await expect(page.getByRole("status")).toHaveText("3 of 3 problems");
+  await page.keyboard.press("ControlOrMeta+k");
+  const search = page.getByRole("dialog", { name: "Search and go" });
+  await search.getByRole("combobox").fill("Shortest paths");
+  const problems = search.getByRole("group", { name: "Problems" });
+  await expect(problems.getByRole("option").first()).toContainText("Shortest paths");
+  await expect(problems.getByRole("option").first()).toContainText("Solved");
+  expect(await seriousOrCritical(page)).toEqual([]);
+  await problems.getByRole("option").first().click();
+  await expect(page).toHaveURL(/\/problems\/[a-z0-9-]+/);
+});

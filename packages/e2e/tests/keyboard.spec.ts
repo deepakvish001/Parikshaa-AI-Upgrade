@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { seedLearnDay } from "./learn-day.js";
 import { local, SHORT, seedSitting } from "./support.js";
 
 /**
@@ -161,4 +162,34 @@ test("an examiner signs in, opens an exam and works its menu with the keyboard a
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   await expect(more).toBeFocused();
+});
+
+test("a learner searches Learn with the keyboard alone: Ctrl+K, words, the arrows, Enter (TP1 L5b)", async ({ page, request }) => {
+  const id = Math.random().toString(36).slice(2, 8);
+  const site = `learn-kb-${id}`;
+  const day = await seedLearnDay(request, { org: `e2e-learn-kb-${id}`, site, learner: { name: "Asha Verma", email: `asha.kb.${id}@learners.e2e.test` } });
+  await page.addInitScript(([key, token]) => localStorage.setItem(key!, token!), [`parikshaa.practice.${site}.session`, day.token]);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/practice/${site}/practice?learn_v2=1&learn_full=1`);
+  await expect(page.getByRole("status")).toHaveText("3 of 3 problems");
+  await page.keyboard.press("ControlOrMeta+k");
+  const box = page.getByRole("dialog", { name: "Search and go" }).getByRole("combobox");
+  await expect(box).toBeFocused();
+  await page.keyboard.type(day.potd.title);
+  const first = page.getByRole("group", { name: "Problems" }).getByRole("option").first();
+  await expect(first).toContainText(day.potd.title);
+  // The arrows run through every result in order, pages first; the combobox names the one chosen.
+  for (let i = 0; i < 20; i++) {
+    if ((await first.getAttribute("aria-selected")) === "true") break;
+    await page.keyboard.press("ArrowDown");
+  }
+  await expect(first).toHaveAttribute("aria-selected", "true");
+  await expect(box).toHaveAttribute("aria-activedescendant", (await first.getAttribute("id"))!);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(new RegExp(`/problems/${day.potd.slug}`));
+  // Escape closes it and gives the focus back where it was.
+  await page.keyboard.press("ControlOrMeta+k");
+  await expect(page.getByRole("dialog", { name: "Search and go" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Search and go" })).toHaveCount(0);
 });
