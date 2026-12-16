@@ -32,7 +32,7 @@ export const ED = {
   settings: "Editor settings",
   fontSize: "Font size",
   tabSize: "Tab size",
-  tabDefault: "The language's own",
+  tabDefault: "Follow the code",
   spaces: "{n} spaces",
   px: "{n} px",
   done: "Done",
@@ -258,6 +258,21 @@ export interface EditorSettings {
 }
 
 export const FONT_SIZES = [12, 13, 14, 15, 16, 18, 20] as const;
+
+/**
+ * The indent the code already uses, when the learner left "Tab size" on "Follow the code": the smallest of 2, 4 or 8
+ * spaces that some line starts with, else 4 (every starter's indent). CodeMirror's own default is 2 for every
+ * language, so without this Re-indent would rewrite 4-space code to 2.
+ */
+export function indentOf(source: string): number {
+  let unit = 0;
+  for (const line of source.split("\n")) {
+    const spaces = /^ */.exec(line)![0].length;
+    if (spaces === line.length) continue;
+    if ((spaces === 2 || spaces === 4 || spaces === 8) && (unit === 0 || spaces < unit)) unit = spaces;
+  }
+  return unit === 0 ? 4 : unit;
+}
 export const TAB_SIZES = [2, 4, 8] as const;
 const settingsKey = "parikshaa.learn.editor";
 

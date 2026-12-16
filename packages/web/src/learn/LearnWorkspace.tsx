@@ -19,7 +19,7 @@ import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
 import { AI, fill, T } from "./text.ts";
 import { QuestionFigures, RichSourcesProvider, RichText, sourcesOf } from "./visuals.tsx";
-import { CodeTabStrip, CopyButton, ED, EditorSettingsButton, FullscreenButton, ReindentButton, TestsPanel, useCodeTabs, useEditorSettings, type CodeTabs } from "./editor-tools.tsx";
+import { CodeTabStrip, CopyButton, ED, EditorSettingsButton, FullscreenButton, indentOf, ReindentButton, TestsPanel, useCodeTabs, useEditorSettings, type CodeTabs } from "./editor-tools.tsx";
 import "./learn-workspace.css";
 
 /**
@@ -1200,7 +1200,7 @@ function CodePane({
             onRunShortcut={doRun}
             onSubmitShortcut={doSubmit}
             fontSize={settings.fontSize}
-            {...(settings.tabSize === undefined ? {} : { tabSize: settings.tabSize })}
+            tabSize={settings.tabSize ?? indentOf(source)}
             onReady={(view) => {
               editorView.current = view;
             }}

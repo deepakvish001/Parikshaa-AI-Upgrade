@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Problem } from "../practice/client.ts";
-import { ED, tabKey, tabsKey } from "./editor-tools.tsx";
+import { ED, indentOf, tabKey, tabsKey } from "./editor-tools.tsx";
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { PROBLEM_EXTRAS } from "./fixtures-tp1.ts";
 import { LW } from "./LearnWorkspace.tsx";
@@ -129,6 +129,23 @@ describe("copy, re-indent, settings, full screen, Guide me", () => {
     expect(await screen.findByText(ED.reindented)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: ED.reindent }));
     expect(await screen.findByText(ED.reindentSame)).toBeInTheDocument();
+  });
+
+  it("keeps code already indented by 4 spaces as it is (the editor follows the code's indent, not a fixed 2)", async () => {
+    const four = "def f(x):\n    if x:\n        return 1\n    return 2\n";
+    localStorage.setItem(tabKey(SITE, "two-sum", 0), draft(four, "python"));
+    await workspace();
+    await waitFor(() => expect(editor()).toHaveTextContent("return 2"));
+    await userEvent.click(screen.getByRole("button", { name: ED.reindent }));
+    expect(await screen.findByText(ED.reindentSame)).toBeInTheDocument();
+    expect(source(tabKey(SITE, "two-sum", 0))).toBe(four);
+  });
+
+  it("finds the code's indent: the smallest of 2, 4 or 8 spaces a line starts with, else 4", () => {
+    expect(indentOf("int main() {\nreturn 0;\n}")).toBe(4);
+    expect(indentOf("def f():\n    return 1\n")).toBe(4);
+    expect(indentOf("if x:\n  y\n    z\n")).toBe(2);
+    expect(indentOf("a\n   b\n        c\n      \n")).toBe(8);
   });
 
   it("keeps the editor's settings on this device; Escape closes them and gives focus back", async () => {
