@@ -169,3 +169,11 @@ export function launchRoute(route: string | null, config: LearnConfig = DEFAULT_
   if (route === null) return null;
   return launchShows(route, config) ? route : homeOf(config);
 }
+
+// TP1 lanes: each lane's launch-mode helpers in its own block (L2a may also edit COURSE_IDS, courseFromAddress, langOfCourse above: TP1-PLAN §5).
+// ---- TP1 L2a ----
+// ---- end L2a ----
+// ---- TP1 L2b ----
+// ---- end L2b ----
+// ---- TP1 L5b ----
+// ---- end L5b ----

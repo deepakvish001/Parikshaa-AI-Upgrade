@@ -48,6 +48,18 @@ import { LearnCatalog } from "./learn-catalog.js";
 import { LearnSearch } from "./learn-search.js";
 import { LearnHome } from "./learn-home.js";
 import { ContentManager } from "./content-manager.js";
+// ---- TP1 L1 ----
+// ---- end L1 ----
+// ---- TP1 L4a ----
+// ---- end L4a ----
+// ---- TP1 L5a ----
+// ---- end L5a ----
+// ---- TP1 L5b ----
+// ---- end L5b ----
+// ---- TP1 L6 ----
+// ---- end L6 ----
+// ---- TP1 L7 ----
+// ---- end L7 ----
 import { PrepEngage } from "./prep-engage.js";
 import { PrepCampus } from "./prep-campus.js";
 import { PrepPlus } from "./prep-plus.js";
@@ -486,6 +498,18 @@ export function assemble(o: AssembleOptions): {
     learnSearch: new LearnSearch({ store: new LearnSearchStore(o.sql) }),
     learnHome: new LearnHome({ store: new LearnCountsStore(o.sql), settings: (orgId) => learnSettings.config(orgId) }),
     contentManager: new ContentManager({ store: new ContentStore(o.sql) }),
+    // ---- TP1 L1 ----
+    // ---- end L1 ----
+    // ---- TP1 L4a ----
+    // ---- end L4a ----
+    // ---- TP1 L5a ----
+    // ---- end L5a ----
+    // ---- TP1 L5b ----
+    // ---- end L5b ----
+    // ---- TP1 L6 ----
+    // ---- end L6 ----
+    // ---- TP1 L7 ----
+    // ---- end L7 ----
     prepCampus,
     prepPlus: { plus: prepPlus, tutor: new Sahayak({ client: o.client, ...(o.tutorModel === undefined ? {} : { model: o.tutorModel }), ...(o.tutorSoon === undefined ? {} : { soon: o.tutorSoon }), practice: practiceStore, prep: prepStore, plus: prepPlus, lessonOpen: async (site, learner, slug) => !(await prepService.lesson(site, slug, learner)).locked }) },
     contests,

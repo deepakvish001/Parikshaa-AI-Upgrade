@@ -21,6 +21,18 @@ export * from "./learn-catalog.js";
 export * from "./learn-catalog-default.js";
 export * from "./problem-extras.js";
 export * from "./learn-search.js";
+// ---- TP1 L1 ----
+// ---- end L1 ----
+// ---- TP1 L4a ----
+// ---- end L4a ----
+// ---- TP1 L5a ----
+// ---- end L5a ----
+// ---- TP1 L5b ----
+// ---- end L5b ----
+// ---- TP1 L6 ----
+// ---- end L6 ----
+// ---- TP1 L7 ----
+// ---- end L7 ----
 export * from "./learn-announcement.js";
 export * from "./visual.js";
 export * from "./visual-layout.js";

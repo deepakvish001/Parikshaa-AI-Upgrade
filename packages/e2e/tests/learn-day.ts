@@ -525,3 +525,17 @@ export async function seedLaunchImport(
   const signedUp = await ok(request.post(`/api/practice/${site}/signup`, { data: { name: learner.name, email: learner.email, password: "practice every single day" } }), 201);
   return { session: signedUp["token"] as string, report };
 }
+
+// TP1 lanes: each lane's seeds and fixtures in its own block (TP1-PLAN §0.8).
+// ---- TP1 L2a ----
+// ---- end L2a ----
+// ---- TP1 L2b ----
+// ---- end L2b ----
+// ---- TP1 L3 ----
+// ---- end L3 ----
+// ---- TP1 L4b ----
+// ---- end L4b ----
+// ---- TP1 L5a ----
+// ---- end L5a ----
+// ---- TP1 L5b ----
+// ---- end L5b ----

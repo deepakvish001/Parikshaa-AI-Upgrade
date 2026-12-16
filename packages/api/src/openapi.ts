@@ -50,6 +50,18 @@ import { LearnCatalog } from "./learn-catalog.js";
 import { LearnSearch } from "./learn-search.js";
 import { LearnHome } from "./learn-home.js";
 import { ContentManager } from "./content-manager.js";
+// ---- TP1 L1 ----
+// ---- end L1 ----
+// ---- TP1 L4a ----
+// ---- end L4a ----
+// ---- TP1 L5a ----
+// ---- end L5a ----
+// ---- TP1 L5b ----
+// ---- end L5b ----
+// ---- TP1 L6 ----
+// ---- end L6 ----
+// ---- TP1 L7 ----
+// ---- end L7 ----
 import { ExamService } from "./service.js";
 import { StaffAuth } from "./staff-auth.js";
 import { StaffSecrets } from "./staff-secrets.js";
@@ -174,6 +186,18 @@ export async function specDocument(): Promise<Record<string, unknown>> {
     learnSearch: new LearnSearch({ store: new LearnSearchStore(unusable) }),
     learnHome: new LearnHome({ store: new LearnCountsStore(unusable), settings: async () => DEFAULT_LEARN_CONFIG }),
     contentManager: new ContentManager({ store: new ContentStore(unusable) }),
+    // ---- TP1 L1 ----
+    // ---- end L1 ----
+    // ---- TP1 L4a ----
+    // ---- end L4a ----
+    // ---- TP1 L5a ----
+    // ---- end L5a ----
+    // ---- TP1 L5b ----
+    // ---- end L5b ----
+    // ---- TP1 L6 ----
+    // ---- end L6 ----
+    // ---- TP1 L7 ----
+    // ---- end L7 ----
     prepCampus: new PrepCampus({ store: new PrepCampusStore(unusable), plus: new PrepPlusStore(unusable) }),
     prepPlus: (() => {
       const plus = new PrepPlus({ store: new PrepPlusStore(unusable), practice: new PracticeStore(unusable) });

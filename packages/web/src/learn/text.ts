@@ -183,3 +183,17 @@ export const A = {
   profile: ["Your profile"],
   signInSub: ["Or make an account"],
 } as const satisfies Record<string, Tri>;
+
+// TP1 lanes: their pages' words, each lane in its own block (TP1-PLAN §0.8).
+// ---- TP1 L2a ----
+// ---- end L2a ----
+// ---- TP1 L2b ----
+// ---- end L2b ----
+// ---- TP1 L3 ----
+// ---- end L3 ----
+// ---- TP1 L4b ----
+// ---- end L4b ----
+// ---- TP1 L5a ----
+// ---- end L5a ----
+// ---- TP1 L5b ----
+// ---- end L5b ----

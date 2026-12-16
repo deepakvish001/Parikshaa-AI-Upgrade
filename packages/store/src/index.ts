@@ -58,3 +58,15 @@ export * from "./learn-reaction-store.js";
 export * from "./peer-solution-store.js";
 export * from "./learn-search-store.js";
 export * from "./learn-counts-store.js";
+// ---- TP1 L1 ----
+// ---- end L1 ----
+// ---- TP1 L4a ----
+// ---- end L4a ----
+// ---- TP1 L5a ----
+// ---- end L5a ----
+// ---- TP1 L5b ----
+// ---- end L5b ----
+// ---- TP1 L6 ----
+// ---- end L6 ----
+// ---- TP1 L7 ----
+// ---- end L7 ----

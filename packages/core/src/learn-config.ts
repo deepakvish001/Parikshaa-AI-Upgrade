@@ -499,3 +499,11 @@ export function videoEmbeddable(url: string, config: Pick<LearnConfig, "video">)
 
 /** A count to show publicly, or null below the floor (DESIGN-SYSTEM §9: real numbers, hidden while small). */
 export const socialProof = (count: number, config: Pick<LearnConfig, "socialProofFloor">): number | null => (count >= config.socialProofFloor && count > 0 ? count : null);
+
+// TP1 lanes: helpers over the TP1 keys above, each lane in its own block (a new key is the coordinator's: TP1-PLAN §0.8).
+// ---- TP1 L4a ----
+// ---- end L4a ----
+// ---- TP1 L5a ----
+// ---- end L5a ----
+// ---- TP1 L5b ----
+// ---- end L5b ----

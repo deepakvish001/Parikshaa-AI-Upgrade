@@ -63,6 +63,18 @@ import { registerLearnHomeRoutes } from "./learn-home-routes.js";
 import type { ContentManager } from "./content-manager.js";
 import { registerContentManagerRoutes } from "./content-manager-routes.js";
 import { registerMediaAdminRoutes } from "./media-admin-routes.js";
+// ---- TP1 L1 ----
+// ---- end L1 ----
+// ---- TP1 L4a ----
+// ---- end L4a ----
+// ---- TP1 L5a ----
+// ---- end L5a ----
+// ---- TP1 L5b ----
+// ---- end L5b ----
+// ---- TP1 L6 ----
+// ---- end L6 ----
+// ---- TP1 L7 ----
+// ---- end L7 ----
 import { registerPrepCampusRoutes } from "./prep-campus-routes.js";
 import type { PrepCampus } from "./prep-campus.js";
 import type { PrepEngage } from "./prep-engage.js";
@@ -217,6 +229,18 @@ export interface ServerOptions {
   readonly learnHome?: LearnHome;
   /** The console's content manager and picture library (P17, P26, P28, P29a). */
   readonly contentManager?: ContentManager;
+  // ---- TP1 L1 ----
+  // ---- end L1 ----
+  // ---- TP1 L4a ----
+  // ---- end L4a ----
+  // ---- TP1 L5a ----
+  // ---- end L5a ----
+  // ---- TP1 L5b ----
+  // ---- end L5b ----
+  // ---- TP1 L6 ----
+  // ---- end L6 ----
+  // ---- TP1 L7 ----
+  // ---- end L7 ----
   readonly prepCampus?: PrepCampus;
   /** Companies, interview experiences, the coin store and ratings (ROADMAP §16). Needs `practice`. */
   readonly prepCommunity?: PrepCommunity;
@@ -1568,6 +1592,18 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         registerContentManagerRoutes(routes, { manager: options.contentManager, staff });
         registerMediaAdminRoutes(routes, { staff });
       }
+      // ---- TP1 L1 ----
+      // ---- end L1 ----
+      // ---- TP1 L4a ----
+      // ---- end L4a ----
+      // ---- TP1 L5a ----
+      // ---- end L5a ----
+      // ---- TP1 L5b ----
+      // ---- end L5b ----
+      // ---- TP1 L6 ----
+      // ---- end L6 ----
+      // ---- TP1 L7 ----
+      // ---- end L7 ----
       if (identity !== undefined) registerPracticeIdentityRoutes(routes, { practice: options.practice, identity, service, bearer, staff });
     }
 

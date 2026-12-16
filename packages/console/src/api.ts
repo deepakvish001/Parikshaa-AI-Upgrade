@@ -1541,6 +1541,10 @@ export class ConsoleClient {
 
   // TP1's staff calls (catalog, content manager, peer solutions, POTD fill, pictures) are LearnAdminApi
   // (learn-admin-api.ts): only their lazy pages load them, so the console's first chunk stays as it was.
+  // ---- TP1 L5a ----
+  // ---- end L5a ----
+  // ---- TP1 L5b ----
+  // ---- end L5b ----
 
   plusAdmin(): Promise<{ readonly settings: PlusSettings; readonly products: readonly PlusProduct[] }> {
     return this.#request("/practice-admin/plus");
