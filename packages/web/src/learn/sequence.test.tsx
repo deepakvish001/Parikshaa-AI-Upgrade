@@ -14,7 +14,7 @@ const items: readonly TrackItem[] = DSA.modules.flatMap((m) => m.items);
 
 describe("sequenceIn", () => {
   it("gives the neighbours, the place and the size, each neighbour with where it opens", () => {
-    const at = sequenceIn(items, { kind: "lesson", slug: "binary-search" }, null);
+    const at = sequenceIn(items, { kind: "lesson", slug: "binary-search" }, "dsa", null);
     expect(at.index).toBe(2);
     expect(at.total).toBe(5);
     expect(at.prev?.item.slug).toBe("sort-colours");
@@ -23,17 +23,24 @@ describe("sequenceIn", () => {
   });
 
   it("has no previous at the start, no next at the end, and keeps the course in the way there", () => {
-    const first = sequenceIn(items, { kind: "lesson", slug: "stable-sorting" }, "cpp");
+    const first = sequenceIn(items, { kind: "lesson", slug: "stable-sorting" }, "dsa", "cpp");
     expect(first.prev).toBeNull();
     expect(first.next?.path).toBe("problems/sort-colours?course=cpp");
-    const last = sequenceIn(items, { kind: "problem", slug: "bellman" }, null);
+    const last = sequenceIn(items, { kind: "problem", slug: "bellman" }, "dsa", null);
     expect(last.next).toBeNull();
     expect(last.index).toBe(4);
   });
 
+  it("opens a lesson neighbour in the track the order came from, not the launch track", () => {
+    const at = sequenceIn(items, { kind: "problem", slug: "sort-colours" }, "dsa", null);
+    expect(at.prev?.path).toBe("lessons/stable-sorting?track=dsa");
+    const inSql = sequenceIn(items, { kind: "problem", slug: "pair-sum" }, "sql", "cpp");
+    expect(inSql.prev?.path).toBe("lessons/binary-search?track=sql&course=cpp");
+  });
+
   it("matches kind and slug both, and says when the item is not in the order", () => {
-    expect(sequenceIn(items, { kind: "problem", slug: "binary-search" }, null)).toEqual({ prev: null, next: null, index: null, total: 5 });
-    expect(sequenceIn([], { kind: "lesson", slug: "x" }, null)).toEqual({ prev: null, next: null, index: null, total: 0 });
+    expect(sequenceIn(items, { kind: "problem", slug: "binary-search" }, "dsa", null)).toEqual({ prev: null, next: null, index: null, total: 5 });
+    expect(sequenceIn([], { kind: "lesson", slug: "x" }, "dsa", null)).toEqual({ prev: null, next: null, index: null, total: 0 });
   });
 });
 
@@ -73,6 +80,7 @@ describe("useSequence", () => {
     expect(result.current).toEqual({ prev: null, next: null, index: null, total: 0 });
     await waitFor(() => expect(result.current.index).toBe(3));
     expect(result.current.prev?.item.slug).toBe("binary-search");
+    expect(result.current.prev?.path).toBe("lessons/binary-search?track=dsa");
     expect(result.current.next?.item.slug).toBe("bellman");
   });
 });
