@@ -62,7 +62,7 @@ export function registerLearnSearchRoutes(routes: Routes, deps: LearnSearchRoute
       const learner = await practice.learner(site, bearer(request) ?? undefined);
       reply.header("vary", "authorization");
       reply.header("cache-control", `private, max-age=${SEARCH_CACHE_S}`);
-      return reply.send(await search.search(site, learner, query));
+      return reply.send(await search.search(site, learner, query, { textLang: request.query.textLang }));
     },
   );
 }
