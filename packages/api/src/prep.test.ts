@@ -144,6 +144,16 @@ describe("content", () => {
     ]);
   });
 
+  it("counts on the track only the quiz questions a lesson asks: a hidden one is not counted", async () => {
+    const { lesson } = await buildTrack();
+    await ok("PUT", owner, `/practice-admin/lessons/${lesson.id}/quiz`, { problemIds: [problems.arrays!.id, problems.search!.id, problems.graphs!.id] }, 200);
+    await ok("PATCH", owner, `/practice-admin/problems/${problems.search!.id}`, { published: false }, 200);
+    const asked = (await ok("GET", null, `${S}/lessons/what-an-array-is`)).quiz.map((q: { slug: string }) => q.slug);
+    expect(asked).toEqual([problems.arrays!.slug, problems.graphs!.slug]);
+    const track = await ok("GET", null, `${S}/tracks/dsa-basics`);
+    expect(track.modules[0].items[0]).toMatchObject({ kind: "lesson", quiz: 2 });
+  });
+
   it("names each item's reading languages on the track, asked with a reading language only (lane 2C)", async () => {
     await buildTrack();
     // The lesson in Hinglish too, as publishing puts it (its updated_at moves with it).
