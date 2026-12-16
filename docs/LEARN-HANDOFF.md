@@ -204,6 +204,8 @@ aur TUF se behtar features. Pehle text-only launch; video phase 2 me DRM ke saat
 
 ## 5. Abhi chal raha / agla kadam
 
+- **15 Dec (session 13): TP0 INTEGRATE.** Branch `claude/tp0-int` (worktree `/home/user/wt/tp0-int`) = `claude/learn-v2` + `claude/tp0-ui` (A tokens/unslop, B kit, C console shell + Learn nav groups) + `claude/tp0-data` (D learn_settings 0097, E announcements 0098). Merge conflict sirf `Practice.tsx` (Learn settings + Announcements ab Site settings group me) aur tracker. Agla: PR `main` (label `visual-update`) → baselines (exam/console/Learn/prep sab badle) owner dekhe → merge (faisla 9) → Deploy API (0097, 0098) → staging. Contest files freeze me, chhue nahi.
+
 ### Row 141 content kit, part A (17 Nov 2026, `session_01CxKYSJpaMfGb259ZWTqTDB`, part A agents)
 
 **Teesra daur (17 Nov, 15:49 UTC se, wahi agent, limit reset ke baad):** coordinator ne kaha **DSA 2–10 abhi nahi**

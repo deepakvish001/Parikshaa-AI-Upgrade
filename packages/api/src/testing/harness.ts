@@ -25,6 +25,8 @@ import {
   ProctorStore,
   PracticeStore,
   PrepStore,
+  LearnSettingsStore,
+  LearnAnnouncementStore,
   PrepCommunityStore,
   PrepPlusStore,
   PrepEngageStore,
@@ -89,6 +91,8 @@ import { ResultsService } from "../results.js";
 import { PracticeService } from "../practice.js";
 import { LearnMedia } from "../content-view.js";
 import { PrepService } from "../prep.js";
+import { LearnSettings } from "../learn-settings.js";
+import { LearnAnnouncements } from "../learn-announcements.js";
 import { PrepPlus } from "../prep-plus.js";
 import { PrepCommunity } from "../prep-community.js";
 import { PrepEngage } from "../prep-engage.js";
@@ -398,10 +402,12 @@ export async function wire(
   const prepCommunity = new PrepCommunity({ practice: new PracticeStore(sql), prep: new PrepStore(sql), store: new PrepCommunityStore(sql), plus: prepPlus, publicUrl: PUBLIC_URL, ...(options.now === undefined ? {} : { now: options.now }) });
   practice.usePeople((orgId, ids) => prepCommunity.people(orgId, ids));
   practice.useCompanies((site, learner) => prepCommunity.problemCompanies(site, learner));
+  const learnSettings = new LearnSettings({ store: new LearnSettingsStore(sql) });
   const prepService = new PrepService({
     practice: new PracticeStore(sql),
     store: new PrepStore(sql),
     plus: prepPlus,
+    settings: (orgId) => learnSettings.config(orgId),
     companyProblems: (site, learner) => prepCommunity.targetProblems(site, learner),
     planLate: (site, learner, plan) => prepEngage.queueLate(site, learner, plan),
     warn: (line) => app.log.warn(line),
@@ -623,6 +629,8 @@ export async function wire(
     contentUploads,
     prepCommunity,
     prepEngage,
+    learnSettings,
+    learnAnnouncements: new LearnAnnouncements({ store: new LearnAnnouncementStore(sql) }),
     prepCampus,
     prepPlus: {
       plus: prepPlus,

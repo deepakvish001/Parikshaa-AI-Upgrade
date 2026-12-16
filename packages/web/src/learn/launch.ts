@@ -1,4 +1,6 @@
+import { DEFAULT_LEARN_CONFIG, LEARN_SCREEN_IDS, type LearnConfig, type LearnScreenSetting } from "@parikshaa/core/browser";
 import type { FlagStore } from "./flag.ts";
+import { screenOfRoute } from "./screens.ts";
 
 /**
  * Learn's launch mode (owner, 30 Nov 2026, the launch preview: "jitna ho gaya
@@ -15,25 +17,36 @@ import type { FlagStore } from "./flag.ts";
  * public profile, a referral link: the current practice site's pages) is not
  * one of them: it says so and links to that page, as in the full app.
  *
- * - `LAUNCH_MODE` is the one switch. Set it to `false` when the other screens
- *   go live, and Learn is the full app again.
+ * - Learn's settings decide it (TUF-PARITY-PLAN §4 TP0 lane D, migration
+ *   0097; @parikshaa/core learn-config.ts): staff set each screen on, off or
+ *   "Soon", their order, which need a signed-in learner, and the launch shell
+ *   in the console's "Learn settings", and Learn reads them from
+ *   `GET /practice/<site>/learn-config` (data.tsx useLearnConfig). Their
+ *   default, which a site that never saved them and a Learn that cannot reach
+ *   the API both get, is exactly the launch mode that was here before as
+ *   `LAUNCH_MODE = true`: Aaj, Courses and Contests.
  * - Staff and testers can see everything with `?learn_full=1` on a practice
  *   site's address, and go back with `?learn_full=0`. The choice is kept on
  *   that device (localStorage), as the `learn_v2` flag's is (flag.ts).
  */
 
-export const LAUNCH_MODE = true;
+/** Every screen on and no launch shell: the full app, as `?learn_full=1` shows it on a device. */
+export const FULL_CONFIG: LearnConfig = {
+  ...DEFAULT_LEARN_CONFIG,
+  launch: false,
+  screens: LEARN_SCREEN_IDS.map((id) => ({ id, state: "on", signIn: false })),
+};
 
 /** The launch track every course is a view of: the curriculum's (dsa-cp.json `id`, every stage bundle's `tracks[].slug`). */
 export const LAUNCH_TRACK = "dsa-cp";
 
 /**
- * The screens in the side bar, the "Aur" sheet and Ctrl+K while launch mode is on, in their order. The phone's
- * tabs stay Aaj, Courses and Sahayak (LearnApp's BottomTabs): Contests is in the menu's sheet.
+ * The screens the default settings have on (Aaj, Courses, Contests), in their order. The phone's tabs in the launch
+ * shell stay Aaj, Courses and Sahayak (LearnApp's BottomTabs): Contests is in the menu's sheet.
  */
-export const LAUNCH_SCREENS: readonly string[] = ["aaj", "courses", "contests"];
+export const LAUNCH_SCREENS: readonly string[] = DEFAULT_LEARN_CONFIG.screens.filter((s) => s.state === "on").map((s) => s.id);
 
-/** Where launch mode sends an address it does not show: the Courses page. */
+/** Where the launch shell sends an address it does not show: the Courses page (homeOf, while Courses is on). */
 export const LAUNCH_HOME = "courses";
 
 /**
@@ -115,23 +128,44 @@ export function learnFullOn(search: string, store: FlagStore | null): boolean {
   return read(store) === "1";
 }
 
-/** Whether Learn is in launch mode on this page: the switch is on and this device has not asked for the full app. */
-export function launchModeOn(search: string, store: FlagStore | null, mode: boolean = LAUNCH_MODE): boolean {
-  return mode && !learnFullOn(search, store);
+/** The settings this device shows: the site's, or the full app when it asked for it (`?learn_full=1`). */
+export function deviceConfig(config: LearnConfig, search: string, store: FlagStore | null): LearnConfig {
+  return learnFullOn(search, store) ? FULL_CONFIG : config;
 }
 
-/** Whether launch mode shows this address (`route` as LearnApp's `routeOf` gives it, without a query). */
-export function launchShows(route: string): boolean {
-  return LAUNCH_SCREENS.includes(route) || LAUNCH_ALSO.includes(route) || LAUNCH_SUB.test(route);
+/** A screen's setting (`id` one of LEARN_SCREENS'); undefined for any other page (a lesson, a problem, signing in). */
+export const screenSetting = (config: LearnConfig, id: string | undefined): LearnScreenSetting | undefined => (id === undefined ? undefined : config.screens.find((s) => s.id === id));
+
+const isOn = (config: LearnConfig, id: string) => screenSetting(config, id)?.state === "on";
+
+/**
+ * Where an address the settings hide goes: in the launch shell the Courses page, else Aaj, while that is on; else
+ * the first screen on (the settings always have one).
+ */
+export function homeOf(config: LearnConfig): string {
+  const first = config.launch ? LAUNCH_HOME : "aaj";
+  return isOn(config, first) ? first : (config.screens.find((s) => s.state === "on")?.id ?? LAUNCH_HOME);
 }
 
 /**
- * The address launch mode shows for `route` (LearnApp's `routeOf`, which
- * gives only Learn's own screens, or null): the route itself, or the Courses
- * page in place of a screen it hides. Null, an address Learn does not have, stays
+ * Whether the settings show this address (`route` as LearnApp's `routeOf` gives it, without a query): a screen on
+ * or "Soon" and the addresses below it (`sheet/<track>` is the sheet's), onboarding while the plan is on, and
+ * always a course, a lesson, a problem and its editorial, and signing in and up.
+ */
+export function launchShows(route: string, config: LearnConfig = DEFAULT_LEARN_CONFIG): boolean {
+  if (LAUNCH_ALSO.includes(route) || LAUNCH_SUB.test(route)) return true;
+  if (route === "onboarding") return isOn(config, "plan");
+  const state = screenSetting(config, screenOfRoute(route)?.id)?.state;
+  return state !== undefined && state !== "off";
+}
+
+/**
+ * The address the settings show for `route` (LearnApp's `routeOf`, which
+ * gives only Learn's own screens, or null): the route itself, or the home
+ * screen (homeOf) in place of one they hide. Null, an address Learn does not have, stays
  * null, so the page says so and offers the current site's page.
  */
-export function launchRoute(route: string | null): string | null {
+export function launchRoute(route: string | null, config: LearnConfig = DEFAULT_LEARN_CONFIG): string | null {
   if (route === null) return null;
-  return launchShows(route) ? route : LAUNCH_HOME;
+  return launchShows(route, config) ? route : homeOf(config);
 }

@@ -1086,9 +1086,58 @@ describe("administration", () => {
     renderApp(<App client={client} />);
     const nav = await screen.findByRole("navigation", { name: "Account" });
     expect(within(nav).queryByRole("button", { name: "Question bank" })).toBeNull();
-    await userEvent.click(await within(nav).findByRole("button", { name: "Practice" }));
-    const tabs = await screen.findByRole("tablist", { name: "Practice" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Contests"]);
+    // ADMIN-PANEL §2's groups: only those with a page of Learn content's (TP0 Lane C).
+    const learn = (await within(nav).findByRole("button", { name: "Content" })).parentElement!;
+    expect(within(nav).queryByRole("button", { name: "Commerce" })).toBeNull();
+    expect(within(nav).queryByRole("button", { name: "Community" })).toBeNull();
+    expect(within(learn).getByRole("button", { name: "Practice contests" })).toBeInTheDocument();
+    await userEvent.click(within(nav).getByRole("button", { name: "Content" }));
+    expect(within(nav).getByRole("button", { name: "Content" })).toHaveAttribute("aria-current", "page");
+    const tabs = await screen.findByRole("tablist", { name: "Content" });
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day"]);
+    // Practice contests are a group of one page: no strip, the page itself.
+    await userEvent.click(within(nav).getByRole("button", { name: "Practice contests" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Practice contests" })).toBeInTheDocument();
+    expect(screen.queryByRole("tablist")).toBeNull();
+    expect(within(nav).getByRole("button", { name: "Content" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("puts the practice site's pages in ADMIN-PANEL §2's groups for an owner, the proctored contests among them", async () => {
+    renderApp(<App client={stubClient({ me: vi.fn(async () => who("owner", ["exam:read", "attempt:read", "org:manage", "content:read", "contest:read"])) })} />);
+    const nav = await screen.findByRole("navigation", { name: "Account" });
+    await within(nav).findByRole("button", { name: "Content" });
+    const learn = [...nav.querySelectorAll("button.nav-item")].map((b) => b.textContent);
+    const from = learn.indexOf("Content");
+    expect(learn.slice(from, from + 9)).toEqual(["Content", "Learners", "Commerce", "Community", "Contests", "Practice contests", "AI", "Analytics", "Site settings"]);
+    expect(within(nav).queryByRole("button", { name: "Practice" })).toBeNull();
+    await userEvent.click(within(nav).getByRole("button", { name: "Commerce" }));
+    const tabs = await screen.findByRole("tablist", { name: "Commerce" });
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Plus", "Coupons and sales", "Campus", "Coin store"]);
+    expect(screen.getByRole("heading", { level: 1, name: "Commerce" })).toBeInTheDocument();
+    expect(screen.getByText("Plus, coupons and sales, campus seats and the coin store.")).toBeInTheDocument();
+    expect(screen.queryByText(/A practice site for your learners/)).toBeNull();
+  });
+
+  it("names a Learn group's tabs, and its tab strip, in Hindi on request", async () => {
+    const user = userEvent.setup();
+    renderApp(<App client={stubClient({ me: vi.fn(async () => who("owner", ["exam:read", "attempt:read", "org:manage", "content:read"])) })} />);
+    const nav = await screen.findByRole("navigation", { name: "Account" });
+    await within(nav).findByRole("button", { name: "Commerce" });
+    await user.click(screen.getByRole("button", { name: "कंसोल हिन्दी में दिखाएँ" }));
+    await user.click(await within(nav).findByRole("button", { name: "बिक्री" }));
+    const tabs = await screen.findByRole("tablist", { name: "बिक्री" });
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Plus", "कूपन और सेल", "कैंपस", "कॉइन स्टोर"]);
+    expect(screen.getByText("Plus, कूपन और सेल, कैंपस की सीटें और कॉइन स्टोर।")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show the console in English" }));
+  });
+
+  it("keeps an invigilator's proctored contests under Assess, with no Learn heading over them", async () => {
+    renderApp(<App client={stubClient({ me: vi.fn(async () => who("invigilator", ["exam:read", "attempt:start", "attempt:read", "contest:read"])) })} />);
+    const nav = await screen.findByRole("navigation", { name: "Account" });
+    await within(nav).findByRole("button", { name: "Contests" });
+    expect(within(nav).queryByText("Learn")).toBeNull();
+    expect(within(nav).getByText("Assess")).toBeInTheDocument();
+    expect(within(nav).queryByRole("button", { name: "Content" })).toBeNull();
   });
 
   /** An owner on the problem of the day, whose publishing waits on something `me` names. */
@@ -1100,7 +1149,7 @@ describe("administration", () => {
     });
     renderApp(<App client={client} />);
     const nav = await screen.findByRole("navigation", { name: "Account" });
-    await userEvent.click(await within(nav).findByRole("button", { name: "Practice" }));
+    await userEvent.click(await within(nav).findByRole("button", { name: "Content" }));
     await userEvent.click(await screen.findByRole("tab", { name: "Problem of the day" }));
     return screen.findByRole("region", { name: "Problem of the day" });
   }
@@ -1122,6 +1171,7 @@ describe("administration", () => {
     const nav = await screen.findByRole("navigation", { name: "Account" });
     await within(nav).findByRole("button", { name: "Home" });
     expect(within(nav).queryByRole("button", { name: "Practice" })).toBeNull();
+    expect(within(nav).queryByRole("button", { name: "Content" })).toBeNull();
   });
 
   it("shows model spend per attempt, which is what pricing is built on", async () => {

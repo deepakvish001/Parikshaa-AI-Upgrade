@@ -46,6 +46,8 @@ export const T = {
   askSahayak: ["Ask Sahayak", "Sahayak kholo", "सहायक खोलें"],
   sahayak: ["Sahayak", "Sahayak", "सहायक"],
   close: ["Close", "Band karo", "बंद करें"],
+  announcement: ["Announcement", "Announcement", "घोषणा"],
+  closeAnnouncement: ["Close this announcement", "Ye announcement band karo", "यह घोषणा बंद करें"],
   more: ["More", "Aur", "और"],
   options: ["More options", "Aur vikalp", "और विकल्प"],
   menu: ["Menu", "Menu", "मेन्यू"],
@@ -54,7 +56,7 @@ export const T = {
   oldSite: ["Current practice site", "Abhi wali practice site", "मौजूदा प्रैक्टिस साइट"],
   account: ["Your account", "Aapka account", "आपका खाता"],
   breadcrumb: ["You are here", "Aap yahan ho", "आप यहाँ हैं"],
-  step2: ["Step 2 connects this to real data.", "Kadam 2 me asli data se judega.", "कदम 2 में असली डेटा से जुड़ेगा।"],
+  opensSoon: ["This part opens soon. Until then, Today has your next step.", "Ye hissa jaldi khulega. Tab tak Aaj par aapka agla kadam hai.", "यह हिस्सा जल्द खुलेगा। तब तक आज पर आपका अगला कदम है।"],
   toToday: ["Go to Today", "Aaj par jao", "आज पर जाएँ"],
   notHereTitle: ["This page is not in Learn v2 yet", "Ye page Learn v2 me abhi nahi", "यह पेज अभी Learn v2 में नहीं"],
   notHereBody: ["Open it on the current practice site.", "Ise abhi wali practice site par kholo.", "इसे मौजूदा प्रैक्टिस साइट पर खोलें।"],
@@ -66,6 +68,9 @@ export const T = {
   signedIn: ["Signed in", "Sign in ho", "साइन इन हैं"],
   phoneNav: ["Main tabs", "Mukhya tabs", "मुख्य टैब"],
   rail: ["Beside the page", "Page ke saath", "पेज के साथ"],
+  // A screen Learn's settings mark "Soon" (launch.ts): its page (its mark is AI.soon's word).
+  soonTitle: ["Coming soon", "Jald aa raha hai", "जल्द आ रहा है"],
+  soonBody: ["This part of Learn opens soon. Until then, carry on from here.", "Learn ka ye hissa jald khulega. Tab tak yahan se aage badho.", "लर्न का यह हिस्सा जल्द खुलेगा। तब तक यहाँ से आगे बढ़ें।"],
 } as const satisfies Record<string, Tri>;
 
 /**

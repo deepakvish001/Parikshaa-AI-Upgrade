@@ -196,6 +196,8 @@ export function fakeApi(): FakeApi {
       // Sahayak (K2-6): the tutor on, and the learner's credits.
       "GET /practice/demo/plus": () => ({ body: PLUS }),
       "GET /practice/demo/credits": () => ({ body: { balance: 85, history: [] } }),
+      // Learn's announcement (0098): none, unless a test sets one.
+      "GET /practice/demo/announcement": () => ({ body: { announcement: null } }),
     },
   };
   vi.stubGlobal(
