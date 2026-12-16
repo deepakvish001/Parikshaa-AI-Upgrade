@@ -9,7 +9,7 @@ import { DEFAULT_LEARN_CONFIG, type LearnConfig } from "@parikshaa/core/browser"
 import { LearnDataProvider, Loading, SignedOut, SoonTag, useAiSoon, useLearnConfig, useLearnData, useMe, useSignInOptions } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { Search, Sparkles, Target } from "./icons.tsx";
-import { courseIdValid } from "./catalog.ts";
+import { courseIdValid } from "./catalog-id.ts";
 import { courseFromAddress, FULL_CONFIG, homeOf, LAUNCH_HOME, launchRoute, launchShows, learnFullOn, placeQuery, screenSetting } from "./launch.ts";
 import { EDITORIAL_ROUTE, LEARN_GROUPS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen, type Tri } from "./screens.ts";
 import { SearchDialog } from "./search.tsx";
