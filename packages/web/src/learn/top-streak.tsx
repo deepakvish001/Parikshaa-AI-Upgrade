@@ -15,10 +15,11 @@ import "./top-streak.css";
  */
 export function TopStreak(): ReactNode {
   const { signedIn } = useLearnData();
-  const config = useShownConfig();
+  // A visitor has no streak: nothing of the site's is read for it.
+  const config = useShownConfig(signedIn);
   const to = screenOn(config, "potd") ? "potd" : screenOn(config, "plan") ? "plan" : null;
   // The learner's day (GET /home, shared with Aaj's), read only where the streak is shown.
-  const home = useLearnQuery(["home"], (client) => client.home(), { enabled: to !== null });
+  const home = useLearnQuery(["home"], (client) => client.home(), { enabled: signedIn && to !== null });
   if (!signedIn || to === null || home.data === undefined) return null;
   const days = home.data.streak;
   const label = `Streak: ${days} ${days === 1 ? "day" : "days"}. Open ${to === "potd" ? "the problem of the day" : "your plan"}`;

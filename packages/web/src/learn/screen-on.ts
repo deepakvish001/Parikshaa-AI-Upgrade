@@ -8,10 +8,11 @@ import { FULL_CONFIG, learnFullOn } from "./launch.ts";
  * for a part of a page that shows only while a screen is on: the top bar's streak, the practice page's company
  * panel (TP1 L5b). The shell's own `forced` choice is not passed down; this reads the same address and device flag.
  */
-export function useShownConfig(): LearnConfig {
-  // Under the flag the site's settings are not read at all, as the shell does not read them.
+export function useShownConfig(enabled = true): LearnConfig {
+  // Under the flag the site's settings are not read at all, as the shell does not read them; nor while `enabled` is
+  // false (a part that shows nothing then: the streak to a visitor).
   const full = learnFullOn(window.location.search, deviceStore());
-  const { config } = useLearnConfig(!full);
+  const { config } = useLearnConfig(enabled && !full);
   return full ? FULL_CONFIG : config;
 }
 

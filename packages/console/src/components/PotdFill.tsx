@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { useMutation } from "@tanstack/react-query";
 import { ConsoleError, type ConsoleClient } from "../api.ts";
-import { LearnAdminApi } from "../learn-admin-api.ts";
+import { LearnAdminApi, type PotdFill as Filled } from "../learn-admin-api.ts";
 import type { ContentCan } from "./content-kit.tsx";
 
 const failure = (error: unknown, fallback: string) =>
@@ -45,17 +44,24 @@ export function PotdFill({
   const used = new Set(scheduled.map((d) => d.problemId));
   const needle = words.trim().toLowerCase();
   const matching = problems.filter((p) => !used.has(p.id) && (needle === "" || p.title.toLowerCase().includes(needle) || (p.tags ?? []).some((t) => t.toLowerCase().includes(needle))));
-  const fill = useMutation({
-    mutationFn: () => {
+  // Plain state, not a query-library mutation: this chunk then pulls nothing of that library's into the console's
+  // shared chunks (bundle-budget.json).
+  const [fill, setFill] = useState<{ readonly pending: boolean; readonly data: Filled | null; readonly error: unknown }>({ pending: false, data: null, error: null });
+  const run = async () => {
+    setFill({ pending: true, data: null, error: null });
+    try {
       const pool = order === "list" ? [...matching] : [...matching].sort(() => Math.random() - 0.5);
-      return new LearnAdminApi(client).fillPotd(from, days, pool.slice(0, Math.min(days, FILL_MAX_DAYS)).map((p) => p.id));
-    },
-    onSuccess: onFilled,
-  });
+      const data = await new LearnAdminApi(client).fillPotd(from, days, pool.slice(0, Math.min(days, FILL_MAX_DAYS)).map((p) => p.id));
+      setFill({ pending: false, data, error: null });
+      onFilled();
+    } catch (error) {
+      setFill({ pending: false, data: null, error });
+    }
+  };
   const locked = can.publish !== "yes";
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    fill.mutate();
+    void run();
   };
   const daysOk = Number.isInteger(days) && days >= 1 && days <= FILL_MAX_DAYS;
   return (
@@ -95,18 +101,18 @@ export function PotdFill({
       </p>
       <button
         type="submit"
-        disabled={locked || fill.isPending || matching.length === 0 || !daysOk}
+        disabled={locked || fill.pending || matching.length === 0 || !daysOk}
         aria-describedby={locked ? "potd-locked" : "potd-fill-pool"}
       >
-        {fill.isPending ? "Filling…" : "Fill empty days"}
+        {fill.pending ? "Filling…" : "Fill empty days"}
       </button>
-      {fill.isSuccess ? (
+      {fill.data !== null ? (
         <p role="status">
           {fill.data.set.length === 0 ? "No day was set" : `Set ${fill.data.set.length} ${fill.data.set.length === 1 ? "day" : "days"}`}
           {fill.data.skipped.length === 0 ? "." : `; ${fill.data.skipped.length} already had a problem.`}
         </p>
       ) : null}
-      {fill.isError ? (
+      {fill.error !== null ? (
         <p className="error" role="alert">
           {failure(fill.error, "Those days could not be filled.")}
         </p>
