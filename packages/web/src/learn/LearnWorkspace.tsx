@@ -8,7 +8,7 @@ import { argumentsOf, LANGUAGE_NAMES, memory, readCodeAnswer, starterIn } from "
 import type { Problem, Submission, TutorAnswer, Verdict } from "../practice/client.ts";
 import { ChoiceField, statementBody } from "./choice.tsx";
 import { ScreenLink, useLearn, type SahayakAbout } from "./context.tsx";
-import { Failed, Loading, Offline, SoonTag, useAiSoon, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
+import { Failed, Loading, Offline, SoonTag, useAiSoon, useLearnConfig, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
 import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, Sparkles, Table2 } from "./icons.tsx";
 import { forLanguage, type CodeLang } from "./code-language.ts";
 import { codeLangOf } from "./catalog-id.ts";
@@ -259,6 +259,18 @@ const SqlCompare = lazy(() => sqlChunk().then((m) => ({ default: m.SqlCompare })
 /** An SQL problem: a code problem in the language `sql`. */
 export const isSql = (question: CandidateQuestion): boolean => question.kind === "code" && question.language === "sql";
 
+/**
+ * A problem's extras (TP1 L4b), a chunk of their own: the chip row, predict the output, every authored hint, the
+ * statement's closing sections and foot, and the focus bar's middle (the course's order, a stopwatch).
+ */
+const extrasChunk = () => import("./problem-extras.tsx");
+const ExtrasChips = lazy(() => extrasChunk().then((m) => ({ default: m.ExtrasChips })));
+const Predict = lazy(() => extrasChunk().then((m) => ({ default: m.Predict })));
+const AuthoredHints = lazy(() => extrasChunk().then((m) => ({ default: m.AuthoredHints })));
+const ExtrasSections = lazy(() => extrasChunk().then((m) => ({ default: m.ExtrasSections })));
+const StatementFoot = lazy(() => extrasChunk().then((m) => ({ default: m.StatementFoot })));
+const ProblemCenter = lazy(() => extrasChunk().then((m) => ({ default: m.ProblemCenter })));
+
 /** Sahayak's panel (K2-6), the shell's own chunk: loaded when its pane first opens. */
 const SahayakPanel = lazy(() => import("./LearnSahayak.tsx").then((m) => ({ default: m.SahayakPanel })));
 /** The editorial's short form, from the editorial page's chunk (LearnEditorial.tsx): fetched when the tab opens. */
@@ -335,7 +347,9 @@ export function Workspace({ slug, more, back, ai, setAi }: WorkspaceProps) {
       go(back);
     },
   };
-  const bar = (title: string, sub?: string, right?: ReactNode) => <FocusBar back={backLink} title={title} {...(sub === undefined ? {} : { sub })} right={right} more={more} />;
+  const bar = (title: string, sub?: string, right?: ReactNode, center?: ReactNode) => (
+    <FocusBar back={backLink} title={title} {...(sub === undefined ? {} : { sub })} {...(center === undefined ? {} : { center })} right={right} more={more} />
+  );
   if (problem.data === undefined) {
     let body: ReactNode;
     if (waitingForNetwork(problem)) body = <Offline waiting />;
@@ -373,7 +387,7 @@ function Loaded({
 }: {
   readonly problem: Problem;
   readonly refetch: () => unknown;
-  readonly bar: (title: string, sub?: string, right?: ReactNode) => ReactNode;
+  readonly bar: (title: string, sub?: string, right?: ReactNode, center?: ReactNode) => ReactNode;
   readonly ai: boolean;
   readonly setAi: (open: boolean) => void;
 }) {
@@ -431,7 +445,8 @@ function Loaded({
     </span>
   );
   const icons: Record<Pane, ReactNode> = { stmt: <FileText />, code: sql ? <Database /> : <CodeXml />, ai: <Sparkles /> };
-  const sub = [t(LW[problem.difficulty]), ...problem.tags.slice(0, 2)].join(" · ");
+  const { config } = useLearnConfig();
+  const sub = [config.levelNames[problem.difficulty], ...problem.tags.slice(0, 2)].join(" · ");
   const toggles = (
     <div className="lw-toggles" role="group" aria-label={t(LW.paneToggles)}>
       {(["stmt", "code", "ai"] as const).map((id) => (
@@ -445,7 +460,14 @@ function Loaded({
   );
   const page = (
     <div className="lw">
-      {bar(problem.title, sub, toggles)}
+      {bar(
+        problem.title,
+        sub,
+        toggles,
+        <Suspense fallback={null}>
+          <ProblemCenter slug={problem.slug} />
+        </Suspense>,
+      )}
       <Panes<Pane>
         className="lw-panes"
         open={open}
@@ -561,6 +583,7 @@ function ProblemPane({
 
 function Statement({ problem, langSwitch = false }: { readonly problem: Problem; readonly langSwitch?: boolean }) {
   const { t } = useLearn();
+  const { config } = useLearnConfig();
   const q = problem.question;
   const copy = { label: t(LW.copy), done: t(LW.copied) };
   const percent = problem.acceptance === null ? null : Math.round(problem.acceptance * 100);
@@ -570,7 +593,7 @@ function Statement({ problem, langSwitch = false }: { readonly problem: Problem;
         {problem.title}
       </h2>
       <div className="lw-meta">
-        <span className={`ln-badge lw-lvl lw-lvl-${problem.difficulty}`}>{t(LW[problem.difficulty])}</span>
+        <span className={`ln-badge lw-lvl lw-lvl-${problem.difficulty}`}>{config.levelNames[problem.difficulty]}</span>
         {problem.status === "solved" ? (
           <span className="ln-badge ln-tone-tick">
             <CircleCheck aria-hidden="true" />
@@ -589,13 +612,30 @@ function Statement({ problem, langSwitch = false }: { readonly problem: Problem;
           {percent === null ? null : ` · ${fill(t(LW.acceptance), { p: percent })}`}
         </span>
       </div>
+      <Suspense fallback={null}>
+        <ExtrasChips problem={problem} />
+      </Suspense>
       {langSwitch ? <TextLangSwitch compact languages={problem.textLanguages} served={problem.textLanguage} /> : null}
       <div className="ln-md" data-content lang={langOf(problem.textLanguage)}>
         <RichText source={statementBody(q.stem, problem.title)} copy={copy} />
         <QuestionFigures images={q.images} />
       </div>
       {q.kind === "code" ? <CodeSections question={q} /> : null}
-      <Hints problem={problem} />
+      <Suspense fallback={null}>
+        <Predict problem={problem} />
+      </Suspense>
+      {/* A server with TP1 sends every authored hint, free; one before it, the tutor's ladder. */}
+      {problem.hints === undefined ? (
+        <Hints problem={problem} />
+      ) : (
+        <Suspense fallback={null}>
+          <AuthoredHints problem={problem} />
+        </Suspense>
+      )}
+      <Suspense fallback={null}>
+        <ExtrasSections problem={problem} />
+        <StatementFoot problem={problem} />
+      </Suspense>
     </div>
   );
 }
