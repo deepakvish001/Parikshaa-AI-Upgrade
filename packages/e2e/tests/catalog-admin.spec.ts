@@ -73,6 +73,10 @@ test("an owner copies the launch catalog in, renames a course in Hinglish, reord
   await expect(builder.getByRole("status")).toHaveText("C++ from zero: saved.");
   expect(await seriousOrCritical(page)).toEqual([]);
 
+  // A hovered name stays readable (a soft fill, not the primary's), and axe agrees.
+  await tree.getByRole("button", { name: "Course Java from zero" }).hover();
+  expect(await seriousOrCritical(page)).toEqual([]);
+
   // Moved up one, with Alt and the up arrow on its name.
   await tree.getByRole("button", { name: "Course C++ from zero" }).focus();
   await page.keyboard.press("Alt+ArrowUp");
@@ -83,6 +87,12 @@ test("an owner copies the launch catalog in, renames a course in Hinglish, reord
   await builder.getByRole("button", { name: "Unpublish" }).click();
   await expect(builder.getByRole("status")).toHaveText("Java from zero: hidden from learners.");
   await expect(tree.getByRole("button", { name: "Course Java from zero" }).locator("xpath=..")).toContainText("Draft");
+
+  // On a phone the tree's rows fit it: Live and Draft and the arrows show, without scrolling sideways.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await builder.getByRole("radio", { name: "Tree" }).click();
+  expect(await tree.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  await page.setViewportSize({ width: 1280, height: 720 });
 
   // Learn's Courses page reads all three.
   const after = await catalog("?textLang=hi-Latn");

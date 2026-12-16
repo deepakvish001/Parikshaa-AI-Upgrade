@@ -121,9 +121,9 @@ export class LearnAdminApi {
   }
 
   // ---- TP1 L1 ----
-  /** Put the hubs, the courses or the sheets in this order (the Courses page's): every one of the kind once. */
-  orderCatalogRoots(kind: "hub" | "course" | "sheet", order: readonly string[]): Promise<StaffCatalog> {
-    return this.#client.request("/practice-admin/catalog/order", { method: "PUT", body: JSON.stringify({ kind, order }) });
+  /** Put the hubs, the courses or the sheets in this order (the Courses page's): every one of the kind once; `was`, the order read (409 stale once it is not). */
+  orderCatalogRoots(kind: "hub" | "course" | "sheet", order: readonly string[], was: readonly string[]): Promise<StaffCatalog> {
+    return this.#client.request("/practice-admin/catalog/order", { method: "PUT", body: JSON.stringify({ kind, order, was }) });
   }
   // ---- end L1 ----
   // ---- TP1 L6 ----

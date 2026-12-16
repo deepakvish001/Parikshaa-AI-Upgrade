@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { StaffCatalog, StaffNode } from "@parikshaa/core/browser";
 import { ConsoleError, type ConsoleClient } from "../api.ts";
 import { Catalog } from "./Catalog.tsx";
@@ -124,6 +124,11 @@ const a11y = async (container: HTMLElement) => {
   expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" | ")}`)).toEqual([]);
 };
 
+afterEach(() => {
+  // @ts-expect-error jsdom has none; a phone test sets one.
+  delete window.matchMedia;
+});
+
 describe("the catalog builder", () => {
   it("offers to copy the launch courses first, then shows the site's own tree", async () => {
     const api = server(BUILT_IN);
@@ -148,13 +153,13 @@ describe("the catalog builder", () => {
     const alpha = await screen.findByRole("button", { name: "Course Alpha course" });
     alpha.focus();
     fireEvent.keyDown(alpha, { key: "ArrowDown", altKey: true });
-    await waitFor(() => expect(api.calls.at(-1)).toEqual({ method: "PUT", path: "/practice-admin/catalog/order", body: { kind: "course", order: ["c-b", "c-a"] } }));
+    await waitFor(() => expect(api.calls.at(-1)).toEqual({ method: "PUT", path: "/practice-admin/catalog/order", body: { kind: "course", order: ["c-b", "c-a"], was: ["c-a", "c-b"] } }));
     expect(await screen.findByText("Alpha course: moved to place 2 of 2.")).toBeInTheDocument();
     const courses = within(screen.getByRole("region", { name: "Courses" }));
     expect(courses.getAllByRole("button", { name: /^Course / }).map((b) => b.textContent)).toEqual(["Course Beta course", "Course Alpha course"]);
     // The up and down buttons do the same.
     await userEvent.click(screen.getByRole("button", { name: "Move Alpha course up" }));
-    await waitFor(() => expect(api.calls.at(-1)?.body).toEqual({ kind: "course", order: ["c-a", "c-b"] }));
+    await waitFor(() => expect(api.calls.at(-1)?.body).toEqual({ kind: "course", order: ["c-a", "c-b"], was: ["c-b", "c-a"] }));
   });
 
   it("puts a list back and says why when someone else changed it meanwhile", async () => {
@@ -172,6 +177,68 @@ describe("the catalog builder", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Someone else changed this part of the catalog since you opened it.");
     expect(steps()).toEqual(["Step Start", "Step Practise"]);
     expect(api.calls.find((c) => c.path === "/practice-admin/catalog/nodes/rm/children")?.body).toEqual({ order: ["st-2", "st-1"], version: 1 });
+  });
+
+  it("puts the Courses page's order back when someone else reordered it meanwhile", async () => {
+    const api = server(ROWS);
+    show(api);
+    const courses = () => within(screen.getByRole("region", { name: "Courses" })).getAllByRole("button", { name: /^Course / }).map((b) => b.textContent);
+    await screen.findByRole("button", { name: "Course Alpha course" });
+    api.refuseNext(new ConsoleError(409, "stale", [], "changed"));
+    await userEvent.click(screen.getByRole("button", { name: "Move Alpha course down" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Someone else changed this part of the catalog since you opened it.");
+    expect(courses()).toEqual(["Course Alpha course", "Course Beta course"]);
+    expect(api.calls.find((c) => c.path === "/practice-admin/catalog/order")?.body).toEqual({ kind: "course", order: ["c-b", "c-a"], was: ["c-a", "c-b"] });
+  });
+
+  it("offers only what Learn shows: a course from a track, a stage under a track, items under a hand-picked sheet", async () => {
+    const api = server({
+      ...ROWS,
+      nodes: [
+        ...ROWS.nodes,
+        node({ id: "sec-a", kind: "section", parentId: "c-a", title: "Basics", source: { stage: "S0" }, translations: { "hi-Latn": { title: "Basics" } } }),
+        node({ id: "sec-h", kind: "section", parentId: "sh", title: "Arrays", published: false, translations: { "hi-Latn": { title: "Arrays" } } }),
+      ],
+    });
+    const { container } = show(api);
+    await userEvent.click(await screen.findByRole("button", { name: "Course Alpha course" }));
+    // A course: a track only, and no curriculum module anywhere.
+    expect(screen.queryByRole("radio", { name: /picked by hand/ })).toBeNull();
+    expect(screen.getByText(/For problems and lessons picked by hand, make a sheet/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Show the 1 part of Alpha course" }));
+    await userEvent.click(screen.getByRole("button", { name: "Section Basics" }));
+    expect(screen.getByLabelText("Stage of the track")).toHaveValue("S0");
+    expect(screen.queryByRole("option", { name: /curriculum module/ })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Add problems and lessons" })).toBeNull();
+    // A hand-picked sheet's section: picked by hand, no stage to choose.
+    await userEvent.click(screen.getByRole("button", { name: "Show the 1 part of Top sheet" }));
+    await userEvent.click(screen.getByRole("button", { name: "Section Arrays" }));
+    expect(screen.queryByLabelText("Stage of the track")).toBeNull();
+    expect(screen.getByText(/picked by hand, like the rest of Top sheet/)).toBeInTheDocument();
+    await a11y(container);
+  });
+
+  it("on a phone, takes focus to the editor after a pick, and never drops it on the page", async () => {
+    window.matchMedia = vi.fn((query: string) => ({
+      matches: query === "(max-width: 860px)",
+      media: query,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      dispatchEvent: () => false,
+    })) as unknown as typeof window.matchMedia;
+    const api = server(ROWS);
+    show(api);
+    await userEvent.click(await screen.findByRole("button", { name: "Course Beta course" }));
+    // Only the editor shows; focus is on its heading, not the page.
+    expect(screen.queryByRole("navigation", { name: "Catalog parts" })).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Course Beta course" })));
+    await userEvent.click(screen.getByRole("radio", { name: "Tree" }));
+    expect(screen.getByRole("navigation", { name: "Catalog parts" })).toBeInTheDocument();
+    // Back in the tree, focus is never left on the page itself.
+    expect(document.activeElement).not.toBe(document.body);
   });
 
   it("writes Hinglish beside English, and the missing mark goes once it has a title", async () => {

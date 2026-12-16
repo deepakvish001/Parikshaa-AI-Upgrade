@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Copy, Eye, EyeOff, GripVertical, Network, Plus, RefreshCw, Save, Search, Trash2, WifiOff } from "lucide-react";
 import { PHONE_QUERY, Seg, useMedia } from "@parikshaa/brand/kit";
@@ -127,8 +127,28 @@ export function Catalog({ client, can }: { readonly client: ConsoleClient; reado
   const open = (next: Editing) => {
     setEditing(next);
     setError(null);
-    if (phone) setPane("edit");
+    if (phone) {
+      setPane("edit");
+      focusEdit.current = true;
+    }
   };
+
+  // On a phone one pane shows at a time: a pick in the tree moves focus to the editor's heading, and a pane that
+  // drops the focused element (switching back to the tree) puts it on the part being edited, never on the page.
+  const root = useRef<HTMLElement>(null);
+  const focusEdit = useRef(false);
+  useEffect(() => {
+    if (!phone || root.current === null) return;
+    const lost = document.activeElement === null || document.activeElement === document.body;
+    const wanted = pane === "edit" ? focusEdit.current : lost;
+    focusEdit.current = false;
+    if (!wanted) return;
+    const target =
+      pane === "edit"
+        ? root.current.querySelector<HTMLElement>(".catalog-edit h3[tabindex]")
+        : (root.current.querySelector<HTMLElement>('.catalog-pick[aria-current="true"]') ?? root.current.querySelector<HTMLElement>(".catalog-pick"));
+    target?.focus();
+  }, [pane, editing, phone]);
 
   /** One drop or one key press: the list's new order, saved at once and undone if the save is refused. */
   const reorder = async (list: readonly StaffNode[], from: number, to: number) => {
@@ -139,7 +159,7 @@ export function Catalog({ client, can }: { readonly client: ConsoleClient; reado
     queryClient.setQueryData(KEY, withOrder(before, order));
     setError(null);
     try {
-      if (moved.parentId === null) queryClient.setQueryData(KEY, await api.orderCatalogRoots(moved.kind as "hub" | "course" | "sheet", order));
+      if (moved.parentId === null) queryClient.setQueryData(KEY, await api.orderCatalogRoots(moved.kind as "hub" | "course" | "sheet", order, list.map((n) => n.id)));
       else {
         const parent = before.nodes.find((n) => n.id === moved.parentId);
         if (parent === undefined) throw new Error("This part is not in the catalog any more.");
@@ -158,7 +178,7 @@ export function Catalog({ client, can }: { readonly client: ConsoleClient; reado
   const editingNode = editing?.mode === "node" ? data?.nodes.find((n) => n.id === editing.id) : undefined;
 
   return (
-    <section className="card catalog" aria-labelledby="catalog-title">
+    <section ref={root} className="card catalog" aria-labelledby="catalog-title">
       <div className="bar">
         <h2 id="catalog-title">Catalog</h2>
         {data !== undefined && !data.builtIn ? (
@@ -469,10 +489,18 @@ function NodeEditor({
     const { faq: _faq, ...rest } = meta0;
     return kind === "sheet" && rest["levels"] === undefined ? { ...rest, levels: SHEET_LEVELS } : rest;
   });
-  const [source, setSource] = useState<Record<string, unknown> | null>(node?.source ?? (kind === "course" || kind === "sheet" ? { type: "track", track: "dsa-cp", from: null, to: null } : null));
+  const parent = parentId === null ? null : (catalog.nodes.find((n) => n.id === parentId) ?? null);
+  const owner = ownerOf(catalog, parent);
+  // Only what Learn shows: a section takes a stage under a track-bound course or sheet, and is picked by hand under a
+  // hand-picked sheet (a module never fills one; the API refuses the rest too).
+  const [source, setSource] = useState<Record<string, unknown> | null>(() => {
+    if (kind === "course" || kind === "sheet") return node?.source ?? { type: "track", track: "dsa-cp", from: null, to: null };
+    if (kind !== "section" && kind !== "subsection") return null;
+    const stage = node?.source?.["stage"];
+    return owner?.source !== null && typeof stage === "string" ? { stage } : null;
+  });
   const [confirmDelete, setConfirmDelete] = useState(false);
   const live = node?.published === true;
-  const parent = parentId === null ? null : (catalog.nodes.find((n) => n.id === parentId) ?? null);
   const hasSlug = kind === "hub" || kind === "roadmap" || kind === "course" || kind === "sheet";
   const missingHinglish = textLanguage !== "hi-Latn" && texts["hi-Latn"].title.trim() === "";
 
@@ -542,7 +570,7 @@ function NodeEditor({
     <div className="catalog-editor">
       <form onSubmit={submit} aria-labelledby={field("title-head")}>
         <div className="bar">
-          <h3 id={field("title-head")}>
+          <h3 id={field("title-head")} tabIndex={-1}>
             <span className="catalog-kind">{KIND_NAME[kind]}</span> {title}
           </h3>
           {node !== null ? <span className={live ? "pill tone-ok" : "pill"}>{live ? "Live" : "Draft"}</span> : null}
@@ -600,7 +628,7 @@ function NodeEditor({
         ) : null}
 
         <MetaFields kind={kind} meta={meta} onChange={setMeta} id={id} />
-        <SourceFields kind={kind} source={source} onChange={setSource} catalog={catalog} client={client} id={id} />
+        <SourceFields kind={kind} source={source} onChange={setSource} catalog={catalog} client={client} id={id} owner={owner} />
 
         {problem !== undefined ? (
           <p className="error" role="alert">
@@ -644,7 +672,7 @@ function NodeEditor({
 
       {node !== null && node.parentId !== null ? <MoveTo key={`move:${node.id}:${node.version}`} api={api} can={can} catalog={catalog} node={node} onSaid={onSaid} /> : null}
       {node !== null && kind === "step" ? <CardsEditor key={`cards:${node.id}`} api={api} can={can} catalog={catalog} step={node} onSaid={onSaid} /> : null}
-      {node !== null && (kind === "section" || kind === "subsection") && node.source === null ? (
+      {node !== null && (kind === "section" || kind === "subsection") && node.source === null && owner !== null && owner.source === null ? (
         <ItemsEditor key={`items:${node.id}`} api={api} client={client} can={can} catalog={catalog} node={node} onSaid={onSaid} />
       ) : null}
     </div>
@@ -832,7 +860,7 @@ function MetaFields({ kind, meta, onChange, id }: { kind: CatalogKind; meta: Rec
   );
 }
 
-/** What fills it: a track (a course's stages, a sheet's every module), a stage or a module, or a hand-picked list. */
+/** What fills it: a track (a course's stages, a sheet's every module), a stage, or a hand-picked list (a sheet's only). */
 function SourceFields({
   kind,
   source,
@@ -840,6 +868,7 @@ function SourceFields({
   catalog,
   client,
   id,
+  owner,
 }: {
   kind: CatalogKind;
   source: Record<string, unknown> | null;
@@ -847,6 +876,7 @@ function SourceFields({
   catalog: StaffCatalog;
   client: ConsoleClient;
   id: string;
+  owner: StaffNode | null;
 }) {
   const tracks = useQuery({ queryKey: ["prep", "tracks"], queryFn: () => client.prepTracks(), enabled: kind === "course" || kind === "sheet" });
   const stageNames = useMemo(() => {
@@ -875,9 +905,13 @@ function SourceFields({
         <label className="check">
           <input type="radio" name={`${id}-fill`} checked={bound} onChange={() => onChange({ type: "track", track, from: null, to: null })} /> A track, as content publishing fills it
         </label>
-        <label className="check">
-          <input type="radio" name={`${id}-fill`} checked={!bound} onChange={() => onChange(null)} /> Problems and lessons picked by hand, section by section
-        </label>
+        {kind === "sheet" ? (
+          <label className="check">
+            <input type="radio" name={`${id}-fill`} checked={!bound} onChange={() => onChange(null)} /> Problems and lessons picked by hand, section by section
+          </label>
+        ) : (
+          <p className="notice">A course follows a track&apos;s stages. For problems and lessons picked by hand, make a sheet.</p>
+        )}
         {bound ? (
           <div className="row">
             <label>
@@ -914,32 +948,49 @@ function SourceFields({
     );
   }
   if (kind !== "section" && kind !== "subsection") return null;
-  const value = source === null ? "" : "stage" in source ? `stage:${source["stage"] as string}` : "module";
+  if (owner === null || owner.source === null) {
+    return (
+      <fieldset className="catalog-meta">
+        <legend>What fills it</legend>
+        <p className="notice">Problems and lessons picked by hand{owner === null ? "" : `, like the rest of ${owner.title}`}: pick them under this form once it is saved.</p>
+      </fieldset>
+    );
+  }
+  if (kind === "subsection") {
+    return (
+      <fieldset className="catalog-meta">
+        <legend>What fills it</legend>
+        <p className="notice">
+          {owner.title} is filled from its track, which lays out its own sub-sections, so learners do not see this one. Make the sheet hand-picked to use it.
+        </p>
+      </fieldset>
+    );
+  }
+  const stage = typeof source?.["stage"] === "string" ? (source["stage"] as string) : "";
   return (
     <fieldset className="catalog-meta">
       <legend>What fills it</legend>
       <label>
-        From
-        <select
-          value={value}
-          onChange={(e) => {
-            const v = e.target.value;
-            onChange(v === "" ? null : v === "module" ? { module: (source?.["module"] as string) ?? "" } : { stage: v.slice(6) });
-          }}
-        >
-          <option value="">Problems and lessons picked by hand</option>
-          {kind === "section" ? STAGES.map((s) => <option key={s} value={`stage:${s}`}>{`Stage ${s}${stageNames.has(s) ? `: ${stageNames.get(s)}` : ""}`}</option>) : null}
-          <option value="module">A curriculum module</option>
+        Stage of the track
+        <select value={stage} required onChange={(e) => onChange(e.target.value === "" ? null : { stage: e.target.value })}>
+          <option value="" disabled>
+            Choose a stage
+          </option>
+          {STAGES.map((s) => (
+            <option key={s} value={s}>{`Stage ${s}${stageNames.has(s) ? `: ${stageNames.get(s)}` : ""}`}</option>
+          ))}
         </select>
       </label>
-      {value === "module" ? (
-        <label>
-          Module (its curriculum address)
-          <input value={(source?.["module"] as string) ?? ""} onChange={(e) => onChange({ module: e.target.value })} pattern="[a-z0-9][a-z0-9\-]{0,78}[a-z0-9]" required />
-        </label>
-      ) : null}
     </fieldset>
   );
+}
+
+/** The course or sheet a section or sub-section belongs to (`parent` is its parent); null for any other parent. */
+function ownerOf(catalog: StaffCatalog, parent: StaffNode | null): StaffNode | null {
+  if (parent === null) return null;
+  if (parent.kind === "course" || parent.kind === "sheet") return parent;
+  if (parent.kind !== "section" || parent.parentId === null) return null;
+  return ownerOf(catalog, catalog.nodes.find((n) => n.id === parent.parentId) ?? null);
 }
 
 /** Under another parent of the kind it goes under (a section to another course or sheet, a step to another roadmap): last there. */
