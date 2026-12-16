@@ -2,7 +2,9 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ContestClient, ContestMcq, McqSheet } from "./client.ts";
-import { McqDock, McqSheetView } from "./ContestMcqs.tsx";
+import { ApiError } from "../api.ts";
+import { ContestMcqResult } from "./ContestMcqResult.tsx";
+import { answerSender, McqDock, McqSheetView } from "./ContestMcqs.tsx";
 import { violations, wrap } from "./testing.tsx";
 
 const mcq = (over: Partial<ContestMcq>): ContestMcq => ({
@@ -73,5 +75,52 @@ describe("a contest's MCQs on the attempt's page", () => {
     await waitFor(() => expect(answerMcq).toHaveBeenCalledWith("q_1", "2"));
     expect(await within(sheet).findByText("Saved")).toBeInTheDocument();
     expect(within(sheet).getByText(/1 of 2 answered/)).toBeInTheDocument();
+  });
+
+  it("sends one answer at a time per question: the newest choice waits and is sent last, so a slow first save cannot win", async () => {
+    const sent: string[] = [];
+    const releases: (() => void)[] = [];
+    const done = vi.fn();
+    const send = answerSender(
+      (id, answer) =>
+        new Promise<void>((resolve) => {
+          sent.push(`${id}=${answer}`);
+          releases.push(resolve);
+        }),
+      done,
+    );
+    const first = send("q_1", "0");
+    void send("q_1", "0,1");
+    void send("q_1", "0,1,2");
+    const other = send("q_2", "1");
+    expect(sent).toEqual(["q_1=0", "q_2=1"]);
+    releases[0]!();
+    await waitFor(() => expect(sent).toEqual(["q_1=0", "q_2=1", "q_1=0,1,2"]));
+    releases[1]!();
+    releases[2]!();
+    await Promise.all([first, other]);
+    expect(done.mock.calls).toEqual([
+      ["q_2", true],
+      ["q_1", true],
+    ]);
+    const failing = answerSender(async () => Promise.reject(new ApiError(500, "x")), done);
+    await failing("q_3", "0");
+    expect(done).toHaveBeenLastCalledWith("q_3", false);
+  });
+});
+
+describe("the MCQs on a learner's result", () => {
+  const item = { number: 1, stem: "Which is O(log n)?\n\n```python\nbisect(a, x)\n```", images: [], options: ["Binary search", "Linear scan"], points: 2, negativeMarks: 0, multiple: false, chosen: [0] };
+  it("says how many were answered until the results are published, then shows the marks and the right options", async () => {
+    const { container, rerender } = render(<ContestMcqResult mcq={{ questions: 1, maxScore: 2, answered: 1, score: null, items: [{ ...item, correct: null, score: null }] }} />);
+    expect(screen.getByText("You answered 1 of 1. Your marks show here when the results are published.")).toBeInTheDocument();
+    expect(screen.getByText("MCQ marks are counted separately from the scoreboard's rank.")).toBeInTheDocument();
+    expect(screen.queryByRole("radio")).toBeNull();
+    rerender(<ContestMcqResult mcq={{ questions: 1, maxScore: 2, answered: 1, score: 2, items: [{ ...item, correct: [0], score: 2 }] }} />);
+    expect(screen.getByText("You scored 2 of 2 marks, answering 1 of 1.")).toBeInTheDocument();
+    expect(container.querySelector("pre")?.textContent).toContain("bisect(a, x)");
+    expect(screen.getByLabelText("Right option")).toBeInTheDocument();
+    expect(screen.getAllByRole("radio").every((r) => (r as HTMLInputElement).disabled)).toBe(true);
+    expect(await violations(container)).toEqual([]);
   });
 });

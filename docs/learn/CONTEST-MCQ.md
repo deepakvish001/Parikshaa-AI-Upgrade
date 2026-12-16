@@ -30,9 +30,20 @@ Yeh file CONTEST.md ke saath padhein; contest ka baaki design wahi hai.
 Har student ko sawaal aur options alag order me milte hain; answer kabhi browser me score nahi hota; marks contest ke
 dauran nahi dikhte. Baaki proctoring (full screen, tab switch, copy/paste) contest ka preset hi sambhalta hai.
 
+## Review ke baad (16 Dec)
+
+- **Result page par MCQ**: `GET .../proctored-contests/:slug/result` ab `mcq` deta hai (`contest-mcq-result.ts`):
+  publish se pehle sirf kitne answer kiye; publish ke baad marks, har sawaal, chune hue aur sahi options. Web
+  `ContestMcqResult.tsx` (apna chunk) yeh card dikhata hai, aur saaf likhta hai ki MCQ marks scoreboard rank se alag
+  gine jaate hain.
+- **Answers ka order**: `answerSender` (ContestMcqs.tsx) har sawaal ka ek hi request ek baar bhejta hai; beech me
+  aaya naya answer intezaar karta hai aur aakhir me jaata hai. Purana request der se pahunch kar naya answer nahi kaat sakta.
+- **Export ZIP**: `everything` aur `data` export me ab `mcqs.csv` (sawaal + key) aur `mcq-results.csv`
+  (har entrant ke answers aur marks) bhi (`withMcqTables`, contest-wiring.ts).
+- **Staging admin**: `staging-admin.yml` me `mcqs` checkbox: `--mcqs` jodta hai, tab `problems` khaali chal sakta hai.
+
 ## Abhi baaki
 
-- Board (ICPC/IOI) me MCQ marks nahi jude: MCQ marks alag table/CSV me hain. Jodna ho to board ko MCQ answers ka
-  ek durable counter chahiye (har board refresh par ledger padhna mehenga hai), shayad migration 0106.
-- Contest export ZIP me MCQ marks nahi; alag CSV hai.
-- Learner ke result page par MCQ review sheet ke andar hi hai (results publish ke baad), alag result card nahi.
+- Board (ICPC/IOI) me MCQ marks nahi jude: MCQ marks alag table/CSV aur result card me hain. Jodna ho to board ko
+  MCQ answers ka ek durable counter chahiye (har board refresh par ledger padhna mehenga hai), shayad migration 0106.
+- Console se "15 sample MCQs jodo" button nahi; abhi seed CLI ya staging-admin ka `mcqs` checkbox.

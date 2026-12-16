@@ -165,7 +165,8 @@ export function registerContestMcqRoutes(routes: Routes, deps: ContestMcqRouteDe
       if (actor === null) return;
       const mcq = service(reply);
       if (mcq === null) return;
-      return reply.send(await mcq.results(actor, request.params.contestId));
+      const { mcqs: _questions, ...results } = await mcq.results(actor, request.params.contestId);
+      return reply.send(results);
     },
   );
 

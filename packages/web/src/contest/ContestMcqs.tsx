@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, CircleCheck, Flag, ListChecks, X } from "lucide-react";
 import { Markdown } from "@parikshaa/brand/markdown";
@@ -192,6 +192,42 @@ export function McqSheetView({ sheet, attemptId, disabled, onAnswer, saving, onC
 }
 
 /**
+ * Answers sent one at a time per question (review fix): while one is in flight only the newest choice waits, and it is
+ * sent when that one ends. So a quick "0" then "0,1" can never land in the wrong order and leave a stale answer on the
+ * ledger while the page shows the newer one. `done` is told each question's last outcome.
+ */
+export function answerSender(send: (id: string, answer: string) => Promise<void>, done: (id: string, ok: boolean) => void) {
+  const slots = new Map<string, { busy: boolean; next: string | null }>();
+  return async (id: string, answer: string): Promise<void> => {
+    const slot = slots.get(id) ?? { busy: false, next: null };
+    slots.set(id, slot);
+    if (slot.busy) {
+      slot.next = answer;
+      return;
+    }
+    slot.busy = true;
+    let current: string | null = answer;
+    let ok = true;
+    try {
+      while (current !== null) {
+        slot.next = null;
+        try {
+          await send(id, current);
+          ok = true;
+        } catch (error) {
+          ok = false;
+          if (!(error instanceof ApiError)) throw error;
+        }
+        current = slot.next;
+      }
+    } finally {
+      slot.busy = false;
+    }
+    done(id, ok);
+  };
+}
+
+/**
  * The workspace's hook (ContestWorkspace.tsx): the button, and the sheet over the panes while it is open. `hidden`:
  * out of full screen, the questions are not shown. `alone`: the contest has no coding problems, so it opens at once.
  */
@@ -201,6 +237,13 @@ export function McqDock({ client, attemptId, hidden, alone }: { readonly client:
   const query = useQuery({ queryKey: key, queryFn: () => client.mcqs(), refetchInterval: (q) => (q.state.data?.started === false ? 15_000 : false) });
   const [open, setOpen] = useState(alone);
   const [saving, setSaving] = useState<Record<string, SaveState>>({});
+  const sender = useRef<ReturnType<typeof answerSender> | null>(null);
+  sender.current ??= answerSender(
+    async (id, value) => {
+      await client.answerMcq(id, value);
+    },
+    (id, ok) => setSaving((was) => ({ ...was, [id]: ok ? "saved" : "failed" })),
+  );
   useEffect(() => {
     if (alone) setOpen(true);
   }, [alone]);
@@ -209,13 +252,7 @@ export function McqDock({ client, attemptId, hidden, alone }: { readonly client:
   const answer = async (mcq: ContestMcq, next: string) => {
     queryClient.setQueryData<McqSheet>(key, (was) => (was === undefined ? was : { ...was, mcqs: was.mcqs.map((m) => (m.id === mcq.id ? { ...m, answer: next } : m)) }));
     setSaving((was) => ({ ...was, [mcq.id]: "saving" }));
-    try {
-      await client.answerMcq(mcq.id, next);
-      setSaving((was) => ({ ...was, [mcq.id]: "saved" }));
-    } catch (error) {
-      setSaving((was) => ({ ...was, [mcq.id]: "failed" }));
-      if (!(error instanceof ApiError)) throw error;
-    }
+    await sender.current?.(mcq.id, next);
   };
   const answered = sheet.mcqs.filter((m) => m.answer !== "").length;
   return (

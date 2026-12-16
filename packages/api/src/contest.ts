@@ -69,6 +69,7 @@ import { InviteCodes } from "./invite-codes.js";
 import { OutsideNetwork, WaitingForStart, type LabService } from "./lab.js";
 import { ConsentRequired, type Notice, type PrivacyService } from "./privacy.js";
 import { needsCamera } from "./proctoring.js";
+import { learnerMcqResult, type LearnerMcqResult } from "./contest-mcq-result.js";
 import { AttemptError, MAX_EXTENSION_MINUTES, type CandidateRun, type ContestClock, type ExamService } from "./service.js";
 import { refusalOf, type Actor, type Permission } from "./staff-auth.js";
 import { TestsUnavailable } from "./test-sets.js";
@@ -1991,6 +1992,7 @@ export class ContestService {
     const board = await this.#publicStandings(orgId, contest, registration.attemptId);
     const own = board.rows.find((s) => s.attemptId === registration.attemptId) ?? null;
     const cases = await this.#contests.casesOf(scope, registration.attemptId);
+    const mcq = await this.#mcqResult(orgId, contest, registration.attemptId);
     return {
       slug: contest.slug,
       title: contest.title,
@@ -2008,7 +2010,21 @@ export class ContestService {
       }),
       inReview: cases.open,
       integrity: cases.told.map((c) => ({ id: c.id, kind: c.kind as IntegrityKind, state: c.state as CaseState, appealDeadline: c.appealDeadline })),
+      mcq,
     };
+  }
+
+  /** The attempt's MCQs for its result (contest CB): marks and the key only once the results are published. */
+  async #mcqResult(orgId: OrgId, contest: ContestRecord, attemptId: string): Promise<LearnerMcqResult | null> {
+    const exam = await this.#o.exams.contestExam(orgId, toExamId(contest.examId));
+    if (exam === null || !exam.questions.some((q) => q.kind === "mcq")) return null;
+    let answers: ReadonlyMap<string, string> = new Map();
+    try {
+      answers = await this.#o.exams.contestAnswers({ orgId, attemptId: toAttemptId(attemptId) });
+    } catch (error) {
+      if (!(error instanceof AttemptError)) throw error;
+    }
+    return learnerMcqResult(exam, answers, contest.state === "published");
   }
 }
 

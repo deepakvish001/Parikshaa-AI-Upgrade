@@ -1051,6 +1051,31 @@ export const learnerResultResponse = z.object({
     .array(z.object({ id: z.string(), kind: integrityKind, state: caseState, appealDeadline: isoNullable }))
     .readonly()
     .describe("Their confirmed and countersigned cases."),
+  mcq: z
+    .object({
+      questions: z.number().int(),
+      maxScore: z.number(),
+      answered: z.number().int(),
+      score: z.number().nullable().describe("null until the results are published."),
+      items: z
+        .array(
+          z.object({
+            number: z.number().int(),
+            stem: z.string(),
+            images: z.array(z.object({ media: z.string(), alt: z.string() })).readonly(),
+            options: z.array(z.string()).readonly(),
+            points: z.number(),
+            negativeMarks: z.number(),
+            multiple: z.boolean(),
+            chosen: z.array(z.number().int()).readonly(),
+            correct: z.array(z.number().int()).readonly().nullable(),
+            score: z.number().nullable(),
+          }),
+        )
+        .readonly(),
+    })
+    .nullable()
+    .describe("The contest's MCQs (null when it has none): marked apart from the board's rank; the key and marks once the results are published."),
 });
 
 // --- a learner's integrity cases (§5.2 #63-#66) -------------------------------------------------------------------------------

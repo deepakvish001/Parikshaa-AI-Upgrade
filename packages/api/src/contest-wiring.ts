@@ -300,7 +300,7 @@ export function contestServices(base: ContestBase): ContestServices {
     jobs: base.stores.exportJobs,
     source: exportJobSource(base.stores.exportJobs, base.proctor),
     // Lane C5a's tables and each candidate's report, events and code (contest-downloads.ts), for every kind of export.
-    files: contestExportFiles(exportSource),
+    files: withMcqTables(contestExportFiles(exportSource), () => services.mcq), // contest CB: the MCQ tables too
     identity: base.identity,
     audit: (orgId, entry) => base.ledger.appendAudit(staffScope(orgId), entry),
     keys: base.keys,
@@ -333,4 +333,18 @@ export function contestServices(base: ContestBase): ContestServices {
   services.mcq = new ContestMcqService({ contests: base.stores.contests, exams: base.exams, practiceStore: base.practiceStore, ...(base.now === undefined ? {} : { now: base.now }) });
   // ---- end contest CB ----
   return services;
+}
+
+/** Lane C5a's export files with the contest's MCQ tables (contest CB) beside its own, for the kinds that carry tables. */
+export function withMcqTables<F extends ReturnType<typeof contestExportFiles>>(files: F, mcq: () => ContestMcqService | undefined): F {
+  return {
+    ...files,
+    async tables(orgId, contestId, kind) {
+      const own = await files.tables(orgId, contestId, kind);
+      const service = mcq();
+      if (service === undefined || (kind !== "everything" && kind !== "data")) return own;
+      const extra = await service.exportTables(orgId, contestId);
+      return [...own, ...extra.map((t) => ({ path: t.path, compress: true, size: t.data.length, read: async () => t.data }))];
+    },
+  };
 }

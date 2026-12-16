@@ -180,17 +180,19 @@ export class ContestMcqService {
   }
 
   /** Each entrant's MCQ marks, best first (contest:read): read from their ledgers, scored here. */
-  async results(actor: Actor, id: string): Promise<{ readonly maxScore: number; readonly questions: number; readonly rows: readonly McqResultRow[] }> {
+  async results(actor: Actor, id: string): Promise<McqResults> {
     this.#require(actor, "contest:read");
-    const contest = await this.#contest(actor, id);
-    const exam = await this.#exam(actor.orgId, contest);
-    const questions = mcqsOf(exam);
-    const entrants = await this.#o.contests.entrants(staffScope(actor.orgId), contest.id);
+    return this.#results(actor.orgId, await this.#contest(actor, id));
+  }
+
+  async #results(orgId: OrgId, contest: ContestRecord): Promise<McqResults> {
+    const questions = mcqsOf(await this.#exam(orgId, contest));
+    const entrants = await this.#o.contests.entrants(staffScope(orgId), contest.id);
     const rows: McqResultRow[] = [];
     for (const e of entrants) {
       let answers: ReadonlyMap<string, string> = new Map();
       try {
-        answers = await this.#o.exams.contestAnswers({ orgId: actor.orgId, attemptId: toAttemptId(e.attemptId) });
+        answers = await this.#o.exams.contestAnswers({ orgId, attemptId: toAttemptId(e.attemptId) });
       } catch (error) {
         if (!(error instanceof AttemptError)) throw error;
       }
@@ -198,22 +200,31 @@ export class ContestMcqService {
       rows.push({ attemptId: e.attemptId, displayName: e.displayName, name: e.learnerName, email: e.learnerEmail, setAside: e.setAside, score: marks.score, answered: marks.answered, right: marks.right, answers: marks.items.map((i) => i.answer) });
     }
     rows.sort((a, b) => Number(a.setAside !== null) - Number(b.setAside !== null) || b.score - a.score || a.displayName.localeCompare(b.displayName));
-    return { maxScore: questions.reduce((s, q) => s + q.maxScore, 0), questions: questions.length, rows };
+    return { maxScore: questions.reduce((s, q) => s + q.maxScore, 0), questions: questions.length, rows, mcqs: questions };
   }
 
   /** The results as CSV, one row an entrant (contest:export). */
   async resultsCsv(actor: Actor, id: string): Promise<string> {
     this.#require(actor, "contest:export");
     const { rows, questions } = await this.results(actor, id);
-    const cell = (v: string | number) => {
-      const text = String(v);
-      // A cell a spreadsheet would run as a formula is given as text.
-      const safe = /^[=+\-@\t\r]/.test(text) && typeof v === "string" ? `'${text}` : text;
-      return /[",\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
-    };
-    const head = ["rank", "display_name", "name", "email", "mcq_score", "answered", "right", "set_aside", ...Array.from({ length: questions }, (_, i) => `q${i + 1}`)];
-    const lines = rows.map((r, i) => [r.setAside === null ? i + 1 : "", r.displayName, r.name, r.email, r.score, r.answered, r.right, r.setAside ?? "", ...r.answers.map((a) => (a === "" ? "" : a.split(",").map((n) => String.fromCharCode(65 + Number(n))).join("+")))].map(cell).join(","));
-    return [head.join(","), ...lines].join("\n") + "\n";
+    return mcqResultsCsv(rows, questions);
+  }
+
+  /**
+   * The MCQ tables for the contest's export ZIP (contest-export.ts; staff's export permission is checked by the job):
+   * `mcqs.csv`, each question with its key, and `mcq-results.csv`, each entrant's answers and marks. None when the
+   * contest has no MCQs.
+   */
+  async exportTables(orgId: OrgId, contestId: string): Promise<readonly { readonly path: string; readonly data: Uint8Array }[]> {
+    const contest = await this.#o.contests.get(staffScope(orgId), contestId);
+    if (contest === null) return [];
+    const results = await this.#results(orgId, contest);
+    if (results.questions === 0) return [];
+    const bytes = (text: string) => new TextEncoder().encode(text);
+    return [
+      { path: "mcqs.csv", data: bytes(mcqQuestionsCsv(results.mcqs)) },
+      { path: "mcq-results.csv", data: bytes(mcqResultsCsv(results.rows, results.questions)) },
+    ];
   }
 
   // --- the candidate -----------------------------------------------------------------------------------------------
@@ -270,6 +281,40 @@ export class ContestMcqService {
     await this.#o.exams.contestMcqAnswer(access, question.id, normal);
     return { answer: normal };
   }
+}
+
+export interface McqResults {
+  readonly maxScore: number;
+  readonly questions: number;
+  readonly rows: readonly McqResultRow[];
+  /** The questions themselves, in the contest's order (key and all): staff only. */
+  readonly mcqs: readonly McqQuestion[];
+}
+
+const letters = (answer: string): string => (answer === "" ? "" : answer.split(",").map((n) => String.fromCharCode(65 + Number(n))).join("+"));
+
+function csvCell(v: string | number): string {
+  const text = String(v);
+  // A cell a spreadsheet would run as a formula is given as text.
+  const safe = /^[=+\-@\t\r]/.test(text) && typeof v === "string" ? `'${text}` : text;
+  return /[",\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+}
+
+/** One row an entrant, best first: rank, names, marks, and each question's answer as letters. */
+export function mcqResultsCsv(rows: readonly McqResultRow[], questions: number): string {
+  const head = ["rank", "display_name", "name", "email", "mcq_score", "answered", "right", "set_aside", ...Array.from({ length: questions }, (_, i) => `q${i + 1}`)];
+  const lines = rows.map((r, i) => [r.setAside === null ? i + 1 : "", r.displayName, r.name, r.email, r.score, r.answered, r.right, r.setAside ?? "", ...r.answers.map(letters)].map(csvCell).join(","));
+  return [head.join(","), ...lines].join("\n") + "\n";
+}
+
+/** One row a question: its number, text, options, the right ones as letters, and its marks. */
+export function mcqQuestionsCsv(questions: readonly McqQuestion[]): string {
+  const head = ["question", "stem", "options", "correct", "points", "negative_marks"];
+  const lines = questions.map((q, i) => {
+    const draft = mcqDraftOf(q);
+    return [i + 1, q.stem, q.options.map((o, n) => `${String.fromCharCode(65 + n)}) ${o}`).join("\n"), letters(draft.correct.join(",")), q.maxScore, q.negativeMarks ?? 0].map(csvCell).join(",");
+  });
+  return [head.join(","), ...lines].join("\n") + "\n";
 }
 
 export interface McqResultRow {

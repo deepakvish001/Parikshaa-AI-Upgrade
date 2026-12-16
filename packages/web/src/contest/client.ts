@@ -279,6 +279,27 @@ export interface ContestResult {
   /** Open cases: a count only. */
   readonly inReview: number;
   readonly integrity: readonly { readonly id: string; readonly kind: IntegrityKind; readonly state: CaseState | "open" | "cleared"; readonly appealDeadline: string | null }[];
+  /** The contest's MCQs (null when it has none), marked apart from the rank: key and marks once results are published. */
+  readonly mcq?: McqResult | null;
+}
+
+export interface McqResult {
+  readonly questions: number;
+  readonly maxScore: number;
+  readonly answered: number;
+  readonly score: number | null;
+  readonly items: readonly {
+    readonly number: number;
+    readonly stem: string;
+    readonly images: readonly { readonly media: string; readonly alt: string }[];
+    readonly options: readonly string[];
+    readonly points: number;
+    readonly negativeMarks: number;
+    readonly multiple: boolean;
+    readonly chosen: readonly number[];
+    readonly correct: readonly number[] | null;
+    readonly score: number | null;
+  }[];
 }
 
 export interface CaseSummary {

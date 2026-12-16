@@ -2,10 +2,13 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { DEVICE_HEADER, type McqQuestion } from "@parikshaa/core";
+import { DEVICE_HEADER, type Exam, type McqQuestion } from "@parikshaa/core";
 import type { CodeRunner } from "@parikshaa/runner";
 import { PracticeStore, pgliteExecutor, type IdentityStore } from "@parikshaa/store";
 import { CONTEST_MCQ_SEED } from "./content/contest-mcqs.js";
+import { mcqQuestionsCsv, mcqResultsCsv, type ContestMcqService } from "./contest-mcq.js";
+import { learnerMcqResult } from "./contest-mcq-result.js";
+import { withMcqTables } from "./contest-wiring.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
@@ -180,6 +183,46 @@ describe("MCQs in a proctored contest", () => {
     const lines = csv.payload.replace(/^﻿/, "").trim().split("\n");
     expect(lines[0]).toBe("rank,display_name,name,email,mcq_score,answered,right,set_aside,q1,q2,q3");
     expect(lines[1]).toMatch(/^1,asha,Asha,asha@example.com,7,2,2,,B,,A\+C$/);
+  });
+
+  it("shows a candidate their MCQs on their result: how many answered, the key and marks only once published", async () => {
+    now = END + 5 * 60_000;
+    type Result = { mcq: { questions: number; maxScore: number; answered: number; score: number | null; items: { chosen: number[]; correct: number[] | null; score: number | null }[] } | null };
+    const result = await ok<Result>("GET", `${SITE}/proctored-contests/class-quiz-1/result`, learnerA);
+    expect(result.mcq).toMatchObject({ questions: 3, maxScore: 9, answered: 2, score: null });
+    expect(result.mcq!.items.every((i) => i.correct === null && i.score === null)).toBe(true);
+    expect(result.mcq!.items.map((i) => i.chosen)).toEqual([[1], [], [0, 2]]);
+  });
+});
+
+describe("the MCQ part of a result, and the export's MCQ tables", () => {
+  const q = (id: string, correct: number[], points: number): McqQuestion =>
+    ({ id: id as never, kind: "mcq", stem: `=${id}`, options: ["x", "y", "z"], ...(correct.length > 1 ? { correctIndices: correct } : { correctIndex: correct[0]! }), maxScore: points, rubric: [] }) as McqQuestion;
+  const exam = { questions: [q("a", [1], 2), q("b", [0, 2], 4)] } as unknown as Exam;
+
+  it("gives the key and marks once published, and nothing for a contest without MCQs", () => {
+    const answers = new Map([["a", "1"], ["b", "0"]]);
+    expect(learnerMcqResult({ questions: [] } as unknown as Exam, answers, true)).toBeNull();
+    const shown = learnerMcqResult(exam, answers, true)!;
+    expect(shown).toMatchObject({ questions: 2, maxScore: 6, answered: 2, score: 2 });
+    expect(shown.items.map((i) => [i.chosen, i.correct, i.score, i.multiple])).toEqual([
+      [[1], [1], 2, false],
+      [[0], [0, 2], 0, true],
+    ]);
+  });
+
+  it("writes the questions with their key and the entrants' marks as spreadsheet-safe CSV, and adds them to the data export only", async () => {
+    expect(mcqQuestionsCsv(exam.questions as McqQuestion[]).split("\n")[0]).toBe("question,stem,options,correct,points,negative_marks");
+    expect(mcqQuestionsCsv(exam.questions as McqQuestion[])).toContain(`2,'=b,"A) x\nB) y\nC) z",A+C,4,0`);
+    expect(mcqResultsCsv([{ attemptId: "t", displayName: "=x", name: "N", email: "e@x.in", setAside: null, score: 2, answered: 1, right: 1, answers: ["1", ""] }], 2)).toBe(
+      "rank,display_name,name,email,mcq_score,answered,right,set_aside,q1,q2\n1,'=x,N,e@x.in,2,1,1,,B,\n",
+    );
+    const base = { tables: async () => [{ path: "standings.csv", compress: true, size: 1, read: async () => new Uint8Array(1) }], candidate: async () => [] };
+    const service = { exportTables: async () => [{ path: "mcqs.csv", data: new Uint8Array(2) }] } as unknown as ContestMcqService;
+    const files = withMcqTables(base as unknown as Parameters<typeof withMcqTables>[0], () => service);
+    expect((await files.tables("o" as never, "c", "data")).map((f) => f.path)).toEqual(["standings.csv", "mcqs.csv"]);
+    expect((await files.tables("o" as never, "c", "code")).map((f) => f.path)).toEqual(["standings.csv"]);
+    expect((await withMcqTables(base as unknown as Parameters<typeof withMcqTables>[0], () => undefined).tables("o" as never, "c", "everything")).map((f) => f.path)).toEqual(["standings.csv"]);
   });
 });
 
