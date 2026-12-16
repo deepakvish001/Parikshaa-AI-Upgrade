@@ -382,7 +382,7 @@ describe("TP1's content pages (S0c stubs)", () => {
     const tab = await screen.findByRole("tab", { name: "Peer solutions" });
     expect(screen.queryByRole("tab", { name: "Pictures" })).toBeNull();
     await userEvent.click(tab);
-    expect(await screen.findByText("Peer-solution moderation opens soon.")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Peer solutions" })).toBeInTheDocument();
   });
 
   it("leaves Peer solutions out for a content role that may not moderate, and does not ask for Learn's settings for it", async () => {
