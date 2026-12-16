@@ -33,4 +33,9 @@ describe("TP1's audit words", () => {
     const { CATALOG_AUDIT } = await import("@parikshaa/core/browser");
     expect(CATALOG_AUDIT.filter((a) => !(a in ACTIONS))).toEqual([]);
   });
+
+  it("has words for the actions the TP1 routes name before any lane records them", () => {
+    const named = ["prep.solution_hidden", "prep.solution_shown", "content.item_drafted", "prep.potd_filled"];
+    expect(named.filter((a) => !(a in ACTIONS))).toEqual([]);
+  });
 });
