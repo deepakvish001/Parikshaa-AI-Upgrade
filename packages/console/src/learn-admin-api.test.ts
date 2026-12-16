@@ -2,9 +2,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ConsoleClient } from "./api.ts";
+import { LearnAdminApi } from "./learn-admin-api.ts";
 
 /**
- * The console's TP1 calls (S0b: catalog, content manager, peer solutions, problem-of-the-day fill, pictures) against
+ * The console's TP1 calls (LearnAdminApi) (S0b: catalog, content manager, peer solutions, problem-of-the-day fill, pictures) against
  * the published contract (docs/openapi.json): each is a staff route there, by the same method, with the body it takes.
  */
 
@@ -45,7 +46,7 @@ function contractPath(url: string): string | undefined {
 describe("the console's TP1 calls", () => {
   it("are each a staff route of the contract, by its method", async () => {
     answer({ solutions: [], pictures: [] });
-    const client = new ConsoleClient("token");
+    const client = new LearnAdminApi(new ConsoleClient("token"));
     const draft = { kind: "course", parentId: null, slug: "python", textLanguage: "en", title: "Python", subtitle: "", body: "", translations: {}, meta: {}, source: null } as const;
     await client.catalog();
     await client.createCatalogNode(draft);
