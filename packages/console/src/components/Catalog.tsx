@@ -11,8 +11,6 @@ import {
   COVER_MOTIFS,
   COVER_TONES,
   SHEET_OPENINGS,
-  readCatalogMeta,
-  readCatalogSource,
   type CatalogFaq,
   type CatalogKind,
   type CatalogNodeDraft,
@@ -50,6 +48,12 @@ const CHILD_KIND: Partial<Readonly<Record<CatalogKind, CatalogKind>>> = { hub: "
 const LANG_NAME: Readonly<Record<TextLanguage, string>> = { en: "English", "hi-Latn": "Hinglish" };
 const TONE_NAME: Readonly<Record<string, string>> = { pen: "Blue (tracks)", teal: "Teal (DSA)", coin: "Gold (languages)", ai: "Violet (CP)" };
 const STAGES = Array.from({ length: 13 }, (_, i) => `S${i}`);
+/** A new sheet's levels, as the API reads a sheet with none (learn-catalog.ts DEFAULT_SHEET_META); its own words. */
+const SHEET_LEVELS = [
+  { tier: 1, label: "Warm-up", difficulties: ["easy"] },
+  { tier: 2, label: "Steady", difficulties: ["medium"] },
+  { tier: 3, label: "Stretch", difficulties: ["hard"] },
+];
 
 const isStale = (error: unknown) => error instanceof ConsoleError && error.code === "stale";
 const STALE = "Someone else changed this part of the catalog since you opened it. It has been reloaded: make your change again.";
@@ -460,9 +464,10 @@ function NodeEditor({
     return { [base]: own, [other(base)]: theirs } as Record<TextLanguage, Texts>;
   });
   const [slug, setSlug] = useState(node?.slug ?? "");
+  // As stored (the API normalised it); the fields show each missing key's default. The FAQ is edited with the text.
   const [meta, setMeta] = useState<Record<string, unknown>>(() => {
-    const { faq: _faq, ...rest } = kind === "course" || kind === "sheet" || kind === "hub" || kind === "step" ? (readCatalogMeta(kind, meta0) as unknown as Record<string, unknown>) : {};
-    return rest;
+    const { faq: _faq, ...rest } = meta0;
+    return kind === "sheet" && rest["levels"] === undefined ? { ...rest, levels: SHEET_LEVELS } : rest;
   });
   const [source, setSource] = useState<Record<string, unknown> | null>(node?.source ?? (kind === "course" || kind === "sheet" ? { type: "track", track: "dsa-cp", from: null, to: null } : null));
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -847,8 +852,8 @@ function SourceFields({
   const stageNames = useMemo(() => {
     const names = new Map<string, string>();
     for (const n of catalog.nodes) {
-      const s = n.kind === "section" ? readCatalogSource("section", n.source) : null;
-      if (s !== null && "stage" in s && !names.has(s.stage)) names.set(s.stage, n.title);
+      const stage = n.kind === "section" ? n.source?.["stage"] : undefined;
+      if (typeof stage === "string" && !names.has(stage)) names.set(stage, n.title);
     }
     return names;
   }, [catalog.nodes]);
