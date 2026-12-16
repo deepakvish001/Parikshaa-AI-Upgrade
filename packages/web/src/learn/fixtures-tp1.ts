@@ -163,7 +163,7 @@ export const SHEET: SheetView = {
   opening: "list",
   levels: [
     { tier: 1, label: "Warm-up", done: 2, total: 3 },
-    { tier: 2, label: "Steady", done: 1, total: 2 },
+    { tier: 2, label: "Steady", done: 0, total: 3 },
     { tier: 3, label: "Stretch", done: 0, total: 1 },
   ],
   sections: [
@@ -179,7 +179,7 @@ export const SHEET: SheetView = {
           done: 2,
           total: 2,
           items: [
-            item("how-to-learn-coding", "How to learn coding", { kind: "lesson", difficulty: null, estMinutes: 15, status: "done", languages: [], quiz: 3, tier: 2 }),
+            item("how-to-learn-coding", "How to learn coding", { kind: "lesson", difficulty: null, estMinutes: 15, status: "done", languages: [], quiz: 3, tier: null }),
             item("hello-world", "Hello, world", { status: "done", extras: { video: { url: "https://www.youtube-nocookie.com/embed/abc" }, links: [] } }),
           ],
         },

@@ -4,6 +4,7 @@ import { ErrorState, OfflineBanner, Skeleton, Empty, type SkeletonShape } from "
 import {
   DEFAULT_LEARN_CONFIG,
   normalizeLearnConfig,
+  type CatalogCodeLang,
   type CatalogIndex,
   type CourseDetail,
   type HubView,
@@ -474,19 +475,23 @@ export const useNoteBook = (track: string | null): UseQueryResult<NoteBook> => u
 // --- TP1 (migrations 0099, 0100; docs/learn/launch/tp1/TP1-PLAN.md §3 S0b) ------------------------------------------
 
 /** Learn's catalog: hubs, every course and sheet (list the `live` ones), the default course; in the reading language. Open. */
-export const useCatalog = (): UseQueryResult<CatalogIndex> => useReading(["catalog"], (client, reading) => client.catalog(reading), { session: false });
+export const useCatalog = (lang?: CatalogCodeLang): UseQueryResult<CatalogIndex> =>
+  useReading(["catalog", lang ?? null], (client, reading) => client.catalog({ ...reading, lang }), { session: false });
 
 /** A hub's tabs and one roadmap's timeline (`roadmap`: a tab, else the first); nothing is read without a hub. Open. */
-export const useHub = (slug: string | null, roadmap?: string): UseQueryResult<HubView> =>
-  useReading(["catalog-hub", slug, roadmap ?? null], (client, reading) => client.hub(slug ?? "", roadmap, reading), { session: false, enabled: slug !== null });
+export const useHub = (slug: string | null, roadmap?: string, lang?: CatalogCodeLang): UseQueryResult<HubView> =>
+  useReading(["catalog-hub", slug, roadmap ?? null, lang ?? null], (client, reading) => client.hub(slug ?? "", roadmap, { ...reading, lang }), { session: false, enabled: slug !== null });
 
 /** A course's card, About, FAQ and sections (its items: `useTrack`); nothing is read without a course. Open. */
 export const useCourseDetail = (slug: string | null): UseQueryResult<CourseDetail> =>
   useReading(["catalog-course", slug], (client, reading) => client.courseDetail(slug ?? "", reading), { session: false, enabled: slug !== null });
 
-/** A sheet's sections, sub-sections and items by level, with the learner's next; nothing is read without a sheet. Open. */
-export const useSheet = (slug: string | null): UseQueryResult<SheetView> =>
-  useReading(["catalog-sheet", slug], (client, reading) => client.sheet(slug ?? "", reading), { session: false, enabled: slug !== null });
+/**
+ * A sheet's sections, sub-sections and items by level, with the learner's next; nothing is read without a sheet. Open.
+ * `lang`: the learner's code language (their course's); else the sheet's own, else the default course's.
+ */
+export const useSheet = (slug: string | null, lang?: CatalogCodeLang): UseQueryResult<SheetView> =>
+  useReading(["catalog-sheet", slug, lang ?? null], (client, reading) => client.sheet(slug ?? "", { ...reading, lang }), { session: false, enabled: slug !== null });
 
 /** How long a search waits after the last key before it asks. */
 export const SEARCH_DEBOUNCE_MS = 200;

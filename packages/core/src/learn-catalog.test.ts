@@ -81,7 +81,9 @@ describe("Learn's catalog: a node's checks", () => {
     expect(problems).toEqual(["meta.opening: list or focus", "meta.levels: tier 1 is listed twice", "meta.levels: easy is in two levels"]);
     expect(sheetTier({ tier: null, difficulty: "hard" }, sheet.levels)).toBe(3);
     expect(sheetTier({ tier: 1, difficulty: "hard" }, sheet.levels)).toBe(1);
-    expect(sheetTier({ tier: null, difficulty: null }, sheet.levels)).toBe(2);
+    expect(sheetTier({ tier: null, difficulty: null }, sheet.levels)).toBeNull();
+    expect(sheetTier({ tier: 2, difficulty: null }, sheet.levels)).toBe(2);
+    expect(sheetTier({ tier: null, difficulty: "hard" }, [{ tier: 1, label: "All easy", difficulties: ["easy"] }])).toBeNull();
   });
 
   it("reads a source by kind: a track and a stage range, a stage or a module, or none", () => {

@@ -25,6 +25,8 @@ const refusals = { 400: S.errorResponse, 401: S.errorResponse, 403: S.errorRespo
 const siteParams = z.object({ site: z.string().min(1).max(40) });
 const slugParams = siteParams.extend({ slug: z.string().min(1).max(41) });
 const readingQuery = z.object({ textLang: textLang.optional() });
+/** A sheet's code language as the learner asks it: else its own, else the default course's (never two variants of one exercise). */
+const sheetLang = z.enum(CODE_LANGS).optional().describe("The code language sheets show their items in (the learner's course's); else a sheet's own, else the default course's.");
 
 /** The seam's answer for a console write a lane has not built yet. */
 export const NOT_BUILT = { error: "not_built", message: "This part of the console is not built yet" } as const;
@@ -125,14 +127,14 @@ const sheetItem = z.object({
   locked: z.boolean(),
   languages: z.array(z.string()).readonly(),
   quiz: z.number(),
-  tier,
+  tier: tier.nullable().describe("Its level: its own override, else its difficulty's; null for an item with neither (a lesson), which no level counts."),
   extras: z.object({ video: z.object({ url: z.string() }).nullable(), links: z.array(z.object({ href: z.string(), label: z.string() })).readonly() }),
 });
 const sheetView = sheetCard.extend({
   body: z.string(),
   faq,
   opening: z.enum(SHEET_OPENINGS).describe("How the sheet opens: the list, or one item at a time (Focus mode)."),
-  levels: z.array(z.object({ tier, label: z.string(), done: z.number(), total: z.number() })).readonly().describe("Problems by level, with the site's own level words."),
+  levels: z.array(z.object({ tier, label: z.string(), done: z.number(), total: z.number() })).readonly().describe("Items by level (every item with a tier), with the site's own level words."),
   sections: z
     .array(
       z.object({
@@ -233,13 +235,13 @@ export function registerLearnCatalogRoutes(routes: Routes, deps: LearnCatalogRou
         description: "Open. Every course and sheet with its size and, signed in, the learner's progress; Learn lists the `live` ones. A site with no catalog of its own gets the built-in launch catalog. With `textLang`, titles in that language where they have it.",
         security: OPEN,
         params: siteParams,
-        querystring: readingQuery,
+        querystring: readingQuery.extend({ lang: sheetLang }),
         response: { 200: catalogIndex, ...refusals },
       },
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send(await catalog.index(site, await maybeLearner(site, request), { textLang: request.query.textLang }));
+      return reply.send(await catalog.index(site, await maybeLearner(site, request), { textLang: request.query.textLang, codeLang: request.query.lang }));
     },
   );
 
@@ -252,13 +254,13 @@ export function registerLearnCatalogRoutes(routes: Routes, deps: LearnCatalogRou
         description: "Open. `roadmap`: which tab; the first when absent. Counts are null below the site's floor.",
         security: OPEN,
         params: slugParams,
-        querystring: readingQuery.extend({ roadmap: z.string().min(1).max(41).optional() }),
+        querystring: readingQuery.extend({ roadmap: z.string().min(1).max(41).optional(), lang: sheetLang }),
         response: { 200: hubView, ...refusals },
       },
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send(await catalog.hub(site, request.params.slug, request.query.roadmap, await maybeLearner(site, request), { textLang: request.query.textLang }));
+      return reply.send(await catalog.hub(site, request.params.slug, request.query.roadmap, await maybeLearner(site, request), { textLang: request.query.textLang, codeLang: request.query.lang }));
     },
   );
 
@@ -287,16 +289,17 @@ export function registerLearnCatalogRoutes(routes: Routes, deps: LearnCatalogRou
       schema: {
         tags: PRACTICE,
         summary: "A sheet: sections, sub-sections and items, by level",
-        description: "Open; signed in, with the learner's standing, Plus locks and next item.",
+        description:
+          "Open; signed in, with the learner's standing, Plus locks and next item. In one code language (`lang`, else the sheet's own, else the default course's, named in `codeLang`): a track's C++ and Java variants of an exercise are never both in it.",
         security: OPEN,
         params: slugParams,
-        querystring: readingQuery,
+        querystring: readingQuery.extend({ lang: sheetLang }),
         response: { 200: sheetView, ...refusals },
       },
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send(await catalog.sheet(site, request.params.slug, await maybeLearner(site, request), { textLang: request.query.textLang }));
+      return reply.send(await catalog.sheet(site, request.params.slug, await maybeLearner(site, request), { textLang: request.query.textLang, codeLang: request.query.lang }));
     },
   );
 

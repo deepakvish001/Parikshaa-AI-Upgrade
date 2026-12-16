@@ -61,6 +61,8 @@ type Item = TrackView["modules"][number]["items"][number] & Pick<ItemView, "quiz
 
 interface Reading {
   readonly textLang?: TextLanguage | undefined;
+  /** A sheet's code language as the learner asks it (`?lang=`): a course keeps its own. */
+  readonly codeLang?: CatalogCodeLang | undefined;
 }
 
 interface Stage {
@@ -160,20 +162,32 @@ export class LearnCatalog {
     };
   }
 
-  /** A course's or a sheet's modules and items, from its track. */
-  async #filled(node: Node, tree: Tree, track: (slug: string) => Promise<TrackView | null>) {
+  /**
+   * The code language a course or a sheet shows its items in. A course: its own (null: every language). A sheet: the
+   * one asked (`?lang=`), else its own, else the default course's, so a track's language variants (a C++ and a Java
+   * exercise of one chapter, a chapter written for one language) are never both in it and its total can be finished.
+   */
+  #codeLang(node: Node, tree: Tree, reading: Reading): CatalogCodeLang | null {
+    const own = readCatalogMeta("course", node.meta).codeLang;
+    if (node.kind !== "sheet") return own;
+    const fallback = tree.nodes.find((n) => n.published && n.kind === "course" && readCatalogMeta("course", n.meta).default);
+    return reading.codeLang ?? own ?? (fallback === undefined ? null : readCatalogMeta("course", fallback.meta).codeLang);
+  }
+
+  /** A course's or a sheet's modules and items, from its track, in its code language (`#codeLang`). */
+  async #filled(node: Node, tree: Tree, track: (slug: string) => Promise<TrackView | null>, reading: Reading) {
     const source = readCatalogSource(node.kind as "course", node.source);
     const meta = readCatalogMeta("course", node.meta);
     if (source === null) return { source, meta, stages: [] as readonly Stage[], range: null, modules: [] as readonly PlacedModule[] };
     const stages = stagesOf(source.track);
     const index = (id: string | null) => (id === null ? -1 : stages.findIndex((s) => s.id === id));
     const range: readonly [number, number] | null = source.from === null || index(source.from) < 0 || index(source.to) < 0 ? null : [index(source.from), index(source.to)];
-    const modules = placeModules(await track(source.track), stages, range, node.kind === "course" ? meta.codeLang : null, tree.langOnly);
+    const modules = placeModules(await track(source.track), stages, range, this.#codeLang(node, tree, reading), tree.langOnly);
     return { source, meta, stages, range, modules };
   }
 
   async #card(node: Node, tree: Tree, track: (slug: string) => Promise<TrackView | null>, learner: Learner | null, reading: Reading): Promise<CourseCard | SheetCard> {
-    const { source, meta, modules } = await this.#filled(node, tree, track);
+    const { source, meta, modules } = await this.#filled(node, tree, track, reading);
     const items = modules.flatMap((m) => m.items);
     const sections = tree.nodes.filter((n) => n.parentId === node.id && n.kind === "section").length;
     const stats: CatalogStats = {
@@ -190,7 +204,7 @@ export class LearnCatalog {
       title: text.title,
       subtitle: text.subtitle,
       group: meta.group,
-      codeLang: meta.codeLang,
+      codeLang: this.#codeLang(node, tree, reading),
       tone: meta.tone,
       motif: meta.motif,
       label: meta.label,
@@ -313,7 +327,7 @@ export class LearnCatalog {
     const track = this.#tracks(site, learner, reading);
     const card = (await this.#card(node, tree, track, learner, reading)) as SheetCard;
     const meta = readCatalogMeta("sheet", node.meta);
-    const { modules, stages } = await this.#filled(node, tree, track);
+    const { modules, stages } = await this.#filled(node, tree, track, reading);
     const itemOf = (i: Item): SheetItem => ({
       kind: i.kind,
       slug: i.slug,
@@ -351,7 +365,6 @@ export class LearnCatalog {
     const rest = subsectionsOf(modules.filter((m) => m.stage === null || !shown.has(m.stage)), `${node.id}-more`);
     if (rest.length > 0) sections.push({ id: `${node.id}-more`, title: "More", ...tally(rest.flatMap((x) => x.items)), subsections: rest });
     const items = sections.flatMap((s) => s.subsections.flatMap((x) => x.items));
-    const problems = items.filter((i) => i.kind === "problem");
     const next = learner === null ? undefined : items.find((i) => i.status !== "done" && !i.locked);
     const t = catalogText({ ...node, faq: meta.faq, translations: readCatalogTranslations(node.translations, node.textLanguage) }, reading.textLang ?? null);
     return {
@@ -359,7 +372,8 @@ export class LearnCatalog {
       body: t.body,
       faq: t.faq,
       opening: meta.opening,
-      levels: meta.levels.map((l) => ({ tier: l.tier, label: l.label, ...tally(problems.filter((p) => p.tier === l.tier)) })),
+      // Every item with a tier (each problem; a lesson only by its own override): a level's count is what it lists.
+      levels: meta.levels.map((l) => ({ tier: l.tier, label: l.label, ...tally(items.filter((i) => i.tier === l.tier)) })),
       sections,
       online: null,
       next: next === undefined ? null : { kind: next.kind, slug: next.slug, title: next.title },

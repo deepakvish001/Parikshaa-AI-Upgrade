@@ -65,6 +65,19 @@ describe("the catalog's hooks", () => {
     expect(api.calls.every((c) => c.auth === null)).toBe(true);
   });
 
+  it("ask for the sheets in the learner's code language when it is given", async () => {
+    const { result } = renderHook(() => ({ catalog: useCatalog("java"), hub: useHub("learn", undefined, "java"), sheet: useSheet("dsa-cp", "java") }), { wrapper: wrapper() });
+    await waitFor(() => expect(result.current.sheet.data?.slug).toBe("dsa-cp"));
+    await waitFor(() => expect(result.current.hub.data).toBeDefined());
+    await waitFor(() => expect(result.current.catalog.data).toBeDefined());
+    const urls = vi.mocked(fetch).mock.calls.map(([input]) => new URL(String(input), "http://localhost"));
+    expect(urls.map((u) => [u.pathname, u.searchParams.get("lang")])).toEqual([
+      ["/api/practice/demo/catalog", "java"],
+      ["/api/practice/demo/catalog/hubs/learn", "java"],
+      ["/api/practice/demo/catalog/sheets/dsa-cp", "java"],
+    ]);
+  });
+
   it("read nothing without a slug, and the Hinglish when it is chosen", async () => {
     chooseTextLang("hi-Latn");
     const { result } = renderHook(() => ({ catalog: useCatalog(), sheet: useSheet(null) }), { wrapper: wrapper() });

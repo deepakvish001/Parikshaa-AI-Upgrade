@@ -1,5 +1,6 @@
 import type {
   CandidateQuestion,
+  CatalogCodeLang,
   CatalogIndex,
   CourseDetail,
   HubView,
@@ -232,6 +233,11 @@ export interface ReadingOptions {
    * draws them (`embeds=1`, plan P20a/P25a; Learn v2's only). Unset, each marker comes as its alt text.
    */
   readonly embeds?: boolean;
+}
+
+/** A catalog read with sheets: the reading language, and the code language a sheet shows (`?lang=`). */
+export interface SheetReading extends ReadingOptions {
+  readonly lang?: CatalogCodeLang | undefined;
 }
 
 export interface Verdict {
@@ -667,16 +673,20 @@ export class PracticeClient {
 
   // --- TP1 (migrations 0099, 0100) ---------------------------------------------------------------------------------
 
-  /** Learn's catalog: hubs, every course and sheet with its size and the learner's progress (list the `live` ones). Open. */
-  catalog(options: ReadingOptions = {}): Promise<CatalogIndex> {
-    return this.#request(`/catalog${query({ textLang: options.textLang })}`);
+  /**
+   * Learn's catalog: hubs, every course and sheet with its size and the learner's progress (list the `live` ones). Open.
+   * `lang`: the code language sheets are counted in (the learner's course's), else each sheet's own or the default's.
+   */
+  catalog(options: SheetReading = {}): Promise<CatalogIndex> {
+    return this.#request(`/catalog${query({ textLang: options.textLang, lang: options.lang })}`);
   }
 
-  /** A hub: its roadmaps (tabs) and one roadmap's timeline (`roadmap`, else the first). Open. */
-  hub(slug: string, roadmap?: string, options: ReadingOptions = {}): Promise<HubView> {
+  /** A hub: its roadmaps (tabs) and one roadmap's timeline (`roadmap`, else the first); `lang` as for `catalog`. Open. */
+  hub(slug: string, roadmap?: string, options: SheetReading = {}): Promise<HubView> {
     const query = new URLSearchParams();
     if (roadmap !== undefined) query.set("roadmap", roadmap);
     if (options.textLang !== undefined) query.set("textLang", options.textLang);
+    if (options.lang !== undefined) query.set("lang", options.lang);
     const q = query.toString();
     return this.#request(`/catalog/hubs/${encodeURIComponent(slug)}${q === "" ? "" : `?${q}`}`);
   }
@@ -686,9 +696,12 @@ export class PracticeClient {
     return this.#request(`/catalog/courses/${encodeURIComponent(slug)}${query({ textLang: options.textLang })}`);
   }
 
-  /** A sheet: sections, sub-sections and items, by level, with the learner's next item. Open. */
-  sheet(slug: string, options: ReadingOptions = {}): Promise<SheetView> {
-    return this.#request(`/catalog/sheets/${encodeURIComponent(slug)}${query({ textLang: options.textLang })}`);
+  /**
+   * A sheet: sections, sub-sections and items, by level, with the learner's next item. Open. In one code language
+   * (`lang`, else the sheet's own, else the default course's; the answer's `codeLang` names it).
+   */
+  sheet(slug: string, options: SheetReading = {}): Promise<SheetView> {
+    return this.#request(`/catalog/sheets/${encodeURIComponent(slug)}${query({ textLang: options.textLang, lang: options.lang })}`);
   }
 
   /** Learn's search, grouped by type; `types` none for all. Open. */

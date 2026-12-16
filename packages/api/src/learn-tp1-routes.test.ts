@@ -63,11 +63,23 @@ afterEach(async () => {
   await db.close();
 });
 
+/** A code problem in one language: one of a chapter's language variants (`-cpp`, `-java`). */
+async function codeProblem(title: string, language: "cpp" | "java") {
+  const tests = [
+    { id: "t0", input: "2 3\n", expected: "5\n", hidden: false, weight: 1 },
+    { id: "t1", input: "40 2\n", expected: "42\n", hidden: true, weight: 1 },
+  ];
+  const q = await ok("POST", owner, "/bank", { question: { kind: "code", stem: `${title}\n\nPrint the sum.`, maxScore: 1, rubric: [], language, tests }, difficulty: "easy" });
+  return (await ok("POST", owner, "/practice-admin/problems", { bankQuestionId: q.id, title })) as { id: string; slug: string };
+}
+
 /**
  * The launch track with three modules: S0's first chapter, S4's first, and S8's Java-only chapter, each a lesson
- * (15 minutes) and a problem after it; the first lesson's quiz asks one question.
+ * (15 minutes) and a problem after it; the first lesson's quiz asks one question. With `variants`, S4's module also
+ * has one exercise in a C++ and a Java variant.
  */
-async function launchTrack() {
+async function launchTrack(options: { readonly variants?: boolean } = {}) {
+  const variants = options.variants === true ? [await codeProblem("Laddoo total cpp", "cpp"), await codeProblem("Laddoo total java", "java")] : [];
   const lesson = async (title: string) => ok("POST", owner, "/practice-admin/lessons", { title, body: `# ${title}`, videoUrl: "", estMinutes: 15, published: true });
   const s0 = await lesson("How to learn coding");
   const s4 = await lesson("Prefix sums");
@@ -80,7 +92,7 @@ async function launchTrack() {
     published: true,
     modules: [
       { title: "Welcome", items: [{ lessonId: s0.id }, { problemId: problems.arrays!.id }] },
-      { title: "Prefix sums", items: [{ lessonId: s4.id }, { problemId: problems.search!.id }] },
+      { title: "Prefix sums", items: [{ lessonId: s4.id }, { problemId: problems.search!.id }, ...variants.map((v) => ({ problemId: v.id }))] },
       { title: "Java deep dive", items: [{ lessonId: s8.id }, { problemId: problems.graphs!.id }] },
     ],
   });
@@ -159,21 +171,36 @@ describe("a hub, a course and a sheet", () => {
     expect((await call("GET", null, `${S}/catalog/courses/Not_A_Slug`)).statusCode).toBe(404);
   });
 
-  it("serves the sheet in stages of modules, by level, with the learner's next item", async () => {
-    await launchTrack();
+  it("serves the sheet in stages of modules, by level, in one code language, with the learner's next item", async () => {
+    await launchTrack({ variants: true });
+    // In the default course's language (C++): the C++ variant only, and no Java-only chapter.
     const sheet = await ok("GET", null, `${S}/catalog/sheets/dsa-cp`);
+    expect(sheet.codeLang).toBe("cpp");
     expect(sheet.sections.map((s: { title: string; total: number }) => [s.title, s.total])).toEqual([
       ["Getting started: from zero to your first program", 2],
-      ["DSA 1: array techniques, hashing, binary search, bits and maths", 2],
-      ["Interview mastery: design rounds, patterns, OA and mocks (the job path)", 2],
+      ["DSA 1: array techniques, hashing, binary search, bits and maths", 3],
     ]);
+    expect(sheet.sections[1].subsections[0].items.map((i: { slug: string }) => i.slug)).toEqual(["prefix-sums", problems.search!.slug, "laddoo-total-cpp"]);
     expect(sheet.sections[0].subsections[0]).toMatchObject({ title: "Welcome", done: 0, total: 2 });
-    expect(sheet.sections[0].subsections[0].items[0]).toMatchObject({ kind: "lesson", slug: "how-to-learn-coding", quiz: 1, tier: 2, extras: { video: null, links: [] } });
+    // A lesson has no level: no level lists or counts it.
+    expect(sheet.sections[0].subsections[0].items[0]).toMatchObject({ kind: "lesson", slug: "how-to-learn-coding", quiz: 1, tier: null, extras: { video: null, links: [] } });
     expect(sheet.levels).toEqual([
-      { tier: 1, label: "Warm-up", done: 0, total: 1 },
+      { tier: 1, label: "Warm-up", done: 0, total: 2 },
       { tier: 2, label: "Steady", done: 0, total: 1 },
-      { tier: 3, label: "Stretch", done: 0, total: 1 },
+      { tier: 3, label: "Stretch", done: 0, total: 0 },
     ]);
+    expect(sheet.stats).toMatchObject({ lessons: 2, problems: 3 });
+    const card = (await ok("GET", null, `${S}/catalog`)).sheets[0];
+    expect(card).toMatchObject({ codeLang: "cpp", stats: { problems: 3 } });
+    // In Java: the Java variant and the Java-only chapter, and every level's count is what it lists.
+    const java = await ok("GET", null, `${S}/catalog/sheets/dsa-cp?lang=java`);
+    expect(java.codeLang).toBe("java");
+    expect(java.sections.map((s: { total: number }) => s.total)).toEqual([2, 3, 2]);
+    expect(java.sections[1].subsections[0].items.map((i: { slug: string }) => i.slug)).toEqual(["prefix-sums", problems.search!.slug, "laddoo-total-java"]);
+    const listed = java.sections.flatMap((s: { subsections: { items: { tier: number | null }[] }[] }) => s.subsections.flatMap((x) => x.items));
+    for (const level of java.levels) expect(level.total).toBe(listed.filter((i: { tier: number | null }) => i.tier === level.tier).length);
+    expect((await ok("GET", null, `${S}/catalog?lang=java`)).sheets[0]).toMatchObject({ codeLang: "java", stats: { problems: 4 } });
+    expect((await call("GET", null, `${S}/catalog/sheets/dsa-cp?lang=ruby`)).statusCode).toBe(400);
     expect(sheet).toMatchObject({ opening: "list", online: null, next: null, progress: null });
     const asha = await signUp();
     expect((await ok("GET", asha, `${S}/catalog/sheets/dsa-cp`)).next).toEqual({ kind: "lesson", slug: "how-to-learn-coding", title: "How to learn coding" });

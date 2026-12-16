@@ -316,7 +316,8 @@ export interface SheetItem {
   readonly languages: readonly string[];
   /** A lesson's quiz questions. */
   readonly quiz: number;
-  readonly tier: 1 | 2 | 3;
+  /** Its level (`levels`): its own override, else its difficulty's; null for an item with neither (a lesson). */
+  readonly tier: 1 | 2 | 3 | null;
   readonly extras: CatalogItemExtras;
 }
 
@@ -764,11 +765,14 @@ export function catalogText(
   };
 }
 
-/** A sheet item's tier: its own, else the level its difficulty is in, else the middle one. */
-export function sheetTier(item: { readonly tier: 1 | 2 | 3 | null; readonly difficulty: "easy" | "medium" | "hard" | null }, levels: readonly SheetLevelSetting[]): 1 | 2 | 3 {
+/**
+ * A sheet item's tier: its own, else the level its difficulty is in. Null for an item with no tier of its own and no
+ * difficulty in any level (a lesson): it is under no level, and no level counts it.
+ */
+export function sheetTier(item: { readonly tier: 1 | 2 | 3 | null; readonly difficulty: "easy" | "medium" | "hard" | null }, levels: readonly SheetLevelSetting[]): 1 | 2 | 3 | null {
   if (item.tier !== null) return item.tier;
   const level = item.difficulty === null ? undefined : levels.find((l) => l.difficulties.includes(item.difficulty!));
-  return level?.tier ?? 2;
+  return level?.tier ?? null;
 }
 
 /** A track-bound course's or sheet's code language from its slug, when the catalog has not loaded (launch.ts `langOfCourse`). */
