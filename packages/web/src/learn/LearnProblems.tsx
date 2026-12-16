@@ -1,38 +1,42 @@
-import { useId, useState, type ReactNode } from "react";
-import { Empty, Meter, Seg } from "@parikshaa/brand/kit";
-import type { Difficulty, ProblemSummary, Standing } from "../practice/client.ts";
+import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Donut, Empty, Meter, Seg, Skel, useMedia } from "@parikshaa/brand/kit";
+import { DEFAULT_PATTERNS, patternsOfTags, type LevelNames, type PatternSetting } from "@parikshaa/core/browser";
+import type { CompanyCard, Difficulty, ProblemList, ProblemSummary, Standing } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, Loading, Offline, useLearnData, useOnline, useProblems, useTracks, waitingForNetwork } from "./data.tsx";
-import { ArrowRight, icon, ListChecks, Search, Target } from "./icons.tsx";
+import { Failed, learnKey, Loading, Offline, useCompanies, useLearnData, useLists, useOnline, useProblems, useProgress, useTracks, waitingForNetwork } from "./data.tsx";
+import { ArrowRight, Bookmark, Building2, icon, ListChecks, Search, Target } from "./icons.tsx";
+import { screenOn, useShownConfig } from "./screen-on.ts";
 import { screenById, type Tri } from "./screens.ts";
-import { A, fill } from "./text.ts";
+import { fill } from "./text.ts";
 import { langOf, servedIn, shownIn, useTextLang, type TextLang } from "./text-lang.ts";
 import "./learn-problems.css";
 
 /**
- * Abhyas: the problems bank (tracker row 140, K2-4; the mock's `PracticeBody`
- * hub, docs/learn/mock-v3/app/src/screens/practice.tsx) on what the practice
- * site's API already does: `GET /tracks` for the sheets with the learner's
- * progress in each, and `GET /problems` for every published problem with its
- * topics (tags), patterns, the companies that asked it lately (as far as this
- * learner may see: the API decides), how many solved it, its acceptance and
- * the learner's standing.
+ * Abhyas: the problems bank (tracker row 140, K2-4; TUF-PARITY-PLAN §2 items 51-53, TP1 L5b; the mock's
+ * `PracticeBody`, docs/learn/mock-v3/app/src/screens/practice.tsx) on what the practice site's API does: `GET /tracks`
+ * for the sheets with the learner's progress, `GET /problems` for every published problem with its topics (tags),
+ * patterns, the companies that asked it lately (as far as this learner may see: the API decides) and how often
+ * (`asked`), how many solved it, its acceptance and the learner's standing; `GET /progress` for the learner's ring by
+ * level; `GET /companies` for the company panel; `GET /lists` for bookmarks.
  *
- * Search by title; filter by topic, level, standing (signed in), pattern and
- * company; the API gives the whole set at once, so the page shows 50 at a
- * time with "show more". A problem still opens on the current site until the
- * workspace comes (K2-5); "a random one" picks among those not solved.
+ * Four views of one filtered list: All (the site's order), By company and By pattern (a section per company or
+ * pattern, most problems first), Most asked (by how often companies were reported asking, most first). Search by
+ * title; filter by topic, level, standing (signed in), pattern and company. The view and the filters are in the
+ * address (`?view=&topic=&company=&pattern=&level=`), so a link (the dashboard's topics, search's results) opens the
+ * page filtered, and back and forward move through them. 10, 25 or 50 to a page.
  *
- * Titles come in the learner's reading language (tracker row 142q; data.tsx):
- * the search finds them in it, and each title says which language it is in.
+ * The patterns are staff's (Learn settings `patterns`); the level names too (`levelNames`). The company panel (a
+ * rail beside the list on a wide screen, a section that opens on a narrower one) lists the companies most asked
+ * lately, Global or India (staff set each company's region), each a filter; it shows while the Companies screen is on
+ * in Learn's settings, so staff decide.
  *
- * The SQL screen (`sql`, K2-7) is the same list with only the SQL problems
- * (the API names a code problem's languages): no sheets or problem of the
- * day there, as nothing says which of those are SQL.
+ * Titles come in the learner's reading language (tracker row 142q; data.tsx): the search finds them in it, and each
+ * title says which language it is in.
  *
- * Not shown (no backend yet, Kadam 3/4): the mock's progress by pattern
- * rings, the "working with AI" strip (ticket labs, drills: Kadam 3), retry
- * your misses as a list of its own, and the last 30 days' chart.
+ * The SQL screen (`sql`, K2-7) is the same list with only the SQL problems (the API names a code problem's
+ * languages): no sheets, problem of the day, views, ring or company panel there; the filters and the address are
+ * the same.
  */
 
 export const PB = {
@@ -80,10 +84,99 @@ export const PB = {
   toPractice: ["Open Practice"],
 } as const satisfies Record<string, Tri>;
 
-const LEVEL_WORD: Record<Difficulty, Tri> = { easy: A.easy, medium: A.medium, hard: A.hard };
-const PAGE = 50;
+/** The practice page's words for TP1's parts (English only, owner 16 Dec). */
+export const PV = {
+  view: "View",
+  views: { all: "All", company: "By company", pattern: "By pattern", asked: "Most asked" },
+  colAsked: "Asked",
+  colSave: "Bookmark",
+  save: "Bookmark {title}",
+  more: "+{n} more",
+  askedTimes: "asked {n} times lately",
+  noCompanyReports: "No company has been reported asking these problems lately.",
+  noPatterns: "None of these problems has a pattern yet.",
+  withoutCompany: "{n} of these problems have no company reports, so they are not in a section.",
+  withoutPattern: "{n} of these problems have no pattern, so they are not in a section.",
+  groupLine: "{n} problems · {done} solved",
+  perPage: "Per page",
+  page: "Page {at} of {of}",
+  previous: "Previous page",
+  next: "Next page",
+  ring: "Problems solved by level",
+  ringLine: "{solved} of {total} solved",
+  ringFirst: "Solve your first problem to start the ring.",
+  ringFailed: "Your progress could not load; the list is all here.",
+  retry: "Try again",
+  panel: "Top companies",
+  panelSearch: "Search companies",
+  region: "Region",
+  global: "Global",
+  india: "India",
+  panelNone: "No company matches.",
+  panelFailed: "Companies could not load.",
+  showAll: "Show all {n}",
+  showFewer: "Show fewer",
+  companyProblems: "problems asked lately",
+  bookmarkFailed: "That bookmark could not be saved. Try again.",
+} as const;
+
+const PAGE_SIZES = [10, 25, 50] as const;
+type PageSize = (typeof PAGE_SIZES)[number];
+const DEFAULT_PAGE: PageSize = 50;
+/** Companies the panel lists before "Show all". */
+const PANEL_FIRST = 12;
+/** Tags and companies a row names before "+N more". */
+const ROW_NAMES = 3;
+const BOOKMARKS = "Bookmarks";
+
+export const VIEWS = ["all", "company", "pattern", "asked"] as const;
+export type View = (typeof VIEWS)[number];
 type Level = "all" | Difficulty;
 type StatusFilter = "all" | "todo" | "attempted" | "solved";
+
+/** The page's place in its address: the view and the filters a link may carry. */
+export interface PracticeParams {
+  readonly view: View;
+  readonly topic: string | null;
+  readonly company: string;
+  readonly pattern: string;
+  readonly level: Level;
+}
+
+const DEFAULT_PARAMS: PracticeParams = { view: "all", topic: null, company: "", pattern: "", level: "all" };
+const PARAM = /^[^\u0000-\u001f]{1,80}$/;
+
+/** The view and filters an address carries (`?view=&topic=&company=&pattern=&level=`); anything else is left at its default. */
+export function readParams(search: string): PracticeParams {
+  const q = new URLSearchParams(search);
+  const text = (name: string) => {
+    const v = q.get(name);
+    return v !== null && PARAM.test(v) ? v : null;
+  };
+  const view = q.get("view");
+  const level = q.get("level");
+  const company = text("company");
+  return {
+    view: (VIEWS as readonly string[]).includes(view ?? "") ? (view as View) : "all",
+    topic: text("topic"),
+    company: company !== null && /^[a-z0-9][a-z0-9-]*$/.test(company) ? company : "",
+    pattern: text("pattern") ?? "",
+    level: level === "easy" || level === "medium" || level === "hard" ? level : "all",
+  };
+}
+
+/** `search` with the page's params written in (defaults left out), every other part of it kept. */
+export function writeParams(search: string, params: PracticeParams): string {
+  const q = new URLSearchParams(search);
+  const set = (name: string, value: string | null, fallback: string | null) => (value === null || value === fallback ? q.delete(name) : q.set(name, value));
+  set("view", params.view, "all");
+  set("topic", params.topic, null);
+  set("company", params.company, "");
+  set("pattern", params.pattern, "");
+  set("level", params.level, "all");
+  const out = q.toString();
+  return out === "" ? "" : `?${out}`;
+}
 
 // Drawn here: today's practice pages import these from lucide-react (icons.tsx says why).
 const CircleCheck = icon(
@@ -139,6 +232,12 @@ function Frame({ children, sql = false }: { readonly children: ReactNode; readon
 /** An SQL problem, as the list names it. */
 export const isSqlProblem = (p: ProblemSummary): boolean => p.languages?.includes("sql") === true;
 
+/** Each problem's patterns by staff's list: the API's (the default list's) while staff keep the default. */
+export function withPatterns(all: readonly ProblemSummary[], patterns: readonly PatternSetting[]): readonly ProblemSummary[] {
+  if (patterns === DEFAULT_PATTERNS || JSON.stringify(patterns) === JSON.stringify(DEFAULT_PATTERNS)) return all;
+  return all.map((p) => ({ ...p, patterns: patternsOfTags(p.tags, patterns) }));
+}
+
 export function Problems({ sql = false }: { readonly sql?: boolean }) {
   const { textLang } = useTextLang();
   const problems = useProblems();
@@ -186,8 +285,59 @@ export function filterProblems(
   );
 }
 
+/** A section of the By company or By pattern view. */
+export interface ProblemGroup {
+  readonly key: string;
+  readonly name: string;
+  readonly problems: readonly ProblemSummary[];
+}
+
+/** The problems in a section per company or per pattern, most problems first (then by name); a problem in each it has. */
+export function groupProblems(shown: readonly ProblemSummary[], by: "company" | "pattern"): { readonly groups: readonly ProblemGroup[]; readonly without: number } {
+  const groups = new Map<string, { key: string; name: string; problems: ProblemSummary[] }>();
+  let without = 0;
+  for (const p of shown) {
+    const keys = by === "company" ? p.companies.map((c) => [c.slug, c.name] as const) : p.patterns.map((name) => [name, name] as const);
+    if (keys.length === 0) without++;
+    for (const [key, name] of keys) {
+      const group = groups.get(key) ?? { key, name, problems: [] };
+      group.problems.push(p);
+      groups.set(key, group);
+    }
+  }
+  return { groups: [...groups.values()].sort((a, b) => b.problems.length - a.problems.length || a.name.localeCompare(b.name)), without };
+}
+
+/** Most asked first (by how often companies were reported asking it lately); only those asked at all. */
+export const mostAsked = (shown: readonly ProblemSummary[]): readonly ProblemSummary[] =>
+  shown
+    .map((p, i) => [p, i] as const)
+    .filter(([p]) => (p.asked ?? 0) > 0)
+    .sort((a, b) => (b[0].asked ?? 0) - (a[0].asked ?? 0) || a[1] - b[1])
+    .map(([p]) => p);
+
+/** Names after the first `n` as "+N more", the rest in its title. */
+function Names({ names, lead = "" }: { readonly names: readonly string[]; readonly lead?: string }) {
+  if (names.length === 0) return null;
+  const first = names.slice(0, ROW_NAMES);
+  const rest = names.length - first.length;
+  return (
+    <>
+      {lead}
+      {first.join(" · ")}
+      {rest > 0 ? (
+        <span className="lp-more-n" title={names.slice(ROW_NAMES).join(", ")}>
+          {" "}
+          {fill(PV.more, { n: rest })}
+          <span className="ln-sr">: {names.slice(ROW_NAMES).join(", ")}</span>
+        </span>
+      ) : null}
+    </>
+  );
+}
+
 function Bank({
-  all,
+  all: served,
   listIn,
   tracks,
   sql = false,
@@ -199,39 +349,56 @@ function Bank({
 }) {
   const { t, go } = useLearn();
   const { signedIn } = useLearnData();
+  const config = useShownConfig();
   const online = useOnline();
   const id = useId();
+  const levels = config.levelNames;
+  const all = useMemo(() => withPatterns(served, config.patterns), [served, config.patterns]);
+  const [params, setParams] = useState<PracticeParams>(() => readParams(window.location.search));
   const [text, setText] = useState("");
-  const [level, setLevel] = useState<Level>("all");
   const [status, setStatus] = useState<StatusFilter>("all");
-  const [topic, setTopic] = useState<string | null>(null);
-  const [pattern, setPattern] = useState("");
-  const [company, setCompany] = useState("");
-  const [pages, setPages] = useState(1);
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState<PageSize>(DEFAULT_PAGE);
+  const { view, topic, company, pattern, level } = sql ? { ...params, view: "all" as const } : params;
+
+  // Back and forward (and a search result for this page) carry other params: read them again.
+  useEffect(() => {
+    const read = () => {
+      setParams(readParams(window.location.search));
+      setPage(0);
+    };
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, []);
+  const update = (patch: Partial<PracticeParams>) => {
+    const next = { ...params, ...patch };
+    setParams(next);
+    setPage(0);
+    const search = writeParams(window.location.search, next);
+    if (search !== window.location.search) window.history.replaceState(window.history.state, "", `${window.location.pathname}${search}`);
+  };
+
   const topics = [...new Set(all.flatMap((p) => p.tags))].sort((a, b) => a.localeCompare(b));
   const patterns = [...new Set(all.flatMap((p) => p.patterns))].sort((a, b) => a.localeCompare(b));
   const companies = [...new Map(all.flatMap((p) => p.companies).map((c) => [c.slug, c.name])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
   const shown = filterProblems(all, { text, level, status, topic, pattern, company });
-  const visible = shown.slice(0, pages * PAGE);
   const filtered = text.trim() !== "" || level !== "all" || status !== "all" || topic !== null || pattern !== "" || company !== "";
   const unsolved = all.filter((p) => p.status !== "solved");
-  // Any filter starts the list again at its first page.
-  const change =
-    <T,>(set: (value: T) => void) =>
-    (value: T) => {
-      set(value);
-      setPages(1);
-    };
   const clear = () => {
     setText("");
-    setLevel("all");
     setStatus("all");
-    setTopic(null);
-    setPattern("");
-    setCompany("");
-    setPages(1);
+    update({ topic: null, company: "", pattern: "", level: "all" });
   };
 
+  // What the view lists, a page at a time: rows, or sections.
+  const grouped = view === "company" || view === "pattern" ? groupProblems(shown, view) : null;
+  const rows = view === "asked" ? mostAsked(shown) : shown;
+  const total = grouped === null ? rows.length : grouped.groups.length;
+  const pages = Math.max(1, Math.ceil(total / size));
+  const at = Math.min(page, pages - 1);
+  const slice = <T,>(list: readonly T[]) => list.slice(at * size, at * size + size);
+
+  const panelOn = !sql && screenOn(config, "companies");
   return (
     <div className="ln-stack lp-page">
       {online ? null : <Offline />}
@@ -306,148 +473,472 @@ function Bank({
           <Empty title={t(PB.noneTitle)} body={t(PB.noneBody)} headingLevel={2} />
         )
       ) : (
-        <section className="ln-card lp-bank" aria-labelledby={`${id}-bank`}>
-          <h2 className="ln-sr" id={`${id}-bank`}>
-            {t(PB.problems)}
-          </h2>
-          <div className="lp-filters" role="search">
-            <label className="lp-search">
-              <Search aria-hidden="true" />
-              <span className="ln-sr">{t(PB.search)}</span>
-              <input type="search" className="ln-input" placeholder={t(PB.search)} value={text} onChange={(event) => change(setText)(event.target.value)} />
-            </label>
-            <Seg<Level>
-              label={t(PB.level)}
-              value={level}
-              onChange={change(setLevel)}
-              items={[
-                { id: "all", label: t(PB.all) },
-                { id: "easy", label: t(A.easy) },
-                { id: "medium", label: t(A.medium) },
-                { id: "hard", label: t(A.hard) },
-              ]}
-            />
-            {signedIn ? (
-              <label className="lp-select">
-                <span className="ln-sr">{t(PB.status)}</span>
-                <select className="ln-input" value={status} onChange={(event) => change(setStatus)(event.target.value as StatusFilter)}>
-                  <option value="all">{t(PB.anyStatus)}</option>
-                  <option value="todo">{t(PB.todo)}</option>
-                  <option value="attempted">{t(PB.tried)}</option>
-                  <option value="solved">{t(PB.solved)}</option>
-                </select>
-              </label>
-            ) : null}
-            {patterns.length === 0 ? null : (
-              <label className="lp-select">
-                <span className="ln-sr">{t(PB.pattern)}</span>
-                <select className="ln-input" value={pattern} onChange={(event) => change(setPattern)(event.target.value)}>
-                  <option value="">{t(PB.anyPattern)}</option>
-                  {patterns.map((name) => (
-                    <option key={name} value={name}>
+        <div className={panelOn ? "lp-body lp-with-panel" : "lp-body"}>
+          <div className="lp-main ln-stack">
+            {sql || !signedIn ? null : <ProgressCard levels={levels} />}
+            <section className="ln-card lp-bank" aria-labelledby={`${id}-bank`}>
+              <h2 className="ln-sr" id={`${id}-bank`}>
+                {t(PB.problems)}
+              </h2>
+              {sql ? null : (
+                <Seg<View>
+                  className="lp-views"
+                  label={PV.view}
+                  value={view}
+                  onChange={(next) => update({ view: next })}
+                  items={VIEWS.map((v) => ({ id: v, label: PV.views[v] }))}
+                />
+              )}
+              <div className="lp-filters" role="search">
+                <label className="lp-search">
+                  <Search aria-hidden="true" />
+                  <span className="ln-sr">{t(PB.search)}</span>
+                  <input
+                    type="search"
+                    className="ln-input"
+                    placeholder={t(PB.search)}
+                    value={text}
+                    onChange={(event) => {
+                      setText(event.target.value);
+                      setPage(0);
+                    }}
+                  />
+                </label>
+                <Seg<Level>
+                  label={t(PB.level)}
+                  value={level}
+                  onChange={(next) => update({ level: next })}
+                  items={[
+                    { id: "all", label: t(PB.all) },
+                    { id: "easy", label: levels.easy },
+                    { id: "medium", label: levels.medium },
+                    { id: "hard", label: levels.hard },
+                  ]}
+                />
+                {signedIn ? (
+                  <label className="lp-select">
+                    <span className="ln-sr">{t(PB.status)}</span>
+                    <select
+                      className="ln-input"
+                      value={status}
+                      onChange={(event) => {
+                        setStatus(event.target.value as StatusFilter);
+                        setPage(0);
+                      }}
+                    >
+                      <option value="all">{t(PB.anyStatus)}</option>
+                      <option value="todo">{t(PB.todo)}</option>
+                      <option value="attempted">{t(PB.tried)}</option>
+                      <option value="solved">{t(PB.solved)}</option>
+                    </select>
+                  </label>
+                ) : null}
+                {patterns.length === 0 ? null : (
+                  <label className="lp-select">
+                    <span className="ln-sr">{t(PB.pattern)}</span>
+                    <select className="ln-input" value={pattern} onChange={(event) => update({ pattern: event.target.value })}>
+                      <option value="">{t(PB.anyPattern)}</option>
+                      {patterns.map((name) => (
+                        <option key={name} value={name}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {companies.length === 0 ? null : (
+                  <label className="lp-select">
+                    <span className="ln-sr">{t(PB.company)}</span>
+                    <select className="ln-input" value={company} onChange={(event) => update({ company: event.target.value })}>
+                      <option value="">{t(PB.anyCompany)}</option>
+                      {companies.map(([slug, name]) => (
+                        <option key={slug} value={slug}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </div>
+              {topics.length === 0 ? null : (
+                <div className="lp-topics" role="group" aria-label={t(PB.topics)}>
+                  {topics.map((name) => (
+                    <button key={name} type="button" className="lp-chip" aria-pressed={topic === name} onClick={() => update({ topic: topic === name ? null : name })}>
                       {name}
-                    </option>
+                      <span className="lp-chip-n">{all.filter((p) => p.tags.includes(name)).length}</span>
+                    </button>
                   ))}
-                </select>
-              </label>
-            )}
-            {companies.length === 0 ? null : (
-              <label className="lp-select">
-                <span className="ln-sr">{t(PB.company)}</span>
-                <select className="ln-input" value={company} onChange={(event) => change(setCompany)(event.target.value)}>
-                  <option value="">{t(PB.anyCompany)}</option>
-                  {companies.map(([slug, name]) => (
-                    <option key={slug} value={slug}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
+                </div>
+              )}
+              <div className="lp-count">
+                <p className="ln-faint" role="status">
+                  {fill(t(PB.count), { shown: shown.length, n: all.length })}
+                </p>
+                {filtered ? (
+                  <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={clear}>
+                    {t(PB.clear)}
+                  </button>
+                ) : null}
+              </div>
+              {shown.length === 0 ? (
+                <p className="lp-none">{t(PB.noMatch)}</p>
+              ) : grouped !== null ? (
+                <Groups groups={slice(grouped.groups)} without={grouped.without} by={view as "company" | "pattern"} listIn={listIn} levels={levels} first={at === 0} />
+              ) : rows.length === 0 ? (
+                <p className="lp-none">{PV.noCompanyReports}</p>
+              ) : (
+                <ProblemTable problems={slice(rows)} listIn={listIn} levels={levels} asked={view === "asked"} labelledBy={`${id}-bank`} />
+              )}
+              {total > PAGE_SIZES[0] ? <Pager at={at} pages={pages} size={size} setAt={setPage} setSize={(n) => (setSize(n), setPage(0))} /> : null}
+              {signedIn && unsolved.length === 0 ? <p className="ln-notice ln-notice-ok">{t(PB.allSolved)}</p> : null}
+            </section>
           </div>
-          {topics.length === 0 ? null : (
-            <div className="lp-topics" role="group" aria-label={t(PB.topics)}>
-              {topics.map((name) => (
-                <button key={name} type="button" className="lp-chip" aria-pressed={topic === name} onClick={() => change(setTopic)(topic === name ? null : name)}>
-                  {name}
-                  <span className="lp-chip-n">{all.filter((p) => p.tags.includes(name)).length}</span>
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="lp-count">
-            <p className="ln-faint" role="status">
-              {fill(t(PB.count), { shown: shown.length, n: all.length })}
-            </p>
-            {filtered ? (
-              <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={clear}>
-                {t(PB.clear)}
-              </button>
-            ) : null}
-          </div>
-          {shown.length === 0 ? (
-            <p className="lp-none">{t(PB.noMatch)}</p>
-          ) : (
-            <div className="lp-scroll" tabIndex={0} role="region" aria-labelledby={`${id}-bank`}>
-              <table className="lp-table">
-                <thead>
-                  <tr>
-                    <th scope="col" className="lp-c-st">
-                      <span className="ln-sr">{t(PB.colStatus)}</span>
-                    </th>
-                    <th scope="col">{t(PB.colTitle)}</th>
-                    <th scope="col">{t(PB.colLevel)}</th>
-                    <th scope="col" className="lp-r">
-                      {t(PB.colAcceptance)}
-                    </th>
-                    <th scope="col" className="lp-r">
-                      {t(PB.colSolvedBy)}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visible.map((p) => (
-                    <tr key={p.slug} className={p.status === "solved" ? "lp-is-done" : undefined}>
-                      <td className="lp-c-st">
-                        <StandingIcon status={p.status} />
-                      </td>
-                      <td className="lp-c-title">
-                        <ScreenLink to={problemPath(p.slug)} className="lp-link">
-                          <span lang={langOf(servedIn(listIn, p.textLanguages))}>{p.title}</span>
-                        </ScreenLink>
-                        {p.tags.length === 0 && p.companies.length === 0 ? null : (
-                          <span className="lp-meta ln-faint">
-                            {p.tags.join(" · ")}
-                            {p.companies.length === 0 ? null : (
-                              <span className="lp-co">{fill(t(PB.companiesAsked), { names: p.companies.map((c) => c.name).join(", ") })}</span>
-                            )}
-                          </span>
-                        )}
-                      </td>
-                      <td data-label={t(PB.colLevel)}>
-                        <span className={`lp-lvl lp-lv-${p.difficulty}`}>{t(LEVEL_WORD[p.difficulty])}</span>
-                      </td>
-                      <td className="lp-r lp-num" data-label={t(PB.colAcceptance)}>
-                        {percent(p.acceptance)}
-                      </td>
-                      <td className="lp-r lp-num" data-label={t(PB.colSolvedBy)}>
-                        {p.solvedBy}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          {shown.length > visible.length ? (
-            <button type="button" className="ln-btn lp-more" onClick={() => setPages((n) => n + 1)}>
-              {fill(t(PB.more), { n: Math.min(PAGE, shown.length - visible.length) })}
-              <ArrowRight aria-hidden="true" />
-            </button>
-          ) : null}
-          {signedIn && unsolved.length === 0 ? <p className="ln-notice ln-notice-ok">{t(PB.allSolved)}</p> : null}
-        </section>
+          {panelOn ? <CompanyPanel chosen={company} choose={(slug) => update({ company: slug === company ? "" : slug, view: view === "company" ? "all" : view })} /> : null}
+        </div>
       )}
     </div>
+  );
+}
+
+/** The learner's problems by level: a ring with each level's share in words (the progress API, by subject). */
+function ProgressCard({ levels }: { readonly levels: LevelNames }) {
+  const progress = useProgress();
+  const id = useId();
+  if (progress.isPending) {
+    return (
+      <section className="ln-card lp-ring" aria-busy="true" aria-label={PV.ring}>
+        <Skel width={96} height={96} radius={48} />
+        <span className="lp-ring-text">
+          <Skel width={160} />
+          <Skel width={120} />
+        </span>
+      </section>
+    );
+  }
+  if (progress.isError) {
+    return (
+      <p className="ln-notice ln-notice-info lp-ring-failed">
+        <span className="ln-grow">{PV.ringFailed}</span>
+        <button type="button" className="ln-btn ln-btn-sm" onClick={() => void progress.refetch()}>
+          {PV.retry}
+        </button>
+      </p>
+    );
+  }
+  const split = progress.data.bySubject?.dsa ?? { solved: progress.data.solved, available: progress.data.available };
+  const { solved, available } = split;
+  if (available.total === 0) return null;
+  const label = PV.ring;
+  return (
+    <section className="ln-card lp-ring" aria-labelledby={`${id}-ring`}>
+      <h2 className="ln-h3 ln-sr" id={`${id}-ring`}>
+        {label}
+      </h2>
+      <Donut
+        label={label}
+        max={available.total}
+        size={96}
+        stroke={12}
+        parts={(["easy", "medium", "hard"] as const).map((l) => ({ label: levels[l], value: solved[l], of: available[l] }))}
+      >
+        <b className="lp-ring-n">{solved.total}</b>
+      </Donut>
+      <p className="lp-ring-text">
+        <b>{fill(PV.ringLine, { solved: solved.total, total: available.total })}</b>
+        {solved.total === 0 ? <span className="ln-faint">{PV.ringFirst}</span> : null}
+      </p>
+    </section>
+  );
+}
+
+function ProblemTable({
+  problems,
+  listIn,
+  levels,
+  asked,
+  labelledBy,
+}: {
+  readonly problems: readonly ProblemSummary[];
+  readonly listIn: TextLang;
+  readonly levels: LevelNames;
+  readonly asked: boolean;
+  readonly labelledBy?: string;
+}) {
+  const { t } = useLearn();
+  const { signedIn } = useLearnData();
+  const saved = useBookmarks(signedIn);
+  return (
+    <div className="lp-scroll" tabIndex={0} role="region" {...(labelledBy === undefined ? {} : { "aria-labelledby": labelledBy })}>
+      <table className="lp-table">
+        <thead>
+          <tr>
+            <th scope="col" className="lp-c-st">
+              <span className="ln-sr">{t(PB.colStatus)}</span>
+            </th>
+            <th scope="col">{t(PB.colTitle)}</th>
+            <th scope="col">{t(PB.colLevel)}</th>
+            {asked ? (
+              <th scope="col" className="lp-r">
+                {PV.colAsked}
+              </th>
+            ) : null}
+            <th scope="col" className="lp-r">
+              {t(PB.colAcceptance)}
+            </th>
+            <th scope="col" className="lp-r">
+              {t(PB.colSolvedBy)}
+            </th>
+            {saved === null ? null : (
+              <th scope="col" className="lp-c-save">
+                <span className="ln-sr">{PV.colSave}</span>
+              </th>
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {problems.map((p) => (
+            <tr key={p.slug} className={p.status === "solved" ? "lp-is-done" : undefined}>
+              <td className="lp-c-st">
+                <StandingIcon status={p.status} />
+              </td>
+              <td className="lp-c-title">
+                <ScreenLink to={problemPath(p.slug)} className="lp-link">
+                  <span lang={langOf(servedIn(listIn, p.textLanguages))}>{p.title}</span>
+                </ScreenLink>
+                {p.tags.length === 0 && p.companies.length === 0 ? null : (
+                  <span className="lp-meta ln-faint">
+                    <Names names={p.tags} />
+                    {p.companies.length === 0 ? null : (
+                      <span className="lp-co">
+                        <Names names={p.companies.map((c) => c.name)} lead={fill(t(PB.companiesAsked), { names: "" })} />
+                      </span>
+                    )}
+                  </span>
+                )}
+              </td>
+              <td className="lp-c-lvl" data-label={t(PB.colLevel)}>
+                <span className={`lp-lvl lp-lv-${p.difficulty}`}>{levels[p.difficulty]}</span>
+              </td>
+              {asked ? (
+                <td className="lp-r lp-num lp-c-asked" data-label={PV.colAsked}>
+                  {p.asked ?? 0}
+                </td>
+              ) : null}
+              <td className="lp-r lp-num lp-c-acc" data-label={t(PB.colAcceptance)}>
+                {percent(p.acceptance)}
+              </td>
+              <td className="lp-r lp-num lp-c-by" data-label={t(PB.colSolvedBy)}>
+                {p.solvedBy}
+              </td>
+              {saved === null ? null : (
+                <td className="lp-c-save">
+                  <button
+                    type="button"
+                    className="ln-icon-btn ln-sm lp-save"
+                    aria-pressed={saved.has(p.slug)}
+                    aria-label={fill(PV.save, { title: p.title })}
+                    title={fill(PV.save, { title: p.title })}
+                    onClick={() => saved.toggle(p.slug)}
+                  >
+                    <Bookmark aria-hidden="true" />
+                  </button>
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** The learner's bookmarks (the list "Bookmarks", GET /lists) and a way to add or take one away; null signed out. */
+function useBookmarks(signedIn: boolean): { has: (slug: string) => boolean; toggle: (slug: string) => void } | null {
+  const { site, client } = useLearnData();
+  const { notify } = useLearn();
+  const lists = useLists();
+  const queryClient = useQueryClient();
+  // Shown at once, before the API says so; put back if it refuses.
+  const [mine, setMine] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const save = useMutation({
+    mutationFn: ({ slug, on }: { slug: string; on: boolean }) => (on ? client.saveTo(BOOKMARKS, slug) : client.removeFrom(BOOKMARKS, slug)),
+    onError: (_error, { slug }) => {
+      setMine((m) => {
+        const next = new Map(m);
+        next.delete(slug);
+        return next;
+      });
+      notify({ tone: "error", text: PV.bookmarkFailed });
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: learnKey(site, "lists") }),
+  });
+  if (!signedIn) return null;
+  const listed = new Set((lists.data ?? ([] as readonly ProblemList[])).find((l) => l.name === BOOKMARKS)?.problems.map((p) => p.slug) ?? []);
+  const has = (slug: string) => mine.get(slug) ?? listed.has(slug);
+  return {
+    has,
+    toggle: (slug) => {
+      const on = !has(slug);
+      setMine((m) => new Map(m).set(slug, on));
+      save.mutate({ slug, on });
+    },
+  };
+}
+
+function Groups({
+  groups,
+  without,
+  by,
+  listIn,
+  levels,
+  first,
+}: {
+  readonly groups: readonly ProblemGroup[];
+  readonly without: number;
+  readonly by: "company" | "pattern";
+  readonly listIn: TextLang;
+  readonly levels: LevelNames;
+  readonly first: boolean;
+}) {
+  if (groups.length === 0) return <p className="lp-none">{by === "company" ? PV.noCompanyReports : PV.noPatterns}</p>;
+  return (
+    <div className="lp-groups">
+      {groups.map((g, i) => (
+        <details key={g.key} className="lp-group" open={first && i === 0}>
+          <summary>
+            <span className="lp-group-name">
+              {by === "company" ? <Building2 aria-hidden="true" /> : <ListChecks aria-hidden="true" />}
+              <b>{g.name}</b>
+            </span>
+            <span className="ln-faint lp-num">{fill(PV.groupLine, { n: g.problems.length, done: g.problems.filter((p) => p.status === "solved").length })}</span>
+          </summary>
+          <ProblemTable problems={g.problems} listIn={listIn} levels={levels} asked={false} />
+        </details>
+      ))}
+      {without === 0 ? null : <p className="ln-faint lp-without">{fill(by === "company" ? PV.withoutCompany : PV.withoutPattern, { n: without })}</p>}
+    </div>
+  );
+}
+
+function Pager({ at, pages, size, setAt, setSize }: { readonly at: number; readonly pages: number; readonly size: PageSize; readonly setAt: (n: number) => void; readonly setSize: (n: PageSize) => void }) {
+  return (
+    <nav className="lp-pager" aria-label="Pages">
+      <label className="lp-select lp-size">
+        <span>{PV.perPage}</span>
+        <select className="ln-input" value={size} onChange={(event) => setSize(Number(event.target.value) as PageSize)}>
+          {PAGE_SIZES.map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+      </label>
+      <span className="ln-faint lp-num">{fill(PV.page, { at: at + 1, of: pages })}</span>
+      <span className="lp-pager-btns">
+        <button type="button" className="ln-btn ln-btn-sm" disabled={at === 0} onClick={() => setAt(at - 1)} aria-label={PV.previous}>
+          <ArrowRight aria-hidden="true" className="lp-flip" />
+        </button>
+        <button type="button" className="ln-btn ln-btn-sm" disabled={at >= pages - 1} onClick={() => setAt(at + 1)} aria-label={PV.next}>
+          <ArrowRight aria-hidden="true" />
+        </button>
+      </span>
+    </nav>
+  );
+}
+
+/** The companies most asked lately, Global or India, each a filter (a rail on a wide screen, a section that opens on a narrow one). */
+function CompanyPanel({ chosen, choose }: { readonly chosen: string; readonly choose: (slug: string) => void }) {
+  const companies = useCompanies();
+  const narrow = useMedia("(max-width: 1180px)");
+  const id = useId();
+  const [find, setFind] = useState("");
+  const [region, setRegion] = useState<"global" | "india">("global");
+  const [whole, setWhole] = useState(false);
+  const listed = (companies.data ?? ([] as readonly CompanyCard[])).filter((c) => c.problems > 0);
+  if (companies.isSuccess && listed.length === 0) return null;
+  const india = listed.some((c) => c.region === "india");
+  const inRegion = listed.filter((c) => !india || (c.region ?? "global") === region);
+  const words = find.trim().toLowerCase();
+  const found = inRegion.filter((c) => words === "" || c.name.toLowerCase().includes(words)).sort((a, b) => b.problems - a.problems || a.name.localeCompare(b.name));
+  const visible = whole || words !== "" ? found : found.slice(0, PANEL_FIRST);
+  const heading = `${PV.panel} (${listed.length})`;
+
+  const body = companies.isPending ? (
+    <div className="lp-panel-skel" aria-busy="true">
+      <Skel width="100%" height={30} />
+      <Skel width="80%" />
+      <Skel width="60%" />
+    </div>
+  ) : companies.isError ? (
+    <p className="lp-panel-failed">
+      {PV.panelFailed}{" "}
+      <button type="button" className="ln-btn ln-btn-sm" onClick={() => void companies.refetch()}>
+        {PV.retry}
+      </button>
+    </p>
+  ) : (
+    <>
+      <label className="lp-search lp-panel-search">
+        <Search aria-hidden="true" />
+        <span className="ln-sr">{PV.panelSearch}</span>
+        <input type="search" className="ln-input" placeholder={PV.panelSearch} value={find} onChange={(event) => setFind(event.target.value)} />
+      </label>
+      {india ? (
+        <Seg<"global" | "india">
+          label={PV.region}
+          value={region}
+          onChange={setRegion}
+          items={[
+            { id: "global", label: PV.global },
+            { id: "india", label: PV.india },
+          ]}
+        />
+      ) : null}
+      {visible.length === 0 ? (
+        <p className="lp-none">{PV.panelNone}</p>
+      ) : (
+        <ul className="lp-co-chips">
+          {visible.map((c) => (
+            <li key={c.slug}>
+              <button type="button" className="lp-co-chip" aria-pressed={chosen === c.slug} onClick={() => choose(c.slug)}>
+                {c.logo === null || c.logo === undefined ? (
+                  <span className="lp-co-logo" aria-hidden="true">
+                    {c.name.slice(0, 1).toUpperCase()}
+                  </span>
+                ) : (
+                  <img className="lp-co-logo" src={c.logo} alt="" width={20} height={20} loading="lazy" />
+                )}
+                <span className="lp-co-name">{c.name}</span>{" "}
+                <span className="lp-chip-n" aria-hidden="true">
+                  {c.problems}
+                </span>
+                <span className="ln-sr">{`${c.problems} ${PV.companyProblems}`}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {words === "" && found.length > PANEL_FIRST ? (
+        <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => setWhole((w) => !w)}>
+          {whole ? PV.showFewer : fill(PV.showAll, { n: found.length })}
+        </button>
+      ) : null}
+    </>
+  );
+
+  return narrow ? (
+    <details className="ln-card lp-panel">
+      <summary>
+        <h2 className="ln-h3">{heading}</h2>
+      </summary>
+      {body}
+    </details>
+  ) : (
+    <aside className="ln-card lp-panel" aria-labelledby={`${id}-panel`}>
+      <h2 className="ln-h3" id={`${id}-panel`}>
+        {heading}
+      </h2>
+      {body}
+    </aside>
   );
 }

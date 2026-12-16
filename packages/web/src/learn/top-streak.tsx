@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import { ScreenLink } from "./context.tsx";
-import { useHome, useLearnConfig, useLearnData } from "./data.tsx";
-import { deviceStore } from "./flag.ts";
+import { useHome, useLearnData } from "./data.tsx";
 import { Flame } from "./icons.tsx";
-import { FULL_CONFIG, learnFullOn } from "./launch.ts";
+import { screenOn, useShownConfig } from "./screen-on.ts";
 import "./top-streak.css";
 
 /**
@@ -16,11 +15,8 @@ import "./top-streak.css";
  */
 export function TopStreak(): ReactNode {
   const { signedIn } = useLearnData();
-  const { config: read } = useLearnConfig();
-  // As the shell: staff's full-app flag shows every screen, whatever the site's settings say.
-  const config = learnFullOn(window.location.search, deviceStore()) ? FULL_CONFIG : read;
-  const on = (id: "potd" | "plan") => config.screens.some((s) => s.id === id && s.state === "on");
-  const to = on("potd") ? "potd" : on("plan") ? "plan" : null;
+  const config = useShownConfig();
+  const to = screenOn(config, "potd") ? "potd" : screenOn(config, "plan") ? "plan" : null;
   const home = useHome();
   if (!signedIn || to === null || home.data === undefined) return null;
   const days = home.data.streak;
