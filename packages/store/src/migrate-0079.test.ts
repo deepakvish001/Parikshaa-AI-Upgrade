@@ -29,11 +29,12 @@ afterEach(async () => {
   await db.close();
 });
 
-/** Every migration but 0079 applied, as on staging, which took the launch preview's 0088 and 0089 first. */
+/** Every migration of that time but 0079 applied, as on staging, which took the launch preview's 0088 and 0089 first. */
 async function withoutIt(): Promise<string> {
   const all = (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith(".sql")).sort();
   const dir = await mkdtemp(join(tmpdir(), "parikshaa-0079-"));
-  for (const f of all.filter((f) => f !== FILE)) await copyFile(join(MIGRATIONS_DIR, f), join(dir, f));
+  // Up to 0098: what staging had then. Later files (TP1's 0099, 0100) build on 0079 and came after it everywhere.
+  for (const f of all.filter((f) => f !== FILE && f < "0099")) await copyFile(join(MIGRATIONS_DIR, f), join(dir, f));
   await migrate(sql, dir);
   return dir;
 }

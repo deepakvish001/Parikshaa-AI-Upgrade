@@ -145,6 +145,20 @@ export interface DsaItem extends Common {
   readonly reserved?: boolean;
   readonly glossary?: readonly GlossaryEntry[];
   readonly media?: readonly MediaRef[];
+  // v1.2 (TP1, migration 0100): optional; projected at publish onto practice_problems.extras (lane L4a).
+  /** "Now your turn": predict the output; exactly four options. */
+  readonly check?: InlineMcq;
+  readonly doubts?: readonly ProblemDoubt[];
+  readonly follow_ups?: readonly { readonly q: string; readonly a?: string }[];
+  readonly facts?: readonly string[];
+  /** A solution video (https), shown once the editorial is open. */
+  readonly video_url?: string;
+}
+
+/** v1.2: a question learners often ask, with its answer. */
+export interface ProblemDoubt {
+  readonly q: string;
+  readonly a: string;
 }
 
 export interface SqlDataset {
@@ -173,6 +187,14 @@ export interface SqlItem extends Common {
   readonly editorial_length: EditorialLength;
   readonly related?: readonly string[];
   readonly media?: readonly MediaRef[];
+  // v1.2 (TP1, migration 0100): optional; projected at publish onto practice_problems.extras (lane L4a).
+  /** "Now your turn": predict the output; exactly four options. */
+  readonly check?: InlineMcq;
+  readonly doubts?: readonly ProblemDoubt[];
+  readonly follow_ups?: readonly { readonly q: string; readonly a?: string }[];
+  readonly facts?: readonly string[];
+  /** A solution video (https), shown once the editorial is open. */
+  readonly video_url?: string;
 }
 
 export interface McqItem extends Common {
