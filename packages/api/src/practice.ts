@@ -17,6 +17,7 @@ import {
   publicExtras,
   socialProof,
   type LearnConfig,
+  type PatternSetting,
   type ProblemExtras,
   type CandidateQuestion,
   type CodeAnswer,
@@ -243,6 +244,20 @@ export const SHARES_PER_DAY = 20;
 
 /** Similar problems on a problem's page, at most. */
 export const SIMILAR_MAX = 6;
+
+/** A tag or pattern label as the patterns' words are written: lower case, words joined by `-` ("Prefix Sum" → prefix-sum). */
+const tagSlug = (tag: string) =>
+  tag
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/** The patterns of a site's list (Learn's settings `patterns`) that some tags or labels name, by name. */
+function patternNames(tags: readonly string[], patterns: readonly PatternSetting[]): readonly string[] {
+  const slugs = new Set(tags.map(tagSlug));
+  return patterns.filter((p) => p.words.some((w) => slugs.has(w))).map((p) => p.name);
+}
 
 export interface ProblemView {
   readonly slug: string;
@@ -731,7 +746,7 @@ export class PracticeService {
     const [visuals, media, similar, reactions] = await Promise.all([
       editorialOpen ? this.#visuals.list(site.orgId, { kind: "problem", id: problem.id }) : [],
       this.#pictures(site, problem, [...questionTexts(question), editorial], questionFigures(question), problemMediaAccess(problem, editorialOpen), learner, lang),
-      closed ? [] : this.#similar(site, learner, problem, opened.extras, reading.textLang),
+      closed ? [] : this.#similar(site, learner, problem, opened.extras, reading.textLang, config),
       this.#reactionsOf(site, learner, "problem", problem.id, config),
     ]);
     const extras = publicExtras(opened.extras, { editorialOpen, contestRunning: closed });
@@ -794,15 +809,13 @@ export class PracticeService {
 
   /**
    * Published problems like this one, at most SIMILAR_MAX: the ones its content names (`related`), in its order, that
-   * are published; else those sharing most of its patterns (its authored ones, or those its tags name), the most first,
-   * then by place. Each with the learner's standing, its title in the reading language where it has one.
+   * are published; else those sharing most with it, the most first, then by place. What counts as shared: a pattern of
+   * the site's list (`config.patterns`, staff's) that its authored pattern labels or its tags name, and each authored
+   * label itself among the other's tags (publishing puts an item's labels in its tags). Each with the learner's
+   * standing on just those (one small read), its title in the reading language where it has one.
    */
-  async #similar(site: PracticeSite, learner: Learner | null, problem: PracticeProblem, extras: ProblemExtras, want: TextLanguage | undefined) {
-    const [briefs, progress, titles] = await Promise.all([
-      this.#publishedBriefs(site.orgId),
-      learner === null ? null : this.#store.progress(practiceLearner(site.orgId, learner.id)),
-      want === undefined ? null : this.#titles.of(site.orgId),
-    ]);
+  async #similar(site: PracticeSite, learner: Learner | null, problem: PracticeProblem, extras: ProblemExtras, want: TextLanguage | undefined, config: LearnConfig) {
+    const [briefs, titles] = await Promise.all([this.#publishedBriefs(site.orgId), want === undefined ? null : this.#titles.of(site.orgId)]);
     const others = briefs.filter((b) => b.id !== problem.id);
     const bySlug = new Map(others.map((b) => [b.slug, b]));
     let picked = [...new Set(extras.related)].flatMap((slug) => {
@@ -810,23 +823,28 @@ export class PracticeService {
       return b === undefined ? [] : [b];
     });
     if (picked.length === 0) {
-      const mine = new Set(extras.patterns.length > 0 ? extras.patterns : patternsOf(problem.tags));
+      const labels = new Set(extras.patterns.map(tagSlug).filter((l) => l !== ""));
+      const names = new Set(patternNames([...extras.patterns, ...problem.tags], config.patterns));
       picked =
-        mine.size === 0
+        labels.size === 0 && names.size === 0
           ? []
           : others
-              .map((b, i) => ({ b, i, shared: patternsOf(b.tags).filter((name) => mine.has(name)).length }))
+              .map((b, i) => {
+                const slugs = b.tags.map(tagSlug);
+                const shared = patternNames(slugs, config.patterns).filter((n) => names.has(n)).length + new Set(slugs.filter((t) => labels.has(t))).size;
+                return { b, i, shared };
+              })
               .filter((x) => x.shared > 0)
               .sort((x, y) => y.shared - x.shared || x.i - y.i)
               .map((x) => x.b);
     }
-    const solved = new Set(progress?.solved.map((x) => x.problemId) ?? []);
-    const attempted = new Set(progress?.attempted ?? []);
-    return picked.slice(0, SIMILAR_MAX).map((b) => ({
+    picked = picked.slice(0, SIMILAR_MAX);
+    const status = learner === null ? null : await this.#store.statusOf(practiceLearner(site.orgId, learner.id), picked.map((b) => b.id));
+    return picked.map((b) => ({
       slug: b.slug,
       title: want === undefined ? b.title : titleIn(titles?.get(b.id), b.title, want),
       difficulty: b.difficulty,
-      status: solved.has(b.id) ? ("solved" as const) : attempted.has(b.id) ? ("attempted" as const) : null,
+      status: status?.get(b.id) ?? null,
     }));
   }
 

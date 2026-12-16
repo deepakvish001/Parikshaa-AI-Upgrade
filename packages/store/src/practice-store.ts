@@ -1279,6 +1279,25 @@ export class PracticeStore {
     });
   }
 
+  /**
+   * The learner's standing on just these problems (a problem page's similar ones): `solved` once any submission
+   * passed, `attempted` for one submitted to without a pass; a problem never submitted to is left out. One small
+   * query, where `progress` reads every submission and the year's days.
+   */
+  async statusOf(scope: PracticeScope, problemIds: readonly string[], learnerId?: string): Promise<ReadonlyMap<string, "solved" | "attempted">> {
+    const who = whose(scope, learnerId);
+    const ids = [...new Set(problemIds)];
+    if (who === null || ids.length === 0) return new Map();
+    return scoped(this.#sql, scope, async (tx) => {
+      const rows = await tx.query<{ problem_id: string; passed: boolean }>(
+        `SELECT problem_id, bool_or(status = 'passed') AS passed FROM practice_submissions
+          WHERE org_id = $1 AND learner_id = $2 AND problem_id = ANY($3::text[]) GROUP BY problem_id`,
+        [scope.orgId, who, ids],
+      );
+      return new Map(rows.map((r) => [r.problem_id, r.passed ? ("solved" as const) : ("attempted" as const)]));
+    });
+  }
+
   // --- aggregates over every learner (read in the staff scope, published as counts) ----
 
   async problemStats(orgId: OrgId): Promise<readonly ProblemStats[]> {

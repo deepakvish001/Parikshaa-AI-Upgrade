@@ -91,3 +91,21 @@ describe("a problem's level and extras", () => {
     expect((await store.problemExtrasByIds(A, [added.id])).get(added.id)?.level).toBe("L0");
   });
 });
+
+describe("a learner's standing on some problems", () => {
+  it("is solved once any submission passed, attempted without a pass, absent when never submitted; only the learner's own", async () => {
+    const [a, b, c] = [await store.addProblem(A, draft("prob-a")), await store.addProblem(A, draft("prob-b")), await store.addProblem(A, draft("prob-c"))];
+    const asha = await store.createLearner({ orgId: A, email: "asha@example.com", name: "Asha", passwordHash: "hash" });
+    const ravi = await store.createLearner({ orgId: A, email: "ravi@example.com", name: "Ravi", passwordHash: "hash" });
+    const sub = (learner: string, problemId: string, status: string) =>
+      store.addSubmission(practiceLearner(A, learner), { problemId, contestId: null, language: "cpp", answer: "x", status, passed: status === "passed" ? 1 : 0, total: 1, timeMs: 1, memoryKb: 1 });
+    await sub(asha.id, a.id, "wrong_answer");
+    await sub(asha.id, a.id, "passed");
+    await sub(asha.id, b.id, "wrong_answer");
+    await sub(ravi.id, c.id, "passed");
+    const status = await store.statusOf(practiceLearner(A, asha.id), [a.id, b.id, c.id, a.id]);
+    expect(Object.fromEntries(status)).toEqual({ [a.id]: "solved", [b.id]: "attempted" });
+    expect((await store.statusOf(practiceLearner(A, asha.id), [])).size).toBe(0);
+    expect((await store.statusOf(practiceLearner(A, null), [a.id])).size).toBe(0);
+  });
+});

@@ -61,7 +61,8 @@ const EXTRAS: ProblemExtras = {
   hints: ["Look at each value once.", "Keep a running total.", "Add each one, then print."],
   approaches: [{ name: "Optimal", time: "O(n)", space: "O(1)", summary: "One pass, a running total." }],
   related: ["missing-one", "draft-one", "pair-sums"],
-  patterns: ["Prefix sums"],
+  // The content format's labels, all lower case (CONTENT-FORMAT.md); publishing also puts them in the row's tags.
+  patterns: ["prefix-sum", "running-total"],
   predict: { input: "2\n4 5", options: ["9", "20", "45", "4"], answer: 0, why: "It adds them: 4 + 5 = 9." },
   doubts: [{ q: "Can it overflow?", a: "Not within these limits." }],
   followUps: [{ q: "And for a stream?", a: "Keep the running total." }],
@@ -104,11 +105,12 @@ beforeEach(async () => {
   await enrolTotp(app, owner, clock);
   await ok("PUT", owner, "/practice-admin/site", { slug: "nit-practice", title: "NIT Practice", welcome: "", open: true }, 200);
   store = new PracticeStore(pgliteExecutor(db));
-  total = await store.addProblem(ORG, draft("list-total", { level: "L2", extras: EXTRAS, tags: ["prefix-sum"], textLanguage: "en", translations: { "hi-Latn": { title: "List ka total", stem: "Total chhapo.", editorial: "## Idea\n\nJodo.", hint: HINGLISH.hints[0]!, extras: HINGLISH } } }));
+  total = await store.addProblem(ORG, draft("list-total", { level: "L2", extras: EXTRAS, tags: ["arrays", "prefix-sum", "running-total"], textLanguage: "en", translations: { "hi-Latn": { title: "List ka total", stem: "Total chhapo.", editorial: "## Idea\n\nJodo.", hint: HINGLISH.hints[0]!, extras: HINGLISH } } }));
   await store.addProblem(ORG, draft("draft-one", { published: false, position: 1 }));
   pairs = await store.addProblem(ORG, draft("pair-sums", { position: 2, tags: ["prefix-sum"] }));
   await store.addProblem(ORG, draft("running-sums", { position: 3, tags: ["prefix-sum", "arrays"] }));
   await store.addProblem(ORG, draft("graph-walk", { position: 4, tags: ["graphs"] }));
+  await store.addProblem(ORG, draft("running-count", { position: 5, tags: ["running-total"] }));
 });
 
 afterEach(async () => {
@@ -157,12 +159,24 @@ describe("a problem's extras on its page", () => {
   it("falls back to the problems sharing most of its patterns, with the learner's standing, when none it names is published", async () => {
     const asha = await signUp("Asha", "asha@example.com");
     await submit(asha.id, pairs.id, "passed");
-    await store.updateProblem(ORG, total.id, draft("list-total", { extras: { ...EXTRAS, related: ["draft-one"] }, tags: ["prefix-sum"] }));
+    await submit(asha.id, total.id, "wrong_answer");
+    await store.updateProblem(ORG, total.id, draft("list-total", { extras: { ...EXTRAS, related: ["draft-one"] }, tags: ["arrays", "prefix-sum", "running-total"] }));
     const page = await ok("GET", asha.token, `${S}/problems/list-total`);
+    // pair-sums and running-sums share the site's "Prefix sums" and the label prefix-sum; running-count only the
+    // label running-total, which no pattern of the list names; graph-walk nothing.
     expect(page.similar.map((p: { slug: string; status: string | null }) => [p.slug, p.status])).toEqual([
       ["pair-sums", "solved"],
       ["running-sums", null],
+      ["running-count", null],
     ]);
+    expect((await ok("GET", null, `${S}/problems/list-total`)).similar.map((p: { status: string | null }) => p.status)).toEqual([null, null, null]);
+  });
+
+  it("matches by the site's own pattern list, as staff set it", async () => {
+    await store.updateProblem(ORG, total.id, draft("list-total", { extras: { ...EXTRAS, related: [], patterns: ["prefix-sum"] }, tags: ["prefix-sum"] }));
+    await setConfig({ patterns: [{ name: "Walks", words: ["graphs", "prefix-sum"] }] });
+    const page = await ok("GET", null, `${S}/problems/list-total`);
+    expect(page.similar.map((p: { slug: string }) => p.slug)).toEqual(["pair-sums", "running-sums", "graph-walk"]);
   });
 
   it("gives a problem published before 0100 its author's one hint", async () => {
