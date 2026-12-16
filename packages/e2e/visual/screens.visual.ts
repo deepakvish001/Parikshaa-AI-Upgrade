@@ -167,6 +167,24 @@ const PAGES: readonly (readonly [string, (page: Page) => Promise<void>])[] = [
       await expect(page.getByRole("heading", { name: "New exam" })).toBeVisible();
     },
   ],
+  // TP1 L6: the content manager (P17), on a site with no content yet, and a new item's editor (P29a-lite).
+  [
+    "content",
+    async (page) => {
+      await nav(page, "Content");
+      await page.getByRole("tab", { name: "Content", exact: true }).click();
+      await expect(page.getByText(/No content yet/)).toBeVisible();
+    },
+  ],
+  [
+    "content-new",
+    async (page) => {
+      await nav(page, "Content");
+      await page.getByRole("tab", { name: "Content", exact: true }).click();
+      await page.getByRole("region", { name: "Content", exact: true }).getByRole("button", { name: "New item" }).first().click();
+      await expect(page.getByLabel("The item in English, as JSON")).toBeVisible();
+    },
+  ],
   [
     "bank",
     async (page) => {
@@ -186,7 +204,7 @@ const PAGES: readonly (readonly [string, (page: Page) => Promise<void>])[] = [
 ];
 
 /** What an invigilator opens on a phone. */
-const ON_A_PHONE = new Set(["exams", "exam-overview", "results", "live"]);
+const ON_A_PHONE = new Set(["exams", "exam-overview", "results", "live", "content"]);
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`1440 · ${scheme}`, () => {
