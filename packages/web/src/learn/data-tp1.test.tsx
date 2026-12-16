@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LearnProvider, type LearnState } from "./context.tsx";
-import { LearnDataProvider, SEARCH_DEBOUNCE_MS, useCatalog, useCounts, useCourseDetail, useHub, usePredict, useProblem, useProgress, useReaction, useSearch, useSheet, useSolutions, useTopics } from "./data.tsx";
+import { LearnDataProvider, SEARCH_DEBOUNCE_MS, useCatalog, useLearnData, useCounts, useCourseDetail, useHub, usePredict, useProblem, useProgress, useReaction, useSearch, useSheet, useSolutions, useTopics } from "./data.tsx";
 import { fakeApi, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { CATALOG, COUNTS_BELOW, PROGRESS, SHEET, SOLUTIONS, TOPICS } from "./fixtures-tp1.ts";
 import { chooseTextLang } from "./text-lang.ts";
@@ -122,5 +122,16 @@ describe("the dashboard's and the problem page's hooks", () => {
     });
     expect(api.calls.find((c) => c.method === "PUT")).toMatchObject({ path: "/practice/demo/problems/two-sum/reaction", body: { value: 1 }, auth: "Bearer pl_good" });
     await waitFor(() => expect(problemReads()).toBeGreaterThan(before));
+  });
+
+  it("answer a lesson's reaction, listing a solution and taking it down from the default fakes", async () => {
+    const { result } = renderHook(() => ({ react: useReaction("lesson", "how-to-learn-coding"), data: useLearnData() }), { wrapper: wrapper() });
+    expect(await act(async () => result.current.react.mutateAsync(-1))).toEqual({ up: null, mine: -1 });
+    expect(await result.current.data.client.shareSolution("two-sum", "sub-1")).toEqual(SOLUTIONS.solutions[0]);
+    await result.current.data.client.deleteSolution("two-sum", "share-000002");
+    expect(paths()).toEqual(
+      expect.arrayContaining(["PUT /practice/demo/lessons/how-to-learn-coding/reaction", "POST /practice/demo/problems/two-sum/solutions", "DELETE /practice/demo/problems/two-sum/solutions/share-000002"]),
+    );
+    expect(api.calls.find((c) => c.method === "POST")?.body).toEqual({ submissionId: "sub-1" });
   });
 });

@@ -209,6 +209,9 @@ export function fakeApi(): FakeApi {
       "POST /practice/demo/problems/two-sum/predict": () => ({ body: { correct: false, ...PREDICT_ANSWER } }),
       "PUT /practice/demo/problems/two-sum/reaction": () => ({ body: { up: 121, mine: 1 } }),
       "GET /practice/demo/problems/two-sum/solutions": () => ({ body: SOLUTIONS }),
+      "POST /practice/demo/problems/two-sum/solutions": () => ({ status: 201, body: SOLUTIONS.solutions[0] }),
+      "DELETE /practice/demo/problems/two-sum/solutions/share-000002": () => ({ status: 204, body: null }),
+      "PUT /practice/demo/lessons/how-to-learn-coding/reaction": () => ({ body: { up: null, mine: -1 } }),
       "GET /practice/demo/search": (url) => {
         const q = (url.searchParams.get("q") ?? "").trim();
         return q === "" ? { status: 400, body: { error: "invalid_query" } } : { body: { ...SEARCH, q } };
@@ -240,7 +243,8 @@ export function fakeApi(): FakeApi {
       api.calls.push({ method, path, auth: headers["authorization"] ?? null, ...(typeof init.body === "string" ? { body: JSON.parse(init.body) as unknown } : {}) });
       const handler = api.routes[`${method} ${path}`];
       const { status = 200, body } = handler === undefined ? { status: 404, body: { error: "not_found" } } : await handler(url);
-      return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+      // A 204 has no body (fetch refuses one), as the server sends it.
+      return new Response(status === 204 ? null : JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
     }),
   );
   return api;
