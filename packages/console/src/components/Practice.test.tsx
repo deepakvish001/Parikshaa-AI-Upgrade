@@ -374,7 +374,7 @@ describe("TP1's content pages (S0c stubs)", () => {
     await userEvent.click(within(tabs).getByRole("tab", { name: "Content" }));
     expect(await screen.findByText(/The content manager opens soon/)).toBeInTheDocument();
     await userEvent.click(within(tabs).getByRole("tab", { name: "Catalog" }));
-    expect(await screen.findByText(/The catalog builder opens soon/)).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "Catalog" })).toBeInTheDocument();
   });
 
   it("shows Peer solutions once Learn's settings have them on, and never the picture library before it is set up", async () => {
