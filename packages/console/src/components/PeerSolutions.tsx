@@ -10,11 +10,12 @@ import "./PeerSolutions.css";
 
 /**
  * Peer solutions (migration 0100; TUF-PARITY-PLAN §2 item 43): the accepted solutions learners listed for others, a
- * problem at a time, and the way to hide one, or show it again, with a reason for the audit log (`prep.solution_hidden`,
- * `prep.solution_shown`). Shown while Learn's settings let learners list them. Hiding and showing again is
- * `can.review`'s (`content:review`, two-step sign-in). A moderator who cannot read Learn's settings sees the tab
- * whatever they say: the page says when listing is off (the solutions API answers 403 `off`). Learners see a listed
- * solution under their public name only; staff see who listed it.
+ * problem at a time, and the way to hide one, or show it again, with a reason (the audit log's `prep.solution_hidden`,
+ * `prep.solution_shown` name who did it; the reason is sent with it for the server to keep). The tab shows while
+ * Learn's settings let learners list them. Hiding and showing again is `can.review`'s (`content:review`, two-step
+ * sign-in). A moderator who cannot read Learn's settings sees the tab whatever they say, so the status column says
+ * only whether a moderator hid a solution, never that learners see it; if the solutions API answers 403 `off`, the page
+ * says listing is off. Learners see a listed solution under their public name only; staff see who listed it.
  */
 
 const REASON_MIN = 10;
@@ -57,7 +58,7 @@ export function PeerSolutions({ client, can }: { readonly client: ConsoleClient;
       </div>
       <p className="notice">
         Accepted solutions learners listed for others, a problem at a time. Learners see a listed one under their public name once the problem's editorial is open for them, never during a
-        contest. Hide one that copies, leaks or offends: it leaves Learn at once and the reason goes in the audit log.
+        contest, and only while peer solutions are on in Learn settings. Hide one that copies, leaks or offends: it leaves Learn at once, and the audit log records who hid it.
       </p>
       {online ? null : (
         <Banner tone="warning" title="You are offline">
@@ -207,7 +208,7 @@ function SolutionTable({
             <th scope="col">Learner</th>
             <th scope="col">Language</th>
             <th scope="col">Listed</th>
-            <th scope="col">On Learn</th>
+            <th scope="col">Moderation</th>
             <th scope="col">
               <span className="visually-hidden">Actions</span>
             </th>
@@ -231,9 +232,9 @@ function SolutionTable({
                   {ago(s.createdAt)}
                 </time>
               </td>
-              <td data-label="On Learn">
+              <td data-label="Moderation">
                 {s.hiddenAt === null ? (
-                  <span className="pill tone-ok">Shown</span>
+                  <span className="pill tone-ok">Allowed</span>
                 ) : (
                   <>
                     <span className="pill">Hidden</span>
@@ -295,7 +296,7 @@ function ReasonDialog({
     mutationFn: () => api.moderatePeerSolution(solution.id, hide, why.trim()),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["practice", "peer-solutions", problem.id] });
-      onClose(hide ? `Hidden: ${solution.learner}'s solution has left Learn.` : `Shown again: ${solution.learner}'s solution is back on Learn.`);
+      onClose(hide ? `Hidden: ${solution.learner}'s solution has left Learn.` : `Allowed again: ${solution.learner}'s solution is listed again.`);
     },
   });
   const title = hide ? "Hide this solution" : "Show this solution again";
@@ -312,15 +313,15 @@ function ReasonDialog({
           <dd>
             {hide
               ? `${solution.learner}'s ${solution.language} solution to ${problem.title} leaves Learn at once. It is kept, and can be shown again.`
-              : `${solution.learner}'s ${solution.language} solution to ${problem.title} is listed on Learn again.`}
+              : `${solution.learner}'s ${solution.language} solution to ${problem.title} is listed again, and shows on Learn while peer solutions are on.`}
           </dd>
           <dt>Who it affects</dt>
-          <dd>Learners who open this problem's solutions. {solution.learner} is not told.</dd>
+          <dd>Learners who open this problem's solutions. {solution.learner} is not told. The audit log records that you did it.</dd>
         </dl>
-        <label htmlFor="ps-why">Reason (goes in the audit log with your name)</label>
+        <label htmlFor="ps-why">Reason</label>
         <textarea id="ps-why" rows={3} maxLength={300} value={why} aria-describedby="ps-why-note" onChange={(e) => setWhy(e.target.value)} />
         <span id="ps-why-note" className="ps-note">
-          {short ? `At least ${REASON_MIN} characters.` : "Thanks: this is saved with your name."}
+          {short ? `At least ${REASON_MIN} characters.` : "Say what you saw, for the team."}
         </span>
         {save.isError ? (
           <p className="error" role="alert">

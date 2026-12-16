@@ -109,7 +109,7 @@ describe("PeerSolutions", () => {
     const again = screen.getByRole("dialog", { name: "Show this solution again" });
     await userEvent.type(within(again).getByLabelText(/Reason/), "Learner wrote it themself");
     await userEvent.click(within(again).getByRole("button", { name: "Show again" }));
-    expect(await screen.findByText("Shown again: Asha Rao's solution is back on Learn.")).toBeInTheDocument();
+    expect(await screen.findByText("Allowed again: Asha Rao's solution is listed again.")).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
 

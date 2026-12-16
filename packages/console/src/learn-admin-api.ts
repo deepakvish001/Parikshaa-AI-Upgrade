@@ -126,8 +126,8 @@ export class LearnAdminApi {
   // ---- end L6 ----
   // ---- TP1 L7 ----
   /**
-   * Hide a peer solution, or show it again, with the moderator's reason for the audit log (`content:review`). The
-   * route's body is `{hidden}`; `reason` rides along for the audit entry once the route keeps it (lane L4a).
+   * Hide a peer solution, or show it again, with the moderator's reason (`content:review`). The route's body is
+   * `{hidden}` and its audit entry names who did it; `reason` is sent for the server to keep once the route takes it.
    */
   moderatePeerSolution(id: string, hidden: boolean, reason: string): Promise<StaffPeerSolution> {
     return this.#client.request(`/practice-admin/solutions/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify({ hidden, reason }) });
