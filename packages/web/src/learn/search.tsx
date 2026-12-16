@@ -3,10 +3,11 @@ import { CornerDownLeft } from "lucide-react";
 import { Dialog } from "@parikshaa/brand/ui";
 import type { SearchGroup, SearchType } from "@parikshaa/core/browser";
 import { useLearn } from "./context.tsx";
-import { SEARCH_DEBOUNCE_MS, useDebounced, useLearnConfig, useOnline, useSearch } from "./data.tsx";
+import { SEARCH_DEBOUNCE_MS, useDebounced, useLearnConfig, useOnline, useSearchIn } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { BookOpen, Building2, CodeXml, ListChecks, Search, type LearnIcon } from "./icons.tsx";
 import { LEARN_SCREENS, type LearnScreen } from "./screens.ts";
+import { langOf, type TextLang } from "./text-lang.ts";
 import { T } from "./text.ts";
 import "./search.css";
 
@@ -39,13 +40,24 @@ export interface SearchOption {
   readonly to: string;
   /** Kept as a recent item when opened (the API's hits; screens are always listed anyway). */
   readonly recent?: RecentItem;
+  /** A content title (a course, lesson or problem): the language it came in; absent, the UI's English. */
+  readonly lang?: "en" | "en-IN";
 }
 
 export interface RecentItem {
   readonly to: string;
   readonly title: string;
   readonly type: SearchType;
+  /** The language the title came in, for a content title. */
+  readonly lang?: "en" | "en-IN";
 }
+
+/** A content hit says the language its title came in (the API adds it; @parikshaa/core's hit shapes do not name it yet). */
+type Served = { readonly textLanguage?: TextLang };
+const langOfHit = (hit: object): "en" | "en-IN" | undefined => {
+  const served = (hit as Served).textLanguage;
+  return served === "en" || served === "hi-Latn" ? langOf(served) : undefined;
+};
 
 const RECENT_KEY = "parikshaa.learn.search.recent";
 /** How many opened results the device keeps. */
@@ -66,7 +78,15 @@ export function readRecent(): readonly RecentItem[] {
     return raw
       .filter(
         (r): r is RecentItem =>
-          typeof r === "object" && r !== null && typeof r.to === "string" && learnPath(r.to) && typeof r.title === "string" && r.title.length > 0 && r.title.length <= 200 && isType(r.type),
+          typeof r === "object" &&
+          r !== null &&
+          typeof r.to === "string" &&
+          learnPath(r.to) &&
+          typeof r.title === "string" &&
+          r.title.length > 0 &&
+          r.title.length <= 200 &&
+          isType(r.type) &&
+          (r.lang === undefined || r.lang === "en" || r.lang === "en-IN"),
       )
       .slice(0, RECENT_MAX);
   } catch {
@@ -102,21 +122,23 @@ export function optionsOf(groups: readonly SearchGroup[], levels: { readonly eas
   return groups.map((group) => {
     const icon = ICON[group.type];
     const options: SearchOption[] = [];
-    const add = (key: string, title: string, detail: string, to: string) => {
-      if (learnPath(to)) options.push({ key: `${group.type}:${key}`, title, detail, icon, to, recent: { to, title, type: group.type } });
+    const add = (key: string, title: string, detail: string, to: string, lang?: "en" | "en-IN") => {
+      if (!learnPath(to)) return;
+      const recent: RecentItem = { to, title, type: group.type, ...(lang === undefined ? {} : { lang }) };
+      options.push({ key: `${group.type}:${key}`, title, detail, icon, to, recent, ...(lang === undefined ? {} : { lang }) });
     };
     switch (group.type) {
       case "course":
-        for (const c of group.items) add(c.slug, c.title, c.kind === "sheet" ? "Sheet" : c.kind === "roadmap" ? "Roadmap" : "Course", c.path);
+        for (const c of group.items) add(c.slug, c.title, c.kind === "sheet" ? "Sheet" : c.kind === "roadmap" ? "Roadmap" : "Course", c.path, langOfHit(c));
         break;
       case "lesson":
-        for (const l of group.items) add(l.slug, l.title, `Lesson · ${l.minutes} min`, l.path);
+        for (const l of group.items) add(l.slug, l.title, `Lesson · ${l.minutes} min`, l.path, langOfHit(l));
         break;
       case "problem":
         for (const p of group.items) {
           const kind = p.kind === "sql" ? " · SQL" : p.kind === "mcq" ? " · Multiple choice" : "";
           const status = p.status === "solved" ? " · Solved" : p.status === "attempted" ? " · Tried" : "";
-          add(p.slug, p.title, `${levels[p.difficulty]}${kind}${status}`, p.path);
+          add(p.slug, p.title, `${levels[p.difficulty]}${kind}${status}`, p.path, langOfHit(p));
         }
         break;
       case "topic":
@@ -144,13 +166,13 @@ export function SearchDialog({ nav, onClose }: { readonly nav: readonly LearnScr
   const listId = useId();
   const words = normal(query);
   // Offline, the API is not asked: the screens are still searched.
-  const found = useSearch(online ? words : "");
+  const found = useSearchIn(online ? words : "");
   const settled = useDebounced(words, SEARCH_DEBOUNCE_MS);
   const current = found.data !== undefined && normal(found.data.q) === words ? found.data : undefined;
 
   const sections: { key: string; heading: string; options: SearchOption[] }[] = [];
   if (words === "" && recent.length > 0) {
-    sections.push({ key: "recent", heading: HEADING.recent, options: recent.map((r) => ({ key: `recent:${r.to}`, title: r.title, detail: ONE[r.type], icon: ICON[r.type], to: r.to, recent: r })) });
+    sections.push({ key: "recent", heading: HEADING.recent, options: recent.map((r) => ({ key: `recent:${r.to}`, title: r.title, detail: ONE[r.type], icon: ICON[r.type], to: r.to, recent: r, ...(r.lang === undefined ? {} : { lang: r.lang }) })) });
   }
   const screens = findScreens(query, t, nav).map((s): SearchOption => ({ key: `screen:${s.id}`, title: t(s.title), detail: t(s.desc), icon: s.icon, to: s.id }));
   if (screens.length > 0) sections.push({ key: "screen", heading: HEADING.screen, options: screens });
@@ -254,7 +276,13 @@ export function SearchDialog({ nav, onClose }: { readonly nav: readonly LearnScr
                       <option.icon />
                     </span>
                     <span className="ln-grow">
-                      <b>{option.title}</b>
+                      {option.lang === undefined ? (
+                        <b>{option.title}</b>
+                      ) : (
+                        <b data-content lang={option.lang}>
+                          {option.title}
+                        </b>
+                      )}
                       <span className="ln-faint"> · {option.detail}</span>
                     </span>
                     {option === chosen ? <CornerDownLeft aria-hidden="true" className="ln-faint" /> : null}

@@ -4,7 +4,7 @@ import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { DEFAULT_LEARN_CONFIG, type LearnConfig, type LearnScreenId } from "@parikshaa/core";
 import { pgliteExecutor } from "@parikshaa/store";
-import { LearnSearch } from "./learn-search.js";
+import { LearnSearch, servedTitle } from "./learn-search.js";
 import { SEARCH_LIMIT } from "./learn-search-routes.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
@@ -75,10 +75,10 @@ describe("learn search", () => {
     const launch = await search("two");
     expect(launch.groups.map((g) => g.type)).toEqual(["lesson", "problem"]);
     expect(group(launch, "problem")).toEqual([
-      { slug: expect.any(String), title: "Two sum", difficulty: "easy", kind: "mcq", status: null, path: expect.stringMatching(/^problems\//) },
-      { slug: expect.any(String), title: "Two sum II", difficulty: "medium", kind: "mcq", status: null, path: expect.stringMatching(/^problems\//) },
+      { slug: expect.any(String), title: "Two sum", textLanguage: "en", difficulty: "easy", kind: "mcq", status: null, path: expect.stringMatching(/^problems\//) },
+      { slug: expect.any(String), title: "Two sum II", textLanguage: "en", difficulty: "medium", kind: "mcq", status: null, path: expect.stringMatching(/^problems\//) },
     ]);
-    expect(group(launch, "lesson")).toEqual([{ slug: expect.any(String), title: "Two pointers explained", minutes: 9, path: expect.stringMatching(/^lessons\//) }]);
+    expect(group(launch, "lesson")).toEqual([{ slug: expect.any(String), title: "Two pointers explained", textLanguage: "en", minutes: 9, path: expect.stringMatching(/^lessons\//) }]);
     // The built-in catalog is searched while the site has none of its own.
     expect(group(await search("java"), "course")).toEqual(expect.arrayContaining([expect.objectContaining({ slug: "track-java", kind: "course", path: "course/track-java" })]));
     expect(group(await search("Two sum"), "problem")[0]).toMatchObject({ title: "Two sum" });
@@ -135,5 +135,19 @@ describe("learn search's types", () => {
     expect(LearnSearch.typesOn(withScreens({ courses: "off", sheet: "on" }))).toEqual(["course", "lesson", "problem"]);
     expect(LearnSearch.typesOn(withScreens({ practice: "soon" }))).toEqual(["course", "lesson", "problem"]);
     expect(LearnSearch.typesOn(withScreens({ practice: "on" }))).toEqual(["course", "lesson", "problem", "topic", "company"]);
+  });
+});
+
+describe("learn search's titles", () => {
+  it("serves the title in the reading language where the row has it, else its own, and says which", () => {
+    const both = { en: "Two sum", "hi-Latn": "Do numbers ka jod" } as const;
+    expect(servedTitle("Two sum", both, "hi-Latn")).toEqual({ title: "Do numbers ka jod", textLanguage: "hi-Latn" });
+    expect(servedTitle("Two sum", both, "en")).toEqual({ title: "Two sum", textLanguage: "en" });
+    // Authored in Hinglish, no English: an English reader gets the Hinglish title, marked Hinglish.
+    const hinglish = { "hi-Latn": "Array ko ulta karo" } as const;
+    expect(servedTitle("Array ko ulta karo", hinglish, "en")).toEqual({ title: "Array ko ulta karo", textLanguage: "hi-Latn" });
+    expect(servedTitle("Array ko ulta karo", hinglish, undefined)).toEqual({ title: "Array ko ulta karo", textLanguage: "hi-Latn" });
+    // Authored in Hinglish with an English translation: the English reader gets English.
+    expect(servedTitle("Array ko ulta karo", { "hi-Latn": "Array ko ulta karo", en: "Reverse an array" }, "en")).toEqual({ title: "Reverse an array", textLanguage: "en" });
   });
 });

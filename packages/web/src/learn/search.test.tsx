@@ -6,6 +6,7 @@ import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
 import { fakeApi, HOME, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
 import { SEARCH } from "./fixtures-tp1.ts";
 import { learnPath, optionsOf, readRecent, rememberRecent, RECENT_MAX } from "./search.tsx";
+import { TEXT_KEY } from "./text-lang.ts";
 import { TopStreak } from "./top-streak.tsx";
 
 /** Learn's search (Ctrl+K, TP1 L5b) and the top bar's streak, in the full app over the fake API. */
@@ -81,6 +82,35 @@ describe("search", () => {
     const again = await open();
     expect(groups(again.dialog)[0]).toBe("Recent");
     expect(within(within(again.dialog).getByRole("group", { name: "Recent" })).getByRole("option")).toHaveTextContent("Two sum · Problem");
+  });
+
+  it("asks for titles in the reading language and marks each content title with the language it came in", async () => {
+    localStorage.setItem(TEXT_KEY, "hi-Latn");
+    const asked: (string | null)[] = [];
+    api.routes["GET /practice/demo/search"] = (url) => {
+      asked.push(url.searchParams.get("textLang"));
+      return {
+        body: {
+          q: url.searchParams.get("q") ?? "",
+          groups: [
+            { type: "lesson", items: [{ slug: "jod", title: "Jod samjho", textLanguage: "hi-Latn", minutes: 5, path: "lessons/jod" }] },
+            { type: "problem", items: [{ slug: "two-sum", title: "Two sum", textLanguage: "en", difficulty: "easy", kind: "code", status: null, path: "problems/two-sum" }] },
+            { type: "topic", items: [{ name: "Prefix sums", problems: 3, path: "practice?topic=prefix-sums" }] },
+          ],
+        },
+      };
+    };
+    renderLearn();
+    const { dialog, box } = await open();
+    await userEvent.type(box, "jod");
+    await waitFor(() => expect(groups(dialog)).toContain("Lessons"));
+    expect(asked).toEqual(["hi-Latn"]);
+    expect(within(dialog).getByText("Jod samjho")).toHaveAttribute("lang", "en-IN");
+    expect(within(dialog).getByText("Two sum")).toHaveAttribute("lang", "en");
+    // A topic's name is not content: it reads in the UI's language.
+    expect(within(dialog).getByText("Prefix sums")).not.toHaveAttribute("lang");
+    await userEvent.keyboard("{Enter}");
+    expect(readRecent()).toEqual([{ to: "lessons/jod", title: "Jod samjho", type: "lesson", lang: "en-IN" }]);
   });
 
   it("never shows an answer to older words for the words in the box", async () => {

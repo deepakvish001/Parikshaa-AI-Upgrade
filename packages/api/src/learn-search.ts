@@ -46,6 +46,32 @@ export interface Reading {
   readonly textLang?: TextLanguage | undefined;
 }
 
+/**
+ * A hit whose title is content (a course, a lesson, a problem) also says the language that title came in: the one
+ * asked for where the row has it, else the row's own. Learn marks the title with it (`lang`). Additive to the core
+ * shapes, which do not name it yet.
+ */
+export type Served<T> = T & { readonly textLanguage: TextLanguage };
+export type ServedGroup =
+  | { readonly type: "course"; readonly items: readonly Served<SearchCourseHit>[] }
+  | { readonly type: "lesson"; readonly items: readonly Served<SearchLessonHit>[] }
+  | { readonly type: "problem"; readonly items: readonly Served<SearchProblemHit>[] }
+  | Extract<SearchGroup, { readonly type: "topic" | "company" }>;
+/** SearchResults, each content hit saying its title's language. */
+export interface ServedResults extends SearchResults {
+  readonly groups: readonly ServedGroup[];
+}
+
+/** The title to show and the language it is in: `want`'s where the row has one, else the row's own. */
+export function servedTitle(own: string, titles: SearchTitles, want: TextLanguage | undefined): { readonly title: string; readonly textLanguage: TextLanguage } {
+  if (want !== undefined) {
+    const asked = titles[want];
+    if (asked !== undefined) return { title: asked, textLanguage: want };
+  }
+  const base = (Object.keys(titles) as TextLanguage[]).find((lang) => titles[lang as keyof SearchTitles] === own);
+  return { title: own, textLanguage: base ?? "en" };
+}
+
 export class LearnSearch {
   readonly #store: LearnSearchStore;
   readonly #settings: (orgId: OrgId) => Promise<LearnConfig>;
@@ -80,40 +106,40 @@ export class LearnSearch {
     );
   }
 
-  async search(site: PracticeSite, learner: Learner | null, query: SearchQuery, reading: Reading = {}): Promise<SearchResults> {
+  async search(site: PracticeSite, learner: Learner | null, query: SearchQuery, reading: Reading = {}): Promise<ServedResults> {
     // ---- TP1 L5b ----
     const config = await this.#settings(site.orgId);
     const allowed = new Set(LearnSearch.typesOn(config));
     const types = query.types.filter((t) => allowed.has(t));
     const words: SearchWords = { text: query.text, like: query.like };
-    const title = (own: string, titles: SearchTitles) => (reading.textLang === undefined ? own : (titles[reading.textLang] ?? own));
+    const title = (own: string, titles: SearchTitles) => servedTitle(own, titles, reading.textLang);
     const screenOn = (id: LearnScreenId) => config.screens.some((s) => s.id === id && s.state === "on");
     const orgId = site.orgId;
     const limit = query.limit;
 
-    const find: Record<SearchType, () => Promise<SearchGroup>> = {
+    const find: Record<SearchType, () => Promise<ServedGroup>> = {
       course: async () => {
         // A few more than asked: a kind whose screen is off is dropped after.
         const rows = (await this.#store.catalog(orgId, words, limit * 3)) ?? builtInMatches(this.#catalog, query.text, limit * 3);
-        const items: SearchCourseHit[] = rows
+        const items: Served<SearchCourseHit>[] = rows
           .filter((r) => screenOn(CATALOG_SCREEN[r.kind]))
           .slice(0, limit)
-          .map((r) => ({ slug: r.slug, title: title(r.title, r.titles), kind: r.kind, path: `${r.kind}/${r.slug}` }));
+          .map((r) => ({ slug: r.slug, ...title(r.title, r.titles), kind: r.kind, path: `${r.kind}/${r.slug}` }));
         return { type: "course", items };
       },
       lesson: async () => {
-        const items: SearchLessonHit[] = (await this.#store.lessons(orgId, words, limit)).map((r) => ({
+        const items: Served<SearchLessonHit>[] = (await this.#store.lessons(orgId, words, limit)).map((r) => ({
           slug: r.slug,
-          title: title(r.title, r.titles),
+          ...title(r.title, r.titles),
           minutes: r.estMinutes,
           path: `lessons/${r.slug}`,
         }));
         return { type: "lesson", items };
       },
       problem: async () => {
-        const items: SearchProblemHit[] = (await this.#store.problems(orgId, learner?.id ?? null, words, limit)).map((r) => ({
+        const items: Served<SearchProblemHit>[] = (await this.#store.problems(orgId, learner?.id ?? null, words, limit)).map((r) => ({
           slug: r.slug,
-          title: title(r.title, r.titles),
+          ...title(r.title, r.titles),
           difficulty: r.difficulty,
           kind: r.kind === "mcq" ? "mcq" : r.languages.includes("sql") ? "sql" : "code",
           status: learner === null ? null : r.status,
