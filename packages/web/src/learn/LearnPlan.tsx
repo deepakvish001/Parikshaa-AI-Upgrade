@@ -12,7 +12,7 @@ import { ArrowRight, Building2, CodeXml, Snowflake, Target } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
 import { fill } from "./text.ts";
 import type { TextLang } from "./text-lang.ts";
-import { TextLangSwitch } from "./TextLang.tsx";
+import { ReadingChoice, TextLangSwitch } from "./TextLang.tsx";
 import "./learn-plan.css";
 
 /**
@@ -679,10 +679,10 @@ function Questions() {
                 {t(P.takeCheck)}
               </button>
             </div>
-            <div className="lp-read">
+            <ReadingChoice className="lp-read">
               <TextLangSwitch languages={READING} compact={false} />
               <p className="lp-help">{t(P.readHelp)}</p>
-            </div>
+            </ReadingChoice>
           </>
         )}
 

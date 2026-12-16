@@ -7,7 +7,10 @@ import type { Lesson } from "../practice/client.ts";
 import { DRY_RUN_FIXTURES } from "@parikshaa/brand/dryrun-fixtures";
 import { DSA, fakeApi, inTextLang, renderLearn, SESSION, SITE, visualDoc, visualOf, type FakeApi } from "./fake-api.tsx";
 import { ideaProblems, interviewLead, LL, rightOptions, safeVideo, SAVED_LESSONS, savedLessons } from "./LearnLesson.tsx";
-import { TEXT_KEY } from "./text-lang.ts";
+import { LT } from "./lesson-tree.tsx";
+import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
+import { setReadingOn, TEXT_KEY } from "./text-lang.ts";
+import { TOC } from "./toc.tsx";
 import { fill } from "./text.ts";
 
 /**
@@ -102,7 +105,7 @@ describe("the lesson reader", () => {
     expect(video).toHaveAttribute("rel", "noopener noreferrer");
     // Its place: module 2, item 1 of 2; the module beside it; before and after.
     expect(await screen.findByText("Module 2 · item 1 of 2")).toBeInTheDocument();
-    const toc = screen.getByRole("navigation", { name: en(LL.inModule) });
+    const toc = screen.getByRole("navigation", { name: en(LT.label) });
     expect(within(toc).getByRole("link", { current: "page" })).toHaveTextContent(LESSON.title);
     expect(screen.getByRole("link", { name: "Before: Sort colours" })).toHaveAttribute("href", `/practice/${SITE}/problems/sort-colours`);
     expect(screen.getByRole("link", { name: /Next: Pair with target sum/ })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
@@ -400,9 +403,9 @@ describe("a lesson read in a course (?course=)", () => {
     expect(await within(top()).findByRole("link", { name: "C++ from zero" })).toHaveAttribute("href", `/practice/${SITE}/course/cpp`);
     // Its module as the course holds it: no Java hands-on; the neighbours keep the course.
     expect(await screen.findByText("Module 1 · item 1 of 3")).toBeInTheDocument();
-    const toc = screen.getByRole("navigation", { name: en(LL.inModule) });
+    const toc = screen.getByRole("navigation", { name: en(LT.label) });
     expect(titles(toc)).toEqual(["Hello world in the Studio", "Hello with braces (C++)", "Say hello to a name"]);
-    expect(within(toc).getByRole("link", { name: "Hello with braces (C++)" })).toHaveAttribute("href", `/practice/${SITE}/problems/hello-braces-cpp?course=cpp`);
+    expect(within(toc).getByRole("link", { name: /Hello with braces \(C\+\+\)/ })).toHaveAttribute("href", `/practice/${SITE}/problems/hello-braces-cpp?course=cpp`);
     expect(screen.getByRole("link", { name: /Next: Hello with braces \(C\+\+\)/ })).toHaveAttribute("href", `/practice/${SITE}/problems/hello-braces-cpp?course=cpp`);
     expect(await violations(container)).toEqual([]);
   });
@@ -425,7 +428,7 @@ describe("a lesson read in a course (?course=)", () => {
     expect(within(article).queryByText("Example 1 in C++.")).not.toBeInTheDocument();
     expect(within(article).queryByRole("heading", { name: "The shape of a C++ program" })).not.toBeInTheDocument();
     expect(await within(top()).findByRole("link", { name: "Java from zero" })).toHaveAttribute("href", `/practice/${SITE}/course/java`);
-    const toc = await screen.findByRole("navigation", { name: en(LL.inModule) });
+    const toc = await screen.findByRole("navigation", { name: en(LT.label) });
     expect(titles(toc)).toEqual(["Hello world in the Studio", "Hello with braces (Java)", "Say hello to a name"]);
   });
 
@@ -649,5 +652,184 @@ describe("the lesson as the mock lays it out (STAGING-FINISH 2E)", () => {
     expect([...rightOptions(mcq("Last?", ["4", "5", "8", "9"]), "9")]).toEqual([3]);
     expect([...rightOptions(mcq("Count?", ["1", "2", "3", "4"]), "2")]).toEqual([1]);
     expect([...rightOptions(mcq("Pairs?", ["0", "1", "3", "5"], true), "3, 5")]).toEqual([2, 3]);
+  });
+});
+
+describe("three panes: the contents, the lesson with its video and foot, and \"On this page\" (TP1 L3)", () => {
+  const SECTIONS: Lesson = { ...LESSON, body: "## Why halve\n\nEach step throws away half.\n\n## The loop\n\nKeep lo and hi.\n\n> [!NOTE]\n> ## Not a section\n> Inside a callout.\n\n## What to remember\n\nHalve." };
+  const config = (extra: Record<string, unknown>) => () => ({ body: { ...DEFAULT_LEARN_CONFIG, ...extra } });
+  const contents = () => screen.getByRole("navigation", { name: en(LT.label) });
+  afterEach(() => setReadingOn(true));
+
+  it("lists the whole sheet in its order: a search, each module a fold, minutes, done ticks, the lesson on show marked", async () => {
+    at("/lessons/binary-search?track=dsa");
+    const { container } = renderLearn();
+    await screen.findByRole("article", { name: LESSON.title });
+    const tree = await waitFor(contents);
+    expect(within(tree).getByRole("heading", { level: 2, name: "DSA for placements" })).toBeInTheDocument();
+    expect(tree).toHaveTextContent("2 of 5 done");
+    // The module on show is open, the others folded.
+    const folds = within(tree).getAllByRole("button");
+    expect(folds.map((b) => [b.textContent?.replace(/,.*$/, ""), b.getAttribute("aria-expanded")])).toEqual([
+      ["Sorting2/2", "false"],
+      ["Searching0/2", "true"],
+      ["Graphs0/1", "false"],
+    ]);
+    const here = within(tree).getByRole("link", { current: "page" });
+    expect(here).toHaveTextContent(`${LESSON.title} 20 min`);
+    expect(here).toHaveAccessibleName(/^Lesson:\s*Searching a sorted array\s*20 min\s*\(you are here\)$/);
+    expect(within(tree).getByRole("link", { name: /^Problem:\s*Pair with target sum\s*30 min$/ })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
+    // A fold opens: a done item says so.
+    await userEvent.click(folds[0]!);
+    expect(within(tree).getByRole("link", { name: /Sort colours\s*20 min\s*\(done\)/ })).toBeInTheDocument();
+    await userEvent.click(folds[2]!);
+    expect(within(tree).getByRole("link", { name: /Shortest paths\s*40 min\s*\(needs Plus\)/ })).toBeInTheDocument();
+    // The search: only the matches, every module with one open; nothing found says so.
+    const search = within(tree).getByRole("searchbox", { name: en(LT.search) });
+    await userEvent.type(search, "SORT");
+    expect(within(tree).getAllByRole("link").map((l) => l.querySelector("[data-content]")?.textContent)).toEqual(["Stable sorting", "Sort colours", "Searching a sorted array"]);
+    await userEvent.clear(search);
+    await userEvent.type(search, "zebra");
+    expect(within(tree).queryAllByRole("link")).toHaveLength(0);
+    expect(within(tree).getByText(en(LT.none))).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("opens the contents in a drawer where three panes do not fit; a link in it closes it and goes", async () => {
+    at("/lessons/binary-search?track=dsa");
+    renderLearn();
+    await screen.findByRole("article", { name: LESSON.title });
+    await userEvent.click(await within(top()).findByRole("button", { name: en(LL.contents) }));
+    const drawer = await screen.findByRole("dialog", { name: en(LL.contents) });
+    const inside = within(drawer).getByRole("navigation", { name: en(LT.label) });
+    await userEvent.click(within(inside).getByRole("link", { name: /Pair with target sum/ }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(window.location.pathname).toBe(`/practice/${SITE}/problems/pair-sum`);
+  });
+
+  it("lists the lesson's sections on this page, with how much is read, and goes to one", async () => {
+    api.routes["GET /practice/demo/lessons/binary-search"] = () => ({ body: SECTIONS });
+    at("/lessons/binary-search?track=dsa");
+    const { container } = renderLearn();
+    const article = await screen.findByRole("article", { name: LESSON.title });
+    // The rail's card and the narrow page's bar (CSS shows one).
+    const navs = await screen.findAllByRole("navigation", { name: en(TOC.label) });
+    expect(navs).toHaveLength(2);
+    const wide = navs.find((n) => n.classList.contains("ll-toc-wide"))!;
+    // The text's own sections only, not a heading inside a callout; each heading given its anchor.
+    expect(within(wide).getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["#ll-s-1", "#ll-s-2", "#ll-s-3"]);
+    expect(within(wide).getAllByRole("link").map((l) => l.textContent)).toEqual(["1 Why halve", "2 The loop", "3 What to remember"]);
+    expect(within(article).getByRole("heading", { level: 2, name: "The loop" })).toHaveAttribute("id", "ll-s-2");
+    expect(wide).toHaveTextContent(fill(en(TOC.read), { n: 0 }));
+    expect(wide.querySelector(".ll-read")).toHaveAttribute("aria-live", "off");
+    // Read down the paper: the share in steps of 5.
+    const paper = article as HTMLElement;
+    paper.getBoundingClientRect = () => ({ top: -333, bottom: 1667, height: 2000 }) as DOMRect;
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 1000 });
+    act(() => {
+      document.dispatchEvent(new Event("scroll"));
+    });
+    await waitFor(() => expect(wide).toHaveTextContent("35% read"));
+    await userEvent.click(within(wide).getByRole("link", { name: /What to remember/ }));
+    expect(document.activeElement).toBe(within(article).getByRole("heading", { level: 2, name: "What to remember" }));
+    expect(window.location.hash).toBe("#ll-s-3");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("plays a video from an allowed player inside the lesson, and opens any other as a link", async () => {
+    api.routes["GET /practice/demo/lessons/binary-search"] = () => ({ body: { ...LESSON, videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" } });
+    at("/lessons/binary-search?track=dsa");
+    const { container } = renderLearn();
+    const article = await screen.findByRole("article", { name: LESSON.title });
+    expect(within(article).queryByRole("link", { name: /Watch the video/ })).not.toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+    await userEvent.click(within(article).getByRole("button", { name: /Play the video/ }));
+    expect(within(article).getByTitle(`Video: ${LESSON.title}`)).toHaveAttribute("src", "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&autoplay=1");
+  });
+
+  it("follows the admin's video hosts: YouTube taken off, it opens as a link", async () => {
+    api.routes["GET /practice/demo/learn-config"] = config({ video: { hosts: ["player.vimeo.com"] } });
+    api.routes["GET /practice/demo/lessons/binary-search"] = () => ({ body: { ...LESSON, videoUrl: "https://youtu.be/dQw4w9WgXcQ" } });
+    at("/lessons/binary-search?track=dsa");
+    renderLearn();
+    const article = await screen.findByRole("article", { name: LESSON.title });
+    expect(await within(article).findByRole("link", { name: /Watch the video/ })).toHaveAttribute("href", "https://youtu.be/dQw4w9WgXcQ");
+    expect(within(article).queryByRole("button", { name: /Play the video/ })).not.toBeInTheDocument();
+  });
+
+  it("the foot: like with its count, a way to the note, no \"Report a mistake\" without the site's address", async () => {
+    let sent: unknown = null;
+    api.routes["GET /practice/demo/lessons/binary-search"] = () => ({ body: { ...LESSON, reactions: { up: 64, mine: 0 } } });
+    api.routes["PUT /practice/demo/lessons/binary-search/reaction"] = () => {
+      sent = api.calls.at(-1)?.body;
+      return { body: { up: 65, mine: 1 } };
+    };
+    at("/lessons/binary-search?track=dsa");
+    renderLearn();
+    const article = await screen.findByRole("article", { name: LESSON.title });
+    const like = within(article).getByRole("button", { name: /^Like, 64 likes$/ });
+    await userEvent.click(like);
+    expect(sent).toEqual({ value: 1 });
+    await waitFor(() => expect(within(article).getByRole("button", { name: /^Like, 65 likes$/ })).toHaveAttribute("aria-pressed", "true"));
+    expect(within(article).queryByRole("link", { name: /Report a mistake/ })).not.toBeInTheDocument();
+    await userEvent.click(within(article).getByRole("button", { name: en(LL.toNote) }));
+    expect(document.activeElement).toBe(document.getElementById("ll-note"));
+  });
+
+  it("\"Report a mistake\" writes to the site's address, naming the lesson", async () => {
+    api.routes["GET /practice/demo/learn-config"] = config({ supportEmail: "help@example.com" });
+    at("/lessons/binary-search?track=dsa");
+    renderLearn();
+    const article = await screen.findByRole("article", { name: LESSON.title });
+    const report = await within(article).findByRole("link", { name: /Report a mistake.*opens your email/ });
+    const href = report.getAttribute("href")!;
+    expect(href.startsWith("mailto:help@example.com?subject=")).toBe(true);
+    expect(decodeURIComponent(href)).toContain("Mistake in a lesson: binary-search");
+    expect(decodeURIComponent(href)).toContain(`Lesson: ${LESSON.title}`);
+  });
+
+  it("before and next in the course's order, the contents the course's own", async () => {
+    at("/lessons/binary-search?track=dsa");
+    renderLearn();
+    await screen.findByRole("article", { name: LESSON.title });
+    expect(await screen.findByRole("link", { name: "Before: Sort colours" })).toHaveAttribute("href", `/practice/${SITE}/problems/sort-colours`);
+    expect(screen.getByRole("link", { name: /Next: Pair with target sum/ })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
+  });
+
+  it("English only when the site turns Hinglish off: no switch, English asked for whatever was chosen", async () => {
+    api.routes["GET /practice/demo/learn-config"] = config({ reading: { hinglish: false } });
+    api.routes["GET /practice/demo/lessons/binary-search"] = (url) => ({ body: inTextLang(url, LESSON, { title: "Sorted array me dhoondhna" }) });
+    localStorage.setItem(TEXT_KEY, "hi-Latn");
+    at("/lessons/binary-search?track=dsa");
+    const { container } = renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: LESSON.title })).toHaveAttribute("lang", "en");
+    expect(within(container.querySelector(".ll-head") as HTMLElement).queryByRole("radiogroup")).not.toBeInTheDocument();
+    expect(vi.mocked(fetch).mock.calls.map(([url]) => String(url)).filter((u) => u.includes("/lessons/binary-search?")).at(-1)).toContain("textLang=en");
+  });
+
+  it("with Hinglish off kept from the last visit, asks for the lesson in English the first time", async () => {
+    const off = { ...DEFAULT_LEARN_CONFIG, reading: { hinglish: false } };
+    api.routes["GET /practice/demo/learn-config"] = () => ({ body: off });
+    localStorage.setItem("parikshaa.learn.config.demo", JSON.stringify(off));
+    localStorage.setItem(TEXT_KEY, "hi-Latn");
+    at("/lessons/binary-search?track=dsa");
+    renderLearn();
+    await screen.findByRole("heading", { level: 1, name: LESSON.title });
+    const asked = vi.mocked(fetch).mock.calls.map(([url]) => String(url)).filter((u) => u.includes("/lessons/binary-search?"));
+    expect(asked.length).toBeGreaterThan(0);
+    expect(asked.filter((u) => u.includes("textLang=hi-Latn"))).toEqual([]);
+  });
+
+  it("shows no contents, sections or foot of its own while locked", async () => {
+    api.routes["GET /practice/demo/lessons/binary-search"] = () => ({ body: { ...SECTIONS, body: "", locked: true, quiz: [] } });
+    at("/lessons/binary-search?track=dsa");
+    const { container } = renderLearn();
+    expect(await screen.findByRole("heading", { level: 2, name: en(LL.lockedTitle) })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: en(TOC.label) })).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Was this useful?" })).not.toBeInTheDocument();
+    for (const theme of ["dark", "light"]) {
+      document.documentElement.setAttribute("data-theme", theme);
+      expect(await violations(container)).toEqual([]);
+    }
   });
 });

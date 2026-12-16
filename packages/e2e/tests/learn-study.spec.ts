@@ -7,8 +7,10 @@ import { seedLearnDay, type LearnDay } from "./learn-day.js";
  * 142v, K2-4 + STAGING-FINISH 2E; TP1 L2b), flag `learn_v2` on: a seeded learner's plan
  * track, module by module with their standing in tables, by level, and Focus mode
  * opening the next item; a lesson read as Markdown on
- * the mock's paper (`##` as h2, the reading-progress bar, the module in the
- * rail), bookmarked on the device, marked done, its quick check answered one
+ * the mock's paper (`##` as h2, the reading-progress bar), in three panes at
+ * a laptop's width (TP1 L3: the track's contents, the lesson, "On this page"
+ * with how much is read; on a phone the contents in a drawer and "On this
+ * page" a bar), bookmarked on the device, marked done, its quick check answered one
  * question at a time and a note written; axe finding nothing serious or
  * critical at a laptop's width (dark), a phone's (on paper) and 320 px, with no
  * sideways scroll.
@@ -66,10 +68,21 @@ test("the sheet and a lesson on a laptop: standing from the API, done, quiz and 
   await expect(page.getByRole("heading", { level: 2, name: "The loop" })).toBeVisible();
   await expect(page.locator(".ll-paper")).toBeVisible();
   await expect(page.locator(".ll-prog")).toBeAttached();
-  // The paper and the rail side by side at a laptop's width.
+  // Three panes at a laptop's width (TP1 L3): the track's contents, the paper, "On this page".
   const paper = await page.locator(".ll-paper").boundingBox();
-  const rail = await page.getByRole("navigation", { name: "In this module" }).boundingBox();
-  expect(rail!.x).toBeGreaterThan(paper!.x + paper!.width);
+  const contents = page.getByRole("navigation", { name: "Contents" });
+  await expect(contents.getByRole("link", { name: new RegExp(searching!.title) })).toHaveAttribute("aria-current", "page");
+  expect((await contents.boundingBox())!.x + (await contents.boundingBox())!.width).toBeLessThan(paper!.x);
+  await expect(page.getByRole("button", { name: "Contents" })).toBeHidden();
+  const onPage = page.locator(".ll-toc-wide");
+  await expect(onPage).toBeVisible();
+  await expect(page.locator(".ll-toc-bar")).toBeHidden();
+  expect((await onPage.boundingBox())!.x).toBeGreaterThan(paper!.x + paper!.width);
+  await expect(onPage).toContainText(/\d+% read/);
+  await onPage.getByRole("link", { name: /The loop/ }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "The loop" })).toBeFocused();
+  // Like and dislike in the foot.
+  await expect(page.getByRole("group", { name: "Was this useful?" }).getByRole("button", { name: /^Like/ })).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator(".ll-body pre code")).toContainText("int mid = lo + (hi - lo) / 2;");
   await expect(page.getByText("Module 2 · item 1 of 2")).toBeVisible();
   await expect(page.getByRole("link", { name: /Next: Binary search/ })).toHaveAttribute("href", /\/problems\//);
@@ -138,10 +151,19 @@ test("on a phone, on paper: the sheet and a lesson fit and pass axe; signed out 
   await page.goto(`/practice/${site}/lessons/${day.lessons[1]!.slug}?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("region", { name: "Quick check" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  // On a phone the rail comes under the paper, and the reading-language line under the title.
+  // On a phone the rail comes under the paper, "On this page" is the bar over it, the contents a drawer (TP1 L3).
   const paper = await page.locator(".ll-paper").boundingBox();
-  const rail = await page.getByRole("navigation", { name: "In this module" }).boundingBox();
+  const rail = await page.locator(".ll-rail").boundingBox();
   expect(rail!.y).toBeGreaterThan(paper!.y + paper!.height - 1);
+  await expect(page.locator(".ll-toc-bar")).toBeVisible();
+  await expect(page.locator(".ll-toc-wide")).toBeHidden();
+  await expect(page.locator(".ll-tree-pane")).toBeHidden();
+  await page.getByRole("button", { name: "Contents" }).click();
+  const drawer = page.getByRole("dialog", { name: "Contents" });
+  await expect(drawer.getByRole("link", { name: new RegExp(day.lessons[1]!.title) })).toHaveAttribute("aria-current", "page");
+  expect(await seriousOrCritical(page)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(drawer).toHaveCount(0);
   expect(await seriousOrCritical(page)).toEqual([]);
 
   // Next carries the other item's title (Before keeps it in its name): a long one wraps inside its button on a 320 px phone
