@@ -197,7 +197,7 @@ export const contestPatchBody = settingsInput
   );
 
 const checklistItem = z.object({
-  item: z.string().describe("problems, problems_checked, start_ahead, privacy_notice, reviewers, judge, languages ..."),
+  item: z.string().describe("problems, problems_tested, start_ahead, privacy_notice, reviewers, judge, languages ..."),
   ok: z.boolean(),
   message: z.string(),
 });

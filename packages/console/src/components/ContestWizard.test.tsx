@@ -297,14 +297,14 @@ describe("a draft", () => {
     expect(await within(pool).findByText("Not added")).toBeInTheDocument();
   });
 
-  it("checks a problem against a reference solution", async () => {
+  it("lets staff try a solution on a problem, optionally", async () => {
     const api = fakeApi();
     renderWith(<ContestWizard rules={RULES} api={api} client={fakeClient()} can={canFor("owner")} contestId="c1" onClose={vi.fn()} />);
     await step("Basics");
     await userEvent.click(screen.getByRole("button", { name: "Problems" }));
     const b = (await screen.findAllByRole("listitem")).find((li) => li.textContent?.includes("Grid Paths"))!;
-    await userEvent.click(within(b).getByRole("button", { name: "Check" }));
-    fireEvent.change(within(b).getByLabelText("Reference solution"), { target: { value: "int main(){}" } });
+    await userEvent.click(within(b).getByRole("button", { name: "Try a solution (optional)" }));
+    fireEvent.change(within(b).getByLabelText("Solution"), { target: { value: "int main(){}" } });
     await userEvent.click(within(b).getByRole("button", { name: "Run on every test" }));
     await waitFor(() => expect(api.checkProblem).toHaveBeenCalledWith("c1", "B", "cpp", "int main(){}"));
     expect(await within(b).findByText(/2 of 2 passed/)).toBeInTheDocument();
@@ -315,7 +315,7 @@ describe("a draft", () => {
     await step("Basics");
     await userEvent.click(screen.getByRole("button", { name: "Review & schedule" }));
     expect(await screen.findByRole("button", { name: /Schedule\. Needs two-step sign-in/ })).toBeDisabled();
-    expect(screen.getByText("Problem B is not checked against a reference solution")).toBeInTheDocument();
+    expect(screen.getByText("The start must be at least 30 minutes away")).toBeInTheDocument();
   });
 
   it("schedules from the last step and goes to the contest", async () => {

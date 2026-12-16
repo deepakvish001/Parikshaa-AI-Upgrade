@@ -230,11 +230,10 @@ describe("a proctored contest, from its draft to its published results", () => {
       expect(p.questionId).not.toContain("two-sum");
     }
 
-    // Not ready: the problems are not checked yet.
-    const notReady = await call("POST", `/contests/${contestId}/schedule`, owner);
-    expect(notReady.statusCode, notReady.payload).toBe(409);
-    expect(notReady.json()).toMatchObject({ error: "not_ready" });
-    expect((notReady.json() as { missing: { item: string }[] }).missing.map((m) => m.item)).toContain("problems_checked");
+    // A problem with tests is enough: no reference run is asked before scheduling (owner, 16 Dec).
+    const draftView = await ok<{ checklist: { item: string; ok: boolean }[] }>("GET", `/contests/${contestId}`, owner);
+    expect(draftView.checklist.find((c) => c.item === "problems_tested")?.ok).toBe(true);
+    expect(draftView.checklist.map((c) => c.item)).not.toContain("problems_checked");
 
     // A reference on every test: B's 150 stored tests reach the runner, at each language's own time limit, in requests of
     // at most 100 (no stop rule: a check runs every test, and the runner takes more than 100 only with a wallMs).

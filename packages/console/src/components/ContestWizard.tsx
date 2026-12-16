@@ -1153,7 +1153,7 @@ function Review({ form: f, contest, rules, dirty, onStep }: { form: Form; contes
   const rows: readonly (readonly [string, ReactNode, Step])[] = [
     ["Contest", `${f.title || "—"} · ${f.rated ? "Rated" : "Unrated"} · ${f.visibility === "listed" ? "Listed" : "By link only"}`, "basics"],
     ["When", f.startsAt === "" ? "—" : `${ist(fromIstInput(f.startsAt))} IST · ${lengthOf(whole(f.length) || 0)} · lobby ${f.lobbyMinutes} min before`, "basics"],
-    ["Problems", contest === null ? "Saved with the draft" : `${plural(contest.problems.length, "problem")}${contest.problems.some((x) => x.checkedAt === null) ? ", some not checked" : ""}`, "problems"],
+    ["Problems", contest === null ? "Saved with the draft" : `${plural(contest.problems.length, "problem")}${contest.problems.some((x) => x.testCount === 0) ? ", some without tests" : ""}`, "problems"],
     ["Scoring", `${f.scoring.toUpperCase()} · ${f.maxSubmitsPerProblem} submits a problem · ${f.languages.map((l) => LANGUAGE_NAMES[l] ?? l).join(", ")}`, "rules"],
     ["Proctoring", `${PRESET_WORDS[rules.presetOf(policy)]}: ${PRESET_LINES[rules.presetOf(policy)]}`, "proctoring"],
     ["Who", `${f.eligibility === "open" ? "Anyone signed in" : f.eligibility === "domains" ? "Some domains" : f.eligibility === "list" ? "A list of addresses" : "A class"}${f.adultsOnly ? " · 18+" : ""}`, "eligibility"],
@@ -1290,11 +1290,11 @@ function ProblemRow({
           {plural(p.testCount, "test")}
           {p.hinglish ? " · Hinglish" : ""}
         </span>
-        {p.checkedAt === null ? <span className="pill attention">Not checked</span> : <span className="pill ok">Checked {ist(p.checkedAt, "date")}</span>}
+        {p.checkedAt === null ? null : <span className="pill ok">Reference passed {ist(p.checkedAt, "date")}</span>}
         <span className="spacer" />
         {can.readContent ? (
-          <button type="button" className="secondary" onClick={() => setChecking(!checking)} aria-expanded={checking}>
-            Check
+          <button type="button" className="ghost" onClick={() => setChecking(!checking)} aria-expanded={checking}>
+            Try a solution (optional)
           </button>
         ) : null}
         {readOnly ? null : (
@@ -1378,7 +1378,7 @@ function Groups({ groups, tests, readOnly, onChange }: { groups: readonly Contes
   );
 }
 
-/** A reference solution run on every test in the judge: a problem is checked when it passes them all. */
+/** Optional: a solution run on every test in the judge, to see the tests behave. Scheduling never asks for it. */
 function CheckPanel({ api, contest, letter }: { api: ContestApi; contest: Contest; letter: string }) {
   const queryClient = useQueryClient();
   const [language, setLanguage] = useState(contest.languages[0] ?? "cpp");
@@ -1392,6 +1392,7 @@ function CheckPanel({ api, contest, letter }: { api: ContestApi; contest: Contes
   const r: ProblemCheck | undefined = run.data;
   return (
     <div className="ct-check-panel">
+      <p className="notice small">Optional. The problem&apos;s tests are enough to schedule; run a solution here only if you want to see them pass.</p>
       <div className="grid">
         <div className="field">
           <label htmlFor={`ct-check-lang-${letter}`}>Language</label>
@@ -1405,7 +1406,7 @@ function CheckPanel({ api, contest, letter }: { api: ContestApi; contest: Contes
         </div>
       </div>
       <div className="field">
-        <label htmlFor={`ct-check-src-${letter}`}>Reference solution</label>
+        <label htmlFor={`ct-check-src-${letter}`}>Solution</label>
         <textarea id={`ct-check-src-${letter}`} className="mono" value={source} onChange={(e) => setSource(e.target.value)} />
       </div>
       <button type="button" className="secondary" disabled={run.isPending || source.trim() === ""} onClick={() => run.mutate()}>

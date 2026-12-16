@@ -107,7 +107,7 @@ export function contest(overrides: Partial<Contest> = {}): Contest {
     registrations: { registered: 312, checked: 280, entered: 0, withdrawn: 4, disqualified: 0 },
     checklist: [
       { item: "problems", ok: true, message: "Two problems" },
-      { item: "problems_checked", ok: false, message: "Problem B is not checked against a reference solution" },
+      { item: "start_ahead", ok: false, message: "The start must be at least 30 minutes away" },
     ],
     minReviewers: 3,
     createdBy: "Asha",
