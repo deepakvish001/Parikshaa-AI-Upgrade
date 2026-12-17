@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from "react";
 import type { TrackItem } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
+import { countsToward } from "./courses.ts";
 import { BookOpen, CodeXml, icon, Lock, Search } from "./icons.tsx";
 import type { Tri } from "./screens.ts";
 import { stepPath } from "./sequence.ts";
@@ -66,7 +67,8 @@ export function LessonTree({ title, modules, here, track, course, la, onFollow }
   // The modules the learner opened or folded, away from where they start (the one on show open, the rest folded).
   const [flipped, setFlipped] = useState<ReadonlySet<number>>(() => new Set());
   const at = modules.findIndex((m) => m.items.some((i) => i.kind === here.kind && i.slug === here.slug));
-  const all = modules.flatMap((m) => m.items);
+  // Counted as the course's ring counts (courses.ts countsToward): lessons and code problems, never an MCQ.
+  const all = modules.flatMap((m) => m.items).filter(countsToward);
   const done = all.filter((i) => i.status === "done").length;
   const q = fold(query.trim());
   const shown = useMemo(() => modules.map((m) => (q === "" ? m.items : m.items.filter((i) => fold(i.title).includes(q)))), [modules, q]);
@@ -89,7 +91,8 @@ export function LessonTree({ title, modules, here, track, course, la, onFollow }
           const items = shown[mi]!;
           if (q !== "" && items.length === 0) return null;
           const open = q !== "" || (mi === at) !== flipped.has(mi);
-          const modDone = m.items.filter((i) => i.status === "done").length;
+          const counted = m.items.filter(countsToward);
+          const modDone = counted.filter((i) => i.status === "done").length;
           return (
             <li key={`${mi}-${m.title}`} className={mi === at ? "lt-mod lt-mod-here" : "lt-mod"}>
               <button
@@ -105,8 +108,8 @@ export function LessonTree({ title, modules, here, track, course, la, onFollow }
                   {m.title}
                 </span>
                 <span className="lt-mod-count">
-                  <span aria-hidden="true">{`${modDone}/${m.items.length}`}</span>
-                  <span className="ln-sr">{`, ${fill(t(LT.done), { done: modDone, total: m.items.length })}`}</span>
+                  <span aria-hidden="true">{`${modDone}/${counted.length}`}</span>
+                  <span className="ln-sr">{`, ${fill(t(LT.done), { done: modDone, total: counted.length })}`}</span>
                 </span>
               </button>
               <ol className="lt-items" id={`${id}-m${mi}`} hidden={!open}>

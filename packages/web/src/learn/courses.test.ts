@@ -153,7 +153,7 @@ describe("a course, from the track", () => {
     expect(cpp.stages.map((s) => s.stage.id)).toEqual(["S0", "S1", "S2", "S3"]);
     const [s0, s1, s2] = cpp.stages;
     expect(s0!.modules.map((m) => m.title)).toEqual(["How to learn", "First program and first mistakes"]);
-    expect([s0!.state, s0!.chapters, s0!.planned, s0!.done, s0!.total]).toEqual(["full", 5, 5, 5, 9]);
+    expect([s0!.state, s0!.chapters, s0!.planned, s0!.done, s0!.total]).toEqual(["full", 5, 5, 5, 8]);
     expect([s1!.state, s1!.chapters, s1!.planned]).toEqual(["partial", 1, 19]);
     expect(s2!.state).toBe("soon");
     expect(slugs(cpp)).toContain("hello-braces-cpp");
@@ -161,7 +161,8 @@ describe("a course, from the track", () => {
     expect(slugs(cpp)).toEqual(expect.arrayContaining(["hello-name", "hello-check", "debug-line-left", "marks-total"]));
     expect(slugs(cpp)).not.toContain("prefix-sums");
     expect(cpp.other).toEqual([]);
-    expect([cpp.done, cpp.total, cpp.lessons, cpp.problems]).toEqual([5, 11, 6, 5]);
+    // The choice question shows (a quiz) but counts neither as a problem nor in done-of-total (owner, 17 Dec 2026).
+    expect([cpp.done, cpp.total, cpp.lessons, cpp.problems]).toEqual([5, 10, 6, 4]);
     expect(cpp.next?.item.slug).toBe("hello-check");
   });
 
@@ -169,7 +170,7 @@ describe("a course, from the track", () => {
     const java = courseOf(TRACK, def("java"));
     expect(slugs(java)).toContain("hello-braces-java");
     expect(slugs(java)).not.toContain("hello-braces-cpp");
-    expect([java.stages[0]!.done, java.stages[0]!.total]).toEqual([4, 9]);
+    expect([java.stages[0]!.done, java.stages[0]!.total]).toEqual([4, 8]);
     expect(java.next?.item.slug).toBe("hello-braces-java");
   });
 
@@ -192,7 +193,7 @@ describe("a course, from the track", () => {
     const track = courseOf(TRACK, def("track-cpp"));
     expect(track.stages).toHaveLength(13);
     expect(track.stages[8]!.state).toBe("soon");
-    expect(track.total).toBe(14);
+    expect(track.total).toBe(13);
   });
 
   it("with no course is the whole track in every language, every module after no stage", () => {
@@ -201,7 +202,7 @@ describe("a course, from the track", () => {
     expect(all.course).toBeNull();
     expect(all.stages).toEqual([]);
     expect(slugs(all)).toEqual(expect.arrayContaining(["hello-braces-cpp", "hello-braces-java", "java-interview-deep-dive"]));
-    expect(all.total).toBe(17);
+    expect(all.total).toBe(16);
     expect(courseModules(TRACK, def("track-java")).map((m) => [m.title, m.stage])).toEqual([
       ["How to learn", 0],
       ["First program and first mistakes", 0],
@@ -225,7 +226,7 @@ describe("a course, from the track", () => {
     expect(liveCourses(listed(TRACK)).map((c) => c.course.id)).toEqual(["track-cpp", "track-java", "cpp", "java", "dsa-cpp", "dsa-java"]);
     const early = { ...TRACK, modules: TRACK.modules.slice(0, 3) };
     expect(liveCourses(listed(early)).map((c) => c.course.id)).toEqual(["track-cpp", "track-java", "cpp", "java"]);
-    expect(liveCourses(listed(TRACK)).find((c) => c.course.id === "cpp")?.view.total).toBe(11);
+    expect(liveCourses(listed(TRACK)).find((c) => c.course.id === "cpp")?.view.total).toBe(10);
     expect(liveCourses(null)).toEqual([]);
     expect(liveCourses(listed({ ...TRACK, modules: [] }))).toEqual([]);
     expect(liveCourses(TRACK)).toEqual([]);
@@ -235,7 +236,9 @@ describe("a course, from the track", () => {
     const held = courseTrack(TRACK, def("cpp"));
     expect(held.modules.map((m) => m.title)).toEqual(["How to learn", "First program and first mistakes", "Storing, reading and calculating data"]);
     expect(held.modules[1]!.items.map((x) => x.slug)).not.toContain("hello-braces-java");
-    expect([held.items, held.done, held.modules[1]!.done]).toEqual([11, 5, 3]);
+    // The course's ring and a lesson's contents count alike: 10 (the choice question not counted), as courseOf says.
+    expect([held.items, held.done, held.modules[1]!.done]).toEqual([10, 5, 3]);
+    expect(held.items).toBe(courseOf(TRACK, def("cpp")).total);
     const old = { kind: "problem" as const, slug: "x", title: "X", difficulty: null, estMinutes: 1, status: null, locked: false };
     expect(inLanguage(old, "java")).toBe(true);
     expect(inLanguage({ ...old, languages: ["cpp"] }, "java")).toBe(false);

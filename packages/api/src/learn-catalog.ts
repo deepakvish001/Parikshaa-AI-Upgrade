@@ -79,6 +79,13 @@ interface Tree {
 type TrackView = Awaited<ReturnType<PrepService["track"]>>;
 type Item = TrackView["modules"][number]["items"][number] & Pick<ItemView, "quiz">;
 
+/**
+ * What Learn counts (owner, 17 Dec 2026): a lesson, and a code problem. An MCQ (or numeric) problem is a quiz: it
+ * shows and can be done, but never counts as a problem, nor in a course's or a sheet's done-of-total.
+ */
+export const isCodeProblem = (i: { readonly kind: string; readonly languages: readonly string[] }): boolean => i.kind === "problem" && i.languages.length > 0;
+export const countsToward = (i: { readonly kind: string; readonly languages: readonly string[] }): boolean => i.kind === "lesson" || isCodeProblem(i);
+
 interface Reading {
   readonly textLang?: TextLanguage | undefined;
   /** A sheet's code language as the learner asks it (`?lang=`): a course keeps its own. */
@@ -221,8 +228,9 @@ export class LearnCatalog {
       sections,
       modules: modules.length,
       lessons: items.filter((i) => i.kind === "lesson").length,
-      problems: items.filter((i) => i.kind === "problem").length,
-      quizzes: items.reduce((n, i) => n + (i.quiz ?? 0), 0),
+      problems: items.filter(isCodeProblem).length,
+      // A lesson's quiz questions, and an MCQ placed as an item of its own: both quizzes, neither a problem.
+      quizzes: items.reduce((n, i) => n + (i.quiz ?? 0), 0) + items.filter((i) => i.kind === "problem" && !isCodeProblem(i)).length,
       minutes: meta.stats.minutes ?? items.reduce((n, i) => n + i.estMinutes, 0),
     };
     const text = catalogText({ ...node, translations: readCatalogTranslations(node.translations, node.textLanguage) }, reading.textLang ?? null);
@@ -238,7 +246,7 @@ export class LearnCatalog {
       badge: meta.badge,
       track: source?.track ?? null,
       stats,
-      progress: learner === null ? null : { done: items.filter((i) => i.status === "done").length, total: items.length },
+      progress: learner === null ? null : { done: items.filter((i) => countsToward(i) && i.status === "done").length, total: items.filter(countsToward).length },
       live: items.length > 0,
       textLanguage: text.textLanguage,
       textLanguages: text.textLanguages,
@@ -368,7 +376,7 @@ export class LearnCatalog {
       tier: sheetTier({ tier: own.tier, difficulty: i.difficulty }, meta.levels),
       extras: own.extras,
     });
-    const tally = (items: readonly { status: string | null }[]) => ({ done: items.filter((i) => i.status === "done").length, total: items.length });
+    const tally = (items: readonly SheetItem[]) => ({ done: items.filter((i) => countsToward(i) && i.status === "done").length, total: items.filter(countsToward).length });
     const subsectionsOf = (list: readonly PlacedModule[], prefix: string) =>
       list.map((m, k) => {
         const items = m.items.map((i) => itemOf(i));

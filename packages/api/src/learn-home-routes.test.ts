@@ -190,6 +190,7 @@ describe("GET /counts and /topics", () => {
     const curated = (await app.inject({ method: "GET", url: `${S}/topics` })).json() as { topics: { tag: string; label: string }[] };
     expect(curated.topics).toEqual([expect.objectContaining({ tag: "dp", label: "DP first", problems: 1 })]);
     const counts = (await app.inject({ method: "GET", url: `${S}/counts` })).json() as Record<string, number | null>;
-    expect(counts).toMatchObject({ problems: 2, learners: null, plans: null });
+    // Both problems here are MCQs: quizzes, not problems (owner, 17 Dec 2026), so none to count (null, under the floor).
+    expect(counts).toMatchObject({ problems: null, learners: null, plans: null });
   });
 });
