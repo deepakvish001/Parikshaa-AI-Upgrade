@@ -54,6 +54,18 @@ afterEach(() => {
 });
 
 describe("search", () => {
+  it("opens on a problem's focus screen too, and Escape closes it there", async () => {
+    window.history.replaceState(null, "", `/practice/${SITE}/problems/two-sum`);
+    const { unmount } = renderLearn();
+    await screen.findByRole("heading", { level: 1, name: "Two sum" });
+    const { dialog, box } = await open();
+    expect(dialog).toBeInTheDocument();
+    await waitFor(() => expect(box).toHaveFocus());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Search and go" })).not.toBeInTheDocument());
+    unmount();
+  });
+
   it("finds courses, lessons, problems, topics and companies under their headings, and the arrows run through them all", async () => {
     const { container, unmount } = renderLearn();
     const { dialog, box } = await open();

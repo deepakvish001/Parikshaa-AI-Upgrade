@@ -1,16 +1,17 @@
 import { onlineManager } from "@tanstack/react-query";
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { useRef } from "react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Lesson } from "../practice/client.ts";
 import { DRY_RUN_FIXTURES } from "@parikshaa/brand/dryrun-fixtures";
 import { DSA, fakeApi, inTextLang, renderLearn, SESSION, SITE, visualDoc, visualOf, type FakeApi } from "./fake-api.tsx";
-import { ideaProblems, interviewLead, LL, rightOptions, safeVideo, SAVED_LESSONS, savedLessons } from "./LearnLesson.tsx";
+import { ideaProblems, interviewLead, LL, rightOptions, safeVideo, SAVED_LESSONS, savedLessons, useSections } from "./LearnLesson.tsx";
 import { LT } from "./lesson-tree.tsx";
 import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
 import { setReadingOn, TEXT_KEY } from "./text-lang.ts";
-import { TOC } from "./toc.tsx";
+import { goTo, TOC } from "./toc.tsx";
 import { fill } from "./text.ts";
 
 /**
@@ -856,5 +857,46 @@ describe("three panes: the contents, the lesson with its video and foot, and \"O
       document.documentElement.setAttribute("data-theme", theme);
       expect(await violations(container)).toEqual([]);
     }
+  });
+});
+
+describe("the lesson's sections (useSections)", () => {
+  function Paper() {
+    const box = useRef<HTMLDivElement>(null);
+    const sections = useSections(box);
+    return (
+      <div ref={box}>
+        <div className="ll-body" />
+        <p>{sections.map((x) => x.title).join(", ")}</p>
+      </div>
+    );
+  }
+  const draw = (body: Element) => {
+    const text = document.createElement("div");
+    text.className = "markdown";
+    text.innerHTML = "<p>Intro</p><h2>The loop</h2><p>One</p><h2>Why it stops</h2><p>Two</p>";
+    body.replaceChildren(text);
+  };
+
+  it("keeps the focus on its heading when the text is drawn again (Run's chunk arriving swaps it)", async () => {
+    const { container } = render(<Paper />);
+    const body = container.querySelector(".ll-body")!;
+    act(() => draw(body));
+    await screen.findByText("The loop, Why it stops");
+    act(() => goTo("ll-s-2"));
+    expect(document.activeElement).toHaveTextContent("Why it stops");
+    // The same text, new elements: the focus goes to the new heading, not the page's body.
+    act(() => draw(body));
+    await waitFor(() => expect(document.activeElement?.id).toBe("ll-s-2"));
+    expect(document.activeElement).toHaveTextContent("Why it stops");
+    expect(document.activeElement!.isConnected).toBe(true);
+    // Focus elsewhere: a text drawn again leaves it there.
+    const other = document.createElement("button");
+    document.body.append(other);
+    act(() => other.focus());
+    act(() => draw(body));
+    await waitFor(() => expect(document.getElementById("ll-s-2")?.isConnected).toBe(true));
+    expect(document.activeElement).toBe(other);
+    other.remove();
   });
 });

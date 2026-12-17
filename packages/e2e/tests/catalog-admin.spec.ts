@@ -16,6 +16,9 @@ test.skip(({ browserName }) => browserName !== "chromium", "The builder's rules 
 const unique = () => Math.random().toString(36).slice(2, 8);
 
 async function seriousOrCritical(page: Page): Promise<string[]> {
+  // From the top of the page: the console's top bar is sticky, and axe counts a control scrolled under it (where the
+  // last click left the page) as too small a target, whatever the page itself is like.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
   return result.violations

@@ -257,6 +257,9 @@ describe("an item's page", () => {
     const preview = container.querySelector("[data-content]")!;
     expect(preview).toHaveAttribute("lang", "en");
     expect(preview).toHaveTextContent("How many mangoes in all?");
+    // It scrolls, so the keyboard reaches it, under a name.
+    expect(screen.getByRole("region", { name: "Preview, English" })).toBe(preview);
+    expect(preview).toHaveAttribute("tabindex", "0");
     await userEvent.click(screen.getByRole("radio", { name: "Hinglish" }));
     expect(preview).toHaveAttribute("lang", "hi-Latn");
     expect(preview).toHaveTextContent("Kul kitne aam hain?");

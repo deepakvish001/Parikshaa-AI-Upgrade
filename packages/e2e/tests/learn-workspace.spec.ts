@@ -250,7 +250,7 @@ test("the code pane's tools on a laptop: code tabs, re-indent, the Tests tab, se
   // The Tests tab: each example's pass or fail from the last Run.
   await page.getByRole("tab", { name: "Tests" }).click();
   const tests = page.getByRole("tabpanel", { name: "Tests" });
-  await expect(tests.getByText("Pass")).toHaveCount(2);
+  await expect(tests.getByText("Pass", { exact: true })).toHaveCount(2);
   await expect(tests.getByText("Submit to see how many hidden tests pass. Their inputs stay hidden.")).toBeVisible();
 
   // Re-indent; the editor's settings on this device (Escape closes them).
@@ -264,7 +264,7 @@ test("the code pane's tools on a laptop: code tabs, re-indent, the Tests tab, se
   expect(await page.evaluate(() => localStorage.getItem("parikshaa.learn.editor"))).toContain("18");
 
   // A like, and taking it back (counts show only at the site's floor, so none here).
-  const like = page.getByRole("button", { name: "Like" });
+  const like = page.getByRole("button", { name: "Like", exact: true });
   await like.click();
   await expect(like).toHaveAttribute("aria-pressed", "true");
   await like.click();

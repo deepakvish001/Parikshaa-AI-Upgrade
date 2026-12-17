@@ -607,7 +607,7 @@ function Bank({
   );
 }
 
-/** The learner's problems by level: a ring with each level's share in words (the progress API, by subject). */
+/** The learner's problems by level: a ring with each level's share in words (the progress API's totals, as the bank lists them). */
 function ProgressCard({ levels }: { readonly levels: LevelNames }) {
   const progress = useProgress();
   const id = useId();
@@ -632,8 +632,8 @@ function ProgressCard({ levels }: { readonly levels: LevelNames }) {
       </p>
     );
   }
-  const split = progress.data.bySubject?.dsa ?? { solved: progress.data.solved, available: progress.data.available };
-  const { solved, available } = split;
+  // Every problem the bank lists (code, MCQ and SQL alike), not only DSA: a bank of MCQs alone still has its ring.
+  const { solved, available } = progress.data;
   if (available.total === 0) return null;
   const label = PV.ring;
   return (

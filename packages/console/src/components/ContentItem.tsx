@@ -246,7 +246,8 @@ export function ContentItem({
           <span className="notice">{LANGUAGE_NAMES[own] ?? own} only: no Hinglish yet</span>
         )}
       </div>
-      <div className="content-preview" data-content lang={shown}>
+      {/* It scrolls past 32rem, so the keyboard can reach it (axe: scrollable-region-focusable). */}
+      <div className="content-preview" data-content lang={shown} tabIndex={0} role="region" aria-label={`Preview, ${LANGUAGE_NAMES[shown] ?? shown}`}>
         <Markdown source={previewOf(d.item, shown)} headingBase={3} />
       </div>
 

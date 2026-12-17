@@ -354,6 +354,13 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
     ) : null;
   const noticeLine = <NoticeLine notice={notice} onDismiss={() => setNotice(null)} />;
 
+  // Ctrl+K opens the same search on a problem's focus screen as in the shell.
+  const searchDialog = search ? (
+    <Suspense fallback={null}>
+      <SearchDialog nav={nav} onClose={() => setSearch(false)} />
+    </Suspense>
+  ) : null;
+
   const focus = route === null ? null : FOCUS.exec(route);
   if (focus !== null) {
     return (
@@ -375,6 +382,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
               <FocusWorkspace key={focus[1]} slug={focus[1]!} from={from} launch={launch} ai={ai} setAi={setAi} />
             </Suspense>
           </main>
+          {searchDialog}
         </div>
       </LearnProvider>
     );
@@ -448,11 +456,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
         {ai ? <SahayakPane phone={phone} about={about ?? here} onClose={() => setAi(false)} /> : null}
         {phone ? <BottomTabs route={place} launch={launch} nav={nav} ai={ai} toggleAi={() => setAi((open) => !open)} more={more} openMore={() => setMore(true)} /> : null}
         {more ? <MoreSheet route={place} nav={nav} onClose={() => setMore(false)} /> : null}
-        {search ? (
-          <Suspense fallback={null}>
-            <SearchDialog nav={nav} onClose={() => setSearch(false)} />
-          </Suspense>
-        ) : null}
+        {searchDialog}
       </div>
     </LearnProvider>
   );

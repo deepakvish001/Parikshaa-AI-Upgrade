@@ -406,6 +406,13 @@ export function useSections(box: RefObject<HTMLElement | null>): readonly TocEnt
   useEffect(() => {
     const root = box.current;
     if (root === null) return undefined;
+    // The section heading that has the focus ("On this page" gave it), so that a text drawn again (Run's chunk
+    // arriving swaps the whole text) gives the focus to its new heading, not to the page's body.
+    let held: string | null = null;
+    const onFocus = (event: FocusEvent) => {
+      const at = event.target;
+      held = at instanceof HTMLElement && at.tagName === "H2" && /^ll-s-\d+$/.test(at.id) && root.contains(at) ? at.id : null;
+    };
     const read = () => {
       const text = root.querySelector(".ll-body > .markdown");
       const found = text === null ? [] : [...text.querySelectorAll<HTMLElement>(":scope > h2")];
@@ -414,12 +421,22 @@ export function useSections(box: RefObject<HTMLElement | null>): readonly TocEnt
         if (h.id !== id) h.id = id;
         return { id, n: i + 1, title: (h.textContent ?? "").replace(/\s+/g, " ").trim(), parts: [] };
       });
+      const lost = document.activeElement === null || document.activeElement === document.body;
+      const again = held === null || !lost ? null : (found.find((h) => h.id === held) ?? null);
+      if (again !== null) {
+        if (!again.hasAttribute("tabindex")) again.tabIndex = -1;
+        again.focus({ preventScroll: true });
+      }
       setEntries((was) => (sameEntries(was, next) ? was : next));
     };
     read();
     const watch = new MutationObserver(read);
     watch.observe(root, { childList: true, subtree: true, characterData: true });
-    return () => watch.disconnect();
+    document.addEventListener("focusin", onFocus);
+    return () => {
+      watch.disconnect();
+      document.removeEventListener("focusin", onFocus);
+    };
   }, [box]);
   return entries;
 }
