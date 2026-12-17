@@ -65,7 +65,13 @@ async function signIn(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
 }
 
-const nav = (page: Page, name: string) => page.getByRole("navigation", { name: "Account" }).getByRole("button", { name, exact: true }).click();
+/** On a phone the sidebar is a closed drawer: open it with Menu first (choosing a page closes it again). */
+async function nav(page: Page, name: string) {
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole("navigation", { name: "Account" }).getByRole("button", { name, exact: true }).click();
+  await expect(page.locator(".shell.drawer-open")).toHaveCount(0);
+}
 
 /**
  * Fonts in, nothing moving, and what depends on the clock worded the same
