@@ -1,5 +1,7 @@
 import { DSA_STARTER } from "./content/dsa-starter.js";
 import type { ContestService } from "./contest.js";
+import { CONTEST_MCQ_PICTURES, CONTEST_MCQ_SEED } from "./content/contest-mcqs.js";
+import type { ContestMcqService } from "./contest-mcq.js";
 import type { Actor } from "./staff-auth.js";
 
 /**
@@ -21,6 +23,8 @@ export interface SeedPlan {
   /** The list of addresses who alone may take it (they are invited when it is scheduled); absent: open to the site. */
   readonly emails?: readonly string[];
   readonly points?: number;
+  /** contest CB: add the 15 seed MCQs (content/contest-mcqs.ts) after the problems; then problems may be none. */
+  readonly mcqs?: boolean;
 }
 
 export interface SeedDeps {
@@ -29,12 +33,17 @@ export interface SeedDeps {
   readonly contests: Pick<ContestService, "create" | "addProblems" | "checkProblem">;
   /** A reference solution for a problem by its address; null when there is none (the problem stays unchecked). */
   readonly reference?: (slug: string) => { readonly language: string; readonly source: string } | null;
+  /** contest CB: the MCQs' service, and where a picture is uploaded (its SHA-256 back). Needed with `plan.mcqs`. */
+  readonly mcqs?: Pick<ContestMcqService, "replace">;
+  readonly upload?: (png: Buffer) => Promise<string>;
 }
 
 export interface SeedResult {
   readonly id: string;
   readonly slug: string;
   readonly problems: readonly { readonly letter: string; readonly slug: string; readonly checked: boolean; readonly passed: number; readonly total: number; readonly note?: string }[];
+  /** contest CB: how many MCQs were added. */
+  readonly mcqs?: number;
 }
 
 /** The dsa-starter pack's own Python references, by address (packs.ts): the five suggested problems have one each. */
@@ -46,7 +55,7 @@ export const dsaStarterReference = (slug: string): { language: string; source: s
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 export async function seedContest(actor: Actor, deps: SeedDeps, plan: SeedPlan): Promise<SeedResult> {
-  if (plan.problems.length === 0 || plan.problems.length > 26) throw new Error("Give between 1 and 26 problems");
+  if ((plan.problems.length === 0 && plan.mcqs !== true) || plan.problems.length > 26) throw new Error("Give between 1 and 26 problems");
   const bank = new Map((await deps.problems()).map((p) => [p.slug, p]));
   const chosen = plan.problems.map((slug) => {
     const found = bank.get(slug);
@@ -66,11 +75,13 @@ export async function seedContest(actor: Actor, deps: SeedDeps, plan: SeedPlan):
     languages: [...plan.languages],
     ...(plan.emails === undefined ? {} : { eligibility: { kind: "list" as const, emails: [...plan.emails] } }),
   });
-  await deps.contests.addProblems(
-    actor,
-    draft.id,
-    chosen.map((p, i) => ({ problemId: p.id, letter: LETTERS[i]!, points: plan.points ?? 100 })),
-  );
+  if (chosen.length > 0) {
+    await deps.contests.addProblems(
+      actor,
+      draft.id,
+      chosen.map((p, i) => ({ problemId: p.id, letter: LETTERS[i]!, points: plan.points ?? 100 })),
+    );
+  }
   const problems: SeedResult["problems"][number][] = [];
   for (const [i, p] of chosen.entries()) {
     const letter = LETTERS[i]!;
@@ -82,5 +93,15 @@ export async function seedContest(actor: Actor, deps: SeedDeps, plan: SeedPlan):
     const check = await deps.contests.checkProblem(actor, draft.id, letter, reference);
     problems.push({ letter, slug: p.slug, checked: check.checkedAt !== null, passed: check.passed, total: check.total });
   }
-  return { id: draft.id, slug: plan.slug, problems };
+  let mcqs: number | undefined;
+  if (plan.mcqs === true) {
+    if (deps.mcqs === undefined || deps.upload === undefined) throw new Error("This build cannot add MCQs");
+    const items = [];
+    for (const [i, draftMcq] of CONTEST_MCQ_SEED.entries()) {
+      const picture = CONTEST_MCQ_PICTURES[i];
+      items.push({ draft: picture === undefined ? draftMcq : { ...draftMcq, images: [{ media: await deps.upload(picture.png()), alt: picture.alt }] } });
+    }
+    mcqs = (await deps.mcqs.replace(actor, draft.id, items)).mcqs.length;
+  }
+  return { id: draft.id, slug: plan.slug, problems, ...(mcqs === undefined ? {} : { mcqs }) };
 }

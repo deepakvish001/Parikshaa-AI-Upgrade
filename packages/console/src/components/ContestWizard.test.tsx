@@ -201,6 +201,25 @@ describe("a draft", () => {
     expect(api.update.mock.calls[0]![1]).toMatchObject({ preset: "custom", proctoring: { identity: false, browserEvents: false, fullscreen: { enforce: true, autoSubmitAfter: 2 } } });
   });
 
+  it("says the multiple-choice questions are shuffled only once the contest has some", async () => {
+    const line = "Each candidate gets the multiple-choice questions in an order of their own.";
+    const none = fakeApi();
+    const first = renderWith(<ContestWizard rules={RULES} api={none} client={fakeClient()} can={canFor("owner")} contestId="c1" onClose={vi.fn()} />);
+    await step("Basics");
+    await userEvent.click(screen.getByRole("button", { name: "Rules & proctoring" }));
+    await userEvent.click(within(await screen.findByRole("radiogroup", { name: "Level" })).getByRole("radio", { name: /^Classroom/ }));
+    await waitFor(() => expect(none.mcqs).toHaveBeenCalled());
+    expect(screen.queryByText(line)).toBeNull();
+    first.unmount();
+
+    const some = fakeApi({ mcqs: async () => ({ mcqs: [{ id: "q_1", stem: "Which?", options: ["a", "b"], correct: [0], marks: 1 }], locked: false }) });
+    renderWith(<ContestWizard rules={RULES} api={some} client={fakeClient()} can={canFor("owner")} contestId="c1" onClose={vi.fn()} />);
+    await step("Basics");
+    await userEvent.click(screen.getByRole("button", { name: "Rules & proctoring" }));
+    await userEvent.click(within(await screen.findByRole("radiogroup", { name: "Level" })).getByRole("radio", { name: /^Classroom/ }));
+    expect(await screen.findByText(line)).toBeInTheDocument();
+  });
+
   it("offers a Classroom level: no camera, a start PIN, tab switches that submit, and the room's network in one click", async () => {
     const api = fakeApi();
     const client = fakeClient();

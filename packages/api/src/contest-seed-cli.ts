@@ -1,7 +1,7 @@
 import { parseArgs } from "node:util";
 import type Anthropic from "@anthropic-ai/sdk";
 import { runnerFromEnv } from "@parikshaa/runner";
-import { connect, PracticeStore, practiceStaff } from "@parikshaa/store";
+import { connect, PracticeStore, practiceStaff, QuestionMedia, staffScope } from "@parikshaa/store";
 import { assemble } from "./assemble.js";
 import { seedContest } from "./contest-seed.js";
 import { judgeSettingsFromEnv } from "./judge-queue.js";
@@ -16,7 +16,10 @@ import { testsStorageFromEnv } from "./storage.js";
  *   node packages/api/dist/contest-seed-cli.js --site demo --as owner@parikshaa.org \
  *     --slug dsa-cup-1 --title "DSA Cup 1" --starts-at 2026-12-16T14:30:00+05:30 --minutes 90 \
  *     --problems range-sum-queries,pairs-with-target-sum,longest-window-under-budget,subarrays-summing-to-k,count-inversions \
- *     [--emails a@x.in,b@y.in] [--preset standard|strict] [--languages python,cpp,java]
+ *     [--emails a@x.in,b@y.in] [--preset standard|strict] [--languages python,cpp,java] [--mcqs]
+ *
+ * `--mcqs` adds the 15 test MCQs (content/contest-mcqs.ts; three with a picture, uploaded here) after the problems;
+ * with it `--problems` may be left out, for a contest of MCQs alone.
  *
  * On the API's machine, inside the running API's container with its environment (the runtime role's DATABASE_URL, the
  * runner, the test bucket and the keys main.ts reads): `cd ~/parikshaa && sudo docker compose --env-file
@@ -39,6 +42,7 @@ const { values } = parseArgs({
     emails: { type: "string" },
     preset: { type: "string", default: "standard" },
     languages: { type: "string", default: "python,cpp,java" },
+    mcqs: { type: "boolean", default: false },
   },
 });
 
@@ -57,7 +61,7 @@ const minutes = Number.parseInt(values.minutes!, 10);
 if (!(minutes >= 15 && minutes <= 24 * 60)) fail("--minutes is between 15 and 1440");
 if (values.preset !== "standard" && values.preset !== "strict") fail("--preset is standard or strict");
 const problems = list(values.problems);
-if (problems.length === 0) fail("--problems is required: practice addresses, comma separated");
+if (problems.length === 0 && values.mcqs !== true) fail("--problems is required (practice addresses, comma separated), or --mcqs");
 const emails = values.emails === undefined ? undefined : list(values.emails);
 
 const sql = connect(env("DATABASE_URL"), { max: 2 });
@@ -83,7 +87,12 @@ try {
   const actor: Actor = { kind: "user", id: user.id, orgId: user.orgId, role: user.role, name: user.name, email: user.email };
   const made = await seedContest(
     actor,
-    { problems: () => practice.problems(practiceStaff(site.orgId)), contests: contest },
+    {
+      problems: () => practice.problems(practiceStaff(site.orgId)),
+      contests: contest,
+      ...(contests.mcq === undefined ? {} : { mcqs: contests.mcq }),
+      upload: async (png) => (await new QuestionMedia(sql).add(staffScope(site.orgId), png)).media,
+    },
     {
       slug: values.slug ?? fail("--slug is required"),
       title: values.title ?? fail("--title is required"),
@@ -94,10 +103,12 @@ try {
       languages: list(values.languages),
       preset: values.preset as "standard" | "strict",
       ...(emails === undefined ? {} : { emails }),
+      mcqs: values.mcqs === true,
     },
   );
   process.stdout.write(`draft ${made.slug} (${made.id}) on ${siteSlug}\n`);
   for (const p of made.problems) process.stdout.write(`  ${p.letter} ${p.slug}: ${p.checked ? "checked" : "NOT checked"} ${p.passed}/${p.total}${p.note === undefined ? "" : ` (${p.note})`}\n`);
+  if (made.mcqs !== undefined) process.stdout.write(`  ${made.mcqs} MCQs added\n`);
   process.stdout.write("Next: Console → Contests → this contest → Schedule (two-step sign-in).\n");
 } catch (error) {
   fail(error instanceof Error ? error.message : String(error));

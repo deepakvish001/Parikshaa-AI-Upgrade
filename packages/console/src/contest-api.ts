@@ -869,4 +869,77 @@ export class ContestApi {
   deleteExport(contestId: string, jobId: string): Promise<void> {
     return this.#delete(this.#path(contestId, `/exports/${encodeURIComponent(jobId)}`));
   }
+
+  // ---- contest CB (MCQs) ----
+  /** The contest's MCQs, key and all, and whether the lobby has fixed them. */
+  mcqs(contestId: string): Promise<McqList> {
+    return this.#client.request<McqList>(this.#path(contestId, "/mcqs"));
+  }
+
+  /** Replace the list, in order: keep ({ id }), write ({ draft }) or copy a practice MCQ ({ problemId }). */
+  setMcqs(contestId: string, items: readonly McqItem[]): Promise<McqList> {
+    return this.#put<McqList>(this.#path(contestId, "/mcqs"), { mcqs: items });
+  }
+
+  /** Practice MCQs that may be copied in. */
+  async mcqBank(): Promise<readonly BankMcq[]> {
+    return (await this.#client.request<{ questions: readonly BankMcq[] }>("/contests/mcq-bank")).questions;
+  }
+
+  /** Each entrant's MCQ marks, best first. */
+  mcqResults(contestId: string): Promise<McqResults> {
+    return this.#client.request<McqResults>(this.#path(contestId, "/mcq-results"));
+  }
+
+  /** The same as CSV. */
+  mcqResultsCsv(contestId: string): Promise<Blob> {
+    return this.#client.download(this.#path(contestId, "/mcq-results.csv"));
+  }
+  // ---- end contest CB ----
 }
+
+// ---- contest CB (MCQs) ----
+export interface McqImage {
+  readonly media: string;
+  readonly alt: string;
+}
+
+export interface McqDraft {
+  readonly stem: string;
+  readonly options: readonly string[];
+  readonly correct: readonly number[];
+  readonly points: number;
+  readonly negativeMarks: number;
+  readonly partialCredit: boolean;
+  readonly multiple: boolean;
+  readonly shuffleOptions: boolean;
+  readonly images: readonly McqImage[];
+}
+
+export interface StaffMcq extends McqDraft {
+  readonly id: string;
+}
+
+export interface McqList {
+  readonly mcqs: readonly StaffMcq[];
+  readonly locked: boolean;
+}
+
+export type McqItem = { readonly id: string; readonly draft?: McqDraft } | { readonly draft: McqDraft } | { readonly problemId: string };
+
+export interface BankMcq {
+  readonly id: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly published: boolean;
+  readonly stem: string;
+  readonly options: number;
+  readonly points: number;
+}
+
+export interface McqResults {
+  readonly maxScore: number;
+  readonly questions: number;
+  readonly rows: readonly { readonly attemptId: string; readonly displayName: string; readonly email: string; readonly setAside: string | null; readonly score: number; readonly answered: number; readonly right: number }[];
+}
+// ---- end contest CB ----

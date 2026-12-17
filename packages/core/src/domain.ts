@@ -118,6 +118,12 @@ export interface McqQuestion extends QuestionBase {
   readonly partialCredit?: boolean;
   /** Marks taken away for a wrong answer. Leaving it unanswered costs nothing. */
   readonly negativeMarks?: number;
+  /**
+   * A contest's mcq (core contest-mcq.ts): show its options in an order of each attempt's own. The answer is still
+   * the options' original positions, so it means the same whatever order a candidate saw. False: as written ("All
+   * of the above" last).
+   */
+  readonly shuffleOptions?: boolean;
 }
 
 export interface ShortQuestion extends QuestionBase {

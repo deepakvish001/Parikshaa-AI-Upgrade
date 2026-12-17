@@ -189,6 +189,7 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "contest.created": "made a proctored contest",
   "contest.changed": "changed a proctored contest",
   "contest.problems_changed": "changed a contest's problems",
+  "contest.mcqs_changed": "changed a contest's MCQs",
   "contest.scheduled": "scheduled a proctored contest",
   "contest.unscheduled": "unscheduled a proctored contest",
   "contest.invited": "invited a proctored contest's list of addresses",

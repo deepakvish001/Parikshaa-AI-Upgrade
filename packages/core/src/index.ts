@@ -15,6 +15,9 @@ export * from "./timeline.js";
 export * from "./text-language.js";
 export * from "./content-markers.js";
 export * from "./contest.js";
+// ---- contest CB (MCQs) ----
+export * from "./contest-mcq.js";
+// ---- end contest CB ----
 export * from "./integrity.js";
 export * from "./learn-config.js";
 export * from "./learn-catalog.js";

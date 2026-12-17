@@ -1282,6 +1282,30 @@ export class ExamService {
     };
   }
 
+  // ---- contest CB (MCQs) ----
+  /**
+   * A contest mcq's answer (core contest-mcq.ts): only once the contest has started, only for an mcq on this attempt's
+   * paper, and with the same checks as any answer (state, pause, deadline). Recorded on the attempt's ledger.
+   */
+  async contestMcqAnswer(access: CandidateAccess, questionId: QuestionId, answer: string): Promise<void> {
+    const context = await this.#context(candidateOf(access), access.attemptId);
+    if (!isContestExam(context.definition)) throw new AttemptError("invalid_state", "This attempt is not a proctored contest's");
+    await this.#refuseBeforeStart(access.orgId, context.definition);
+    const question = context.exam.questions.find((q) => q.id === questionId);
+    if (question?.kind !== "mcq") throw new AttemptError("unknown_question", `Question ${questionId} is not an mcq on this paper`);
+    await this.#commit(access, questionId, answer, { loaded: context });
+  }
+
+  /** A contest attempt's last answer to each question, as its ledger has them (staff and the attempt alike read it). */
+  async contestAnswers(access: CandidateAccess): Promise<ReadonlyMap<string, string>> {
+    const context = await this.#context(candidateOf(access), access.attemptId);
+    if (!isContestExam(context.definition)) throw new AttemptError("invalid_state", "This attempt is not a proctored contest's");
+    const out = new Map<string, string>();
+    for (const r of context.projection.attempt.responses) out.set(r.questionId, r.answer);
+    return out;
+  }
+  // ---- end contest CB ----
+
   /** The checks every contest Run and Submit makes, in the order a page meets them (§5.2, §5.6, §5.7). */
   async #contestCode(access: CandidateAccess, questionId: QuestionId, language: string): Promise<{ context: AttemptContext; question: CodeQuestion }> {
     const scope = candidateOf(access);

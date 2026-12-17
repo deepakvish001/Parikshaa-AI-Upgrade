@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Search } from "lucide-react";
 import { Dialog, useToast } from "@parikshaa/brand/ui";
@@ -30,6 +30,9 @@ import { Checklist, ContestStateBadge, failureText, Gate, ist, lengthOf, NEEDS, 
  *
  * The phone camera (Maximum, lane C7) is on since the lanes were joined (§8.1): Standard, Strict, Maximum, or a mix.
  */
+
+// contest CB (MCQs): its own chunk, loaded on the Problems step.
+const McqStep = lazy(() => import("./ContestMcqStep.tsx").then((m) => ({ default: m.McqStep })));
 
 /** The phone as a second camera (lane C7): on now that it ships; false shows Maximum and the phone as "Soon". */
 export const THIRD_EYE_READY = true;
@@ -588,7 +591,7 @@ function Wizard({
           ) : null}
           {step === "rules" ? (
             <>
-              <Proctoring form={form} set={set} problems={showProblems} rules={rules} minReviewers={contest?.minReviewers} client={client} examId={contest?.examId ?? null} />
+              <Proctoring form={form} set={set} problems={showProblems} rules={rules} minReviewers={contest?.minReviewers} client={client} examId={contest?.examId ?? null} contestId={contest?.id ?? null} api={api} />
               <More summary={`Scoring: ${form.scoring.toUpperCase()}, ${form.maxSubmitsPerProblem} submits a problem`} open={Object.keys(pick(showProblems, partProblems(form, "scoring", rules, Date.now()))).length > 0}>
                 <Rules form={form} set={set} problems={showProblems} />
               </More>
@@ -596,6 +599,7 @@ function Wizard({
           ) : null}
         </fieldset>
         {step === "problems" ? <ProblemsStep api={api} client={client} contest={contest} can={can} rules={rules} rated={form.rated} readOnly={!mayEdit} onChange={setContest} /> : null}
+        {step === "problems" && contest !== null ? <Suspense fallback={<p className="notice">Loading the MCQs…</p>}><McqStep client={client} contestId={contest.id} readOnly={!mayEdit} /></Suspense> : null}{/* contest CB (MCQs) */}
         {step === "review" ? <Review form={form} contest={contest} rules={rules} dirty={dirty} onStep={(s) => void go(s)} /> : null}
         {refusal === null ? null : step === "review" ? <ScheduleRefusal error={refusal} minReviewers={contest?.minReviewers ?? 3} /> : <Banner tone="danger" title="Not saved">{failureText(refusal)}</Banner>}
         {Object.keys(showProblems).length > 0 ? (
@@ -920,6 +924,8 @@ function Proctoring({
   minReviewers,
   client,
   examId,
+  contestId,
+  api,
 }: {
   form: Form;
   set: Setter;
@@ -928,8 +934,13 @@ function Proctoring({
   minReviewers: number | undefined;
   client: ConsoleClient;
   examId: string | null;
+  contestId: string | null;
+  api: ContestApi;
 }) {
   const policy = f.proctoring;
+  // The contest's MCQs (the Problems step's list, the same query): the shuffle line shows only when there are some.
+  const mcqList = useQuery({ queryKey: ["contest-mcqs", contestId] as const, queryFn: () => api.mcqs(contestId!), enabled: contestId !== null });
+  const hasMcqs = (mcqList.data?.mcqs.length ?? 0) > 0;
   const preset = rules.presetOf(policy);
   // Custom is chosen, not only fallen into: once chosen it stays, even when the checks happen to match a level.
   const [chosen, setChosen] = useState(preset === "custom");
@@ -944,7 +955,7 @@ function Proctoring({
       {p[id.replace("ct-p-", "")] === undefined ? null : <p className="field-error">{p[id.replace("ct-p-", "")]}</p>}
     </div>
   );
-  const auto = automatic(policy);
+  const auto = automatic(policy, { mcq: hasMcqs });
   // The organisation's number of reviewers, once the draft is saved: before, the record line says "reviewers", true either way.
   const told = noticeLines(policy, { rated: f.rated, mediaKeepDays: whole(f.mediaKeepDays) || 90, ...(minReviewers === undefined ? {} : { minReviewers }) });
   return (

@@ -36,6 +36,7 @@ import type { AttemptSessionLock } from "./server.js";
 import type { ExamService, ServiceOptions } from "./service.js";
 import type { TestSets } from "./test-sets.js";
 import { ContestClocks, ContestService } from "./contest.js";
+import { ContestMcqService } from "./contest-mcq.js";
 import { ContestExports, EXPORT_SWEEP_MS, exportJobSource, exportPartBytesFromEnv } from "./contest-export.js";
 
 /**
@@ -166,6 +167,10 @@ export interface ContestServices {
   // C7: the phone's third eye (contest-eye.ts).
   /** The phone's pairing, photos and events, and the check for a phone gone quiet (`sweep`, for C1b's sweep to call). */
   readonly eye?: EyeService;
+  // ---- contest CB (MCQs) ----
+  /** MCQs in a contest: the wizard's list, the practice MCQs to copy, marks, and the candidate's sheet (contest-mcq.ts). */
+  readonly mcq?: ContestMcqService;
+  // ---- end contest CB ----
 }
 
 /** The contest's services, built once from {@link ContestBase}. Each lane sets its own under its line. */
@@ -295,7 +300,7 @@ export function contestServices(base: ContestBase): ContestServices {
     jobs: base.stores.exportJobs,
     source: exportJobSource(base.stores.exportJobs, base.proctor),
     // Lane C5a's tables and each candidate's report, events and code (contest-downloads.ts), for every kind of export.
-    files: contestExportFiles(exportSource),
+    files: withMcqTables(contestExportFiles(exportSource), () => services.mcq), // contest CB: the MCQ tables too
     identity: base.identity,
     audit: (orgId, entry) => base.ledger.appendAudit(staffScope(orgId), entry),
     keys: base.keys,
@@ -324,5 +329,22 @@ export function contestServices(base: ContestBase): ContestServices {
   });
   // A paired phone gone quiet, or an attempt with none, is timed as third_eye_lost by the contest's sweep (§6.6).
   services.sweep.use(services.eye.sweepHook());
+  // ---- contest CB (MCQs) ----
+  services.mcq = new ContestMcqService({ contests: base.stores.contests, exams: base.exams, practiceStore: base.practiceStore, ...(base.now === undefined ? {} : { now: base.now }) });
+  // ---- end contest CB ----
   return services;
+}
+
+/** Lane C5a's export files with the contest's MCQ tables (contest CB) beside its own, for the kinds that carry tables. */
+export function withMcqTables<F extends ReturnType<typeof contestExportFiles>>(files: F, mcq: () => ContestMcqService | undefined): F {
+  return {
+    ...files,
+    async tables(orgId, contestId, kind) {
+      const own = await files.tables(orgId, contestId, kind);
+      const service = mcq();
+      if (service === undefined || (kind !== "everything" && kind !== "data")) return own;
+      const extra = await service.exportTables(orgId, contestId);
+      return [...own, ...extra.map((t) => ({ path: t.path, compress: true, size: t.data.length, read: async () => t.data }))];
+    },
+  };
 }
