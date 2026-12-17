@@ -109,8 +109,9 @@ column, route) bilkul waise hi likhe hain jaise code me hain ya banenge.
 
 ### 2.2 Admin (console → Contests)
 
-1. **New contest wizard** (6 kadam, `content:edit`): Basics → Problems → Rules & scoring → Proctoring → Eligibility &
-   registration → Review & publish.
+1. **New contest wizard** (4 kadam, `content:edit`, 16 Dec owner: "simple"): Basics (andar mudha "Who can enter",
+   default anyone signed in) → Problems → Rules & proctoring (level/Custom upar; scoring defaults ke saath mudha) →
+   Review & schedule. Start PIN wale contest ko schedule se pehle room ka network chahiye (checklist `room_network`).
 2. **Problems:** private pool (unpublished `practice_problems`, kisi practice contest me nahi) se chuno ya Practice ke
    problem editor me naya banao; letter A–Z, points, IOI groups; har problem ka "Check": reference/solution sab tests
    par judge me (`checkProblem`). Published problem ya practice contest wala problem **refuse** (409
@@ -1185,6 +1186,16 @@ bharta.
 | `singleDevice` | ✓ | ✓ | ✓ |
 | `thirdEye` | `null` | `null` | `{ everySeconds: 30 }` |
 | Lab networks (`LabService`) | khaali | khaali | khaali (admin bhare) |
+
+**Classroom** (16 Dec, owner): ek kamre me baithe students, camera/mic nahi. `identity`, webcam, face, audio,
+screen share sab ✗; `fullscreen { enforce, autoSubmitAfter: 3 }`, `clipboard: block_outside`, `blockKeys`, `devtools`,
+`singleDevice` ✓; naye fields: `tabSwitchAutoSubmitAfter: 3` (server `tab_hidden` ginta, limit par auto-submit,
+`auto_submit { reason: "tab_switches" }`), `startPin: true` (pehli entry par invigilator ki screen ka 6-digit PIN,
+`GET /contests/{id}/start-pin`, secret + contest id ka HMAC, policy me kabhi nahi), `shuffle: true` (har attempt ke MCQ
+apne order me, `resolvePaper`, attempt se seeded; sirf MCQ sawal, options ka shuffle abhi nahi bana; code problems
+ka order nahi badalta, isliye candidate notice me shuffle line sirf MCQ wale contest me aati hai). Wizard "Add this room's network" se lab network bharta. Custom me
+ye teeno bhi alag toggle hain. Preset naam migration 0106 se DB check me. Reference solution ab schedule ki shart
+nahi: tests wala problem kaafi (`problems_tested`); "Try a solution" optional.
 
 IP + device record hamesha (koi toggle nahi): HMAC/hash (lock aur rules ke liye) **aur** contest attempts me asli IP +
 User-Agent string, attempt ki data key se sealed (`contest_devices.origin_sealed`), taaki admin "har detail" dekh aur

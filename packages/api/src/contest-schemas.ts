@@ -55,7 +55,7 @@ const feedbackMode = z
   .describe(
     "What a Submit tells of the hidden tests: the first that failed (its number), every test's verdict letter, or nothing (the samples only). Never a hidden test's input, output, time or memory. A program chooses its own verdict on a test by the input it reads (a wrong answer, a crash, too much memory), so each letter it is told is about two bits of that input: all_verdicts is for unrated contests only (a rated one is refused, feedback_leaks_tests), and first_failure tells far less (the first failure's place).",
   );
-const preset = z.enum(["standard", "strict", "maximum", "custom"]);
+const preset = z.enum(["standard", "strict", "maximum", "classroom", "custom"]);
 const caseState = z.enum(CASE_STATES);
 const integrityKind = z.enum(INTEGRITY_KINDS);
 const severity = z.enum(["warn", "high"]);
@@ -92,6 +92,9 @@ export const contestProctoringPolicy = S.proctoringPolicy.extend({
   singleScreen: z.enum(["flag", "require"]).optional().describe("A second screen: flag records it; require also keeps the contest from starting while one is connected."),
   singleDevice: z.boolean().optional().describe("One device at a time (the session lock)."),
   thirdEye: z.object({ everySeconds: z.number().int().min(15).max(300) }).nullable().optional().describe("A phone on the desk as a second camera, a photo this often. Null: none."),
+  tabSwitchAutoSubmitAfter: z.number().int().min(2).max(20).nullable().optional().describe("Submitted at this many tab or window switches, counted by the server; null: never."),
+  startPin: z.boolean().optional().describe("A first entry needs the start PIN the invigilator's screen shows (GET /contests/{id}/start-pin)."),
+  shuffle: z.boolean().optional().describe("Each candidate gets the multiple-choice questions in an order of their own."),
 });
 
 /** Who may take a contest (core EligibilityRule): the lists stay with staff, a learner hears only whether they may. */
@@ -197,7 +200,7 @@ export const contestPatchBody = settingsInput
   );
 
 const checklistItem = z.object({
-  item: z.string().describe("problems, problems_checked, start_ahead, privacy_notice, reviewers, judge, languages ..."),
+  item: z.string().describe("problems, problems_tested, start_ahead, privacy_notice, reviewers, judge, languages, room_network (a start PIN needs the room's network) ..."),
   ok: z.boolean(),
   message: z.string(),
 });
@@ -953,6 +956,12 @@ export const enterBody = z.object({
     .describe("Agreement to the contest's notice, by version and hash; needed on the first entry (409 consent_required otherwise)."),
   camera: z.boolean().describe("The page has the camera working (Strict and Maximum)."),
   takeover: z.boolean().optional().describe("Move the contest to this device from the one in use (409 device_in_use without it)."),
+  pin: z.string().trim().max(12).optional().describe("The start PIN the invigilator's screen shows, when the contest asks for one (403 start_pin_required)."),
+});
+/** A contest's start PIN (a classroom's): for the invigilator's screen; candidates in the room type it to enter. */
+export const startPinResponse = z.object({
+  pin: z.string().describe("Six digits, the same for the whole contest."),
+  required: z.boolean().describe("Whether this contest's proctoring asks for it (policy.startPin)."),
 });
 export const enterResponse = z.object({
   attemptToken: z.string(),

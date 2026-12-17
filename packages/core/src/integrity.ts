@@ -276,6 +276,17 @@ export const INTEGRITY_RULES: readonly IntegrityRule[] = [
   { kind: "tab_switches", severity: "warn", rule: "tab_switches>5", crossed: (c) => switches(c) > 5, summary: switchSummary },
   { kind: "tab_switches", severity: "high", rule: "tab_switches>15", crossed: (c) => switches(c) > 15, summary: switchSummary },
   {
+    kind: "tab_switches",
+    severity: "high",
+    rule: "tab_switches>=auto_submit",
+    // The server submits at this many tab_hidden (proctoring.ts): the same count, so the submission always has a case.
+    crossed: (c, x) => {
+      const limit = x.policy?.tabSwitchAutoSubmitAfter ?? null;
+      return limit !== null && n(c, "tab_hidden") >= limit;
+    },
+    summary: (c) => `Left the tab ${n(c, "tab_hidden")} times, up to the contest's limit`,
+  },
+  {
     kind: "fullscreen_exits",
     severity: "warn",
     rule: "fullscreen_exits>3",

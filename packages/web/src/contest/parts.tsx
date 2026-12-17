@@ -46,11 +46,12 @@ export const PRESET_LABEL: Readonly<Record<ProctoringPreset, string>> = {
   standard: "Standard: full screen",
   strict: "Strict: camera + screen",
   maximum: "Maximum: camera, screen + phone",
+  classroom: "Classroom: in the room, no camera",
   custom: "Custom proctoring",
 };
 
 export function LevelBadge({ preset }: { readonly preset: ProctoringPreset }) {
-  return <Badge tone={preset === "standard" ? "pen" : preset === "maximum" ? "red" : "coin"}>{PRESET_LABEL[preset]}</Badge>;
+  return <Badge tone={preset === "standard" || preset === "classroom" ? "pen" : preset === "maximum" ? "red" : "coin"}>{PRESET_LABEL[preset]}</Badge>;
 }
 
 export const STATE_LABEL: Readonly<Record<ContestState, string>> = {

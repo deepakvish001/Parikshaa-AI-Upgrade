@@ -39,6 +39,16 @@ describe("the live wall (A5)", () => {
     await waitFor(() => expect((client as { photoUrl: unknown }).photoUrl).toHaveBeenCalledWith("a1", "m1"));
   });
 
+  it("shows a classroom contest's start PIN, large, for the room's screen; none when the contest asks for none", async () => {
+    const classroom = contest({ state: "live", proctoring: { ...live.proctoring, startPin: true } });
+    const { unmount } = renderWith(<ContestLive api={fakeApi()} client={fakeClient()} contest={classroom} can={canFor("invigilator")} onOpenCandidate={vi.fn()} />);
+    expect(await screen.findByRole("region", { name: "Start PIN" })).toHaveTextContent("482913");
+    unmount();
+    renderWith(<ContestLive api={fakeApi()} client={fakeClient()} contest={live} can={canFor("invigilator")} onOpenCandidate={vi.fn()} />);
+    await screen.findByRole("button", { name: /^ravi_k/ });
+    expect(screen.queryByRole("region", { name: "Start PIN" })).toBeNull();
+  });
+
   it("filters and orders the wall on the server", async () => {
     const api = fakeApi();
     renderWith(<ContestLive api={api} client={fakeClient()} contest={live} can={canFor("invigilator")} onOpenCandidate={vi.fn()} />);

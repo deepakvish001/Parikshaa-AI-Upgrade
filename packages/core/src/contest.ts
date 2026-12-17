@@ -58,7 +58,7 @@ export const DEVICE_HEADER = "x-parikshaa-device";
 
 // --- proctoring presets (§6.1) ---------------------------------------------------------------------------------------
 
-export const PROCTORING_PRESET_NAMES = ["standard", "strict", "maximum"] as const;
+export const PROCTORING_PRESET_NAMES = ["standard", "strict", "maximum", "classroom"] as const;
 export type ProctoringPreset = (typeof PROCTORING_PRESET_NAMES)[number] | "custom";
 export const DEFAULT_PRESET: Exclude<ProctoringPreset, "custom"> = "strict";
 
@@ -71,6 +71,9 @@ export const DEFAULT_PRESET: Exclude<ProctoringPreset, "custom"> = "strict";
  *   picture every two minutes, pastes from outside refused, sound heard.
  * - Maximum: photos twice as often, the contest submitted at the fifth exit from full screen, a second screen keeps it
  *   from starting, and a phone on the desk as a second camera.
+ * - Classroom: students in one room, no camera or microphone. The invigilator's start PIN, one device, full screen,
+ *   outside pastes refused, keys blocked, questions shuffled, and the contest submitted at the third exit from full
+ *   screen or the third tab switch. Pair it with the room's network (lab networks) so it is taken from the room only.
  */
 export const PROCTORING_PRESETS: Readonly<Record<Exclude<ProctoringPreset, "custom">, ProctoringPolicy>> = {
   standard: {
@@ -120,6 +123,24 @@ export const PROCTORING_PRESETS: Readonly<Record<Exclude<ProctoringPreset, "cust
     singleDevice: true,
     thirdEye: { everySeconds: 30 },
   },
+  classroom: {
+    identity: false,
+    snapshotEverySeconds: null,
+    browserEvents: true,
+    screenShare: false,
+    audio: false,
+    fullscreen: { enforce: true, autoSubmitAfter: 3 },
+    clipboard: "block_outside",
+    blockKeys: true,
+    devtools: true,
+    faceCheck: false,
+    screenSnapshotEverySeconds: null,
+    singleDevice: true,
+    thirdEye: null,
+    tabSwitchAutoSubmitAfter: 3,
+    startPin: true,
+    shuffle: true,
+  },
 };
 
 /** Every field of a policy said, an absent one as what absent means (off, none, "record"): two policies alike are equal here. */
@@ -140,6 +161,9 @@ function settled(p: ProctoringPolicy) {
     singleScreen: p.singleScreen ?? "none",
     singleDevice: p.singleDevice ?? false,
     thirdEyeEverySeconds: p.thirdEye?.everySeconds ?? null,
+    tabSwitchAutoSubmitAfter: p.tabSwitchAutoSubmitAfter ?? null,
+    startPin: p.startPin ?? false,
+    shuffle: p.shuffle ?? false,
   };
 }
 
@@ -174,6 +198,9 @@ export function proctoringProblems(policy: ProctoringPolicy): readonly ExamProbl
   else if (exits !== null && !whole(exits, 2, 20)) at("fullscreen.autoSubmitAfter", "Submit at between 2 and 20 exits from full screen.");
   const eye = policy.thirdEye ?? null;
   if (eye !== null && !whole(eye.everySeconds, 15, 300)) at("thirdEye.everySeconds", "The phone takes a photo between every 15 seconds and every 5 minutes.");
+  const tabs = policy.tabSwitchAutoSubmitAfter ?? null;
+  if (tabs !== null && policy.browserEvents !== true) at("tabSwitchAutoSubmitAfter", "Submitting at tab switches needs the browser recorded.");
+  else if (tabs !== null && !whole(tabs, 2, 20)) at("tabSwitchAutoSubmitAfter", "Submit at between 2 and 20 tab switches.");
   return problems;
 }
 

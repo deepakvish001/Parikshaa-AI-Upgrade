@@ -20,7 +20,7 @@ export type ContestState = "scheduled" | "live" | "ended" | "reviewing" | "publi
 export type ContestScoring = "icpc" | "ioi";
 export type ResultsVisibility = "live" | "after_end" | "after_review";
 export type FeedbackMode = "first_failure" | "all_verdicts" | "samples_only";
-export type ProctoringPreset = "standard" | "strict" | "maximum" | "custom";
+export type ProctoringPreset = "standard" | "strict" | "maximum" | "classroom" | "custom";
 export type RegistrationState = "registered" | "withdrawn" | "disqualified";
 export type AttemptState = "created" | "in_progress" | "submitted" | "graded" | "void";
 export type Verdict = "pending" | "accepted" | "partial" | "wrong_answer" | "time_limit" | "memory_limit" | "runtime_error" | "compile_error" | "judge_error";
@@ -208,6 +208,8 @@ export interface EnterRequest {
   readonly consent?: { readonly noticeVersion: number; readonly noticeHash: string };
   readonly camera: boolean;
   readonly takeover?: boolean;
+  /** The start PIN the invigilator's screen shows, when the contest asks for one (403 start_pin_required). */
+  readonly pin?: string;
 }
 
 export interface Entered {

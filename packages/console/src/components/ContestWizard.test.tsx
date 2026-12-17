@@ -74,6 +74,12 @@ describe("times and words", () => {
     expect(automatic(PROCTORING_PRESETS.maximum)).toContain("If you leave full screen 5 times, your contest is submitted. An invigilator can reopen it.");
     expect(automatic(PROCTORING_PRESETS.maximum)).toContain("The contest does not start while a second screen or a virtual camera is connected.");
   });
+
+  it("promises shuffled questions only to a contest that has multiple-choice ones", () => {
+    const line = "Each candidate gets the multiple-choice questions in an order of their own.";
+    expect(automatic(PROCTORING_PRESETS.classroom)).not.toContain(line);
+    expect(automatic(PROCTORING_PRESETS.classroom, { mcq: true })).toContain(line);
+  });
 });
 
 describe("a new contest", () => {
@@ -95,6 +101,13 @@ describe("a new contest", () => {
     expect(draft).toMatchObject({ slug: "weekly-round-1", title: "Weekly Round 1", startsAt: "2027-01-10T10:00:00+05:30", preset: "strict", rated: false, lobbyMinutes: 30 });
     expect(Date.parse(draft["endsAt"] as string)).toBe(Date.parse("2027-01-10T12:00:00+05:30"));
     expect(await step("Problems")).toBeInTheDocument();
+  });
+
+  it("is four steps: basics, problems, rules and proctoring, review", async () => {
+    renderWith(<ContestWizard rules={RULES} api={fakeApi()} client={fakeClient()} can={canFor("owner")} contestId={null} onClose={vi.fn()} />);
+    await step("Basics");
+    const rail = screen.getByRole("navigation", { name: "Setup steps" });
+    expect(within(rail).getAllByRole("button").map((b) => b.textContent?.replace(/^\d/, ""))).toEqual(["Basics", "Problems", "Rules & proctoring", "Review & schedule"]);
   });
 
   it("does not skip past a step with something to fix", async () => {
@@ -122,8 +135,8 @@ describe("a draft", () => {
   it("keeps every-verdict feedback for unrated contests", async () => {
     renderWith(<ContestWizard rules={RULES} api={fakeApi()} client={fakeClient()} can={canFor("owner")} contestId="c1" onClose={vi.fn()} />);
     await step("Basics");
-    await userEvent.click(screen.getByRole("button", { name: "Rules & scoring" }));
-    await step("Rules & scoring");
+    await userEvent.click(screen.getByRole("button", { name: "Rules & proctoring" }));
+    await step("Rules & proctoring");
     expect(screen.getByRole("option", { name: /Every test's verdict letter \(unrated contests only\)/ })).toBeDisabled();
     expect(screen.getByLabelText("Minutes for each wrong try")).toHaveValue("20");
   });
@@ -132,8 +145,8 @@ describe("a draft", () => {
     const api = fakeApi();
     const { container } = renderWith(<ContestWizard rules={RULES} api={api} client={fakeClient()} can={canFor("owner")} contestId="c1" onClose={vi.fn()} />);
     await step("Basics");
-    await userEvent.click(screen.getByRole("button", { name: "Proctoring" }));
-    await step("Proctoring");
+    await userEvent.click(screen.getByRole("button", { name: "Rules & proctoring" }));
+    await step("Rules & proctoring");
     const levels = screen.getByRole("radiogroup", { name: "Level" });
     expect(within(levels).getByRole("radio", { name: /^Strict/ })).toBeChecked();
     // The phone camera ships (lane C7): Maximum may be chosen.
@@ -171,9 +184,9 @@ describe("a draft", () => {
     const api = fakeApi();
     renderWith(<ContestWizard rules={RULES} api={api} client={fakeClient()} can={canFor("owner")} contestId="c1" onClose={vi.fn()} />);
     await step("Basics");
-    await userEvent.click(screen.getByRole("button", { name: "Proctoring" }));
+    await userEvent.click(screen.getByRole("button", { name: "Rules & proctoring" }));
     const levels = await screen.findByRole("radiogroup", { name: "Level" });
-    expect(within(levels).getAllByRole("radio")).toHaveLength(4);
+    expect(within(levels).getAllByRole("radio")).toHaveLength(5);
     await userEvent.click(within(levels).getByRole("radio", { name: /^Custom/ }));
     expect(within(levels).getByRole("radio", { name: /^Custom/ })).toBeChecked();
     const start = screen.getByRole("group", { name: "Start custom from" });
@@ -188,26 +201,49 @@ describe("a draft", () => {
     expect(api.update.mock.calls[0]![1]).toMatchObject({ preset: "custom", proctoring: { identity: false, browserEvents: false, fullscreen: { enforce: true, autoSubmitAfter: 2 } } });
   });
 
+  it("offers a Classroom level: no camera, a start PIN, tab switches that submit, and the room's network in one click", async () => {
+    const api = fakeApi();
+    const client = fakeClient();
+    (client as unknown as { lab: unknown }).lab = vi.fn(async () => ({ networks: [], startTogether: false, startedAt: null, yourAddress: "198.51.100.7" }));
+    renderWith(<ContestWizard rules={RULES} api={api} client={client} can={canFor("owner")} contestId="c1" onClose={vi.fn()} />);
+    await step("Basics");
+    await userEvent.click(screen.getByRole("button", { name: "Rules & proctoring" }));
+    const levels = await screen.findByRole("radiogroup", { name: "Level" });
+    await userEvent.click(within(levels).getByRole("radio", { name: /^Classroom/ }));
+    expect(screen.getByRole("region", { name: "Classroom" })).toBeInTheDocument();
+    expect(screen.getByText("If you switch to another tab or window 3 times, your contest is submitted. An invigilator can reopen it.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Add this room's network" }));
+    await waitFor(() => expect(screen.getByLabelText("Lab networks")).toHaveValue("198.51.100.7"));
+    await userEvent.click(screen.getByRole("button", { name: "Save draft" }));
+    await waitFor(() => expect(api.update).toHaveBeenCalled());
+    expect(api.update.mock.calls[0]![1]).toMatchObject({
+      preset: "classroom",
+      labNetworks: ["198.51.100.7"],
+      proctoring: { identity: false, snapshotEverySeconds: null, startPin: true, shuffle: true, tabSwitchAutoSubmitAfter: 3 },
+    });
+  });
+
   it("checks the lab networks and does not go on with one that is not an address", async () => {
     const api = fakeApi();
     renderWith(<ContestWizard rules={RULES} api={api} client={fakeClient()} can={canFor("owner")} contestId="c1" onClose={vi.fn()} />);
     await step("Basics");
-    await userEvent.click(screen.getByRole("button", { name: "Proctoring" }));
+    await userEvent.click(screen.getByRole("button", { name: "Rules & proctoring" }));
     await userEvent.type(await screen.findByLabelText("Lab networks"), "the lab");
-    await userEvent.click(screen.getByRole("button", { name: /Next: Eligibility/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Next: Review/ }));
     expect(screen.getByText("Not an address or range: the lab.")).toBeInTheDocument();
     // Back is allowed, without saving what is still wrong.
     await userEvent.click(screen.getByRole("button", { name: "Back" }));
-    expect(await step("Rules & scoring")).toBeInTheDocument();
+    expect(await step("Problems")).toBeInTheDocument();
     expect(api.update).not.toHaveBeenCalled();
   });
 
   it("asks for the domains when only some domains may take it", async () => {
     renderWith(<ContestWizard rules={RULES} api={fakeApi()} client={fakeClient()} can={canFor("owner")} contestId="c1" onClose={vi.fn()} />);
     await step("Basics");
-    await userEvent.click(screen.getByRole("button", { name: "Eligibility & registration" }));
+    // Who may enter sits in Basics, folded under its default (anyone signed in).
+    expect(screen.getByText("Who can enter: Anyone signed in")).toBeInTheDocument();
     await userEvent.click(await screen.findByRole("radio", { name: "Addresses at some domains" }));
-    await userEvent.click(screen.getByRole("button", { name: /Next: Review/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Next: Problems/ }));
     expect(screen.getByText("At least one domain, such as college.edu.in.")).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: "18 and over only" })).not.toBeChecked();
   });
@@ -297,14 +333,14 @@ describe("a draft", () => {
     expect(await within(pool).findByText("Not added")).toBeInTheDocument();
   });
 
-  it("checks a problem against a reference solution", async () => {
+  it("lets staff try a solution on a problem, optionally", async () => {
     const api = fakeApi();
     renderWith(<ContestWizard rules={RULES} api={api} client={fakeClient()} can={canFor("owner")} contestId="c1" onClose={vi.fn()} />);
     await step("Basics");
     await userEvent.click(screen.getByRole("button", { name: "Problems" }));
     const b = (await screen.findAllByRole("listitem")).find((li) => li.textContent?.includes("Grid Paths"))!;
-    await userEvent.click(within(b).getByRole("button", { name: "Check" }));
-    fireEvent.change(within(b).getByLabelText("Reference solution"), { target: { value: "int main(){}" } });
+    await userEvent.click(within(b).getByRole("button", { name: "Try a solution (optional)" }));
+    fireEvent.change(within(b).getByLabelText("Solution"), { target: { value: "int main(){}" } });
     await userEvent.click(within(b).getByRole("button", { name: "Run on every test" }));
     await waitFor(() => expect(api.checkProblem).toHaveBeenCalledWith("c1", "B", "cpp", "int main(){}"));
     expect(await within(b).findByText(/2 of 2 passed/)).toBeInTheDocument();
@@ -315,7 +351,7 @@ describe("a draft", () => {
     await step("Basics");
     await userEvent.click(screen.getByRole("button", { name: "Review & schedule" }));
     expect(await screen.findByRole("button", { name: /Schedule\. Needs two-step sign-in/ })).toBeDisabled();
-    expect(screen.getByText("Problem B is not checked against a reference solution")).toBeInTheDocument();
+    expect(screen.getByText("The start must be at least 30 minutes away")).toBeInTheDocument();
   });
 
   it("schedules from the last step and goes to the contest", async () => {
@@ -335,7 +371,7 @@ describe("a draft", () => {
     expect(await screen.findByText("This contest has started")).toBeInTheDocument();
     expect(screen.getByLabelText("Title")).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Save draft" })).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: "Proctoring" }));
-    expect(await step("Proctoring")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Rules & proctoring" }));
+    expect(await step("Rules & proctoring")).toBeInTheDocument();
   });
 });

@@ -131,7 +131,7 @@ describe("a contest (A3)", () => {
   it("shows where the contest stands, what scheduling still needs, and its problems", async () => {
     await openContest("owner");
     expect(screen.getByRole("list", { name: "The contest's timeline" })).toBeInTheDocument();
-    expect(screen.getByText("Problem B is not checked against a reference solution")).toBeInTheDocument();
+    expect(screen.getByText("The start must be at least 30 minutes away")).toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "Grid Paths" })).toBeInTheDocument();
     expect(screen.getByText("1 to do")).toBeInTheDocument();
   });

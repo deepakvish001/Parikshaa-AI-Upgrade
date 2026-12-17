@@ -38,7 +38,7 @@ export const PAGE_EVENT_NEEDS: Readonly<Record<PageEventKind, (p: ProctoringPoli
   fullscreen_exit: fullscreen,
   fullscreen_return: fullscreen,
   resize: fullscreen,
-  auto_submit: (p) => p.fullscreen?.autoSubmitAfter !== null && p.fullscreen?.autoSubmitAfter !== undefined,
+  auto_submit: (p) => (p.fullscreen?.autoSubmitAfter ?? null) !== null || (p.tabSwitchAutoSubmitAfter ?? null) !== null,
   right_click: keys,
   print_screen: keys,
   key_blocked: keys,

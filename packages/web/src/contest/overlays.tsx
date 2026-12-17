@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Camera, Maximize, Megaphone, Monitor, MonitorUp, Pause, Send, Smartphone, TriangleAlert } from "lucide-react";
+import { Dialog } from "@parikshaa/brand/ui";
 import type { CandidateWarning } from "./client.ts";
 import { cx } from "./parts.tsx";
 import "./contest-live.css";
@@ -61,10 +62,10 @@ export function FullscreenOverlay({ exits, limit, onReturn, refused }: { readonl
  * The exits from full screen reached the contest's limit (§6.3): the contest is being submitted, and nothing else can
  * be done. Without a network it waits, and tries again until it goes; an invigilator can reopen it.
  */
-export function AutoSubmitOverlay({ waiting }: { readonly waiting: boolean }) {
+export function AutoSubmitOverlay({ waiting, reason = "fullscreen" }: { readonly waiting: boolean; readonly reason?: "fullscreen" | "tabs" }) {
   return (
     <Overlay icon={<Send />} tone="red" title="Your contest is being submitted">
-      <p>You left full screen as many times as this contest allows, so it is submitted now. Your last submission on each problem stands. An invigilator can reopen it, with a reason.</p>
+      <p>You left {reason === "tabs" ? "the contest tab" : "full screen"} as many times as this contest allows, so it is submitted now. Your last submission on each problem stands. An invigilator can reopen it, with a reason.</p>
       {waiting ? <p className="ct-t-red">It has not reached Parikshaa yet: it tries again by itself. Keep this page open and check the network.</p> : null}
     </Overlay>
   );
@@ -172,5 +173,26 @@ export function EyeLostBanner({ lastPhotoAgo }: { readonly lastPhotoAgo: string 
         network. The time without it is recorded.
       </span>
     </div>
+  );
+}
+
+/** A tab left, in a contest with a limit (a classroom's): which one it was, and how many more submit the contest. */
+export function TabSwitchDialog({ n, limit, onAck }: { readonly n: number; readonly limit: number; readonly onAck: () => void }) {
+  const left = limit - n;
+  return (
+    <Dialog label="You left the contest tab" onClose={onAck} dismissable className="ct-dialog">
+      <h2 className="ct-card-title">You left the contest tab</h2>
+      <p>
+        Tab switch {n} of {limit}. It was recorded.
+      </p>
+      <p className="ct-t-red">
+        <b>{left === 1 ? "The next switch submits your contest." : `${left} more switches submit your contest.`}</b>
+      </p>
+      <div className="ct-dialog-actions">
+        <button type="button" className="ct-btn ct-btn-pri" onClick={onAck}>
+          Back to the contest
+        </button>
+      </div>
+    </Dialog>
   );
 }

@@ -80,6 +80,8 @@ const ENTER_REFUSED: Readonly<Record<string, string>> = {
   camera_required: "This contest needs the camera on. Turn it on above.",
   privacy_notice_missing: "This contest cannot open yet: its organisers have not set up their privacy notice.",
   guardian_consent_required: "A parent's or guardian's consent is needed first.",
+  start_pin_required: "That is not the start PIN. Type the six digits on the invigilator's screen.",
+  outside_network: "This contest is taken from its room's network only.",
 };
 
 export function ContestLive({ slug }: { readonly slug: string }) {
@@ -171,6 +173,7 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
   const [goLive, setGoLive] = useState(false);
   const [entering, setEntering] = useState(false);
   const [enterProblem, setEnterProblem] = useState<string | null>(null);
+  const [pin, setPin] = useState("");
   const [inUse, setInUse] = useState<{ since?: string; lastSeenAt?: string; sameNetwork?: boolean } | null>(null);
   const [superseded, setSuperseded] = useState(false);
   const [takingBack, setTakingBack] = useState<"no" | "busy" | "failed">("no");
@@ -255,14 +258,19 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
   // that wait sent first (the server refuses them once it is submitted), then the submit, tried again until it goes or
   // the server says it is closed (it counts the same exits, and may have closed it first). Here, not in the workspace,
   // so a reload that finds the limit reached (in the lobby) submits too.
+  // The same for a classroom's limit of tabs left: the server submits at the same count, the page does not wait for it.
   const limit = policy.fullscreen?.autoSubmitAfter ?? null;
-  const autoDue = limit !== null && session !== null && proctor.exits >= limit && !finished && shut === null;
+  const tabLimit = policy.tabSwitchAutoSubmitAfter ?? null;
+  const tabs = proctor.tabSwitches ?? 0;
+  const exitsDue = limit !== null && proctor.exits >= limit;
+  const tabsDue = tabLimit !== null && tabs >= tabLimit;
+  const autoDue = (exitsDue || tabsDue) && session !== null && !finished && shut === null;
   useEffect(() => {
     if (!autoDue) return;
     let stopped = false;
     void (async () => {
       setAutoSubmit("busy");
-      await proctor.report([{ kind: "auto_submit", clientAt: Date.now(), detail: { reason: "fullscreen_exits", n: proctor.exits } }]);
+      await proctor.report([{ kind: "auto_submit", clientAt: Date.now(), detail: exitsDue ? { reason: "fullscreen_exits", n: proctor.exits } : { reason: "tab_switches", n: tabs } }]);
       await flushCode.current?.().catch(() => undefined);
       await proctor.flush();
       for (let tries = 0; !stopped; tries += 1) {
@@ -327,7 +335,13 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
     setEntering(true);
     setEnterProblem(null);
     try {
-      const entered = await client.enter(slug, { deviceId, camera: media.camera !== null, ...(consent === null ? {} : { consent }), ...(takeover ? { takeover: true } : {}) });
+      const entered = await client.enter(slug, {
+        deviceId,
+        camera: media.camera !== null,
+        ...(consent === null ? {} : { consent }),
+        ...(takeover ? { takeover: true } : {}),
+        ...(pin === "" ? {} : { pin }),
+      });
       setSession({ token: entered.attemptToken, attemptId: entered.attemptId, registrationId: registration?.id ?? "" });
       setDevicesDone(true);
       setInUse(null);
@@ -419,6 +433,8 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
               onMedia={onMedia}
               entering={entering}
               enterProblem={enterProblem}
+              pin={pin}
+              onPin={setPin}
               onReady={() => {
                 if (session === null) void enter();
                 else setDevicesDone(true);
@@ -464,7 +480,7 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
           </div>
         </Dialog>
       )}
-      {autoDue ? <AutoSubmitOverlay waiting={autoSubmit === "waiting"} /> : null}
+      {autoDue ? <AutoSubmitOverlay waiting={autoSubmit === "waiting"} reason={exitsDue ? "fullscreen" : "tabs"} /> : null}
       {superseding}
     </>
   );

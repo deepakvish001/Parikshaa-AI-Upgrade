@@ -47,6 +47,8 @@ export interface ProctorView {
   readonly fullscreen: boolean;
   /** Exits from full screen that count (not those the page expected: a permission prompt, the share picker). */
   readonly exits: number;
+  /** Tabs left in this attempt (kept on the device); counted toward `tabSwitchAutoSubmitAfter`. Absent: 0. */
+  readonly tabSwitches?: number;
   /** The share of the whole screen, where the policy asks for it. */
   readonly screenShare: "on" | "off" | "not_needed";
   readonly camera: "on" | "off" | "not_needed";
@@ -593,7 +595,14 @@ export function useContestProctor(options: ContestProctorOptions): ProctorView {
     return wasIn ? Math.max(before + 1, latest.current.fullscreen?.counted ?? 0) : before;
   }, []);
   const closed = useCallback(() => {
-    if (attemptId !== null) saveExits(storage, attemptId, { counted: 0, inFullscreen: false });
+    if (attemptId !== null) {
+      saveExits(storage, attemptId, { counted: 0, inFullscreen: false });
+      try {
+        storage?.removeItem(`parikshaa.contest.${attemptId}.tabs`);
+      } catch {
+        // Refused: the next attempt has its own id.
+      }
+    }
   }, [attemptId, storage]);
   // Outside the live workspace C2's watch is not running: the exits a reload kept still count (a reload in the lobby
   // that finds the limit reached submits too).
@@ -601,6 +610,7 @@ export function useContestProctor(options: ContestProctorOptions): ProctorView {
   return {
     fullscreen: !(strict.fullscreen?.show ?? false),
     exits: strict.fullscreen?.counted ?? kept,
+    tabSwitches: strict.tabSwitches,
     screenShare: strict.screenShared === null ? "not_needed" : strict.screenShared ? "on" : "off",
     camera: strict.cameraOn === null ? "not_needed" : strict.cameraOn ? "on" : "off",
     secondScreen: strict.secondScreen,

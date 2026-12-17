@@ -18,7 +18,7 @@ export type ContestState = "draft" | "scheduled" | "live" | "ended" | "reviewing
 export type ContestScoring = "icpc" | "ioi";
 export type ResultsVisibility = "live" | "after_end" | "after_review";
 export type FeedbackMode = "first_failure" | "all_verdicts" | "samples_only";
-export type ProctoringPreset = "standard" | "strict" | "maximum" | "custom";
+export type ProctoringPreset = "standard" | "strict" | "maximum" | "classroom" | "custom";
 export type RegistrationState = "registered" | "withdrawn" | "disqualified";
 export type AttemptState = "created" | "in_progress" | "submitted" | "graded" | "void";
 export type Verdict = "pending" | "accepted" | "partial" | "wrong_answer" | "time_limit" | "memory_limit" | "runtime_error" | "compile_error" | "judge_error";
@@ -653,6 +653,11 @@ export class ContestApi {
 
   removeProblem(contestId: string, letter: string): Promise<void> {
     return this.#delete(this.#path(contestId, `/problems/${encodeURIComponent(letter)}`));
+  }
+
+  /** The start PIN for the room's screen (a classroom's), and whether the contest asks for it. */
+  startPin(contestId: string): Promise<{ readonly pin: string; readonly required: boolean }> {
+    return this.#client.request(this.#path(contestId, "/start-pin"));
   }
 
   checkProblem(contestId: string, letter: string, language: string, source: string): Promise<ProblemCheck> {
