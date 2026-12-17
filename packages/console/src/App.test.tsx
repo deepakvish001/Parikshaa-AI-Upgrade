@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App.tsx";
@@ -2748,5 +2749,76 @@ describe("the theme", () => {
     await userEvent.click(within(theme).getByRole("button", { name: "Match the computer" }));
     expect(document.documentElement).not.toHaveAttribute("data-theme");
     expect(localStorage.getItem("parikshaa.console.theme")).toBeNull();
+  });
+});
+
+describe("the sidebar", () => {
+  afterEach(() => localStorage.clear());
+
+  async function violations(container: Element): Promise<string[]> {
+    const result = await axe.run(container, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"] },
+      rules: { "color-contrast": { enabled: false }, "target-size": { enabled: false } },
+      resultTypes: ["violations"],
+    });
+    return result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+  }
+
+  it("folds to an icon rail, remembers it, and keeps every name for a screen reader", async () => {
+    const { container } = renderApp(<App client={stubClient()} />);
+    const nav = await screen.findByRole("navigation", { name: "Account" });
+    const toggle = screen.getByRole("button", { name: "Sidebar" });
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(toggle).toHaveAttribute("aria-controls", "console-sidebar");
+
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(container.querySelector(".shell")).toHaveClass("nav-collapsed");
+    expect(localStorage.getItem("parikshaa.console.nav")).toBe("collapsed");
+    // Folded, an item is still called by its name, and hovering it shows that name.
+    const exams = within(nav).getByRole("button", { name: "Exams" });
+    fireEvent.mouseOver(exams);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Exams");
+    fireEvent.mouseLeave(nav);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    expect(await violations(container)).toEqual([]);
+
+    // Ctrl+\ opens it again, and that is remembered too.
+    await userEvent.keyboard("{Control>}\\{/Control}");
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(localStorage.getItem("parikshaa.console.nav")).toBeNull();
+  });
+
+  it("opens folded when it was left folded", async () => {
+    localStorage.setItem("parikshaa.console.nav", "collapsed");
+    renderApp(<App client={stubClient()} />);
+    expect(await screen.findByRole("button", { name: "Sidebar" })).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("is a drawer on a phone: the menu opens it, Escape and choosing a page close it", async () => {
+    const { container } = renderApp(<App client={stubClient()} />);
+    const menu = await screen.findByRole("button", { name: "Menu" });
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(menu);
+    expect(menu).toHaveAttribute("aria-expanded", "true");
+    expect(container.querySelector(".shell")).toHaveClass("drawer-open");
+    // Focus moves into the drawer, and the page behind it cannot be reached.
+    expect(screen.getByRole("button", { name: "Close menu" })).toHaveFocus();
+    expect(container.querySelector(".main")).toHaveAttribute("inert");
+    await userEvent.keyboard("{Escape}");
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    expect(container.querySelector(".main")).not.toHaveAttribute("inert");
+    expect(menu).toHaveFocus();
+
+    // Its close button hands focus back to the menu button too.
+    await userEvent.click(menu);
+    await userEvent.click(screen.getByRole("button", { name: "Close menu" }));
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    expect(menu).toHaveFocus();
+
+    await userEvent.click(menu);
+    await userEvent.click(within(screen.getByRole("navigation", { name: "Account" })).getByRole("button", { name: "Exams" }));
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    expect(await violations(container)).toEqual([]);
   });
 });
