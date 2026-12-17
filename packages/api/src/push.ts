@@ -1,4 +1,4 @@
-import webpush from "web-push";
+import { sendNotification } from "web-push";
 import type { PushSubscriptionRecord } from "@parikshaa/store";
 
 /**
@@ -52,7 +52,7 @@ export function webPushSender(options: { readonly publicKey: string; readonly pr
     async send(subscription, message) {
       if (!isPushEndpoint(subscription.endpoint)) return "gone";
       try {
-        await webpush.sendNotification({ endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } }, JSON.stringify(message), {
+        await sendNotification({ endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } }, JSON.stringify(message), {
           vapidDetails,
           // A reminder is for today: one held longer than six hours is not worth showing.
           TTL: 6 * 3600,
