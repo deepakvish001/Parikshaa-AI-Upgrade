@@ -290,6 +290,24 @@ Haath se (VM par): `docker compose … run --rm --no-deps -T api node packages/a
 reproject se pehle console se aaya lesson purane body se milaya jaata hai: S0–S5 par nuksaan nahi (112 me sabse kam milaan
 0.9717, niyam 0.8).
 
+**Problems ka level + extras (TP1 lane L4a, migration 0100; 17 Dec 2026):** publish ab har DSA/SQL problem ka `level` aur
+`extras` likhta hai (`content-extras.ts`, `extrasOf`). 0100 se pehle publish hui live problems me ye khaali hain (`level`
+null, `extras` `{}`), aur re-import unchanged version `SKIP` karta, isliye inhe `reproject` ke extras options bharte hain
+(`content-reproject-cli.js --extras`, `content-reproject-extras.ts`). Kram (Actions → Content import (VM), `stages` me kuch
+bhi jaise `S0`, import nahi hota):
+
+1. **Deploy pehle:** `main` par 0100 wala Deploy API (VM) hara ho.
+2. `reproject = extras-dry-run`: sirf ginti ("whose level or extras differ"), kuch nahi badalta, migration nahi, chalti API
+   nahi poochhi jaati.
+3. `reproject = extras-only`: wahi `--extras --write`. Chalti API me `extrasOf` maanga jaata (warna "older than this
+   import", kuch nahi badla). "changed while … written" aaye to dobara chalaiye.
+4. Phir `reproject = extras-dry-run`: ab 0 differ aana chahiye.
+5. Phir `reproject = only` (upar wala text reproject; pehle `dry-run` se ginti dekh lijiye): extras ka Hinglish rows ke
+   `translations` (har overlay me `extras`) me rehta, jo sirf text reproject likhta.
+
+Haath se (VM par): `docker compose … run --rm --no-deps -T api node packages/api/dist/content-reproject-cli.js --org parikshaa --extras`
+(ginti), phir wahi `--write` ke saath.
+
 **Wave 3: dry runs aur pictures publish aur reproject me (lane 3A, 8 Dec 2026; plan 142y):** publish ab har dry run jo
 Learn bana sakta hai (DSA editorial ka traced dry run jiska built doc item se milta hai, lesson ka haath se likha
 `frames@1`) ki `content_visuals` row likhta hai, aur `[[visual:id]]` marker text me sirf wahin rakhta hai jahan row hai;

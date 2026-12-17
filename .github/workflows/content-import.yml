@@ -25,6 +25,12 @@ name: Content import (VM)
 # The input reproject runs that re-projection alone, the stages not imported:
 # dry-run counts what it would write and changes nothing (no migration
 # either); only writes it. Read a dry run's counts before the first write.
+# extras-dry-run and extras-only do the same for the live DSA and SQL
+# problems' level and extras alone (content-reproject-cli.js --extras; TP1
+# lane L4a, migration 0100: a problem published before it has none). Once the
+# API with 0100 is deployed: extras-dry-run (the count), extras-only (the
+# write), extras-dry-run again (expect 0), then only, since the extras'
+# Hinglish lives in the rows' texts in other languages (docs/STAGING.md).
 #
 # The input visuals builds the DSA editorials' traced dry runs alone, the
 # stages not imported (content-visuals-cli.js, plan P04, lane 2B): each kept
@@ -69,9 +75,9 @@ on:
         options: ["settings", "1", "2", "3", "4"]
         default: settings
       reproject:
-        description: "import: the import (the live rows' text and Hinglish written again first). dry-run: only count what re-projecting the live rows would write: nothing changed, no stage imported. only: re-project the live rows, import no stage"
+        description: "import: the import (the live rows' text and Hinglish written again first). dry-run: only count what re-projecting the live rows would write: nothing changed, no stage imported. only: re-project the live rows, import no stage. extras-dry-run, extras-only: the same for the live problems' level and extras alone"
         type: choice
-        options: [import, dry-run, only]
+        options: [import, dry-run, only, extras-dry-run, extras-only]
         default: import
       visuals:
         description: "none: the import (or reproject). dry-run: only build the DSA editorials' traced dry runs and report, nothing stored, no stage imported. write: build and store them, no stage imported"
@@ -153,7 +159,7 @@ jobs:
 
       # As deploy-api.yml does before new code: every migration only adds. Not for a dry run, which changes nothing.
       - name: Migrate
-        if: inputs.reproject != 'dry-run' && inputs.visuals != 'dry-run'
+        if: inputs.reproject != 'dry-run' && inputs.reproject != 'extras-dry-run' && inputs.visuals != 'dry-run'
         env:
           DATABASE_URL: ${{ secrets.MIGRATE_DATABASE_URL }}
         run: |

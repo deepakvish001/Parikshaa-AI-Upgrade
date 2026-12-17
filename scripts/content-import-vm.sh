@@ -3,7 +3,8 @@
 # run by scripts/content-import.sh over SSH once ~/parikshaa is at the commit:
 #
 #   sudo ./scripts/content-import-vm.sh --sha <commit> --org parikshaa --site demo \
-#        [--gates produce|full] [--concurrency 1-4] [--publish] [--reproject import|dry-run|only]
+#        [--gates produce|full] [--concurrency 1-4] [--publish]
+#        [--reproject import|dry-run|only|extras-dry-run|extras-only]
 #        [--visuals dry-run|write [--visuals-limit N]] S0 S1 S2
 #
 # --reproject dry-run runs only packages/api/dist/content-reproject-cli.js, a
@@ -11,6 +12,10 @@
 # write again (plan 142p, 142r, lane 1A, H3) and changes nothing, the running
 # API's version not asked. --reproject only writes them (--write) and imports
 # no stage. Both ignore the stages named. import (the default) is the import.
+# --reproject extras-dry-run and extras-only do the same for the live DSA and
+# SQL problems' level and extras alone (the CLI's --extras; TP1 lane L4a,
+# migration 0100, content-reproject-extras.ts): a count, then the write. Their
+# Hinglish is in the rows' texts in other languages: run only as well.
 #
 # --visuals dry-run runs only packages/api/dist/content-visuals-cli.js (plan
 # P04, lane 2B): each kept DSA problem's traced dry run built on the content
@@ -59,7 +64,7 @@ while (($# > 0)); do
     --reproject) reproject="${2:-}"; shift 2 ;;
     --visuals) visuals="${2:-}"; shift 2 ;;
     --visuals-limit) [[ "${2:-}" =~ ^[1-9][0-9]{0,4}$ ]] || die "--visuals-limit is a whole number from 1 to 99999, not '${2:-}'"; visuals_limit="$2"; shift 2 ;;
-    -h | --help) sed -n '2,42p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h | --help) sed -n '2,47p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     --*) die "unknown option: $1" ;;
     *) stages+=("$1"); shift ;;
   esac
@@ -69,9 +74,9 @@ done
 [[ "$org" =~ ^[a-z0-9][a-z0-9-]{1,62}$ ]] || die "--org must be a slug"
 [[ "$site" =~ ^[a-z0-9][a-z0-9-]{1,62}$ ]] || die "--site must be a slug"
 [[ "$gates" == produce || "$gates" == full ]] || die "--gates is produce or full"
-[[ "$reproject" == import || "$reproject" == dry-run || "$reproject" == only ]] || die "--reproject is import, dry-run or only"
+case "$reproject" in import | dry-run | only | extras-dry-run | extras-only) ;; *) die "--reproject is import, dry-run, only, extras-dry-run or extras-only" ;; esac
 [[ -z "$visuals" || "$visuals" == dry-run || "$visuals" == write ]] || die "--visuals is dry-run or write"
-[[ -z "$visuals" || "$reproject" == import ]] || die "--visuals and --reproject dry-run|only are separate runs"
+[[ -z "$visuals" || "$reproject" == import ]] || die "--visuals and --reproject dry-run|only|extras-* are separate runs"
 [[ -z "$visuals_limit" || -n "$visuals" ]] || die "--visuals-limit goes with --visuals"
 [[ "$reproject" != import || -n "$visuals" ]] || ((${#stages[@]} > 0)) || die "name at least one stage, e.g. S0 S1 S2"
 folders=()
@@ -107,14 +112,17 @@ fi
 #   languages (plan 142r, lane 1A, plan H3, written by the import after the move): an API from before writes the
 #   earlier text and no Hinglish (`translations = {}`) at its next publish. The function that makes the texts in other
 #   languages, overlaysOf, is in content-publish.js from then on.
-# A dry run of the re-projection (--reproject dry-run) changes nothing, so it does not ask; nor do the traced dry
-# runs (--visuals), which write only the items' built, read by publishing alone.
-if [[ "$reproject" != dry-run && -z "$visuals" ]]; then
+# - for --reproject extras-only, a problem's level and extras (TP1 lane L4a, migration 0100): an API from before
+#   publishes a DSA or SQL problem with none. The function that works them out, extrasOf, is in content-publish.js.
+# A dry run of the re-projection (--reproject dry-run, extras-dry-run) changes nothing, so it does not ask; nor do the
+# traced dry runs (--visuals), which write only the items' built, read by publishing alone.
+if [[ "$reproject" != dry-run && "$reproject" != extras-dry-run && -z "$visuals" ]]; then
   reads='const fs = require("node:fs"); fs.accessSync("packages/api/dist/test-sets.js"); const publish = fs.readFileSync("packages/api/dist/content-publish.js", "utf8"); if (!publish.includes("storeHandsOn") || !publish.includes("stripVizMarkers") || !publish.includes("overlaysOf")) process.exit(1);'
+  [[ "$reproject" != extras-only ]] || reads+=' if (!publish.includes("extrasOf")) process.exit(1);'
   api="$("${compose[@]}" ps -q --status running api)"
   [[ -n "$api" ]] || die "Not imported: the API is not running on this machine. Deploy it (Actions → Deploy API (VM)), then import."
   "${compose[@]}" exec -T api node -e "$reads" >/dev/null 2>&1 ||
-    die "Not imported: the running API is older than this import and cannot read what it writes: tests kept in storage (packages/api/dist/test-sets.js), or a lesson whose hands-on tests are kept there (plan 142o, storeHandsOn in packages/api/dist/content-publish.js), or it publishes text other than the import's (plan 142p, stripVizMarkers; plan H3, overlaysOf in packages/api/dist/content-publish.js). Deploy this commit first (Actions → Deploy API (VM)), then import: nothing was changed."
+    die "Not imported: the running API is older than this import and cannot read what it writes: tests kept in storage (packages/api/dist/test-sets.js), or a lesson whose hands-on tests are kept there (plan 142o, storeHandsOn in packages/api/dist/content-publish.js), or it publishes text other than the import's (plan 142p, stripVizMarkers; plan H3, overlaysOf in packages/api/dist/content-publish.js; for extras-only, TP1 L4a, extrasOf there). Deploy this commit first (Actions → Deploy API (VM)), then import: nothing was changed."
 fi
 
 echo "Building the API's image at ${sha:0:12}"
@@ -137,13 +145,15 @@ if [[ -n "$visuals" ]]; then
   exit "$code"
 fi
 
-# Only the live rows' text and Hinglish (content-reproject-cli.js): a dry run, or the write, and no stage.
+# Only the live rows' text and Hinglish (content-reproject-cli.js), or with extras-* only the live DSA and SQL
+# problems' level and extras (its --extras): a dry run, or the write, and no stage.
 if [[ "$reproject" != import ]]; then
-  write=()
-  [[ "$reproject" == dry-run ]] || write=(--write)
+  flags=()
+  [[ "$reproject" != extras-* ]] || flags+=(--extras)
+  [[ "$reproject" == dry-run || "$reproject" == extras-dry-run ]] || flags+=(--write)
   echo "Re-projecting the live rows of $org (${reproject}; the stages named are not imported)"
   set +e
-  "${compose[@]}" run --rm --no-deps -T api node packages/api/dist/content-reproject-cli.js --org "$org" "${write[@]}"
+  "${compose[@]}" run --rm --no-deps -T api node packages/api/dist/content-reproject-cli.js --org "$org" "${flags[@]}"
   code=$?
   set -e
   exit "$code"

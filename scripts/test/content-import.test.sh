@@ -163,8 +163,9 @@ refused "a concurrency of 0" CONCURRENCY=0
 refused "a concurrency that is not a number" CONCURRENCY=two
 refused "a concurrency with shell in it" CONCURRENCY='2 --publish; reboot'
 check "and says what it takes" 'grep -q "concurrency must be settings or 1 to 4" "$work/out.log"'
-refused "a reproject other than import, dry-run or only" REPROJECT='only; reboot'
-check "and says what it takes" 'grep -q "reproject must be import, dry-run or only" "$work/out.log"'
+refused "a reproject other than import, dry-run, only, extras-dry-run or extras-only" REPROJECT='only; reboot'
+check "and says what it takes" 'grep -q "reproject must be import, dry-run, only, extras-dry-run or extras-only" "$work/out.log"'
+refused "an extras reproject with shell in it" REPROJECT='extras-only; reboot'
 refused "a short commit" SHA=0123abc
 refused "a missing secret" VM_SSH_KEY=
 check "and says which" 'grep -q "Not imported: set VM_SSH_KEY" "$work/out.log"'
@@ -221,8 +222,32 @@ if import REPROJECT=only FAKE_API="$api_142p"; then fail "only: an API from befo
 fi
 if import REPROJECT=dry-run FAKE_RUN_EXIT=1; then fail "a re-projection that fails fails the job"; else pass "a re-projection that fails fails the job"; fi
 if vm --reproject bogus; then fail "the machine's script refuses --reproject bogus"; else
-  check "the machine's script refuses --reproject bogus" 'grep -q -- "--reproject is import, dry-run or only" "$work/out.log" && [[ ! -e "$work/docker.log" ]]'
+  check "the machine's script refuses --reproject bogus" 'grep -q -- "--reproject is import, dry-run, only, extras-dry-run or extras-only" "$work/out.log" && [[ ! -e "$work/docker.log" ]]'
 fi
+
+# --- the live problems' level and extras alone (TP1 lane L4a, migration 0100) ----
+import REPROJECT=extras-dry-run FAKE_API="$api_old"
+check "an extras dry run succeeds when the CLI does, whatever API runs" '[[ $? == 0 ]]'
+run_line="$(grep " run " "$work/docker.log" || true)"
+check "it reaches the machine as --reproject extras-dry-run" 'grep -q -- "--reproject .extras-dry-run. S0 S1 " "$work/ssh.args"'
+check "the running API is not asked for an extras dry run" '! grep -q " exec \| ps " "$work/docker.log"'
+check "only the re-projection runs, with --extras and without --write" \
+  '[[ "$run_line" == *"api node packages/api/dist/content-reproject-cli.js --org parikshaa --extras" ]] && ! grep -q content-import-cli "$work/docker.log"'
+check "the log says level and extras, no stage imported" 'grep -q "level and extras" "$work/out.log" && grep -q "no stage imported" "$work/out.log"'
+import REPROJECT=extras-only
+run_line="$(grep " run " "$work/docker.log" || true)"
+check "extras-only: the extras' write, no stage" '[[ "$run_line" == *"api node packages/api/dist/content-reproject-cli.js --org parikshaa --extras --write" ]] && ! grep -q content-import-cli "$work/docker.log"'
+check "after the running API is asked for extrasOf too" 'grep -q " exec -T api node -e .*extrasOf" "$work/docker.log"'
+api_noextras="$work/api-noextras"
+mkdir -p "$api_noextras/packages/api/dist"
+cp "$REPO/packages/api/src/test-sets.ts" "$api_noextras/packages/api/dist/test-sets.js"
+grep -v extrasOf "$REPO/packages/api/src/content-publish.ts" >"$api_noextras/packages/api/dist/content-publish.js"
+if import REPROJECT=extras-only FAKE_API="$api_noextras"; then fail "extras-only: an API from before TP1 L4a stops it"; else
+  check "extras-only: an API from before TP1 L4a stops it" 'grep -q "the running API is older than this import" "$work/out.log" && ! grep -qs " run " "$work/docker.log"'
+fi
+import REPROJECT=only FAKE_API="$api_noextras"
+check "the text's re-projection does not ask for extrasOf" '[[ $? == 0 ]]'
+if vm --reproject extras-only --visuals write; then fail "the machine's script keeps extras and visuals apart"; else pass "the machine's script keeps extras and visuals apart"; fi
 
 if import FAKE_API_DOWN=1; then fail "an API that is not running stops the import"; else
   check "an API that is not running stops the import" 'grep -q "the API is not running on this machine" "$work/out.log" && ! grep -qs " exec \| build \| run " "$work/docker.log"'
