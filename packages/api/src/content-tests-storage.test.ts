@@ -739,8 +739,9 @@ describe("rows an earlier server kept inline", () => {
     // A dry run needs no storage, has Postgres measure the tests of the rows it reads, and changes nothing.
     const dry = await moveInlineTests({ ...stores, tests: new TestSets({ blobs: null }), orgId: ORG, dryRun: true });
     expect(dry).toMatchObject({ dryRun: true, content: { rows: 1, moved: 0 }, practice: { rows: 1, moved: 0 }, bare: 1, repaired: 0 });
-    expect(dry.content.storedBytes).toBeGreaterThan(10_000);
-    expect(dry.practice.storedBytes).toBeGreaterThan(10_000);
+    // Postgres's own measure (compressed on disk): about 9 KB for these 25 tests under PGlite 0.6, 10+ KB under 0.5.
+    expect(dry.content.storedBytes).toBeGreaterThan(5_000);
+    expect(dry.practice.storedBytes).toBeGreaterThan(5_000);
     expect((await builtOf("list-total")).tests).toHaveLength(25);
     expect(blobs.inner.objects.size).toBe(0);
 
