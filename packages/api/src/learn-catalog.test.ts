@@ -34,6 +34,7 @@ const node = (over: Partial<StoredCatalogNode> & Pick<StoredCatalogNode, "id" | 
 
 const BRIEFS: readonly CatalogItemBrief[] = [
   { kind: "problem", id: "p-1", slug: "two-sum", title: "Two sum", difficulty: "easy", estMinutes: 20, status: "done", languages: ["cpp"], quiz: 0 },
+  // An MCQ (no code languages): a quiz, never a problem (owner, 17 Dec 2026).
   { kind: "problem", id: "p-2", slug: "lru", title: "LRU cache", difficulty: "hard", estMinutes: 60, status: null, languages: [], quiz: 0 },
   { kind: "lesson", id: "l-1", slug: "hashing", title: "Hashing", difficulty: null, estMinutes: 15, status: null, languages: [], quiz: 3 },
 ];
@@ -91,15 +92,18 @@ describe("LearnCatalog", () => {
   it("lays out a hand-picked sheet: lists, tiers by level or override, resources, and its numbers", async () => {
     const view = await catalog(SHEET).service.sheet(SITE, "interview", null);
     expect(view).toMatchObject({ track: null, live: true, codeLang: null, progress: null, next: null });
-    // The missing problem is left out; minutes are staff's.
-    expect(view.stats).toEqual({ sections: 1, modules: 1, lessons: 1, problems: 2, quizzes: 3, minutes: 600 });
+    // The missing problem is left out; minutes are staff's. The MCQ lru is a quiz (the lesson's 3 and itself), not a problem.
+    expect(view.stats).toEqual({ sections: 1, modules: 1, lessons: 1, problems: 1, quizzes: 4, minutes: 600 });
     expect(view.sections).toHaveLength(1);
+    expect(view.sections[0]).toMatchObject({ done: 1, total: 2 });
     const sub = view.sections[0]!.subsections[0]!;
-    expect(sub).toMatchObject({ id: "sub", title: "Maps", done: 1, total: 3 });
+    // Done of total: the lesson and the code problem; the MCQ shows, but does not count.
+    expect(sub).toMatchObject({ id: "sub", title: "Maps", done: 1, total: 2 });
+    expect(sub.items.map((i) => i.slug)).toEqual(["two-sum", "hashing", "lru"]);
     // Tiers: easy's level, the lesson's own override, hard's level.
     expect(sub.items.map((i) => [i.slug, i.tier, i.status])).toEqual([["two-sum", 1, "done"], ["hashing", 2, null], ["lru", 3, null]]);
     expect(sub.items[1]!.extras).toEqual({ video: null, links: [{ href: "https://example.com", label: "Read" }] });
-    expect(view.levels.map((l) => [l.label, l.done, l.total])).toEqual([["Warm-up", 1, 1], ["Steady", 0, 1], ["Stretch", 0, 1]]);
+    expect(view.levels.map((l) => [l.label, l.done, l.total])).toEqual([["Warm-up", 1, 1], ["Steady", 0, 1], ["Stretch", 0, 0]]);
   });
 
   it("serves a node's Hinglish where it has it", async () => {

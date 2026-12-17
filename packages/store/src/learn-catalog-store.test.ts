@@ -216,12 +216,15 @@ describe("LearnCatalogStore", () => {
       INSERT INTO practice_submissions (org_id, id, learner_id, problem_id, answer, status, created_at) VALUES
         ('org-a', 's-1', 'l-1', 'p-1', '1', 'passed', '2026-10-05T04:00:00Z'), ('org-a', 's-2', 'l-1', 'p-1', '1', 'passed', '2026-10-05T04:01:00Z'),
         ('org-a', 's-3', 'l-2', 'p-1', '1', 'wrong_answer', '2026-10-05T04:05:00Z'), ('org-a', 's-4', 'l-3', 'p-1', '1', 'passed', '2026-10-05T03:00:00Z');
+      INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty) VALUES
+        ('org-a', 'p-code-1', 'pair-sum', 'Pair sum', '{"kind": "code"}', 'easy'), ('org-a', 'p-code-2', 'max-sub', 'Max sub', '{"kind": "code"}', 'medium');
       SET ROLE parikshaa_app;`);
     const since = new Date("2026-10-05T03:50:00Z");
     expect(await store.activeLearners(A, { problemSlugs: ["two-sum"], lessonSlugs: [] }, since)).toBe(2);
     expect(await store.activeLearners(A, { problemSlugs: ["other"], lessonSlugs: [] }, since)).toBe(0);
     expect(await store.activeLearners(A, { problemSlugs: [], lessonSlugs: [] }, since)).toBe(0);
     expect(await store.activeLearners(B, { problemSlugs: ["two-sum"], lessonSlugs: [] }, since)).toBe(0);
-    expect(await store.headline(A)).toEqual({ learners: 3, problems: 1, lessons: 0 });
+    // The hub's problems are code problems only: the MCQ two-sum is a quiz (owner, 17 Dec 2026).
+    expect(await store.headline(A)).toEqual({ learners: 3, problems: 2, lessons: 0 });
   });
 });

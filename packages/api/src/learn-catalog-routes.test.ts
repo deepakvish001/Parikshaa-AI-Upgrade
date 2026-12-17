@@ -223,17 +223,18 @@ describe("Learn reading the site's rows", () => {
     expect((await ok("GET", null, `${S}/catalog/sheets/graphs`)).sections).toEqual([]);
     await ok("POST", owner, `/practice-admin/catalog/nodes/${section.id}/publish`, { version: 1 }, 200);
     const view = await ok("GET", null, `${S}/catalog/sheets/graphs`);
-    expect(view).toMatchObject({ slug: "graphs", track: null, live: true, online: null, levels: [{ tier: 1, label: "Warm-up", done: 0, total: 1 }, { tier: 2, label: "Stretch", done: 0, total: 0 }] });
+    // The one item is an MCQ: it shows and can be done, but is a quiz, so no level or section counts it (owner, 17 Dec 2026).
+    expect(view).toMatchObject({ slug: "graphs", track: null, live: true, online: null, levels: [{ tier: 1, label: "Warm-up", done: 0, total: 0 }, { tier: 2, label: "Stretch", done: 0, total: 0 }] });
     expect(view.sections).toEqual([
       {
         id: section.id,
         title: "BFS",
         done: 0,
-        total: 1,
-        subsections: [{ id: section.id, title: "BFS", done: 0, total: 1, items: [expect.objectContaining({ kind: "problem", slug: problem.slug, difficulty: "medium", tier: 1, extras: { video: { url: "https://www.youtube-nocookie.com/embed/abc" }, links: [] } })] }],
+        total: 0,
+        subsections: [{ id: section.id, title: "BFS", done: 0, total: 0, items: [expect.objectContaining({ kind: "problem", slug: problem.slug, difficulty: "medium", tier: 1, extras: { video: { url: "https://www.youtube-nocookie.com/embed/abc" }, links: [] } })] }],
       },
     ]);
-    expect((await ok("GET", null, `${S}/catalog`)).sheets.find((s: { slug: string }) => s.slug === "graphs")).toMatchObject({ stats: { sections: 1, modules: 1, problems: 1, lessons: 0, minutes: 40 } });
+    expect((await ok("GET", null, `${S}/catalog`)).sheets.find((s: { slug: string }) => s.slug === "graphs")).toMatchObject({ stats: { sections: 1, modules: 1, problems: 0, quizzes: 1, lessons: 0, minutes: 40 } });
     // A site this small shows no headline numbers (the floor is 50).
     expect((await ok("GET", null, `${S}/catalog/hubs/learn`)).counts).toEqual({ learners: null, problems: null, lessons: null });
   });

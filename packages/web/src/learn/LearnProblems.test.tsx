@@ -315,21 +315,25 @@ describe("practice views, the address, the ring and the company panel (TP1 L5b)"
     expect(screen.getByText(PV.noCompanyReports)).toBeInTheDocument();
   });
 
-  it("shows the learner's ring by level over every problem the bank lists, with every part in words; hidden signed out", async () => {
+  it("shows the learner's ring by level, DSA only (never MCQ or SQL), with every part in words; none on an MCQ-only site; hidden signed out", async () => {
     at("/practice");
     const first = renderLearn();
     const ring = await screen.findByRole("group", { name: PV.ring });
     expect(ring).toHaveTextContent("Easy");
-    expect(screen.getByText("44 of 800 solved")).toBeInTheDocument();
+    // DSA's 32 of 640, not the bank's 44 of 800 (MCQ and SQL left out).
+    expect(screen.getByText("32 of 640 solved")).toBeInTheDocument();
+    expect(screen.queryByText("44 of 800 solved")).not.toBeInTheDocument();
     expect(await violations(first.container)).toEqual([]);
     first.unmount();
-    // A bank of MCQs alone (no DSA problem) still has its ring.
+    // A bank of MCQs alone (no DSA problem) has no ring, and no empty card in its place.
     const none = { easy: 0, medium: 0, hard: 0, total: 0 };
     const mcqOnly = { solved: { easy: 1, medium: 0, hard: 0, total: 1 }, available: { easy: 2, medium: 1, hard: 0, total: 3 } };
     api.routes["GET /practice/demo/progress"] = () => ({ body: { ...PROGRESS, ...mcqOnly, bySubject: { dsa: { solved: none, available: none }, sql: { solved: none, available: none }, mcq: mcqOnly } } });
     const mcq = renderLearn();
-    expect(await screen.findByRole("group", { name: PV.ring })).toBeInTheDocument();
-    expect(screen.getByText("1 of 3 solved")).toBeInTheDocument();
+    expect(await screen.findByRole("status")).toBeInTheDocument();
+    await waitFor(() => expect(mcq.container.querySelector(".lp-ring")).toBeNull());
+    expect(screen.queryByRole("group", { name: PV.ring })).not.toBeInTheDocument();
+    expect(screen.queryByText(PV.ringFailed)).not.toBeInTheDocument();
     mcq.unmount();
     api.routes["GET /practice/demo/progress"] = () => ({ status: 500, body: { error: "internal" } });
     const second = renderLearn();

@@ -124,12 +124,13 @@ describe("GET /practice/:site/catalog (the built-in launch catalog)", () => {
       to: "S12",
       default: true,
       live: true,
-      stats: { sections: 13, modules: 2, lessons: 2, problems: 2, quizzes: 1, minutes: 15 + 20 + 15 + 40 },
+      // Its two problems are MCQs: quizzes (with the lesson's one), never problems (owner, 17 Dec 2026).
+      stats: { sections: 13, modules: 2, lessons: 2, problems: 0, quizzes: 3, minutes: 15 + 20 + 15 + 40 },
       textLanguage: "en",
       textLanguages: ["en", "hi-Latn"],
     });
-    expect(card("track-java").stats).toMatchObject({ modules: 3, lessons: 3, problems: 3 });
-    expect(card("cpp").stats).toMatchObject({ sections: 4, modules: 1, lessons: 1, problems: 1 });
+    expect(card("track-java").stats).toMatchObject({ modules: 3, lessons: 3, problems: 0, quizzes: 4 });
+    expect(card("cpp").stats).toMatchObject({ sections: 4, modules: 1, lessons: 1, problems: 0 });
     expect(card("dsa-cpp").stats).toMatchObject({ modules: 1 });
     expect(card("dsa-java").stats).toMatchObject({ modules: 2 });
     expect(card("cp-cpp").live).toBe(false);
@@ -138,7 +139,8 @@ describe("GET /practice/:site/catalog (the built-in launch catalog)", () => {
     expect(hg.courses[0]).toMatchObject({ title: "C++, DSA aur CP", textLanguage: "hi-Latn" });
     // Signed in: the learner's progress.
     const asha = await signUp();
-    expect((await ok("GET", asha, `${S}/catalog`)).courses[0].progress).toEqual({ done: 0, total: 4 });
+    // Done of total: its lessons and code problems; the MCQs show, but do not count.
+    expect((await ok("GET", asha, `${S}/catalog`)).courses[0].progress).toEqual({ done: 0, total: 2 });
   });
 });
 
@@ -177,29 +179,30 @@ describe("a hub, a course and a sheet", () => {
     const sheet = await ok("GET", null, `${S}/catalog/sheets/dsa-cp`);
     expect(sheet.codeLang).toBe("cpp");
     expect(sheet.sections.map((s: { title: string; total: number }) => [s.title, s.total])).toEqual([
-      ["Getting started: from zero to your first program", 2],
-      ["DSA 1: array techniques, hashing, binary search, bits and maths", 3],
+      // Lessons and code problems (the MCQs listed, not counted: owner, 17 Dec 2026).
+      ["Getting started: from zero to your first program", 1],
+      ["DSA 1: array techniques, hashing, binary search, bits and maths", 2],
     ]);
     expect(sheet.sections[1].subsections[0].items.map((i: { slug: string }) => i.slug)).toEqual(["prefix-sums", problems.search!.slug, "laddoo-total-cpp"]);
-    expect(sheet.sections[0].subsections[0]).toMatchObject({ title: "Welcome", done: 0, total: 2 });
+    expect(sheet.sections[0].subsections[0]).toMatchObject({ title: "Welcome", done: 0, total: 1 });
     // A lesson has no level: no level lists or counts it.
     expect(sheet.sections[0].subsections[0].items[0]).toMatchObject({ kind: "lesson", slug: "how-to-learn-coding", quiz: 1, tier: null, extras: { video: null, links: [] } });
     expect(sheet.levels).toEqual([
-      { tier: 1, label: "Warm-up", done: 0, total: 2 },
-      { tier: 2, label: "Steady", done: 0, total: 1 },
+      { tier: 1, label: "Warm-up", done: 0, total: 1 },
+      { tier: 2, label: "Steady", done: 0, total: 0 },
       { tier: 3, label: "Stretch", done: 0, total: 0 },
     ]);
-    expect(sheet.stats).toMatchObject({ lessons: 2, problems: 3 });
+    expect(sheet.stats).toMatchObject({ lessons: 2, problems: 1, quizzes: 3 });
     const card = (await ok("GET", null, `${S}/catalog`)).sheets[0];
-    expect(card).toMatchObject({ codeLang: "cpp", stats: { problems: 3 } });
+    expect(card).toMatchObject({ codeLang: "cpp", stats: { problems: 1 } });
     // In Java: the Java variant and the Java-only chapter, and every level's count is what it lists.
     const java = await ok("GET", null, `${S}/catalog/sheets/dsa-cp?lang=java`);
     expect(java.codeLang).toBe("java");
-    expect(java.sections.map((s: { total: number }) => s.total)).toEqual([2, 3, 2]);
+    expect(java.sections.map((s: { total: number }) => s.total)).toEqual([1, 2, 1]);
     expect(java.sections[1].subsections[0].items.map((i: { slug: string }) => i.slug)).toEqual(["prefix-sums", problems.search!.slug, "laddoo-total-java"]);
-    const listed = java.sections.flatMap((s: { subsections: { items: { tier: number | null }[] }[] }) => s.subsections.flatMap((x) => x.items));
-    for (const level of java.levels) expect(level.total).toBe(listed.filter((i: { tier: number | null }) => i.tier === level.tier).length);
-    expect((await ok("GET", null, `${S}/catalog?lang=java`)).sheets[0]).toMatchObject({ codeLang: "java", stats: { problems: 4 } });
+    const listed = java.sections.flatMap((s: { subsections: { items: { tier: number | null; languages: string[] }[] }[] }) => s.subsections.flatMap((x) => x.items));
+    for (const level of java.levels) expect(level.total).toBe(listed.filter((i: { tier: number | null; languages: string[] }) => i.tier === level.tier && i.languages.length > 0).length);
+    expect((await ok("GET", null, `${S}/catalog?lang=java`)).sheets[0]).toMatchObject({ codeLang: "java", stats: { problems: 1 } });
     expect((await call("GET", null, `${S}/catalog/sheets/dsa-cp?lang=ruby`)).statusCode).toBe(400);
     expect(sheet).toMatchObject({ opening: "list", online: null, next: null, progress: null });
     const asha = await signUp();

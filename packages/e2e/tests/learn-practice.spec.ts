@@ -21,9 +21,9 @@ async function seriousOrCritical(page: Page): Promise<string[]> {
     .map((v) => `${v.id} (${v.impact}): ${v.help} — ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 
-async function seeded(page: Page, request: Parameters<typeof seedLearnDay>[0], theme: "dark" | "light"): Promise<{ site: string; day: LearnDay }> {
+async function seeded(page: Page, request: Parameters<typeof seedLearnDay>[0], theme: "dark" | "light", code = false): Promise<{ site: string; day: LearnDay }> {
   const site = `learn-${unique()}`;
-  const day = await seedLearnDay(request, { org: `e2e-learn-${unique()}`, site, learner: { name: "Asha Verma", email: `asha.${unique()}@learners.e2e.test` } });
+  const day = await seedLearnDay(request, { org: `e2e-learn-${unique()}`, site, learner: { name: "Asha Verma", email: `asha.${unique()}@learners.e2e.test` }, code });
   await page.addInitScript(([key, token, t]) => {
     localStorage.setItem(key!, token!);
     localStorage.setItem("parikshaa.learn.theme", t!);
@@ -39,6 +39,8 @@ test("the problems bank and the problem of the day on a laptop: the API's proble
   await expect(page.getByRole("heading", { level: 1, name: "Every problem, one place." })).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("3 of 3 problems");
   await expect(page.getByRole("row").filter({ hasText: "Shortest paths" })).toContainText("Solved");
+  // MCQs alone, no DSA problem: the solved ring counts DSA only, so there is none (and no empty card).
+  await expect(page.locator(".lp-ring")).toHaveCount(0);
   await expect(page.getByRole("row").filter({ hasText: day.now.title })).toContainText("Tried, not solved");
   await expect(page.getByRole("row").filter({ hasText: "Shortest paths" })).toContainText("Asked at Infosys");
   expect(await seriousOrCritical(page)).toEqual([]);
@@ -82,12 +84,14 @@ test("on a phone, on paper: the bank and the calendar fit and pass axe", async (
 });
 
 test("practice views, filters in the address, the company panel and the ring (TP1 L5b)", async ({ page, request }) => {
-  const { site, day } = await seeded(page, request, "dark");
+  // One DSA (code) problem besides the three MCQs: the ring counts DSA alone (owner, 17 Dec).
+  const { site, day } = await seeded(page, request, "dark", true);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/practice/${site}/practice?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("status")).toHaveText("3 of 3 problems");
-  // The learner's ring by level: every part said in words.
+  await expect(page.getByRole("status")).toHaveText("4 of 4 problems");
+  // The learner's ring by level, DSA only: the code problem, none solved yet (the MCQ solved earlier does not count).
   await expect(page.getByRole("group", { name: "Problems solved by level" })).toBeVisible();
+  await expect(page.getByText("0 of 1 solved")).toBeVisible();
 
   // Views: by company (a section per company), most asked, back to all; each in the address.
   const views = page.getByRole("radiogroup", { name: "View" });
@@ -109,13 +113,13 @@ test("practice views, filters in the address, the company panel and the ring (TP
   expect(await seriousOrCritical(page)).toEqual([]);
   await panel.getByRole("button", { name: /Infosys/ }).click();
   await expect(page).toHaveURL(/[?&]company=infosys/);
-  await expect(page.getByRole("status")).toHaveText("3 of 3 problems");
+  await expect(page.getByRole("status")).toHaveText("3 of 4 problems");
   await panel.getByRole("button", { name: /Infosys/ }).click();
 
   // A link carrying filters opens the page filtered (the dashboard's topics, search's results).
   await page.goto(`/practice/${site}/practice?topic=graphs&learn_v2=1&learn_full=1`);
   await expect(page.getByRole("button", { name: /^graphs/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("status")).toHaveText("1 of 3 problems");
+  await expect(page.getByRole("status")).toHaveText("1 of 4 problems");
 
   // The top bar's streak, signed in: it opens the problem of the day.
   await page.getByRole("link", { name: /^Streak: \d+ days?\. Open the problem of the day$/ }).click();

@@ -5,7 +5,7 @@ import type { CatalogStats, CourseCard, CoverMotif, CoverTone, SheetCard } from 
 import type { Difficulty, TrackItem } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { useCatalogIndex, useCourseRead } from "./catalog.ts";
-import { courseFromCard, itemPath, rememberedCourse, type CourseDef, type CourseNext, type CoursesTrackView } from "./courses.ts";
+import { courseFromCard, followedCard, itemPath, rememberedCourse, type CourseDef, type CourseNext, type CoursesTrackView } from "./courses.ts";
 import { Failed, isNotFound, Loading, Offline, useSite, useTrack, waitingForNetwork } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { ArrowRight, BookOpen, CodeXml, icon } from "./icons.tsx";
@@ -102,14 +102,12 @@ export type Read =
   | { readonly state: "ready"; readonly view: CoursesTrackView | null };
 
 /**
- * The course Aaj follows, as the catalog lists it: the one this device last opened while it is live, else the
- * catalog's default while live, else the first live one; with none live yet, the default (else the first course), so
- * Aaj says its course is on its way. Null for a catalog with no course.
+ * The course Aaj follows, as the catalog lists it (courses.ts `followedCard`, which the lesson's contents use too):
+ * the one this device last opened while it is live, else the catalog's default while live, else the first live one;
+ * with none live yet, the default (else the first course), so Aaj says its course is on its way. Null for a catalog
+ * with no course.
  */
-export function followedCard(courses: readonly CourseCard[], remembered: string | null): CourseCard | null {
-  const live = courses.filter((c) => c.live);
-  return live.find((c) => c.slug === remembered) ?? live.find((c) => c.default) ?? live[0] ?? courses.find((c) => c.default) ?? courses[0] ?? null;
-}
+export { followedCard };
 
 /**
  * Aaj's read (launch mode, LearnToday.tsx): the catalog, the course this device follows with its stages, and that

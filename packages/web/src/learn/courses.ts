@@ -216,7 +216,14 @@ export function chapterPlaces(stages: readonly CourseStageDef[]): ReadonlyMap<st
 }
 
 const isDone = (item: TrackItem) => item.status === "done";
-const count = (items: readonly TrackItem[]) => ({ done: items.filter(isDone).length, total: items.length });
+/** A code problem (an older server sends no languages: taken as one). An MCQ is a quiz, never a problem (owner, 17 Dec 2026). */
+export const isCodeProblem = (item: Pick<TrackItem, "kind" | "languages">): boolean => item.kind === "problem" && (item.languages === undefined || item.languages.length > 0);
+/** What a done-of-total counts: lessons and code problems; an MCQ item shows, but does not count. The course's ring and a lesson's contents count alike. */
+export const countsToward = (item: Pick<TrackItem, "kind" | "languages">): boolean => item.kind === "lesson" || isCodeProblem(item);
+const count = (items: readonly TrackItem[]) => {
+  const counted = items.filter(countsToward);
+  return { done: counted.filter(isDone).length, total: counted.length };
+};
 
 /** A module's items as chapters: each lesson starts one, and the problems after it are its own. */
 export function chaptersOf(items: readonly TrackItem[]): readonly Chapter[] {
@@ -306,16 +313,16 @@ export function courseOf(view: TrackView | null, course: CourseDef | null = null
     other,
     ...count(all),
     lessons: all.filter((x) => x.kind === "lesson").length,
-    problems: all.filter((x) => x.kind === "problem").length,
+    problems: all.filter(isCodeProblem).length,
     next,
   };
 }
 
 /** The track as a course holds it (its modules, in its order, with its items), for a lesson's contents and neighbours. */
 export function courseTrack(view: TrackView, course: CourseDef): TrackView {
-  const modules = courseModules(view, course).map((m) => ({ title: m.title, items: m.items, done: m.items.filter(isDone).length }));
-  const items = modules.flatMap((m) => m.items);
-  return { ...view, modules, items: items.length, done: items.filter(isDone).length };
+  const modules = courseModules(view, course).map((m) => ({ title: m.title, items: m.items, done: count(m.items).done }));
+  const items = count(modules.flatMap((m) => m.items));
+  return { ...view, modules, items: items.total, done: items.done };
 }
 
 export interface LiveCourse {
@@ -370,4 +377,10 @@ export function rememberedCourse(store: FlagStore | null, site: string): string 
 /** The course Aaj follows: the one last opened here if it is live, else the catalog's default if live, else the first live one. */
 export function pickCourse(remembered: string | null, live: readonly CourseDef[]): CourseDef | null {
   return live.find((c) => c.id === remembered) ?? live.find((c) => c.default) ?? live[0] ?? null;
+}
+
+/** The course this device follows: the one it remembers when live, else the default, else the first live, else any. */
+export function followedCard(courses: readonly CourseCard[], remembered: string | null): CourseCard | null {
+  const live = courses.filter((c) => c.live);
+  return live.find((c) => c.slug === remembered) ?? live.find((c) => c.default) ?? live[0] ?? courses.find((c) => c.default) ?? courses[0] ?? null;
 }

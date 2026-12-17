@@ -23,7 +23,7 @@ beforeEach(async () => {
     INSERT INTO organisations (id, name) VALUES ('org-a', 'A'), ('org-b', 'B');
     INSERT INTO learners (org_id, id, email, name, password_hash) VALUES ('org-a', 'l-1', 'one@example.com', 'One', 'x'), ('org-a', 'l-2', 'two@example.com', 'Two', 'x');
     INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty, published) VALUES
-      ('org-a', 'p-1', 'two-sum', 'Two sum', '{"kind": "mcq"}', 'easy', true), ('org-a', 'p-2', 'draft', 'Draft', '{"kind": "mcq"}', 'easy', false);
+      ('org-a', 'p-1', 'two-sum', 'Two sum', '{"kind": "code"}', 'easy', true), ('org-a', 'p-2', 'draft', 'Draft', '{"kind": "mcq"}', 'easy', false);
     INSERT INTO prep_lessons (org_id, id, slug, title) VALUES ('org-a', 'l-1', 'arrays', 'Arrays');
     INSERT INTO prep_code_shares (org_id, id, learner_id, problem_id, language, source, created_at, listed, submission_id) VALUES
       ('org-a', 'share-000001', 'l-1', 'p-1', 'cpp', 'a', '2026-12-01T00:00:00Z', true, 'sub-1'),
@@ -77,6 +77,7 @@ describe("PeerSolutionStore", () => {
 describe("LearnCountsStore", () => {
   it("counts learners, plans, solved problems and what is published, raw", async () => {
     const counts = await new LearnCountsStore(sql).counts(A);
+    // The one published problem is a code problem (an MCQ would be a quiz, not counted: learn-counts-store.test.ts).
     expect(counts).toEqual({ learners: 2, plans: 0, problemsSolved: 0, problems: 1, lessons: 1 });
     expect(await new LearnCountsStore(sql).counts(B)).toEqual({ learners: 0, plans: 0, problemsSolved: 0, problems: 0, lessons: 0 });
   });
