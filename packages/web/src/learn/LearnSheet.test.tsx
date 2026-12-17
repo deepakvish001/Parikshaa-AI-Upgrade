@@ -90,6 +90,18 @@ describe("a track as a sheet (no live catalog sheet)", () => {
     api.routes["GET /practice/demo/catalog"] = () => ({ body: { ...CATALOG, sheets: [] } });
   });
 
+  it("opens the first module with any item not done, an MCQ too, though its counts leave the MCQ out", async () => {
+    const quiz = { kind: "problem" as const, slug: "which-sort", title: "Which sort is stable?", difficulty: "easy" as const, estMinutes: 5, status: null, locked: false, languages: [] };
+    api.routes["GET /practice/demo/tracks/dsa"] = () => ({ body: { ...DSA, modules: DSA.modules.map((m, i) => (i === 0 ? { ...m, items: [...m.items, quiz] } : m)) } });
+    at("/sheet");
+    renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: DSA.title })).toBeInTheDocument();
+    // Sorting's lesson and code problem are done (2 of 2 counted), but its MCQ is not: Sorting opens, not Searching.
+    expect(screen.getByRole("button", { name: /·\s*Sorting/ })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: /·\s*Searching/ })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("progressbar", { name: SH.sheetProgress })).toHaveAttribute("aria-valuetext", "2 of 5 done");
+  });
+
   it("opens the plan's track: progress, levels, the next item, the first unfinished module open, standing in words", async () => {
     at("/sheet");
     const { container } = renderLearn();

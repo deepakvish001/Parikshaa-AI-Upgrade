@@ -508,7 +508,8 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
 
   // ---- the sections that are open: the first unfinished one to begin with ----
   const [open, setOpen] = useState<ReadonlySet<string>>(() => {
-    const first = model.sections.find((s) => s.done < s.total) ?? model.sections[0];
+    // Every item counts here, MCQs too: the done-of-total numbers leave a quiz out, but where to begin does not.
+    const first = model.sections.find((s) => s.subsections.some((x) => x.items.some((i) => i.status !== "done"))) ?? model.sections[0];
     return new Set(first === undefined ? [] : [first.id]);
   });
   const toggle = (sid: string) =>
