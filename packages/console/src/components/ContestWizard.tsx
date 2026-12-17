@@ -1127,7 +1127,7 @@ function Proctoring({
         <fieldset>
           <legend>Room</legend>
           {check("ct-p-startPin", "Start PIN from the invigilator's screen", policy.startPin === true, (v) => put({ startPin: v }), "Only those in the room can read it: entering asks for it.")}
-          {check("ct-p-shuffle", "Shuffle the multiple-choice questions for each candidate", policy.shuffle === true, (v) => put({ shuffle: v }), "Neighbours see them in different orders. Only multiple-choice questions are reordered (not their options, not code problems).")}
+          {check("ct-p-shuffle", "Shuffle the multiple-choice questions for each candidate", policy.shuffle === true, (v) => put({ shuffle: v }), "Neighbours see them in different orders. Only multiple-choice questions are reordered, not code problems; each question's options follow that question's own \"Shuffle the options for each candidate\" setting.")}
         </fieldset>
         <fieldset>
           <legend>Phone</legend>

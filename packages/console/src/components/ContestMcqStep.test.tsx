@@ -43,6 +43,11 @@ describe("the wizard's MCQs", () => {
     const { container } = render(wrap(<McqStep client={client} contestId="ct-1" readOnly={false} />));
     expect(await screen.findByText("1 question, 2 marks")).toBeInTheDocument();
     expect(container.querySelector("pre")?.textContent).toContain("print(1)");
+    // What is shuffled, said as the server does it: options per question, the questions only under the Rules toggle.
+    const notice = container.querySelector(".cm-step > .notice")!;
+    expect(notice).toHaveTextContent("Each question's options come in an order of each candidate's own unless you keep them as written.");
+    expect(notice).toHaveTextContent("reordered per candidate only when the Rules step's \"Shuffle the multiple-choice questions\" is on");
+    expect(notice).not.toHaveTextContent("Each candidate sees the questions, and each question's options, in an order of their own");
     expect(await serious(container)).toEqual([]);
 
     await userEvent.click(screen.getByRole("button", { name: "Write an MCQ" }));

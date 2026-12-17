@@ -189,6 +189,10 @@ describe("a draft", () => {
     expect(within(levels).getAllByRole("radio")).toHaveLength(5);
     await userEvent.click(within(levels).getByRole("radio", { name: /^Custom/ }));
     expect(within(levels).getByRole("radio", { name: /^Custom/ })).toBeChecked();
+    // The shuffle note says what the server does: MCQs trade places; options follow each question's own setting.
+    expect(
+      screen.getByText("Neighbours see them in different orders. Only multiple-choice questions are reordered, not code problems; each question's options follow that question's own \"Shuffle the options for each candidate\" setting."),
+    ).toBeInTheDocument();
     const start = screen.getByRole("group", { name: "Start custom from" });
     await userEvent.click(within(start).getByRole("button", { name: "No checks" }));
     // Still Custom, and every check reads Off.

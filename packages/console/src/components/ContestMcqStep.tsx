@@ -77,8 +77,9 @@ export function McqStep({ client, contestId, readOnly }: { readonly client: Cons
         </span>
       </div>
       <p className="notice">
-        Optional, beside the coding problems or on their own. Each candidate sees the questions, and each question's options, in an order of their own, so students sitting
-        side by side do not share one sheet. Marks are counted on the server and shown only after the results are published.
+        Optional, beside the coding problems or on their own. Each question's options come in an order of each candidate's own unless you keep them as written. The questions
+        themselves are reordered per candidate only when the Rules step's "Shuffle the multiple-choice questions" is on (it is
+        under Classroom). Marks are counted on the server and shown only after the results are published.
       </p>
       {save.isError ? <Banner tone="danger" title="Not saved">{save.error.message}</Banner> : null}
       <ol className="cm-list">

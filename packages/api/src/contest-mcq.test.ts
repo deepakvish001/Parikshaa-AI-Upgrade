@@ -2,11 +2,13 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { DEVICE_HEADER, type Exam, type McqQuestion } from "@parikshaa/core";
+import { DEVICE_HEADER, attemptId as toAttemptId, paperOf, resolvePaper, type Exam, type McqQuestion } from "@parikshaa/core";
 import type { CodeRunner } from "@parikshaa/runner";
-import { PracticeStore, pgliteExecutor, type IdentityStore } from "@parikshaa/store";
+import { PracticeStore, pgliteExecutor, type ContestStore, type IdentityStore } from "@parikshaa/store";
 import { CONTEST_MCQ_SEED } from "./content/contest-mcqs.js";
-import { mcqOrderOf, mcqQuestionsCsv, mcqResultsCsv, type ContestMcqService } from "./contest-mcq.js";
+import type { AttemptClaims } from "./auth.js";
+import { ContestMcqService, mcqQuestionsCsv, mcqResultsCsv } from "./contest-mcq.js";
+import type { ExamService } from "./service.js";
 import { learnerMcqResult } from "./contest-mcq-result.js";
 import { withMcqTables } from "./contest-wiring.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
@@ -148,7 +150,7 @@ describe("MCQs in a proctored contest", () => {
     const sheet = await ok<Sheet>("GET", "/attempts/me/contest/mcqs", asha.token, undefined, 200, asha.device);
     expect(sheet.started).toBe(true);
     expect(sheet.mcqs.map((m) => m.number)).toEqual([1, 2, 3]);
-    // Standard does not shuffle: the attempt's paper keeps the contest's order (mcqOrderOf).
+    // Standard does not shuffle: the attempt's paper keeps the contest's order.
     const staffList = await ok<{ mcqs: { id: string }[] }>("GET", `/contests/${contestId}/mcqs`, owner);
     expect(sheet.mcqs.map((m) => m.id)).toEqual(staffList.mcqs.map((m) => m.id));
     expect(sheet.mcqs.every((m) => m.review === null && m.answer === "")).toBe(true);
@@ -247,23 +249,36 @@ describe("the seed's MCQs", () => {
   });
 });
 
-describe("the order an attempt sees the MCQs in (mcqOrderOf: the attempt's paper)", () => {
+describe("the order an attempt sees the MCQs in (the paper its attempt_started entry records)", () => {
   const mcq = (id: string): McqQuestion => ({ id: id as never, kind: "mcq", stem: id, options: ["A", "B"], correctIndex: 0, maxScore: 1, rubric: [] });
   const code = { id: "code-1", kind: "code" } as unknown as Exam["questions"][number];
-  const exam = (shuffle: boolean): Exam =>
-    ({ questions: [code, ...["m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8"].map(mcq)], policy: { proctoring: { shuffle } } }) as unknown as Exam;
+  const ids = ["m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8"];
+  const definition = (shuffle: boolean): Exam => ({ questions: [code, ...ids.map(mcq)], policy: { proctoring: { shuffle } } }) as unknown as Exam;
+  /** The service over fakes that hand back what the real ExamService does: the attempt's recorded paper. */
+  const sheetOf = async (exam: Exam, attempt: string) => {
+    const recorded = resolvePaper(exam, toAttemptId(attempt));
+    const service = new ContestMcqService({
+      contests: { byExam: async () => ({ state: "running", title: "Quiz" }) } as unknown as ContestStore,
+      exams: { contestAttempt: async () => ({ exam: paperOf(exam, recorded), started: true }), contestAnswers: async () => new Map() } as unknown as ExamService,
+      practiceStore: {} as PracticeStore,
+    });
+    const sheet = await service.sheet({ orgId: "o", examId: "e", attemptId: attempt } as unknown as AttemptClaims);
+    return { recorded: recorded.filter((id) => id !== "code-1"), shown: sheet.mcqs.map((m) => m.id as string), numbers: sheet.mcqs.map((m) => m.number) };
+  };
 
-  it("gives two attempts different orders when the contest shuffles, the same order to one attempt every time", () => {
-    const first = mcqOrderOf(exam(true), "attempt-asha");
-    const second = mcqOrderOf(exam(true), "attempt-bala");
-    expect([...first].sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
-    expect([...second].sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
-    expect(second).not.toEqual(first);
-    expect(mcqOrderOf(exam(true), "attempt-asha")).toEqual(first);
+  it("shows each attempt exactly the order its ledger records: its own when the contest shuffles, steady for one attempt", async () => {
+    const asha = await sheetOf(definition(true), "attempt-asha");
+    const bala = await sheetOf(definition(true), "attempt-bala");
+    expect(asha.shown).toEqual(asha.recorded);
+    expect(bala.shown).toEqual(bala.recorded);
+    expect([...asha.shown].sort()).toEqual(ids);
+    expect(bala.shown).not.toEqual(asha.shown);
+    expect(asha.numbers).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect((await sheetOf(definition(true), "attempt-asha")).shown).toEqual(asha.shown);
   });
 
-  it("keeps the contest's order when the contest does not shuffle", () => {
-    expect(mcqOrderOf(exam(false), "attempt-asha")).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
-    expect(mcqOrderOf(exam(false), "attempt-bala")).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+  it("keeps the contest's order when the contest does not shuffle", async () => {
+    expect((await sheetOf(definition(false), "attempt-asha")).shown).toEqual(ids);
+    expect((await sheetOf(definition(false), "attempt-bala")).shown).toEqual(ids);
   });
 });

@@ -8,7 +8,6 @@ import {
   mcqQuestionOf,
   normalMcqAnswer,
   questionId as toQuestionId,
-  resolvePaper,
   scoreMcqs,
   shuffledOrder,
   type ContestMcqDraft,
@@ -28,9 +27,10 @@ import { refusalOf, type Actor, type Permission } from "./staff-auth.js";
 /**
  * MCQs in a proctored contest (owner, 16 Dec 2026; lane CB; core contest-mcq.ts). They are the contest exam's `mcq`
  * questions, after its coding problems: written in the console's wizard or copied from a practice MCQ, each answer
- * recorded on the attempt's ledger and scored here on the server. A candidate sees them in an order of their own
- * (questions, and each question's options unless its author keeps them as written), so neighbours in a classroom with
- * no camera do not share one sheet. Their marks are not shown while the contest runs (a mark would give the key away);
+ * recorded on the attempt's ledger and scored here on the server. A candidate sees the questions in the order their
+ * attempt's paper records (their own when the contest's proctoring shuffles, the contest's otherwise) and each
+ * question's options in an order of their own unless its author keeps them as written, so neighbours in a classroom
+ * with no camera do not share one sheet. Their marks are not shown while the contest runs (a mark would give the key away);
  * staff read them at any time, and a candidate reads their own once the results are published.
  */
 
@@ -74,19 +74,6 @@ export interface CandidateMcq {
 
 const newMcqId = (): string => `q_${randomBytes(17).toString("base64url").slice(0, 22)}`;
 const mcqsOf = (exam: Exam): McqQuestion[] => exam.questions.filter((q): q is McqQuestion => q.kind === "mcq");
-
-/**
- * The order an attempt sees the contest's MCQs in, as indices into `mcqsOf(exam)`: the attempt's paper (core
- * resolvePaper, the order its ledger records), which trades the MCQs among themselves only when the contest's
- * proctoring has `shuffle` on (the wizard's "Shuffle the multiple-choice questions"); otherwise the contest's order.
- */
-export function mcqOrderOf(exam: Exam, attemptId: string): number[] {
-  const at = new Map(mcqsOf(exam).map((q, i) => [q.id as string, i]));
-  return resolvePaper(exam, toAttemptId(attemptId)).flatMap((id) => {
-    const i = at.get(id);
-    return i === undefined ? [] : [i];
-  });
-}
 
 export class ContestMcqService {
   readonly #o: ContestMcqServiceOptions;
@@ -261,14 +248,15 @@ export class ContestMcqService {
     const answers = await this.#o.exams.contestAnswers(access);
     const reviewed = contest.state === "published";
     const marks = reviewed ? scoreMcqs(questions, answers) : null;
-    const order = mcqOrderOf(attempt.exam, claims.attemptId);
-    const mcqs = order.map((at, n): CandidateMcq => {
-      const q = questions[at]!;
+    // `attempt.exam` is the attempt's paper (paperOf the questionIds its attempt_started entry records), so its MCQs
+    // are already in this attempt's order: shuffled among themselves at the start (core resolvePaper) only when the
+    // contest's proctoring has `shuffle` on. Reading that record, not drawing again, keeps a running sheet steady.
+    const mcqs = questions.map((q, at): CandidateMcq => {
       const optionOrder = q.shuffleOptions === false ? q.options.map((_, i) => i) : shuffledOrder(`${claims.attemptId}:${q.id}`, q.options.length);
       const mark = marks?.items[at] ?? null;
       return {
         id: q.id,
-        number: n + 1,
+        number: at + 1,
         stem: q.stem,
         images: q.images ?? [],
         options: optionOrder.map((i) => ({ index: i, text: q.options[i]! })),

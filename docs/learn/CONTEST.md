@@ -1192,7 +1192,7 @@ screen share sab ✗; `fullscreen { enforce, autoSubmitAfter: 3 }`, `clipboard: 
 `singleDevice` ✓; naye fields: `tabSwitchAutoSubmitAfter: 3` (server `tab_hidden` ginta, limit par auto-submit,
 `auto_submit { reason: "tab_switches" }`), `startPin: true` (pehli entry par invigilator ki screen ka 6-digit PIN,
 `GET /contests/{id}/start-pin`, secret + contest id ka HMAC, policy me kabhi nahi), `shuffle: true` (har attempt ke MCQ
-apne order me, `resolvePaper`, attempt se seeded; sirf MCQ sawal, options ka shuffle abhi nahi bana; code problems
+apne order me, `resolvePaper`, attempt se seeded; sirf MCQ sawal; options ka shuffle har sawal ki apni setting `shuffleOptions` se, default on, `shuffledOrder` attempt+sawal se seeded; candidate ko sawal wahi order me dikhte jo attempt ke `attempt_started` me record hai; code problems
 ka order nahi badalta, isliye candidate notice me shuffle line sirf MCQ wale contest me aati hai). Wizard "Add this room's network" se lab network bharta. Custom me
 ye teeno bhi alag toggle hain. Preset naam migration 0106 se DB check me. Reference solution ab schedule ki shart
 nahi: tests wala problem kaafi (`problems_tested`); "Try a solution" optional.
