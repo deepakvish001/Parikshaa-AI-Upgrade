@@ -2722,7 +2722,7 @@ describe("the design system page", () => {
     await userEvent.type(screen.getByRole("combobox"), "design");
     await userEvent.keyboard("{Enter}");
     expect(await screen.findByRole("heading", { name: "Design system" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Open a dialog" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Open a dialog" }));
     expect(screen.getByRole("dialog", { name: "Submit your attempt?" })).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     await userEvent.click(screen.getByRole("button", { name: "Show a toast" }));

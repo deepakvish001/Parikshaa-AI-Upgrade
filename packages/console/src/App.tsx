@@ -40,7 +40,6 @@ import { AccountPanel, ApiKeysPanel, AuditPanel, StaffPanel, UsagePanel } from "
 import { BankPanel } from "./components/Bank.tsx";
 import { Candidates } from "./components/Candidates.tsx";
 import { ReportPanel, ResultsPanel } from "./components/Results.tsx";
-import { IntegrationsPanel } from "./components/Integrations.tsx";
 import { PrivacyPanel } from "./components/Privacy.tsx";
 import { BillingPanel } from "./components/Billing.tsx";
 import { LivePanel } from "./components/Live.tsx";
@@ -53,7 +52,6 @@ import { Banner, PageFrame, SkeletonRows } from "./components/kit.tsx";
 import { CommandPalette, useCommandKey, type PageLink } from "./components/CommandPalette.tsx";
 import { TryTest } from "./components/Preview.tsx";
 import { Home } from "./components/Home.tsx";
-import { Gallery } from "./components/Gallery.tsx";
 import { Dialog, ToastProvider, useToast } from "@parikshaa/brand/ui";
 import { ThemeSwitch, useTheme, type Theme } from "./components/ThemeSwitch.tsx";
 import { OrgSignInPanel, TwoFactorPanel } from "./components/Security.tsx";
@@ -78,6 +76,8 @@ const PlacementPanel = lazy(() => import("./components/Placement.tsx").then((m) 
 const JobTestDrawer = lazy(() => import("./components/JobTest.tsx").then((m) => ({ default: m.JobTestDrawer })));
 const PracticePanel = lazy(() => import("./components/Practice.tsx").then((m) => ({ default: m.PracticePanel })));
 /** Proctored contests (docs/learn/CONTEST.md §3.3): their own chunk, with their client. */
+const IntegrationsPanel = lazy(() => import("./components/Integrations.tsx").then((m) => ({ default: m.IntegrationsPanel })));
+const Gallery = lazy(() => import("./components/Gallery.tsx").then((m) => ({ default: m.Gallery })));
 const ContestsPanel = lazy(() => import("./components/Contests.tsx").then((m) => ({ default: m.ContestsPanel })));
 
 type View =
@@ -786,7 +786,11 @@ function Console({
                 }}
               />
             ) : null}
-            {view.name === "gallery" ? <Gallery /> : null}
+            {view.name === "gallery" ? (
+              <Suspense fallback={null}>
+                <Gallery />
+              </Suspense>
+            ) : null}
 
             {view.name === "exams" ? (
               exams.isPending ? (
@@ -1076,7 +1080,11 @@ function Console({
             {view.name === "keys" ? <ApiKeysPanel client={client} /> : null}
             {view.name === "usage" ? <UsagePanel client={client} canSetCap={can("org:manage")} /> : null}
             {view.name === "audit" ? <AuditPanel client={client} /> : null}
-            {view.name === "integrations" ? <IntegrationsPanel client={client} /> : null}
+            {view.name === "integrations" ? (
+              <Suspense fallback={<SkeletonRows rows={4} columns={3} label="Loading integrations…" />}>
+                <IntegrationsPanel client={client} />
+              </Suspense>
+            ) : null}
             {view.name === "privacy" ? <PrivacyPanel client={client} /> : null}
             {view.name === "billing" ? <BillingPanel client={client} /> : null}
             {view.name === "library" ? (
