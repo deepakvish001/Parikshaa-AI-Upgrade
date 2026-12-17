@@ -228,6 +228,9 @@ export function PracticePanel({
 
 // --- the site ---------------------------------------------------------------------
 
+/** The site's public address: the slug typed into the form goes in as one encoded path segment on this origin, never as markup or another path. */
+export const practiceSiteAddress = (origin: string, slug: string): string => `${origin}/practice/${encodeURIComponent(slug)}`;
+
 const EMPTY_SITE: PracticeSiteSettings = { slug: "", title: "", welcome: "", open: false };
 
 function SiteSettings({ client, canManage }: { client: ConsoleClient; canManage: boolean }) {
@@ -247,7 +250,7 @@ function SiteSettings({ client, canManage }: { client: ConsoleClient; canManage:
         <SkeletonRows rows={3} columns={2} label="Loading the practice site…" />
       </section>
     );
-  const address = `${window.location.origin}/practice/${site.data?.slug ?? draft.slug}`;
+  const address = practiceSiteAddress(window.location.origin, site.data?.slug ?? draft.slug);
   return (
     <section className="card" aria-label="Practice site">
       <div className="bar">

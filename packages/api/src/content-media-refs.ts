@@ -188,6 +188,9 @@ export interface CollectedMedia {
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown) => (typeof v === "string" ? v : undefined);
 
+/** A language code as items key their translations. */
+const LANG_CODE = /^[a-z]{2,3}(?:-[A-Za-z0-9]{1,8}){0,3}$/;
+
 /** Where an item's picture `file` is in its bundle: relative to the item's JSON file, as `$file` is read (content-bundle.ts `pictureFilePath`). */
 const resolve = (itemFile: string, file: string) => posix.normalize(posix.join(posix.dirname(itemFile), file));
 
@@ -200,15 +203,19 @@ export function collectMedia(type: ContentType, item: unknown, context: RuleCont
   const entries: MediaEntry[] = [];
   const add = (list: "media" | "images", index: number, key: string, e: Record<string, unknown>, place: MediaPlace | null, isOption: boolean, match: (t: Record<string, unknown>) => boolean) => {
     const file = str(e.file);
-    const tr: Record<string, { alt?: string; caption?: string }> = {};
+    // Language codes come from the item's JSON: keyed in a Map, and only a code (`hi`, `hg`, `pt-BR`) is kept, so a key
+    // such as `__proto__` cannot reach an object's prototype.
+    const byLang = new Map<string, { alt?: string; caption?: string }>();
     for (const [lang, t] of Object.entries(translations)) {
+      if (!LANG_CODE.test(lang)) continue;
       const mirror = isObject(t) && Array.isArray(t[list]) ? (t[list] as unknown[]).find((x) => isObject(x) && match(x)) : undefined;
       if (isObject(mirror)) {
         const alt = str(mirror.alt);
         const caption = str(mirror.caption);
-        tr[lang] = { ...(alt === undefined ? {} : { alt }), ...(caption === undefined ? {} : { caption }) };
+        byLang.set(lang, { ...(alt === undefined ? {} : { alt }), ...(caption === undefined ? {} : { caption }) });
       }
     }
+    const tr: Record<string, { alt?: string; caption?: string }> = Object.fromEntries(byLang);
     const media = str(e.media);
     const caption = str(e.caption);
     entries.push({

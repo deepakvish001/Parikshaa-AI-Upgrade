@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
 import type { ConsoleClient, PracticeComment, PracticeContest, PracticeProblem, PracticeSiteSettings } from "../api.ts";
-import { PracticePanel, type PracticeCan } from "./Practice.tsx";
+import { PracticePanel, practiceSiteAddress, type PracticeCan } from "./Practice.tsx";
 
 /** Running a practice site from the console (ROADMAP §15), against a stub of its client. */
 
@@ -125,6 +125,14 @@ function show(client: ReturnType<typeof stub>, can: PracticeCan = all) {
     </QueryClientProvider>,
   );
 }
+
+describe("the practice site's address", () => {
+  it("sends the slug as one encoded path segment on this origin", () => {
+    expect(practiceSiteAddress("https://parikshaa.test", "nit")).toBe("https://parikshaa.test/practice/nit");
+    expect(practiceSiteAddress("https://parikshaa.test", "../admin?x=<b>")).toBe("https://parikshaa.test/practice/..%2Fadmin%3Fx%3D%3Cb%3E");
+    expect(practiceSiteAddress("https://parikshaa.test", "javascript:alert(1)")).toBe("https://parikshaa.test/practice/javascript%3Aalert(1)");
+  });
+});
 
 describe("the practice panel", () => {
   it("sets up the site, and links to it once it is open", async () => {

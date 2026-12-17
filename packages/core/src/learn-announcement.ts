@@ -91,8 +91,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 const isTime = (value: unknown): value is string => typeof value === "string" && value.length <= 40 && !Number.isNaN(Date.parse(value));
 const hasControl = (value: string) => /[\u0000-\u0008\u000b-\u001f\u007f]/.test(value);
 // Only a path on this site or https: never javascript:, data: or a protocol-relative `//host` (nor `/\\host`, which
-// browsers read as `//host`).
-const isHref = (value: string) => (/^\/(?![/\\])[^\s]*$/.test(value) || /^https:\/\/[^\s/]+[^\s]*$/.test(value)) && value.length <= ANNOUNCEMENT_LIMITS.href;
+// browsers read as `//host`). Each pattern has one repeat, so a long input is checked in linear time.
+const isHref = (value: string) => (/^\/(?![/\\])[^\s]*$/.test(value) || /^https:\/\/[^\s/][^\s]*$/.test(value)) && value.length <= ANNOUNCEMENT_LIMITS.href;
 
 /** English words only: `hg` and `hi` may be left out, and are not kept (cleanAnnouncement). */
 function textProblems(field: string, value: unknown, max: number): string[] {

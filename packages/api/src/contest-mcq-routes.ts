@@ -141,7 +141,8 @@ export function registerContestMcqRoutes(routes: Routes, deps: ContestMcqRouteDe
       if (actor === null) return;
       const mcq = service(reply);
       if (mcq === null) return;
-      return reply.send(await mcq.replace(actor, request.params.contestId, request.body.mcqs));
+      // The saved list echoes what was sent: always as JSON, never as a page a browser would render.
+      return reply.header("content-type", "application/json; charset=utf-8").send(await mcq.replace(actor, request.params.contestId, request.body.mcqs));
     },
   );
 

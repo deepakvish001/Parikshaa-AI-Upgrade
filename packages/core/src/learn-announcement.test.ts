@@ -54,6 +54,10 @@ describe("announcementProblems", () => {
     const withHref = (href: string) => announcementProblems(draft({ link: { href, label: { en: "Open", hg: "", hi: "" } } }));
     expect(withHref("/practice/nit/contests")).toEqual([]);
     expect(withHref("https://example.com/a?b=1")).toEqual([]);
+    // A long run of the same character that fails at the end is checked in linear time (CodeQL js/polynomial-redos).
+    const started = performance.now();
+    expect(withHref(`https://${"!".repeat(50_000)} `)).not.toEqual([]);
+    expect(performance.now() - started).toBeLessThan(200);
     for (const bad of ["//evil.test/x", "http://example.com", "data:text/html,x", "contests", "/a b", "/\\evil.test/x", "/\\\\evil.test"]) expect(withHref(bad)).not.toEqual([]);
   });
 });

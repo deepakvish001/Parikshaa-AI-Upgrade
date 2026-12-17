@@ -41,7 +41,8 @@ afterEach(() => {
 function template(url: string): string {
   const path = new URL(url, "https://parikshaa.test").pathname.replace(/^\/api/, "");
   const params = (p: string) => p.match(/\{/g)?.length ?? 0;
-  const escape = (p: string) => p.replace(/[.]/g, "\\.").replace(/\{[^}]+\}/g, "[^/]+");
+  const literal = (s: string) => s.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&");
+  const escape = (p: string) => p.split(/\{[^}]+\}/).map(literal).join("[^/]+");
   const matching = Object.keys(spec.paths).filter((p) => new RegExp(`^${escape(p)}$`).test(path));
   return matching.sort((a, b) => params(a) - params(b))[0] ?? path;
 }

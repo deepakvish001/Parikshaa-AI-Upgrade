@@ -112,6 +112,10 @@ describe("MCQs in a proctored contest", () => {
     expect(set.mcqs[1]).toMatchObject({ correct: [0, 2], multiple: true });
     expect(set.mcqs[2]).toMatchObject({ stem: "Pick B in pick-b.", correct: [1] });
     for (const m of set.mcqs) expect(m.id).toMatch(/^q_[A-Za-z0-9_-]{22}$/);
+    // The saved list echoes what was sent, so it goes back as JSON, never as a page.
+    const echoed = await call("PUT", `/contests/${contestId}/mcqs`, owner, { mcqs: set.mcqs.map((m) => ({ id: m.id })) });
+    expect(echoed.statusCode).toBe(200);
+    expect(echoed.headers["content-type"]).toBe("application/json; charset=utf-8");
     // Kept by id, in a new order: the ids stay.
     const reordered = await ok<{ mcqs: { id: string }[] }>("PUT", `/contests/${contestId}/mcqs`, owner, { mcqs: [set.mcqs[2], set.mcqs[0], set.mcqs[1]].map((m) => ({ id: m!.id })) });
     expect(reordered.mcqs.map((m) => m.id)).toEqual([set.mcqs[2]!.id, set.mcqs[0]!.id, set.mcqs[1]!.id]);
