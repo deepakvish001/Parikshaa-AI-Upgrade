@@ -5,6 +5,7 @@ import {
   practiceLearner,
   practiceStaff,
   type Company,
+  type CompanyRegion,
   type Experience,
   type ExperienceRound,
   type Learner,
@@ -285,7 +286,8 @@ export class PrepCommunity {
       this.#store.experiences(scope, { status: "published" }),
       this.#store.logoVersions(scope),
     ]);
-    const problems = await this.#practice.problemsByIds(scope, reports.map((r) => r.problemId));
+    // Only whether each reported problem is published: briefs (whole problems, with tests, were the 75 MB read).
+    const problems = await this.#practice.problemBriefsByIds(scope, reports.map((r) => r.problemId));
     const published = new Set(problems.filter((p) => p.published).map((p) => p.id));
     const since = addDays(this.#today(), -180);
     return companies.map((c) => ({
@@ -294,8 +296,8 @@ export class PrepCommunity {
       problems: new Set(reports.filter((r) => r.companyId === c.id && r.reportedOn >= since && published.has(r.problemId)).map((r) => r.problemId)).size,
       experiences: experiences.filter((e) => e.companyId === c.id).length,
       logo: this.#logoUrl(site, c.slug, logos.get(c.id)),
-      // Seam (S0b): every company is global until lane L5b reads prep_companies.region (0100).
-      region: "global" as const,
+      // Staff's (prep_companies.region, 0100): the practice page's Global / India panel.
+      region: c.region,
     }));
   }
 
@@ -764,11 +766,11 @@ export class PrepCommunity {
     }));
   }
 
-  async saveCompany(orgId: OrgId, id: string | null, input: { name: string; about: string; slug?: string | undefined }): Promise<Company> {
+  async saveCompany(orgId: OrgId, id: string | null, input: { name: string; about: string; slug?: string | undefined; region?: CompanyRegion | undefined }): Promise<Company> {
     const name = input.name.trim();
     if (name.length === 0) throw new PracticeError("invalid", "A company needs a name");
     try {
-      const saved = await this.#store.saveCompany(orgId, id, { slug: input.slug ?? slugOf(name), name, about: input.about });
+      const saved = await this.#store.saveCompany(orgId, id, { slug: input.slug ?? slugOf(name), name, about: input.about, ...(input.region === undefined ? {} : { region: input.region }) });
       if (saved === null) throw new PracticeError("not_found", "No such company");
       return saved;
     } catch (error) {

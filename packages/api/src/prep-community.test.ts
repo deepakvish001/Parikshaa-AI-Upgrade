@@ -123,6 +123,24 @@ describe("companies", () => {
     return company;
   }
 
+  it("keeps where a company hires (global or India) for Learn's company panel, set by staff and kept when left out", async () => {
+    const acme = await ok("POST", owner, "/practice-admin/companies", { name: "Acme" });
+    expect(acme.region).toBe("global");
+    const tcs = await ok("POST", owner, "/practice-admin/companies", { name: "TCS", region: "india" });
+    expect(tcs.region).toBe("india");
+    expect((await call("POST", owner, "/practice-admin/companies", { name: "Mars Inc", region: "mars" })).statusCode).toBe(400);
+    expect((await call("PUT", viewer, `/practice-admin/companies/${acme.id}`, { name: "Acme", region: "india" })).statusCode).toBe(403);
+    expect((await ok("PUT", owner, `/practice-admin/companies/${acme.id}`, { name: "Acme", region: "india" }, 200)).region).toBe("india");
+    expect((await ok("PUT", owner, `/practice-admin/companies/${tcs.id}`, { name: "Tata Consultancy" }, 200)).region).toBe("india");
+    await ok("PUT", owner, `/practice-admin/companies/${acme.id}`, { name: "Acme", region: "global" }, 200);
+    await ok("POST", owner, `/practice-admin/companies/${tcs.id}/reports`, { problemIds: [problems[0]!.id, problems[1]!.id], reportedOn: dayOf(clock) });
+    expect((await ok("GET", null, `${S}/companies`)).companies).toEqual([
+      expect.objectContaining({ slug: "acme", region: "global", problems: 0 }),
+      expect.objectContaining({ name: "Tata Consultancy", region: "india", problems: 2 }),
+    ]);
+    expect((await ok("GET", owner, "/practice-admin/companies", undefined, 200)).companies.map((c: { region: string }) => c.region)).toEqual(["global", "india"]);
+  });
+
   it("tells a learner how ready they are, keeps the companies they aim for, and starts a company's list", async () => {
     await acme();
     expect((await ok("GET", null, `${S}/companies/acme-corp`)).readiness).toBeNull();

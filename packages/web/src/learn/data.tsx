@@ -587,6 +587,22 @@ export function useReadingGate(): boolean {
 // ---- TP1 L5a ----
 // ---- end L5a ----
 // ---- TP1 L5b ----
+/**
+ * Learn's search as useSearch, with the titles asked in the reading language (`?textLang=`, part of the key): a
+ * course, lesson or problem with a title in it comes in it, each such hit saying which language it came in.
+ */
+export function useSearchIn(q: string, types: readonly SearchType[] = []): UseQueryResult<SearchResults> {
+  const { site, client, token } = useLearnData();
+  const { textLang } = useTextLang();
+  const settled = useDebounced(q.trim(), SEARCH_DEBOUNCE_MS);
+  return useQuery({
+    queryKey: learnKey(site, "search", settled, types.join(","), textLang, token),
+    queryFn: () => client.search(settled, types, undefined, { textLang }),
+    enabled: settled.length > 0,
+    staleTime: 30_000,
+    placeholderData: keepPreviousData,
+  });
+}
 // ---- end L5b ----
 
 /** Whether the browser says it is online, kept up to date. */

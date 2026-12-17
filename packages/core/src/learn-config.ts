@@ -475,15 +475,17 @@ export function normalizeLearnConfig(input: unknown): LearnConfig {
 /** A problem's level in Learn's words (`levelNames`). */
 export const levelName = (difficulty: "easy" | "medium" | "hard", config: Pick<LearnConfig, "levelNames">): string => config.levelNames[difficulty];
 
+/** A tag as a slug: lower case, words joined by "-" (how patterns and the dashboard's popular topics name a tag). */
+export const tagSlug = (tag: string): string =>
+  tag
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
 /** The patterns a problem's tags name, in the setting's order (`patterns`; api/src/patterns.ts before TP1). */
 export function patternsOfTags(tags: readonly string[], patterns: readonly PatternSetting[] = DEFAULT_PATTERNS): readonly string[] {
-  const slugs = tags.map((tag) =>
-    tag
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, ""),
-  );
+  const slugs = tags.map(tagSlug);
   return patterns.filter((p) => p.words.some((w) => slugs.includes(w))).map((p) => p.name);
 }
 

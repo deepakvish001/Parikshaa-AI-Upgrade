@@ -178,6 +178,7 @@ const staffCompany = z.object({
   slug: z.string(),
   name: z.string(),
   about: z.string(),
+  region: z.enum(["global", "india"]).describe("Where it hires, for Learn's Global / India company panel."),
   reports: z
     .array(
       z.object({
@@ -192,7 +193,12 @@ const staffCompany = z.object({
     )
     .readonly(),
 });
-const companyBody = z.object({ name: z.string().trim().min(1).max(120), about: z.string().max(20_000).default(""), slug: z.string().regex(/^[a-z0-9][a-z0-9-]{0,78}[a-z0-9]$/).optional() });
+const companyBody = z.object({
+  name: z.string().trim().min(1).max(120),
+  about: z.string().max(20_000).default(""),
+  slug: z.string().regex(/^[a-z0-9][a-z0-9-]{0,78}[a-z0-9]$/).optional(),
+  region: z.enum(["global", "india"]).optional().describe("Learn's company panel: global or India. Left out: a new company is global, a changed one keeps its own."),
+});
 
 /**
  * Companies, interview experiences, the coin store and ratings (ROADMAP §16):

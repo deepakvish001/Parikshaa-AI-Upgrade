@@ -70,6 +70,7 @@ import { registerMediaAdminRoutes } from "./media-admin-routes.js";
 // ---- TP1 L5a ----
 // ---- end L5a ----
 // ---- TP1 L5b ----
+import { registerPotdFillRoute } from "./prep-routes.js";
 // ---- end L5b ----
 // ---- TP1 L6 ----
 import { registerContentEditRoutes } from "./content-manager-routes.js";
@@ -1587,7 +1588,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       const learnSettings = options.learnSettings;
       if (learnSettings !== undefined) registerLearnEngageRoutes(routes, { practice: options.practice, settings: (orgId) => learnSettings.config(orgId), staff, bearer });
       if (options.learnSearch !== undefined) registerLearnSearchRoutes(routes, { practice: options.practice, search: options.learnSearch, bearer });
-      if (options.learnHome !== undefined) registerLearnHomeRoutes(routes, { practice: options.practice, home: options.learnHome, staff });
+      if (options.learnHome !== undefined) registerLearnHomeRoutes(routes, { practice: options.practice, home: options.learnHome });
       if (options.prepCampus !== undefined) registerPrepCampusRoutes(routes, { campus: options.prepCampus, service, staff });
       if (options.prepCommunity !== undefined) registerPrepCommunityRoutes(routes, { practice: options.practice, community: options.prepCommunity, packs: options.starterPacks, service, staff, bearer });
       if (options.contentUploads !== undefined) registerContentRoutes(routes, { uploads: options.contentUploads, service, staff });
@@ -1614,6 +1615,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       // ---- TP1 L5a ----
       // ---- end L5a ----
       // ---- TP1 L5b ----
+      // The problem-of-the-day fill is Prep's (prep-routes.ts); the seam's 501 stub is gone.
+      if (prep !== undefined) registerPotdFillRoute(routes, { prep, service, staff });
       // ---- end L5b ----
       // ---- TP1 L6 ----
       // The item page and the editor: through the upload intake, audited.

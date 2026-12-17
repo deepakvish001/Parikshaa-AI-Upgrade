@@ -65,6 +65,14 @@ const SearchDialog = lazy(() => import("./search.tsx").then((m) => ({ default: m
 // ---- TP1 L5a ----
 // ---- end L5a ----
 // ---- TP1 L5b ----
+// Search's chunk (and its CSS) is fetched once the page is idle and online, so the browser holds it and the service
+// worker keeps it: Ctrl+K opened first while offline then opens (pages only, with its offline line) instead of
+// failing to load. Built app only.
+if (import.meta.env.PROD && typeof window !== "undefined" && navigator.onLine) {
+  const loadSearch = () => void import("./search.tsx").catch(() => undefined);
+  if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(loadSearch, { timeout: 5_000 });
+  else window.setTimeout(loadSearch, 2_000);
+}
 // ---- end L5b ----
 const ContestList = lazy(() => import("../contest/ContestList.tsx").then((m) => ({ default: m.ContestList })));
 

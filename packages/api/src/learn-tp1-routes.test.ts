@@ -301,7 +301,10 @@ describe("search, counts, topics and the console's other TP1 pages", () => {
 
   it("declares the bulk problem-of-the-day fill, the content manager and the picture library", async () => {
     expect((await call("POST", viewer, "/practice-admin/potd/fill", { from: "2026-10-06", days: 3, problemIds: ["x"] })).statusCode).toBe(403);
-    expect((await call("POST", owner, "/practice-admin/potd/fill", { from: "2026-10-06", days: 3, problemIds: ["x"] })).statusCode).toBe(501);
+    // Built by lane L5b (prep-routes.ts): the seam's 501 stub is gone, so an unknown problem is refused as such.
+    const fill = await call("POST", owner, "/practice-admin/potd/fill", { from: "2026-10-06", days: 3, problemIds: ["x"] });
+    expect(fill.statusCode, fill.payload).not.toBe(501);
+    expect(fill.statusCode, fill.payload).toBe(422);
     // Built by lane L6 (content-manager-routes.test.ts): an empty site lists nothing, and an item that names no type is refused.
     for (const [method, url, body, status] of [
       ["GET", "/practice-admin/content/items?type=dsa&lang=missing-hi-Latn", undefined, 200],

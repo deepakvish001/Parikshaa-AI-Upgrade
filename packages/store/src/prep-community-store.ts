@@ -70,12 +70,20 @@ export interface Story {
   readonly publishedAt: string | null;
 }
 
+/** Where a company hires, for the practice page's Global / India panel (migration 0100). */
+export const COMPANY_REGIONS = ["global", "india"] as const;
+export type CompanyRegion = (typeof COMPANY_REGIONS)[number];
+
 export interface Company {
   readonly id: string;
   readonly slug: string;
   readonly name: string;
   readonly about: string;
+  readonly region: CompanyRegion;
 }
+
+/** A company as staff save it; without `region`, a new one is global and a changed one keeps its own. */
+export type CompanyDraft = Omit<Company, "id" | "region"> & { readonly region?: CompanyRegion };
 
 export interface CompanyReport {
   readonly id: string;
@@ -320,29 +328,23 @@ export class PrepCommunityStore {
 
   async companies(scope: PracticeScope): Promise<readonly Company[]> {
     return scoped(this.#sql, scope, async (tx) =>
-      (await tx.query<Company>(`SELECT id, slug, name, about FROM prep_companies WHERE org_id = $1 ORDER BY name`, [scope.orgId])).map((r) => ({ ...r })),
+      (await tx.query<Company>(`SELECT id, slug, name, about, region FROM prep_companies WHERE org_id = $1 ORDER BY name`, [scope.orgId])).map((r) => ({ ...r })),
     );
   }
 
-  async saveCompany(orgId: OrgId, id: string | null, draft: Omit<Company, "id">): Promise<Company | null> {
+  async saveCompany(orgId: OrgId, id: string | null, draft: CompanyDraft): Promise<Company | null> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
       try {
         const rows =
           id === null
-            ? await tx.query<Company>(`INSERT INTO prep_companies (org_id, id, slug, name, about) VALUES ($1, $2, $3, $4, $5) RETURNING id, slug, name, about`, [
-                orgId,
-                this.#newId(),
-                draft.slug,
-                draft.name,
-                draft.about,
-              ])
-            : await tx.query<Company>(`UPDATE prep_companies SET slug = $3, name = $4, about = $5 WHERE org_id = $1 AND id = $2 RETURNING id, slug, name, about`, [
-                orgId,
-                id,
-                draft.slug,
-                draft.name,
-                draft.about,
-              ]);
+            ? await tx.query<Company>(
+                `INSERT INTO prep_companies (org_id, id, slug, name, about, region) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, slug, name, about, region`,
+                [orgId, this.#newId(), draft.slug, draft.name, draft.about, draft.region ?? "global"],
+              )
+            : await tx.query<Company>(
+                `UPDATE prep_companies SET slug = $3, name = $4, about = $5, region = coalesce($6, region) WHERE org_id = $1 AND id = $2 RETURNING id, slug, name, about, region`,
+                [orgId, id, draft.slug, draft.name, draft.about, draft.region ?? null],
+              );
         return rows[0] ?? null;
       } catch (error) {
         if (isUnique(error)) throw new CommunitySlugTaken();

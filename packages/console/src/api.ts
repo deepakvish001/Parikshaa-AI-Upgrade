@@ -1544,6 +1544,13 @@ export class ConsoleClient {
   // ---- TP1 L5a ----
   // ---- end L5a ----
   // ---- TP1 L5b ----
+  /** Where a company hires, for Learn's Global / India company panel (prep_companies.region, 0100); its name and about stay. */
+  async setCompanyRegion(company: Pick<StaffCompany, "id" | "slug" | "name" | "about">, region: "global" | "india"): Promise<void> {
+    await this.#request(`/practice-admin/companies/${encodeURIComponent(company.id)}`, {
+      method: "PUT",
+      body: JSON.stringify({ name: company.name, about: company.about, slug: company.slug, region }),
+    });
+  }
   // ---- end L5b ----
 
   plusAdmin(): Promise<{ readonly settings: PlusSettings; readonly products: readonly PlusProduct[] }> {

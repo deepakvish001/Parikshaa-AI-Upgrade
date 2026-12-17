@@ -1,7 +1,7 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyRequest, RawReplyDefaultExpression, RawRequestDefaultExpression, RawServerDefault } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { normalizeSearchQuery, SEARCH_LIMITS } from "@parikshaa/core";
+import { normalizeSearchQuery, SEARCH_LIMITS, TEXT_LANGUAGES } from "@parikshaa/core";
 import { textLang } from "./content-view.js";
 import type { LearnSearch } from "./learn-search.js";
 import type { PracticeService } from "./practice.js";
@@ -23,12 +23,14 @@ export const SEARCH_CACHE_S = 30;
 
 const refusals = { 400: S.errorResponse, 404: S.errorResponse, 429: S.errorResponse } as const;
 const status = z.enum(["solved", "attempted"]).nullable();
+/** The language a content title came in (the one asked for where the row has it, else its own). */
+const textLanguage = z.enum(TEXT_LANGUAGES);
 const group = z.union([
-  z.object({ type: z.literal("course"), items: z.array(z.object({ slug: z.string(), title: z.string(), kind: z.enum(["course", "sheet", "roadmap"]), path: z.string() })).readonly() }),
-  z.object({ type: z.literal("lesson"), items: z.array(z.object({ slug: z.string(), title: z.string(), minutes: z.number(), path: z.string() })).readonly() }),
+  z.object({ type: z.literal("course"), items: z.array(z.object({ slug: z.string(), title: z.string(), textLanguage, kind: z.enum(["course", "sheet", "roadmap"]), path: z.string() })).readonly() }),
+  z.object({ type: z.literal("lesson"), items: z.array(z.object({ slug: z.string(), title: z.string(), textLanguage, minutes: z.number(), path: z.string() })).readonly() }),
   z.object({
     type: z.literal("problem"),
-    items: z.array(z.object({ slug: z.string(), title: z.string(), difficulty: z.enum(["easy", "medium", "hard"]), kind: z.enum(["code", "sql", "mcq"]), status, path: z.string() })).readonly(),
+    items: z.array(z.object({ slug: z.string(), title: z.string(), textLanguage, difficulty: z.enum(["easy", "medium", "hard"]), kind: z.enum(["code", "sql", "mcq"]), status, path: z.string() })).readonly(),
   }),
   z.object({ type: z.literal("topic"), items: z.array(z.object({ name: z.string(), problems: z.number(), path: z.string() })).readonly() }),
   z.object({ type: z.literal("company"), items: z.array(z.object({ slug: z.string(), name: z.string(), problems: z.number(), path: z.string() })).readonly() }),
@@ -62,7 +64,7 @@ export function registerLearnSearchRoutes(routes: Routes, deps: LearnSearchRoute
       const learner = await practice.learner(site, bearer(request) ?? undefined);
       reply.header("vary", "authorization");
       reply.header("cache-control", `private, max-age=${SEARCH_CACHE_S}`);
-      return reply.send(await search.search(site, learner, query));
+      return reply.send(await search.search(site, learner, query, { textLang: request.query.textLang }));
     },
   );
 }

@@ -23,4 +23,20 @@ describe("patterns", () => {
       { pattern: "Greedy", problems: 2, solved: 2 },
     ]);
   });
+
+  it("follow staff's list when given one (Learn settings patterns), and an author's own names over the tag words", () => {
+    const mine = [
+      { name: "Windows", words: ["sliding-window"] },
+      { name: "DP", words: ["dp", "dynamic-programming"] },
+    ];
+    expect(patternsOf(["Sliding Window", "two_pointers", "dp"], mine)).toEqual(["Windows", "DP"]);
+    // The author named it: believed, in the list's order and spelling, a name the list lacks kept after.
+    expect(patternsOf(["arrays"], mine, ["dp", "Bit tricks", "windows", "bit tricks"])).toEqual(["Windows", "DP", "Bit tricks"]);
+    // Blank names are no names: the tag words decide.
+    expect(patternsOf(["dp"], mine, [" "])).toEqual(["DP"]);
+    expect(patternCounts([{ id: "a", tags: ["dp"] }, { id: "b", tags: ["sliding-window", "dp"] }], new Set(["b"]), mine)).toEqual([
+      { pattern: "DP", problems: 2, solved: 1 },
+      { pattern: "Windows", problems: 1, solved: 1 },
+    ]);
+  });
 });
