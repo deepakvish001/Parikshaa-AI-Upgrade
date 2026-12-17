@@ -462,6 +462,15 @@ describe("content-import.yml", () => {
     expect(step?.run).toBe("scripts/content-import.sh");
     expect(step?.env?.["CONCURRENCY"]).toBe("${{ inputs.concurrency }}");
   });
+
+  it("re-projects the live problems' level and extras as its own choices, with no migration for the count", () => {
+    const inputs = (imports.on["workflow_dispatch"] as { inputs: Record<string, { options?: string[]; default?: unknown }> }).inputs;
+    expect(inputs["reproject"]).toMatchObject({ options: ["import", "dry-run", "only", "extras-dry-run", "extras-only"], default: "import" });
+    const migrate = run.steps.find((s) => s.name === "Migrate");
+    expect(migrate?.if).toContain("inputs.reproject != 'extras-dry-run'");
+    expect(migrate?.if).not.toContain("extras-only");
+    expect(run.steps.find((s) => s.name === "Import")?.env?.["REPROJECT"]).toBe("${{ inputs.reproject }}");
+  });
 });
 
 describe("every workflow P00b touches", () => {

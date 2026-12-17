@@ -17,6 +17,8 @@
 #   CONCURRENCY     items checked at once: 1 to 4, or settings (or unset) for the machine's own
 #   REPROJECT       import (or unset): the import. dry-run: only count what re-projecting the live rows would write.
 #                   only: re-project the live rows and import no stage (scripts/content-import-vm.sh --reproject)
+#                   extras-dry-run, extras-only: the same for the live DSA and SQL problems' level and extras alone
+#                   (content-reproject-cli.js --extras; TP1 lane L4a, migration 0100)
 #   VISUALS         none (or unset): as above. dry-run: only build the DSA editorials' traced dry runs and report.
 #                   write: build and store them (scripts/content-import-vm.sh --visuals; no stage imported)
 #   VISUALS_LIMIT   with VISUALS: build at most this many items this run (empty: every item not built yet)
@@ -56,7 +58,10 @@ case "${CONCURRENCY:-settings}" in
   *) die "concurrency must be settings or 1 to 4, not '${CONCURRENCY:-}'." ;;
 esac
 REPROJECT="${REPROJECT:-import}"
-[[ "$REPROJECT" == import || "$REPROJECT" == dry-run || "$REPROJECT" == only ]] || die "reproject must be import, dry-run or only, not '$REPROJECT'."
+case "$REPROJECT" in
+  import | dry-run | only | extras-dry-run | extras-only) ;;
+  *) die "reproject must be import, dry-run, only, extras-dry-run or extras-only, not '$REPROJECT'." ;;
+esac
 VISUALS="${VISUALS:-none}"
 [[ "$VISUALS" == none || "$VISUALS" == dry-run || "$VISUALS" == write ]] || die "visuals must be none, dry-run or write, not '$VISUALS'."
 VISUALS_LIMIT="${VISUALS_LIMIT:-}"
@@ -94,6 +99,8 @@ if [[ "$VISUALS" != none ]]; then
   echo "Building the traced dry runs of $ORG at ${SHA:0:12} (${VISUALS}${VISUALS_LIMIT:+, at most $VISUALS_LIMIT items}; no stage imported)"
 elif [[ "$REPROJECT" == import ]]; then
   echo "Importing ${stages[*]} into $ORG/$SITE at ${SHA:0:12} (gates $GATES, publish ${PUBLISH:-false}, concurrency ${CONCURRENCY:-settings})"
+elif [[ "$REPROJECT" == extras-* ]]; then
+  echo "Re-projecting the live problems' level and extras of $ORG at ${SHA:0:12} (${REPROJECT}; no stage imported)"
 else
   echo "Re-projecting the live rows of $ORG at ${SHA:0:12} (${REPROJECT}; no stage imported)"
 fi
