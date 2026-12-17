@@ -549,7 +549,7 @@ Per merge: resolve marker blocks / openapi / bundle-budget, `npm ci` if lockfile
   status table (P09, P11, P12, P18, P19, P21, P22, P23 exist; P17/P26/P29a now built); CONTENT-FORMAT v1.2 (S0b); LEARN-HANDOFF §5/§3 after each wave.
 - **Baselines:** label `visual-update`, CI artifact (hosts `productionresultssa0`-`40` allowed), review every changed PNG against the lane's list, commit,
   give the owner links to hub, sheet, lesson, workspace, console catalog/content.
-- **Deploy:** after merge, Deploy API (0099/0100), then the L4a extras reproject (dry-run count → only → dry-run 0), staging smoke: `/catalog`,
+- **Deploy:** after merge, Deploy API (0099/0100), then the L4a extras reproject from Actions → Content import (VM): `reproject = extras-dry-run` (count) → `extras-only` (write) → `extras-dry-run` (expect 0) → `only` (text reproject: the extras' Hinglish is in `translations`; docs/STAGING.md), staging smoke: `/catalog`,
   hub, sheet, problem with extras, search, console seed → edit → publish.
 - **Limits:** check `get_session` rate_limit_info at each wave boundary; at 90 % stop, push every worktree, update LEARN-HANDOFF §5 with branch heads
   and the next lane.
