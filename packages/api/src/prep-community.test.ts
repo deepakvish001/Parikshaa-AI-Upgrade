@@ -79,7 +79,7 @@ describe("companies", () => {
     await report([problems[6]!.id], 400);
     expect((await call("POST", owner, `/practice-admin/companies/${acme.id}/reports`, { problemIds: ["nope"], reportedOn: dayOf(clock) })).statusCode).toBe(422);
 
-    expect((await ok("GET", null, `${S}/companies`)).companies).toEqual([{ slug: "acme-corp", name: "Acme Corp", problems: 6, experiences: 0, logo: null }]);
+    expect((await ok("GET", null, `${S}/companies`)).companies).toEqual([{ slug: "acme-corp", name: "Acme Corp", problems: 6, experiences: 0, logo: null, region: "global" }]);
     const month = await ok("GET", null, `${S}/companies/acme-corp?window=30`);
     expect(month.counts).toEqual({ "30": 2, "60": 3, "180": 6, all: 7 });
     expect(month.problems.map((p: { slug: string; times: number }) => [p.slug, p.times])).toEqual([
@@ -90,6 +90,11 @@ describe("companies", () => {
     const all = await ok("GET", null, `${S}/companies/acme-corp?window=all`);
     expect(all.problems).toHaveLength(7);
     expect(all.locked).toBe(0);
+    // The problem list's "most asked" (TP1 #51): times reported in 180 days by the companies the learner may see.
+    const askedOf = async (token: string | null) =>
+      new Map(((await ok("GET", token, `${S}/problems`)).problems as { slug: string; asked: number }[]).map((p) => [p.slug, p.asked]));
+    const asked = await askedOf(null);
+    expect([0, 1, 2, 3, 6].map((i) => asked.get(problems[i]!.slug))).toEqual([2, 1, 1, 1, 0]);
 
     // With Plus on sale, a learner without it sees the five most asked.
     await ok("PUT", owner, "/practice-admin/plus", { plusEnabled: true });
@@ -98,6 +103,10 @@ describe("companies", () => {
     expect(locked.problems).toHaveLength(5);
     expect(locked.locked).toBe(2);
     expect(locked.problems[0].slug).toBe(problems[0]!.slug);
+    // Without Plus, the two the learner may not see add nothing.
+    const askedFree = await askedOf(asha);
+    expect(locked.problems.map((p: { slug: string }) => askedFree.get(p.slug)).every((n: number | undefined) => (n ?? 0) > 0)).toBe(true);
+    expect([...askedFree.values()].filter((n) => n > 0)).toHaveLength(5);
     const learners = (await ok("GET", owner, "/practice-admin/learners")).learners as { id: string }[];
     await ok("POST", owner, `/practice-admin/learners/${learners[0]!.id}/plus`, { days: 30 }, 200);
     expect((await ok("GET", asha, `${S}/companies/acme-corp?window=all`)).locked).toBe(0);
@@ -113,6 +122,24 @@ describe("companies", () => {
     await report([problems[0]!.id], 10);
     return company;
   }
+
+  it("keeps where a company hires (global or India) for Learn's company panel, set by staff and kept when left out", async () => {
+    const acme = await ok("POST", owner, "/practice-admin/companies", { name: "Acme" });
+    expect(acme.region).toBe("global");
+    const tcs = await ok("POST", owner, "/practice-admin/companies", { name: "TCS", region: "india" });
+    expect(tcs.region).toBe("india");
+    expect((await call("POST", owner, "/practice-admin/companies", { name: "Mars Inc", region: "mars" })).statusCode).toBe(400);
+    expect((await call("PUT", viewer, `/practice-admin/companies/${acme.id}`, { name: "Acme", region: "india" })).statusCode).toBe(403);
+    expect((await ok("PUT", owner, `/practice-admin/companies/${acme.id}`, { name: "Acme", region: "india" }, 200)).region).toBe("india");
+    expect((await ok("PUT", owner, `/practice-admin/companies/${tcs.id}`, { name: "Tata Consultancy" }, 200)).region).toBe("india");
+    await ok("PUT", owner, `/practice-admin/companies/${acme.id}`, { name: "Acme", region: "global" }, 200);
+    await ok("POST", owner, `/practice-admin/companies/${tcs.id}/reports`, { problemIds: [problems[0]!.id, problems[1]!.id], reportedOn: dayOf(clock) });
+    expect((await ok("GET", null, `${S}/companies`)).companies).toEqual([
+      expect.objectContaining({ slug: "acme", region: "global", problems: 0 }),
+      expect.objectContaining({ name: "Tata Consultancy", region: "india", problems: 2 }),
+    ]);
+    expect((await ok("GET", owner, "/practice-admin/companies", undefined, 200)).companies.map((c: { region: string }) => c.region)).toEqual(["global", "india"]);
+  });
 
   it("tells a learner how ready they are, keeps the companies they aim for, and starts a company's list", async () => {
     await acme();

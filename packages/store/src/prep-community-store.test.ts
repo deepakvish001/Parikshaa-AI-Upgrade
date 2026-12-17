@@ -67,6 +67,19 @@ describe("companies and reports", () => {
     expect(await store.companies(practiceLearner(B, null))).toEqual([]);
   });
 
+  it("keeps a company's region: global by default, India when staff say, kept when a change leaves it out", async () => {
+    const acme = await company();
+    expect(acme.region).toBe("global");
+    const tcs = (await store.saveCompany(A, null, { slug: "tcs", name: "TCS", about: "", region: "india" }))!;
+    expect(tcs.region).toBe("india");
+    expect((await store.saveCompany(A, tcs.id, { slug: "tcs", name: "Tata Consultancy", about: "" }))!.region).toBe("india");
+    expect((await store.saveCompany(A, acme.id, { slug: "acme", name: "ACME", about: "", region: "india" }))!.region).toBe("india");
+    expect((await store.companies(practiceLearner(A, null))).map((c) => [c.slug, c.region])).toEqual([
+      ["acme", "india"],
+      ["tcs", "india"],
+    ]);
+  });
+
   it("keeps the companies a learner aims for theirs alone", async () => {
     const acme = await company();
     const zeta = await company("zeta");

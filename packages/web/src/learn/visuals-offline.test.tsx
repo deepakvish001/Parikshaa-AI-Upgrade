@@ -22,7 +22,7 @@ vi.mock("@parikshaa/brand/dryrun", async (importOriginal) => {
 
 const DOC = DRY_RUN_FIXTURES.pair;
 const PAIR = visualOf("pair-dry-run", DOC);
-const en = (tri: readonly [string, string, string]) => tri[0];
+const en = (tri: readonly [string]) => tri[0];
 
 beforeEach(() => {
   window.matchMedia = vi.fn((query: string) => ({ matches: false, media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;

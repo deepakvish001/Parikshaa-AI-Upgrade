@@ -645,6 +645,102 @@ export function Meter({ size, ...props }: GaugeProps & { readonly size?: "thin" 
   );
 }
 
+/** One part of a Donut: its words (the legend says them, so colour is never the only key), its value, and out of how many. */
+export interface DonutPart {
+  readonly label: string;
+  readonly value: number;
+  /** Out of how many, when the part is a share of its own whole ("Easy 3/40"). */
+  readonly of?: number;
+  readonly tone?: KitTone;
+}
+
+/** The tones parts take in turn when they name none: Easy, Medium and Hard read as tick, coin and red. */
+const DONUT_TONES: readonly KitTone[] = ["tick", "coin", "red", "pen", "teal", "ai", "marker"];
+
+/**
+ * A ring in parts (TP1; DESIGN-SYSTEM §8 `Donut`): each part an arc in its tone, one after another round the circle,
+ * the rest of `max` (the parts' sum by default) left as the track. The legend beside it names every part with its
+ * value in words, and is what a screen reader reads (the group's name, then the list); the circle and what is written
+ * in its middle are for the eye.
+ */
+export function Donut({
+  parts,
+  label,
+  max,
+  size = 120,
+  stroke = 14,
+  legend = true,
+  children,
+  className,
+}: {
+  readonly parts: readonly DonutPart[];
+  /** The whole's name: "Problems solved by level". */
+  readonly label: string;
+  /** The whole circle; the parts' sum when left out. */
+  readonly max?: number;
+  readonly size?: number;
+  readonly stroke?: number;
+  /** False only where the same words are said beside it already. */
+  readonly legend?: boolean;
+  /** Shown in the middle, for the eye: "12 / 140". */
+  readonly children?: ReactNode;
+  readonly className?: string;
+}) {
+  const values = parts.map((p) => (Number.isFinite(p.value) && p.value > 0 ? p.value : 0));
+  const sum = values.reduce((a, v) => a + v, 0);
+  const top = max !== undefined && max > 0 ? Math.max(max, sum) : sum;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const gap = parts.filter((_, i) => values[i]! > 0).length > 1 ? 2 : 0;
+  let at = 0;
+  const toneOf = (part: DonutPart, i: number) => part.tone ?? DONUT_TONES[i % DONUT_TONES.length]!;
+  return (
+    <div role="group" aria-label={label} className={cx("kit-donut", className)}>
+      <span className="kit-donut-fig" style={{ width: size, height: size }}>
+        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" focusable="false">
+          <circle className="kit-donut-track" cx={size / 2} cy={size / 2} r={r} strokeWidth={stroke} fill="none" />
+          {parts.map((part, i) => {
+            const length = top > 0 ? (values[i]! / top) * c : 0;
+            const from = at;
+            at += length;
+            if (length <= 0) return null;
+            return (
+              <circle
+                key={`${i}-${part.label}`}
+                className={`kit-donut-seg kit-tone-${toneOf(part, i)}`}
+                cx={size / 2}
+                cy={size / 2}
+                r={r}
+                strokeWidth={stroke}
+                fill="none"
+                strokeDasharray={`${Math.max(0, length - gap)} ${c}`}
+                strokeDashoffset={-from}
+                transform={`rotate(-90 ${size / 2} ${size / 2})`}
+              />
+            );
+          })}
+        </svg>
+        {children === undefined ? null : (
+          <span className="kit-donut-in" aria-hidden="true">
+            {children}
+          </span>
+        )}
+      </span>
+      {legend ? (
+        <ul className="kit-donut-legend">
+          {parts.map((part, i) => (
+            <li key={`${i}-${part.label}`} className={`kit-tone-${toneOf(part, i)}`}>
+              <span className="kit-donut-key" aria-hidden="true" />
+              <span className="kit-donut-label">{part.label}</span>{" "}
+              <span className="kit-donut-value">{part.of === undefined ? values[i] : `${values[i]}/${part.of}`}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
 /* ---------------- screen states (DESIGN-SYSTEM §9) ---------------- */
 
 type HeadingLevel = 2 | 3 | 4;

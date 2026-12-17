@@ -230,11 +230,10 @@ describe("a proctored contest, from its draft to its published results", () => {
       expect(p.questionId).not.toContain("two-sum");
     }
 
-    // Not ready: the problems are not checked yet.
-    const notReady = await call("POST", `/contests/${contestId}/schedule`, owner);
-    expect(notReady.statusCode, notReady.payload).toBe(409);
-    expect(notReady.json()).toMatchObject({ error: "not_ready" });
-    expect((notReady.json() as { missing: { item: string }[] }).missing.map((m) => m.item)).toContain("problems_checked");
+    // A problem with tests is enough: no reference run is asked before scheduling (owner, 16 Dec).
+    const draftView = await ok<{ checklist: { item: string; ok: boolean }[] }>("GET", `/contests/${contestId}`, owner);
+    expect(draftView.checklist.find((c) => c.item === "problems_tested")?.ok).toBe(true);
+    expect(draftView.checklist.map((c) => c.item)).not.toContain("problems_checked");
 
     // A reference on every test: B's 150 stored tests reach the runner, at each language's own time limit, in requests of
     // at most 100 (no stop rule: a check runs every test, and the runner takes more than 100 only with a wallMs).
@@ -819,6 +818,43 @@ describe("a proctored contest, from its draft to its published results", () => {
     );
     expect(names.length).toBeGreaterThan(0);
     for (const { display_name } of names) expect(display_name).toMatch(/^Deleted #/);
+  });
+
+  it("runs a classroom contest: scheduled with no reference run, entered only with the invigilator's start PIN", async () => {
+    now = START - 3 * 60 * 60_000;
+    const T = START + 3 * 86_400_000;
+    const iso = (ms: number) => new Date(ms).toISOString();
+    const made = await ok<{ id: string; preset: string; proctoring: { startPin?: boolean; shuffle?: boolean } }>(
+      "POST",
+      "/contests",
+      owner,
+      { slug: "class-1", title: "Class test 1", startsAt: iso(T), endsAt: iso(T + 60 * 60_000), preset: "classroom", languages: ["python"] },
+      201,
+    );
+    expect(made.preset).toBe("classroom");
+    expect(made.proctoring).toMatchObject({ startPin: true, shuffle: true });
+    await ok("POST", `/contests/${made.id}/problems`, owner, { problems: [{ problemId: problems["A"], letter: "A", points: 100 }] });
+    // The start PIN alone could be texted out of the room: the room's network is asked for first.
+    const before = await ok<{ updatedAt: string; checklist: { item: string; ok: boolean; message: string }[] }>("GET", `/contests/${made.id}`, owner);
+    expect(before.checklist.find((c) => c.item === "room_network")).toMatchObject({ ok: false, message: expect.stringMatching(/^Add the room's network/) });
+    await refused("POST", `/contests/${made.id}/schedule`, owner, undefined, 409, "not_ready");
+    await ok("PUT", `/contests/${made.id}`, owner, { seen: before.updatedAt, labNetworks: ["127.0.0.0/8"] });
+    await ok("POST", `/contests/${made.id}/schedule`, owner);
+    const pin = await ok<{ pin: string; required: boolean }>("GET", `/contests/${made.id}/start-pin`, invigilator);
+    expect(pin.required).toBe(true);
+    expect(pin.pin).toMatch(/^\d{6}$/);
+    expect((await ok<{ pin: string }>("GET", `/contests/${made.id}/start-pin`, owner)).pin).toBe(pin.pin);
+    const { rulesVersion } = await ok<{ rulesVersion: string }>("GET", `${SITE}/proctored-contests/class-1`, learnerC);
+    await ok("POST", `${SITE}/proctored-contests/class-1/registration`, learnerC, { displayName: "Chitra C", adult: true, rulesVersion }, 201);
+    now = T - 5 * 60_000;
+    const enter = `${SITE}/proctored-contests/class-1/enter`;
+    const wrong = pin.pin === "000000" ? "111111" : "000000";
+    await refused("POST", enter, learnerC, { deviceId: "device-chitra-class", camera: false, pin: wrong }, 403, "start_pin_required");
+    const asking = await call("POST", enter, learnerC, { deviceId: "device-chitra-class", camera: false, pin: pin.pin });
+    expect(asking.statusCode, asking.payload).toBe(409);
+    const notice = (asking.json() as { notice: { version: number; hash: string } }).notice;
+    const entered = await ok<{ attemptId: string }>("POST", enter, learnerC, { deviceId: "device-chitra-class", camera: false, pin: pin.pin, consent: { noticeVersion: notice.version, noticeHash: notice.hash } });
+    expect(entered.attemptId).toBeTruthy();
   });
 
   it("keeps a rated contest's problems private: made rated, or a source published after it was added, it is refused", async () => {

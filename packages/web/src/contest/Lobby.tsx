@@ -242,6 +242,8 @@ export function DevicesStep({
   onReady,
   entering,
   enterProblem,
+  pin = "",
+  onPin,
 }: {
   readonly policy: ProctoringPolicy;
   readonly media: ContestMedia;
@@ -249,6 +251,9 @@ export function DevicesStep({
   readonly onReady: () => void;
   readonly entering: boolean;
   readonly enterProblem: string | null;
+  /** The start PIN typed (a classroom contest's, policy.startPin). */
+  readonly pin?: string;
+  readonly onPin?: (pin: string) => void;
 }) {
   const wantsCamera = needsCamera(policy);
   const wantsMic = policy.audio === true;
@@ -326,8 +331,15 @@ export function DevicesStep({
         </div>
       ) : null}
       {wantsScreen ? <p className="ct-small ct-muted">Pictures of the screen are taken during the contest. Close anything personal now.</p> : null}
+      {policy.startPin === true && onPin !== undefined ? (
+        <div className="ct-field">
+          <label htmlFor="ct-start-pin">Start PIN</label>
+          <input id="ct-start-pin" inputMode="numeric" autoComplete="off" maxLength={6} value={pin} onChange={(e) => onPin(e.target.value.replace(/\D/g, ""))} />
+          <p className="ct-small ct-muted">The six digits on the invigilator&apos;s screen.</p>
+        </div>
+      ) : null}
       {enterProblem === null ? null : <Problem>{enterProblem}</Problem>}
-      <button type="button" className="ct-btn ct-btn-pri" disabled={!ready || entering} aria-busy={entering || undefined} onClick={onReady}>
+      <button type="button" className="ct-btn ct-btn-pri" disabled={!ready || entering || (policy.startPin === true && onPin !== undefined && pin.length !== 6)} aria-busy={entering || undefined} onClick={onReady}>
         {entering ? "One moment…" : "Continue"}
       </button>
     </>

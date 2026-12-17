@@ -18,7 +18,7 @@ export type ContestState = "draft" | "scheduled" | "live" | "ended" | "reviewing
 export type ContestScoring = "icpc" | "ioi";
 export type ResultsVisibility = "live" | "after_end" | "after_review";
 export type FeedbackMode = "first_failure" | "all_verdicts" | "samples_only";
-export type ProctoringPreset = "standard" | "strict" | "maximum" | "custom";
+export type ProctoringPreset = "standard" | "strict" | "maximum" | "classroom" | "custom";
 export type RegistrationState = "registered" | "withdrawn" | "disqualified";
 export type AttemptState = "created" | "in_progress" | "submitted" | "graded" | "void";
 export type Verdict = "pending" | "accepted" | "partial" | "wrong_answer" | "time_limit" | "memory_limit" | "runtime_error" | "compile_error" | "judge_error";
@@ -655,6 +655,11 @@ export class ContestApi {
     return this.#delete(this.#path(contestId, `/problems/${encodeURIComponent(letter)}`));
   }
 
+  /** The start PIN for the room's screen (a classroom's), and whether the contest asks for it. */
+  startPin(contestId: string): Promise<{ readonly pin: string; readonly required: boolean }> {
+    return this.#client.request(this.#path(contestId, "/start-pin"));
+  }
+
   checkProblem(contestId: string, letter: string, language: string, source: string): Promise<ProblemCheck> {
     return this.#post(this.#path(contestId, `/problems/${encodeURIComponent(letter)}/check`), { language, source });
   }
@@ -864,4 +869,77 @@ export class ContestApi {
   deleteExport(contestId: string, jobId: string): Promise<void> {
     return this.#delete(this.#path(contestId, `/exports/${encodeURIComponent(jobId)}`));
   }
+
+  // ---- contest CB (MCQs) ----
+  /** The contest's MCQs, key and all, and whether the lobby has fixed them. */
+  mcqs(contestId: string): Promise<McqList> {
+    return this.#client.request<McqList>(this.#path(contestId, "/mcqs"));
+  }
+
+  /** Replace the list, in order: keep ({ id }), write ({ draft }) or copy a practice MCQ ({ problemId }). */
+  setMcqs(contestId: string, items: readonly McqItem[]): Promise<McqList> {
+    return this.#put<McqList>(this.#path(contestId, "/mcqs"), { mcqs: items });
+  }
+
+  /** Practice MCQs that may be copied in. */
+  async mcqBank(): Promise<readonly BankMcq[]> {
+    return (await this.#client.request<{ questions: readonly BankMcq[] }>("/contests/mcq-bank")).questions;
+  }
+
+  /** Each entrant's MCQ marks, best first. */
+  mcqResults(contestId: string): Promise<McqResults> {
+    return this.#client.request<McqResults>(this.#path(contestId, "/mcq-results"));
+  }
+
+  /** The same as CSV. */
+  mcqResultsCsv(contestId: string): Promise<Blob> {
+    return this.#client.download(this.#path(contestId, "/mcq-results.csv"));
+  }
+  // ---- end contest CB ----
 }
+
+// ---- contest CB (MCQs) ----
+export interface McqImage {
+  readonly media: string;
+  readonly alt: string;
+}
+
+export interface McqDraft {
+  readonly stem: string;
+  readonly options: readonly string[];
+  readonly correct: readonly number[];
+  readonly points: number;
+  readonly negativeMarks: number;
+  readonly partialCredit: boolean;
+  readonly multiple: boolean;
+  readonly shuffleOptions: boolean;
+  readonly images: readonly McqImage[];
+}
+
+export interface StaffMcq extends McqDraft {
+  readonly id: string;
+}
+
+export interface McqList {
+  readonly mcqs: readonly StaffMcq[];
+  readonly locked: boolean;
+}
+
+export type McqItem = { readonly id: string; readonly draft?: McqDraft } | { readonly draft: McqDraft } | { readonly problemId: string };
+
+export interface BankMcq {
+  readonly id: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly published: boolean;
+  readonly stem: string;
+  readonly options: number;
+  readonly points: number;
+}
+
+export interface McqResults {
+  readonly maxScore: number;
+  readonly questions: number;
+  readonly rows: readonly { readonly attemptId: string; readonly displayName: string; readonly email: string; readonly setAside: string | null; readonly score: number; readonly answered: number; readonly right: number }[];
+}
+// ---- end contest CB ----

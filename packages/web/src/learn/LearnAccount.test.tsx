@@ -25,7 +25,7 @@ async function violations(container: Element): Promise<string[]> {
 }
 
 let api: FakeApi;
-const en = (tri: readonly [string, string, string]) => tri[0];
+const en = (tri: readonly [string]) => tri[0];
 const session = (token: string) => ({ token, expiresAt: "2026-11-27T00:00:00Z", learner: { id: "l2", name: "Asha Verma", email: "asha@example.com", emailVerified: false } });
 const bodyOf = async (method: string, path: string) => {
   const call = vi.mocked(fetch).mock.calls.find(([url, init]) => new URL(url as string, "http://x").pathname === `/api${path}` && (init?.method ?? "GET") === method);

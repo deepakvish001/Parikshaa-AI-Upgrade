@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
 import type { ConsoleClient, PrepLesson, PrepTrack } from "../api.ts";
 import type { ContentCan } from "./content-kit.tsx";
@@ -23,8 +24,10 @@ function stub() {
     prepTracks: vi.fn(async () => [...tracks]),
     prepLessons: vi.fn(async () => [...lessons]),
     practiceProblems: vi.fn(async () => [
-      { id: "p1", title: "Two sum", published: true },
-      { id: "p2", title: "Hidden one", published: false },
+      { id: "p1", title: "Two sum", published: true, tags: ["arrays"] },
+      { id: "p2", title: "Hidden one", published: false, tags: [] },
+      { id: "p3", title: "Valid brackets", published: true, tags: ["stack"] },
+      { id: "p4", title: "Min stack", published: true, tags: ["stack", "design"] },
     ]),
     saveTrack: vi.fn(async (id: string | null, draft: { title: string }) => {
       const saved = { id: id ?? "t1", slug: "dsa", title: draft.title, description: "", position: 0, published: true, updatedAt: "", modules: [] };
@@ -34,6 +37,12 @@ function stub() {
     saveLesson: vi.fn(async (id: string | null, draft: Omit<PrepLesson, "id" | "slug" | "updatedAt">) => ({ ...draft, id: id ?? "l2", slug: "x", updatedAt: "" })),
     potdSchedule: vi.fn(async () => ({ today: "2026-10-05", days: [...days] })),
     setPotd: vi.fn(async () => undefined),
+    // LearnAdminApi's calls (the bulk fill) go through the client's own request.
+    request: vi.fn(async (path: string, init?: { body?: string }) => {
+      if (path !== "/practice-admin/potd/fill") throw new Error(`unexpected ${path}`);
+      const body = JSON.parse(init?.body ?? "{}") as { from: string; problemIds: string[] };
+      return { set: body.problemIds.map((problemId, i) => ({ day: new Date(Date.parse(`${body.from}T00:00:00Z`) + i * 86_400_000).toISOString().slice(0, 10), problemId })), skipped: ["2026-10-07"] };
+    }),
   };
   return client;
 }
@@ -164,6 +173,39 @@ describe("the problem of the day", () => {
     await user.selectOptions(tomorrow, "p1");
     await waitFor(() => expect(client.setPotd).toHaveBeenCalledWith("2026-10-06", "p1"));
     expect(screen.getAllByRole("row")).toHaveLength(22);
+  });
+
+  it("fills empty days in bulk from the published problems a word finds, and warns of empty days ahead", async () => {
+    const client = stub();
+    const user = userEvent.setup();
+    const { container } = show(<ProblemOfTheDay client={client as unknown as ConsoleClient} can={OWNER} />);
+    const form = await screen.findByRole("form", { name: "Fill empty days" });
+    expect(within(form).getByText(/29 of the next 30 days have no problem of the day/)).toBeTruthy();
+    // Two Sum is today's already; Hidden one is a draft: two problems are left, both with "stack".
+    expect(within(form).getByText(/2 published problems match/)).toBeTruthy();
+    await user.type(within(form).getByLabelText("Problems with"), "design");
+    expect(within(form).getByText(/1 published problem matches/)).toBeTruthy();
+    await user.clear(within(form).getByLabelText("Problems with"));
+    await user.clear(within(form).getByLabelText("Days"));
+    await user.type(within(form).getByLabelText("Days"), "5");
+    await user.click(within(form).getByRole("button", { name: "Fill empty days" }));
+    await waitFor(() => expect(client.request).toHaveBeenCalledWith("/practice-admin/potd/fill", expect.objectContaining({ method: "POST" })));
+    expect(JSON.parse((client.request.mock.calls[0]![1] as { body: string }).body)).toEqual({ from: "2026-10-06", days: 5, problemIds: ["p3", "p4"] });
+    expect(await within(form).findByRole("status")).toHaveTextContent("Set 2 days; 1 already had a problem.");
+    await waitFor(() => expect(client.potdSchedule).toHaveBeenCalledTimes(2));
+    const result = await axe.run(container, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"] },
+      rules: { "color-contrast": { enabled: false }, "target-size": { enabled: false } },
+    });
+    expect(result.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  it("keeps the bulk fill shut without two-step sign-in", async () => {
+    show(<ProblemOfTheDay client={stub() as unknown as ConsoleClient} can={REVIEWER_NO_2FA} />);
+    const form = await screen.findByRole("form", { name: "Fill empty days" });
+    const button = within(form).getByRole("button", { name: "Fill empty days" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription("Needs two-step sign-in to set a day's problem.");
   });
 
   it("is set only with two-step sign-in, and says so (P06, D32)", async () => {

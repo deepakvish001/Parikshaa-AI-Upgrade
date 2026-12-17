@@ -98,7 +98,7 @@ export function Companies({ client, canWrite }: { client: ConsoleClient; canWrit
         </div>
         <p className="notice">
           Learners see each company&apos;s problems by how often they were asked in the last 30, 60 and 180 days, counted from these reports and from published interview
-          experiences. With Plus on sale, all but the five most asked are Plus.
+          experiences. With Plus on sale, all but the five most asked are Plus. The region puts a company under Global or India in Learn&apos;s company panel.
         </p>
         {canWrite ? (
           <form className="row" aria-label="New company" onSubmit={submit}>
@@ -113,7 +113,7 @@ export function Companies({ client, canWrite }: { client: ConsoleClient; canWrit
         ) : null}
         {add.isError ? <p className="error">{failure(add.error, "That company could not be added")}</p> : null}
         {companies.isPending ? (
-          <SkeletonRows rows={3} columns={4} />
+          <SkeletonRows rows={3} columns={5} />
         ) : (companies.data ?? []).length === 0 ? (
           <EmptyState icon={Building2} compact>
             No companies yet.
@@ -123,6 +123,7 @@ export function Companies({ client, canWrite }: { client: ConsoleClient; canWrit
             <thead>
               <tr>
                 <th scope="col">Company</th>
+                <th scope="col">Region</th>
                 <th scope="col">Reports</th>
                 {canWrite ? <th scope="col">Logo</th> : null}
                 <th scope="col" />
@@ -134,6 +135,7 @@ export function Companies({ client, canWrite }: { client: ConsoleClient; canWrit
                   <td>
                     {c.name} <span className="notice">/{c.slug}</span>
                   </td>
+                  <td>{canWrite ? <RegionPick client={client} company={c} onSaved={() => void refresh()} /> : REGION_WORDS[regionOf(c)]}</td>
                   <td>{c.reports.length}</td>
                   {canWrite ? (
                     <td>
@@ -161,6 +163,45 @@ export function Companies({ client, canWrite }: { client: ConsoleClient; canWrit
           onChange={() => void refresh()}
         />
       )}
+    </>
+  );
+}
+
+/** Where a company hires (migration 0100): Learn's practice page shows Global or Indian companies in its panel. */
+type CompanyRegion = "global" | "india";
+const REGION_WORDS: Record<CompanyRegion, string> = { global: "Global", india: "India" };
+/** A company's region; a server before TP1 sends none, which is global. */
+const regionOf = (company: StaffCompany): CompanyRegion => ((company as StaffCompany & { readonly region?: CompanyRegion }).region === "india" ? "india" : "global");
+
+/** A company's region, saved as soon as it is picked; what went wrong is said beside it. */
+function RegionPick({ client, company, onSaved }: { client: ConsoleClient; company: StaffCompany; onSaved: () => void }) {
+  const [region, setRegion] = useState<CompanyRegion>(regionOf(company));
+  const save = useMutation({
+    mutationFn: (next: CompanyRegion) => client.setCompanyRegion(company, next),
+    onSuccess: onSaved,
+    onError: () => setRegion(regionOf(company)),
+  });
+  return (
+    <>
+      <select
+        aria-label={`Region of ${company.name}`}
+        value={region}
+        disabled={save.isPending}
+        onChange={(e) => {
+          const next = e.target.value as CompanyRegion;
+          setRegion(next);
+          save.mutate(next);
+        }}
+      >
+        <option value="global">{REGION_WORDS.global}</option>
+        <option value="india">{REGION_WORDS.india}</option>
+      </select>
+      {save.isError ? (
+        <span className="error" role="alert">
+          {" "}
+          {failure(save.error, "That region could not be saved")}
+        </span>
+      ) : null}
     </>
   );
 }

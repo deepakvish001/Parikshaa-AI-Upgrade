@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { Learner, PracticeSite } from "@parikshaa/store";
 import { embedsQuery, mediaListSchema, pageSeo, sendVisual, servedText, textLang, VISUAL_DOC_LIMIT, visualDocSchema, visualListSchema, wantsEmbeds } from "./content-view.js";
 import { OWN_CODE_LIMITS, type PracticeService } from "./practice.js";
-import type { PrepService } from "./prep.js";
+import { POTD_FILL_MAX_DAYS, type PrepService } from "./prep.js";
 import { drawPlacement, markPlacement } from "./level-quiz.js";
 import { RateLimiter } from "./rate-limit.js";
 import * as S from "./schemas.js";
@@ -49,6 +49,7 @@ const itemView = z.object({
     .array(z.string())
     .readonly()
     .describe("A code problem's languages (`sql` for an SQL one); empty for a lesson and any other problem. A course in one language shows the items offered in it."),
+  quiz: z.number().optional().describe("A lesson's quiz questions (0 for none); absent on a problem."),
   textLanguages: servedText.textLanguages.describe("With `textLang` only: the reading languages the item has; its title is in the one asked for where it has it."),
 });
 const trackSummary = z.object({ slug: z.string(), title: z.string(), description: z.string(), modules: z.number(), items: z.number(), done: z.number(), ...servedText });
@@ -76,6 +77,8 @@ const lessonView = z.object({
   visuals: visualListSchema.describe("The lesson's dry runs and other visuals ([[visual:<key>]] in its body), each a doc at …/visuals/<key>. Empty while locked."),
   media: mediaListSchema.describe("The lesson's pictures ([[img:<key>]] in its body), each at a signed address: a lesson's are never open (its Plus lock moves with the track). Empty while locked."),
   seo: pageSeo,
+  // TP1 L4a (migration 0100).
+  reactions: z.object({ up: z.number().nullable().describe("Likes; null below the site's floor."), mine: z.union([z.literal(-1), z.literal(0), z.literal(1)]) }).describe("Its likes, and the learner's own (PUT …/reaction)."),
   ...servedText,
 });
 const lessonRunBody = z.object({
@@ -1222,4 +1225,34 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
 /** Zod leaves an optional field present as undefined; the service's input types say "absent". */
 function stripUndefined<T extends object>(value: T): { [K in keyof T]: Exclude<T[K], undefined> } {
   return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as never;
+}
+
+/**
+ * The console's bulk problem-of-the-day fill (TP1 L5b; `POST /practice-admin/potd/fill`, the seam's contract): from an
+ * IST day, for some days, each empty day the next problem of a list, days already set skipped. Registered beside
+ * Prep's own routes by server.ts once no other route answers the address (the seam's stub answered 501 until then).
+ */
+export function registerPotdFillRoute(routes: Routes, deps: Pick<PrepRouteDeps, "prep" | "service" | "staff">): void {
+  const { prep, service, staff } = deps;
+  routes.post(
+    "/practice-admin/potd/fill",
+    {
+      schema: {
+        tags: ["Practice (staff)"],
+        summary: "Fill the problem of the day for days ahead from a list",
+        description: `\`content:publish\`. From \`from\` (an IST day), \`days\` days (1-${POTD_FILL_MAX_DAYS}), in order from \`problemIds\`, skipping days already set. Answers the days set. Audit \`prep.potd_filled\`.`,
+        security: STAFF,
+        body: z.object({ from: day, days: z.number().int().min(1).max(POTD_FILL_MAX_DAYS), problemIds: z.array(z.string().min(1).max(200)).min(1).max(POTD_FILL_MAX_DAYS) }),
+        response: { 200: z.object({ set: z.array(z.object({ day: z.string(), problemId: z.string() })).readonly(), skipped: z.array(z.string()).readonly() }), ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const actor = await staff(request, reply, "content:publish");
+      if (actor === null) return;
+      const { from, days, problemIds } = request.body;
+      const filled = await prep.fillPotd(actor.orgId, from, days, problemIds);
+      if (filled.set.length > 0) await service.recordAudit(actor, "prep.potd_filled", from, { days: filled.set.map((d) => `${d.day}: ${d.problemId}`).join(", ") });
+      return reply.send(filled);
+    },
+  );
 }

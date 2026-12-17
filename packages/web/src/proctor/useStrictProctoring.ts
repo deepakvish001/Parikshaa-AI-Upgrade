@@ -113,6 +113,11 @@ export interface StrictProctoring {
   noteCopy(text: string): void;
   /** Report an event the page sees itself. */
   readonly report: Report;
+  /**
+   * Tabs left (`tab_hidden`) in this attempt, kept on the device across a reload: the same count the server submits at
+   * when the policy has `tabSwitchAutoSubmitAfter` (the page warns and submits at it too, ContestLive).
+   */
+  readonly tabSwitches: number;
   /** The server's clock, as the last beat told it. */
   serverNow(): number;
 }
@@ -151,11 +156,14 @@ export function useStrictProctoring(transport: ProctorTransport | null, policy: 
   const [secondScreen, setSecondScreen] = useState(false);
   const [online, setOnline] = useState(true);
   const [queued, setQueued] = useState(0);
+  const [tabSwitches, setTabSwitches] = useState(() => loadTabSwitches(storageOf(options.storage), options.attemptId));
 
   /** What the beat says, kept current by the detectors. */
   const live = useRef({ fullscreen: false, screenShare: false, cameraOn: false, face: null as FaceStatus | null, online: true });
   const key = policyKey(policy);
   const { attemptId } = options;
+  // Another attempt (or its storage): its own count.
+  useEffect(() => setTabSwitches(loadTabSwitches(storageOf(latest.current.storage), attemptId)), [attemptId]);
 
   /** The face model, loaded once; a load that failed is forgotten, so the next call tries again. */
   const loadModel = useCallback((): Promise<FaceDetector> => {
@@ -269,7 +277,16 @@ export function useStrictProctoring(transport: ProctorTransport | null, policy: 
     }
 
     if (policy.browserEvents) {
-      s.focus = watchFocus({ report, onAway: () => shoot("event:blur") });
+      // Each tab left counts toward the classroom's limit, kept under the attempt.
+      const focusReport: Report = (kind, detail) => {
+        if (kind === "tab_hidden") {
+          const n = loadTabSwitches(storage, attemptId) + 1;
+          saveTabSwitches(storage, attemptId, n);
+          setTabSwitches(n);
+        }
+        report(kind, detail);
+      };
+      s.focus = watchFocus({ report: focusReport, onAway: () => shoot("event:blur") });
       stops.push(() => s.focus?.stop());
     }
 
@@ -473,5 +490,29 @@ export function useStrictProctoring(transport: ProctorTransport | null, policy: 
     noteCopy: useCallback((text: string) => registry.current.note(text), []),
     report,
     serverNow: useCallback(() => session.current?.beat?.serverNow() ?? Date.now(), []),
+    tabSwitches,
   };
+}
+
+const storageOf = (storage: Storage | null | undefined): Storage | null => (storage === undefined ? (typeof localStorage === "undefined" ? null : localStorage) : storage);
+const tabsKey = (attemptId: string) => `parikshaa.contest.${attemptId}.tabs`;
+
+/** Tabs left in this attempt, as the device kept them (0 when none, or unreadable). */
+export function loadTabSwitches(storage: Storage | null, attemptId: string): number {
+  if (attemptId === "") return 0;
+  try {
+    const n = Number(storage?.getItem(tabsKey(attemptId)) ?? 0);
+    return Number.isInteger(n) && n >= 0 ? n : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveTabSwitches(storage: Storage | null, attemptId: string, n: number): void {
+  if (attemptId === "") return;
+  try {
+    storage?.setItem(tabsKey(attemptId), String(n));
+  } catch {
+    // Full or refused: the server counts the same switches.
+  }
 }

@@ -20,8 +20,8 @@ import { OptionText } from "./visuals.tsx";
  */
 
 export const CHOICE = {
-  right: ["Your choice: right", "Aapka chuna jawab: sahi", "आपका चुना उत्तर: सही"],
-  wrong: ["Your choice: not right", "Aapka chuna jawab: sahi nahi", "आपका चुना उत्तर: सही नहीं"],
+  right: ["Your choice: right"],
+  wrong: ["Your choice: not right"],
 } as const satisfies Record<string, Tri>;
 
 const CircleCheck = icon(

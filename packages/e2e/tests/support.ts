@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
 // The authenticator app's arithmetic (RFC 6238), as a phone does it: the API's own module, which needs nothing but node:crypto.
 import { stepAt, totpCode } from "../../api/src/totp.js";
@@ -234,3 +235,10 @@ export async function submitAttempt(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Submit attempt" }).click();
   await page.getByRole("dialog", { name: "Submit your attempt?" }).getByRole("button", { name: "Yes, submit" }).click();
 }
+
+/**
+ * A sign-up from an address no other test claims (198.18.0.0/15, kept for benchmarks; the e2e server takes
+ * X-Forwarded-For from this machine): the practice sign-up's limit, 20 an address, is fixed in practice-routes.ts, and
+ * every browser's tests seed their learners from this one machine.
+ */
+export const ownAddress = (): Record<string, string> => ({ "x-forwarded-for": `198.${18 + randomInt(2)}.${randomInt(256)}.${1 + randomInt(254)}` });

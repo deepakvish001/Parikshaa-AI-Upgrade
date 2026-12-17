@@ -755,6 +755,24 @@ export class PrepStore {
 
   // --- a lesson's quiz -------------------------------------------------------------------------------
 
+  /**
+   * How many questions each lesson's quiz asks, by lesson id (a lesson that asks none is not in it): the published
+   * mcq and numeric problems only, as prep.ts `#quiz` asks them; a hidden one or one of another kind is not counted.
+   */
+  async lessonQuizCounts(scope: PracticeScope): Promise<ReadonlyMap<string, number>> {
+    const rows = await scoped(this.#sql, scope, (tx) =>
+      tx.query<{ lesson_id: string; n: number }>(
+        `SELECT q.lesson_id, count(*)::int AS n
+           FROM prep_lesson_quiz q
+           JOIN practice_problems p ON p.org_id = q.org_id AND p.id = q.problem_id
+          WHERE q.org_id = $1 AND p.published AND p.question->>'kind' IN ('mcq', 'numeric')
+          GROUP BY q.lesson_id`,
+        [scope.orgId],
+      ),
+    );
+    return new Map(rows.map((r) => [r.lesson_id, r.n]));
+  }
+
   /** The problems a lesson's quiz asks, in order. */
   async lessonQuiz(scope: PracticeScope, lessonId: string): Promise<readonly string[]> {
     return scoped(this.#sql, scope, async (tx) =>
@@ -787,14 +805,19 @@ export class PrepStore {
     );
   }
 
-  async share(orgId: OrgId, id: string): Promise<{ readonly learnerId: string; readonly problemId: string; readonly language: string; readonly source: string; readonly createdAt: string } | null> {
+  /**
+   * A shared solution by its link. A listed one (a peer solution, TP1 L4a) that staff hid is none: its link is the same
+   * id learners saw it by. `listed` says which it is, so the page names its author as the peer list does.
+   */
+  async share(orgId: OrgId, id: string): Promise<{ readonly learnerId: string; readonly problemId: string; readonly language: string; readonly source: string; readonly createdAt: string; readonly listed: boolean } | null> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
-      const rows = await tx.query<{ learner_id: string; problem_id: string; language: string; source: string; created_at: string | Date }>(
-        `SELECT learner_id, problem_id, language, source, created_at FROM prep_code_shares WHERE org_id = $1 AND id = $2`,
+      const rows = await tx.query<{ learner_id: string; problem_id: string; language: string; source: string; created_at: string | Date; listed: boolean }>(
+        `SELECT learner_id, problem_id, language, source, created_at, listed FROM prep_code_shares
+          WHERE org_id = $1 AND id = $2 AND NOT (listed AND hidden_at IS NOT NULL)`,
         [orgId, id],
       );
       const r = rows[0];
-      return r === undefined ? null : { learnerId: r.learner_id, problemId: r.problem_id, language: r.language, source: r.source, createdAt: iso(r.created_at) };
+      return r === undefined ? null : { learnerId: r.learner_id, problemId: r.problem_id, language: r.language, source: r.source, createdAt: iso(r.created_at), listed: r.listed };
     });
   }
 

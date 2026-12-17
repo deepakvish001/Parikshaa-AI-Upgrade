@@ -5,7 +5,10 @@ import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ProblemSummary } from "../practice/client.ts";
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
-import { filterProblems, PB } from "./LearnProblems.tsx";
+import { PROGRESS } from "./fixtures-tp1.ts";
+import { DEFAULT_LEARN_CONFIG, type LearnConfig } from "@parikshaa/core/browser";
+import type { CompanyCard } from "../practice/client.ts";
+import { filterProblems, groupProblems, sameTopic, mostAsked, PB, PV, readParams, withPatterns, writeParams } from "./LearnProblems.tsx";
 import { chooseTextLang, TEXT_KEY } from "./text-lang.ts";
 
 /**
@@ -25,7 +28,7 @@ async function violations(container: Element): Promise<string[]> {
   return result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 
-const en = (tri: readonly [string, string, string]) => tri[0];
+const en = (tri: readonly [string]) => tri[0];
 const at = (path: string) => window.history.replaceState(null, "", `/practice/${SITE}${path}`);
 const problem = (slug: string, title: string, extra: Partial<ProblemSummary> = {}): ProblemSummary => ({
   slug,
@@ -64,7 +67,7 @@ afterEach(() => {
 });
 
 describe("the problems bank", () => {
-  it("lists the sheets and the problems with the learner's standing in words, 50 at a time", async () => {
+  it("lists the sheets and the problems with the learner's standing in words, 50 to a page", async () => {
     at("/practice");
     const { container } = renderLearn();
     expect(await screen.findByRole("heading", { level: 1, name: en(PB.title) })).toBeInTheDocument();
@@ -79,9 +82,15 @@ describe("the problems bank", () => {
     expect(screen.getByRole("status")).toHaveTextContent("63 of 63 problems");
     expect(screen.getAllByRole("row")).toHaveLength(51);
     expect(await violations(container)).toEqual([]);
-    await userEvent.click(screen.getByRole("button", { name: /Show 13 more/ }));
-    expect(screen.getAllByRole("row")).toHaveLength(64);
-    expect(screen.queryByRole("button", { name: /more/ })).not.toBeInTheDocument();
+    const pages = screen.getByRole("navigation", { name: "Pages" });
+    expect(pages).toHaveTextContent("Page 1 of 2");
+    expect(within(pages).getByRole("button", { name: "Previous page" })).toBeDisabled();
+    await userEvent.click(within(pages).getByRole("button", { name: "Next page" }));
+    expect(screen.getAllByRole("row")).toHaveLength(14);
+    expect(within(pages).getByRole("button", { name: "Next page" })).toBeDisabled();
+    await userEvent.selectOptions(within(pages).getByRole("combobox", { name: "Per page" }), "10");
+    expect(pages).toHaveTextContent("Page 1 of 7");
+    expect(screen.getAllByRole("row")).toHaveLength(11);
   });
 
   it("searches and filters by topic, level, standing, pattern and company; clears them", async () => {
@@ -95,9 +104,10 @@ describe("the problems bank", () => {
     expect(screen.getByRole("link", { name: "Valid brackets" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("1 of 63 problems");
     await userEvent.click(screen.getByRole("button", { name: /^stack/ }));
-    await userEvent.click(screen.getByRole("radio", { name: "Hard" }));
+    const levels = screen.getByRole("radiogroup", { name: en(PB.level) });
+    await userEvent.click(within(levels).getByRole("radio", { name: "Hard" }));
     expect(screen.getByRole("status")).toHaveTextContent("1 of 63 problems");
-    await userEvent.click(screen.getByRole("radio", { name: "All" }));
+    await userEvent.click(within(levels).getByRole("radio", { name: "All" }));
     await userEvent.selectOptions(screen.getByRole("combobox", { name: en(PB.status) }), "solved");
     expect(screen.getByRole("link", { name: "Valid brackets" })).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByRole("combobox", { name: en(PB.status) }), "all");
@@ -114,6 +124,16 @@ describe("the problems bank", () => {
     const keep = filterProblems(PROBLEMS, { text: "", level: "all", status: "todo", topic: "arrays", pattern: "", company: "" });
     expect(keep.map((p) => p.slug).slice(0, 2)).toEqual(["extra-0", "extra-1"]);
     expect(filterProblems(PROBLEMS, { text: "  VALID ", level: "easy", status: "solved", topic: null, pattern: "", company: "" }).map((p) => p.slug)).toEqual(["valid-brackets"]);
+  });
+
+  it("reads ?topic= as a tag or its slug (the dashboard's popular topics link by slug)", () => {
+    const tagged = [problem("dp-1", "Climb stairs", { tags: ["Dynamic Programming"] }), problem("hm-1", "Two sum", { tags: ["hash map"] })];
+    expect(sameTopic("Dynamic Programming", "dynamic-programming")).toBe(true);
+    expect(sameTopic("hash map", "hash map")).toBe(true);
+    expect(sameTopic("hash map", "hash")).toBe(false);
+    const by = (topic: string) => filterProblems(tagged, { text: "", level: "all", status: "all", topic, pattern: "", company: "" }).map((p) => p.slug);
+    expect(by("dynamic-programming")).toEqual(["dp-1"]);
+    expect(by("hash-map")).toEqual(["hm-1"]);
   });
 
   it("signed out: no standing filter, a way to sign in; empty, failed and offline", async () => {
@@ -196,5 +216,193 @@ describe("titles in the reading language (tracker row 142q, H6)", () => {
     expect(english.querySelector("[lang]")).toHaveAttribute("lang", "en");
     await act(async () => release?.());
     expect((await screen.findByRole("link", { name: "Target sum wali jodi" })).querySelector("[lang]")).toHaveAttribute("lang", "en-IN");
+  });
+});
+
+describe("practice views, the address, the ring and the company panel (TP1 L5b)", () => {
+  const ASKED: readonly ProblemSummary[] = [
+    problem("pair-sum", "Pair with target sum", { tags: ["arrays", "hashing", "two-pointers", "sorting", "greedy"], patterns: ["Two pointers"], companies: [{ slug: "infosys", name: "Infosys" }, { slug: "tcs", name: "TCS" }], asked: 3 }),
+    problem("valid-brackets", "Valid brackets", { tags: ["stack"], patterns: ["Stacks and queues"], companies: [{ slug: "infosys", name: "Infosys" }], status: "solved", asked: 7 }),
+    problem("bellman", "Shortest paths", { difficulty: "hard", tags: ["graphs"], patterns: ["Graphs"], asked: 0 }),
+  ];
+  const COMPANIES: readonly CompanyCard[] = [
+    { slug: "infosys", name: "Infosys", problems: 2, experiences: 0, logo: null, region: "india" },
+    { slug: "tcs", name: "TCS", problems: 1, experiences: 0, logo: null, region: "india" },
+    { slug: "acme", name: "Acme", problems: 4, experiences: 0, logo: "/api/practice/demo/companies/acme/logo?v=1", region: "global" },
+    { slug: "quiet", name: "Quiet Corp", problems: 0, experiences: 0, logo: null, region: "global" },
+  ];
+  const withScreens = (on: readonly string[], more: Partial<LearnConfig> = {}): LearnConfig => ({
+    ...DEFAULT_LEARN_CONFIG,
+    ...more,
+    screens: DEFAULT_LEARN_CONFIG.screens.map((x) => ({ ...x, state: on.includes(x.id) ? "on" : x.state })),
+  });
+  beforeEach(() => {
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: ASKED } });
+    api.routes["GET /practice/demo/companies"] = () => ({ body: { companies: COMPANIES } });
+    api.routes["PUT /practice/demo/lists/Bookmarks/valid-brackets"] = () => ({ status: 204, body: null });
+    api.routes["DELETE /practice/demo/lists/Bookmarks/pair-sum"] = () => ({ status: 204, body: null });
+  });
+  afterEach(() => window.history.replaceState(null, "", "/"));
+
+  it("reads and writes the view and filters in the address, and keeps the rest of it", () => {
+    expect(readParams("?view=asked&topic=dp&company=infosys&pattern=Two%20pointers&level=hard")).toEqual({ view: "asked", topic: "dp", company: "infosys", pattern: "Two pointers", level: "hard" });
+    expect(readParams("?view=nope&company=../x&level=extreme")).toEqual({ view: "all", topic: null, company: "", pattern: "", level: "all" });
+    expect(writeParams("?track=dsa&view=asked", { view: "company", topic: "dp", company: "", pattern: "", level: "all" })).toBe("?track=dsa&view=company&topic=dp");
+    expect(writeParams("?view=asked", { view: "all", topic: null, company: "", pattern: "", level: "all" })).toBe("");
+  });
+
+  it("groups by company and by pattern, most problems first, and sorts by how often asked", () => {
+    const byCompany = groupProblems(ASKED, "company");
+    expect(byCompany.groups.map((g) => [g.name, g.problems.length])).toEqual([
+      ["Infosys", 2],
+      ["TCS", 1],
+    ]);
+    expect(byCompany.without).toBe(1);
+    expect(groupProblems(ASKED, "pattern").groups.map((g) => g.name)).toEqual(["Graphs", "Stacks and queues", "Two pointers"]);
+    expect(mostAsked(ASKED).map((p) => p.slug)).toEqual(["valid-brackets", "pair-sum"]);
+  });
+
+  it("uses staff's patterns once they differ from the default list", () => {
+    const mine = [{ name: "Windows", words: ["sliding-window"] }];
+    const list = [problem("w", "W", { tags: ["Sliding Window"], patterns: ["Sliding window"] })];
+    expect(withPatterns(list, DEFAULT_LEARN_CONFIG.patterns)).toBe(list);
+    expect(withPatterns(list, mine)[0]!.patterns).toEqual(["Windows"]);
+  });
+
+  it("switches views, each in the address; back and forward bring them back", async () => {
+    at("/practice");
+    const { container } = renderLearn();
+    const views = await screen.findByRole("radiogroup", { name: PV.view });
+    await userEvent.click(within(views).getByRole("radio", { name: PV.views.company }));
+    expect(window.location.search).toBe("?view=company");
+    const infosys = screen.getByText("Infosys", { selector: "b" }).closest("details")!;
+    expect(infosys).toHaveAttribute("open");
+    expect(infosys).toHaveTextContent("2 problems · 1 solved");
+    expect(screen.getByText("1 of these problems have no company reports, so they are not in a section.")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+
+    await userEvent.click(within(views).getByRole("radio", { name: PV.views.pattern }));
+    expect(screen.getByText("Graphs", { selector: "b" })).toBeInTheDocument();
+
+    await userEvent.click(within(views).getByRole("radio", { name: PV.views.asked }));
+    expect(window.location.search).toBe("?view=asked");
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(rows.map((r) => within(r).getByRole("link").textContent)).toEqual(["Valid brackets", "Pair with target sum"]);
+    expect(screen.getByRole("columnheader", { name: PV.colAsked })).toBeInTheDocument();
+    expect(rows[0]).toHaveTextContent("7");
+    // A row names three tags and its companies, then how many more.
+    expect(rows[1]).toHaveTextContent("arrays · hashing · two-pointers +2 more");
+    expect(await violations(container)).toEqual([]);
+
+    // A link from elsewhere (search, the dashboard) changes the address: the page reads it again.
+    act(() => {
+      window.history.pushState(null, "", `/practice/${SITE}/practice?topic=stack&level=easy`);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    expect(screen.getByRole("button", { name: /^stack/ })).toHaveAttribute("aria-pressed", "true");
+    expect(within(screen.getByRole("radiogroup", { name: en(PB.level) })).getByRole("radio", { name: "Easy" })).toBeChecked();
+    expect(within(screen.getByRole("radiogroup", { name: PV.view })).getByRole("radio", { name: PV.views.all })).toBeChecked();
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 3 problems");
+  });
+
+  it("opens filtered from its address, in staff's level names", async () => {
+    api.routes["GET /practice/demo/learn-config"] = () => ({ body: withScreens(["practice"], { levelNames: { easy: "Warm-up", medium: "Steady", hard: "Stretch" } }) });
+    at("/practice?level=hard&view=company");
+    renderLearn();
+    const levels = await screen.findByRole("radiogroup", { name: en(PB.level) });
+    expect(await within(levels).findByRole("radio", { name: "Stretch" })).toBeChecked();
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 3 problems");
+    expect(screen.getByText(PV.noCompanyReports)).toBeInTheDocument();
+  });
+
+  it("shows the learner's ring by level over every problem the bank lists, with every part in words; hidden signed out", async () => {
+    at("/practice");
+    const first = renderLearn();
+    const ring = await screen.findByRole("group", { name: PV.ring });
+    expect(ring).toHaveTextContent("Easy");
+    expect(screen.getByText("44 of 800 solved")).toBeInTheDocument();
+    expect(await violations(first.container)).toEqual([]);
+    first.unmount();
+    // A bank of MCQs alone (no DSA problem) still has its ring.
+    const none = { easy: 0, medium: 0, hard: 0, total: 0 };
+    const mcqOnly = { solved: { easy: 1, medium: 0, hard: 0, total: 1 }, available: { easy: 2, medium: 1, hard: 0, total: 3 } };
+    api.routes["GET /practice/demo/progress"] = () => ({ body: { ...PROGRESS, ...mcqOnly, bySubject: { dsa: { solved: none, available: none }, sql: { solved: none, available: none }, mcq: mcqOnly } } });
+    const mcq = renderLearn();
+    expect(await screen.findByRole("group", { name: PV.ring })).toBeInTheDocument();
+    expect(screen.getByText("1 of 3 solved")).toBeInTheDocument();
+    mcq.unmount();
+    api.routes["GET /practice/demo/progress"] = () => ({ status: 500, body: { error: "internal" } });
+    const second = renderLearn();
+    expect(await screen.findByText(PV.ringFailed)).toBeInTheDocument();
+    second.unmount();
+    localStorage.removeItem(SESSION);
+    renderLearn();
+    await screen.findByRole("link", { name: "Valid brackets" });
+    expect(screen.queryByRole("group", { name: PV.ring })).not.toBeInTheDocument();
+  });
+
+  it("bookmarks a problem and takes a bookmark away", async () => {
+    at("/practice");
+    renderLearn();
+    const off = await screen.findByRole("button", { name: "Bookmark Valid brackets" });
+    await waitFor(() => expect(screen.getByRole("button", { name: "Bookmark Pair with target sum" })).toHaveAttribute("aria-pressed", "true"));
+    expect(off).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(off);
+    expect(off).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(screen.getByRole("button", { name: "Bookmark Pair with target sum" }));
+    await waitFor(() => expect(api.calls.some((c) => c.method === "DELETE" && c.path === "/practice/demo/lists/Bookmarks/pair-sum")).toBe(true));
+    expect(api.calls.some((c) => c.method === "PUT" && c.path === "/practice/demo/lists/Bookmarks/valid-brackets")).toBe(true);
+  });
+
+  it("lists the top companies while the Companies screen is on: by region, searchable, each a filter", async () => {
+    api.routes["GET /practice/demo/learn-config"] = () => ({ body: withScreens(["practice", "companies"]) });
+    at("/practice");
+    const { container } = renderLearn();
+    const panel = await screen.findByRole("complementary", { name: "Top companies (3)" });
+    // Global first: only Acme (Quiet Corp asked nothing lately).
+    const names = () => within(panel).getAllByRole("button", { pressed: false }).map((b) => b.querySelector(".lp-co-name")?.textContent);
+    expect(names()).toEqual(["Acme"]);
+    expect(within(panel).getByRole("button", { name: "Acme 4 problems asked lately" })).toBeInTheDocument();
+    expect(panel.querySelector("img")).toHaveAttribute("src", "/api/practice/demo/companies/acme/logo?v=1");
+    await userEvent.click(within(panel).getByRole("radio", { name: "India" }));
+    expect(names()).toEqual(["Infosys", "TCS"]);
+    await userEvent.type(within(panel).getByRole("searchbox", { name: PV.panelSearch }), "tc");
+    const tcs = within(panel).getByRole("button", { name: /TCS/ });
+    await userEvent.click(tcs);
+    expect(tcs).toHaveAttribute("aria-pressed", "true");
+    expect(window.location.search).toBe("?company=tcs");
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 3 problems");
+    expect(await violations(container)).toEqual([]);
+    await userEvent.click(tcs);
+    expect(window.location.search).toBe("");
+  });
+
+  it("keeps the panel off while the Companies screen is off, and opens it as a section on a narrow screen", async () => {
+    at("/practice");
+    const first = renderLearn();
+    await screen.findByRole("link", { name: "Valid brackets" });
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    first.unmount();
+    window.matchMedia = vi.fn((query: string) => ({ matches: query === "(max-width: 1180px)" || query === "(max-width: 860px)", media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
+    api.routes["GET /practice/demo/learn-config"] = () => ({ body: withScreens(["practice", "companies"]) });
+    const { container } = renderLearn();
+    const heading = await screen.findByRole("heading", { name: "Top companies (3)" });
+    const section = heading.closest("details")!;
+    expect(section).not.toHaveAttribute("open");
+    await userEvent.click(heading);
+    expect(section).toHaveAttribute("open");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("keeps the SQL list as it was: no views, ring or company panel", async () => {
+    api.routes["GET /practice/demo/learn-config"] = () => ({ body: withScreens(["practice", "companies", "sql"]) });
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [problem("big", "Big countries", { languages: ["sql"], tags: ["joins"] })] } });
+    at("/sql?topic=joins");
+    renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: en(PB.sqlTitle) })).toBeInTheDocument();
+    expect(screen.queryByRole("radiogroup", { name: PV.view })).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: PV.ring })).not.toBeInTheDocument();
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^joins/ })).toHaveAttribute("aria-pressed", "true");
   });
 });

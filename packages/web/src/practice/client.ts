@@ -1,4 +1,18 @@
-import type { CandidateQuestion, LiveAnnouncement } from "@parikshaa/core/browser";
+import type {
+  CandidateQuestion,
+  CatalogCodeLang,
+  CatalogIndex,
+  CourseDetail,
+  HubView,
+  LiveAnnouncement,
+  ProblemApproach,
+  ProblemFollowUp,
+  ProblemLevel,
+  ProblemQA,
+  SearchResults,
+  SearchType,
+  SheetView,
+} from "@parikshaa/core/browser";
 import { ApiError, type RunOutcome, type SubmitOutcome } from "../api.ts";
 import type { ContestCard } from "../contest/client.ts";
 import { keepQueued, ownerOf, queuedAnswers, queuedOffline } from "./offline-queue.ts";
@@ -45,6 +59,8 @@ export interface ProblemSummary {
   readonly patterns: readonly string[];
   /** Companies that asked it lately, as far as this learner may see. */
   readonly companies: readonly { readonly slug: string; readonly name: string }[];
+  /** How often those companies were reported asking it in 180 days (the "most asked" view). Absent from a server before TP1. */
+  readonly asked?: number;
   readonly kind: CandidateQuestion["kind"];
   /** A code problem's languages (`sql` for an SQL one); empty for the rest. Absent from a server that predates them. */
   readonly languages?: readonly string[];
@@ -77,6 +93,78 @@ export interface Problem {
   readonly textLanguage?: TextLanguage;
   /** The reading languages this problem has. */
   readonly textLanguages?: readonly TextLanguage[];
+  // TP1 (migration 0100; @parikshaa/core problem-extras.ts): absent from a server before TP1.
+  /** The content's level, L0-L4; null when published without one. */
+  readonly level?: ProblemLevel | null;
+  /** Companies that asked it lately, as far as this learner may see (the list's rule). */
+  readonly companies?: readonly { readonly slug: string; readonly name: string }[];
+  /** Every hint rung, free; none during a contest. */
+  readonly hints?: readonly string[];
+  readonly hintCount?: number;
+  /** Predict the output: four options, no answer (`predict()` checks one). */
+  readonly predict?: { readonly input: string; readonly options: readonly [string, string, string, string] } | null;
+  readonly doubts?: readonly ProblemQA[];
+  readonly facts?: readonly string[];
+  /** Answers once the editorial is open. */
+  readonly followUps?: readonly ProblemFollowUp[];
+  /** Once the editorial is open. */
+  readonly approaches?: readonly ProblemApproach[];
+  /** A solution video, once the editorial is open (played inside Learn only from learn-config `video.hosts`). */
+  readonly video?: { readonly url: string } | null;
+  readonly similar?: readonly { readonly slug: string; readonly title: string; readonly difficulty: Difficulty; readonly status: Standing }[];
+  /** Likes through the site's floor (null below it); the learner's own. */
+  readonly reactions?: ReactionView;
+  /** Today's problem of the day. */
+  readonly isPotd?: boolean;
+}
+
+/** A like count through the site's floor (null below it), and the learner's own: 1 like, -1 dislike, 0 none. */
+export interface ReactionView {
+  readonly up: number | null;
+  readonly mine: -1 | 0 | 1;
+}
+
+/** A predict-the-output answer checked. */
+export interface PredictResult {
+  readonly correct: boolean;
+  readonly answer: number;
+  readonly why: string;
+}
+
+/** Another learner's accepted solution (peer solutions, off unless the site turns them on). */
+export interface PeerSolution {
+  readonly id: string;
+  readonly author: string;
+  readonly language: string;
+  readonly source: string;
+  readonly createdAt: string;
+  readonly up: number | null;
+}
+
+export interface PeerSolutionPage {
+  readonly solutions: readonly PeerSolution[];
+  /** `before` for the next page; null at the end. */
+  readonly next: string | null;
+}
+
+/** Learn's public counts, each null below the site's floor (never made up). */
+export interface PublicCounts {
+  readonly learners: number | null;
+  readonly plans: number | null;
+  readonly problemsSolved: number | null;
+  readonly problems: number | null;
+  readonly lessons: number | null;
+}
+
+export interface PopularTopic {
+  readonly tag: string;
+  readonly label: string;
+  readonly problems: number;
+  readonly lessons: number | null;
+  readonly minutes: number | null;
+  readonly solvedLast30d: number | null;
+  /** A Learn address: `practice?topic=<tag>`. */
+  readonly path: string;
 }
 
 /** A reading language for a problem's or lesson's text: English, or Hindi in Latin letters (Hinglish). */
@@ -147,6 +235,11 @@ export interface ReadingOptions {
   readonly embeds?: boolean;
 }
 
+/** A catalog read with sheets: the reading language, and the code language a sheet shows (`?lang=`). */
+export interface SheetReading extends ReadingOptions {
+  readonly lang?: CatalogCodeLang | undefined;
+}
+
 export interface Verdict {
   readonly status: string;
   readonly passed: number;
@@ -201,9 +294,14 @@ interface Counts {
   readonly total: number;
 }
 
+/** Problems by subject: code but SQL, SQL, and the rest (multiple choice, short and numeric answers). */
+export type ProgressSubject = "dsa" | "sql" | "mcq";
+
 export interface Progress {
   readonly solved: Counts;
   readonly available: Counts;
+  /** The same split by subject (the dashboard's donut shows DSA alone). Absent from a server before TP1. */
+  readonly bySubject?: { readonly [S in ProgressSubject]: { readonly solved: Counts; readonly available: Counts } };
   readonly streak: number;
   readonly longestStreak: number;
   readonly activeDays: number;
@@ -573,6 +671,99 @@ export class PracticeClient {
     await this.#request(`/shares/${encodeURIComponent(id)}`, { method: "DELETE" });
   }
 
+  // --- TP1 (migrations 0099, 0100) ---------------------------------------------------------------------------------
+
+  /**
+   * Learn's catalog: hubs, every course and sheet with its size and the learner's progress (list the `live` ones). Open.
+   * `lang`: the code language sheets are counted in (the learner's course's), else each sheet's own or the default's.
+   */
+  catalog(options: SheetReading = {}): Promise<CatalogIndex> {
+    return this.#request(`/catalog${query({ textLang: options.textLang, lang: options.lang })}`);
+  }
+
+  /** A hub: its roadmaps (tabs) and one roadmap's timeline (`roadmap`, else the first); `lang` as for `catalog`. Open. */
+  hub(slug: string, roadmap?: string, options: SheetReading = {}): Promise<HubView> {
+    const query = new URLSearchParams();
+    if (roadmap !== undefined) query.set("roadmap", roadmap);
+    if (options.textLang !== undefined) query.set("textLang", options.textLang);
+    if (options.lang !== undefined) query.set("lang", options.lang);
+    const q = query.toString();
+    return this.#request(`/catalog/hubs/${encodeURIComponent(slug)}${q === "" ? "" : `?${q}`}`);
+  }
+
+  /** A course's card, About, FAQ and sections; its items come from `track()`. Open. */
+  courseDetail(slug: string, options: ReadingOptions = {}): Promise<CourseDetail> {
+    return this.#request(`/catalog/courses/${encodeURIComponent(slug)}${query({ textLang: options.textLang })}`);
+  }
+
+  /**
+   * A sheet: sections, sub-sections and items, by level, with the learner's next item. Open. In one code language
+   * (`lang`, else the sheet's own, else the default course's; the answer's `codeLang` names it).
+   */
+  sheet(slug: string, options: SheetReading = {}): Promise<SheetView> {
+    return this.#request(`/catalog/sheets/${encodeURIComponent(slug)}${query({ textLang: options.textLang, lang: options.lang })}`);
+  }
+
+  /** Learn's search, grouped by type; `types` none for all. Open. */
+  search(q: string, types: readonly SearchType[] = [], limit?: number, options: ReadingOptions = {}): Promise<SearchResults> {
+    const query = new URLSearchParams({ q });
+    if (types.length > 0) query.set("types", types.join(","));
+    if (limit !== undefined) query.set("limit", String(limit));
+    if (options.textLang !== undefined) query.set("textLang", options.textLang);
+    return this.#request(`/search?${query.toString()}`);
+  }
+
+  /** Learn's public counts, each null below the site's floor. Open. */
+  counts(): Promise<PublicCounts> {
+    return this.#request("/counts");
+  }
+
+  /** The dashboard's popular topics. Open. */
+  async topics(): Promise<readonly PopularTopic[]> {
+    return (await this.#request<{ topics: PopularTopic[] }>("/topics")).topics;
+  }
+
+  /** Check a predict-the-output answer (0-3). */
+  predict(slug: string, choice: number, contest?: string): Promise<PredictResult> {
+    return this.#post(`/problems/${encodeURIComponent(slug)}/predict`, { choice, ...(contest === undefined ? {} : { contest }) });
+  }
+
+  /** Like (1), dislike (-1) or take it back (0); a problem's or a lesson's. */
+  react(kind: "problem" | "lesson", slug: string, value: -1 | 0 | 1): Promise<ReactionView> {
+    return this.#request(`/${kind === "problem" ? "problems" : "lessons"}/${encodeURIComponent(slug)}/reaction`, { method: "PUT", body: JSON.stringify({ value }) });
+  }
+
+  /** Other learners' accepted solutions, newest first; `before` from the last page's `next`. */
+  solutions(slug: string, options: { readonly language?: string; readonly before?: string } = {}): Promise<PeerSolutionPage> {
+    const query = new URLSearchParams();
+    if (options.language !== undefined) query.set("language", options.language);
+    if (options.before !== undefined) query.set("before", options.before);
+    const q = query.toString();
+    return this.#request(`/problems/${encodeURIComponent(slug)}/solutions${q === "" ? "" : `?${q}`}`);
+  }
+
+  /** List one of my accepted submissions for other learners. */
+  shareSolution(slug: string, submissionId: string): Promise<PeerSolution> {
+    return this.#post(`/problems/${encodeURIComponent(slug)}/solutions`, { submissionId });
+  }
+
+  async deleteSolution(slug: string, id: string): Promise<void> {
+    await this.#request(`/problems/${encodeURIComponent(slug)}/solutions/${encodeURIComponent(id)}`, { method: "DELETE" });
+  }
+
+  // ---- TP1 L2a ----
+  // ---- end L2a ----
+  // ---- TP1 L2b ----
+  // ---- end L2b ----
+  // ---- TP1 L3 ----
+  // ---- end L3 ----
+  // ---- TP1 L4b ----
+  // ---- end L4b ----
+  // ---- TP1 L5a ----
+  // ---- end L5a ----
+  // ---- TP1 L5b ----
+  // ---- end L5b ----
+
   sharedCode(id: string): Promise<SharedCode> {
     return this.#request(`/shares/${encodeURIComponent(id)}`);
   }
@@ -935,6 +1126,8 @@ export interface TrackItem {
   readonly locked: boolean;
   /** A code problem's languages (`sql` for an SQL one); empty for a lesson and any other problem. Absent from a server that predates them. */
   readonly languages?: readonly string[];
+  /** A lesson's quiz questions (0 for none); absent on a problem and from a server before TP1. */
+  readonly quiz?: number;
   /** Asked with a reading language only: the reading languages the item has (its title is in the one asked for where it has it). */
   readonly textLanguages?: readonly TextLanguage[];
 }
@@ -975,6 +1168,8 @@ export interface Lesson {
   readonly textLanguage?: TextLanguage;
   /** The reading languages this lesson has. */
   readonly textLanguages?: readonly TextLanguage[];
+  /** Its likes and the learner's own (TP1 L4a; PUT …/reaction). Absent from a server that predates them. */
+  readonly reactions?: ReactionView;
 }
 
 export interface QuizResult {
@@ -1353,6 +1548,8 @@ export interface CompanyCard {
   readonly experiences: number;
   /** The company's logo's address; null without one. */
   readonly logo?: string | null;
+  /** Global or Indian (the practice page's company panel). Absent from a server before TP1. */
+  readonly region?: "global" | "india";
 }
 
 export interface Readiness {

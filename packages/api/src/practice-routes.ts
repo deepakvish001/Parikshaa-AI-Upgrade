@@ -1,6 +1,7 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, RawReplyDefaultExpression, RawRequestDefaultExpression, RawServerDefault } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
+import { PROBLEM_LEVELS } from "@parikshaa/core";
 import type { Learner, PracticeSite } from "@parikshaa/store";
 import { embedsQuery, mediaListSchema, pageSeo, sendVisual, servedText, textLang, VISUAL_DOC_LIMIT, visualDocSchema, visualListSchema, wantsEmbeds } from "./content-view.js";
 import type { PracticeService } from "./practice.js";
@@ -60,6 +61,7 @@ const problemListItem = z.object({
   tags: z.array(z.string()).readonly(),
   patterns: z.array(z.string()).readonly().describe("The ideas behind the tags: two pointers, sliding window, DP…"),
   companies: z.array(z.object({ slug: z.string(), name: z.string() })).readonly().describe("Companies that asked it in the last 180 days, as far as this learner may see: a company's top five without Plus."),
+  asked: z.number().describe("How often those companies were reported asking it in the last 180 days (the most-asked view); 0 for none."),
   kind: z.enum(["mcq", "short", "numeric", "code"]),
   languages: z.array(z.string()).readonly().describe("A code problem's languages (`sql` for an SQL one); empty for the rest."),
   acceptance: z.number().nullable().describe("Share of submissions accepted, 0 to 1."),
@@ -83,6 +85,23 @@ const problemView = z.object({
   solvedBy: z.number(),
   status,
   contest: z.object({ slug: z.string(), title: z.string(), endsAt: z.string() }).nullable(),
+  // TP1 (migration 0100): the page's extras, through the editorial's lock and never during a contest.
+  level: z.enum(PROBLEM_LEVELS).nullable().describe("The content's level, L0 to L4; null when published without one."),
+  companies: z.array(z.object({ slug: z.string(), name: z.string() })).readonly().describe("As the problem list has them: companies that asked it in 180 days, as far as this learner may see."),
+  hints: z.array(z.string()).readonly().describe("Every hint rung, free; none during a contest."),
+  hintCount: z.number(),
+  predict: z
+    .object({ input: z.string(), options: z.tuple([z.string(), z.string(), z.string(), z.string()]).readonly() })
+    .nullable()
+    .describe("Predict the output: four options, no answer (POST …/predict checks one). Null for none and during a contest."),
+  doubts: z.array(z.object({ q: z.string(), a: z.string() })).readonly(),
+  facts: z.array(z.string()).readonly(),
+  followUps: z.array(z.object({ q: z.string(), a: z.string().nullable().describe("Null until the editorial is open.") })).readonly(),
+  approaches: z.array(z.object({ name: z.string(), time: z.string(), space: z.string(), summary: z.string() })).readonly().describe("Once the editorial is open; else none."),
+  video: z.object({ url: z.string() }).nullable().describe("A solution video, once the editorial is open."),
+  similar: z.array(z.object({ slug: z.string(), title: z.string(), difficulty, status })).readonly().describe("Published problems like it."),
+  reactions: z.object({ up: z.number().nullable().describe("Likes; null below the site's floor."), mine: z.union([z.literal(-1), z.literal(0), z.literal(1)]) }),
+  isPotd: z.boolean().describe("Today's problem of the day."),
   ...servedText,
 });
 
@@ -153,9 +172,13 @@ const person = { title: z.string().nullable(), username: z.string().nullable() }
 const comment = z.object({ id: z.string(), authorName: z.string(), ...person, fromStaff: z.boolean(), body: z.string(), createdAt: z.string() });
 
 const counts = z.object({ easy: z.number(), medium: z.number(), hard: z.number(), total: z.number() });
+const subjectCounts = z.object({ solved: counts, available: counts });
 const progress = z.object({
   solved: counts,
   available: counts,
+  bySubject: z
+    .object({ dsa: subjectCounts, sql: subjectCounts, mcq: subjectCounts })
+    .describe("The same split by subject: dsa (code problems but SQL), sql (SQL problems), mcq (multiple choice, short and numeric answers, lesson quizzes included)."),
   streak: z.number().describe("Consecutive days, ending today or yesterday (IST), with an accepted submission."),
   longestStreak: z.number(),
   activeDays: z.number(),

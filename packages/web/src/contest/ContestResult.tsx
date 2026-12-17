@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpen, Circle, CircleCheck, Medal, Scale, Trophy } from "lucide-react";
 import { Empty } from "@parikshaa/brand/kit";
@@ -12,6 +13,9 @@ import { whenOf } from "./time.ts";
  * once published), and the integrity card: a confirmed and countersigned finding with the way to appeal, and of
  * anything still in review only how many (never what).
  */
+
+/** The MCQ part, in its own chunk (it carries the Markdown renderer); only a contest with MCQs loads it. */
+const ContestMcqResult = lazy(() => import("./ContestMcqResult.tsx").then((m) => ({ default: m.ContestMcqResult })));
 
 /** What each kind of finding is about, as a learner reads it. */
 export const KIND_LABEL: Readonly<Record<IntegrityKind, string>> = {
@@ -185,6 +189,12 @@ function ResultBody({ result }: { readonly result: Result }) {
           </table>
         </div>
       </section>
+
+      {result.mcq == null ? null : (
+        <Suspense fallback={<Loading label="Loading the MCQs…" shape="doc" />}>
+          <ContestMcqResult mcq={result.mcq} />
+        </Suspense>
+      )}
 
       <section className="ct-card" aria-labelledby="ct-integrity-h">
         <h2 className="ct-card-title" id="ct-integrity-h">

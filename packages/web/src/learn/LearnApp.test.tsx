@@ -3,7 +3,8 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeApi, PLUS_SOON, renderLearn, SESSION } from "./fake-api.tsx";
-import { findScreens, routeOf } from "./LearnApp.tsx";
+import { routeOf } from "./LearnApp.tsx";
+import { findScreens } from "./search.tsx";
 import { LEARN_GROUPS, LEARN_SCREENS } from "./screens.ts";
 import { D, T, pick } from "./text.ts";
 
@@ -53,7 +54,7 @@ const phone = (query: string) => query === "(max-width: 860px)" || query === "(m
 
 const SITE = "demo";
 const at = (path: string) => window.history.replaceState(null, "", path);
-const en = (tri: readonly [string, string, string]) => tri[0];
+const en = (tri: readonly [string]) => tri[0];
 
 beforeEach(() => {
   localStorage.clear();
@@ -88,22 +89,22 @@ describe("addresses", () => {
     expect(routeOf(SITE, "/practice/demo/problems/two-sum")).toBe("problems/two-sum");
     expect(routeOf(SITE, "/practice/demo/contests/weekly-12")).toBeNull();
     expect(routeOf(SITE, "/practice/demo-2/sql")).toBeNull();
+    // A hub of the catalog (TP1): `roadmap/<hub>`, under Roadmaps.
+    expect(routeOf(SITE, "/practice/demo/roadmap/learn")).toBe("roadmap/learn");
   });
 });
 
 describe("the words", () => {
-  it("has every shell text and every screen in English, Hinglish and Hindi", () => {
+  it("has every shell text and every screen in English only, with no Devanagari (owner, 16 Dec 2026)", () => {
     for (const tri of [...Object.values(T), ...LEARN_GROUPS.map((g) => g.name), ...LEARN_SCREENS.flatMap((s) => [s.title, s.desc])]) {
-      expect(tri).toHaveLength(3);
-      for (const text of tri) expect(text.trim()).not.toBe("");
+      expect(tri).toHaveLength(1);
+      expect(tri[0].trim()).not.toBe("");
+      expect(tri[0]).not.toMatch(/[\u0900-\u097F]/);
     }
-    // Hindi is written in Devanagari wherever it is not a name (SQL, Pramaan's own word is Hindi already).
-    expect(T.search[2]).toMatch(/[ऀ-ॿ]/);
   });
 
-  it("picks a Tri's text by language; Learn's own is English (tracker row 142u)", () => {
-    expect(pick("en", T.more)).toBe("More");
-    expect(pick("hi", T.more)).toBe("और");
+  it("reads a Tri's English text (tracker row 142u)", () => {
+    expect(pick(T.more)).toBe("More");
   });
 });
 
@@ -149,10 +150,9 @@ describe("Learn v2's shell", () => {
     renderLearn();
     await userEvent.click(within(sideNav()).getByRole("link", { name: "Roadmaps" }));
     expect(window.location.pathname).toBe(`/practice/${SITE}/roadmap`);
-    expect(screen.getByRole("heading", { level: 1, name: "Roadmaps" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "Role roadmap you can follow" })).toBeInTheDocument();
-    expect(screen.getByText("This part opens soon. Until then, Today has your next step.")).toBeInTheDocument();
-    expect(screen.queryByText(/Step 2 connects/)).toBeNull();
+    // Roadmaps is the hub's own chunk (LearnHub.tsx; TP1 L2a): the catalog's first hub, its headline the hub's own.
+    expect(await screen.findByRole("heading", { level: 1, name: "Courses" })).toBeInTheDocument();
+    expect(screen.getByText("Roadmaps", { selector: ".ln-eyebrow" })).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveFocus();
     expect(within(sideNav()).getByRole("link", { name: "Roadmaps" })).toHaveAttribute("aria-current", "page");
     expect(screen.queryByRole("complementary", { name: en(T.rail) })).not.toBeInTheDocument();
@@ -164,6 +164,13 @@ describe("Learn v2's shell", () => {
 
     await userEvent.click(screen.getByRole("link", { name: en(T.toToday) }));
     expect(await screen.findByRole("heading", { level: 1, name: /Good evening/ })).toBeInTheDocument();
+  });
+
+  it("opens a hub's address (TP1) under Roadmaps", async () => {
+    at(`/practice/${SITE}/roadmap/learn`);
+    renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: "Courses" })).toBeInTheDocument();
+    expect(within(sideNav()).getByRole("link", { name: "Roadmaps" })).toHaveAttribute("aria-current", "page");
   });
 
   it("draws the proctored contests in the contests screen, inside the shell (CONTEST.md §8.4 #1)", async () => {
@@ -260,7 +267,8 @@ describe("Learn v2's shell", () => {
   it("searches with Ctrl+K: the list filters as you type, arrows choose, Enter goes, Escape closes", async () => {
     renderLearn();
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
-    const dialog = screen.getByRole("dialog", { name: en(T.searchDialog) });
+    // Search is a chunk of its own, loaded when it first opens.
+    const dialog = await screen.findByRole("dialog", { name: en(T.searchDialog) });
     const box = within(dialog).getByRole("combobox", { name: en(T.searchField) });
     expect(box).toHaveFocus();
     expect(within(dialog).getAllByRole("option")).toHaveLength(LEARN_SCREENS.length);
@@ -272,9 +280,9 @@ describe("Learn v2's shell", () => {
     expect(within(dialog).queryByRole("listbox")).not.toBeInTheDocument();
     expect(within(dialog).getAllByText("Nothing found").length).toBeGreaterThan(0);
 
-    // Any of the three languages finds a screen.
+    // A word of a screen's description finds it too.
     await userEvent.clear(box);
-    await userEvent.type(box, "दोहराई");
+    await userEvent.type(box, "mistake notebook");
     expect(within(dialog).getAllByRole("option")).toHaveLength(1);
 
     await userEvent.clear(box);
@@ -294,23 +302,22 @@ describe("Learn v2's shell", () => {
     // The side bar's button opens it too; Escape closes it and gives the focus back.
     const opener = within(sideNav()).getByRole("button", { name: en(T.search) });
     await userEvent.click(opener);
-    expect(screen.getByRole("dialog", { name: en(T.searchDialog) })).toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: en(T.searchDialog) })).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(opener).toHaveFocus();
     // Ctrl+K again closes it as well as opening it.
     fireEvent.keyDown(window, { key: "K", metaKey: true });
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("finds screens by any language's name, the shown description, or the address", () => {
-    const t = (tri: readonly [string, string, string]) => tri[1];
-    expect(findScreens("", t)).toHaveLength(LEARN_SCREENS.length);
-    expect(findScreens("ai-drill", t).map((s) => s.id)).toEqual(["ai-drill"]);
-    expect(findScreens("  CONTESTS ", t).map((s) => s.id)).toEqual(["contests"]);
-    expect(findScreens("प्रमाण", t).map((s) => s.id)).toEqual(["pramaan"]);
+  it("finds screens by the shown name, the shown description, or the address", () => {
+    expect(findScreens("", en)).toHaveLength(LEARN_SCREENS.length);
+    expect(findScreens("ai-drill", en).map((s) => s.id)).toEqual(["ai-drill"]);
+    expect(findScreens("  CONTESTS ", en).map((s) => s.id)).toEqual(["contests"]);
+    expect(findScreens("skill certificates", en).map((s) => s.id)).toEqual(["pramaan"]);
   });
 
   it("speaks English only: no language in the ⋯ menu, and the app's language does not reach Learn (tracker row 142u)", async () => {
@@ -411,6 +418,7 @@ describe("axe", () => {
   it("finds nothing with search, the ⋯ menu, and on paper", async () => {
     const { container } = renderLearn();
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    await screen.findByRole("combobox");
     expect(await violations(container)).toEqual([]);
     await userEvent.type(screen.getByRole("combobox"), "zzz");
     expect(await violations(container)).toEqual([]);

@@ -8,7 +8,7 @@ import { LearnProvider, type LearnState, type Notice, type SahayakAbout } from "
 import { LearnDataProvider } from "./data.tsx";
 import { fakeApi, PLUS, PLUS_SOON, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { LS, SahayakPanel } from "./LearnSahayak.tsx";
-import { AI, T, type LearnLang } from "./text.ts";
+import { AI, T } from "./text.ts";
 
 /**
  * Sahayak's panel (tracker row 140, K2-6) against a fake of the practice
@@ -36,7 +36,7 @@ async function violations(container: Element): Promise<string[]> {
   return result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 
-const en = (tri: readonly [string, string, string]) => tri[0];
+const en = (tri: readonly [string]) => tri[0];
 const PAIR = { slug: "pair-sum", title: "Pair with target sum", difficulty: "medium", tags: [], question: { kind: "code" }, editorial: null, editorialLocked: true, acceptance: null, solvedBy: 3, status: "attempted", contest: null } as unknown as Problem;
 const HISTORY = {
   entries: [
@@ -72,12 +72,12 @@ afterEach(() => {
 const PROBLEM: SahayakAbout = { kind: "problem", slug: "pair-sum", title: "Pair with target sum" };
 
 /** The panel on its own, as the shell and the workspace hold it. */
-function panel(about: SahayakAbout | null, { lang = "en" as LearnLang, code }: { lang?: LearnLang; code?: () => { language: string; source: string } } = {}) {
+function panel(about: SahayakAbout | null, { code }: { code?: () => { language: string; source: string } } = {}) {
   const notices: Notice[] = [];
   const learn: LearnState = {
     site: SITE,
-    lang,
-    t: (tri) => tri[lang === "en" ? 0 : lang === "hg" ? 1 : 2],
+    lang: "en",
+    t: (tri) => tri[0],
     theme: "dark",
     setTheme: () => undefined,
     href: (id) => `/practice/${SITE}/${id}`,
@@ -134,21 +134,15 @@ describe("on a problem", () => {
     expect(await within(pane).findByText("45 credits left")).toBeInTheDocument();
   });
 
-  it("asks a doubt with Ctrl+Enter in English (Learn's words are English), and in Hindi asks for Hindi", async () => {
+  it("asks a doubt with Ctrl+Enter, for an answer in English (Learn's words are English only)", async () => {
     api.routes["POST /practice/demo/tutor/doubt"] = () => ({ body: ANSWER });
     const { unmount } = panel(PROBLEM);
     expect(await screen.findByRole("button", { name: "Ask · 15 credits" })).toBeDisabled();
-    expect(screen.queryByText(en(LS.inEnglish))).toBeNull();
     await userEvent.type(box(), "Why sort first?");
     fireEvent.keyDown(box(), { key: "Enter", ctrlKey: true });
     await waitFor(() => expect(posted("/practice/demo/tutor/doubt")[0]?.body).toEqual({ problem: "pair-sum", question: "Why sort first?", replyIn: "en" }));
     await waitFor(() => expect(box()).toHaveValue(""));
     unmount();
-
-    panel(PROBLEM, { lang: "hi" });
-    await userEvent.type(await screen.findByRole("textbox", { name: LS.ask[2] }), "पहले sort क्यों?");
-    await userEvent.click(screen.getByRole("button", { name: "पूछें · 15 क्रेडिट" }));
-    await waitFor(() => expect(posted("/practice/demo/tutor/doubt")[1]?.body).toMatchObject({ replyIn: "hi" }));
   });
 
   it("opens the next hint on the code as it stands, and shows what is shut until 3 wrong submissions", async () => {

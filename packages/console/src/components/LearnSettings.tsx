@@ -1,14 +1,19 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { learnConfigProblems, type CoinRules, type LearnConfig, type LearnScreenId, type ScreenState } from "@parikshaa/core/browser";
+import { LEARN_CONFIG_LIMITS, learnConfigProblems, type CoinRules, type LearnConfig, type LearnScreenId, type LevelNames, type PeerSolutionState, type ScreenState } from "@parikshaa/core/browser";
 import { ConsoleError, type ConsoleClient } from "../api.ts";
 import { SkeletonRows } from "./kit.tsx";
+
+// The promo, topic and pattern lists (TP1 L5a): their own chunk, loaded when the settings are.
+const LearnLists = lazy(() => import("./LearnPromos.tsx").then((m) => ({ default: m.LearnLists })));
 
 /**
  * Learn settings (migration 0097, TUF-PARITY-PLAN §4 TP0 lane D): which of Learn's screens a learner sees (on, off
  * or Soon), in what order, which need a signed-in learner, and the launch shell; and the streak, coin and
- * social-proof rules. Read by every learner's Learn from `GET /practice/<site>/learn-config` (kept up to 30 s).
+ * social-proof rules; and (TP1) whether content reads in Hinglish too, the difficulties' names, the video hosts played
+ * inside Learn, peer solutions and the address "Report a mistake" writes to; and the promo cards, popular topics and
+ * patterns (LearnPromos.tsx). Read by every learner's Learn from `GET /practice/<site>/learn-config` (kept up to 30 s).
  * An owner's to change (org:manage); every save is in the audit log with what changed.
  */
 
@@ -40,6 +45,9 @@ const SCREENS: Readonly<Record<LearnScreenId, readonly [name: string, group: str
   community: ["Community", "Mine"],
 };
 
+/** The screens' names alone, for the promo cards' screen choice. */
+const SCREEN_NAMES = Object.fromEntries(Object.entries(SCREENS).map(([id, [name]]) => [id, name])) as Readonly<Record<LearnScreenId, string>>;
+
 const STATE_NAME: Readonly<Record<ScreenState, string>> = { on: "On", soon: "Soon", off: "Off" };
 
 const COIN_FIELDS: readonly (readonly [keyof CoinRules, string])[] = [
@@ -60,12 +68,26 @@ const failure = (error: unknown, fallback: string) =>
 
 const whole = (value: string) => (value.trim() === "" ? Number.NaN : Number(value));
 
+const LEVEL_FIELDS: readonly (readonly [keyof LevelNames, string])[] = [
+  ["easy", "Easy problems are called"],
+  ["medium", "Medium problems are called"],
+  ["hard", "Hard problems are called"],
+];
+
+/** The video hosts as the box shows them, one a line; and back, without the blank lines. */
+const hostsText = (config: LearnConfig) => config.video.hosts.join("\n");
+const hostsOf = (text: string) => text.split("\n").map((h) => h.trim().toLowerCase()).filter((h) => h !== "");
+
 export function LearnSettings({ client, canManage }: { readonly client: ConsoleClient; readonly canManage: boolean }) {
   const queryClient = useQueryClient();
   const current = useQuery({ queryKey: ["practice", "learn-settings"], queryFn: () => client.learnSettings() });
   const [draft, setDraft] = useState<LearnConfig | null>(null);
+  // The video hosts box keeps what is typed (a blank line on the way to the next host); the setting gets the hosts.
+  const [hosts, setHosts] = useState("");
   useEffect(() => {
-    if (current.data !== undefined) setDraft(current.data.config);
+    if (current.data === undefined) return;
+    setDraft(current.data.config);
+    setHosts(hostsText(current.data.config));
   }, [current.data]);
   const save = useMutation({
     mutationFn: (config: LearnConfig) => client.saveLearnSettings(config, current.data?.version ?? 0),
@@ -207,6 +229,72 @@ export function LearnSettings({ client, canManage }: { readonly client: ConsoleC
           </div>
         </section>
 
+        <section className="card" aria-label="Reading, levels, videos and help">
+          <div className="bar">
+            <strong>Reading, levels, videos and help</strong>
+          </div>
+          <p className="notice">
+            Learn's menus and buttons are in English. Lessons, problems and course pages can also be read in Hinglish where they have it; off, everyone reads
+            English.
+          </p>
+          <label className="check">
+            <input type="checkbox" checked={draft.reading.hinglish} onChange={(e) => setDraft({ ...draft, reading: { hinglish: e.target.checked } })} /> Content can be
+            read in Hinglish
+          </label>
+          <div className="row">
+            {LEVEL_FIELDS.map(([key, label]) => (
+              <label key={key}>
+                {label}
+                <input
+                  type="text"
+                  maxLength={LEARN_CONFIG_LIMITS.levelName}
+                  value={draft.levelNames[key]}
+                  onChange={(e) => setDraft({ ...draft, levelNames: { ...draft.levelNames, [key]: e.target.value } })}
+                />
+              </label>
+            ))}
+          </div>
+          <label>
+            Video hosts played inside Learn, one a line (a video from any other host opens in a new tab; only www.youtube-nocookie.com and player.vimeo.com can play inside until the page security policy allows more)
+            <textarea
+              rows={3}
+              spellCheck={false}
+              value={hosts}
+              onChange={(e) => {
+                setHosts(e.target.value);
+                setDraft({ ...draft, video: { hosts: hostsOf(e.target.value) } });
+              }}
+            />
+          </label>
+          <div className="row">
+            <label>
+              Peer solutions
+              <select value={draft.peerSolutions} onChange={(e) => setDraft({ ...draft, peerSolutions: e.target.value as PeerSolutionState })}>
+                <option value="off">Off</option>
+                <option value="on">On: learners may list their accepted code for others</option>
+              </select>
+            </label>
+            <label>
+              Where "Report a mistake" writes to
+              <input
+                type="email"
+                maxLength={LEARN_CONFIG_LIMITS.supportEmail}
+                placeholder="None: the button is hidden"
+                value={draft.supportEmail ?? ""}
+                onChange={(e) => setDraft({ ...draft, supportEmail: e.target.value.trim() === "" ? null : e.target.value.trim() })}
+              />
+            </label>
+          </div>
+          <p className="notice">
+            Peer solutions stay off until you decide: some learners are under 18, and a listed solution shows the learner's name to others. You can hide any
+            listed solution later.
+          </p>
+        </section>
+
+        <Suspense fallback={<SkeletonRows rows={3} columns={3} label="Loading the promo cards, topics and patterns…" />}>
+          <LearnLists draft={draft} setDraft={setDraft} screens={SCREEN_NAMES} />
+        </Suspense>
+
         <section className="card" aria-label="Save Learn's settings">
           {problems.length > 0 ? (
             <ul className="error" role="alert">
@@ -229,7 +317,15 @@ export function LearnSettings({ client, canManage }: { readonly client: ConsoleC
             <button type="submit" disabled={!changed || problems.length > 0}>
               Save Learn settings
             </button>
-            <button type="button" className="secondary" disabled={!changed} onClick={() => setDraft(current.data.config)}>
+            <button
+              type="button"
+              className="secondary"
+              disabled={!changed}
+              onClick={() => {
+                setDraft(current.data.config);
+                setHosts(hostsText(current.data.config));
+              }}
+            >
               Undo changes
             </button>
           </div>

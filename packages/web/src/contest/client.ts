@@ -20,7 +20,7 @@ export type ContestState = "scheduled" | "live" | "ended" | "reviewing" | "publi
 export type ContestScoring = "icpc" | "ioi";
 export type ResultsVisibility = "live" | "after_end" | "after_review";
 export type FeedbackMode = "first_failure" | "all_verdicts" | "samples_only";
-export type ProctoringPreset = "standard" | "strict" | "maximum" | "custom";
+export type ProctoringPreset = "standard" | "strict" | "maximum" | "classroom" | "custom";
 export type RegistrationState = "registered" | "withdrawn" | "disqualified";
 export type AttemptState = "created" | "in_progress" | "submitted" | "graded" | "void";
 export type Verdict = "pending" | "accepted" | "partial" | "wrong_answer" | "time_limit" | "memory_limit" | "runtime_error" | "compile_error" | "judge_error";
@@ -208,6 +208,8 @@ export interface EnterRequest {
   readonly consent?: { readonly noticeVersion: number; readonly noticeHash: string };
   readonly camera: boolean;
   readonly takeover?: boolean;
+  /** The start PIN the invigilator's screen shows, when the contest asks for one (403 start_pin_required). */
+  readonly pin?: string;
 }
 
 export interface Entered {
@@ -279,6 +281,27 @@ export interface ContestResult {
   /** Open cases: a count only. */
   readonly inReview: number;
   readonly integrity: readonly { readonly id: string; readonly kind: IntegrityKind; readonly state: CaseState | "open" | "cleared"; readonly appealDeadline: string | null }[];
+  /** The contest's MCQs (null when it has none), marked apart from the rank: key and marks once results are published. */
+  readonly mcq?: McqResult | null;
+}
+
+export interface McqResult {
+  readonly questions: number;
+  readonly maxScore: number;
+  readonly answered: number;
+  readonly score: number | null;
+  readonly items: readonly {
+    readonly number: number;
+    readonly stem: string;
+    readonly images: readonly { readonly media: string; readonly alt: string }[];
+    readonly options: readonly string[];
+    readonly points: number;
+    readonly negativeMarks: number;
+    readonly multiple: boolean;
+    readonly chosen: readonly number[];
+    readonly correct: readonly number[] | null;
+    readonly score: number | null;
+  }[];
 }
 
 export interface CaseSummary {
@@ -556,6 +579,30 @@ interface Call {
   readonly keepalive?: boolean;
 }
 
+// ---- contest CB (MCQs) ----
+export interface ContestMcq {
+  readonly id: string;
+  readonly number: number;
+  /** Markdown: fenced code, and [[img:N]] for the N-th of `images`. */
+  readonly stem: string;
+  readonly images: readonly { readonly media: string; readonly alt: string }[];
+  /** In this attempt's order; `index` is the option's place as written, what an answer names. */
+  readonly options: readonly { readonly index: number; readonly text: string }[];
+  readonly multiple: boolean;
+  readonly points: number;
+  readonly negativeMarks: number;
+  readonly answer: string;
+  readonly review: { readonly correct: readonly number[]; readonly score: number } | null;
+}
+
+export interface McqSheet {
+  readonly started: boolean;
+  readonly mcqs: readonly ContestMcq[];
+  readonly maxScore: number;
+  readonly score: number | null;
+}
+// ---- end contest CB ----
+
 export class ContestClient {
   readonly #site: string;
   readonly #credentials: ContestCredentials;
@@ -712,6 +759,18 @@ export class ContestClient {
   attempt(): Promise<ContestAttempt> {
     return this.#json("/attempts/me/contest", { as: "attempt" });
   }
+
+  // ---- contest CB (MCQs) ----
+  /** The attempt's MCQs in its own order (none before the start); the key only once the results are published. */
+  mcqs(): Promise<McqSheet> {
+    return this.#json("/attempts/me/contest/mcqs", { as: "attempt" });
+  }
+
+  /** Record an answer: the chosen options' original positions ("0,2"); "" clears it. 422 invalid_answer. */
+  answerMcq(questionId: string, answer: string): Promise<{ readonly answer: string }> {
+    return this.#json(`/attempts/me/contest/mcqs/${encodeURIComponent(questionId)}`, { as: "attempt", method: "PUT", body: { answer } });
+  }
+  // ---- end contest CB ----
 
   beat(status: BeatStatus): Promise<BeatAnswer> {
     return this.#json("/attempts/me/contest/beat", { as: "attempt", body: status });

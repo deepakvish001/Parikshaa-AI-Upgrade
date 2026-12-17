@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App.tsx";
@@ -587,22 +588,15 @@ describe("signing in", () => {
 });
 
 describe("console", () => {
-  it("shows its navigation, titles and page notes in Hindi on request, and remembers it", async () => {
-    const user = userEvent.setup();
-    const first = renderApp(<App client={stubClient()} />);
-    await screen.findByRole("button", { name: "Algorithms" });
-    await user.click(screen.getByRole("button", { name: "कंसोल हिन्दी में दिखाएँ" }));
-    expect(await screen.findByRole("button", { name: "परीक्षाएँ" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1, name: "होम" })).toBeInTheDocument();
-    expect(screen.getByText("अभी और आगे कौन-सी परीक्षा है, अभी क्या हुआ, और क्या सेट करना बाक़ी है।")).toBeInTheDocument();
-    expect(document.documentElement.lang).toBe("hi");
-    first.unmount();
+  it("is English only: no language switch, and a Hindi choice kept from an earlier console is ignored and forgotten (owner, 16 Dec 2026)", async () => {
+    localStorage.setItem("parikshaa.console.language", "hi");
     renderApp(<App client={stubClient()} />);
     await screen.findByRole("button", { name: "Algorithms" });
-    expect(await screen.findByRole("button", { name: "होम" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Show the console in English" }));
     expect(screen.getByRole("button", { name: "Home" })).toBeInTheDocument();
-    expect(document.documentElement.lang).toBe("en");
+    expect(screen.getByRole("heading", { level: 1, name: "Home" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /हिन्दी|English/ })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/[\u0900-\u097F]/);
+    expect(localStorage.getItem("parikshaa.console.language")).toBeNull();
   });
 
   it("lists exams", async () => {
@@ -1094,7 +1088,7 @@ describe("administration", () => {
     await userEvent.click(within(nav).getByRole("button", { name: "Content" }));
     expect(within(nav).getByRole("button", { name: "Content" })).toHaveAttribute("aria-current", "page");
     const tabs = await screen.findByRole("tablist", { name: "Content" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day"]);
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog"]);
     // Practice contests are a group of one page: no strip, the page itself.
     await userEvent.click(within(nav).getByRole("button", { name: "Practice contests" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Practice contests" })).toBeInTheDocument();
@@ -1118,17 +1112,13 @@ describe("administration", () => {
     expect(screen.queryByText(/A practice site for your learners/)).toBeNull();
   });
 
-  it("names a Learn group's tabs, and its tab strip, in Hindi on request", async () => {
-    const user = userEvent.setup();
+  it("names a Learn group's tabs, and its tab strip, in English", async () => {
     renderApp(<App client={stubClient({ me: vi.fn(async () => who("owner", ["exam:read", "attempt:read", "org:manage", "content:read"])) })} />);
     const nav = await screen.findByRole("navigation", { name: "Account" });
-    await within(nav).findByRole("button", { name: "Commerce" });
-    await user.click(screen.getByRole("button", { name: "कंसोल हिन्दी में दिखाएँ" }));
-    await user.click(await within(nav).findByRole("button", { name: "बिक्री" }));
-    const tabs = await screen.findByRole("tablist", { name: "बिक्री" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Plus", "कूपन और सेल", "कैंपस", "कॉइन स्टोर"]);
-    expect(screen.getByText("Plus, कूपन और सेल, कैंपस की सीटें और कॉइन स्टोर।")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Show the console in English" }));
+    await userEvent.click(await within(nav).findByRole("button", { name: "Commerce" }));
+    const tabs = await screen.findByRole("tablist", { name: "Commerce" });
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Plus", "Coupons and sales", "Campus", "Coin store"]);
+    expect(document.body.textContent).not.toMatch(/[\u0900-\u097F]/);
   });
 
   it("keeps an invigilator's proctored contests under Assess, with no Learn heading over them", async () => {
@@ -2732,7 +2722,7 @@ describe("the design system page", () => {
     await userEvent.type(screen.getByRole("combobox"), "design");
     await userEvent.keyboard("{Enter}");
     expect(await screen.findByRole("heading", { name: "Design system" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Open a dialog" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Open a dialog" }));
     expect(screen.getByRole("dialog", { name: "Submit your attempt?" })).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     await userEvent.click(screen.getByRole("button", { name: "Show a toast" }));
@@ -2759,5 +2749,76 @@ describe("the theme", () => {
     await userEvent.click(within(theme).getByRole("button", { name: "Match the computer" }));
     expect(document.documentElement).not.toHaveAttribute("data-theme");
     expect(localStorage.getItem("parikshaa.console.theme")).toBeNull();
+  });
+});
+
+describe("the sidebar", () => {
+  afterEach(() => localStorage.clear());
+
+  async function violations(container: Element): Promise<string[]> {
+    const result = await axe.run(container, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"] },
+      rules: { "color-contrast": { enabled: false }, "target-size": { enabled: false } },
+      resultTypes: ["violations"],
+    });
+    return result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+  }
+
+  it("folds to an icon rail, remembers it, and keeps every name for a screen reader", async () => {
+    const { container } = renderApp(<App client={stubClient()} />);
+    const nav = await screen.findByRole("navigation", { name: "Account" });
+    const toggle = screen.getByRole("button", { name: "Sidebar" });
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(toggle).toHaveAttribute("aria-controls", "console-sidebar");
+
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(container.querySelector(".shell")).toHaveClass("nav-collapsed");
+    expect(localStorage.getItem("parikshaa.console.nav")).toBe("collapsed");
+    // Folded, an item is still called by its name, and hovering it shows that name.
+    const exams = within(nav).getByRole("button", { name: "Exams" });
+    fireEvent.mouseOver(exams);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Exams");
+    fireEvent.mouseLeave(nav);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    expect(await violations(container)).toEqual([]);
+
+    // Ctrl+\ opens it again, and that is remembered too.
+    await userEvent.keyboard("{Control>}\\{/Control}");
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(localStorage.getItem("parikshaa.console.nav")).toBeNull();
+  });
+
+  it("opens folded when it was left folded", async () => {
+    localStorage.setItem("parikshaa.console.nav", "collapsed");
+    renderApp(<App client={stubClient()} />);
+    expect(await screen.findByRole("button", { name: "Sidebar" })).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("is a drawer on a phone: the menu opens it, Escape and choosing a page close it", async () => {
+    const { container } = renderApp(<App client={stubClient()} />);
+    const menu = await screen.findByRole("button", { name: "Menu" });
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(menu);
+    expect(menu).toHaveAttribute("aria-expanded", "true");
+    expect(container.querySelector(".shell")).toHaveClass("drawer-open");
+    // Focus moves into the drawer, and the page behind it cannot be reached.
+    expect(screen.getByRole("button", { name: "Close menu" })).toHaveFocus();
+    expect(container.querySelector(".main")).toHaveAttribute("inert");
+    await userEvent.keyboard("{Escape}");
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    expect(container.querySelector(".main")).not.toHaveAttribute("inert");
+    expect(menu).toHaveFocus();
+
+    // Its close button hands focus back to the menu button too.
+    await userEvent.click(menu);
+    await userEvent.click(screen.getByRole("button", { name: "Close menu" }));
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    expect(menu).toHaveFocus();
+
+    await userEvent.click(menu);
+    await userEvent.click(within(screen.getByRole("navigation", { name: "Account" })).getByRole("button", { name: "Exams" }));
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    expect(await violations(container)).toEqual([]);
   });
 });

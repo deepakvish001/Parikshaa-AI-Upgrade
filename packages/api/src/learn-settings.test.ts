@@ -86,6 +86,26 @@ describe("Learn's settings (0097)", () => {
     expect(audit).toContain("freezesPerMonth: 2 → 3");
   });
 
+  it("saves and serves TP1's keys, audit logged; a setting from before them reads their defaults", async () => {
+    const next: LearnConfig = {
+      ...DEFAULT_LEARN_CONFIG,
+      levelNames: { easy: "Warm-up", medium: "Steady", hard: "Stretch" },
+      peerSolutions: "on",
+      supportEmail: "help@example.in",
+      popularTopics: [{ tag: "dp", label: "Dynamic programming" }],
+    };
+    await ok("PUT", owner, "/practice-admin/learn-config", { config: next, version: 0 });
+    expect(await ok("GET", null, `${S}/learn-config`)).toEqual(next);
+    const audit = JSON.stringify(await ok("GET", owner, "/audit"));
+    for (const line of ["levelNames.hard: Hard → Stretch", "peerSolutions: off → on", "supportEmail: none → help@example.in", "popularTopics"]) expect(audit).toContain(line);
+    const { reading: _r, levelNames: _l, patterns: _p, promos: _o, popularTopics: _t, video: _v, peerSolutions: _s, supportEmail: _e, ...before } = DEFAULT_LEARN_CONFIG;
+    const old = await ok("PUT", owner, "/practice-admin/learn-config", { config: before, version: 1 });
+    expect(old.config).toEqual(DEFAULT_LEARN_CONFIG);
+    const bad = await call("PUT", owner, "/practice-admin/learn-config", { config: { ...DEFAULT_LEARN_CONFIG, supportEmail: "nope" }, version: 2 });
+    expect(bad.statusCode).toBe(422);
+    expect(bad.json().message).toContain("supportEmail");
+  });
+
   it("refuses a setting that is not whole, and a save from a stale read", async () => {
     const bad = await call("PUT", owner, "/practice-admin/learn-config", { config: { ...DEFAULT_LEARN_CONFIG, freezesPerMonth: 99, screens: DEFAULT_LEARN_CONFIG.screens.slice(1) }, version: 0 });
     expect(bad.statusCode).toBe(422);

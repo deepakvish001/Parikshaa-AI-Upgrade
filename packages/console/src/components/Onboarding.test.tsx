@@ -135,6 +135,27 @@ describe("the tour", () => {
     expect(invigilator.map((s) => s.title)).toEqual(["Home", "Exams", "Find anyone"]);
   });
 
+  it("points at nothing when its target sits in the phone's closed drawer", () => {
+    const shown = document.createElement("button");
+    shown.dataset["tour"] = "shown";
+    const offLeft = document.createElement("button");
+    offLeft.dataset["tour"] = "off";
+    document.body.append(shown, offLeft);
+    const box = (left: number) => () => ({ top: 240, left, width: 220, height: 36, right: left + 220, bottom: 276, x: left, y: 240, toJSON: () => ({}) });
+    shown.getBoundingClientRect = box(16);
+    offLeft.getBoundingClientRect = box(-236);
+    const ringFor = (target: string) => {
+      const { container, unmount } = render(<Tour stops={[{ target, title: "Stop", body: "A stop." }]} onClose={vi.fn()} />);
+      const ring = container.querySelector(".tour-spot") !== null;
+      unmount();
+      return ring;
+    };
+    expect(ringFor("shown")).toBe(true);
+    expect(ringFor("off")).toBe(false);
+    shown.remove();
+    offLeft.remove();
+  });
+
   it("ends on Done at the last stop", async () => {
     const onClose = vi.fn();
     render(<Tour stops={[{ title: "Only", body: "The one stop." }]} onClose={onClose} />);

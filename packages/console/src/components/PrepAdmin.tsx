@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { lazy, Suspense, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, BookOpen, Plus, Route, Trash2 } from "lucide-react";
 import { ConsoleError, type ConsoleClient, type PlusProduct, type PrepLesson, type PrepTrack } from "../api.ts";
@@ -458,6 +458,9 @@ function LessonQuizForm({ client, lesson, onDone }: { client: ConsoleClient; les
 
 // --- the problem of the day --------------------------------------------------------------------
 
+/** The bulk fill (TP1 L5b), in a chunk of its own with the TP1 staff client, so the console's Practice chunk stays as it was. */
+const PotdFill = lazy(() => import("./PotdFill.tsx").then((m) => ({ default: m.PotdFill })));
+
 const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
 export function ProblemOfTheDay({ client, can }: { client: ConsoleClient; can: ContentCan }) {
@@ -490,6 +493,16 @@ export function ProblemOfTheDay({ client, can }: { client: ConsoleClient; can: C
               : `Setting a day's problem needs: ${NEEDS.publish}.`}
         </p>
       )}
+      <Suspense fallback={<p className="notice">Loading the bulk fill…</p>}>
+        <PotdFill
+          client={client}
+          can={can}
+          today={schedule.data.today}
+          scheduled={schedule.data.days}
+          problems={shown}
+          onFilled={() => void queryClient.invalidateQueries({ queryKey: ["prep", "potd"] })}
+        />
+      </Suspense>
       <table>
         <thead>
           <tr>

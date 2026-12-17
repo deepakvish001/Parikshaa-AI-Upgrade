@@ -106,6 +106,8 @@ async function callEverything(c: ContestClient): Promise<void> {
     () => c.snapshot("x".repeat(120)),
     () => c.identity("x".repeat(120), "y".repeat(120)),
     () => c.finish(),
+    () => c.mcqs(), // contest CB (MCQs)
+    () => c.answerMcq("q_1", "0,2"),
     () => c.announcements(),
     () => c.saveDraft("q_abcdefghijklmnopqrstuv", "{}"),
     () => c.savedCode(),
@@ -132,7 +134,7 @@ describe("the contest client", () => {
   it("calls only routes the contract has, by their method, with the credential each asks for", async () => {
     answer();
     await callEverything(client());
-    expect(seen.length).toBe(44);
+    expect(seen.length).toBe(46);
     for (const request of seen) {
       const path = template(request.url);
       const operation = spec.paths[path]?.[request.method.toLowerCase()];

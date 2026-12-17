@@ -1010,6 +1010,97 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
         },
         "x-db": "practice_problems (kind mcq) + prep_lesson_quiz (at most 10 per lesson)"
       },
+      "check": {
+        "description": "CONTENT-FORMAT v1.2: \"Now your turn\": predict the output. An inline MCQ with exactly four options and one right; the learner is shown the stem and options, and the answer and explanation only after they pick (POST /practice/:site/problems/:problem/predict). Never during a contest.",
+        "allOf": [
+          {
+            "$ref": "#/$defs/mcq_inline"
+          }
+        ],
+        "properties": {
+          "options": {
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "correct": {
+            "maximum": 3
+          }
+        },
+        "x-db": "practice_problems.extras.predict {input: stem, options, answer: correct, why: explanation} (migration 0100)"
+      },
+      "doubt": {
+        "description": "CONTENT-FORMAT v1.2: a question learners often ask about the problem, with its answer. Shown always (it gives nothing away).",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "q",
+          "a"
+        ],
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          },
+          "a": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "x-db": "practice_problems.extras.doubts (migration 0100)"
+      },
+      "follow_up": {
+        "description": "CONTENT-FORMAT v1.2: an interviewer's next question. The question is shown always; its answer only once the editorial is open.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "q"
+        ],
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          },
+          "a": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "x-db": "practice_problems.extras.followUps (migration 0100)"
+      },
+      "facts": {
+        "description": "CONTENT-FORMAT v1.2: short true facts about the problem or its idea (where it is asked, where the idea is used). Never a hint.",
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 10,
+        "items": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "x-db": "practice_problems.extras.facts (migration 0100)"
+      },
+      "video_url": {
+        "description": "A video's link: https only. Learn plays it inside the page only from the site's allowed hosts (learn-config video.hosts, default youtube-nocookie and Vimeo's player); any other opens as a link.",
+        "type": "string",
+        "pattern": "^https://",
+        "maxLength": 500
+      },
+      "text_doubt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "q": {
+            "$ref": "#/$defs/text"
+          },
+          "a": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      },
       "revision_card": {
         "type": "object",
         "additionalProperties": false,
@@ -1675,6 +1766,36 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
       "seo": {
         "$ref": "common.schema.json#/$defs/seo"
       },
+      "check": {
+        "$ref": "common.schema.json#/$defs/check",
+        "description": "v1.2: predict the output (\"Now your turn\")."
+      },
+      "doubts": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 20,
+        "items": {
+          "$ref": "common.schema.json#/$defs/doubt"
+        },
+        "description": "v1.2: questions learners often ask, with answers."
+      },
+      "follow_ups": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 20,
+        "items": {
+          "$ref": "common.schema.json#/$defs/follow_up"
+        },
+        "description": "v1.2: an interviewer's next questions; answers shown once the editorial is open."
+      },
+      "facts": {
+        "$ref": "common.schema.json#/$defs/facts"
+      },
+      "video_url": {
+        "$ref": "common.schema.json#/$defs/video_url",
+        "description": "v1.2: a solution video, shown once the editorial is open.",
+        "x-db": "practice_problems.extras.video (migration 0100)"
+      },
       "translations": {
         "$ref": "common.schema.json#/$defs/translations",
         "additionalProperties": {
@@ -1691,6 +1812,35 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
         "properties": {
           "title": {
             "$ref": "common.schema.json#/$defs/text"
+          },
+          "video_url": {
+            "$ref": "common.schema.json#/$defs/video_url",
+            "description": "v1.2: the solution video in this language, if there is one; else the item's."
+          },
+          "check": {
+            "$ref": "common.schema.json#/$defs/text_mcq_inline",
+            "description": "v1.2: matched to the item's check; options by position."
+          },
+          "doubts": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text_doubt"
+            },
+            "description": "v1.2: by position."
+          },
+          "follow_ups": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text_doubt"
+            },
+            "description": "v1.2: by position."
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "description": "v1.2: by position."
           },
           "keep_base": {
             "$ref": "common.schema.json#/$defs/keep_base",
@@ -2143,6 +2293,10 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
         "properties": {
           "title": {
             "$ref": "common.schema.json#/$defs/text"
+          },
+          "video_url": {
+            "$ref": "common.schema.json#/$defs/video_url",
+            "description": "v1.2: the lesson's video in this language, if there is one; else the item's."
           },
           "outcomes": {
             "type": "array",
@@ -3077,6 +3231,36 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
       "seo": {
         "$ref": "common.schema.json#/$defs/seo"
       },
+      "check": {
+        "$ref": "common.schema.json#/$defs/check",
+        "description": "v1.2: predict the output (\"Now your turn\")."
+      },
+      "doubts": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 20,
+        "items": {
+          "$ref": "common.schema.json#/$defs/doubt"
+        },
+        "description": "v1.2: questions learners often ask, with answers."
+      },
+      "follow_ups": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 20,
+        "items": {
+          "$ref": "common.schema.json#/$defs/follow_up"
+        },
+        "description": "v1.2: an interviewer's next questions; answers shown once the editorial is open."
+      },
+      "facts": {
+        "$ref": "common.schema.json#/$defs/facts"
+      },
+      "video_url": {
+        "$ref": "common.schema.json#/$defs/video_url",
+        "description": "v1.2: a solution video, shown once the editorial is open.",
+        "x-db": "practice_problems.extras.video (migration 0100)"
+      },
       "translations": {
         "$ref": "common.schema.json#/$defs/translations",
         "additionalProperties": {
@@ -3093,6 +3277,35 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
         "properties": {
           "title": {
             "$ref": "common.schema.json#/$defs/text"
+          },
+          "video_url": {
+            "$ref": "common.schema.json#/$defs/video_url",
+            "description": "v1.2: the solution video in this language, if there is one; else the item's."
+          },
+          "check": {
+            "$ref": "common.schema.json#/$defs/text_mcq_inline",
+            "description": "v1.2: matched to the item's check; options by position."
+          },
+          "doubts": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text_doubt"
+            },
+            "description": "v1.2: by position."
+          },
+          "follow_ups": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text_doubt"
+            },
+            "description": "v1.2: by position."
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "description": "v1.2: by position."
           },
           "keep_base": {
             "$ref": "common.schema.json#/$defs/keep_base",

@@ -575,7 +575,7 @@ function Overview({ api, contest, can, onTab, onEdit }: { api: ContestApi; conte
                   <th scope="col" className="num">
                     Tests
                   </th>
-                  <th scope="col">Checked</th>
+                  <th scope="col">Solution tried</th>
                   <th scope="col">Hinglish</th>
                 </tr>
               </thead>
@@ -586,7 +586,7 @@ function Overview({ api, contest, can, onTab, onEdit }: { api: ContestApi; conte
                     <td>{p.title}</td>
                     <td className="num">{p.points}</td>
                     <td className="num">{p.testCount}</td>
-                    <td>{p.checkedAt === null ? <span className="pill attention">Not checked</span> : <span className="pill ok">{ist(p.checkedAt)}</span>}</td>
+                    <td>{p.checkedAt === null ? "—" : <span className="pill ok">{ist(p.checkedAt)}</span>}</td>
                     <td>{p.hinglish ? "Yes" : "—"}</td>
                   </tr>
                 ))}

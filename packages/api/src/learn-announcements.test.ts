@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { EMPTY_ANNOUNCEMENT, type AnnouncementDraft, type OrgId } from "@parikshaa/core";
 import { pgliteExecutor, type LearnAnnouncementStore } from "@parikshaa/store";
 import { ANNOUNCEMENT_CACHE_MS, LearnAnnouncements } from "./learn-announcements.js";
+import { specDocument } from "./openapi.js";
 import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
@@ -32,7 +33,7 @@ async function ok(method: "GET" | "POST" | "PUT" | "DELETE", token: string | nul
   expect(res.statusCode, res.payload).toBe(status);
   return status === 204 ? null : res.json();
 }
-const draft = (change: Partial<AnnouncementDraft> = {}): AnnouncementDraft => ({ ...EMPTY_ANNOUNCEMENT, text: { en: "Contest on Sunday", hg: "Sunday ko contest", hi: "" }, ...change });
+const draft = (change: Partial<AnnouncementDraft> = {}): AnnouncementDraft => ({ ...EMPTY_ANNOUNCEMENT, text: { en: "Contest on Sunday", hg: "", hi: "" }, ...change });
 const at = (ms: number) => new Date(Date.now() + ms).toISOString();
 const banner = async (token: string | null) => (await ok("GET", token, `${S}/announcement`)).announcement as { id: string } | null;
 
@@ -65,8 +66,9 @@ describe("Learn's announcements (0098): the console", () => {
     expect(made).toMatchObject({ text: { en: "Contest on Sunday", hg: "", hi: "" }, version: 1, updatedBy: "Asha Rao", audience: "all", enabled: true });
     expect((await ok("GET", viewer, "/practice-admin/announcements")).announcements).toEqual([made]);
 
-    const saved = await ok("PUT", author, `/practice-admin/announcements/${made.id}`, { announcement: draft({ audience: "signed_in" }), version: 1 });
-    expect(saved).toMatchObject({ version: 2, audience: "signed_in", text: { hg: "Sunday ko contest" } });
+    // English only (owner, 16 Dec 2026): Hinglish or Hindi sent by an older console is not kept.
+    const saved = await ok("PUT", author, `/practice-admin/announcements/${made.id}`, { announcement: draft({ audience: "signed_in", text: { en: "Contest on Sunday at 8", hg: "Sunday 8 baje contest", hi: "रविवार" } }), version: 1 });
+    expect(saved).toMatchObject({ version: 2, audience: "signed_in", text: { en: "Contest on Sunday at 8", hg: "", hi: "" } });
     const stale = await call("PUT", author, `/practice-admin/announcements/${made.id}`, { announcement: draft(), version: 1 });
     expect(stale.statusCode).toBe(409);
     expect(stale.json().error).toBe("stale");
@@ -75,7 +77,7 @@ describe("Learn's announcements (0098): the console", () => {
     await ok("DELETE", author, `/practice-admin/announcements/${made.id}`, undefined, 204);
     expect((await call("DELETE", author, `/practice-admin/announcements/${made.id}`)).statusCode).toBe(404);
     const audit = JSON.stringify(await ok("GET", owner, "/audit"));
-    for (const action of ["learn.announcement_created", "learn.announcement_saved", "learn.announcement_deleted", "audience: all → signed_in", "text.hg"]) expect(audit).toContain(action);
+    for (const action of ["learn.announcement_created", "learn.announcement_saved", "learn.announcement_deleted", "audience: all → signed_in", "text.en"]) expect(audit).toContain(action);
   });
 
   it("refuses one that is not whole, naming every problem", async () => {
@@ -104,6 +106,7 @@ describe("Learn's announcements (0098): the banner", () => {
     await ok("POST", author, "/practice-admin/announcements", { announcement: draft({ enabled: false }) });
 
     const learner = (await ok("POST", null, `${S}/signup`, { name: "Asha", email: "asha@nit.test", password: PASSWORD })).token as string;
+    expect(all.link.label).toEqual({ en: "Open", hg: "", hi: "" });
     expect(await ok("GET", null, `${S}/announcement`)).toEqual({ announcement: { id: all.id, text: all.text, link: all.link, dismissible: true, endsAt: null } });
     res = await call("GET", learner, `${S}/announcement`);
     expect(res.json().announcement.id).toBe(members.id);
@@ -159,5 +162,18 @@ describe("LearnAnnouncements' cache", () => {
     // Past its end it is not shown, even from the kept copy.
     now += 15_000;
     expect(await service.live(org, null)).toBeNull();
+  });
+});
+
+describe("Learn's announcements (0098): the API document", () => {
+  it("says what the API does: English only, `hg` and `hi` always empty and not kept", async () => {
+    const spec = (await specDocument()) as unknown as { paths: Record<string, unknown> };
+    const learnPaths = ["/practice/{site}/announcement", "/practice/{site}/announcements/{id}/dismiss", "/practice-admin/announcements", "/practice-admin/announcements/{id}"];
+    const paths = learnPaths.map((path) => spec.paths[path]);
+    for (const [i, path] of paths.entries()) expect(path, learnPaths[i]).toBeDefined();
+    const text = JSON.stringify(paths);
+    // Nothing tells a client that Hinglish or Hindi words are taken, or shown "when written".
+    expect(text).not.toMatch(/Hinglish|Hindi|when not written/);
+    expect(text).toContain("English only");
   });
 });

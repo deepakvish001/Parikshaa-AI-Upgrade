@@ -116,7 +116,7 @@ const EVENT_NEEDS: Readonly<Record<PageEventKind, (p: ProctoringPolicy) => boole
   offline: always,
   online: always,
   warning_ack: always,
-  auto_submit: (p) => p.fullscreen?.autoSubmitAfter !== null && p.fullscreen?.autoSubmitAfter !== undefined,
+  auto_submit: (p) => (p.fullscreen?.autoSubmitAfter ?? null) !== null || (p.tabSwitchAutoSubmitAfter ?? null) !== null,
 };
 
 /**
@@ -467,11 +467,21 @@ export class ProctorService {
     const added = await this.#o.proctor.addEvents(staffScope(access.orgId), access.attemptId, events, new Date(at), EVENT_LIMITS);
     const limit = policy.fullscreen?.autoSubmitAfter ?? null;
     const exits = added.counts["fullscreen_exit.counted"]?.n ?? 0;
-    if (limit !== null && exits >= limit && events.some((e) => e.kind === "fullscreen_exit")) await this.#autoSubmit(access, limit, exits, events);
+    if (limit !== null && exits >= limit && events.some((e) => e.kind === "fullscreen_exit")) return this.#autoSubmit(access, limit, exits, events);
+    // Tab or window switches (a classroom's rule): the switch that reaches the limit submits, the same way.
+    const tabLimit = policy.tabSwitchAutoSubmitAfter ?? null;
+    const switches = added.counts["tab_hidden"]?.n ?? 0;
+    if (tabLimit !== null && switches >= tabLimit && events.some((e) => e.kind === "tab_hidden")) await this.#autoSubmit(access, tabLimit, switches, events, "tab_switches");
   }
 
-  /** The exit that reached the contest's limit: the attempt is submitted, as the page would have (§6.3). */
-  async #autoSubmit(access: CandidateAccess, limit: number, exits: number, events: readonly { readonly kind: ProctorEventKind }[]): Promise<void> {
+  /** The exit (or tab switch) that reached the contest's limit: the attempt is submitted, as the page would have (§6.3). */
+  async #autoSubmit(
+    access: CandidateAccess,
+    limit: number,
+    exits: number,
+    events: readonly { readonly kind: ProctorEventKind }[],
+    reason: "fullscreen_exits" | "tab_switches" = "fullscreen_exits",
+  ): Promise<void> {
     try {
       await this.#o.exams.submitAttempt(access);
     } catch (error) {
@@ -481,7 +491,7 @@ export class ProctorService {
     }
     this.forget(access.attemptId);
     if (!events.some((e) => e.kind === "auto_submit")) {
-      await this.serverEvent(access.orgId, access.attemptId, "auto_submit", { reason: "fullscreen_exits", n: exits, limit });
+      await this.serverEvent(access.orgId, access.attemptId, "auto_submit", { reason, n: exits, limit });
     }
     // The system submitted it, no person: the same action as any submission, with its reason in the detail.
     await this.#o.store.appendAudit(staffScope(access.orgId), {
@@ -489,7 +499,7 @@ export class ProctorService {
       actorId: null,
       action: "attempt.submitted",
       target: access.attemptId,
-      detail: { auto: true, reason: "fullscreen_exits", exits, limit },
+      detail: { auto: true, reason, ...(reason === "fullscreen_exits" ? { exits } : { switches: exits }), limit },
     });
   }
 

@@ -41,6 +41,14 @@ describe("the settings", () => {
     expect(launchRoute("onboarding", set(DEFAULT_LEARN_CONFIG, "plan", "soon"))).toBe("courses");
   });
 
+  it("(TP1) opens a hub's address while Roadmaps is on, and sends it home while it is off", () => {
+    expect(launchRoute("roadmap/learn")).toBe("courses");
+    const on = set(DEFAULT_LEARN_CONFIG, "roadmap", "on");
+    expect(launchRoute("roadmap", on)).toBe("roadmap");
+    expect(launchRoute("roadmap/learn", on)).toBe("roadmap/learn");
+    expect(screenOfRoute("roadmap/learn")?.id).toBe("roadmap");
+  });
+
   it("home is Courses in the launch shell and Aaj out of it, while that is on; else the first screen on", () => {
     expect(homeOf(DEFAULT_LEARN_CONFIG)).toBe("courses");
     expect(homeOf({ ...DEFAULT_LEARN_CONFIG, launch: false })).toBe("aaj");

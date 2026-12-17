@@ -11,7 +11,7 @@ import { hashPassword } from "@parikshaa/api/passwords";
 // The aptitude starter pack's questions (K2-8), as data: the pack waits for the owner's approval, so e2e files them itself.
 import { APTITUDE_STARTER } from "@parikshaa/api/aptitude-pack";
 import { appUrl, seedOrganisation } from "../src/database.js";
-import { turnOnTwoStep } from "./support.js";
+import { ownAddress, turnOnTwoStep } from "./support.js";
 
 /**
  * A learner's day on a practice site of its own, for Learn's Aaj (tracker row
@@ -184,7 +184,7 @@ export async function seedLearnDay(
     pair = { slug: made.slug, title };
   }
 
-  const signedUp = await ok(request.post(`/api/practice/${site}/signup`, { data: { name: learner.name, email: learner.email, password: "practice every single day" } }), 201);
+  const signedUp = await ok(request.post(`/api/practice/${site}/signup`, { headers: ownAddress(), data: { name: learner.name, email: learner.email, password: "practice every single day" } }), 201);
   const token = signedUp["token"] as string;
   const auth = { authorization: `Bearer ${token}` };
   // Solved before the plan, so the plan leaves it out; it counts for Infosys and today's streak.
@@ -269,7 +269,7 @@ export async function seedLearnSql(
   const staff = { authorization: `Bearer ${signedIn["token"] as string}` };
   await ok(request.put("/api/practice-admin/site", { headers: staff, data: { slug: site, title: "Nalanda Practice", welcome: "", open: true } }));
   const pack = await ok(request.post("/api/practice-admin/starter-packs/sql-starter", { headers: staff }), 201);
-  const signedUp = await ok(request.post(`/api/practice/${site}/signup`, { data: { name: learner.name, email: learner.email, password: "practice every single day" } }), 201);
+  const signedUp = await ok(request.post(`/api/practice/${site}/signup`, { headers: ownAddress(), data: { name: learner.name, email: learner.email, password: "practice every single day" } }), 201);
   const token = signedUp["token"] as string;
   await ok(
     request.post(`/api/practice/${site}/plan`, {
@@ -312,7 +312,7 @@ export async function seedLearnAptitude(
     const filed = await ok(request.post("/api/bank", { headers: staff, data: { question: { maxScore: 1, rubric: [], ...q.question }, difficulty: q.difficulty, tags: q.tags } }), 201);
     await ok(request.post("/api/practice-admin/problems", { headers: staff, data: { bankQuestionId: filed["id"], slug: q.slug, title: q.title, difficulty: q.difficulty, tags: q.tags, editorial: q.editorial } }), 201);
   }
-  const signedUp = await ok(request.post(`/api/practice/${site}/signup`, { data: { name: learner.name, email: learner.email, password: "practice every single day" } }), 201);
+  const signedUp = await ok(request.post(`/api/practice/${site}/signup`, { headers: ownAddress(), data: { name: learner.name, email: learner.email, password: "practice every single day" } }), 201);
   const token = signedUp["token"] as string;
   const auth = { authorization: `Bearer ${token}` };
   await ok(request.post(`/api/practice/${site}/problems/apt-quant-two-tailors/submit`, { headers: auth, data: { answer: "0" } }));
@@ -436,7 +436,7 @@ export async function seedLearnLaunch(
     }),
     201,
   );
-  const signedUp = await ok(request.post(`/api/practice/${site}/signup`, { data: { name: learner.name, email: learner.email, password: "practice every single day" } }), 201);
+  const signedUp = await ok(request.post(`/api/practice/${site}/signup`, { headers: ownAddress(), data: { name: learner.name, email: learner.email, password: "practice every single day" } }), 201);
   const session = signedUp["token"] as string;
   const auth = { authorization: `Bearer ${session}` };
   for (const read of [howTo, program, hello]) await ok(request.post(`/api/practice/${site}/lessons/${read.slug}/done`, { headers: auth }));
@@ -522,6 +522,20 @@ export async function seedLaunchImport(
     await runnerEnded;
     rmSync(work, { recursive: true, force: true });
   }
-  const signedUp = await ok(request.post(`/api/practice/${site}/signup`, { data: { name: learner.name, email: learner.email, password: "practice every single day" } }), 201);
+  const signedUp = await ok(request.post(`/api/practice/${site}/signup`, { headers: ownAddress(), data: { name: learner.name, email: learner.email, password: "practice every single day" } }), 201);
   return { session: signedUp["token"] as string, report };
 }
+
+// TP1 lanes: each lane's seeds and fixtures in its own block (TP1-PLAN §0.8).
+// ---- TP1 L2a ----
+// ---- end L2a ----
+// ---- TP1 L2b ----
+// ---- end L2b ----
+// ---- TP1 L3 ----
+// ---- end L3 ----
+// ---- TP1 L4b ----
+// ---- end L4b ----
+// ---- TP1 L5a ----
+// ---- end L5a ----
+// ---- TP1 L5b ----
+// ---- end L5b ----

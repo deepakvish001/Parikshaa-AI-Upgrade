@@ -1,4 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
+import type { LearnConfig } from "@parikshaa/core/browser";
 import type { TextLanguage } from "../practice/client.ts";
 import type { Tri } from "./screens.ts";
 
@@ -13,6 +14,9 @@ import type { Tri } from "./screens.ts";
  *   blocked it lasts for the page.
  * - One choice for the page: every switch and every content read (data.tsx) follows this one store, so a pick on a
  *   lesson turns the sheet's titles too; another tab follows through the `storage` event.
+ * - The site may turn Hinglish off (learn-config `reading.hinglish`, admin; TP1 L3): then content is read in
+ *   English whatever was chosen, and no switch shows (`setReadingOn`, set from the site's settings by
+ *   `useReadingGate`, TextLang.tsx). The learner's choice is kept: it comes back when Hinglish does.
  *
  * Small and free of Learn's other modules: data.tsx reads it, so it rides in the shared data chunk.
  */
@@ -26,7 +30,36 @@ const isTextLang = (value: unknown): value is TextLang => value === "en" || valu
 
 /** A choice storage would not take (blocked, full): kept for the page. */
 let unsaved: TextLang | null = null;
+/** The site turned Hinglish off (learn-config `reading.hinglish`). */
+let hinglishOff = false;
 const listeners = new Set<() => void>();
+
+/** Whether the site's settings let content be read in Hinglish (learn-config `reading.hinglish`). */
+export const readingOn = (config: Pick<LearnConfig, "reading">): boolean => config.reading.hinglish;
+
+/** Set by `primeReadingOn` and not yet told to the readers already drawn. */
+let untold = false;
+
+/** Follow the site's settings: off, content is read in English and no switch shows; every reader on the page follows. */
+export function setReadingOn(on: boolean): void {
+  if (hinglishOff === !on && !untold) return;
+  hinglishOff = !on;
+  untold = false;
+  for (const listener of listeners) listener();
+}
+
+/**
+ * Take the site's settings in during a render, without telling anyone (React does not allow that mid-render): a
+ * content read drawn after it in the same render (data.tsx) already asks in the right language, rather than asking
+ * once in the stored Hinglish and again in English. `setReadingOn` in an effect then tells the readers drawn before.
+ */
+export function primeReadingOn(on: boolean): void {
+  if (hinglishOff === !on) return;
+  hinglishOff = !on;
+  untold = true;
+}
+
+const isReadingOn = (): boolean => !hinglishOff;
 
 function stored(): TextLang | null {
   try {
@@ -37,9 +70,9 @@ function stored(): TextLang | null {
   }
 }
 
-/** The learner's own choice, or null while they have made none. */
+/** The learner's own choice, or null while they have made none (or while the site has Hinglish off). */
 export function textChoice(): TextLang | null {
-  return unsaved ?? stored();
+  return hinglishOff ? null : (unsaved ?? stored());
 }
 
 /** Pick a reading language: kept, and every reader on the page follows. */
@@ -74,6 +107,11 @@ export interface TextLangState {
   readonly setTextLang: (next: TextLang) => void;
 }
 
+/** Whether a reading-language choice is offered (the site has Hinglish on), following the site's settings. */
+export function useReadingOn(): boolean {
+  return useSyncExternalStore(subscribe, isReadingOn, () => true);
+}
+
 /** The reading language, following every change on the page. */
 export function useTextLang(): TextLangState {
   const choice = useSyncExternalStore(subscribe, textChoice, () => null);
@@ -100,14 +138,6 @@ export const shownIn = (want: TextLang, placeholder: boolean): TextLang => (plac
 
 /** Said above the page when a switch's language did not load and the page went back to the one it had (data.tsx). */
 export const TEXT_MISSED: Readonly<Record<TextLang, Tri>> = {
-  "hi-Latn": [
-    "Hinglish did not load, so this stays in English. Try again in a moment.",
-    "Hinglish load nahi hui, isliye ye English me hi hai. Thodi der me phir koshish karo.",
-    "हिंग्लिश लोड नहीं हुई, इसलिए यह अंग्रेज़ी में ही है। थोड़ी देर में फिर कोशिश करें।",
-  ],
-  en: [
-    "English did not load, so this stays in Hinglish. Try again in a moment.",
-    "English load nahi hui, isliye ye Hinglish me hi hai. Thodi der me phir koshish karo.",
-    "अंग्रेज़ी लोड नहीं हुई, इसलिए यह हिंग्लिश में ही है। थोड़ी देर में फिर कोशिश करें।",
-  ],
+  "hi-Latn": ["Hinglish did not load, so this stays in English. Try again in a moment."],
+  en: ["English did not load, so this stays in Hinglish. Try again in a moment."],
 };

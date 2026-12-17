@@ -29,7 +29,12 @@ export type PracticeTab =
   | "store"
   | "contests"
   | "learners"
-  | "discussion";
+  | "discussion"
+  // TP1: the content manager (P17/P26/P29a), the catalog builder, the picture library (P28) and peer-solution moderation.
+  | "items"
+  | "catalog"
+  | "pictures"
+  | "solutions";
 
 export type LearnGroup = "content" | "learners" | "commerce" | "community" | "contests" | "ai" | "analytics" | "system";
 
@@ -44,6 +49,10 @@ export const LEARN_GROUPS: readonly { readonly id: LearnGroup; readonly label: s
       ["lessons", "Lessons"],
       ["upload", "Bulk upload"],
       ["potd", "Problem of the day"],
+      ["items", "Content"],
+      ["catalog", "Catalog"],
+      ["pictures", "Pictures"],
+      ["solutions", "Peer solutions"],
     ],
   },
   { id: "learners", label: "Learners", tabs: [["learners", "Learners"]] },
@@ -82,7 +91,19 @@ export const LEARN_GROUPS: readonly { readonly id: LearnGroup; readonly label: s
 ];
 
 // Contests too: scheduling one puts its problems in front of learners (P06).
-export const CONTENT_TABS: ReadonlySet<PracticeTab> = new Set(["problems", "tracks", "lessons", "upload", "potd", "contests"]);
+export const CONTENT_TABS: ReadonlySet<PracticeTab> = new Set(["problems", "tracks", "lessons", "upload", "potd", "contests", "items", "catalog", "pictures", "solutions"]);
+
+/**
+ * Tabs shown only while what they manage is on (TP1): the picture library once pictures are set up on the server
+ * (P28), peer solutions while Learn's settings let learners list them. Each false until known.
+ */
+export interface PracticeTabShown {
+  readonly pictures: boolean;
+  readonly solutions: boolean;
+}
+
+/** Whether a tab that depends on the site's set-up is shown now. */
+export const tabShown = (tab: PracticeTab, shown: PracticeTabShown): boolean => (tab === "pictures" ? shown.pictures : tab === "solutions" ? shown.solutions : true);
 
 export interface PracticeTabCan {
   /** Learn content (`content:read`). */
@@ -93,15 +114,25 @@ export interface PracticeTabCan {
   readonly manage: boolean;
   /** Learners' progress (`attempt:read`). */
   readonly learners: boolean;
+  /** Moderate what learners share, peer solutions among it (`content:review`). Absent: as `content`. */
+  readonly review?: boolean;
 }
 
 /** Whether a tab is anyone's to see: Learn content's for its readers, the site's others for whoever reads the exams' side. */
 export function tabAllowed(tab: PracticeTab, can: PracticeTabCan): boolean {
+  if (tab === "solutions") return can.content && (can.review ?? true);
   if (CONTENT_TABS.has(tab)) return can.content;
   if (tab === "learners") return can.learners;
   return can.read && (tab !== "sales" || can.manage);
 }
 
-/** A group's tabs this person may see. */
-export const groupTabs = (group: LearnGroup, can: PracticeTabCan) =>
-  (LEARN_GROUPS.find((g) => g.id === group)?.tabs ?? []).filter(([tab]) => tabAllowed(tab, can));
+/** A group's tabs this person may see (and, given `shown`, the ones the site's set-up shows now). */
+export const groupTabs = (group: LearnGroup, can: PracticeTabCan, shown: PracticeTabShown = { pictures: false, solutions: false }) =>
+  (LEARN_GROUPS.find((g) => g.id === group)?.tabs ?? []).filter(([tab]) => tabAllowed(tab, can) && tabShown(tab, shown));
+
+// ---- TP1 L1 ----
+// ---- end L1 ----
+// ---- TP1 L6 ----
+// ---- end L6 ----
+// ---- TP1 L7 ----
+// ---- end L7 ----

@@ -23,8 +23,8 @@ async function violations(container: Element): Promise<string[]> {
 
 const NOTE: LiveAnnouncement = {
   id: "an-1",
-  text: { en: "Weekly contest on Sunday at 8 pm.", hg: "Sunday raat 8 baje weekly contest.", hi: "" },
-  link: { href: `/practice/${SITE}/contests`, label: { en: "See contests", hg: "Contests dekho", hi: "" } },
+  text: { en: "Weekly contest on Sunday at 8 pm.", hg: "", hi: "" },
+  link: { href: `/practice/${SITE}/contests`, label: { en: "See contests", hg: "", hi: "" } },
   dismissible: true,
   endsAt: null,
 };
@@ -98,15 +98,16 @@ describe("Learn's announcement", () => {
     expect(api.calls.find((c) => c.path === "/practice/demo/announcement")?.auth).toBe("Bearer pl_good");
   });
 
-  it("reads Hinglish when the learner reads Hinglish and staff wrote it, else English; a link out opens apart", async () => {
+  it("is in English even for a learner who reads Hinglish (owner, 16 Dec 2026); a link out opens apart", async () => {
     localStorage.setItem(TEXT_KEY, "hi-Latn");
-    say({ ...NOTE, link: { href: "https://example.com/rules", label: { en: "Rules", hg: "", hi: "" } } });
+    // An older API could still send the words of one saved before the rule in Hinglish: they are not shown.
+    say({ ...NOTE, text: { ...NOTE.text, hg: "Sunday raat 8 baje weekly contest." }, link: { href: "https://example.com/rules", label: { en: "Rules", hg: "Niyam", hi: "" } } });
     renderLearn(SITE, { launch: true });
     const line = await banner();
-    expect(line).toHaveTextContent("Sunday raat 8 baje weekly contest.");
-    expect(within(line).getByText("Sunday raat 8 baje weekly contest.", { exact: false })).toHaveAttribute("lang", "en-IN");
+    expect(line).toHaveTextContent("Weekly contest on Sunday at 8 pm.");
+    expect(line).not.toHaveTextContent(/Sunday raat|Niyam/);
+    expect(within(line).getByText("Weekly contest on Sunday at 8 pm.", { exact: false })).toHaveAttribute("lang", "en");
     const out = within(line).getByRole("link", { name: "Rules" });
-    expect(out).toHaveAttribute("lang", "en");
     expect(out).toHaveAttribute("target", "_blank");
     expect(out).toHaveAttribute("rel", "noopener noreferrer");
   });

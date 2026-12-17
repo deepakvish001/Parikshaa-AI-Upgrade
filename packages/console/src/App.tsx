@@ -22,6 +22,7 @@ import {
   LockKeyhole,
   Library,
   LogOut,
+  PanelLeft,
   Plug,
   Receipt,
   ScrollText,
@@ -39,7 +40,6 @@ import { AccountPanel, ApiKeysPanel, AuditPanel, StaffPanel, UsagePanel } from "
 import { BankPanel } from "./components/Bank.tsx";
 import { Candidates } from "./components/Candidates.tsx";
 import { ReportPanel, ResultsPanel } from "./components/Results.tsx";
-import { IntegrationsPanel } from "./components/Integrations.tsx";
 import { PrivacyPanel } from "./components/Privacy.tsx";
 import { BillingPanel } from "./components/Billing.tsx";
 import { LivePanel } from "./components/Live.tsx";
@@ -52,14 +52,13 @@ import { Banner, PageFrame, SkeletonRows } from "./components/kit.tsx";
 import { CommandPalette, useCommandKey, type PageLink } from "./components/CommandPalette.tsx";
 import { TryTest } from "./components/Preview.tsx";
 import { Home } from "./components/Home.tsx";
-import { Gallery } from "./components/Gallery.tsx";
 import { Dialog, ToastProvider, useToast } from "@parikshaa/brand/ui";
 import { ThemeSwitch, useTheme, type Theme } from "./components/ThemeSwitch.tsx";
-import { useConsoleLanguage } from "./language.ts";
 import { OrgSignInPanel, TwoFactorPanel } from "./components/Security.tsx";
 // A type only: the content kit itself loads with the practice chunk (F4-A11).
 import type { Allowed } from "./components/admin-kit.tsx";
 import { remembered, SignIn } from "./components/SignIn.tsx";
+import { useSideNav } from "./components/nav-shell.tsx";
 import { groupTabs, LEARN_GROUPS, type LearnGroup } from "./learn-nav.ts";
 
 /** The practice site's admin is opened by few, so it loads when opened. */
@@ -77,6 +76,8 @@ const PlacementPanel = lazy(() => import("./components/Placement.tsx").then((m) 
 const JobTestDrawer = lazy(() => import("./components/JobTest.tsx").then((m) => ({ default: m.JobTestDrawer })));
 const PracticePanel = lazy(() => import("./components/Practice.tsx").then((m) => ({ default: m.PracticePanel })));
 /** Proctored contests (docs/learn/CONTEST.md §3.3): their own chunk, with their client. */
+const IntegrationsPanel = lazy(() => import("./components/Integrations.tsx").then((m) => ({ default: m.IntegrationsPanel })));
+const Gallery = lazy(() => import("./components/Gallery.tsx").then((m) => ({ default: m.Gallery })));
 const ContestsPanel = lazy(() => import("./components/Contests.tsx").then((m) => ({ default: m.ContestsPanel })));
 
 type View =
@@ -173,7 +174,21 @@ function arrival(): { sso: string | null; ssoError: string | null; reset: string
   return found;
 }
 
+/**
+ * The console is English only (owner, 16 Dec 2026): an earlier console could
+ * show its menus in Hindi and remembered that on the device. That choice is
+ * forgotten once, on the first visit after.
+ */
+function forgetOldLanguage(): void {
+  try {
+    localStorage.removeItem("parikshaa.console.language");
+  } catch {
+    // Unavailable; nothing was kept.
+  }
+}
+
 export function App({ client: injected }: { client?: ConsoleClient } = {}) {
+  useEffect(forgetOldLanguage, []);
   const queryClient = useQueryClient();
   const [theme, setTheme] = useTheme();
   const [arrived] = useState(arrival);
@@ -238,7 +253,6 @@ function Console({
 }) {
   const queryClient = useQueryClient();
   const toast = useToast();
-  const [language, setLanguage, t] = useConsoleLanguage();
   useEffect(() => {
     if (emailVerified === null || emailVerified === "pending") return;
     if (emailVerified === "done") {
@@ -463,6 +477,7 @@ function Console({
   const [startingDirect, setStartingDirect] = useState(false);
   const [searching, setSearching] = useState(false);
   useCommandKey(useCallback(() => setSearching(true), []));
+  const side = useSideNav();
   const actionFailure = [grade.error, assess.error, voidAttempt.error].find((e) => e !== null);
 
   const learnSeen = can("content:read") && LEARN_GROUPS.some((g) => groupTabs(g.id, learnCan).length > 0);
@@ -513,6 +528,7 @@ function Console({
       return;
     }
     setView(next);
+    side.closeDrawer();
     window.scrollTo?.({ top: 0 });
   };
   const navItem = (target: View, label: string, Icon: LucideIcon) => (
@@ -522,10 +538,11 @@ function Console({
       className={`nav-item${isSection(target) ? " active" : ""}`}
       aria-current={isSection(target) ? "page" : undefined}
       data-tour={target.name}
+      data-tip={label}
       onClick={() => go(target)}
     >
       <Icon aria-hidden="true" />
-      {t(label)}
+      <span className="nav-label">{label}</span>
     </button>
   );
   const visible = tabs.filter((tab) => can(tab.permission));
@@ -560,11 +577,25 @@ function Console({
   }
 
   return (
-    <div className="shell">
-      <aside className="sidebar">
+    <div className={`shell${side.collapsed ? " nav-collapsed" : ""}${side.drawer ? " drawer-open" : ""}`}>
+      {side.drawer ? <div className="nav-scrim" aria-hidden="true" onClick={side.closeDrawer} /> : null}
+      <aside className="sidebar" id="console-sidebar">
         <div className="sidebar-inner">
           <div className="sidebar-brand">
             <Wordmark size={30} product="Console" />
+            {/* Folds the sidebar on a wide window; in the phone's open drawer, closes it. */}
+            <button
+              type="button"
+              aria-label={side.drawer ? "Close menu" : "Sidebar"}
+              aria-expanded={side.drawer || !side.collapsed}
+              aria-controls="console-sidebar"
+              aria-keyshortcuts="Control+\"
+              title="Sidebar (Ctrl+\)"
+              ref={side.closeRef}
+              onClick={side.drawer ? side.closeDrawer : side.toggle}
+            >
+              <PanelLeft aria-hidden="true" />
+            </button>
           </div>
           {me.data === undefined ? null : (
             <div className="org">
@@ -581,14 +612,14 @@ function Console({
               </span>
             </div>
           )}
-          <nav className="side-nav account" aria-label="Account">
+          <nav className="side-nav account" aria-label="Account" {...side.tipEvents}>
             {navItem({ name: "home" }, "Home", LayoutDashboard)}
-            <p className="nav-group">{t("Assess")}</p>
+            <p className="nav-group">Assess</p>
             {navItem({ name: "exams" }, "Exams", ClipboardList)}
             {visible.filter((tab) => tab.group === "assess").map((tab) => navItem(tab.view, tab.label, tab.icon))}
-            {visible.some((tab) => tab.group === "learn") ? <p className="nav-group">{t("Learn")}</p> : null}
+            {visible.some((tab) => tab.group === "learn") ? <p className="nav-group">Learn</p> : null}
             {visible.filter((tab) => tab.group === "learn").map((tab) => navItem(tab.view, tab.label, tab.icon))}
-            {visible.some((tab) => tab.group === "org") ? <p className="nav-group">{t("Organisation")}</p> : null}
+            {visible.some((tab) => tab.group === "org") ? <p className="nav-group">Organisation</p> : null}
             {visible.filter((tab) => tab.group === "org").map((tab) => navItem(tab.view, tab.label, tab.icon))}
             {me.data?.operator === true ? (
               <>
@@ -598,7 +629,7 @@ function Console({
             ) : null}
             <div className="sidebar-foot">
               {me.data === undefined ? null : (
-                <div className="me">
+                <div className="me" data-tip={me.data.name}>
                   <Avatar name={me.data.name} size={34} />
                   <span className="me-text">
                     <span className="me-name">{me.data.name}</span>
@@ -608,18 +639,26 @@ function Console({
               )}
               <div className="me-actions">
                 {me.data?.kind === "user" ? navItem({ name: "account" }, "Account", KeyRound) : null}
-                <button type="button" className="nav-item" onClick={() => signOut.mutate()}>
+                <button type="button" className="nav-item" data-tip="Sign out" onClick={() => signOut.mutate()}>
                   <LogOut aria-hidden="true" />
-                  {t("Sign out")}
+                  <span className="nav-label">Sign out</span>
                 </button>
               </div>
             </div>
           </nav>
+          {side.tip === null ? null : (
+            <span className="nav-tip" role="tooltip" style={{ top: side.tip.top }}>
+              {side.tip.label}
+            </span>
+          )}
         </div>
       </aside>
 
-      <div className="main">
+      <div className="main" inert={side.drawer}>
         <header className="topbar crumbs">
+          <button type="button" className="nav-menu" aria-label="Menu" ref={side.menuRef} aria-expanded={side.drawer} aria-controls="console-sidebar" onClick={side.openDrawer}>
+            <PanelLeft aria-hidden="true" />
+          </button>
           <nav className="breadcrumbs" aria-label="Breadcrumb">
             {view.name === "exams" ? (
               <span>Exams</span>
@@ -628,7 +667,7 @@ function Console({
                 Exams
               </button>
             ) : (
-              <span>{t(visible.find((tab) => isSection(tab.view))?.label ?? OTHER_PAGES[section] ?? "")}</span>
+              <span>{visible.find((tab) => isSection(tab.view))?.label ?? OTHER_PAGES[section] ?? ""}</span>
             )}
             {onExam ? (
               <>
@@ -654,17 +693,8 @@ function Console({
           <span className="spacer" />
           <button type="button" className="search-trigger" data-tour="search" onClick={() => setSearching(true)} aria-keyshortcuts="Control+K">
             <Search aria-hidden="true" />
-            <span>{t("Search")}</span>
+            <span>Search</span>
             <kbd>Ctrl K</kbd>
-          </button>
-          <button
-            type="button"
-            className="quiet language-switch"
-            lang={language === "hi" ? "en" : "hi"}
-            aria-label={language === "hi" ? "Show the console in English" : "कंसोल हिन्दी में दिखाएँ"}
-            onClick={() => setLanguage(language === "hi" ? "en" : "hi")}
-          >
-            {language === "hi" ? "English" : "हिन्दी"}
           </button>
           <ThemeSwitch theme={theme} onChange={onTheme} />
         </header>
@@ -718,7 +748,7 @@ function Console({
 
         <main className="content">
           {me.data?.emailVerified === false && me.data.email !== null && emailVerified !== "done" ? <ConfirmEmail client={client} email={me.data.email} /> : null}
-          <PageFrame title={t(pageTitle(view, examTitle))} note={t(view.name === "practice" && view.group !== undefined ? PRACTICE_NOTE[view.group] : PAGE_NOTE[view.name])}>
+          <PageFrame title={pageTitle(view, examTitle)} note={view.name === "practice" && view.group !== undefined ? PRACTICE_NOTE[view.group] : PAGE_NOTE[view.name]}>
             {view.name === "home" ? (
               <Home
                 dashboard={dashboard.data}
@@ -756,7 +786,11 @@ function Console({
                 }}
               />
             ) : null}
-            {view.name === "gallery" ? <Gallery /> : null}
+            {view.name === "gallery" ? (
+              <Suspense fallback={null}>
+                <Gallery />
+              </Suspense>
+            ) : null}
 
             {view.name === "exams" ? (
               exams.isPending ? (
@@ -1018,7 +1052,6 @@ function Console({
                 <PracticePanel
                   key={view.group}
                   client={client}
-                  t={t}
                   {...(view.group === undefined ? {} : { group: view.group })}
                   {...(can("contest:read") ? { onProctoredContests: () => go({ name: "contests" }) } : {})}
                   can={{
@@ -1028,7 +1061,12 @@ function Console({
                     readLearners: can("attempt:read"),
                     review: can("attempt:review"),
                     bank: can("exam:read_key"),
-                    content: { read: can("content:read"), edit: contentStep("content:edit"), publish: contentStep("content:publish") },
+                    content: {
+                      read: can("content:read"),
+                      edit: contentStep("content:edit"),
+                      publish: contentStep("content:publish"),
+                      review: contentStep("content:review"),
+                    },
                   }}
                 />
               </Suspense>
@@ -1042,7 +1080,11 @@ function Console({
             {view.name === "keys" ? <ApiKeysPanel client={client} /> : null}
             {view.name === "usage" ? <UsagePanel client={client} canSetCap={can("org:manage")} /> : null}
             {view.name === "audit" ? <AuditPanel client={client} /> : null}
-            {view.name === "integrations" ? <IntegrationsPanel client={client} /> : null}
+            {view.name === "integrations" ? (
+              <Suspense fallback={<SkeletonRows rows={4} columns={3} label="Loading integrations…" />}>
+                <IntegrationsPanel client={client} />
+              </Suspense>
+            ) : null}
             {view.name === "privacy" ? <PrivacyPanel client={client} /> : null}
             {view.name === "billing" ? <BillingPanel client={client} /> : null}
             {view.name === "library" ? (

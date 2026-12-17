@@ -1,5 +1,4 @@
-import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { flushSync } from "react-dom";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Empty } from "@parikshaa/brand/kit";
 import { inline } from "@parikshaa/brand/markdown";
 import { splitMarkers } from "@parikshaa/core/markers";
@@ -9,7 +8,9 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { forLanguage, type CodeLang } from "./code-language.ts";
 import { Failed, Loading, Offline, SoonTag, useProblem, useTrack, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, BookOpen, CodeXml, icon, Lightbulb, ListChecks, Lock, Sparkles } from "./icons.tsx";
-import { courseFromAddress, langOfCourse, LAUNCH_TRACK } from "./launch.ts";
+import { goTo, scan, Toc, TOC, type TocEntry } from "./toc.tsx";
+import { codeLangOf, trackOf, useCourseDef } from "./catalog.ts";
+import { courseFromAddress } from "./launch.ts";
 import { editorialPath, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf, servedIn, useTextLang } from "./text-lang.ts";
@@ -49,37 +50,33 @@ import "./learn-editorial.css";
  */
 
 export const LE = {
-  eyebrow: ["Editorial", "Editorial", "हल"],
-  back: ["Back to the problem", "Problem par wapas", "प्रश्न पर वापस"],
-  minRead: ["{n} min read", "{n} min padhai", "{n} मिनट"],
-  toc: ["On this page", "Is page par", "इस पेज पर"],
-  tocNow: ["On this page: {step}", "Is page par: {step}", "इस पेज पर: {step}"],
-  approaches: ["Approaches", "Tareeke", "तरीके"],
-  hideStep: ["Hide step {n}", "Kadam {n} chhupao", "कदम {n} छिपाएँ"],
-  showStep: ["Show step {n}", "Kadam {n} dikhao", "कदम {n} दिखाएँ"],
-  hidden: ["Step {n} is folded away.", "Kadam {n} band hai.", "कदम {n} बंद है।"],
-  practise: ["Practise the pattern", "Pattern ki practice", "पैटर्न का अभ्यास"],
-  remember: ["Remember", "Yaad rakho", "याद रखें"],
-  lesson: ["Lesson:", "Lesson:", "पाठ:"],
-  read: ["Read", "Padho", "पढ़ें"],
-  more: ["Read more around this problem", "Is problem ke aas-paas aur padho", "इस प्रश्न के आसपास और पढ़ें"],
-  ask: ["Ask about this editorial", "Is editorial par poochho", "इस हल पर पूछें"],
-  copy: ["Copy", "Copy", "कॉपी"],
-  copied: ["Copied", "Copy ho gaya", "कॉपी हो गया"],
-  locked: [
-    "The editorial opens once you solve this problem, or after 3 wrong submissions.",
-    "Editorial solve karne par khulta hai, ya 3 galat submit ke baad.",
-    "हल प्रश्न हल करने पर खुलता है, या 3 ग़लत सबमिशन के बाद।",
-  ],
-  contest: ["The editorial is closed while the contest runs.", "Contest chalte waqt editorial band hai.", "प्रतियोगिता के दौरान हल बंद है।"],
-  none: ["This problem has no editorial yet.", "Is problem ka editorial abhi nahi.", "इस प्रश्न का हल अभी नहीं।"],
-  notFound: ["This problem is not here", "Ye problem yahan nahi hai", "यह प्रश्न यहाँ नहीं है"],
-  notFoundBody: ["It may have been moved, or the link has a typo.", "Shayad hata diya gaya, ya link me galti hai.", "शायद हटा दिया गया, या लिंक में ग़लती है।"],
-  toCourses: ["Go to the courses", "Courses par jao", "कोर्स पर जाएँ"],
-  readEditorial: ["Read the editorial", "Editorial padho", "हल पढ़ें"],
-  steps: ["Its steps", "Iske kadam", "इसके कदम"],
-  solution: ["The solution's code", "Hal ka code", "हल का कोड"],
-  watch: ["Watch it run", "Chalte hue dekho", "चलते हुए देखें"],
+  eyebrow: ["Editorial"],
+  back: ["Back to the problem"],
+  minRead: ["{n} min read"],
+  toc: TOC.label,
+  tocNow: ["On this page: {step}"],
+  approaches: ["Approaches"],
+  hideStep: ["Hide step {n}"],
+  showStep: ["Show step {n}"],
+  hidden: ["Step {n} is folded away."],
+  practise: ["Practise the pattern"],
+  remember: ["Remember"],
+  lesson: ["Lesson:"],
+  read: ["Read"],
+  more: ["Read more around this problem"],
+  ask: ["Ask about this editorial"],
+  copy: ["Copy"],
+  copied: ["Copied"],
+  locked: ["The editorial opens once you solve this problem, or after 3 wrong submissions."],
+  contest: ["The editorial is closed while the contest runs."],
+  none: ["This problem has no editorial yet."],
+  notFound: ["This problem is not here"],
+  notFoundBody: ["It may have been moved, or the link has a typo."],
+  toCourses: ["Go to the courses"],
+  readEditorial: ["Read the editorial"],
+  steps: ["Its steps"],
+  solution: ["The solution's code"],
+  watch: ["Watch it run"],
 } as const satisfies Record<string, Tri>;
 
 /* ---------------- the editorial's shape ---------------- */
@@ -105,30 +102,7 @@ export interface EditorialDoc {
   readonly steps: readonly EditorialStep[];
 }
 
-const FENCE_OPEN = /^ {0,3}(`{3,}|~{3,})/;
 const HEADING = /^ {0,3}(#{2,3})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/;
-
-/** A line of Markdown: prose, or a fenced code block's opening fence, inside, or closing fence. */
-type Line = { readonly line: string; readonly kind: "text" | "open" | "in" | "close" };
-
-/** Each line of the Markdown, and where it sits in fenced code (where `#` is code, not a heading). */
-function scan(markdown: string): Line[] {
-  let fence: RegExp | null = null;
-  return markdown
-    .replace(/\r\n?/g, "\n")
-    .split("\n")
-    .map((line): Line => {
-      if (fence !== null) {
-        if (!fence.test(line)) return { line, kind: "in" };
-        fence = null;
-        return { line, kind: "close" };
-      }
-      const open = FENCE_OPEN.exec(line);
-      if (open === null) return { line, kind: "text" };
-      fence = new RegExp(`^ {0,3}${open[1]![0] === "`" ? "`" : "~"}{${open[1]!.length},}[ \\t]*$`);
-      return { line, kind: "open" };
-    });
-}
 
 /**
  * The editorial as steps (`##`) and their parts (`###`), each with an anchor (`e-<step>`, `e-<step>-<part>`) that is
@@ -282,18 +256,8 @@ const LEVEL: Readonly<Record<Difficulty, Tri>> = { easy: A.easy, medium: A.mediu
 function useCourse(): { readonly course: string | null; readonly lang: CodeLang | null; readonly query: string } {
   return useState(() => {
     const course = courseFromAddress();
-    return { course, lang: langOfCourse(course), query: course === null ? "" : `?course=${encodeURIComponent(course)}` };
+    return { course, lang: codeLangOf(course), query: course === null ? "" : `?course=${encodeURIComponent(course)}` };
   })[0];
-}
-
-/** Scroll to a heading of the page, open, and give it the focus (a keyboard reader goes on from there). */
-function goTo(id: string) {
-  const target = document.getElementById(id);
-  if (target === null) return;
-  const still = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  target.scrollIntoView?.({ block: "start", behavior: still ? "auto" : "smooth" });
-  target.focus({ preventScroll: true });
-  window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}#${id}`);
 }
 
 export function EditorialPage({ slug }: { readonly slug: string }) {
@@ -334,6 +298,11 @@ function Loaded({ problem, refetch }: { readonly problem: Problem; readonly refe
   // Text only while the API opens it (a server that left the field out has none either).
   const text = useMemo(() => (typeof problem.editorial === "string" ? forLanguage(problem.editorial, lang) : null), [problem.editorial, lang]);
   const doc = useMemo(() => (text === null ? null : editorialDoc(text)), [text]);
+  // "On this page": the steps, each with its titled parts.
+  const entries = useMemo<readonly TocEntry[]>(
+    () => (doc === null ? [] : doc.steps.map((s) => ({ id: s.id, n: s.n, title: s.title, parts: s.parts.flatMap((p) => (p.title === null ? [] : [{ id: p.id, title: p.title }])) }))),
+    [doc],
+  );
   const minutes = useMemo(() => (text === null ? null : readMinutes(text)), [text]);
   const approaches = useMemo(() => (doc === null ? null : approachesOf(doc)), [doc]);
   const summary = useMemo(() => (text === null ? null : summaryOf(text)), [text]);
@@ -436,7 +405,7 @@ function Loaded({ problem, refetch }: { readonly problem: Problem; readonly refe
     <div className="le">
       {head}
       <div className="le-grid">
-        <Toc doc={doc} la={la} onGo={open} narrow />
+        <Toc entries={entries} la={la} onGo={open} narrow className="le-toc-bar" />
         <article className="le-paper" aria-label={t(LE.eyebrow)}>
           {doc.lead === "" ? null : <Body source={doc.lead} la={la} />}
           {approaches?.step === null ? jumps : null}
@@ -454,7 +423,7 @@ function Loaded({ problem, refetch }: { readonly problem: Problem; readonly refe
           </footer>
         </article>
         <aside className="le-rail" aria-label={t(LE.more)}>
-          <Toc doc={doc} la={la} onGo={open} />
+          <Toc entries={entries} la={la} onGo={open} className="ln-card le-card le-toc le-toc-wide" />
           <Around problem={problem} query={query} />
           {summary === null ? null : (
             <section className="ln-card le-card">
@@ -538,137 +507,20 @@ const Step = memo(function Step({
   );
 });
 
-/**
- * The heading being read: the last one whose top has passed under the top bar. A jump leaves a heading at its own
- * `scroll-margin-top` (deeper on a narrow page, under the "On this page" bar), so a heading there counts as reached.
- */
-function useReading(ids: readonly string[]): string | null {
-  const [now, setNow] = useState<string | null>(null);
-  useEffect(() => {
-    let frame = 0;
-    let waiting = false;
-    const look = () => {
-      waiting = false;
-      const bar = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top-h")) || 56) + 40;
-      let found: string | null = null;
-      for (const id of ids) {
-        const at = document.getElementById(id);
-        if (at === null || at.getClientRects().length === 0) continue;
-        const top = Math.max(bar, (parseFloat(getComputedStyle(at).scrollMarginTop) || 0) + 8);
-        if (at.getBoundingClientRect().top <= top) found = id;
-        else break;
-      }
-      setNow(found);
-    };
-    const onScroll = () => {
-      if (waiting) return;
-      waiting = true;
-      frame = window.requestAnimationFrame(look);
-    };
-    look();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (waiting) window.cancelAnimationFrame(frame);
-    };
-  }, [ids]);
-  return now;
-}
-
-/**
- * "On this page": the steps, and the parts of the one being read, the one being read marked (`aria-current`). In the
- * rail on a wide page; `narrow`, a bar under the top bar that names the step being read and opens the list.
- */
-function Toc({ doc, la, onGo, narrow = false }: { readonly doc: EditorialDoc; readonly la: string; readonly onGo: (id: string) => void; readonly narrow?: boolean }) {
-  const { t } = useLearn();
-  const id = useId();
-  const ids = useMemo(() => doc.steps.flatMap((s) => [s.id, ...s.parts.flatMap((p) => (p.title === null ? [] : [p.id]))]), [doc]);
-  const now = useReading(ids);
-  const [shown, setShown] = useState(false);
-  const step = doc.steps.find((s) => now !== null && (now === s.id || now.startsWith(`${s.id}-`))) ?? doc.steps[0];
-  if (step === undefined) return null;
-  const follow = (to: string) => (event: MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    // The bar holds its open list in the page's flow (sticky): closed and drawn first, or the jump lands short by its height.
-    flushSync(() => setShown(false));
-    onGo(to);
-  };
-  const list = (
-    <ol className="le-toc-list">
-      {doc.steps.map((s) => (
-        <li key={s.id}>
-          <a href={`#${s.id}`} className={s === step ? "le-on" : undefined} aria-current={now === s.id || (now === null && s === step) ? "location" : undefined} onClick={follow(s.id)}>
-            <span className="le-num" aria-hidden="true">
-              {s.n}
-            </span>{" "}
-            <span data-content lang={la}>
-              {inline(s.title, `${id}-${s.id}`)}
-            </span>
-          </a>
-          {s !== step || s.parts.every((p) => p.title === null) ? null : (
-            <ol className="le-toc-sub">
-              {s.parts.flatMap((p) =>
-                p.title === null
-                  ? []
-                  : [
-                      <li key={p.id}>
-                        <a href={`#${p.id}`} aria-current={now === p.id ? "location" : undefined} onClick={follow(p.id)}>
-                          <span data-content lang={la}>
-                            {inline(p.title, `${id}-${p.id}`)}
-                          </span>
-                        </a>
-                      </li>,
-                    ],
-              )}
-            </ol>
-          )}
-        </li>
-      ))}
-    </ol>
-  );
-  if (!narrow) {
-    return (
-      <nav className="ln-card le-card le-toc le-toc-wide" aria-label={t(LE.toc)}>
-        <p className="ln-eyebrow" aria-hidden="true">
-          {t(LE.toc)}
-        </p>
-        {list}
-      </nav>
-    );
-  }
-  return (
-    <nav className={`le-toc-bar${shown ? " le-open" : ""}`} aria-label={t(LE.toc)}>
-      <button type="button" className="le-toc-btn" aria-expanded={shown} aria-controls={`${id}-list`} onClick={() => setShown((was) => !was)}>
-        <ListChecks aria-hidden="true" />
-        <span className="ln-grow le-toc-now">
-          <span className="ln-faint">{t(LE.toc)}</span>{" "}
-          <span data-content lang={la}>
-            {step.n}. {inline(step.title, `${id}-now`)}
-          </span>
-        </span>
-        <ChevronDown aria-hidden="true" className="le-toc-chev" />
-      </button>
-      <div id={`${id}-list`} className="le-toc-pop" hidden={!shown}>
-        {list}
-      </div>
-    </nav>
-  );
-}
-
 /** Where a module's items open: a lesson in the reader with its track, a problem in its workspace; each in the course read in. */
-const lessonPath = (slug: string, query: string) => `lessons/${encodeURIComponent(slug)}?track=${LAUNCH_TRACK}${query === "" ? "" : `&${query.slice(1)}`}`;
+const lessonPath = (slug: string, track: string, query: string) => `lessons/${encodeURIComponent(slug)}?track=${track}${query === "" ? "" : `&${query.slice(1)}`}`;
 
 /**
- * The rail's way on, from the launch track (`GET /tracks/dsa-cp`, which the course pages read too): the problems of
+ * The rail's way on, from the course's track (catalog.ts `trackOf`; the launch track, `GET /tracks/dsa-cp`, which the course pages read too): the problems of
  * the module this one is in, the ones not yet done first, and that module's lesson (the last one before this problem,
  * else its first). Nothing when the problem is not in the track, or the track does not load.
  */
 function Around({ problem, query }: { readonly problem: Problem; readonly query: string }) {
   const { t } = useLearn();
   const { textLang } = useTextLang();
-  const track = useTrack(LAUNCH_TRACK);
+  const { course } = useCourse();
+  const trackSlug = trackOf(useCourseDef(course));
+  const track = useTrack(trackSlug);
   const module = track.data?.modules.find((m) => m.items.some((i) => i.kind === "problem" && i.slug === problem.slug));
   if (module === undefined) return null;
   const at = module.items.findIndex((i) => i.kind === "problem" && i.slug === problem.slug);
@@ -706,7 +558,7 @@ function Around({ problem, query }: { readonly problem: Problem; readonly query:
               {lesson.title}
             </span>
           </h2>
-          <ScreenLink to={lessonPath(lesson.slug, query)} className="ln-btn ln-btn-sm" label={`${t(LE.read)}: ${lesson.title}`}>
+          <ScreenLink to={lessonPath(lesson.slug, trackSlug, query)} className="ln-btn ln-btn-sm" label={`${t(LE.read)}: ${lesson.title}`}>
             {t(LE.read)}
           </ScreenLink>
         </section>

@@ -24,7 +24,7 @@ import { dsaItem, fakeRunner, HELLO, mcqItem, sqlItem } from "./testing/content-
 const LAUNCH = fileURLToPath(new URL("../../../content/launch", import.meta.url));
 const FRAMES = "parikshaa.visual/frames@1";
 /** What an overlay may hold (F1 §3.4): text, never a key, a tolerance, an expected output or a test. */
-const OVERLAY_KEYS = new Set(["title", "stem", "inputFormat", "outputFormat", "constraints", "options", "passage", "editorial", "hint", "tests"]);
+const OVERLAY_KEYS = new Set(["title", "stem", "inputFormat", "outputFormat", "constraints", "options", "passage", "editorial", "hint", "tests", "extras"]);
 /** The MCQ fixture's solver values for its default set (12 and 30). */
 const VALUES = { values: { s: 42, s1: 43, s2: 41, s3: 360 } };
 /** What publishing said in English before H1 (17e15d9f): the base language's projection keeps saying it. */
@@ -418,6 +418,8 @@ describe("projectIn and textOf: what a learner reads in each language", () => {
       editorial: hi.editorial,
       hint: rest.hints[0],
       tests: { "samples-1": "1 + 2 + 3 = 6.", "samples-2": "Dono ek doosre ko kaat dete hain." },
+      // Its extras' text (migration 0100, TP1 L4a): every hint rung and the approaches' summaries, in Hinglish.
+      extras: { hints: rest.hints, approaches: rest.approaches.map((a: { summary: string }) => ({ summary: a.summary })) },
     });
   });
 

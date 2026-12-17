@@ -2,8 +2,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
 import type { ConsoleClient, PracticeComment, PracticeContest, PracticeProblem, PracticeSiteSettings } from "../api.ts";
-import { PracticePanel, type PracticeCan } from "./Practice.tsx";
+import { PracticePanel, practiceSiteAddress, type PracticeCan } from "./Practice.tsx";
 
 /** Running a practice site from the console (ROADMAP §15), against a stub of its client. */
 
@@ -112,7 +113,7 @@ function stub() {
 }
 
 /** An owner with two-step sign-in. */
-const all: PracticeCan = { manage: true, write: true, read: true, readLearners: true, bank: true, content: { read: true, edit: "yes", publish: "yes" } };
+const all: PracticeCan = { manage: true, write: true, read: true, readLearners: true, bank: true, content: { read: true, edit: "yes", publish: "yes", review: "yes" } };
 /** A content editor (P06): Learn content's drafts, nothing of the exams. */
 const editor: PracticeCan = { manage: false, write: false, read: false, readLearners: false, bank: false, content: { read: true, edit: "yes", publish: "no" } };
 
@@ -124,6 +125,14 @@ function show(client: ReturnType<typeof stub>, can: PracticeCan = all) {
     </QueryClientProvider>,
   );
 }
+
+describe("the practice site's address", () => {
+  it("sends the slug as one encoded path segment on this origin", () => {
+    expect(practiceSiteAddress("https://parikshaa.test", "nit")).toBe("https://parikshaa.test/practice/nit");
+    expect(practiceSiteAddress("https://parikshaa.test", "../admin?x=<b>")).toBe("https://parikshaa.test/practice/..%2Fadmin%3Fx%3D%3Cb%3E");
+    expect(practiceSiteAddress("https://parikshaa.test", "javascript:alert(1)")).toBe("https://parikshaa.test/practice/javascript%3Aalert(1)");
+  });
+});
 
 describe("the practice panel", () => {
   it("sets up the site, and links to it once it is open", async () => {
@@ -241,7 +250,7 @@ describe("the practice panel", () => {
     const client = stub();
     show(client, editor);
     const tabs = screen.getAllByRole("tab").map((t) => t.textContent);
-    expect(tabs).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Contests"]);
+    expect(tabs).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog", "Contests"]);
     expect(screen.getByRole("tab", { name: "Problems" })).toHaveAttribute("aria-selected", "true");
     // No bank to copy from, and no site settings asked for.
     expect(await screen.findByText("Stable sort")).toBeInTheDocument();
@@ -351,5 +360,57 @@ describe("finishing the site (ROADMAP §15)", () => {
     await userEvent.click(screen.getByRole("tab", { name: "Problems" }));
     await screen.findByText("Sum of a list");
     expect(screen.queryByRole("button", { name: /Similar code/ })).toBeNull();
+  });
+});
+
+describe("TP1's content pages (S0c stubs)", () => {
+  const withSettings = (peerSolutions: "on" | "off") =>
+    Object.assign(stub(), { learnSettings: vi.fn(async () => ({ config: { ...DEFAULT_LEARN_CONFIG, peerSolutions }, version: 1, updatedAt: null, updatedBy: null })) });
+  const showGroup = (client: ReturnType<typeof stub>, can: PracticeCan = all) =>
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <PracticePanel client={client as unknown as ConsoleClient} can={can} group="content" />
+      </QueryClientProvider>,
+    );
+
+  it("adds Content and Catalog to the content group, each opening its own page; peer solutions only while learners may list them", async () => {
+    const client = withSettings("off");
+    showGroup(client);
+    const tabs = screen.getByRole("tablist", { name: "Content" });
+    await waitFor(() => expect(client.learnSettings).toHaveBeenCalled());
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog"]);
+    await userEvent.click(within(tabs).getByRole("tab", { name: "Content" }));
+    // Built by lane L6 (content-manager.test.tsx): its own page, whatever the stub client answers.
+    expect(await screen.findByRole("region", { name: "Content" })).toBeInTheDocument();
+    await userEvent.click(within(tabs).getByRole("tab", { name: "Catalog" }));
+    expect(await screen.findByRole("region", { name: "Catalog" })).toBeInTheDocument();
+  });
+
+  it("shows Peer solutions once Learn's settings have them on, and never the picture library before it is set up", async () => {
+    showGroup(withSettings("on"));
+    const tab = await screen.findByRole("tab", { name: "Peer solutions" });
+    expect(screen.queryByRole("tab", { name: "Pictures" })).toBeNull();
+    await userEvent.click(tab);
+    expect(await screen.findByRole("heading", { name: "Peer solutions" })).toBeInTheDocument();
+  });
+
+  it("leaves Peer solutions out for a content role that may not moderate, and does not ask for Learn's settings for it", async () => {
+    const client = withSettings("on");
+    showGroup(client, editor);
+    expect(await screen.findByRole("tab", { name: "Catalog" })).toBeInTheDocument();
+    expect(client.learnSettings).not.toHaveBeenCalled();
+    expect(screen.queryByRole("tab", { name: "Peer solutions" })).toBeNull();
+    // Nor for one who reads the site's pages too, with listing on.
+    const reader = withSettings("on");
+    showGroup(reader, { ...all, content: { read: true, edit: "yes", publish: "yes" } });
+    await screen.findAllByRole("tab", { name: "Catalog" });
+    expect(screen.queryByRole("tab", { name: "Peer solutions" })).toBeNull();
+  });
+
+  it("shows Peer solutions to a moderator who cannot read Learn's settings, without asking for them", async () => {
+    const client = withSettings("off");
+    showGroup(client, { ...editor, content: { ...editor.content, review: "two-step" } });
+    expect(await screen.findByRole("tab", { name: "Peer solutions" })).toBeInTheDocument();
+    expect(client.learnSettings).not.toHaveBeenCalled();
   });
 });
