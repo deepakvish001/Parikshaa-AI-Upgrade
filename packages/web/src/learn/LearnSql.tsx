@@ -123,22 +123,18 @@ function sqlRows(output: string): string[][] {
 }
 
 export const LQ = {
-  noRows: ["No rows", "Koi row nahi", "कोई पंक्ति नहीं"],
-  moreRows: ["…and {n} more rows", "…aur {n} rows", "…और {n} पंक्तियाँ"],
-  moreCols: ["{n} more columns not shown", "{n} aur columns nahi dikhaye", "{n} और कॉलम नहीं दिखाए"],
-  rowCount: ["{n} rows", "{n} rows", "{n} पंक्तियाँ"],
-  setupSql: ["The SQL that makes these tables", "Ye tables banane wali SQL", "ये तालिकाएँ बनाने वाली SQL"],
-  yours: ["Your result", "Aapka nateeja", "आपका परिणाम"],
-  expected: ["Expected", "Sahi nateeja", "अपेक्षित परिणाम"],
-  missing: ["missing from your result", "aapke nateeje me nahi", "आपके परिणाम में नहीं"],
-  extra: ["not in the expected result", "sahi nateeje me nahi", "अपेक्षित परिणाम में नहीं"],
-  differ: ["{missing} rows missing, {extra} rows extra", "{missing} rows kam, {extra} rows zyada", "{missing} पंक्तियाँ कम, {extra} ज़्यादा"],
-  order: [
-    "The same rows, in another order: this problem checks the order.",
-    "Rows wahi, kram alag: is problem me kram bhi jaancha jaata hai.",
-    "पंक्तियाँ वही, क्रम अलग: इस प्रश्न में क्रम भी जाँचा जाता है।",
-  ],
-  columns: ["Columns of {table}", "{table} ke columns", "{table} के कॉलम"],
+  noRows: ["No rows"],
+  moreRows: ["…and {n} more rows"],
+  moreCols: ["{n} more columns not shown"],
+  rowCount: ["{n} rows"],
+  setupSql: ["The SQL that makes these tables"],
+  yours: ["Your result"],
+  expected: ["Expected"],
+  missing: ["missing from your result"],
+  extra: ["not in the expected result"],
+  differ: ["{missing} rows missing, {extra} rows extra"],
+  order: ["The same rows, in another order: this problem checks the order."],
+  columns: ["Columns of {table}"],
 } as const satisfies Record<string, Tri>;
 
 /** Rows shown of a table; columns shown; characters shown of a value. */

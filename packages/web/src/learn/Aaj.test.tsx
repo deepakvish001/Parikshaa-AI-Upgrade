@@ -3,9 +3,11 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { daysBetween, failing, greeting, istDay, longDay, nextContest, nextRegistered, taskScreen } from "./Aaj.tsx";
+import { daysBetween, failing, greeting, greetingLine, istDay, longDay, nextContest, nextRegistered, taskScreen } from "./Aaj.tsx";
+import { minutesToIstMidnight } from "./dash.ts";
 import { CONTESTS, fakeApi, HOME, renderLearn, SESSION, SITE, TODAY, WRONG, type FakeApi } from "./fake-api.tsx";
-import { A, D } from "./text.ts";
+import { leftText } from "./potd-card.tsx";
+import { A, D, DB } from "./text.ts";
 
 /**
  * Aaj on the learner's own day (tracker row 140, K2-1), against a fake of the
@@ -25,7 +27,7 @@ async function violations(container: Element): Promise<string[]> {
 }
 
 let api: FakeApi;
-const en = (tri: readonly [string, string, string]) => tri[0];
+const en = (tri: readonly [string]) => tri[0];
 const day = () => screen.findByRole("region", { name: "Pair with target sum" });
 const rail = () => screen.getByRole("complementary", { name: "Beside the page" });
 
@@ -34,7 +36,7 @@ beforeEach(() => {
   window.history.replaceState(null, "", `/practice/${SITE}`);
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
   window.matchMedia = vi.fn((query: string) => ({ matches: false, media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
-  // Seven in the evening, the learner's own time: only the greeting reads the clock.
+  // Seven in the evening, the learner's own time: the greeting reads the device's clock.
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(2026, 9, 27, 19, 0));
   localStorage.setItem(SESSION, "pl_good");
@@ -54,12 +56,15 @@ describe("Aaj's arithmetic", () => {
     expect(daysBetween("2026-12-18", "2026-12-16")).toBe(-2);
     expect(istDay("2026-10-26T19:00:00.000Z")).toBe("2026-10-27");
     expect(istDay("2026-10-26T18:00:00.000Z")).toBe("2026-10-26");
-    expect(greeting(9)).toBe(A.morning);
-    expect(greeting(14)).toBe(A.afternoon);
-    expect(greeting(19)).toBe(A.evening);
-    expect(longDay("2026-10-27", "hg")).toBe("Mangalvaar, 27 October");
-    expect(longDay("2026-10-27", "en")).toBe("Tuesday, 27 October");
-    expect(longDay("2026-10-27", "hi")).toBe("मंगलवार, 27 अक्टूबर");
+    expect(greeting(0)).toBe(DB.lateNight);
+    expect(greeting(4)).toBe(DB.lateNight);
+    expect(greeting(5)).toBe(A.morning[0]);
+    expect(greeting(9)).toBe(A.morning[0]);
+    expect(greeting(14)).toBe(A.afternoon[0]);
+    expect(greeting(19)).toBe(A.evening[0]);
+    expect(greetingLine(2)).toBe(DB.lateNightSub);
+    expect(greetingLine(9)).toBeNull();
+    expect(longDay("2026-10-27")).toBe("Tuesday, 27 October");
   });
 
   it("sends each task to where it is done", () => {
@@ -136,9 +141,15 @@ describe("Today, signed in", () => {
     expect(within(side).getByText("31 of the 50 problems Infosys asked lately are solved.")).toBeInTheDocument();
     expect(within(side).getByText("12")).toBeInTheDocument();
     expect(within(side).getByText("1 days off left")).toBeInTheDocument();
+    // The problem of the day is a card of its own (its screen is on in the full app), with the time left in India.
+    const potd = within(side).getByRole("region", { name: "Problem of the day" });
+    expect(within(potd).getByText("Koko eating bananas")).toBeInTheDocument();
+    expect(within(potd).getByText("Medium")).toBeInTheDocument();
+    // India's midnight is when a new one comes, whatever this device's zone.
+    expect(within(potd).getByText(leftText(minutesToIstMidnight(Date.now())))).toBeInTheDocument();
+    expect(within(potd).getByRole("link", { name: "Solve now: Koko eating bananas" })).toHaveAttribute("href", "/practice/demo/problems/koko");
     const ahead = within(side).getByRole("region", { name: "Coming up" });
-    expect(within(ahead).getByText("Koko eating bananas · Medium")).toBeInTheDocument();
-    expect(within(ahead).getByRole("link", { name: "Solve: Problem of the day" })).toHaveAttribute("href", "/practice/demo/potd");
+    expect(within(ahead).queryByText(/Koko eating bananas/)).not.toBeInTheDocument();
     expect(within(ahead).getByRole("link", { name: "Revise: 6 revision cards due" })).toHaveAttribute("href", "/practice/demo/revision");
     expect(within(ahead).getByText("Sprint 2 test")).toBeInTheDocument();
     expect(within(ahead).getByText(/3 of 12 tasks done/)).toBeInTheDocument();
@@ -192,7 +203,7 @@ describe("Today, signed in", () => {
     expect(screen.getByRole("link", { name: "Make your plan" })).toHaveAttribute("href", "/practice/demo/plan");
     expect(screen.queryByRole("region", { name: "Then" })).not.toBeInTheDocument();
     expect(screen.queryByText("2 days ahead")).not.toBeInTheDocument();
-    expect(within(rail()).getByText("Koko eating bananas · Medium")).toBeInTheDocument();
+    expect(within(rail()).getByText("Koko eating bananas")).toBeInTheDocument();
     expect(within(rail()).queryByText(/Sprint/)).not.toBeInTheDocument();
   });
 

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import type { EditorView } from "@codemirror/view";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Empty, FocusBar, PaneHead, Panes, PHONE_QUERY, useMedia, usePanes, type KitLink } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
@@ -8,15 +9,18 @@ import { argumentsOf, LANGUAGE_NAMES, memory, readCodeAnswer, starterIn } from "
 import type { Problem, Submission, TutorAnswer, Verdict } from "../practice/client.ts";
 import { ChoiceField, statementBody } from "./choice.tsx";
 import { ScreenLink, useLearn, type SahayakAbout } from "./context.tsx";
-import { Failed, Loading, Offline, SoonTag, useAiSoon, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
-import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, Sparkles, Table2 } from "./icons.tsx";
+import { Failed, Loading, Offline, SoonTag, useAiSoon, useLearnConfig, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
+import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, Sparkles, Table2, Users } from "./icons.tsx";
 import { forLanguage, type CodeLang } from "./code-language.ts";
-import { courseFromAddress, langOfCourse } from "./launch.ts";
+import { codeLangOf } from "./catalog-id.ts";
+import { courseFromAddress } from "./launch.ts";
+import { problemReturnPath, sequenceFromAddress } from "./sequence.ts";
 import { PROBLEM_SCREEN, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
 import { AI, fill, T } from "./text.ts";
 import { QuestionFigures, RichSourcesProvider, RichText, sourcesOf } from "./visuals.tsx";
+import { CodeTabStrip, CopyButton, ED, EditorSettingsButton, FullscreenButton, indentOf, ReindentButton, TestsPanel, useCodeTabs, useEditorSettings, type CodeTabs } from "./editor-tools.tsx";
 import "./learn-workspace.css";
 
 /**
@@ -48,8 +52,14 @@ import "./learn-workspace.css";
  * in place of the editor. The kit's panes (Problem | Code | Sahayak) resize
  * with the keyboard and turn into tabs on a phone; Sahayak's own panel comes
  * with K2-6 ("Fail kyun? Poochho" opens its pane already). Not shown (no
- * backend yet): the mock's smallest failing test, faster-than percentages,
- * the task timer, likes, and "report a mistake".
+ * backend yet): the mock's smallest failing test and faster-than percentages.
+ *
+ * TP1 L4b: the problem's extras (problem-extras.tsx, a chunk of its own: the
+ * chip row, predict the output, every authored hint, doubts, follow-ups, good
+ * to know, similar problems, likes, "Report a mistake", previous and next in
+ * the course, a stopwatch, the Solutions tab) and the code pane's tools
+ * (editor-tools.tsx: code tabs, copy, re-indent, settings, full screen, the
+ * Tests tab, "Guide me").
  *
  * An SQL problem (K2-7: a code problem in the language `sql`) opens in the
  * same panes: its tables (columns and types) and each example's rows, the
@@ -59,178 +69,144 @@ import "./learn-workspace.css";
  */
 
 export const LW = {
-  back: ["Back", "Wapas", "वापस"],
-  problem: ["Problem", "Problem", "प्रश्न"],
-  code: ["Code", "Code", "कोड"],
-  answer: ["Answer", "Jawab", "उत्तर"],
-  panesTabs: ["Workspace panes", "Workspace ke pane", "कार्यक्षेत्र के पैन"],
-  show: ["Show {pane}", "{pane} dikhao", "{pane} दिखाएँ"],
-  hide: ["Hide {pane}", "{pane} chhupao", "{pane} छिपाएँ"],
-  resize: ["Resize {a} and {b}", "{a} aur {b} ka size badlo", "{a} और {b} का आकार बदलें"],
-  paneToggles: ["Panes", "Pane", "पैन"],
-  tabStatement: ["Problem", "Problem", "प्रश्न"],
-  tabEditorial: ["Editorial", "Editorial", "हल"],
-  tabSubmissions: ["Submissions", "Submissions", "सबमिशन"],
-  tabNote: ["My note", "Mera note", "मेरा नोट"],
-  noteNone: ["No note on this problem yet: the one line you would want before an interview.", "Is problem par abhi note nahi: wo ek line likho jo interview se pehle chahiye.", "इस प्रश्न पर अभी नोट नहीं: वह एक पंक्ति लिखें जो इंटरव्यू से पहले चाहिए।"],
-  noteWrite: ["Write a note", "Note likho", "नोट लिखें"],
-  noteEdit: ["Edit", "Badlo", "बदलें"],
-  noteSave: ["Save", "Save karo", "सहेजें"],
-  noteCancel: ["Cancel", "Rehne do", "रहने दें"],
-  noteText: ["Your note, in Markdown", "Aapka note, Markdown me", "आपका नोट, Markdown में"],
-  noteHint: ["Saved to Notes; revision shows it with this problem. An empty note is deleted.", "Notes me save hota hai; revision me is problem ke saath dikhta hai. Khaali note mit jaata hai.", "नोट्स में सहेजा जाता है; दोहराई में इस प्रश्न के साथ दिखता है। ख़ाली नोट मिट जाता है।"],
-  noteSaved: ["Note saved.", "Note save ho gaya.", "नोट सहेजा गया।"],
-  noteSignIn: ["Sign in to keep a note on this problem", "Is problem par note ke liye sign in karo", "इस प्रश्न पर नोट के लिए साइन इन करें"],
-  easy: ["Easy", "Aasaan", "आसान"],
-  medium: ["Medium", "Medium", "मध्यम"],
-  hard: ["Hard", "Mushkil", "कठिन"],
-  solvedBy: ["Solved by {n}", "{n} ne solve kiya", "{n} ने हल किया"],
-  acceptance: ["{p}% of submissions accepted", "{p}% submissions accepted", "{p}% सबमिशन स्वीकृत"],
-  stSolved: ["Solved", "Solve kiya", "हल किया"],
-  stTried: ["Tried, not solved", "Koshish ki, solve nahi", "कोशिश की, हल नहीं"],
-  inputFormat: ["Input", "Input", "इनपुट"],
-  outputFormat: ["Output", "Output", "आउटपुट"],
-  constraints: ["Constraints", "Constraints", "सीमाएँ"],
-  example: ["Example {n}", "Example {n}", "उदाहरण {n}"],
-  input: ["Input", "Input", "इनपुट"],
-  output: ["Output", "Output", "आउटपुट"],
-  why: ["Why", "Kyun", "क्यों"],
-  hints: ["Hints", "Hints", "संकेत"],
-  hintN: ["Hint {n}", "Hint {n}", "संकेत {n}"],
-  openHint: ["Open hint {n}", "Hint {n} kholo", "संकेत {n} खोलें"],
-  free: ["free", "free", "मुफ़्त"],
-  credits: ["{n} credits", "{n} credits", "{n} क्रेडिट"],
-  hintsNote: [
-    "Each hint says a little more; the last is the worked solution. Opened hints stay here.",
-    "Har hint thoda aur batata hai; aakhri me poora hal. Khole hue hint yahin rehte hain.",
-    "हर संकेत थोड़ा और बताता है; आख़िरी में पूरा हल। खोले संकेत यहीं रहते हैं।",
-  ],
-  hintsDone: ["Every hint is open.", "Saare hint khul gaye.", "सारे संकेत खुल गए।"],
-  hintLater: [
-    "The last hint, the worked solution, opens after {n} wrong submissions.",
-    "Aakhri hint (poora hal) {n} galat submit ke baad khulta hai.",
-    "आख़िरी संकेत (पूरा हल) {n} ग़लत सबमिशन के बाद खुलता है।",
-  ],
-  hintSignIn: ["Sign in to open hints", "Hint kholne ke liye sign in karo", "संकेत खोलने के लिए साइन इन करें"],
-  noCredits: ["Not enough credits for this hint.", "Is hint ke liye credits kam hain.", "इस संकेत के लिए क्रेडिट कम हैं।"],
-  getCredits: ["Get credits on the current site", "Credits abhi wali site par lo", "क्रेडिट मौजूदा साइट पर लें"],
-  tutorClosed: ["Hints are closed while a contest with this problem runs.", "Is problem wala contest chal raha hai; tab tak hint band.", "इस प्रश्न वाली प्रतियोगिता चल रही है; तब तक संकेत बंद।"],
-  tutorOff: ["Hints are not available on this site.", "Is site par hint nahi milte.", "इस साइट पर संकेत नहीं मिलते।"],
-  editorialLocked: [
-    "The editorial opens once you solve this problem, or after {n} wrong submissions.",
-    "Editorial solve karne par khulta hai, ya {n} galat submit ke baad.",
-    "हल प्रश्न हल करने पर खुलता है, या {n} ग़लत सबमिशन के बाद।",
-  ],
-  editorialTries: ["Wrong submissions so far: {done} of {n}.", "Abhi tak galat submit: {n} me se {done}.", "अब तक ग़लत सबमिशन: {n} में से {done}।"],
-  editorialContest: ["The editorial is closed while the contest runs.", "Contest chalte waqt editorial band hai.", "प्रतियोगिता के दौरान हल बंद है।"],
-  noEditorial: ["This problem has no editorial yet.", "Is problem ka editorial abhi nahi.", "इस प्रश्न का हल अभी नहीं।"],
-  copy: ["Copy", "Copy", "कॉपी"],
-  copied: ["Copied", "Copy ho gaya", "कॉपी हुआ"],
-  noSubs: ["No submissions yet. Yours show here, newest first.", "Abhi koi submission nahi. Aapke yahan dikhenge, naya pehle.", "अभी कोई सबमिशन नहीं। आपके यहाँ दिखेंगे, नया पहले।"],
-  subsSignIn: ["Sign in to see your submissions", "Apne submissions dekhne ke liye sign in karo", "अपने सबमिशन देखने के लिए साइन इन करें"],
-  subN: ["Submission {n}", "Submission {n}", "सबमिशन {n}"],
-  testsPassed: ["{passed}/{total} tests", "{passed}/{total} test", "{passed}/{total} टेस्ट"],
-  loadCode: ["Put this code in the editor", "Ye code editor me daalo", "यह कोड एडिटर में डालें"],
-  loadConfirm: ["Replace the code in the editor with this submission's?", "Editor ka code is submission ke code se badal dein?", "एडिटर का कोड इस सबमिशन के कोड से बदल दें?"],
-  loaded: ["That submission's code is in the editor.", "Us submission ka code editor me aa gaya.", "उस सबमिशन का कोड एडिटर में आ गया।"],
-  language: ["Language", "Bhasha", "भाषा"],
+  back: ["Back"],
+  backToList: ["Back to list"],
+  problem: ["Problem"],
+  code: ["Code"],
+  answer: ["Answer"],
+  panesTabs: ["Workspace panes"],
+  show: ["Show {pane}"],
+  hide: ["Hide {pane}"],
+  resize: ["Resize {a} and {b}"],
+  paneToggles: ["Panes"],
+  tabStatement: ["Problem"],
+  tabEditorial: ["Editorial"],
+  tabSolutions: ["Solutions"],
+  tabSubmissions: ["Submissions"],
+  tabNote: ["My note"],
+  noteNone: ["No note on this problem yet: the one line you would want before an interview."],
+  noteWrite: ["Write a note"],
+  noteEdit: ["Edit"],
+  noteSave: ["Save"],
+  noteCancel: ["Cancel"],
+  noteText: ["Your note, in Markdown"],
+  noteHint: ["Saved to Notes; revision shows it with this problem. An empty note is deleted."],
+  noteSaved: ["Note saved."],
+  noteSignIn: ["Sign in to keep a note on this problem"],
+  easy: ["Easy"],
+  medium: ["Medium"],
+  hard: ["Hard"],
+  solvedBy: ["Solved by {n}"],
+  acceptance: ["{p}% of submissions accepted"],
+  stSolved: ["Solved"],
+  stTried: ["Tried, not solved"],
+  inputFormat: ["Input"],
+  outputFormat: ["Output"],
+  constraints: ["Constraints"],
+  example: ["Example {n}"],
+  input: ["Input"],
+  output: ["Output"],
+  why: ["Why"],
+  hints: ["Hints"],
+  hintN: ["Hint {n}"],
+  openHint: ["Open hint {n}"],
+  free: ["free"],
+  credits: ["{n} credits"],
+  hintsNote: ["Each hint says a little more; the last is the worked solution. Opened hints stay here."],
+  hintsDone: ["Every hint is open."],
+  hintLater: ["The last hint, the worked solution, opens after {n} wrong submissions."],
+  hintSignIn: ["Sign in to open hints"],
+  noCredits: ["Not enough credits for this hint."],
+  getCredits: ["Get credits on the current site"],
+  tutorClosed: ["Hints are closed while a contest with this problem runs."],
+  tutorOff: ["Hints are not available on this site."],
+  editorialLocked: ["The editorial opens once you solve this problem, or after {n} wrong submissions."],
+  editorialTries: ["Wrong submissions so far: {done} of {n}."],
+  editorialContest: ["The editorial is closed while the contest runs."],
+  noEditorial: ["This problem has no editorial yet."],
+  copy: ["Copy"],
+  copied: ["Copied"],
+  noSubs: ["No submissions yet. Yours show here, newest first."],
+  subsSignIn: ["Sign in to see your submissions"],
+  subN: ["Submission {n}"],
+  testsPassed: ["{passed}/{total} tests"],
+  loadCode: ["Put this code in the editor"],
+  loadConfirm: ["Replace the code in the editor with this submission's?"],
+  loaded: ["That submission's code is in the editor."],
+  language: ["Language"],
   // P35u: the time limit of the language in the Code pane, per test.
-  tl: ["TL {ms} ms", "TL {ms} ms", "TL {ms} ms"],
-  tlName: ["Time limit per test in this language: {ms} ms", "Is bhasha me har test ki time limit: {ms} ms", "इस भाषा में हर टेस्ट की समय सीमा: {ms} ms"],
-  reset: ["Back to the starter code", "Starter code par wapas", "स्टार्टर कोड पर वापस"],
-  resetConfirm: ["Replace your code with the starter code?", "Apna code hata kar starter code lagayein?", "अपना कोड हटाकर स्टार्टर कोड लगाएँ?"],
-  editor: ["Your code", "Aapka code", "आपका कोड"],
-  saved: ["Draft saved on this device", "Draft is device par save", "ड्राफ़्ट इस डिवाइस पर सहेजा"],
-  run: ["Run", "Chalao", "चलाएँ"],
-  running: ["Running…", "Chal raha hai…", "चल रहा है…"],
-  submit: ["Submit", "Submit", "जमा करें"],
-  judging: ["Judging…", "Jaanch rahe hain…", "जाँच रहे हैं…"],
-  shortcuts: ["Ctrl+Enter runs, Ctrl+' submits", "Ctrl+Enter chalata, Ctrl+' submit karta", "Ctrl+Enter चलाता, Ctrl+' जमा करता"],
-  signInToRun: ["Sign in to run and submit", "Chalane aur submit ke liye sign in karo", "चलाने और जमा करने के लिए साइन इन करें"],
-  offline: ["Offline: your code stays on this device; Run and Submit wait for the network.", "Offline: code is device par hai; Run aur Submit net ka intezaar karenge.", "ऑफ़लाइन: कोड इस डिवाइस पर है; चलाना और जमा करना नेट का इंतज़ार करेंगे।"],
-  console: ["Tests and result", "Tests aur nateeja", "टेस्ट और परिणाम"],
-  testcase: ["Testcase", "Testcase", "टेस्टकेस"],
-  result: ["Result", "Nateeja", "परिणाम"],
-  caseN: ["Case {n}", "Case {n}", "केस {n}"],
-  custom: ["Your input", "Apna input", "अपना इनपुट"],
-  customStdin: ["Input, as your program reads it", "Input, jaise program padhta hai", "इनपुट, जैसे प्रोग्राम पढ़ता है"],
-  runNote: [
-    "Run tries your code on the examples and records nothing. Submit judges it on every test.",
-    "Run code ko examples par chalata hai, kuch record nahi hota. Submit har test par jaanchta hai.",
-    "चलाएँ कोड को उदाहरणों पर चलाता है, कुछ दर्ज नहीं होता। जमा करें हर टेस्ट पर जाँचता है।",
-  ],
-  nothingYet: ["Run or submit to see the result here.", "Run ya Submit karo, nateeja yahan dikhega.", "चलाएँ या जमा करें, परिणाम यहाँ दिखेगा।"],
-  passed: ["Accepted", "Accepted", "स्वीकृत"],
-  wrong_answer: ["Wrong answer", "Galat jawab", "ग़लत उत्तर"],
-  time_limit: ["Time limit exceeded", "Time limit paar", "समय सीमा पार"],
-  memory_limit: ["Memory limit exceeded", "Memory limit paar", "मेमोरी सीमा पार"],
-  runtime_error: ["Runtime error", "Runtime error", "रनटाइम त्रुटि"],
-  output_limit: ["Output limit exceeded", "Output limit paar", "आउटपुट सीमा पार"],
-  checker_error: ["Could not be checked", "Jaancha nahi ja saka", "जाँचा नहीं जा सका"],
-  compile_error: ["Compile error", "Compile error", "कंपाइल त्रुटि"],
-  ran: ["Ran", "Chal gaya", "चल गया"],
-  verdictOther: ["Not accepted", "Accepted nahi", "स्वीकृत नहीं"],
-  passedOf: ["{passed} of {total} tests pass", "{total} me se {passed} test pass", "{total} में से {passed} टेस्ट पास"],
-  examplesPass: ["{passed} of {total} examples pass", "{total} me se {passed} examples pass", "{total} में से {passed} उदाहरण पास"],
-  testN: ["Test {n}", "Test {n}", "टेस्ट {n}"],
-  hiddenTestN: ["Test {n} (hidden)", "Test {n} (chhupa)", "टेस्ट {n} (छिपा)"],
-  failingTest: ["The first failing test: test {n}", "Pehla fail test: test {n}", "पहला फ़ेल टेस्ट: टेस्ट {n}"],
-  hiddenNote: [
-    "This test is hidden: its input is not shown, so no answer can be fitted to it.",
-    "Ye test chhupa hai: iska input nahi dikhta, taaki jawab us par fit na kiya ja sake.",
-    "यह टेस्ट छिपा है: इसका इनपुट नहीं दिखता, ताकि उत्तर उस पर फ़िट न किया जा सके।",
-  ],
-  stoppedFailures: [
-    "The judge stops at the first failing test: the tests after it were not run.",
-    "Judge pehle fail test par ruk jaata hai: uske baad ke tests nahi chale.",
-    "जज पहले फ़ेल टेस्ट पर रुक जाता है: उसके बाद के टेस्ट नहीं चले।",
-  ],
-  stoppedWall: [
-    "Not run: every test before it passed, but the judge's time for one submission ran out first. A faster program passes.",
-    "Nahi chala: isse pehle ke sab tests pass hue, par ek submission ke liye judge ka samay pehle khatam ho gaya. Tez program pass hoga.",
-    "नहीं चला: इससे पहले के सब टेस्ट पास हुए, पर एक सबमिशन के लिए जज का समय पहले ख़त्म हो गया। तेज़ प्रोग्राम पास होगा।",
-  ],
-  yours: ["Yours", "Aapka", "आपका"],
-  expected: ["Expected", "Sahi", "सही"],
-  printed: ["Printed", "Print kiya", "प्रिंट किया"],
-  stderr: ["Errors", "Errors", "त्रुटियाँ"],
-  checker: ["The checker says", "Checker kehta hai", "चेकर कहता है"],
-  noOutput: ["(nothing)", "(kuch nahi)", "(कुछ नहीं)"],
-  timeUsed: ["{ms} ms", "{ms} ms", "{ms} ms"],
-  askWhy: ["Why does it fail? Ask", "Fail kyun? Poochho", "फ़ेल क्यों? पूछें"],
-  readEditorial: ["Read the editorial", "Editorial padho", "हल पढ़ें"],
-  coins: ["+{n} coins", "+{n} coins", "+{n} सिक्के"],
-  firstSolve: ["Your first solve of this problem.", "Is problem ka aapka pehla solve.", "इस प्रश्न का आपका पहला हल।"],
-  busy: ["The judge could not run this just now. Your code is safe here; try again in a minute.", "Judge abhi ise chala nahi paya. Code yahan safe hai; ek minute baad phir koshish karo.", "जज अभी इसे चला नहीं पाया। कोड यहाँ सुरक्षित है; एक मिनट बाद फिर कोशिश करें।"],
-  queued: ["No network: the submission is kept on this device and goes when you are online.", "Net nahi: submission is device par rakha, online hote hi jayega.", "नेट नहीं: सबमिशन इस डिवाइस पर रखा है, ऑनलाइन होते ही जाएगा।"],
-  yourAnswer: ["Your answer", "Aapka jawab", "आपका उत्तर"],
-  correct: ["Correct", "Sahi", "सही"],
-  incorrect: ["Not correct", "Sahi nahi", "सही नहीं"],
-  notFoundTitle: ["No problem at this address", "Is pate par koi problem nahi", "इस पते पर कोई प्रश्न नहीं"],
-  notFoundBody: ["It may have been moved or taken down. Practice has every problem.", "Shayad hata ya badal diya gaya. Abhyas me har problem hai.", "शायद हटा या बदल दिया गया। अभ्यास में हर प्रश्न है।"],
-  toProblems: ["Open Practice", "Abhyas kholo", "अभ्यास खोलें"],
+  tl: ["TL {ms} ms"],
+  tlName: ["Time limit per test in this language: {ms} ms"],
+  reset: ["Back to the starter code"],
+  resetConfirm: ["Replace your code with the starter code?"],
+  editor: ["Your code"],
+  saved: ["Draft saved on this device"],
+  run: ["Run"],
+  running: ["Running…"],
+  submit: ["Submit"],
+  judging: ["Judging…"],
+  shortcuts: ["Ctrl+Enter runs, Ctrl+' submits"],
+  signInToRun: ["Sign in to run and submit"],
+  offline: ["Offline: your code stays on this device; Run and Submit wait for the network."],
+  console: ["Tests and result"],
+  testcase: ["Testcase"],
+  result: ["Result"],
+  caseN: ["Case {n}"],
+  custom: ["Your input"],
+  customStdin: ["Input, as your program reads it"],
+  runNote: ["Run tries your code on the examples and records nothing. Submit judges it on every test."],
+  nothingYet: ["Run or submit to see the result here."],
+  passed: ["Accepted"],
+  wrong_answer: ["Wrong answer"],
+  time_limit: ["Time limit exceeded"],
+  memory_limit: ["Memory limit exceeded"],
+  runtime_error: ["Runtime error"],
+  output_limit: ["Output limit exceeded"],
+  checker_error: ["Could not be checked"],
+  compile_error: ["Compile error"],
+  ran: ["Ran"],
+  verdictOther: ["Not accepted"],
+  passedOf: ["{passed} of {total} tests pass"],
+  examplesPass: ["{passed} of {total} examples pass"],
+  testN: ["Test {n}"],
+  hiddenTestN: ["Test {n} (hidden)"],
+  failingTest: ["The first failing test: test {n}"],
+  hiddenNote: ["This test is hidden: its input is not shown, so no answer can be fitted to it."],
+  stoppedFailures: ["The judge stops at the first failing test: the tests after it were not run."],
+  stoppedWall: ["Not run: every test before it passed, but the judge's time for one submission ran out first. A faster program passes."],
+  yours: ["Yours"],
+  expected: ["Expected"],
+  printed: ["Printed"],
+  stderr: ["Errors"],
+  checker: ["The checker says"],
+  noOutput: ["(nothing)"],
+  timeUsed: ["{ms} ms"],
+  askWhy: ["Why does it fail? Ask"],
+  readEditorial: ["Read the editorial"],
+  coins: ["+{n} coins"],
+  firstSolve: ["Your first solve of this problem."],
+  busy: ["The judge could not run this just now. Your code is safe here; try again in a minute."],
+  queued: ["No network: the submission is kept on this device and goes when you are online."],
+  yourAnswer: ["Your answer"],
+  correct: ["Correct"],
+  incorrect: ["Not correct"],
+  notFoundTitle: ["No problem at this address"],
+  notFoundBody: ["It may have been moved or taken down. Practice has every problem."],
+  toProblems: ["Open Practice"],
   // SQL (K2-7)
-  query: ["Query", "Query", "क्वेरी"],
-  queryEditor: ["Your query", "Aapki query", "आपकी क्वेरी"],
-  queryError: ["Query error", "Query me error", "क्वेरी में त्रुटि"],
-  tables: ["Tables", "Tables", "तालिकाएँ"],
-  tablesNote: [
-    "Each test makes these tables afresh, with rows of its own; your query runs on SQLite.",
-    "Har test ye tables nayi banata hai, apni rows ke saath; query SQLite par chalti hai.",
-    "हर टेस्ट ये तालिकाएँ नए सिरे से बनाता है, अपनी पंक्तियों के साथ; क्वेरी SQLite पर चलती है।",
-  ],
-  rowsOut: ["Result", "Nateeja", "परिणाम"],
-  customTables: ["Your tables", "Apni tables", "अपनी तालिकाएँ"],
-  customSql: ["Your tables, as the SQL that makes and fills them", "Apni tables, unhe banane aur bharne wali SQL", "अपनी तालिकाएँ, उन्हें बनाने और भरने वाली SQL"],
-  sqlRunNote: [
-    "Run tries your query on the examples' tables and records nothing. Submit judges it on every test's tables, the hidden ones too.",
-    "Run query ko examples ki tables par chalata hai, kuch record nahi hota. Submit har test ki tables par jaanchta hai, chhupe test bhi.",
-    "चलाएँ क्वेरी को उदाहरणों की तालिकाओं पर चलाता है, कुछ दर्ज नहीं होता। जमा करें हर टेस्ट की तालिकाओं पर जाँचता है, छिपे टेस्ट भी।",
-  ],
+  query: ["Query"],
+  queryEditor: ["Your query"],
+  queryError: ["Query error"],
+  tables: ["Tables"],
+  tablesNote: ["Each test makes these tables afresh, with rows of its own; your query runs on SQLite."],
+  rowsOut: ["Result"],
+  customTables: ["Your tables"],
+  customSql: ["Your tables, as the SQL that makes and fills them"],
+  sqlRunNote: ["Run tries your query on the examples' tables and records nothing. Submit judges it on every test's tables, the hidden ones too."],
 } as const satisfies Record<string, Tri>;
 
 type Pane = "stmt" | "code" | "ai";
-type Side = "statement" | "editorial" | "submissions" | "note";
+type Side = "statement" | "editorial" | "solutions" | "submissions" | "note";
 
 const Play = icon("play", <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />);
 const Send = icon(
@@ -294,6 +270,20 @@ const SqlCompare = lazy(() => sqlChunk().then((m) => ({ default: m.SqlCompare })
 /** An SQL problem: a code problem in the language `sql`. */
 export const isSql = (question: CandidateQuestion): boolean => question.kind === "code" && question.language === "sql";
 
+/**
+ * A problem's extras (TP1 L4b), a chunk of their own: the chip row, predict the output, every authored hint, the
+ * statement's closing sections and foot, and the focus bar's middle (the course's order, a stopwatch).
+ */
+const extrasChunk = () => import("./problem-extras.tsx");
+const ExtrasChips = lazy(() => extrasChunk().then((m) => ({ default: m.ExtrasChips })));
+const Predict = lazy(() => extrasChunk().then((m) => ({ default: m.Predict })));
+const AuthoredHints = lazy(() => extrasChunk().then((m) => ({ default: m.AuthoredHints })));
+const ExtrasSections = lazy(() => extrasChunk().then((m) => ({ default: m.ExtrasSections })));
+const StatementFoot = lazy(() => extrasChunk().then((m) => ({ default: m.StatementFoot })));
+const ProblemCenter = lazy(() => extrasChunk().then((m) => ({ default: m.ProblemCenter })));
+const Solutions = lazy(() => extrasChunk().then((m) => ({ default: m.Solutions })));
+const EditorialExtras = lazy(() => extrasChunk().then((m) => ({ default: m.EditorialExtras })));
+
 /** Sahayak's panel (K2-6), the shell's own chunk: loaded when its pane first opens. */
 const SahayakPanel = lazy(() => import("./LearnSahayak.tsx").then((m) => ({ default: m.SahayakPanel })));
 /** The editorial's short form, from the editorial page's chunk (LearnEditorial.tsx): fetched when the tab opens. */
@@ -308,13 +298,6 @@ export function loadDraft(site: string, slug: string): string {
     return "";
   }
 }
-function saveDraft(site: string, slug: string, value: string): void {
-  try {
-    localStorage.setItem(draftKey(site, slug), value);
-  } catch {
-    // A private window: the draft lasts this page.
-  }
-}
 
 /**
  * The code language of the course the problem was opened in (`?course=`,
@@ -322,13 +305,8 @@ function saveDraft(site: string, slug: string, value: string): void {
  * it, and its editorial shows that language's code only (`forLanguage`). The
  * picker still offers every language the problem has.
  */
-const useCourseLang = (): CodeLang | null => useState(() => langOfCourse(courseFromAddress()))[0];
+const useCourseLang = (): CodeLang | null => useState(() => codeLangOf(courseFromAddress()))[0];
 
-/** Where signing in comes back to: the problem, in the course it was opened in. */
-const problemNext = (slug: string): string => {
-  const course = courseFromAddress();
-  return `problems/${slug}${course === null ? "" : `?course=${course}`}`;
-};
 
 /** A verdict's name: the judge's statuses, and a word for any it may add later; on SQL a runtime error is the query's. */
 export const verdictWord = (status: string, sql = false): Tri =>
@@ -362,15 +340,20 @@ export interface WorkspaceProps {
 export function Workspace({ slug, more, back, ai, setAi }: WorkspaceProps) {
   const { t, href, go } = useLearn();
   const problem = useProblem(slug);
+  // Opened from a sheet's Focus mode (`?seq=<sheet>`, sequence.ts; TP1 L2b): "Back to list", to that sheet.
+  const [seq] = useState(sequenceFromAddress);
+  const to = seq === null ? back : `sheet/${seq}`;
   const backLink: KitLink = {
-    href: href(back),
-    label: t(LW.back),
+    href: href(to),
+    label: t(seq === null ? LW.back : LW.backToList),
     onNavigate: (event) => {
       event.preventDefault();
-      go(back);
+      go(to);
     },
   };
-  const bar = (title: string, sub?: string, right?: ReactNode) => <FocusBar back={backLink} title={title} {...(sub === undefined ? {} : { sub })} right={right} more={more} />;
+  const bar = (title: string, sub?: string, right?: ReactNode, center?: ReactNode) => (
+    <FocusBar back={backLink} title={title} {...(sub === undefined ? {} : { sub })} {...(center === undefined ? {} : { center })} right={right} more={more} />
+  );
   if (problem.data === undefined) {
     let body: ReactNode;
     if (waitingForNetwork(problem)) body = <Offline waiting />;
@@ -408,7 +391,7 @@ function Loaded({
 }: {
   readonly problem: Problem;
   readonly refetch: () => unknown;
-  readonly bar: (title: string, sub?: string, right?: ReactNode) => ReactNode;
+  readonly bar: (title: string, sub?: string, right?: ReactNode, center?: ReactNode) => ReactNode;
   readonly ai: boolean;
   readonly setAi: (open: boolean) => void;
 }) {
@@ -416,12 +399,11 @@ function Loaded({
   const panes = usePanes<"stmt" | "code">({ stmt: true, code: true });
   const [phoneTab, setPhoneTab] = useState<Pane>("code");
   const [side, setSide] = useState<Side>("statement");
-  const [value, setValue] = useState(() => loadDraft(site, problem.slug));
+  // The draft on this device: code tabs, each its own (editor-tools.tsx); one tab is the draft as it always was.
+  const tabs = useCodeTabs(site, problem.slug);
+  const value = tabs.value;
+  const change = tabs.change;
   const preferred = useCourseLang();
-  const change = (next: string) => {
-    setValue(next);
-    saveDraft(site, problem.slug, next);
-  };
   // "Fail kyun? Poochho": Sahayak opens on the learner's last verdict, until its pane closes.
   const [why, setWhy] = useState(false);
   const open = { ...panes.open, ai };
@@ -432,6 +414,12 @@ function Loaded({
   const toggle = (id: Pane) => (id === "ai" ? (ai ? closeAi() : setAi(true)) : panes.toggle(id));
   const openAi = () => {
     setWhy(true);
+    setAi(true);
+    setPhoneTab("ai");
+  };
+  // "Guide me": Sahayak on the problem as it stands, not on a verdict.
+  const guide = () => {
+    setWhy(false);
     setAi(true);
     setPhoneTab("ai");
   };
@@ -466,7 +454,8 @@ function Loaded({
     </span>
   );
   const icons: Record<Pane, ReactNode> = { stmt: <FileText />, code: sql ? <Database /> : <CodeXml />, ai: <Sparkles /> };
-  const sub = [t(LW[problem.difficulty]), ...problem.tags.slice(0, 2)].join(" · ");
+  const { config } = useLearnConfig();
+  const sub = [config.levelNames[problem.difficulty], ...problem.tags.slice(0, 2)].join(" · ");
   const toggles = (
     <div className="lw-toggles" role="group" aria-label={t(LW.paneToggles)}>
       {(["stmt", "code", "ai"] as const).map((id) => (
@@ -480,7 +469,14 @@ function Loaded({
   );
   const page = (
     <div className="lw">
-      {bar(problem.title, sub, toggles)}
+      {bar(
+        problem.title,
+        sub,
+        toggles,
+        <Suspense fallback={null}>
+          <ProblemCenter slug={problem.slug} />
+        </Suspense>,
+      )}
       <Panes<Pane>
         className="lw-panes"
         open={open}
@@ -506,7 +502,16 @@ function Loaded({
             weight: 0.42,
             min: 380,
             content: code ? (
-              <CodePane problem={problem} question={problem.question as CandidateCodeQuestion} preferred={preferred} value={value} onChange={change} onClose={() => panes.toggle("code")} onAskWhy={openAi} onEditorial={() => setSide("editorial")} />
+              <CodePane
+                problem={problem}
+                question={problem.question as CandidateCodeQuestion}
+                preferred={preferred}
+                tabs={tabs}
+                onClose={() => panes.toggle("code")}
+                onAskWhy={openAi}
+                onGuide={guide}
+                onEditorial={() => setSide("editorial")}
+              />
             ) : (
               <AnswerPane problem={problem} value={value} onChange={change} onClose={() => panes.toggle("code")} onAskWhy={openAi} onEditorial={() => setSide("editorial")} />
             ),
@@ -540,12 +545,21 @@ function ProblemPane({
   const submissions = useSubmissions(signedIn ? problem.slug : null);
   // The statement's reading language: `EN | HG` in the pane's head; on a phone, where the head is the tabs', atop the statement (as the mock).
   const phone = useMedia(PHONE_QUERY);
+  // Other learners' solutions: a tab only while the site has them on (Learn settings; off by default), and only for
+  // code (the API shares and lists code only; a choice problem has nothing to share).
+  const { config } = useLearnConfig();
+  const peers = config.peerSolutions === "on" && problem.question.kind === "code";
   const tabs: readonly [Side, Tri, ReactNode][] = [
     ["statement", LW.tabStatement, <FileText key="i" />],
     ["editorial", LW.tabEditorial, <BookOpen key="i" />],
+    ...(peers ? [["solutions", LW.tabSolutions, <Users key="i" />] satisfies [Side, Tri, ReactNode]] : []),
     ["submissions", LW.tabSubmissions, null],
     ["note", LW.tabNote, null],
   ];
+  // The site turned them off while the tab was open: back to the statement.
+  useEffect(() => {
+    if (!peers && side === "solutions") setSide("statement");
+  }, [peers, side, setSide]);
   const count = submissions.data?.length ?? 0;
   const onKey = (event: KeyboardEvent, index: number) => {
     const to = event.key === "ArrowRight" ? (index + 1) % tabs.length : event.key === "ArrowLeft" ? (index - 1 + tabs.length) % tabs.length : null;
@@ -584,7 +598,11 @@ function ProblemPane({
           <Statement problem={problem} langSwitch={phone} />
         ) : side === "editorial" ? (
           <Editorial problem={problem} failures={(submissions.data ?? []).filter((s) => s.status !== "passed").length} />
-        ) : side === "submissions" ? (
+        ) : side === "solutions" && peers ? (
+          <Suspense fallback={<Loading shape="list" />}>
+            <Solutions problem={problem} />
+          </Suspense>
+        ) : side === "submissions" || side === "solutions" ? (
           <Submissions problem={problem} onLoad={onLoad} />
         ) : (
           <ProblemNote slug={problem.slug} />
@@ -596,6 +614,7 @@ function ProblemPane({
 
 function Statement({ problem, langSwitch = false }: { readonly problem: Problem; readonly langSwitch?: boolean }) {
   const { t } = useLearn();
+  const { config } = useLearnConfig();
   const q = problem.question;
   const copy = { label: t(LW.copy), done: t(LW.copied) };
   const percent = problem.acceptance === null ? null : Math.round(problem.acceptance * 100);
@@ -605,7 +624,7 @@ function Statement({ problem, langSwitch = false }: { readonly problem: Problem;
         {problem.title}
       </h2>
       <div className="lw-meta">
-        <span className={`ln-badge lw-lvl lw-lvl-${problem.difficulty}`}>{t(LW[problem.difficulty])}</span>
+        <span className={`ln-badge lw-lvl lw-lvl-${problem.difficulty}`}>{config.levelNames[problem.difficulty]}</span>
         {problem.status === "solved" ? (
           <span className="ln-badge ln-tone-tick">
             <CircleCheck aria-hidden="true" />
@@ -624,13 +643,30 @@ function Statement({ problem, langSwitch = false }: { readonly problem: Problem;
           {percent === null ? null : ` · ${fill(t(LW.acceptance), { p: percent })}`}
         </span>
       </div>
+      <Suspense fallback={null}>
+        <ExtrasChips problem={problem} />
+      </Suspense>
       {langSwitch ? <TextLangSwitch compact languages={problem.textLanguages} served={problem.textLanguage} /> : null}
       <div className="ln-md" data-content lang={langOf(problem.textLanguage)}>
         <RichText source={statementBody(q.stem, problem.title)} copy={copy} />
         <QuestionFigures images={q.images} />
       </div>
       {q.kind === "code" ? <CodeSections question={q} /> : null}
-      <Hints problem={problem} />
+      <Suspense fallback={null}>
+        <Predict problem={problem} />
+      </Suspense>
+      {/* A server with TP1 sends every authored hint, free; one before it, the tutor's ladder. */}
+      {problem.hints === undefined ? (
+        <Hints problem={problem} />
+      ) : (
+        <Suspense fallback={null}>
+          <AuthoredHints problem={problem} />
+        </Suspense>
+      )}
+      <Suspense fallback={null}>
+        <ExtrasSections problem={problem} />
+        <StatementFoot problem={problem} />
+      </Suspense>
     </div>
   );
 }
@@ -728,7 +764,7 @@ function Input({ question, input }: { readonly question: CandidateCodeQuestion; 
 }
 
 function Hints({ problem }: { readonly problem: Problem }) {
-  const { t, site, lang } = useLearn();
+  const { t, site } = useLearn();
   const { signedIn, client } = useLearnData();
   const online = useOnline();
   const queryClient = useQueryClient();
@@ -739,7 +775,7 @@ function Hints({ problem }: { readonly problem: Problem }) {
   const hint = useMutation({
     mutationFn: (): Promise<TutorAnswer> => {
       const draft = readCodeAnswer(loadDraft(site, problem.slug), problem.question.kind === "code" ? (problem.question as CandidateCodeQuestion) : CODELESS, preferred);
-      return client.hint(problem.slug, lang === "hi" ? "hi" : "en", problem.question.kind === "code" && draft.source.trim() !== "" ? draft : undefined);
+      return client.hint(problem.slug, "en", problem.question.kind === "code" && draft.source.trim() !== "" ? draft : undefined);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["practice", site, "prep"] }),
   });
@@ -755,7 +791,7 @@ function Hints({ problem }: { readonly problem: Problem }) {
       <section className="lw-hints" aria-labelledby={`${id}-h`}>
         {head}
         <p className="ln-faint lw-small">
-          <ScreenLink to={`signin?next=${encodeURIComponent(problemNext(problem.slug))}`}>{t(LW.hintSignIn)}</ScreenLink>
+          <ScreenLink to={`signin?next=${encodeURIComponent(problemReturnPath(problem.slug))}`}>{t(LW.hintSignIn)}</ScreenLink>
         </p>
       </section>
     );
@@ -847,20 +883,21 @@ function Editorial({ problem, failures }: { readonly problem: Problem; readonly 
   }
   return (
     <Suspense fallback={<Loading />}>
+      <EditorialExtras problem={problem} />
       <EditorialBrief problem={problem} editorial={editorial} />
     </Suspense>
   );
 }
 
 function Submissions({ problem, onLoad }: { readonly problem: Problem; readonly onLoad: (value: string) => void }) {
-  const { t, lang, notify } = useLearn();
+  const { t, notify } = useLearn();
   const { signedIn } = useLearnData();
   const list = useSubmissions(signedIn ? problem.slug : null);
   const [open, setOpen] = useState<string | null>(null);
   if (!signedIn) {
     return (
       <p className="lw-pad">
-        <ScreenLink to={`signin?next=${encodeURIComponent(problemNext(problem.slug))}`} className="ln-btn ln-btn-pri">
+        <ScreenLink to={`signin?next=${encodeURIComponent(problemReturnPath(problem.slug))}`} className="ln-btn ln-btn-pri">
           {t(LW.subsSignIn)}
         </ScreenLink>
       </p>
@@ -870,7 +907,7 @@ function Submissions({ problem, onLoad }: { readonly problem: Problem; readonly 
   if (list.isPending) return <Loading shape="list" />;
   if (list.isError) return <Failed error={list.error} onRetry={() => void list.refetch()} retrying={list.isFetching} headingLevel={3} />;
   if (list.data.length === 0) return <Empty icon={<Send />} title={t(LW.noSubs)} headingLevel={3} />;
-  const when = new Intl.DateTimeFormat(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const when = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const code = problem.question.kind === "code";
   const sql = isSql(problem.question);
   return (
@@ -947,7 +984,7 @@ function ProblemNote({ slug }: { readonly slug: string }) {
   if (!signedIn) {
     return (
       <p className="lw-pad">
-        <ScreenLink to={`signin?next=${encodeURIComponent(problemNext(slug))}`} className="ln-btn ln-btn-pri">
+        <ScreenLink to={`signin?next=${encodeURIComponent(problemReturnPath(slug))}`} className="ln-btn ln-btn-pri">
           {t(LW.noteSignIn)}
         </ScreenLink>
       </p>
@@ -1023,23 +1060,26 @@ function CodePane({
   problem,
   question,
   preferred,
-  value,
-  onChange,
+  tabs,
   onClose,
   onAskWhy,
+  onGuide,
   onEditorial,
 }: {
   readonly problem: Problem;
   readonly question: CandidateCodeQuestion;
   /** The language to open in with no draft: the course's (`useCourseLang`), when the problem offers it. */
   readonly preferred: string | null;
-  readonly value: string;
-  readonly onChange: (value: string) => void;
+  /** The code tabs; Run and Submit take the one in front. */
+  readonly tabs: CodeTabs;
   readonly onClose: () => void;
   readonly onAskWhy: () => void;
+  readonly onGuide: () => void;
   readonly onEditorial: () => void;
 }) {
   const { t, theme, site } = useLearn();
+  const value = tabs.value;
+  const onChange = tabs.change;
   const { signedIn, client } = useLearnData();
   const online = useOnline();
   const queryClient = useQueryClient();
@@ -1048,7 +1088,13 @@ function CodePane({
   const sql = isSql(question);
   // The time limit of the language chosen (P35u): its own, else the problem's (limitsFor, as the judge reads it).
   const tl = limitsFor(question.limits, language).timeMs;
-  const [tab, setTab] = useState<"testcase" | "result">("testcase");
+  const [tab, setTab] = useState<"testcase" | "result" | "tests">("testcase");
+  // The Tests tab: the last Run on the examples, the last Submit's verdict.
+  const [lastRun, setLastRun] = useState<RunOutcome | null>(null);
+  const [lastVerdict, setLastVerdict] = useState<Verdict | null>(null);
+  const editorView = useRef<EditorView | null>(null);
+  const editorBox = useRef<HTMLDivElement>(null);
+  const [settings, setSettings] = useEditorSettings();
   const [picked, setPicked] = useState<number | "custom">(question.samples.length > 0 ? 0 : "custom");
   const [custom, setCustom] = useState(question.samples[0]?.input ?? "");
   const [shown, setShown] = useState<Shown | null>(null);
@@ -1058,13 +1104,17 @@ function CodePane({
   const run = useMutation({
     mutationFn: () => client.run(problem.slug, language, source, picked === "custom" ? custom : undefined),
     onMutate: () => setTab("result"),
-    onSuccess: (outcome) => setShown({ kind: "run", outcome, custom: picked === "custom" }),
+    onSuccess: (outcome) => {
+      setShown({ kind: "run", outcome, custom: picked === "custom" });
+      if (picked !== "custom") setLastRun(outcome);
+    },
   });
   const submit = useMutation({
     mutationFn: () => client.submit(problem.slug, source, language),
     onMutate: () => setTab("result"),
     onSuccess: async (verdict) => {
       setShown({ kind: "submit", verdict });
+      setLastVerdict(verdict);
       await queryClient.invalidateQueries({ queryKey: ["practice", site] });
     },
   });
@@ -1097,9 +1147,10 @@ function CodePane({
   const plain = (
     <textarea className="lw-plain" aria-label={t(sql ? LW.queryEditor : LW.editor)} spellCheck={false} value={source} onChange={(event) => write({ language, source: event.target.value })} />
   );
-  const tabs = [
-    ["testcase", LW.testcase],
-    ["result", LW.result],
+  const consoleTabs = [
+    ["testcase", t(LW.testcase)],
+    ["result", t(LW.result)],
+    ["tests", ED.tests],
   ] as const;
   const trouble_ = failed === null ? null : trouble(failed);
   return (
@@ -1130,17 +1181,38 @@ function CodePane({
         <button type="button" className="ln-icon-btn ln-sm" onClick={reset} aria-label={t(LW.reset)} title={t(LW.reset)}>
           <RotateCcw aria-hidden="true" />
         </button>
+        <CopyButton source={source} />
+        {sql ? null : <ReindentButton view={editorView} />}
+        <EditorSettingsButton settings={settings} onChange={setSettings} />
+        <FullscreenButton inside={editorBox} />
       </PaneHead>
-      <div className="lw-editor" data-content>
+      {/* SQL keeps its one query (K2-7); code gets tabs, each a draft of its own. */}
+      {sql ? null : <CodeTabStrip tabs={tabs} panel={`${id}-editor`} />}
+      <div className="lw-editor" data-content ref={editorBox} id={`${id}-editor`} {...(sql ? {} : { role: "tabpanel", "aria-label": fill(ED.tabN, { n: tabs.active + 1 }) })}>
         <Suspense fallback={plain}>
-          <CodeEditor value={source} language={language} label={t(sql ? LW.queryEditor : LW.editor)} disabled={false} onChange={(next) => write({ language, source: next })} dark={theme === "dark"} completion onRunShortcut={doRun} onSubmitShortcut={doSubmit} />
+          <CodeEditor
+            value={source}
+            language={language}
+            label={t(sql ? LW.queryEditor : LW.editor)}
+            disabled={false}
+            onChange={(next) => write({ language, source: next })}
+            dark={theme === "dark"}
+            completion
+            onRunShortcut={doRun}
+            onSubmitShortcut={doSubmit}
+            fontSize={settings.fontSize}
+            tabSize={settings.tabSize ?? indentOf(source)}
+            onReady={(view) => {
+              editorView.current = view;
+            }}
+          />
         </Suspense>
       </div>
       <section className="lw-console" aria-label={t(LW.console)}>
         <div className="lw-console-tabs" role="tablist" aria-label={t(LW.console)}>
-          {tabs.map(([name, label]) => (
+          {consoleTabs.map(([name, label]) => (
             <button key={name} type="button" role="tab" id={`${id}-${name}`} aria-selected={tab === name} aria-controls={`${id}-console`} className={tab === name ? "lw-tab lw-on" : "lw-tab"} onClick={() => setTab(name)}>
-              {t(label)}
+              {label}
             </button>
           ))}
         </div>
@@ -1167,6 +1239,8 @@ function CodePane({
               )}
               <p className="ln-faint lw-small">{t(sql ? LW.sqlRunNote : LW.runNote)}</p>
             </>
+          ) : tab === "tests" ? (
+            <TestsPanel samples={question.samples.length} run={lastRun} verdict={lastVerdict} word={(status) => t(verdictWord(status, sql))} />
           ) : busy ? (
             <p className="ln-faint" role="status">
               {run.isPending ? t(LW.running) : t(LW.judging)}
@@ -1200,6 +1274,11 @@ function CodePane({
         {signedIn ? (
           <>
             <span className="ln-faint lw-small lw-keys">{t(LW.shortcuts)}</span>
+            <button type="button" className="ln-btn ln-btn-sm ln-btn-ai" onClick={onGuide} aria-keyshortcuts="Control+J">
+              <Sparkles aria-hidden="true" />
+              {ED.guide}
+              <SoonTag />
+            </button>
             <button type="button" className="ln-btn ln-btn-sm" disabled={!canAct} onClick={doRun} aria-keyshortcuts="Control+Enter">
               <Play aria-hidden="true" />
               {run.isPending ? t(LW.running) : t(LW.run)}
@@ -1210,7 +1289,7 @@ function CodePane({
             </button>
           </>
         ) : (
-          <ScreenLink to={`signin?next=${encodeURIComponent(problemNext(problem.slug))}`} className="ln-btn ln-btn-sm ln-btn-pri">
+          <ScreenLink to={`signin?next=${encodeURIComponent(problemReturnPath(problem.slug))}`} className="ln-btn ln-btn-sm ln-btn-pri">
             {t(LW.signInToRun)}
           </ScreenLink>
         )}
@@ -1490,7 +1569,7 @@ function AnswerPane({
             {submit.isPending ? t(LW.judging) : t(LW.submit)}
           </button>
         ) : (
-          <ScreenLink to={`signin?next=${encodeURIComponent(problemNext(problem.slug))}`} className="ln-btn ln-btn-sm ln-btn-pri">
+          <ScreenLink to={`signin?next=${encodeURIComponent(problemReturnPath(problem.slug))}`} className="ln-btn ln-btn-sm ln-btn-pri">
             {t(LW.signInToRun)}
           </ScreenLink>
         )}

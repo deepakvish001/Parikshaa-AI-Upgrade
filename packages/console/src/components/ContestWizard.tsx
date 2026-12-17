@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Search } from "lucide-react";
 import { Dialog, useToast } from "@parikshaa/brand/ui";
@@ -22,7 +22,8 @@ import { Banner, PageActions, PageStatus, SkeletonRows } from "./kit.tsx";
 import { Checklist, ContestStateBadge, failureText, Gate, ist, lengthOf, NEEDS, plural, PRESET_LINES, PRESET_WORDS, ScheduleRefusal, type ContestCan, type ContestRules } from "./Contests.tsx";
 
 /**
- * Setting a contest up (docs/learn/CONTEST.md §2.2, §3.3 A2): six steps, each checked as it is filled, saved as a draft
+ * Setting a contest up (docs/learn/CONTEST.md §2.2, §3.3 A2): four steps (Basics with who may enter, Problems, Rules &
+ * proctoring with scoring folded under its defaults, Review & schedule), each checked as it is filled, saved as a draft
  * at any point, and scheduled from the last one by a person with two-step sign-in. Every time is entered and shown in
  * IST. The proctoring step starts from a level and lets each field change; it shows what the candidate's notice will
  * say and what will happen by itself, so nothing proctoring does comes as a surprise to anyone.
@@ -30,18 +31,22 @@ import { Checklist, ContestStateBadge, failureText, Gate, ist, lengthOf, NEEDS, 
  * The phone camera (Maximum, lane C7) is on since the lanes were joined (§8.1): Standard, Strict, Maximum, or a mix.
  */
 
+// contest CB (MCQs): its own chunk, loaded on the Problems step.
+const McqStep = lazy(() => import("./ContestMcqStep.tsx").then((m) => ({ default: m.McqStep })));
+
 /** The phone as a second camera (lane C7): on now that it ships; false shows Maximum and the phone as "Soon". */
 export const THIRD_EYE_READY = true;
 
 const STEPS = [
   { id: "basics", label: "Basics" },
   { id: "problems", label: "Problems" },
-  { id: "rules", label: "Rules & scoring" },
-  { id: "proctoring", label: "Proctoring" },
-  { id: "eligibility", label: "Eligibility & registration" },
+  { id: "rules", label: "Rules & proctoring" },
   { id: "review", label: "Review & schedule" },
 ] as const;
 type Step = (typeof STEPS)[number]["id"];
+/** The parts the steps hold: Basics holds who may enter; Rules holds scoring and proctoring. */
+type Part = "basics" | "scoring" | "proctoring" | "eligibility";
+const PARTS: Readonly<Record<Step, readonly Part[]>> = { basics: ["basics", "eligibility"], problems: [], rules: ["proctoring", "scoring"], review: [] };
 
 /** The judge's languages a contest may allow (core CODE_LANGUAGES but SQL; see ContestRules on why not imported). */
 export const CONTEST_LANGUAGES: readonly string[] = ["cpp", "c", "java", "python", "javascript"];
@@ -194,6 +199,10 @@ type Problems = Partial<Record<string, string>>;
 
 /** What is wrong with each step, field by field: empty when the step is whole. */
 export function stepProblems(f: Form, step: Step, rules: ContestRules, now = Date.now()): Problems {
+  return Object.assign({}, ...PARTS[step].map((part) => partProblems(f, part, rules, now))) as Problems;
+}
+
+function partProblems(f: Form, step: Part, rules: ContestRules, now: number): Problems {
   const p: Problems = {};
   const range = (field: keyof Form, value: string, min: number, max: number, what: string) => {
     const n = whole(value);
@@ -209,7 +218,7 @@ export function stepProblems(f: Form, step: Step, rules: ContestRules, now = Dat
     range("lobbyMinutes", f.lobbyMinutes, 10, 120, "Lobby minutes");
     range("lateEntryMinutes", f.lateEntryMinutes, 0, 60, "Late entry minutes");
   }
-  if (step === "rules") {
+  if (step === "scoring") {
     range("penaltyMinutes", f.penaltyMinutes, 0, 120, "Penalty minutes");
     range("wrongPenaltyPoints", f.wrongPenaltyPoints, 0, 1000, "Points off");
     range("freezeMinutes", f.freezeMinutes, 0, 720, "Freeze minutes");
@@ -380,15 +389,24 @@ export function noticeLines(policy: ProctoringPolicy, contest: NoticeContest): {
   const automatic: string[] = [];
   const exits = policy.fullscreen?.autoSubmitAfter ?? null;
   if (exits !== null) automatic.push(`Automatic: if you leave full screen ${exits} times, your contest is submitted. An invigilator can reopen it.`);
+  const switches = policy.tabSwitchAutoSubmitAfter ?? null;
+  if (switches !== null) automatic.push(`Automatic: if you switch to another tab or window ${switches} times, your contest is submitted. An invigilator can reopen it.`);
   if (policy.singleScreen === "require") automatic.push("Automatic: the contest does not start while a second screen or a virtual camera is connected.");
   return { lines, automatic };
 }
 
-/** What proctoring does by itself, said plainly (§2.2 step 4): everything else waits on a person. */
-export function automatic(policy: ProctoringPolicy): readonly string[] {
+/**
+ * What proctoring does by itself, said plainly (§2.2 step 4): everything else waits on a person. The shuffle is said
+ * only for a contest with multiple-choice questions (`mcq`): it reorders nothing else, and a code-only contest has none.
+ */
+export function automatic(policy: ProctoringPolicy, { mcq = false }: { readonly mcq?: boolean } = {}): readonly string[] {
   const out: string[] = [];
   const n = policy.fullscreen?.autoSubmitAfter ?? null;
   if (n !== null) out.push(`If you leave full screen ${n} times, your contest is submitted. An invigilator can reopen it.`);
+  const t = policy.tabSwitchAutoSubmitAfter ?? null;
+  if (t !== null) out.push(`If you switch to another tab or window ${t} times, your contest is submitted. An invigilator can reopen it.`);
+  if (policy.startPin === true) out.push("A first entry needs the start PIN shown on the invigilator's screen.");
+  if (policy.shuffle === true && mcq) out.push("Each candidate gets the multiple-choice questions in an order of their own.");
   if (policy.singleScreen === "require") out.push("The contest does not start while a second screen or a virtual camera is connected.");
   if (policy.singleDevice === true) out.push("It is open on one device at a time; opening it on another asks first, and the move is recorded.");
   if (policy.clipboard === "block_outside") out.push("A paste of anything not copied inside the contest page is refused.");
@@ -560,12 +578,28 @@ function Wizard({
         ) : null}
         <fieldset disabled={!mayEdit} className="ct-fields">
           <legend className="visually-hidden">{STEPS[at]!.label}</legend>
-          {step === "basics" ? <Basics form={form} set={set} problems={showProblems} slugTouched={slugTouched} onSlug={() => setSlugTouched(true)} /> : null}
-          {step === "rules" ? <Rules form={form} set={set} problems={showProblems} /> : null}
-          {step === "proctoring" ? <Proctoring form={form} set={set} problems={showProblems} rules={rules} minReviewers={contest?.minReviewers} /> : null}
-          {step === "eligibility" ? <Eligibility client={client} form={form} set={set} problems={showProblems} /> : null}
+          {step === "basics" ? (
+            <>
+              <Basics form={form} set={set} problems={showProblems} slugTouched={slugTouched} onSlug={() => setSlugTouched(true)} />
+              <More
+                summary={`Who can enter: ${whoOf(form)}`}
+                open={form.eligibility !== "open" || Object.keys(pick(showProblems, partProblems(form, "eligibility", rules, Date.now()))).length > 0}
+              >
+                <Eligibility client={client} form={form} set={set} problems={showProblems} />
+              </More>
+            </>
+          ) : null}
+          {step === "rules" ? (
+            <>
+              <Proctoring form={form} set={set} problems={showProblems} rules={rules} minReviewers={contest?.minReviewers} client={client} examId={contest?.examId ?? null} contestId={contest?.id ?? null} api={api} />
+              <More summary={`Scoring: ${form.scoring.toUpperCase()}, ${form.maxSubmitsPerProblem} submits a problem`} open={Object.keys(pick(showProblems, partProblems(form, "scoring", rules, Date.now()))).length > 0}>
+                <Rules form={form} set={set} problems={showProblems} />
+              </More>
+            </>
+          ) : null}
         </fieldset>
         {step === "problems" ? <ProblemsStep api={api} client={client} contest={contest} can={can} rules={rules} rated={form.rated} readOnly={!mayEdit} onChange={setContest} /> : null}
+        {step === "problems" && contest !== null ? <Suspense fallback={<p className="notice">Loading the MCQs…</p>}><McqStep client={client} contestId={contest.id} readOnly={!mayEdit} /></Suspense> : null}{/* contest CB (MCQs) */}
         {step === "review" ? <Review form={form} contest={contest} rules={rules} dirty={dirty} onStep={(s) => void go(s)} /> : null}
         {refusal === null ? null : step === "review" ? <ScheduleRefusal error={refusal} minReviewers={contest?.minReviewers ?? 3} /> : <Banner tone="danger" title="Not saved">{failureText(refusal)}</Banner>}
         {Object.keys(showProblems).length > 0 ? (
@@ -831,12 +865,82 @@ export function customSummary(p: ProctoringPolicy): readonly (readonly [string, 
     ["Developer tools", on(p.devtools === true, "Recorded")],
     ["One device", on(p.singleDevice === true, "Required")],
     ["Phone camera", on((p.thirdEye ?? null) !== null, "Recorded")],
+    ["Submit at tab switches", on((p.tabSwitchAutoSubmitAfter ?? null) !== null, "Required")],
+    ["Start PIN", on(p.startPin === true, "Required")],
+    ["Shuffled questions", on(p.shuffle === true, "Required")],
   ];
 }
 const every = (s: number | null) => (s === null ? "None" : s < 60 ? `Every ${s} seconds` : `Every ${s / 60} minute${s === 60 ? "" : "s"}`);
 
-function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: Form; set: Setter; problems: Problems; rules: ContestRules; minReviewers: number | undefined }) {
+/** What a classroom contest needs besides its checks, said once where it is chosen. */
+function ClassroomHelp() {
+  return (
+    <section className="ct-auto" aria-label="Classroom">
+      <h3>A classroom, without cameras</h3>
+      <ul>
+        <li>Add the room&apos;s network below, so it is taken from the room only.</li>
+        <li>Show the start PIN from the contest&apos;s Live page on the room&apos;s screen; entering asks for it.</li>
+        <li>One device a student; leaving full screen or switching tabs three times submits, and the Live page shows each student&apos;s flags.</li>
+      </ul>
+    </section>
+  );
+}
+
+/** Adds the address this console is using (the room's network, when the invigilator is in it) to the lab networks. */
+function RoomNetwork({ client, examId, value, onAdd }: { client: ConsoleClient; examId: string; value: string; onAdd: (v: string) => void }) {
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="row">
+      <button
+        type="button"
+        className="secondary"
+        disabled={busy}
+        onClick={() => {
+          setBusy(true);
+          setError(null);
+          client
+            .lab(examId)
+            .then((lab) => {
+              const have = value.split("\n").map((l) => l.trim()).filter((l) => l !== "");
+              if (!have.includes(lab.yourAddress)) onAdd([...have, lab.yourAddress].join("\n"));
+            })
+            .catch((e: unknown) => setError(failureText(e)))
+            .finally(() => setBusy(false));
+        }}
+      >
+        Add this room&apos;s network
+      </button>
+      {error === null ? null : <p className="error">{error}</p>}
+    </div>
+  );
+}
+
+function Proctoring({
+  form: f,
+  set,
+  problems: p,
+  rules,
+  minReviewers,
+  client,
+  examId,
+  contestId,
+  api,
+}: {
+  form: Form;
+  set: Setter;
+  problems: Problems;
+  rules: ContestRules;
+  minReviewers: number | undefined;
+  client: ConsoleClient;
+  examId: string | null;
+  contestId: string | null;
+  api: ContestApi;
+}) {
   const policy = f.proctoring;
+  // The contest's MCQs (the Problems step's list, the same query): the shuffle line shows only when there are some.
+  const mcqList = useQuery({ queryKey: ["contest-mcqs", contestId] as const, queryFn: () => api.mcqs(contestId!), enabled: contestId !== null });
+  const hasMcqs = (mcqList.data?.mcqs.length ?? 0) > 0;
   const preset = rules.presetOf(policy);
   // Custom is chosen, not only fallen into: once chosen it stays, even when the checks happen to match a level.
   const [chosen, setChosen] = useState(preset === "custom");
@@ -851,7 +955,7 @@ function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: 
       {p[id.replace("ct-p-", "")] === undefined ? null : <p className="field-error">{p[id.replace("ct-p-", "")]}</p>}
     </div>
   );
-  const auto = automatic(policy);
+  const auto = automatic(policy, { mcq: hasMcqs });
   // The organisation's number of reviewers, once the draft is saved: before, the record line says "reviewers", true either way.
   const told = noticeLines(policy, { rated: f.rated, mediaKeepDays: whole(f.mediaKeepDays) || 90, ...(minReviewers === undefined ? {} : { minReviewers }) });
   return (
@@ -859,7 +963,7 @@ function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: 
       <fieldset className="field">
         <legend>Level</legend>
         <div className="ct-presets" role="radiogroup" aria-label="Level">
-          {(["standard", "strict", "maximum"] as const).map((name) => {
+          {(["classroom", "standard", "strict", "maximum"] as const).map((name) => {
             const off = name === "maximum" && !THIRD_EYE_READY;
             const on = !custom && preset === name;
             return (
@@ -893,7 +997,7 @@ function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: 
             <p className="notice small">Custom: changed from a level, field by field.</p>
             <p className="notice small">Start from a level&apos;s checks or from none, then turn each one on or off below.</p>
             <div className="row">
-              {(["standard", "strict"] as const).map((name) => (
+              {(["classroom", "standard", "strict"] as const).map((name) => (
                 <button key={name} type="button" className="secondary" onClick={() => set("proctoring", rules.presets[name])}>
                   {PRESET_WORDS[name]}&apos;s checks
                 </button>
@@ -915,6 +1019,9 @@ function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: 
           </div>
         ) : null}
       </fieldset>
+      {preset === "classroom" && !custom ? <ClassroomHelp /> : null}
+      <details className="ct-checks" open={custom}>
+        <summary>{custom ? "Each check" : "See or change each check"}</summary>
       <div className="ct-toggle-groups">
         <fieldset>
           <legend>Camera</legend>
@@ -998,6 +1105,29 @@ function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: 
           {check("ct-p-blockKeys", "Refuse right-click, print and developer-tools keys", policy.blockKeys === true, (v) => put({ blockKeys: v }))}
           {check("ct-p-devtools", "Record developer tools opened", policy.devtools === true, (v) => put({ devtools: v }))}
           {check("ct-p-singleDevice", "One device at a time", policy.singleDevice === true, (v) => put({ singleDevice: v }))}
+          <div className="ct-toggle">
+            <label htmlFor="ct-p-tabSwitch">Submit at tab or window switches</label>
+            <select
+              id="ct-p-tabSwitch"
+              value={String(policy.tabSwitchAutoSubmitAfter ?? null)}
+              disabled={!policy.browserEvents}
+              aria-invalid={p["tabSwitchAutoSubmitAfter"] !== undefined}
+              onChange={(e) => put({ tabSwitchAutoSubmitAfter: e.target.value === "null" ? null : Number(e.target.value) })}
+            >
+              <option value="null">Never</option>
+              {AUTO_SUBMIT_AT.map((n) => (
+                <option key={n} value={String(n)}>
+                  At {n} switches
+                </option>
+              ))}
+            </select>
+            {p["tabSwitchAutoSubmitAfter"] === undefined ? null : <p className="field-error">{p["tabSwitchAutoSubmitAfter"]}</p>}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Room</legend>
+          {check("ct-p-startPin", "Start PIN from the invigilator's screen", policy.startPin === true, (v) => put({ startPin: v }), "Only those in the room can read it: entering asks for it.")}
+          {check("ct-p-shuffle", "Shuffle the multiple-choice questions for each candidate", policy.shuffle === true, (v) => put({ shuffle: v }), "Neighbours see them in different orders. Only multiple-choice questions are reordered, not code problems; each question's options follow that question's own \"Shuffle the options for each candidate\" setting.")}
         </fieldset>
         <fieldset>
           <legend>Phone</legend>
@@ -1011,6 +1141,7 @@ function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: 
           )}
         </fieldset>
       </div>
+      </details>
       <section className="ct-auto" aria-label="What happens by itself">
         <h3>What happens by itself</h3>
         {auto.length === 0 ? (
@@ -1055,6 +1186,7 @@ function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: 
       >
         {(a) => <textarea {...a} className="mono" value={f.labNetworks} onChange={(e) => set("labNetworks", e.target.value)} placeholder={"203.0.113.0/24"} />}
       </Field>
+      {examId === null ? null : <RoomNetwork client={client} examId={examId} value={f.labNetworks} onAdd={(v) => set("labNetworks", v)} />}
       <label className="inline ct-check">
         <input type="checkbox" checked={f.startTogether} onChange={(e) => set("startTogether", e.target.checked)} /> Everyone starts together, when an invigilator starts the sitting
       </label>
@@ -1148,15 +1280,15 @@ function Eligibility({ client, form: f, set, problems: p }: { client: ConsoleCli
 }
 
 function Review({ form: f, contest, rules, dirty, onStep }: { form: Form; contest: Contest | null; rules: ContestRules; dirty: boolean; onStep: (s: Step) => void }) {
-  const bad = (["basics", "rules", "proctoring", "eligibility"] as const).filter((s) => Object.keys(stepProblems(f, s, rules)).length > 0);
+  const bad = (["basics", "rules"] as const).filter((s) => Object.keys(stepProblems(f, s, rules)).length > 0);
   const policy = f.proctoring;
   const rows: readonly (readonly [string, ReactNode, Step])[] = [
     ["Contest", `${f.title || "—"} · ${f.rated ? "Rated" : "Unrated"} · ${f.visibility === "listed" ? "Listed" : "By link only"}`, "basics"],
     ["When", f.startsAt === "" ? "—" : `${ist(fromIstInput(f.startsAt))} IST · ${lengthOf(whole(f.length) || 0)} · lobby ${f.lobbyMinutes} min before`, "basics"],
-    ["Problems", contest === null ? "Saved with the draft" : `${plural(contest.problems.length, "problem")}${contest.problems.some((x) => x.checkedAt === null) ? ", some not checked" : ""}`, "problems"],
+    ["Problems", contest === null ? "Saved with the draft" : `${plural(contest.problems.length, "problem")}${contest.problems.some((x) => x.testCount === 0) ? ", some without tests" : ""}`, "problems"],
     ["Scoring", `${f.scoring.toUpperCase()} · ${f.maxSubmitsPerProblem} submits a problem · ${f.languages.map((l) => LANGUAGE_NAMES[l] ?? l).join(", ")}`, "rules"],
-    ["Proctoring", `${PRESET_WORDS[rules.presetOf(policy)]}: ${PRESET_LINES[rules.presetOf(policy)]}`, "proctoring"],
-    ["Who", `${f.eligibility === "open" ? "Anyone signed in" : f.eligibility === "domains" ? "Some domains" : f.eligibility === "list" ? "A list of addresses" : "A class"}${f.adultsOnly ? " · 18+" : ""}`, "eligibility"],
+    ["Proctoring", `${PRESET_WORDS[rules.presetOf(policy)]}: ${PRESET_LINES[rules.presetOf(policy)]}`, "rules"],
+    ["Who", `${whoOf(f)}${f.adultsOnly ? " · 18+" : ""}`, "basics"],
   ];
   return (
     <>
@@ -1290,11 +1422,11 @@ function ProblemRow({
           {plural(p.testCount, "test")}
           {p.hinglish ? " · Hinglish" : ""}
         </span>
-        {p.checkedAt === null ? <span className="pill attention">Not checked</span> : <span className="pill ok">Checked {ist(p.checkedAt, "date")}</span>}
+        {p.checkedAt === null ? null : <span className="pill ok">Reference passed {ist(p.checkedAt, "date")}</span>}
         <span className="spacer" />
         {can.readContent ? (
-          <button type="button" className="secondary" onClick={() => setChecking(!checking)} aria-expanded={checking}>
-            Check
+          <button type="button" className="ghost" onClick={() => setChecking(!checking)} aria-expanded={checking}>
+            Try a solution (optional)
           </button>
         ) : null}
         {readOnly ? null : (
@@ -1378,7 +1510,7 @@ function Groups({ groups, tests, readOnly, onChange }: { groups: readonly Contes
   );
 }
 
-/** A reference solution run on every test in the judge: a problem is checked when it passes them all. */
+/** Optional: a solution run on every test in the judge, to see the tests behave. Scheduling never asks for it. */
 function CheckPanel({ api, contest, letter }: { api: ContestApi; contest: Contest; letter: string }) {
   const queryClient = useQueryClient();
   const [language, setLanguage] = useState(contest.languages[0] ?? "cpp");
@@ -1392,6 +1524,7 @@ function CheckPanel({ api, contest, letter }: { api: ContestApi; contest: Contes
   const r: ProblemCheck | undefined = run.data;
   return (
     <div className="ct-check-panel">
+      <p className="notice small">Optional. The problem&apos;s tests are enough to schedule; run a solution here only if you want to see them pass.</p>
       <div className="grid">
         <div className="field">
           <label htmlFor={`ct-check-lang-${letter}`}>Language</label>
@@ -1405,7 +1538,7 @@ function CheckPanel({ api, contest, letter }: { api: ContestApi; contest: Contes
         </div>
       </div>
       <div className="field">
-        <label htmlFor={`ct-check-src-${letter}`}>Reference solution</label>
+        <label htmlFor={`ct-check-src-${letter}`}>Solution</label>
         <textarea id={`ct-check-src-${letter}`} className="mono" value={source} onChange={(e) => setSource(e.target.value)} />
       </div>
       <button type="button" className="secondary" disabled={run.isPending || source.trim() === ""} onClick={() => run.mutate()}>
@@ -1640,5 +1773,22 @@ function Pool({ api, client, contest, unsavedRated, onChange }: { api: ContestAp
         </Banner>
       )}
     </section>
+  );
+}
+
+/** Who may enter, in words. */
+const whoOf = (f: Form) => (f.eligibility === "open" ? "Anyone signed in" : f.eligibility === "domains" ? "Some domains" : f.eligibility === "list" ? "A list of addresses" : "A class");
+
+/** The shown problems that belong to a part (its fields), to open its folded section when one needs fixing. */
+const pick = (shown: Problems, part: Problems): Problems => Object.fromEntries(Object.keys(part).filter((k) => shown[k] !== undefined).map((k) => [k, shown[k]]));
+
+/** A section folded under its defaults: opened by a click, or by itself when it has something to fix. */
+function More({ summary, open, children }: { readonly summary: string; readonly open: boolean; readonly children: ReactNode }) {
+  const [wanted, setWanted] = useState(false);
+  return (
+    <details className="ct-more" open={open || wanted} onToggle={(e) => setWanted((e.currentTarget as HTMLDetailsElement).open)}>
+      <summary>{summary}</summary>
+      <div className="ct-more-body">{children}</div>
+    </details>
   );
 }

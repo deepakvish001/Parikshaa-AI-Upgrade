@@ -2,12 +2,13 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  Donut,
   Empty,
   ErrorState,
   FirstTime,
@@ -447,6 +448,49 @@ describe("Ring and Meter", () => {
     expect(course).toHaveAttribute("aria-valuenow", "100");
     expect(course.style.getPropertyValue("--kit-m")).toBe("100%");
     expect(await violations(container)).toEqual([]);
+  });
+});
+
+describe("Donut", () => {
+  it("draws each part in turn, names every part in words, and reads as its legend", async () => {
+    const { container } = render(
+      <Donut
+        label="Solved by level"
+        max={100}
+        parts={[
+          { label: "Easy", value: 20, of: 40 },
+          { label: "Medium", value: 10, of: 40 },
+          { label: "Hard", value: 0, of: 20 },
+        ]}
+      >
+        <b>30/100</b>
+      </Donut>,
+    );
+    const group = screen.getByRole("group", { name: "Solved by level" });
+    expect(group.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(group.querySelector(".kit-donut-in")).toHaveAttribute("aria-hidden", "true");
+    // Easy and Medium are drawn (Hard has none), one after the other, in their tones, the rest left as the track.
+    const segs = [...group.querySelectorAll(".kit-donut-seg")];
+    expect(segs.map((s) => s.getAttribute("class"))).toEqual(["kit-donut-seg kit-tone-tick", "kit-donut-seg kit-tone-coin"]);
+    const c = Number(segs[0]!.getAttribute("stroke-dasharray")!.split(" ")[1]);
+    expect(Number(segs[0]!.getAttribute("stroke-dasharray")!.split(" ")[0])).toBeCloseTo(0.2 * c - 2);
+    expect(Number(segs[1]!.getAttribute("stroke-dashoffset"))).toBeCloseTo(-0.2 * c);
+    // The words, never colour alone.
+    expect(within(group).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Easy 20/40", "Medium 10/40", "Hard 0/20"]);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("fills the circle with the parts' sum when it has no max, and draws nothing for nothing", () => {
+    render(<Donut label="Lists" parts={[{ label: "Done", value: 3, tone: "pen" }, { label: "Left", value: Number.NaN }]} legend={false} />);
+    const group = screen.getByRole("group", { name: "Lists" });
+    expect(group.querySelector("ul")).toBeNull();
+    const segs = [...group.querySelectorAll(".kit-donut-seg")];
+    expect(segs).toHaveLength(1);
+    expect(segs[0]).toHaveClass("kit-tone-pen");
+    const [length, c] = segs[0]!.getAttribute("stroke-dasharray")!.split(" ").map(Number);
+    expect(length).toBeCloseTo(c!);
+    render(<Donut label="Empty" parts={[{ label: "Easy", value: 0 }]} />);
+    expect(screen.getByRole("group", { name: "Empty" }).querySelectorAll(".kit-donut-seg")).toHaveLength(0);
   });
 });
 

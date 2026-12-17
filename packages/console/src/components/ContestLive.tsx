@@ -94,6 +94,7 @@ export function ContestLive({ api, client, contest, can, onOpenCandidate }: { ap
 
   return (
     <>
+      {contest.proctoring.startPin === true && (live || contest.state === "scheduled") ? <StartPin api={api} contestId={contest.id} /> : null}
       <div className="row ct-live-bar" role="toolbar" aria-label="The whole contest">
         {can.intervene && (live || contest.state === "scheduled") ? (
           <button type="button" className="secondary" onClick={() => setActing("announce")}>
@@ -684,5 +685,17 @@ function Announce({ api, contest, onClose }: { api: ContestApi; contest: Contest
         </div>
       </form>
     </Dialog>
+  );
+}
+
+/** The start PIN, large, for the room's screen: students type it to enter (a classroom contest's). */
+function StartPin({ api, contestId }: { api: ContestApi; contestId: string }) {
+  const pin = useQuery({ queryKey: ["contest", contestId, "start-pin"], queryFn: () => api.startPin(contestId), staleTime: Infinity });
+  if (pin.data === undefined) return null;
+  return (
+    <section className="ct-start-pin" aria-label="Start PIN">
+      <span className="notice small">Start PIN: show this on the room&apos;s screen</span>
+      <strong className="mono">{pin.data.pin}</strong>
+    </section>
   );
 }

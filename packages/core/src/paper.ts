@@ -33,7 +33,20 @@ export function resolvePaper(exam: Exam, attempt: AttemptId): readonly QuestionI
     }
     return pool.slice(0, take);
   });
-  return [...exam.questions.map((q) => q.id), ...drawn];
+  const fixed = exam.questions.map((q) => q.id);
+  if (exam.policy.proctoring?.shuffle === true) {
+    // Shuffled (a contest's "shuffle"): the multiple-choice questions trade places among themselves, seeded by the
+    // attempt, so neighbours see them in different orders; every other question keeps its place.
+    const slots = exam.questions.flatMap((q, i) => (q.kind === "mcq" ? [i] : []));
+    const ids = slots.map((i) => fixed[i]!);
+    const random = mulberry32(seed(`${attempt}\u0000shuffle`));
+    for (let i = ids.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [ids[i], ids[j]] = [ids[j]!, ids[i]!];
+    }
+    slots.forEach((slot, k) => (fixed[slot] = ids[k]!));
+  }
+  return [...fixed, ...drawn];
 }
 
 /**

@@ -262,6 +262,47 @@
       },
       "x-db": "practice_problems (kind mcq) + prep_lesson_quiz (at most 10 per lesson)"
     },
+    "check": {
+      "description": "CONTENT-FORMAT v1.2: \"Now your turn\": predict the output. An inline MCQ with exactly four options and one right; the learner is shown the stem and options, and the answer and explanation only after they pick (POST /practice/:site/problems/:problem/predict). Never during a contest.",
+      "allOf": [{ "$ref": "#/$defs/mcq_inline" }],
+      "properties": { "options": { "minItems": 4, "maxItems": 4 }, "correct": { "maximum": 3 } },
+      "x-db": "practice_problems.extras.predict {input: stem, options, answer: correct, why: explanation} (migration 0100)"
+    },
+    "doubt": {
+      "description": "CONTENT-FORMAT v1.2: a question learners often ask about the problem, with its answer. Shown always (it gives nothing away).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["q", "a"],
+      "properties": { "q": { "type": "string", "minLength": 5, "maxLength": 500 }, "a": { "type": "string", "minLength": 1, "maxLength": 4000 } },
+      "x-db": "practice_problems.extras.doubts (migration 0100)"
+    },
+    "follow_up": {
+      "description": "CONTENT-FORMAT v1.2: an interviewer's next question. The question is shown always; its answer only once the editorial is open.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["q"],
+      "properties": { "q": { "type": "string", "minLength": 5, "maxLength": 500 }, "a": { "type": "string", "minLength": 1, "maxLength": 4000 } },
+      "x-db": "practice_problems.extras.followUps (migration 0100)"
+    },
+    "facts": {
+      "description": "CONTENT-FORMAT v1.2: short true facts about the problem or its idea (where it is asked, where the idea is used). Never a hint.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": { "type": "string", "minLength": 10, "maxLength": 600 },
+      "x-db": "practice_problems.extras.facts (migration 0100)"
+    },
+    "video_url": {
+      "description": "A video's link: https only. Learn plays it inside the page only from the site's allowed hosts (learn-config video.hosts, default youtube-nocookie and Vimeo's player); any other opens as a link.",
+      "type": "string",
+      "pattern": "^https://",
+      "maxLength": 500
+    },
+    "text_doubt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "q": { "$ref": "#/$defs/text" }, "a": { "$ref": "#/$defs/text" } }
+    },
     "revision_card": {
       "type": "object",
       "additionalProperties": false,

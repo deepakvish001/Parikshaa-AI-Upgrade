@@ -1,0 +1,81 @@
+import type { OrgId } from "@parikshaa/core";
+import { learnScoped } from "./learn-catalog-store.js";
+import type { SqlExecutor } from "./sql.js";
+
+/**
+ * The real counts Learn may show publicly (TUF-PARITY-PLAN §2 items 23, 25 and 30; DESIGN-SYSTEM §9): learners,
+ * plans made, problems solved, published problems and lessons. Raw numbers, read in the staff scope; the API puts
+ * each through the site's floor (learn-config `socialProof`) and keeps them a few minutes, so nothing small or made
+ * up is ever shown.
+ *
+ * Seam (S0b): the counts; the route that serves them (`GET /practice/:site/counts`) and the topics' counts are lane
+ * L5a's.
+ */
+
+export interface LearnCounts {
+  readonly learners: number;
+  readonly plans: number;
+  /** Distinct (learner, problem) pairs with a passed submission. */
+  readonly problemsSolved: number;
+  readonly problems: number;
+  readonly lessons: number;
+}
+
+export class LearnCountsStore {
+  readonly #sql: SqlExecutor;
+
+  constructor(sql: SqlExecutor) {
+    this.#sql = sql;
+  }
+
+  async counts(orgId: OrgId): Promise<LearnCounts> {
+    const rows = await learnScoped(this.#sql, { orgId, actor: "staff" }, (tx) =>
+      tx.query<LearnCounts>(
+        `SELECT (SELECT count(*)::int FROM learners WHERE org_id = $1 AND erased_at IS NULL) AS learners,
+                (SELECT count(*)::int FROM prep_plans WHERE org_id = $1) AS plans,
+                (SELECT count(*)::int FROM (SELECT DISTINCT learner_id, problem_id FROM practice_submissions WHERE org_id = $1 AND status = 'passed') s) AS "problemsSolved",
+                (SELECT count(*)::int FROM practice_problems WHERE org_id = $1 AND published) AS problems,
+                (SELECT count(*)::int FROM prep_lessons WHERE org_id = $1 AND published) AS lessons`,
+        [orgId],
+      ),
+    );
+    return rows[0]!;
+  }
+
+  // ---- TP1 L5a ----
+  /**
+   * Every tag of a published problem, as a slug (lower case, words joined by "-", the way `patternsOfTags` reads
+   * them), with how many published problems carry it and how many learners passed one of them since `since`
+   * (distinct learner and problem pairs). Most practised first. Raw: the API applies the floor and keeps it a while.
+   */
+  async topicCounts(orgId: OrgId, since: Date): Promise<readonly TopicCount[]> {
+    return learnScoped(this.#sql, { orgId, actor: "staff" }, (tx) =>
+      tx.query<TopicCount>(
+        `WITH tagged AS (
+           SELECT DISTINCT p.id, trim(both '-' from regexp_replace(lower(trim(t.tag)), '[^a-z0-9]+', '-', 'g')) AS tag
+             FROM practice_problems p CROSS JOIN LATERAL unnest(p.tags) AS t(tag)
+            WHERE p.org_id = $1 AND p.published
+         ), solved AS (
+           SELECT problem_id, count(DISTINCT learner_id)::int AS n
+             FROM practice_submissions
+            WHERE org_id = $1 AND status = 'passed' AND created_at >= $2
+            GROUP BY problem_id
+         )
+         SELECT tagged.tag, count(*)::int AS problems, coalesce(sum(solved.n), 0)::int AS "solvedSince"
+           FROM tagged LEFT JOIN solved ON solved.problem_id = tagged.id
+          WHERE tagged.tag <> ''
+          GROUP BY tagged.tag
+          ORDER BY "solvedSince" DESC, problems DESC, tagged.tag`,
+        [orgId, since.toISOString()],
+      ),
+    );
+  }
+  // ---- end L5a ----
+}
+
+/** A tag (as a slug), its published problems, and the learners who passed one of them in the window. */
+export interface TopicCount {
+  readonly tag: string;
+  readonly problems: number;
+  readonly solvedSince: number;
+}

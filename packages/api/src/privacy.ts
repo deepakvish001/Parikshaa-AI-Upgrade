@@ -225,6 +225,13 @@ export function contestLines(policy: ProctoringPolicy, contest: NoticeContest): 
       hi: `अपने आप: अगर आप ${exits} बार फ़ुल स्क्रीन छोड़ते हैं, तो आपकी प्रतियोगिता जमा हो जाती है। निरीक्षक उसे फिर खोल सकता है।`,
     });
   }
+  const switches = policy.tabSwitchAutoSubmitAfter ?? null;
+  if (switches !== null) {
+    automatic.push({
+      en: `Automatic: if you switch to another tab or window ${switches} times, your contest is submitted. An invigilator can reopen it.`,
+      hi: `अपने आप: अगर आप ${switches} बार किसी दूसरे टैब या विंडो पर जाते हैं, तो आपकी प्रतियोगिता जमा हो जाती है। निरीक्षक उसे फिर खोल सकता है।`,
+    });
+  }
   if (policy.singleScreen === "require") {
     automatic.push({
       en: "Automatic: the contest does not start while a second screen or a virtual camera is connected.",
@@ -369,6 +376,14 @@ function guardianAutomatic(policy: ProctoringPolicy): GuardianLines[] {
       en: `By itself: if they leave full screen ${exits} times, their contest is submitted. An invigilator can reopen it.`,
       hi: `अपने आप: अगर वे ${exits} बार फ़ुल स्क्रीन छोड़ते हैं, तो उनकी प्रतियोगिता जमा हो जाती है। निरीक्षक उसे फिर खोल सकता है।`,
       hiLatn: `Apne aap: agar woh ${exits} baar full screen chhodte hain, to unka contest submit ho jaata hai. Invigilator use phir khol sakta hai.`,
+    });
+  }
+  const switches = policy.tabSwitchAutoSubmitAfter ?? null;
+  if (switches !== null) {
+    out.push({
+      en: `By itself: if they switch to another tab or window ${switches} times, their contest is submitted. An invigilator can reopen it.`,
+      hi: `अपने आप: अगर वे ${switches} बार किसी दूसरे टैब या विंडो पर जाते हैं, तो उनकी प्रतियोगिता जमा हो जाती है। निरीक्षक उसे फिर खोल सकता है।`,
+      hiLatn: `Apne aap: agar woh ${switches} baar doosre tab ya window par jaate hain, to unka contest submit ho jaata hai. Invigilator use phir khol sakta hai.`,
     });
   }
   if (policy.singleScreen === "require") {

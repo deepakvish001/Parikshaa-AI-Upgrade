@@ -23,7 +23,7 @@ import { TEXT_KEY } from "./text-lang.ts";
  */
 
 const ROOT = join(__dirname, "../../../..");
-const en = (tri: readonly [string, string, string]) => tri[0];
+const en = (tri: readonly [string]) => tri[0];
 const at = (path: string) => window.history.replaceState(null, "", `/practice/${SITE}${path}`);
 
 async function violations(container: Element): Promise<string[]> {

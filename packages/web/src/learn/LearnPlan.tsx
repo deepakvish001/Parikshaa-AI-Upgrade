@@ -10,9 +10,9 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, SignedOut, useCompanies, useHome, useLearnData, useLearnQuery, useMe, useOnline, usePlan, useTargets, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Building2, CodeXml, Snowflake, Target } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
-import { fill, type LearnLang } from "./text.ts";
+import { fill } from "./text.ts";
 import type { TextLang } from "./text-lang.ts";
-import { TextLangSwitch } from "./TextLang.tsx";
+import { ReadingChoice, TextLangSwitch } from "./TextLang.tsx";
 import "./learn-plan.css";
 
 /**
@@ -39,171 +39,167 @@ import "./learn-plan.css";
 
 export const P = {
   // onboarding
-  step: ["{i} of {n}", "{i} / {n}", "{i} / {n}"],
-  skip: ["Skip for now", "Abhi skip", "अभी छोड़ें"],
-  back: ["Back", "Peeche", "पीछे"],
-  nextStep: ["Next", "Aage", "आगे"],
-  write: ["Write my plan", "Mera plan likho", "मेरी योजना लिखें"],
-  hasPlan: ["You have a plan ({track}). Answering again starts a new one and sets that one aside.", "Aapka plan chal raha hai ({track}). Dobara jawab doge to naya plan banega, purana alag rakha jaayega.", "आपकी योजना चल रही है ({track})। दोबारा जवाब देंगे तो नई बनेगी, पुरानी अलग रखी जाएगी।"],
-  seePlan: ["See my plan", "Mera plan dekho", "मेरी योजना देखें"],
-  signInFirst: ["Sign in to make your plan", "Plan banane ke liye sign in karo", "योजना बनाने के लिए साइन इन करें"],
-  qTrack: ["What are you preparing?", "Kya taiyari karni hai?", "क्या तैयारी करनी है?"],
-  eTrack: ["Your track", "Aapka track", "आपका ट्रैक"],
-  hTrack: ["The plan follows the track's order, a module at a time.", "Plan track ke kram me chalta hai, ek module ek baar.", "योजना ट्रैक के क्रम में चलती है।"],
-  items: ["{done} of {n} done", "{n} me se {done} ho gaye", "{n} में से {done} पूरे"],
-  noTracks: ["This site has no tracks yet, so no plan can be made.", "Is site par abhi koi track nahi, isliye plan nahi ban sakta.", "इस साइट पर अभी कोई ट्रैक नहीं।"],
-  qRole: ["Which job are you aiming for?", "Kis job ki taiyari?", "किस नौकरी की तैयारी?"],
-  eRole: ["Your goal", "Aapka goal", "आपका लक्ष्य"],
-  hRole: ["Its topics come first in every module. You can change it with a new plan.", "Har module me iske topics pehle aate hain. Naye plan se badal sakte ho.", "हर मॉड्यूल में इसके विषय पहले।"],
-  roleNone: ["Not sure yet", "Abhi pata nahi", "अभी तय नहीं"],
-  roleNoneSub: ["The track's own order", "Track ka apna kram", "ट्रैक का अपना क्रम"],
-  sde: ["Software engineer (SDE)", "Software engineer (SDE)", "सॉफ़्टवेयर इंजीनियर (SDE)"],
-  backend: ["Backend developer", "Backend developer", "बैकएंड डेवलपर"],
-  frontend: ["Frontend developer", "Frontend developer", "फ़्रंटएंड डेवलपर"],
-  data: ["Data analyst or engineer", "Data analyst ya engineer", "डेटा एनालिस्ट या इंजीनियर"],
-  qCompanies: ["Which companies are you aiming for?", "Kin companies ka target hai?", "किन कंपनियों का लक्ष्य है?"],
-  eCompanies: ["Companies", "Companies", "कंपनियाँ"],
-  hCompanies: ["Optional. Problems they asked lately come in the last part of the plan.", "Zaroori nahi. Inke haal ke problems plan ke aakhri hisse me aate hain.", "ज़रूरी नहीं। इनके हाल के प्रश्न योजना के आख़िरी हिस्से में।"],
-  asked: ["{n} problems asked lately", "Haal me {n} problems", "हाल में {n} प्रश्न"],
-  qWhen: ["When do placements start for you?", "Placements kab shuru hain?", "प्लेसमेंट कब शुरू?"],
-  eWhen: ["Your deadline", "Aapki deadline", "आपकी समय-सीमा"],
-  hWhen: ["The plan is laid out to finish by this date.", "Plan is tareekh tak poora hone ke hisaab se banta hai.", "योजना इस तारीख़ तक पूरी होने के हिसाब से बनती है।"],
-  in60: ["In about 2 months", "Lagbhag 2 mahine me", "लगभग 2 महीने में"],
-  in90: ["In about 3 months", "Lagbhag 3 mahine me", "लगभग 3 महीने में"],
-  in180: ["In about 6 months", "Lagbhag 6 mahine me", "लगभग 6 महीने में"],
-  onDate: ["On a date I know", "Ek pakki tareekh", "एक पक्की तारीख़"],
-  date: ["Deadline", "Deadline", "समय-सीमा"],
-  qTime: ["How much time on a weekday?", "Weekday par kitna samay?", "सप्ताह के दिन कितना समय?"],
-  eTime: ["Your time", "Aapka samay", "आपका समय"],
-  hTime: ["Be honest: a plan you keep beats a plan you skip.", "Sach batao: nibhaya plan chhode plan se behtar.", "सच बताएँ: निभाई योजना छोड़ी योजना से बेहतर।"],
-  h1: ["About 1 hour", "Lagbhag 1 ghanta", "लगभग 1 घंटा"],
-  h2: ["About 2 hours", "Lagbhag 2 ghante", "लगभग 2 घंटे"],
-  h3: ["About 3 hours", "Lagbhag 3 ghante", "लगभग 3 घंटे"],
-  h4: ["4 hours or more", "4+ ghante", "4+ घंटे"],
-  weekends: ["Weekends", "Weekend", "सप्ताहांत"],
-  same: ["Same", "Utna hi", "उतना ही"],
-  more: ["An hour more", "Ek ghanta zyada", "एक घंटा ज़्यादा"],
-  sundayOff: ["Sunday off", "Ravivaar chhutti", "रविवार छुट्टी"],
-  qLevel: ["Where do you start?", "Kahan se shuru?", "कहाँ से शुरू?"],
-  eLevel: ["Your level", "Aapka level", "आपका स्तर"],
-  hLevel: ["Not sure? Take the 8-question check: it suggests one.", "Pata nahi? 8 sawaal ka check do: wo bata dega.", "पता नहीं? 8 सवाल का चेक दें।"],
-  beginner: ["New to it", "Bilkul naya", "बिल्कुल नया"],
-  beginnerSub: ["Basics first, a little slower", "Pehle basics, thoda aaram se", "पहले बुनियाद"],
-  intermediate: ["Comfortable with the basics", "Basics aate hain", "बुनियाद आती है"],
-  intermediateSub: ["Arrays, strings, up to trees", "Arrays, strings, trees tak", "ऐरे, स्ट्रिंग, ट्री तक"],
-  advanced: ["Strong", "Strong", "मज़बूत"],
-  advancedSub: ["Faster, harder problems", "Tez, mushkil problems", "तेज़, कठिन प्रश्न"],
-  takeCheck: ["Take the 8-question check", "8 sawaal ka check do", "8 सवाल का चेक दें"],
-  checkTitle: ["Where you start: 8 questions", "Kahan se shuru: 8 sawaal", "कहाँ से शुरू: 8 सवाल"],
-  checkMark: ["Check my answers", "Jawab jaancho", "जवाब जाँचें"],
-  checkScore: ["{score} of {of} right: we suggest “{level}”, chosen below.", "{of} me se {score} sahi: sujhaav “{level}”, neeche chun liya.", "{of} में से {score} सही: सुझाव “{level}”।"],
-  checkClose: ["Back to the levels", "Level par wapas", "स्तर पर वापस"],
-  readHelp: [
-    "Lessons, problems and editorials come in simple English and in Hinglish. You can switch on any lesson or problem.",
-    "Lessons, problems aur editorials simple English aur Hinglish dono me hain. Kisi bhi lesson ya problem par badal sakte ho.",
-    "पाठ, प्रश्न और हल सरल अंग्रेज़ी और हिंग्लिश दोनों में हैं। किसी भी पाठ या प्रश्न पर बदल सकते हैं।",
-  ],
-  planFor: ["Plan for {name}", "{name} ka plan", "{name} की योजना"],
-  sTrack: ["Track", "Track", "ट्रैक"],
-  sRole: ["Job", "Job", "नौकरी"],
-  sCompanies: ["Companies", "Companies", "कंपनियाँ"],
-  sWhen: ["Deadline", "Deadline", "समय-सीमा"],
-  sTime: ["Time", "Samay", "समय"],
-  sLevel: ["Start", "Shuru", "शुरुआत"],
-  minDay: ["{m} min a day", "{m} min roz", "{m} मिनट रोज़"],
-  writing: ["Writing your plan…", "Aapka plan likh rahe…", "योजना लिख रहे…"],
-  readyBy: ["Ready by", "Taiyaar", "तैयार"],
-  lateBy: ["Finishes after your deadline:", "Deadline ke baad khatam:", "समय-सीमा के बाद पूरी:"],
-  noFit: ["At {m} min a day it ends after your deadline. Pick one:", "{m} min roz par ye deadline ke baad khatam hota. Ek chuno:", "{m} मिनट रोज़ पर यह समय-सीमा के बाद। एक चुनें:"],
-  toFit: ["{m} min a day", "{m} min roz", "{m} मिनट रोज़"],
-  later: ["Deadline {date}", "Deadline {date}", "समय-सीमा {date}"],
-  fewer: ["Only the first {n} of {of}", "Sirf pehle {n} ({of} me se)", "केवल पहले {n} ({of} में से)"],
-  fewerOn: ["The plan holds the first {n} items.", "Plan me pehle {n} items.", "योजना में पहले {n}।"],
-  sprints: ["sprints", "sprints", "स्प्रिंट"],
-  tasks: ["tasks", "kaam", "काम"],
-  hours: ["hours in all", "ghante kul", "घंटे कुल"],
-  perDay: ["min a day", "min roz", "मिनट रोज़"],
-  start: ["Start my plan", "Plan shuru karo", "योजना शुरू करें"],
-  change: ["Change answers", "Jawab badlo", "जवाब बदलें"],
-  plus: ["This track needs Plus.", "Is track ke liye Plus chahiye.", "इस ट्रैक के लिए Plus चाहिए।"],
-  getPlus: ["See Plus", "Plus dekho", "Plus देखें"],
-  readyTitle: ["Your plan is ready", "Aapka plan taiyaar", "आपकी योजना तैयार"],
-  readyBody: ["{sprints} sprints, about {m} min a day, finishing {date}.", "{sprints} sprints, roz lagbhag {m} min, {date} tak.", "{sprints} स्प्रिंट, रोज़ लगभग {m} मिनट, {date} तक।"],
-  toToday: ["Start today's work", "Aaj ka kaam shuru", "आज का काम शुरू"],
-  toPlan: ["See the whole plan", "Poora plan dekho", "पूरी योजना देखें"],
+  step: ["{i} of {n}"],
+  skip: ["Skip for now"],
+  back: ["Back"],
+  nextStep: ["Next"],
+  write: ["Write my plan"],
+  hasPlan: ["You have a plan ({track}). Answering again starts a new one and sets that one aside."],
+  seePlan: ["See my plan"],
+  signInFirst: ["Sign in to make your plan"],
+  qTrack: ["What are you preparing?"],
+  eTrack: ["Your track"],
+  hTrack: ["The plan follows the track's order, a module at a time."],
+  items: ["{done} of {n} done"],
+  noTracks: ["This site has no tracks yet, so no plan can be made."],
+  qRole: ["Which job are you aiming for?"],
+  eRole: ["Your goal"],
+  hRole: ["Its topics come first in every module. You can change it with a new plan."],
+  roleNone: ["Not sure yet"],
+  roleNoneSub: ["The track's own order"],
+  sde: ["Software engineer (SDE)"],
+  backend: ["Backend developer"],
+  frontend: ["Frontend developer"],
+  data: ["Data analyst or engineer"],
+  qCompanies: ["Which companies are you aiming for?"],
+  eCompanies: ["Companies"],
+  hCompanies: ["Optional. Problems they asked lately come in the last part of the plan."],
+  asked: ["{n} problems asked lately"],
+  qWhen: ["When do placements start for you?"],
+  eWhen: ["Your deadline"],
+  hWhen: ["The plan is laid out to finish by this date."],
+  in60: ["In about 2 months"],
+  in90: ["In about 3 months"],
+  in180: ["In about 6 months"],
+  onDate: ["On a date I know"],
+  date: ["Deadline"],
+  qTime: ["How much time on a weekday?"],
+  eTime: ["Your time"],
+  hTime: ["Be honest: a plan you keep beats a plan you skip."],
+  h1: ["About 1 hour"],
+  h2: ["About 2 hours"],
+  h3: ["About 3 hours"],
+  h4: ["4 hours or more"],
+  weekends: ["Weekends"],
+  same: ["Same"],
+  more: ["An hour more"],
+  sundayOff: ["Sunday off"],
+  qLevel: ["Where do you start?"],
+  eLevel: ["Your level"],
+  hLevel: ["Not sure? Take the 8-question check: it suggests one."],
+  beginner: ["New to it"],
+  beginnerSub: ["Basics first, a little slower"],
+  intermediate: ["Comfortable with the basics"],
+  intermediateSub: ["Arrays, strings, up to trees"],
+  advanced: ["Strong"],
+  advancedSub: ["Faster, harder problems"],
+  takeCheck: ["Take the 8-question check"],
+  checkTitle: ["Where you start: 8 questions"],
+  checkMark: ["Check my answers"],
+  checkScore: ["{score} of {of} right: we suggest “{level}”, chosen below."],
+  checkClose: ["Back to the levels"],
+  readHelp: ["Lessons, problems and editorials come in simple English and in Hinglish. You can switch on any lesson or problem."],
+  planFor: ["Plan for {name}"],
+  sTrack: ["Track"],
+  sRole: ["Job"],
+  sCompanies: ["Companies"],
+  sWhen: ["Deadline"],
+  sTime: ["Time"],
+  sLevel: ["Start"],
+  minDay: ["{m} min a day"],
+  writing: ["Writing your plan…"],
+  readyBy: ["Ready by"],
+  lateBy: ["Finishes after your deadline:"],
+  noFit: ["At {m} min a day it ends after your deadline. Pick one:"],
+  toFit: ["{m} min a day"],
+  later: ["Deadline {date}"],
+  fewer: ["Only the first {n} of {of}"],
+  fewerOn: ["The plan holds the first {n} items."],
+  sprints: ["sprints"],
+  tasks: ["tasks"],
+  hours: ["hours in all"],
+  perDay: ["min a day"],
+  start: ["Start my plan"],
+  change: ["Change answers"],
+  plus: ["This track needs Plus."],
+  getPlus: ["See Plus"],
+  readyTitle: ["Your plan is ready"],
+  readyBody: ["{sprints} sprints, about {m} min a day, finishing {date}."],
+  toToday: ["Start today's work"],
+  toPlan: ["See the whole plan"],
   // Mera plan
-  myPlan: ["My plan", "Mera plan", "मेरी योजना"],
-  noPlanTitle: ["No plan yet", "Abhi koi plan nahi", "अभी कोई योजना नहीं"],
-  noPlanBody: ["Six questions, a minute or two, and each day has its work.", "6 sawaal, ek-do minute, phir har din ka kaam taiyaar.", "6 सवाल, एक-दो मिनट, फिर हर दिन का काम।"],
-  makePlan: ["Make your plan", "Plan banao", "योजना बनाएँ"],
-  built: ["{m} min on weekdays · {weekend} · deadline {date}", "Weekday {m} min · {weekend} · deadline {date}", "सप्ताह के दिन {m} मिनट · {weekend} · समय-सीमा {date}"],
-  weekendSame: ["weekends the same", "weekend utna hi", "सप्ताहांत उतना ही"],
-  weekendMin: ["{m} min on weekends", "weekend {m} min", "सप्ताहांत {m} मिनट"],
-  offOn: ["off on {days}", "{days} chhutti", "{days} छुट्टी"],
-  settings: ["Plan settings", "Plan settings", "योजना सेटिंग्स"],
-  lighter: ["Make today lighter", "Aaj halka karo", "आज हल्का करें"],
-  sSprint: ["Sprint", "Sprint", "स्प्रिंट"],
-  sDone: ["Tasks done", "Kaam ho gaye", "पूरे काम"],
-  sDays: ["Study days left", "Padhai ke din baaki", "पढ़ाई के दिन बाकी"],
-  sFinish: ["Finish", "Khatam", "समाप्ति"],
-  ahead: ["{n} days before the deadline", "Deadline se {n} din pehle", "समय-सीमा से {n} दिन पहले"],
-  onTime: ["On the deadline", "Deadline par", "समय-सीमा पर"],
-  behind: ["{n} days after the deadline", "Deadline se {n} din baad", "समय-सीमा से {n} दिन बाद"],
-  sprintLine: ["Sprint {n}: {done} of {tasks} done", "Sprint {n}: {tasks} me se {done}", "स्प्रिंट {n}: {tasks} में से {done}"],
-  today: ["Today", "Aaj", "आज"],
-  days7: ["Seven days", "Saat din", "सात दिन"],
-  prevWeek: ["The seven days before", "Pichhle saat din", "पिछले सात दिन"],
-  nextWeek: ["The next seven days", "Agle saat din", "अगले सात दिन"],
-  view: ["Show", "Dikhao", "दिखाएँ"],
-  week: ["Week", "Hafta", "सप्ताह"],
-  list: ["List", "List", "सूची"],
-  rest: ["Rest day", "Chhutti", "छुट्टी"],
-  nothing: ["Nothing planned", "Kuch nahi", "कुछ नहीं"],
-  markDone: ["Done: {title}", "Ho gaya: {title}", "पूरा: {title}"],
-  moved: ["{n} tasks moved on from missed days. Missed work moves forward by itself; the finish date shows where it lands.", "Chhoote dino se {n} kaam aage khiske. Chhoota kaam khud aage jaata hai; khatam ki tareekh batati hai kahan pahuncha.", "छूटे दिनों से {n} काम आगे खिसके। छूटा काम अपने आप आगे जाता है।"],
-  dailyTime: ["Daily time", "Roz ka samay", "रोज़ का समय"],
-  dailyHint: ["Change the minutes any time; the finish date moves with them.", "Minute kabhi bhi badlo; khatam ki tareekh saath khiskegi.", "मिनट कभी भी बदलें; तारीख़ साथ खिसकेगी।"],
-  targets: ["Target companies", "Target companies", "लक्ष्य कंपनियाँ"],
-  noTargets: ["None yet. Their recent problems come at the end of the plan.", "Abhi koi nahi. Inke haal ke problems plan ke aakhir me aate hain.", "अभी कोई नहीं।"],
-  ready: ["{percent}% ready", "{percent}% taiyaar", "{percent}% तैयार"],
-  editTargets: ["Change companies", "Companies badlo", "कंपनियाँ बदलें"],
-  rules: ["How the plan decides", "Plan kaise tay karta hai", "योजना कैसे तय करती है"],
-  rule1: ["Tasks follow the track's order; your job's topics come first in each module.", "Kaam track ke kram me; aapki job ke topics har module me pehle.", "काम ट्रैक के क्रम में; आपकी नौकरी के विषय पहले।"],
-  rule2: ["Every 7th study day closes a sprint with revision.", "Har 7ve padhai ke din sprint revision ke saath khatam.", "हर 7वें दिन स्प्रिंट दोहराई के साथ पूरा।"],
-  rule3: ["A fifth of each day stays free for revision and running over.", "Har din ka paanchva hissa revision aur der ke liye khaali.", "हर दिन का पाँचवाँ हिस्सा खाली।"],
-  rule4: ["Missed work moves to the next free days when you open the app.", "App kholte hi chhoota kaam agle khaali dino par.", "ऐप खोलते ही छूटा काम अगले खाली दिनों पर।"],
-  own: ["Add your own task", "Apna kaam jodo", "अपना काम जोड़ें"],
-  ownTitle: ["Task", "Kaam", "काम"],
-  ownPlaceholder: ["e.g. Update my resume", "jaise Resume update karna", "जैसे रिज़्यूमे अपडेट"],
-  ownMinutes: ["Minutes", "Minute", "मिनट"],
-  ownDay: ["Day", "Din", "दिन"],
-  add: ["Add", "Jodo", "जोड़ें"],
-  added: ["Added to your plan.", "Plan me jud gaya.", "योजना में जुड़ गया।"],
-  newPlan: ["Start a new plan", "Naya plan banao", "नई योजना बनाएँ"],
-  stop: ["Stop this plan", "Ye plan band karo", "यह योजना बंद करें"],
-  stopAsk: ["Stop this plan? What you did stays in your progress; today's work and the plan's days go.", "Plan band karein? Jo kiya wo progress me rahega; aaj ka kaam aur plan ke din hat jaayenge.", "योजना बंद करें? जो किया वह प्रगति में रहेगा।"],
-  keep: ["Keep it", "Rehne do", "रहने दें"],
-  stopped: ["The plan is stopped.", "Plan band ho gaya.", "योजना बंद हो गई।"],
+  myPlan: ["My plan"],
+  noPlanTitle: ["No plan yet"],
+  noPlanBody: ["Six questions, a minute or two, and each day has its work."],
+  makePlan: ["Make your plan"],
+  built: ["{m} min on weekdays · {weekend} · deadline {date}"],
+  weekendSame: ["weekends the same"],
+  weekendMin: ["{m} min on weekends"],
+  offOn: ["off on {days}"],
+  settings: ["Plan settings"],
+  lighter: ["Make today lighter"],
+  sSprint: ["Sprint"],
+  sDone: ["Tasks done"],
+  sDays: ["Study days left"],
+  sFinish: ["Finish"],
+  ahead: ["{n} days before the deadline"],
+  onTime: ["On the deadline"],
+  behind: ["{n} days after the deadline"],
+  sprintLine: ["Sprint {n}: {done} of {tasks} done"],
+  today: ["Today"],
+  days7: ["Seven days"],
+  prevWeek: ["The seven days before"],
+  nextWeek: ["The next seven days"],
+  view: ["Show"],
+  week: ["Week"],
+  list: ["List"],
+  rest: ["Rest day"],
+  nothing: ["Nothing planned"],
+  markDone: ["Done: {title}"],
+  moved: ["{n} tasks moved on from missed days. Missed work moves forward by itself; the finish date shows where it lands."],
+  dailyTime: ["Daily time"],
+  dailyHint: ["Change the minutes any time; the finish date moves with them."],
+  targets: ["Target companies"],
+  noTargets: ["None yet. Their recent problems come at the end of the plan."],
+  ready: ["{percent}% ready"],
+  editTargets: ["Change companies"],
+  rules: ["How the plan decides"],
+  rule1: ["Tasks follow the track's order; your job's topics come first in each module."],
+  rule2: ["Every 7th study day closes a sprint with revision."],
+  rule3: ["A fifth of each day stays free for revision and running over."],
+  rule4: ["Missed work moves to the next free days when you open the app."],
+  own: ["Add your own task"],
+  ownTitle: ["Task"],
+  ownPlaceholder: ["e.g. Update my resume"],
+  ownMinutes: ["Minutes"],
+  ownDay: ["Day"],
+  add: ["Add"],
+  added: ["Added to your plan."],
+  newPlan: ["Start a new plan"],
+  stop: ["Stop this plan"],
+  stopAsk: ["Stop this plan? What you did stays in your progress; today's work and the plan's days go."],
+  keep: ["Keep it"],
+  stopped: ["The plan is stopped."],
   // dialogs
-  save: ["Save", "Save karo", "सहेजें"],
-  cancel: ["Cancel", "Rehne do", "रद्द करें"],
-  weekday: ["Minutes on a weekday", "Weekday par minute", "सप्ताह के दिन मिनट"],
-  weekend: ["Minutes on Saturday and Sunday (empty: the same)", "Shanivaar-Ravivaar minute (khaali: utna hi)", "शनिवार-रविवार मिनट (खाली: उतना ही)"],
-  offDays: ["Days off", "Chhutti ke din", "छुट्टी के दिन"],
-  settingsHint: ["What is done stays done; the rest is laid out again from today.", "Jo ho gaya wo rahega; baaki aaj se dobara bichhega.", "जो हो गया वह रहेगा; बाकी आज से फिर बिछेगा।"],
-  savedFinish: ["Saved. The plan now finishes {date}.", "Save ho gaya. Plan ab {date} ko khatam.", "सहेजा गया। योजना अब {date} को पूरी।"],
-  lighterSub: ["Pick one. What is done stays done.", "Ek chuno. Jo ho gaya wo rahega.", "एक चुनें। जो हो गया वह रहेगा।"],
-  lOff: ["Take today off", "Aaj chhutti lo", "आज छुट्टी लें"],
-  lOffSub: ["The streak stays; today's open tasks move on. {n} days off left this month.", "Streak bachi rahegi; aaj ke baaki kaam aage. Is mahine {n} chhutti baaki.", "लगातार बनी रहेगी; आज के बाकी काम आगे। इस महीने {n} छुट्टी बाकी।"],
-  lOffNone: ["No days off left this month.", "Is mahine chhutti nahi bachi.", "इस महीने छुट्टी नहीं बची।"],
-  lOffTaken: ["Today is already off.", "Aaj pehle se chhutti hai.", "आज पहले से छुट्टी है।"],
-  lLess: ["Fewer minutes a day from now", "Ab se roz kam minute", "अब से रोज़ कम मिनट"],
-  lLessSub: ["The finish date moves later; you see it once saved.", "Khatam ki tareekh aage khiskegi; save hone par dikhegi.", "तारीख़ आगे खिसकेगी; सहेजने पर दिखेगी।"],
-  keepAsIs: ["Keep as is", "Jaisa hai", "जैसा है"],
-  update: ["Update plan", "Plan badlo", "योजना बदलें"],
-  offDone: ["Today is off. Your streak is safe; {n} tasks moved on.", "Aaj chhutti. Streak bachi; {n} kaam aage khiske.", "आज छुट्टी। लगातार बची; {n} काम आगे।"],
-  pick: ["Companies to aim for", "Target companies", "लक्ष्य कंपनियाँ"],
-  done: ["Done", "Ho gaya", "हो गया"],
+  save: ["Save"],
+  cancel: ["Cancel"],
+  weekday: ["Minutes on a weekday"],
+  weekend: ["Minutes on Saturday and Sunday (empty: the same)"],
+  offDays: ["Days off"],
+  settingsHint: ["What is done stays done; the rest is laid out again from today."],
+  savedFinish: ["Saved. The plan now finishes {date}."],
+  lighterSub: ["Pick one. What is done stays done."],
+  lOff: ["Take today off"],
+  lOffSub: ["The streak stays; today's open tasks move on. {n} days off left this month."],
+  lOffNone: ["No days off left this month."],
+  lOffTaken: ["Today is already off."],
+  lLess: ["Fewer minutes a day from now"],
+  lLessSub: ["The finish date moves later; you see it once saved."],
+  keepAsIs: ["Keep as is"],
+  update: ["Update plan"],
+  offDone: ["Today is off. Your streak is safe; {n} tasks moved on."],
+  pick: ["Companies to aim for"],
+  done: ["Done"],
 } as const satisfies Record<string, Tri>;
 
 const ROLE_WORD: Record<PrepRole, Tri> = { sde: P.sde, backend: P.backend, frontend: P.frontend, data: P.data };
@@ -216,17 +212,15 @@ const DAY_MS = 86_400_000;
 export const addDays = (day: string, n: number): string => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
 const weekdayOf = (day: string): number => new Date(`${day}T00:00:00Z`).getUTCDay();
 const todayInIndia = (): string => istDay(new Date().toISOString());
-const LOCALE: Record<LearnLang, string> = { en: "en-IN", hg: "en-IN", hi: "hi-IN" };
-const dayMonth = (day: string, lang: LearnLang) => new Intl.DateTimeFormat(LOCALE[lang], { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
-const weekdayName = (weekday: number, lang: LearnLang, style: "short" | "long" = "short") =>
-  new Intl.DateTimeFormat(LOCALE[lang], { weekday: style, timeZone: "UTC" }).format(new Date(Date.UTC(2026, 9, 25 + weekday)));
+const dayMonth = (day: string) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
+const weekdayName = (weekday: number, style: "short" | "long" = "short") =>
+  new Intl.DateTimeFormat("en-IN", { weekday: style, timeZone: "UTC" }).format(new Date(Date.UTC(2026, 9, 25 + weekday)));
 /** Monday first, as a week is read in India; 0 is Sunday, as the API counts. */
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0] as const;
 
 /** A date in the learner's words, kept apart so the page's images can hold it still (`.ln-dated`). */
 function Dated({ day, long = false }: { readonly day: string; readonly long?: boolean }) {
-  const { lang } = useLearn();
-  return <span className="ln-dated">{long ? longDay(day, lang) : dayMonth(day, lang)}</span>;
+  return <span className="ln-dated">{long ? longDay(day) : dayMonth(day)}</span>;
 }
 
 /* ================= onboarding ================= */
@@ -385,7 +379,7 @@ export function Onboarding() {
 }
 
 function Questions() {
-  const { t, lang, site } = useLearn();
+  const { t, site } = useLearn();
   const { client } = useLearnData();
   const queryClient = useQueryClient();
   const me = useMe();
@@ -426,7 +420,7 @@ function Questions() {
     [<BookOpen key="t" />, P.sTrack, chosenTrack?.title ?? null],
     [<Target key="r" />, P.sRole, answers.role === undefined ? null : answers.role === null ? t(P.roleNone) : t(ROLE_WORD[answers.role])],
     ...(steps.includes("companies") ? [[<Building2 key="c" />, P.sCompanies, (targets.data ?? []).map((x) => x.name).join(", ") || null] as [ReactNode, Tri, string | null]] : []),
-    [<CalendarRange key="w" />, P.sWhen, answers.when === null ? null : dayMonth(deadlineOf(answers, today), lang)],
+    [<CalendarRange key="w" />, P.sWhen, answers.when === null ? null : dayMonth(deadlineOf(answers, today))],
     [<Clock key="m" />, P.sTime, answers.minutes === null ? null : fill(t(P.minDay), { m: answers.minutes })],
     [<Gauge key="l" />, P.sLevel, answers.level === null ? null : t(LEVEL_WORD[answers.level])],
   ];
@@ -523,7 +517,7 @@ function Questions() {
                       </button>
                     )}
                     <button type="button" className="ln-btn" onClick={() => set({ when: "date", date: shown.finishOn })}>
-                      {fill(t(P.later), { date: dayMonth(shown.finishOn, lang) })}
+                      {fill(t(P.later), { date: dayMonth(shown.finishOn) })}
                     </button>
                     {shown.itemsThatFit === null || shown.itemsThatFit.items === 0 ? null : (
                       <button type="button" className="ln-btn" onClick={() => setAnswers({ ...answers, upTo: shown.itemsThatFit!.items })}>
@@ -685,10 +679,10 @@ function Questions() {
                 {t(P.takeCheck)}
               </button>
             </div>
-            <div className="lp-read">
+            <ReadingChoice className="lp-read">
               <TextLangSwitch languages={READING} compact={false} />
               <p className="lp-help">{t(P.readHelp)}</p>
-            </div>
+            </ReadingChoice>
           </>
         )}
 
@@ -807,7 +801,7 @@ export function sevenDays(plan: Pick<Plan, "today" | "upcoming" | "completed" | 
 }
 
 function PlanPage({ plan, offline }: { readonly plan: Plan; readonly offline: boolean }) {
-  const { t, lang, site, notify } = useLearn();
+  const { t, site, notify } = useLearn();
   const { client } = useLearnData();
   const queryClient = useQueryClient();
   const id = useId();
@@ -828,7 +822,7 @@ function PlanPage({ plan, offline }: { readonly plan: Plan; readonly offline: bo
   const targets = useTargets();
   const spare = daysBetween(plan.finishOn, plan.deadline);
   const weekend = plan.weekendMinutes === null ? t(P.weekendSame) : fill(t(P.weekendMin), { m: plan.weekendMinutes });
-  const off = plan.offDays.length === 0 ? null : fill(t(P.offOn), { days: WEEK_ORDER.filter((d) => plan.offDays.includes(d)).map((d) => weekdayName(d, lang)).join(", ") });
+  const off = plan.offDays.length === 0 ? null : fill(t(P.offOn), { days: WEEK_ORDER.filter((d) => plan.offDays.includes(d)).map((d) => weekdayName(d)).join(", ") });
   const from = addDays(today, offset * 7);
   const days = sevenDays(plan, from);
   const first = plan.sprints[0];
@@ -950,8 +944,8 @@ function PlanPage({ plan, offline }: { readonly plan: Plan; readonly offline: bo
           {days.map(({ day, tasks, off: rest }) => (
             <li key={day} className={`lp-day${day === today ? " lp-is-today" : ""}${rest ? " lp-rest" : ""}`}>
               <div className="lp-day-h">
-                <span className="ln-faint ln-dated">{weekdayName(weekdayOf(day), lang)}</span>
-                <b className="ln-dated">{dayMonth(day, lang)}</b>
+                <span className="ln-faint ln-dated">{weekdayName(weekdayOf(day))}</span>
+                <b className="ln-dated">{dayMonth(day)}</b>
                 {day === today ? <span className="ln-badge ln-tone-tick">{t(P.today)}</span> : null}
               </div>
               {rest ? (
@@ -1012,9 +1006,9 @@ function PlanPage({ plan, offline }: { readonly plan: Plan; readonly offline: bo
                 <li key={d}>
                   <i style={{ height: `${Math.round((minutes / most) * 100)}%` }} aria-hidden="true" />
                   <span className="ln-faint">
-                    <span aria-hidden="true">{weekdayName(d, lang).slice(0, lang === "hi" ? 4 : 2)}</span>
+                    <span aria-hidden="true">{weekdayName(d).slice(0, 2)}</span>
                     <span className="ln-sr">
-                      {weekdayName(d, lang, "long")}: {minutes}
+                      {weekdayName(d, "long")}: {minutes}
                     </span>
                   </span>
                 </li>
@@ -1154,7 +1148,7 @@ function OwnTask({ today }: { readonly today: string }) {
 
 /** The plan's settings (`PATCH /plan`): deadline, minutes, days off. */
 function SettingsDialog({ plan, onClose }: { readonly plan: Plan; readonly onClose: () => void }) {
-  const { t, lang, site, notify } = useLearn();
+  const { t, site, notify } = useLearn();
   const { client } = useLearnData();
   const queryClient = useQueryClient();
   const id = useId();
@@ -1164,7 +1158,7 @@ function SettingsDialog({ plan, onClose }: { readonly plan: Plan; readonly onClo
     onSuccess: async (saved) => {
       await queryClient.invalidateQueries({ queryKey: ["practice", site] });
       onClose();
-      notify({ tone: "ok", text: fill(t(P.savedFinish), { date: dayMonth(saved.finishOn, lang) }) });
+      notify({ tone: "ok", text: fill(t(P.savedFinish), { date: dayMonth(saved.finishOn) }) });
     },
   });
   return (
@@ -1203,7 +1197,7 @@ function SettingsDialog({ plan, onClose }: { readonly plan: Plan; readonly onClo
           {WEEK_ORDER.map((d) => (
             <label key={d} className="lp-day-check">
               <input type="checkbox" checked={form.offDays.includes(d)} onChange={(e) => setForm({ ...form, offDays: e.target.checked ? [...form.offDays, d] : form.offDays.filter((x) => x !== d) })} />
-              <span>{weekdayName(d, lang)}</span>
+              <span>{weekdayName(d)}</span>
             </label>
           ))}
         </fieldset>
@@ -1223,7 +1217,7 @@ function SettingsDialog({ plan, onClose }: { readonly plan: Plan; readonly onClo
 
 /** "Make today lighter": a day off (`POST /streak/freeze`), or fewer minutes from now (`PATCH /plan`). */
 function LighterDialog({ plan, onClose }: { readonly plan: Plan; readonly onClose: () => void }) {
-  const { t, lang, site, notify } = useLearn();
+  const { t, site, notify } = useLearn();
   const { client } = useLearnData();
   const queryClient = useQueryClient();
   const home = useHome();
@@ -1238,7 +1232,7 @@ function LighterDialog({ plan, onClose }: { readonly plan: Plan; readonly onClos
     mutationFn: async (): Promise<string> => {
       if (pick === "off") return fill(t(P.offDone), { n: (await client.freezeToday()).moved });
       const saved = await client.changePlan({ dailyMinutes: minutes });
-      return fill(t(P.savedFinish), { date: dayMonth(saved.finishOn, lang) });
+      return fill(t(P.savedFinish), { date: dayMonth(saved.finishOn) });
     },
     onSuccess: async (text) => {
       await queryClient.invalidateQueries({ queryKey: ["practice", site] });

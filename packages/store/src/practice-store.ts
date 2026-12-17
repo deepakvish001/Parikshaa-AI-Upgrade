@@ -1,4 +1,4 @@
-import { TEXT_LANGUAGES, type OrgId, type Question, type TextLanguage } from "@parikshaa/core";
+import { normalizeProblemExtras, PROBLEM_EXTRAS_LIMITS, PROBLEM_LEVELS, TEXT_LANGUAGES, type OrgId, type ProblemExtras, type ProblemExtrasText, type ProblemLevel, type Question, type TextLanguage } from "@parikshaa/core";
 import { z } from "zod";
 import type { Difficulty } from "./question-bank.js";
 import { moveTimeout, storedFloor } from "./inline-tests.js";
@@ -6,6 +6,8 @@ import { enqueue } from "./outbox-store.js";
 import type { SqlExecutor, TransactionSettings } from "./sql.js";
 import { readTranslations, storedTranslations, translationsOf, type Translations } from "./translations.js";
 import { VisualStore } from "./visual-store.js";
+import { LearnReactionStore } from "./learn-reaction-store.js";
+import { PeerSolutionStore } from "./peer-solution-store.js";
 
 export type { Translations } from "./translations.js";
 
@@ -115,7 +117,24 @@ export interface ProblemTextOverlay {
   readonly hint: string;
   /** The visible tests' explanations, by the gates' test id (`samples-1`): never a hidden test's. */
   readonly tests?: Readonly<Record<string, string>>;
+  /**
+   * The extras' text in this language (migration 0100; @parikshaa/core `ProblemExtrasText`): the same lists in the
+   * same order as the row's `extras`, text only. A predict's answer, related slugs and the video are the row's.
+   */
+  readonly extras?: ProblemExtrasText;
 }
+
+const X = PROBLEM_EXTRAS_LIMITS;
+const qaText = z.strictObject({ q: z.exactOptional(z.string().max(X.question)), a: z.exactOptional(z.string().max(X.answer)) });
+/** `ProblemExtrasText`, strictly: never an answer, a slug or a link. */
+const problemExtrasText: z.ZodType<ProblemExtrasText> = z.strictObject({
+  hints: z.exactOptional(z.array(z.string().max(X.hint)).max(X.hints)),
+  approaches: z.exactOptional(z.array(z.strictObject({ name: z.exactOptional(z.string().max(X.approachName)), summary: z.exactOptional(z.string().max(X.approachSummary)) })).max(X.approaches)),
+  predict: z.exactOptional(z.strictObject({ input: z.exactOptional(z.string().max(X.predictInput)), options: z.exactOptional(z.array(z.string().max(X.option)).max(4)), why: z.exactOptional(z.string().max(X.why)) })),
+  doubts: z.exactOptional(z.array(qaText).max(X.doubts)),
+  followUps: z.exactOptional(z.array(qaText).max(X.followUps)),
+  facts: z.exactOptional(z.array(z.string().max(X.fact)).max(X.facts)),
+});
 
 export const problemTextOverlay: z.ZodType<ProblemTextOverlay> = z.strictObject({
   // As practice_problems.title (0013).
@@ -129,6 +148,7 @@ export const problemTextOverlay: z.ZodType<ProblemTextOverlay> = z.strictObject(
   editorial: z.string(),
   hint: z.string(),
   tests: z.exactOptional(z.record(z.string(), z.string())),
+  extras: z.exactOptional(problemExtrasText),
 });
 const problemTranslations = translationsOf(problemTextOverlay);
 
@@ -170,6 +190,10 @@ export interface PracticeProblem {
   readonly translations?: Translations<ProblemTextOverlay>;
   /** Its page's search fields, null for none: read only when asked (problemBySlug's `withSeo`), for the page itself. */
   readonly seo?: PageSeo | null;
+  /** The content's level (migration 0100), null for none: read only when asked (problemBySlug's `withExtras`). */
+  readonly level?: ProblemLevel | null;
+  /** Its extras as publishing projected them (migration 0100): read only with `level`, never by a list. */
+  readonly extras?: ProblemExtras;
 }
 
 /**
@@ -254,6 +278,10 @@ export interface ProblemDraft {
   readonly textLanguage?: TextLanguage;
   /** Its texts in other languages (strict: `ProblemTextOverlay`). Absent: none for a new problem; for one saved before, as they were. */
   readonly translations?: Translations<ProblemTextOverlay>;
+  /** The content's level (migration 0100). Absent: none for a new problem; for one saved before, as it was. */
+  readonly level?: ProblemLevel | null;
+  /** Its extras (migration 0100), as publishing projects them. Absent: none for a new problem; for one saved before, as they were. */
+  readonly extras?: ProblemExtras;
 }
 
 export interface Contest {
@@ -384,6 +412,18 @@ const PROBLEM_COLUMNS = "id, slug, title, question, difficulty, tags, editorial,
 /** A problem row as read with its language and its texts in other languages (problemBySlug's and problemsByIds' `withTranslations`). */
 type TextRow = ProblemRow & { text_language?: TextLanguage; translations?: unknown };
 const withTexts = (r: TextRow): PracticeProblem => ({ ...toProblem(r), textLanguage: r.text_language!, translations: readTranslations(problemTextOverlay, r.translations) });
+
+/** A row's `level` as read: one of PROBLEM_LEVELS, else none. */
+const levelOf = (value: unknown): ProblemLevel | null => ((PROBLEM_LEVELS as readonly unknown[]).includes(value) ? (value as ProblemLevel) : null);
+
+/** A draft's level and extras as written: the extras checked as core reads them, and within migration 0100's size. */
+function extrasParams(draft: ProblemDraft): { readonly given: boolean; readonly level: ProblemLevel | null; readonly extras: string | null } {
+  if (draft.level === undefined && draft.extras === undefined) return { given: false, level: null, extras: null };
+  const extras = draft.extras === undefined ? null : JSON.stringify(normalizeProblemExtras(draft.extras));
+  if (extras !== null && Buffer.byteLength(extras) > PROBLEM_EXTRAS_LIMITS.bytes) throw new Error(`extras: at most ${PROBLEM_EXTRAS_LIMITS.bytes} bytes`);
+  if (draft.level !== undefined && draft.level !== null && levelOf(draft.level) === null) throw new Error(`level: one of ${PROBLEM_LEVELS.join(", ")}`);
+  return { given: true, level: draft.level ?? null, extras };
+}
 
 /**
  * A row's title in each language it has one in: its own (`textLanguage`, the title column) and each of its
@@ -555,11 +595,17 @@ export class PracticeStore {
    * prep.ts).
    */
   readonly visuals: VisualStore;
+  /** Learners' likes of problems and lessons (migration 0100), on the same database. */
+  readonly reactions: LearnReactionStore;
+  /** Listed peer solutions (migration 0100), on the same database. */
+  readonly peerSolutions: PeerSolutionStore;
 
   constructor(sql: SqlExecutor, options: { readonly newId?: () => string } = {}) {
     this.#sql = sql;
     this.#newId = options.newId ?? (() => crypto.randomUUID());
     this.visuals = new VisualStore(sql, options);
+    this.reactions = new LearnReactionStore(sql);
+    this.peerSolutions = new PeerSolutionStore(sql);
   }
 
   // --- the site -----------------------------------------------------------------
@@ -712,6 +758,8 @@ export class PracticeStore {
       await tx.query(`DELETE FROM prep_push_subscriptions WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       // Which of Learn's announcements they closed (0098).
       await tx.query(`DELETE FROM learn_announcement_dismissals WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
+      // What they liked and disliked (0100).
+      await tx.query(`DELETE FROM learn_reactions WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       await tx.query(`DELETE FROM prep_profiles WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       // Their study itself goes too (plan row 47; migration 0054): plan, cards,
       // lists, focus, coins, credits, ratings, shares, stories and reports.
@@ -845,19 +893,58 @@ export class PracticeStore {
    * A problem; with `withTranslations`, its language and its texts in other languages too (plan P09); with `withSeo`,
    * its page's search fields (`seo`: null for none, and on a database before migration 0090).
    */
-  async problemBySlug(scope: PracticeScope, slug: string, options: { readonly withTranslations?: boolean; readonly withSeo?: boolean } = {}): Promise<PracticeProblem | null> {
+  async problemBySlug(
+    scope: PracticeScope,
+    slug: string,
+    options: { readonly withTranslations?: boolean; readonly withSeo?: boolean; readonly withExtras?: boolean } = {},
+  ): Promise<PracticeProblem | null> {
     const texts = options.withTranslations === true;
+    const extras = options.withExtras === true;
     return scoped(this.#sql, scope, async (tx) => {
       const seo = options.withSeo === true && (this.#seoColumn ??= await hasSeoColumn(tx, "practice_problems"));
-      const rows = await tx.query<TextRow & { seo?: unknown }>(
-        `SELECT ${PROBLEM_COLUMNS}${texts ? ", text_language, translations" : ""}${seo ? ", seo" : ""} FROM practice_problems WHERE org_id = $1 AND slug = $2`,
+      const rows = await tx.query<TextRow & { seo?: unknown; level?: unknown; extras?: unknown }>(
+        `SELECT ${PROBLEM_COLUMNS}${texts ? ", text_language, translations" : ""}${seo ? ", seo" : ""}${extras ? ", level, extras" : ""} FROM practice_problems WHERE org_id = $1 AND slug = $2`,
         [scope.orgId, slug],
       );
       const r = rows[0];
       if (r === undefined) return null;
       const problem = texts ? withTexts(r) : toProblem(r);
-      return options.withSeo === true ? { ...problem, seo: seo ? readSeo(r.seo) : null } : problem;
+      const withSeo = options.withSeo === true ? { ...problem, seo: seo ? readSeo(r.seo) : null } : problem;
+      // Read leniently (`normalizeProblemExtras`): a page never fails over its extras.
+      return extras ? { ...withSeo, level: levelOf(r.level), extras: normalizeProblemExtras(r.extras) } : withSeo;
     });
+  }
+
+  /**
+   * The level and extras of the problems with these ids, by id (staff's scope): what the extras' re-projection
+   * compares (packages/api content-reproject-extras.ts), with each row's `updated_at` as read for its guarded write.
+   */
+  async problemExtrasByIds(orgId: OrgId, ids: readonly string[]): Promise<ReadonlyMap<string, { readonly level: ProblemLevel | null; readonly extras: unknown; readonly seen: string }>> {
+    const wanted = [...new Set(ids)];
+    if (wanted.length === 0) return new Map();
+    return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
+      const rows = await tx.query<{ id: string; level: unknown; extras: unknown; seen: string }>(
+        `SELECT id, level, extras, updated_at::text AS seen FROM practice_problems WHERE org_id = $1 AND id = ANY($2::text[])`,
+        [orgId, wanted],
+      );
+      return new Map(rows.map((r) => [r.id, { level: levelOf(r.level), extras: r.extras, seen: r.seen }]));
+    });
+  }
+
+  /**
+   * Writes a problem's level and extras alone (the extras' re-projection), if its row still has the `updated_at` it
+   * was read with (`seen`): false when it changed since, or is gone. Nothing else of the row.
+   */
+  async setProblemExtras(orgId: OrgId, id: string, value: { readonly level: ProblemLevel | null; readonly extras: ProblemExtras }, seen: string): Promise<boolean> {
+    const params = extrasParams({ level: value.level, extras: value.extras } as ProblemDraft);
+    return scoped(this.#sql, practiceStaff(orgId), async (tx) =>
+      (
+        await tx.query<{ id: string }>(
+          `UPDATE practice_problems SET level = $3, extras = $4::jsonb, updated_at = now() WHERE org_id = $1 AND id = $2 AND updated_at = $5::timestamptz RETURNING id`,
+          [orgId, id, params.level, params.extras, seen],
+        )
+      ).length > 0,
+    );
   }
 
   /**
@@ -877,12 +964,13 @@ export class PracticeStore {
   async addProblem(orgId: OrgId, draft: ProblemDraft): Promise<PracticeProblem> {
     const translations = storedTranslations(problemTranslations, draft.translations);
     checkFit(draft.question, draft.translations);
+    const more = extrasParams(draft);
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
       const id = this.#newId();
       try {
         const rows = await tx.query<ProblemRow>(
-          `INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty, tags, editorial, from_bank, position, published, hint, text_language, translations)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, COALESCE($13, 'en'), COALESCE($14::jsonb, '{}')) RETURNING ${PROBLEM_COLUMNS}`,
+          `INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty, tags, editorial, from_bank, position, published, hint, text_language, translations, level, extras)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, COALESCE($13, 'en'), COALESCE($14::jsonb, '{}'), $15, COALESCE($16::jsonb, '{}')) RETURNING ${PROBLEM_COLUMNS}`,
           [
             orgId,
             id,
@@ -898,6 +986,8 @@ export class PracticeStore {
             draft.hint ?? "",
             draft.textLanguage ?? null,
             translations,
+            more.level,
+            more.extras,
           ],
         );
         return toProblem(rows[0]!);
@@ -911,12 +1001,14 @@ export class PracticeStore {
   async updateProblem(orgId: OrgId, id: string, draft: ProblemDraft): Promise<PracticeProblem | null> {
     const translations = storedTranslations(problemTranslations, draft.translations);
     checkFit(draft.question, draft.translations);
+    const more = extrasParams(draft);
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
       try {
         const rows = await tx.query<ProblemRow>(
           `UPDATE practice_problems
               SET slug = $3, title = $4, question = $5, difficulty = $6, tags = $7, editorial = $8, position = $9, published = $10, hint = $11,
-                  text_language = COALESCE($12, text_language), translations = COALESCE($13::jsonb, translations), updated_at = now()
+                  text_language = COALESCE($12, text_language), translations = COALESCE($13::jsonb, translations),
+                  level = CASE WHEN $14 THEN $15 ELSE level END, extras = CASE WHEN $14 THEN COALESCE($16::jsonb, extras) ELSE extras END, updated_at = now()
             WHERE org_id = $1 AND id = $2 RETURNING ${PROBLEM_COLUMNS}`,
           [
             orgId,
@@ -932,6 +1024,9 @@ export class PracticeStore {
             draft.hint ?? "",
             draft.textLanguage ?? null,
             translations,
+            more.given,
+            more.level,
+            more.extras,
           ],
         );
         return rows[0] === undefined ? null : toProblem(rows[0]);
@@ -1181,6 +1276,25 @@ export class PracticeStore {
         attempted: attempted.map((r) => r.problem_id),
         days: days.map((r) => ({ day: r.day, accepted: Number(r.accepted), submitted: Number(r.submitted) })),
       };
+    });
+  }
+
+  /**
+   * The learner's standing on just these problems (a problem page's similar ones): `solved` once any submission
+   * passed, `attempted` for one submitted to without a pass; a problem never submitted to is left out. One small
+   * query, where `progress` reads every submission and the year's days.
+   */
+  async statusOf(scope: PracticeScope, problemIds: readonly string[], learnerId?: string): Promise<ReadonlyMap<string, "solved" | "attempted">> {
+    const who = whose(scope, learnerId);
+    const ids = [...new Set(problemIds)];
+    if (who === null || ids.length === 0) return new Map();
+    return scoped(this.#sql, scope, async (tx) => {
+      const rows = await tx.query<{ problem_id: string; passed: boolean }>(
+        `SELECT problem_id, bool_or(status = 'passed') AS passed FROM practice_submissions
+          WHERE org_id = $1 AND learner_id = $2 AND problem_id = ANY($3::text[]) GROUP BY problem_id`,
+        [scope.orgId, who, ids],
+      );
+      return new Map(rows.map((r) => [r.problem_id, r.passed ? ("solved" as const) : ("attempted" as const)]));
     });
   }
 

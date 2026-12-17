@@ -4,7 +4,7 @@ import type { FastifyInstance } from "fastify";
 import type { CodeRunner } from "@parikshaa/runner";
 import type { JudgeOptions } from "./judge-queue.js";
 import { attemptId, examId, orgId, type OrgId } from "@parikshaa/core";
-import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, LearnSettingsStore, LearnAnnouncementStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
+import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
   AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
 import { MediaEncoder } from "./content-media-encode.js";
 import { ContentUploads } from "./content-uploads.js";
@@ -44,6 +44,22 @@ import { LearnMedia, type MediaPurge } from "./content-view.js";
 import { PrepService } from "./prep.js";
 import { LearnSettings } from "./learn-settings.js";
 import { LearnAnnouncements } from "./learn-announcements.js";
+import { LearnCatalog } from "./learn-catalog.js";
+import { LearnSearch } from "./learn-search.js";
+import { LearnHome } from "./learn-home.js";
+import { ContentManager } from "./content-manager.js";
+// ---- TP1 L1 ----
+// ---- end L1 ----
+// ---- TP1 L4a ----
+// ---- end L4a ----
+// ---- TP1 L5a ----
+// ---- end L5a ----
+// ---- TP1 L5b ----
+// ---- end L5b ----
+// ---- TP1 L6 ----
+// ---- end L6 ----
+// ---- TP1 L7 ----
+// ---- end L7 ----
 import { PrepEngage } from "./prep-engage.js";
 import { PrepCampus } from "./prep-campus.js";
 import { PrepPlus } from "./prep-plus.js";
@@ -352,8 +368,11 @@ export function assemble(o: AssembleOptions): {
   const people = (orgId: Parameters<PrepCommunity["people"]>[0], ids: readonly string[]) => prepCommunity.people(orgId, ids);
   practice.usePeople(people);
   practice.useCompanies((site, learner) => prepCommunity.problemCompanies(site, learner));
+  // The author's hint on a problem's page obeys the tutor switch, as tutor/hint does.
+  practice.useHintsOn(async (site) => (await prepPlus.settings(site.orgId)).tutorEnabled);
   const prepService = new PrepService({ practice: practiceStore, store: prepStore, plus: prepPlus, settings: (orgId) => learnSettings.config(orgId), companyProblems: (site, learner) => prepCommunity.targetProblems(site, learner), planLate: (site, learner, plan) => prepEngage.queueLate(site, learner, plan), warn: (line) => app.log.warn(line), media: learnPictures });
   prepService.usePeople(people);
+  practice.usePotd((site) => prepService.potdToday(site));
   const prepEngage = new PrepEngage({
     store: new PrepEngageStore(o.sql),
     practiceStore,
@@ -474,6 +493,23 @@ export function assemble(o: AssembleOptions): {
     learnSettings,
     // Learn's announcements (0098): the banner at the top of Learn's pages.
     learnAnnouncements: new LearnAnnouncements({ store: new LearnAnnouncementStore(o.sql) }),
+    // TP1 (0099, 0100): the catalog, search, the dashboard's counts, the console's content manager.
+    learnCatalog: new LearnCatalog({ prep: prepService, store: new LearnCatalogStore(o.sql) }),
+    learnSearch: new LearnSearch({ store: new LearnSearchStore(o.sql) }),
+    learnHome: new LearnHome({ store: new LearnCountsStore(o.sql), settings: (orgId) => learnSettings.config(orgId) }),
+    contentManager: new ContentManager({ store: new ContentStore(o.sql) }),
+    // ---- TP1 L1 ----
+    // ---- end L1 ----
+    // ---- TP1 L4a ----
+    // ---- end L4a ----
+    // ---- TP1 L5a ----
+    // ---- end L5a ----
+    // ---- TP1 L5b ----
+    // ---- end L5b ----
+    // ---- TP1 L6 ----
+    // ---- end L6 ----
+    // ---- TP1 L7 ----
+    // ---- end L7 ----
     prepCampus,
     prepPlus: { plus: prepPlus, tutor: new Sahayak({ client: o.client, ...(o.tutorModel === undefined ? {} : { model: o.tutorModel }), ...(o.tutorSoon === undefined ? {} : { soon: o.tutorSoon }), practice: practiceStore, prep: prepStore, plus: prepPlus, lessonOpen: async (site, learner, slug) => !(await prepService.lesson(site, slug, learner)).locked }) },
     contests,

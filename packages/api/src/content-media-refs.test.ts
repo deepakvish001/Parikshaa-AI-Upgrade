@@ -39,6 +39,16 @@ describe("collectMedia", () => {
     expect(markers.map((m) => m.at)).toEqual(["stem", "options[0]", "options[1]", "options[2]", "options[3]"]);
   });
 
+  it("keeps only language codes as translation keys, so __proto__ in an item cannot reach a prototype", () => {
+    const item = pictureMcq("file") as Record<string, unknown>;
+    const hi = (item.translations as Record<string, unknown>)["hi-Latn"];
+    const translations = JSON.parse(`{"__proto__": ${JSON.stringify(hi)}, "constructor": ${JSON.stringify(hi)}, "hi-Latn": ${JSON.stringify(hi)}}`) as unknown;
+    const { entries } = collectMedia("mcq", { ...item, translations }, { file: "aptitude/next.json" });
+    expect(Object.keys(entries[1]!.translations)).toEqual(["hi-Latn"]);
+    expect(Object.getPrototypeOf(entries[1]!.translations)).toBe(Object.prototype);
+    expect(({} as Record<string, unknown>).alt).toBeUndefined();
+  });
+
   it("opens a picture with the most open place a marker shows it: statement, then editorial, then lesson", () => {
     const item = dsaItem({
       media: [

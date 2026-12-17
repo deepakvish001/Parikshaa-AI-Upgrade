@@ -1,4 +1,4 @@
-# Content format v1.1: what a bulk upload contains (17 Nov 2026; v1.1 on 1 Dec 2026; rich blocks, `seo` and long editorials by level on 3 Dec 2026)
+# Content format v1.2: what a bulk upload contains (17 Nov 2026; v1.1 on 1 Dec 2026; rich blocks, `seo` and long editorials by level on 3 Dec 2026; v1.2 on 16 Dec 2026)
 
 Tracker plan row 141, part A; v1.1 is plan row 142, slices P02b (the format and its checks) and P02c (these docs). The
 owner's team writes the Learn launch content with another AI, from the prompts in [prompts/](prompts/) and the steps
@@ -15,6 +15,19 @@ all passing the validator, are in [content/samples/](../../content/samples/).
 (§2h), pictures (§2i), the curriculum's fields (glossary, reserved questions, `expected_from`, stages, checkpoints,
 `lesson.course: dsa`, a group on each hands-on test; plan D20) and the rules on what may be published yet (§12). The
 validator and the upload both take v1.1 items as they are: no field needs removing before a check.
+
+**v1.2 is additive too** (16 Dec 2026, TUF-PARITY-PLAN TP1; [tp1/TP1-PLAN.md](../learn/launch/tp1/TP1-PLAN.md) §3
+S0b). A DSA or SQL problem may carry five more optional fields, and a translation their words: `check` (predict the
+output, "Now your turn": an inline MCQ with exactly four options), `doubts` (`[{q, a}]`, questions learners often ask),
+`follow_ups` (`[{q, a?}]`, an interviewer's next questions), `facts` (short true facts, never a hint) and `video_url`
+(a solution video, https). A lesson's translation may carry its own `video_url`. Every v1.1 item is a valid v1.2 item
+and keeps its hash. Publishing projects these, with the problem's level, every hint rung, approaches, related problems,
+topics, patterns and company claims, onto the live row (`practice_problems.extras` and `level`, migration 0100); the
+gates for them (four distinct options, the key in range, text lengths, the mirror in the other language) and the
+projection are lane L4a's. What a learner sees, and when (§4 table), is `publicExtras` in
+`packages/core/src/problem-extras.ts`: the predict question without its answer, follow-up answers, approaches and the
+video only once the editorial is open, none of it during a contest. A video plays inside Learn only from the site's
+allowed hosts (Learn settings `video.hosts`: youtube-nocookie and Vimeo's player by default); any other opens as a link.
 
 Schema keys starting `x-` are notes for the importer: `x-db` says where a value is stored today, `x-needs-platform`
 what the platform must add before the value is used. Section 12 lists all of the second kind in one place. A rule
@@ -403,6 +416,11 @@ input/output harness in the starter). PROBLEM-STANDARD package v2 in JSON.
 | `reserved` (v1.1) | `true` keeps the problem out of practice lists, for a checkpoint's sets (§3) | Publishing refuses a reserved item until the reserved pool exists (P44) |
 | `glossary` (v1.1) | `[{term, meaning}]`, at most 30 | Words a learner may not know yet, the meaning in the item's language (term 1–60 characters, meaning 3–400), each term once; for the statement's glossary toggle (P46); kept with the item until then |
 | `media`, `translations` (v1.1) | Pictures (§2i), the other language (§2h) | |
+| `check` (v1.2) | `{stem, options, correct, explanation}`: exactly 4 distinct options, `correct` 0–3 | "Now your turn": predict the output. Shown without its answer; the answer and explanation after the learner picks; never during a contest |
+| `doubts` (v1.2) | `[{q, a}]`, at most 20 (q 5–500 characters, a up to 4,000) | Shown always: it gives nothing away |
+| `follow_ups` (v1.2) | `[{q, a?}]`, at most 20 | Interview follow-ups: questions always, answers once the editorial is open |
+| `facts` (v1.2) | 1–10 strings, 10–600 characters | Short true facts; never a hint |
+| `video_url` (v1.2) | `https://…`, at most 500 characters | A solution video, once the editorial is open; inside Learn only from the allowed hosts |
 
 **Test groups** (PROBLEM-STANDARD §4a), each `{"group", "hidden", "tests"?, "gen"?, "args"?}`:
 
@@ -494,6 +512,7 @@ reference query's rows: one row to a line, columns separated by a tab, `NULL` fo
 | `wrong` | 2+ plausible wrong queries with `why`; each fails at least one dataset |
 | `starter`, `hints`, `approaches`, `editorial`, `editorial_length` | As DSA, shorter (`standard`) |
 | `media`, `translations` (v1.1) | Pictures (§2i), the other language (§2h): the schema, datasets and queries are never translated |
+| `check`, `doubts`, `follow_ups`, `facts`, `video_url` (v1.2) | As DSA (§4) |
 
 No `RIGHT JOIN`/`FULL JOIN` (older SQLite), no vendor functions SQLite lacks (`DATEDIFF`, `IFNULL` is fine, `ISNULL`
 is not). Dates as ISO text (`'2026-11-17'`) and SQLite's `date()`/`julianday()`. A dataset's rows, like a DSA test,

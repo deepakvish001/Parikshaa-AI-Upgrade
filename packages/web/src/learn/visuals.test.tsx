@@ -23,7 +23,7 @@ import { altIn, draftLanguage, figureOf, LV, loneVisuals, mediaHash, optionWords
 const SITE = "demo";
 const DOC = DRY_RUN_FIXTURES.pair;
 const PAIR = visualOf("pair-dry-run", DOC);
-const en = (tri: readonly [string, string, string]) => tri[0];
+const en = (tri: readonly [string]) => tri[0];
 
 let routes: Record<string, Handler>;
 let calls: string[];

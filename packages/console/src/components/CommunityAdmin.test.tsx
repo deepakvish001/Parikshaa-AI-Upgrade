@@ -1,11 +1,17 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
 import type { ConsoleClient, StaffExperience, StoreItem, StoreOrder } from "../api.ts";
 import { CoinStore, Companies, Experiences, StarterPacks, Stories } from "./CommunityAdmin.tsx";
 
 /** Companies, experiences and the coin store in the console (ROADMAP §16), against a stub of its client. */
+
+async function axeViolations(container: Element): Promise<string[]> {
+  const result = await axe.run(container, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }, rules: { "color-contrast": { enabled: false } } });
+  return result.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id);
+}
 
 function show(ui: React.ReactElement) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -40,6 +46,48 @@ describe("companies", () => {
     await user.type(day, "2026-09-15");
     await user.click(within(reports).getByRole("button", { name: /Add 2 reports/ }));
     await waitFor(() => expect(client.reportProblems).toHaveBeenCalledWith("c1", ["p1", "p2"], "2026-09-15"));
+  });
+
+  it("puts a company under Global or India for Learn's company panel, kept as soon as it is picked", async () => {
+    const client = {
+      companies: vi.fn(async () => [
+        { id: "c1", slug: "acme", name: "Acme", about: "Product company.", reports: [] },
+        { id: "c2", slug: "tcs", name: "TCS", about: "", reports: [], region: "india" },
+      ]),
+      practiceProblems: vi.fn(async () => []),
+      setCompanyRegion: vi.fn(async () => undefined),
+    };
+    const user = userEvent.setup();
+    const { container } = show(<Companies client={client as unknown as ConsoleClient} canWrite />);
+    const acme = (await screen.findByLabelText("Region of Acme")) as HTMLSelectElement;
+    expect(acme.value).toBe("global");
+    expect((screen.getByLabelText("Region of TCS") as HTMLSelectElement).value).toBe("india");
+    await user.selectOptions(acme, "india");
+    await waitFor(() => expect(client.setCompanyRegion).toHaveBeenCalledWith(expect.objectContaining({ id: "c1", name: "Acme", about: "Product company." }), "india"));
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("says when a region could not be saved, and shows the one kept", async () => {
+    const client = {
+      companies: vi.fn(async () => [{ id: "c1", slug: "acme", name: "Acme", about: "", reports: [] }]),
+      practiceProblems: vi.fn(async () => []),
+      setCompanyRegion: vi.fn(async () => {
+        throw new Error("boom");
+      }),
+    };
+    const user = userEvent.setup();
+    show(<Companies client={client as unknown as ConsoleClient} canWrite />);
+    const acme = (await screen.findByLabelText("Region of Acme")) as HTMLSelectElement;
+    await user.selectOptions(acme, "india");
+    expect(await screen.findByRole("alert")).toHaveTextContent("That region could not be saved");
+    expect(acme.value).toBe("global");
+  });
+
+  it("shows the region in words to staff who may not change it", async () => {
+    const client = { companies: vi.fn(async () => [{ id: "c2", slug: "tcs", name: "TCS", about: "", reports: [], region: "india" }]), practiceProblems: vi.fn(async () => []) };
+    show(<Companies client={client as unknown as ConsoleClient} canWrite={false} />);
+    expect(await screen.findByRole("cell", { name: "India" })).toBeTruthy();
+    expect(screen.queryByLabelText("Region of TCS")).toBeNull();
   });
 
   it("offers no editing without the right to write", async () => {

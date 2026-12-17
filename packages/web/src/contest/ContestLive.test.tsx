@@ -335,6 +335,19 @@ describe("coming back, and who may", () => {
     expect(sessionStorage.getItem(`parikshaa.contest.${SLUG}.attempt`)).toBeNull();
   });
 
+  it("asks a classroom contest's start PIN before entering, and sends it", async () => {
+    routes(lobbyBrief({ proctoring: PROCTORING_PRESETS.classroom, preset: "classroom" }));
+    renderApp();
+    await userEvent.click(await screen.findByRole("checkbox", { name: /I have read the notice/ }));
+    await userEvent.click(screen.getByRole("button", { name: "I agree" }));
+    const pin = await screen.findByLabelText("Start PIN");
+    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+    await userEvent.type(pin, "48a2913");
+    expect(pin).toHaveValue("482913");
+    await userEvent.click(screen.getByRole("button", { name: "Continue" }));
+    await waitFor(() => expect(api.calls.find((c) => c.method === "POST" && c.path.endsWith("/enter"))?.body).toMatchObject({ pin: "482913" }));
+  });
+
   it("asks for the system check before the lobby", async () => {
     routes(lobbyBrief({ proctoring: PROCTORING_PRESETS.standard, preset: "standard", registration: REGISTERED }));
     renderApp();

@@ -144,6 +144,16 @@ describe("content", () => {
     ]);
   });
 
+  it("counts on the track only the quiz questions a lesson asks: a hidden one is not counted", async () => {
+    const { lesson } = await buildTrack();
+    await ok("PUT", owner, `/practice-admin/lessons/${lesson.id}/quiz`, { problemIds: [problems.arrays!.id, problems.search!.id, problems.graphs!.id] }, 200);
+    await ok("PATCH", owner, `/practice-admin/problems/${problems.search!.id}`, { published: false }, 200);
+    const asked = (await ok("GET", null, `${S}/lessons/what-an-array-is`)).quiz.map((q: { slug: string }) => q.slug);
+    expect(asked).toEqual([problems.arrays!.slug, problems.graphs!.slug]);
+    const track = await ok("GET", null, `${S}/tracks/dsa-basics`);
+    expect(track.modules[0].items[0]).toMatchObject({ kind: "lesson", quiz: 2 });
+  });
+
   it("names each item's reading languages on the track, asked with a reading language only (lane 2C)", async () => {
     await buildTrack();
     // The lesson in Hinglish too, as publishing puts it (its updated_at moves with it).
@@ -553,6 +563,8 @@ describe("a site past 2000 problems (staging, 3 Dec 2026: 2,839 problems)", () =
     expect((await ok("GET", null, `${S}/tracks`)).tracks).toEqual([expect.objectContaining({ slug: "long-track", items: 3 })]);
     const track = await ok("GET", null, `${S}/tracks/long-track`);
     expect(track.modules[0].items.map((i: { slug: string }) => i.slug)).toEqual(["choosing-well", late.slug, problems.arrays!.slug]);
+    // A lesson says how many questions its quiz asks (a course card's "quizzes", TP1); a problem says nothing.
+    expect(track.modules[0].items.map((i: { quiz?: number }) => i.quiz)).toEqual([2, undefined, undefined]);
     expect((await ok("GET", null, `${S}/lessons/choosing-well`)).quiz.map((q: { slug: string }) => q.slug)).toEqual([late.slug, problems.arrays!.slug]);
     expect((await ok("GET", null, `${S}/problems`)).problems.map((p: { slug: string }) => p.slug)).toContain(late.slug);
     expect((await ok("GET", null, `${S}/potd`)).today).toMatchObject({ slug: late.slug });

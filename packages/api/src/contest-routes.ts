@@ -103,6 +103,27 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
     },
   );
 
+  routes.get(
+    "/contests/:contestId/start-pin",
+    {
+      schema: {
+        tags: CONTESTS,
+        summary: "A contest's start PIN, for the invigilator's screen",
+        description: "Candidates in the room type it to enter, when the contest's proctoring asks for it (a classroom). Six digits, the same for the whole contest.",
+        security: SECURED,
+        params: C.contestParams,
+        response: { 200: C.startPinResponse, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const actor = await staff(request, reply, "contest:read");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.startPin(actor, request.params.contestId));
+    },
+  );
+
   routes.put(
     "/contests/:contestId",
     {

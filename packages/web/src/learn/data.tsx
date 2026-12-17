@@ -1,7 +1,18 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useQuery, useQueryClient, type QueryObserverPlaceholderResult, type UseQueryResult } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryObserverPlaceholderResult, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { ErrorState, OfflineBanner, Skeleton, Empty, type SkeletonShape } from "@parikshaa/brand/kit";
-import { DEFAULT_LEARN_CONFIG, normalizeLearnConfig, type LearnConfig } from "@parikshaa/core/browser";
+import {
+  DEFAULT_LEARN_CONFIG,
+  normalizeLearnConfig,
+  type CatalogCodeLang,
+  type CatalogIndex,
+  type CourseDetail,
+  type HubView,
+  type LearnConfig,
+  type SearchResults,
+  type SearchType,
+  type SheetView,
+} from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
 import {
   loadToken,
@@ -19,6 +30,12 @@ import {
   type Note,
   type NoteBook,
   type Lesson,
+  type PeerSolutionPage,
+  type PopularTopic,
+  type PredictResult,
+  type Progress,
+  type PublicCounts,
+  type ReactionView,
   type Plan,
   type PlusOverview,
   type PotdView,
@@ -37,7 +54,7 @@ import {
 } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { screenById } from "./screens.ts";
-import { chooseTextLang, TEXT_MISSED, textChoice, useTextLang, type TextLang } from "./text-lang.ts";
+import { chooseTextLang, primeReadingOn, readingOn, setReadingOn, TEXT_MISSED, textChoice, useTextLang, type TextLang } from "./text-lang.ts";
 import { AI, D } from "./text.ts";
 
 /**
@@ -454,6 +471,139 @@ export const useNotes = (): UseQueryResult<readonly Note[]> => useLearnQuery(["n
 
 /** A track's notes, module by module, to print; nothing is read without a track. */
 export const useNoteBook = (track: string | null): UseQueryResult<NoteBook> => useLearnQuery(["note-book", track], (client) => client.noteBook(track ?? ""), { enabled: track !== null });
+
+// --- TP1 (migrations 0099, 0100; docs/learn/launch/tp1/TP1-PLAN.md §3 S0b) ------------------------------------------
+
+/** Learn's catalog: hubs, every course and sheet (list the `live` ones), the default course; in the reading language. Open. */
+export const useCatalog = (lang?: CatalogCodeLang): UseQueryResult<CatalogIndex> =>
+  useReading(["catalog", lang ?? null], (client, reading) => client.catalog({ ...reading, lang }), { session: false });
+
+/** A hub's tabs and one roadmap's timeline (`roadmap`: a tab, else the first); nothing is read without a hub. Open. */
+export const useHub = (slug: string | null, roadmap?: string, lang?: CatalogCodeLang): UseQueryResult<HubView> =>
+  useReading(["catalog-hub", slug, roadmap ?? null, lang ?? null], (client, reading) => client.hub(slug ?? "", roadmap, { ...reading, lang }), { session: false, enabled: slug !== null });
+
+/** A course's card, About, FAQ and sections (its items: `useTrack`); nothing is read without a course. Open. */
+export const useCourseDetail = (slug: string | null): UseQueryResult<CourseDetail> =>
+  useReading(["catalog-course", slug], (client, reading) => client.courseDetail(slug ?? "", reading), { session: false, enabled: slug !== null });
+
+/**
+ * A sheet's sections, sub-sections and items by level, with the learner's next; nothing is read without a sheet. Open.
+ * `lang`: the learner's code language (their course's); else the sheet's own, else the default course's.
+ */
+export const useSheet = (slug: string | null, lang?: CatalogCodeLang): UseQueryResult<SheetView> =>
+  useReading(["catalog-sheet", slug, lang ?? null], (client, reading) => client.sheet(slug ?? "", { ...reading, lang }), { session: false, enabled: slug !== null });
+
+/** How long a search waits after the last key before it asks. */
+export const SEARCH_DEBOUNCE_MS = 200;
+
+/** A value that follows `value` once it has not changed for `ms`. */
+export function useDebounced<T>(value: T, ms: number): T {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), ms);
+    return () => clearTimeout(timer);
+  }, [value, ms]);
+  return settled;
+}
+
+/**
+ * Learn's search (Ctrl/⌘+K): asked SEARCH_DEBOUNCE_MS after the last key, the last answer kept on show while the next
+ * comes; nothing is asked for an empty query (the dialog then lists screens). Open.
+ */
+export function useSearch(q: string, types: readonly SearchType[] = []): UseQueryResult<SearchResults> {
+  const { site, client, token } = useLearnData();
+  const settled = useDebounced(q.trim(), SEARCH_DEBOUNCE_MS);
+  return useQuery({
+    queryKey: learnKey(site, "search", settled, types.join(","), token),
+    queryFn: () => client.search(settled, types),
+    enabled: settled.length > 0,
+    staleTime: 30_000,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Learn's public counts, each null below the site's floor (never made up); kept 5 minutes. Open. */
+export const useCounts = (): UseQueryResult<PublicCounts> => useLearnQuery(["counts"], (client) => client.counts(), { session: false, staleTime: 5 * 60_000 });
+
+/** The dashboard's popular topics; kept 5 minutes. Open. */
+export const useTopics = (): UseQueryResult<readonly PopularTopic[]> => useLearnQuery(["topics"], (client) => client.topics(), { session: false, staleTime: 5 * 60_000 });
+
+/** The learner's progress: solved and available by level, and by subject (the donut); signed in only. */
+export const useProgress = (): UseQueryResult<Progress> => useLearnQuery(["progress"], (client) => client.progress());
+
+/** Other learners' accepted solutions of a problem (a page; `before` for the next); only once `enabled` (the tab is open). */
+export const useSolutions = (slug: string, before?: string, enabled = true): UseQueryResult<PeerSolutionPage> =>
+  useLearnQuery(["solutions", slug, before ?? null], (client) => client.solutions(slug, before === undefined ? {} : { before }), { session: false, enabled });
+
+/** Like, dislike or take it back; the page's counts are read again after. */
+export function useReaction(kind: "problem" | "lesson", slug: string): UseMutationResult<ReactionView, Error, -1 | 0 | 1> {
+  const { site, client } = useLearnData();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (value: -1 | 0 | 1) => client.react(kind, slug, value),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: learnKey(site, kind, slug) });
+    },
+  });
+}
+
+/** Check a predict-the-output answer; records nothing. */
+export function usePredict(slug: string): UseMutationResult<PredictResult, Error, number> {
+  const { client } = useLearnData();
+  return useMutation({ mutationFn: (choice: number) => client.predict(slug, choice) });
+}
+
+// ---- TP1 L2a ----
+/** The catalog as `useCatalog()` reads it (the same answer), only when `enabled`: the shell's check of a `?course=` (catalog-id.ts). */
+export const useCatalogWhen = (enabled: boolean): UseQueryResult<CatalogIndex> =>
+  useReading(["catalog", null], (client, reading) => client.catalog({ ...reading, lang: undefined }), { session: false, enabled });
+// ---- end L2a ----
+// ---- TP1 L2b ----
+// ---- end L2b ----
+// ---- TP1 L3 ----
+/** The settings the shell forces (`?learn_full=1`, or a test's `launch`), null when the site's own apply. */
+const ForcedConfigContext = createContext<LearnConfig | null>(null);
+export const ForcedConfig = ForcedConfigContext.Provider;
+
+/**
+ * Read the site's `reading.hinglish` (learn-config, admin) into the reading-language store (text-lang.ts), and follow
+ * it: off, every content read on the page asks for English and no switch shows. Returns whether Hinglish is on.
+ * Taken in during the render (`primeReadingOn`), so a content read drawn after it asks in English the first time;
+ * told to the rest of the page in an effect. Here, not in TextLang.tsx, so the shell can call it once without that chunk.
+ */
+export function useReadingGate(): boolean {
+  // The shell's forced settings (`?learn_full=1`, launch mode; ForcedConfig) stand in for the site's for every
+  // caller, so the shell, the lesson and the switch agree on one value, and nothing is read then.
+  const forced = useContext(ForcedConfigContext);
+  const read = useLearnConfig(forced === null);
+  const on = readingOn(forced ?? read.config);
+  primeReadingOn(on);
+  useEffect(() => setReadingOn(on), [on]);
+  return on;
+}
+// ---- end L3 ----
+// ---- TP1 L4b ----
+// ---- end L4b ----
+// ---- TP1 L5a ----
+// ---- end L5a ----
+// ---- TP1 L5b ----
+/**
+ * Learn's search as useSearch, with the titles asked in the reading language (`?textLang=`, part of the key): a
+ * course, lesson or problem with a title in it comes in it, each such hit saying which language it came in.
+ */
+export function useSearchIn(q: string, types: readonly SearchType[] = []): UseQueryResult<SearchResults> {
+  const { site, client, token } = useLearnData();
+  const { textLang } = useTextLang();
+  const settled = useDebounced(q.trim(), SEARCH_DEBOUNCE_MS);
+  return useQuery({
+    queryKey: learnKey(site, "search", settled, types.join(","), textLang, token),
+    queryFn: () => client.search(settled, types, undefined, { textLang }),
+    enabled: settled.length > 0,
+    staleTime: 30_000,
+    placeholderData: keepPreviousData,
+  });
+}
+// ---- end L5b ----
 
 /** Whether the browser says it is online, kept up to date. */
 export function useOnline(): boolean {

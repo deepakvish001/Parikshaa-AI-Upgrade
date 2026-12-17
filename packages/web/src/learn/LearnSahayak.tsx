@@ -35,7 +35,7 @@ import "./learn-sahayak.css";
  * shows no credits and no way to buy them. All below is for when the API says
  * AI is on.
  *
- * The API answers in one piece (no streaming), in English or Hindi. Every
+ * The API answers in one piece (no streaming); Learn asks for English. Every
  * answer is drawn by the brand's Markdown renderer as elements (never HTML;
  * code as text; links only http(s)). A draft note is the learner's to add to
  * their note: Sahayak saves nothing itself. Not here (no backend yet, Kadam
@@ -44,118 +44,73 @@ import "./learn-sahayak.css";
  */
 
 export const LS = {
-  credits: ["{n} credits left", "{n} credits baaki", "{n} क्रेडिट बाक़ी"],
-  getCredits: ["Get credits", "Credits lo", "क्रेडिट लें"],
-  aboutProblem: ["Problem · {title}", "Problem · {title}", "प्रश्न · {title}"],
-  aboutLesson: ["Lesson · {title}", "Lesson · {title}", "पाठ · {title}"],
-  talk: ["Conversation with Sahayak", "Sahayak se baatcheet", "सहायक से बातचीत"],
-  learnMode: [
-    "Hints and questions, not the full solution. The last hint, the worked solution, opens after 3 wrong submissions.",
-    "Hint aur sawaal, poora hal nahi. Aakhri hint (poora hal) 3 galat submit ke baad khulta hai.",
-    "संकेत और सवाल, पूरा हल नहीं। आख़िरी संकेत (पूरा हल) 3 ग़लत सबमिशन के बाद खुलता है।",
-  ],
-  lessonMode: [
-    "Ask anything about this lesson: Sahayak reads it with your question.",
-    "Is lesson par kuch bhi poochho: Sahayak aapke sawaal ke saath lesson padhta hai.",
-    "इस पाठ पर कुछ भी पूछें: सहायक आपके सवाल के साथ पाठ पढ़ता है।",
-  ],
-  inEnglish: ["Answers come in English.", "Jawab English me aata hai (Hinglish abhi nahi).", "जवाब अंग्रेज़ी में आता है।"],
-  wrong: ["Sahayak can be wrong. Run your code to check.", "Sahayak galat ho sakta hai. Code chala kar jaancho.", "सहायक ग़लत हो सकता है। कोड चलाकर जाँचें।"],
-  lessonWrong: ["Sahayak can be wrong. Check it against the lesson.", "Sahayak galat ho sakta hai. Lesson se mila kar dekho.", "सहायक ग़लत हो सकता है। पाठ से मिलाकर देखें।"],
-  ask: ["Ask Sahayak", "Sahayak se poochho", "सहायक से पूछें"],
-  askProblem: ["Ask about this problem…", "Is problem ke baare me poochho…", "इस प्रश्न के बारे में पूछें…"],
-  askLesson: ["Ask about this lesson…", "Is lesson ke baare me poochho…", "इस पाठ के बारे में पूछें…"],
-  send: ["Ask · {n} credits", "Poochho · {n} credits", "पूछें · {n} क्रेडिट"],
-  thinking: ["Sahayak is thinking…", "Sahayak soch raha hai…", "सहायक सोच रहा है…"],
-  you: ["You", "Aap", "आप"],
-  empty: [
-    "Nothing asked here yet. Every ask shows its cost before you spend.",
-    "Yahan abhi kuch nahi poochha. Har sawaal ki keemat pehle dikhti hai.",
-    "यहाँ अभी कुछ नहीं पूछा। हर सवाल की क़ीमत पहले दिखती है।",
-  ],
-  hintN: ["Hint {n}", "Hint {n}", "संकेत {n}"],
-  review: ["Review of your last submission", "Aakhri submission ka review", "आख़िरी सबमिशन की समीक्षा"],
-  doubt: ["Answer", "Jawab", "जवाब"],
-  notes: ["A draft of your note", "Aapke note ka draft", "आपके नोट का ड्राफ़्ट"],
-  followup: ["An interviewer's next questions", "Interviewer ke agle sawaal", "इंटरव्यूअर के अगले सवाल"],
-  followupReply: ["How an interviewer takes your answer", "Interviewer aapka jawab kaise lega", "इंटरव्यूअर आपका जवाब कैसे लेगा"],
-  cost: ["{n} credits", "{n} credits", "{n} क्रेडिट"],
-  free: ["free", "free", "मुफ़्त"],
-  actions: ["Ask for", "Maango", "माँगें"],
-  actHint: ["Hint {n} · {cost}", "Hint {n} · {cost}", "संकेत {n} · {cost}"],
-  actSolution: ["Worked solution · {cost}", "Poora hal · {cost}", "पूरा हल · {cost}"],
-  actReview: ["Review my last submission · {cost}", "Aakhri submission ka review · {cost}", "आख़िरी सबमिशन की समीक्षा · {cost}"],
-  actFollowups: ["Interview follow-ups · {cost}", "Interview ke agle sawaal · {cost}", "इंटरव्यू के अगले सवाल · {cost}"],
-  actNotes: ["Draft my note · {cost}", "Mera note draft karo · {cost}", "मेरा नोट ड्राफ़्ट करें · {cost}"],
-  hintsDone: ["Every hint is open.", "Saare hint khul gaye.", "सारे संकेत खुल गए।"],
-  solutionLater: [
-    "The worked solution opens after {n} wrong submissions ({done} so far).",
-    "Poora hal {n} galat submit ke baad khulta hai (abhi {done}).",
-    "पूरा हल {n} ग़लत सबमिशन के बाद खुलता है (अभी {done})।",
-  ],
-  needSubmit: ["A review reads your last submission: submit once first.", "Review aakhri submission padhta hai: pehle ek baar submit karo.", "समीक्षा आख़िरी सबमिशन पढ़ती है: पहले एक बार सबमिट करें।"],
-  needSolve: [
-    "Once you solve it: an interviewer's follow-ups and a draft of your note.",
-    "Solve karne ke baad: interviewer ke agle sawaal aur note ka draft.",
-    "हल करने के बाद: इंटरव्यूअर के अगले सवाल और नोट का ड्राफ़्ट।",
-  ],
-  accepted: ["Accepted", "Accepted", "स्वीकृत"],
-  whyTitle: ["Why did it fail?", "Fail kyun hua?", "फ़ेल क्यों हुआ?"],
-  whyLast: ["Your last submission: {verdict} · {passed} of {total} tests", "Aapka aakhri submit: {verdict} · {total} me se {passed} test", "आपका आख़िरी सबमिशन: {verdict} · {total} में से {passed} टेस्ट"],
-  whyBody: [
-    "Sahayak reads your last submission and says what holds and what is missing. Which hidden test failed, it never says.",
-    "Sahayak aapka aakhri submission padh kar batata hai kya theek hai aur kya chhoota. Kaunsa chhupa test fail hua, ye kabhi nahi batata.",
-    "सहायक आपका आख़िरी सबमिशन पढ़कर बताता है कि क्या ठीक है और क्या छूटा। कौन-सा छिपा टेस्ट फ़ेल हुआ, यह कभी नहीं बताता।",
-  ],
-  whyNoCode: [
-    "This question is not code, so there is no review of it: ask Sahayak below why your answer is not right.",
-    "Ye sawaal code nahi, isliye iska review nahi hota: neeche Sahayak se poochho ki jawab kyun galat hai.",
-    "यह सवाल कोड नहीं, इसलिए इसकी समीक्षा नहीं होती: नीचे सहायक से पूछें कि जवाब क्यों ग़लत है।",
-  ],
-  whyNone: ["Nothing submitted yet: ask a doubt or open a hint.", "Abhi kuch submit nahi hua: doubt poochho ya hint kholo.", "अभी कुछ सबमिट नहीं हुआ: सवाल पूछें या संकेत खोलें।"],
-  replyTo: ["Your answer to question {n}", "Sawaal {n} ka aapka jawab", "सवाल {n} का आपका जवाब"],
-  replySend: ["Send · {n} credits", "Bhejo · {n} credits", "भेजें · {n} क्रेडिट"],
-  toNote: ["Add to my note", "Mere note me jodo", "मेरे नोट में जोड़ें"],
-  toNoteDone: ["Added to your note.", "Aapke note me jod diya.", "आपके नोट में जोड़ दिया।"],
-  forget: ["Delete this conversation", "Ye baatcheet mitao", "यह बातचीत मिटाएँ"],
-  forgetSure: ["Delete it for good", "Haan, hamesha ke liye mitao", "हाँ, हमेशा के लिए मिटाएँ"],
-  keep: ["Keep it", "Rehne do", "रहने दें"],
-  kept: ["Sahayak's answers are deleted on their own after 180 days.", "Sahayak ke jawab 180 din baad apne aap mit jaate hain.", "सहायक के जवाब 180 दिन बाद अपने आप मिट जाते हैं।"],
-  signIn: ["Sign in to ask Sahayak", "Sahayak se poochhne ke liye sign in karo", "सहायक से पूछने के लिए साइन इन करें"],
-  offTitle: ["Sahayak is off on this site", "Is site par Sahayak band hai", "इस साइट पर सहायक बंद है"],
-  offBody: ["The site's staff have turned it off.", "Site ke staff ne ise band kiya hai.", "साइट के स्टाफ़ ने इसे बंद किया है।"],
-  contestTitle: ["Sahayak is off during the contest", "Contest chalte waqt Sahayak band hai", "प्रतियोगिता के दौरान सहायक बंद है"],
-  contestBody: ["So every score is your own. It opens again when the contest ends.", "Taaki har score aapka apna ho. Contest khatam hote hi wapas khulega.", "ताकि हर स्कोर आपका अपना हो। प्रतियोगिता ख़त्म होते ही फिर खुलेगा।"],
-  plusTitle: ["This lesson comes with Plus", "Ye lesson Plus ke saath hai", "यह पाठ Plus के साथ है"],
-  plusBody: ["Sahayak reads it for learners with Plus.", "Sahayak ise Plus wale learners ke liye padhta hai.", "सहायक इसे Plus वाले शिक्षार्थियों के लिए पढ़ता है।"],
-  plusSee: ["See Plus on the current site", "Plus abhi wali site par dekho", "Plus मौजूदा साइट पर देखें"],
-  notFound: ["Not on this site", "Is site par nahi", "इस साइट पर नहीं"],
-  notFoundBody: ["Sahayak has nothing to read here: this problem or lesson is not on the site.", "Sahayak ke paas padhne ko kuch nahi: ye problem ya lesson is site par nahi.", "सहायक के पास पढ़ने को कुछ नहीं: यह प्रश्न या पाठ इस साइट पर नहीं।"],
-  generalTitle: ["Sahayak answers on a problem or a lesson", "Sahayak kisi problem ya lesson par jawab deta hai", "सहायक किसी प्रश्न या पाठ पर जवाब देता है"],
-  generalBody: [
-    "Open one and ask here: Sahayak reads it with your question. Hints, a review of your code and doubts each show their cost first.",
-    "Koi kholo aur yahan poochho: Sahayak use aapke sawaal ke saath padhta hai. Hint, code ka review aur doubt, har ek ki keemat pehle dikhti hai.",
-    "कोई खोलें और यहाँ पूछें: सहायक उसे आपके सवाल के साथ पढ़ता है। संकेत, कोड की समीक्षा और सवाल, हर एक की क़ीमत पहले दिखती है।",
-  ],
-  toPractice: ["Open Practice", "Abhyas kholo", "अभ्यास खोलें"],
-  broke: [
-    "{n} credits left: not enough to ask. {m} free credits come each month.",
-    "{n} credits baaki: poochhne ke liye kam. Har mahine {m} free credits milte hain.",
-    "{n} क्रेडिट बाक़ी: पूछने के लिए कम। हर महीने {m} मुफ़्त क्रेडिट मिलते हैं।",
-  ],
-  noCredits: [
-    "Not enough credits for that. This month's free credits come back next month, or get more.",
-    "Iske liye credits kam hain. Free credits agle mahine phir milenge, ya aur lo.",
-    "इसके लिए क्रेडिट कम हैं। मुफ़्त क्रेडिट अगले महीने फिर मिलेंगे, या और लें।",
-  ],
-  tooMany: ["That is a lot of questions for one sitting. Try again in a little while.", "Ek baithak me bahut sawaal ho gaye. Thodi der baad phir poochho.", "एक बैठक में बहुत सवाल हो गए। थोड़ी देर बाद फिर पूछें।"],
-  unavailable: [
-    "Sahayak could not answer just now. Your credits are back; try again in a minute.",
-    "Sahayak abhi jawab nahi de paaya. Credits wapas aa gaye; ek minute baad phir koshish karo.",
-    "सहायक अभी जवाब नहीं दे पाया। क्रेडिट वापस आ गए; एक मिनट बाद फिर कोशिश करें।",
-  ],
-  refused: ["Sahayak could not take that: {why}", "Sahayak ye nahi le saka: {why}", "सहायक यह नहीं ले सका: {why}"],
-  retry: ["Try again", "Phir koshish karo", "फिर कोशिश करें"],
+  credits: ["{n} credits left"],
+  getCredits: ["Get credits"],
+  aboutProblem: ["Problem · {title}"],
+  aboutLesson: ["Lesson · {title}"],
+  talk: ["Conversation with Sahayak"],
+  learnMode: ["Hints and questions, not the full solution. The last hint, the worked solution, opens after 3 wrong submissions."],
+  lessonMode: ["Ask anything about this lesson: Sahayak reads it with your question."],
+  wrong: ["Sahayak can be wrong. Run your code to check."],
+  lessonWrong: ["Sahayak can be wrong. Check it against the lesson."],
+  ask: ["Ask Sahayak"],
+  askProblem: ["Ask about this problem…"],
+  askLesson: ["Ask about this lesson…"],
+  send: ["Ask · {n} credits"],
+  thinking: ["Sahayak is thinking…"],
+  you: ["You"],
+  empty: ["Nothing asked here yet. Every ask shows its cost before you spend."],
+  hintN: ["Hint {n}"],
+  review: ["Review of your last submission"],
+  doubt: ["Answer"],
+  notes: ["A draft of your note"],
+  followup: ["An interviewer's next questions"],
+  followupReply: ["How an interviewer takes your answer"],
+  cost: ["{n} credits"],
+  free: ["free"],
+  actions: ["Ask for"],
+  actHint: ["Hint {n} · {cost}"],
+  actSolution: ["Worked solution · {cost}"],
+  actReview: ["Review my last submission · {cost}"],
+  actFollowups: ["Interview follow-ups · {cost}"],
+  actNotes: ["Draft my note · {cost}"],
+  hintsDone: ["Every hint is open."],
+  solutionLater: ["The worked solution opens after {n} wrong submissions ({done} so far)."],
+  needSubmit: ["A review reads your last submission: submit once first."],
+  needSolve: ["Once you solve it: an interviewer's follow-ups and a draft of your note."],
+  accepted: ["Accepted"],
+  whyTitle: ["Why did it fail?"],
+  whyLast: ["Your last submission: {verdict} · {passed} of {total} tests"],
+  whyBody: ["Sahayak reads your last submission and says what holds and what is missing. Which hidden test failed, it never says."],
+  whyNoCode: ["This question is not code, so there is no review of it: ask Sahayak below why your answer is not right."],
+  whyNone: ["Nothing submitted yet: ask a doubt or open a hint."],
+  replyTo: ["Your answer to question {n}"],
+  replySend: ["Send · {n} credits"],
+  toNote: ["Add to my note"],
+  toNoteDone: ["Added to your note."],
+  forget: ["Delete this conversation"],
+  forgetSure: ["Delete it for good"],
+  keep: ["Keep it"],
+  kept: ["Sahayak's answers are deleted on their own after 180 days."],
+  signIn: ["Sign in to ask Sahayak"],
+  offTitle: ["Sahayak is off on this site"],
+  offBody: ["The site's staff have turned it off."],
+  contestTitle: ["Sahayak is off during the contest"],
+  contestBody: ["So every score is your own. It opens again when the contest ends."],
+  plusTitle: ["This lesson comes with Plus"],
+  plusBody: ["Sahayak reads it for learners with Plus."],
+  plusSee: ["See Plus on the current site"],
+  notFound: ["Not on this site"],
+  notFoundBody: ["Sahayak has nothing to read here: this problem or lesson is not on the site."],
+  generalTitle: ["Sahayak answers on a problem or a lesson"],
+  generalBody: ["Open one and ask here: Sahayak reads it with your question. Hints, a review of your code and doubts each show their cost first."],
+  toPractice: ["Open Practice"],
+  broke: ["{n} credits left: not enough to ask. {m} free credits come each month."],
+  noCredits: ["Not enough credits for that. This month's free credits come back next month, or get more."],
+  tooMany: ["That is a lot of questions for one sitting. Try again in a little while."],
+  unavailable: ["Sahayak could not answer just now. Your credits are back; try again in a minute."],
+  refused: ["Sahayak could not take that: {why}"],
+  retry: ["Try again"],
 } as const satisfies Record<string, Tri>;
 
 const VERDICT: Readonly<Record<string, Tri>> = {
@@ -295,13 +250,14 @@ function General() {
 }
 
 function Talk({ about, code }: { readonly about: SahayakAbout; readonly code?: CodeOf }) {
-  const { t, lang, site, notify } = useLearn();
+  const { t, site, notify } = useLearn();
   const { client } = useLearnData();
   const online = useOnline();
   const queryClient = useQueryClient();
   const id = useId();
   const isProblem = about.kind === "problem";
-  const reply = lang === "hi" ? "hi" : "en";
+  // Sahayak answers in English: Learn's chrome is English only (text.ts).
+  const reply = "en";
   // The problem itself (shared with the workspace): a contest running on it, and whether it is solved.
   const problem: UseQueryResult<Problem> = useLearnQuery(["problem", about.slug], (c) => c.problem(about.slug), { session: false, enabled: isProblem });
   const closed = isProblem && (problem.data?.contest ?? null) !== null;
@@ -426,7 +382,6 @@ function Talk({ about, code }: { readonly about: SahayakAbout; readonly code?: C
       <div className="ls-body" ref={body} role="log" aria-label={t(LS.talk)} tabIndex={0}>
         <p className="ls-note">
           {t(isProblem ? LS.learnMode : LS.lessonMode)}
-          {lang === "hg" ? ` ${t(LS.inEnglish)}` : null}
         </p>
 
         {isProblem && about.kind === "problem" && about.why === true ? (

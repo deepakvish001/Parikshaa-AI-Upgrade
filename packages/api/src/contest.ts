@@ -69,6 +69,7 @@ import { InviteCodes } from "./invite-codes.js";
 import { OutsideNetwork, WaitingForStart, type LabService } from "./lab.js";
 import { ConsentRequired, type Notice, type PrivacyService } from "./privacy.js";
 import { needsCamera } from "./proctoring.js";
+import { learnerMcqResult, type LearnerMcqResult } from "./contest-mcq-result.js";
 import { AttemptError, MAX_EXTENSION_MINUTES, type CandidateRun, type ContestClock, type ExamService } from "./service.js";
 import { refusalOf, type Actor, type Permission } from "./staff-auth.js";
 import { TestsUnavailable } from "./test-sets.js";
@@ -608,8 +609,8 @@ export class ContestService {
   }
 
   /**
-   * Run a reference solution on every test of a problem, in the judge (§5.2 #8): every test passing marks it checked,
-   * which scheduling needs. Staff see each test's status, time and memory.
+   * Run a reference solution on every test of a problem, in the judge (§5.2 #8): every test passing marks it checked.
+   * Optional: scheduling does not ask for it (a problem with tests is enough). Staff see each test's status, time and memory.
    */
   async checkProblem(actor: Actor, id: string, letter: string, answer: CodeAnswer) {
     this.#require(actor, "content:read");
@@ -636,6 +637,14 @@ export class ContestService {
     return { compiled: true, compileOutput: null, verdict, passed, total: judged.tests.length, cases, checkedAt };
   }
 
+  /** The start PIN for the invigilator's screen (a classroom's), and whether the contest asks for it. */
+  async startPin(actor: Actor, id: string) {
+    this.#require(actor, "contest:read");
+    const contest = await this.#get(actor, id);
+    const exam = await this.#exam(actor.orgId, contest);
+    return { pin: startPinOf(this.#o.secret, contest.id), required: exam.policy.proctoring?.startPin === true };
+  }
+
   // --- staff: scheduling ------------------------------------------------------------------------------------------------------------
 
   /**
@@ -655,7 +664,9 @@ export class ContestService {
   async #checklist(orgId: OrgId, contest: ContestRecord, problems: readonly ContestProblemRecord[], exam: Exam) {
     const items: { item: string; ok: boolean; message: string }[] = [];
     const add = (item: string, ok: boolean, message: string) => items.push({ item, ok, message });
-    add("problems", problems.length > 0, problems.length > 0 ? `${problems.length} problem(s)` : "Add at least one problem");
+    // contest CB: MCQs count as questions too, so a contest of MCQs alone may be scheduled.
+    const mcqs = exam.questions.filter((q) => q.kind === "mcq").length;
+    add("problems", problems.length + mcqs > 0, problems.length + mcqs > 0 ? `${problems.length} problem(s)${mcqs > 0 ? `, ${mcqs} MCQ(s)` : ""}` : "Add at least one problem or MCQ");
     // Asked again here: the contest may have been made rated, or a source published, since its problems were added.
     const publicLetters = contest.rated ? await this.#publicLetters(orgId, problems) : [];
     add(
@@ -663,8 +674,13 @@ export class ContestService {
       publicLetters.length === 0,
       publicLetters.length === 0 ? (contest.rated ? "No problem is published on Learn or in a practice contest" : "Unrated: problems may be public") : `${publicLetters.join(", ")} published on Learn or in a practice contest: use private problems, or make the contest unrated`,
     );
-    const unchecked = problems.filter((p) => p.checkedAt === null).map((p) => p.letter);
-    add("problems_checked", problems.length > 0 && unchecked.length === 0, unchecked.length === 0 ? "Every problem's reference passed every test" : `Check ${unchecked.join(", ")} with a reference solution`);
+    // A problem with tests is enough (owner, 16 Dec): a reference run is optional, never a gate.
+    const byQuestion = new Map(exam.questions.map((q) => [q.id as string, q]));
+    const untested = problems.filter((p) => {
+      const q = byQuestion.get(p.questionId);
+      return q?.kind === "code" && testCount(q) === 0;
+    }).map((p) => p.letter);
+    add("problems_tested", untested.length === 0, untested.length === 0 ? "Every problem has tests" : `${untested.join(", ")} has no tests: add tests to the problem first`);
     const ahead = Date.parse(contest.startsAt) - this.#now() >= SCHEDULE_LEAD_MS;
     add("start_ahead", ahead || contest.state !== "draft", ahead ? "The start is at least 30 minutes away" : "The start must be at least 30 minutes away");
     const offered = new Set(exam.questions.flatMap((q) => (q.kind === "code" ? [q.language, ...(q.languages ?? [])] : [])));
@@ -676,6 +692,11 @@ export class ContestService {
     add("reviewers", !contest.rated || reviewers.ready >= reviewers.min, `${reviewers.ready} of ${reviewers.min} reviewer(s) with two-step sign-in`);
     add("judge", this.#o.exams.judgeStats() !== null, this.#o.exams.judgeStats() !== null ? "The judge is set up" : "No code runner is set up on this server");
     add("feedback", !(contest.rated && contest.feedback === "all_verdicts"), contest.rated && contest.feedback === "all_verdicts" ? "A rated contest does not tell every test's letter" : "What a Submit tells is safe");
+    // A start PIN is one code for the whole contest: without the room's network it can be texted out of the room.
+    if (exam.policy.proctoring?.startPin === true) {
+      const lab = await this.#o.lab.settingsOf(orgId, contest.examId);
+      add("room_network", lab.networks.length > 0, lab.networks.length > 0 ? "Entry only from the room's network" : "Add the room's network: the start PIN alone can be shared outside the room");
+    }
     return items;
   }
 
@@ -1503,7 +1524,13 @@ export class ContestService {
   async enter(
     access: LearnerAccess,
     slug: string,
-    body: { readonly deviceId: string; readonly consent?: { readonly noticeVersion: number; readonly noticeHash: string } | undefined; readonly camera: boolean; readonly takeover?: boolean | undefined },
+    body: {
+      readonly deviceId: string;
+      readonly consent?: { readonly noticeVersion: number; readonly noticeHash: string } | undefined;
+      readonly camera: boolean;
+      readonly takeover?: boolean | undefined;
+      readonly pin?: string | undefined;
+    },
     from: { readonly ip: string; readonly userAgent: string },
   ) {
     const learner = access.learner;
@@ -1524,6 +1551,9 @@ export class ContestService {
     if (!registration.adultDeclared) {
       const guardian = await this.#contests.guardian(scope, registration.id);
       if (guardian?.state !== "given") throw new ContestError(403, "guardian_consent_required", "A parent or guardian has not agreed yet");
+    }
+    if (registration.attemptId === null && policy.startPin === true && (body.pin ?? "").trim() !== startPinOf(this.#o.secret, contest.id)) {
+      throw new ContestError(403, "start_pin_required", "Enter the start PIN shown on the invigilator's screen");
     }
     if (registration.attemptId === null && needsCamera(policy) && !body.camera) throw new ContestError(403, "camera_required", "This contest uses the camera: allow it, then enter");
 
@@ -1989,6 +2019,7 @@ export class ContestService {
     const board = await this.#publicStandings(orgId, contest, registration.attemptId);
     const own = board.rows.find((s) => s.attemptId === registration.attemptId) ?? null;
     const cases = await this.#contests.casesOf(scope, registration.attemptId);
+    const mcq = await this.#mcqResult(orgId, contest, registration.attemptId);
     return {
       slug: contest.slug,
       title: contest.title,
@@ -2006,7 +2037,21 @@ export class ContestService {
       }),
       inReview: cases.open,
       integrity: cases.told.map((c) => ({ id: c.id, kind: c.kind as IntegrityKind, state: c.state as CaseState, appealDeadline: c.appealDeadline })),
+      mcq,
     };
+  }
+
+  /** The attempt's MCQs for its result (contest CB): marks and the key only once the results are published. */
+  async #mcqResult(orgId: OrgId, contest: ContestRecord, attemptId: string): Promise<LearnerMcqResult | null> {
+    const exam = await this.#o.exams.contestExam(orgId, toExamId(contest.examId));
+    if (exam === null || !exam.questions.some((q) => q.kind === "mcq")) return null;
+    let answers: ReadonlyMap<string, string> = new Map();
+    try {
+      answers = await this.#o.exams.contestAnswers({ orgId, attemptId: toAttemptId(attemptId) });
+    } catch (error) {
+      if (!(error instanceof AttemptError)) throw error;
+    }
+    return learnerMcqResult(exam, answers, contest.state === "published");
   }
 }
 
@@ -2239,6 +2284,13 @@ export function maskContact(channel: "email" | "phone", contact: string): string
 }
 
 /** HMAC-SHA256 under a key derived from the server's key for this use alone, hex. */
+/**
+ * A contest's start PIN: six digits from the server's secret and the contest's id, the same on every screen that
+ * asks, never stored and never in the policy the candidate's page reads.
+ */
+export const startPinOf = (secret: string, contestId: string): string =>
+  String(createHmac("sha256", secret).update(`parikshaa-start-pin.${contestId}`).digest().readUInt32BE(0) % 1_000_000).padStart(6, "0");
+
 const createHmacHex = (key: string, text: string): string =>
   createHmac("sha256", createHmac("sha256", key).update("parikshaa-guardian-links").digest()).update(text).digest("hex");
 

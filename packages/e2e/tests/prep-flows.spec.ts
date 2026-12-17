@@ -2,7 +2,7 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 // The password hash alone: the whole API would load Fastify into the test runner.
 import { hashPassword } from "@parikshaa/api/passwords";
 import { ripenLearner, seedPrepOrganisation } from "../src/database.js";
-import { turnOnTwoStep } from "./support.js";
+import { ownAddress, turnOnTwoStep } from "./support.js";
 
 /**
  * The Prep blueprint's flows a learner walks most (§9), in a real browser on
@@ -44,7 +44,7 @@ async function post(request: APIRequestContext, site: Site, path: string, data: 
 /** A learner signed up by the API, and the page signed in as them. */
 async function learnerOn(page: Page, request: APIRequestContext, site: Site, name: string): Promise<{ email: string; token: string }> {
   const email = `${name.toLowerCase()}.${unique()}@learners.e2e.test`;
-  const res = await request.post(`/api/practice/${site.slug}/signup`, { data: { name, email, password: PASSWORD } });
+  const res = await request.post(`/api/practice/${site.slug}/signup`, { headers: ownAddress(), data: { name, email, password: PASSWORD } });
   expect(res.status(), await res.text()).toBe(201);
   const token = (await res.json()).token as string;
   await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${site.slug}.session`, token]);

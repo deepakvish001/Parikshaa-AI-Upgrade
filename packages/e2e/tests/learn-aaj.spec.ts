@@ -50,10 +50,13 @@ for (const [name, viewport] of [
     await expect(now.getByRole("progressbar", { name: "Today's tasks" })).toHaveAttribute("aria-valuenow", "1");
     await expect(now.getByRole("button", { name: "Ask why it fails" })).toBeVisible();
 
-    // Beside it (below it on a phone): the target company, the streak, and what is coming up.
+    // Beside it (below it on a phone): the problem of the day with the time left in India (TP1 L5a), the target
+    // company, the streak, and what is coming up.
+    const potd = page.getByRole("region", { name: "Problem of the day" });
+    await expect(potd).toContainText(day.potd.title);
+    await expect(potd).toContainText(/\d+ h \d+ m left|\d+ m left/);
     await expect(page.getByRole("progressbar", { name: "Ready for Infosys" })).toHaveAttribute("aria-valuenow", "33");
     const ahead = page.getByRole("region", { name: "Coming up" });
-    await expect(ahead).toContainText(day.potd.title);
     await expect(ahead).toContainText("Sprint 1 test");
     await expect(ahead).toContainText(day.contest);
 

@@ -53,6 +53,30 @@ import type { LearnSettings } from "./learn-settings.js";
 import { registerLearnSettingsRoutes } from "./learn-settings-routes.js";
 import type { LearnAnnouncements } from "./learn-announcements.js";
 import { registerLearnAnnouncementRoutes } from "./learn-announcement-routes.js";
+import type { LearnCatalog } from "./learn-catalog.js";
+import { registerLearnCatalogRoutes } from "./learn-catalog-routes.js";
+import { registerLearnEngageRoutes } from "./learn-engage-routes.js";
+import type { LearnSearch } from "./learn-search.js";
+import { registerLearnSearchRoutes } from "./learn-search-routes.js";
+import type { LearnHome } from "./learn-home.js";
+import { registerLearnHomeRoutes } from "./learn-home-routes.js";
+import type { ContentManager } from "./content-manager.js";
+import { registerContentManagerRoutes } from "./content-manager-routes.js";
+import { registerMediaAdminRoutes } from "./media-admin-routes.js";
+// ---- TP1 L1 ----
+// ---- end L1 ----
+// ---- TP1 L4a ----
+// ---- end L4a ----
+// ---- TP1 L5a ----
+// ---- end L5a ----
+// ---- TP1 L5b ----
+import { registerPotdFillRoute } from "./prep-routes.js";
+// ---- end L5b ----
+// ---- TP1 L6 ----
+import { registerContentEditRoutes } from "./content-manager-routes.js";
+// ---- end L6 ----
+// ---- TP1 L7 ----
+// ---- end L7 ----
 import { registerPrepCampusRoutes } from "./prep-campus-routes.js";
 import type { PrepCampus } from "./prep-campus.js";
 import type { PrepEngage } from "./prep-engage.js";
@@ -124,6 +148,7 @@ import { registerContestExportJobRoutes } from "./contest-export-job-routes.js";
 import { registerContestLearnerRoutes } from "./contest-learner-routes.js";
 import { registerContestAttemptRoutes } from "./contest-attempt-routes.js";
 import { registerContestEyeRoutes } from "./contest-eye-routes.js";
+import { registerContestMcqRoutes } from "./contest-mcq-routes.js";
 import { registerIntegrityLearnerRoutes } from "./integrity-learner-routes.js";
 import { AtsError, type AtsService } from "./ats.js";
 import { SecurityError, type StaffSecurity } from "./staff-security.js";
@@ -199,6 +224,28 @@ export interface ServerOptions {
   readonly learnSettings?: LearnSettings;
   /** Learn's announcements (migration 0098): the banner, closed per learner, written in the console. Needs `practice`. */
   readonly learnAnnouncements?: LearnAnnouncements;
+  /** Learn's catalog (migration 0099): hubs, roadmaps, courses, sheets, and the console's builder. Needs `practice`. */
+  readonly learnCatalog?: LearnCatalog;
+  /** Learn's global search (TP1). Needs `practice`. */
+  readonly learnSearch?: LearnSearch;
+  /** Learn's public counts and popular topics (TP1). Needs `practice`. */
+  readonly learnHome?: LearnHome;
+  /** The console's content manager and picture library (P17, P26, P28, P29a). */
+  readonly contentManager?: ContentManager;
+  // ---- TP1 L1 ----
+  // ---- end L1 ----
+  // ---- TP1 L4a ----
+  // ---- end L4a ----
+  // ---- TP1 L5a ----
+  // ---- end L5a ----
+  // ---- TP1 L5b ----
+  // ---- end L5b ----
+  // ---- TP1 L6 ----
+  /** Whether a read of a content item's page goes in the audit log; one in 20 when absent (tests pass their own). */
+  readonly contentReadAudited?: () => boolean;
+  // ---- end L6 ----
+  // ---- TP1 L7 ----
+  // ---- end L7 ----
   readonly prepCampus?: PrepCampus;
   /** Companies, interview experiences, the coin store and ratings (ROADMAP §16). Needs `practice`. */
   readonly prepCommunity?: PrepCommunity;
@@ -1537,9 +1584,55 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       if (options.prepEngage !== undefined) registerPrepEngageRoutes(routes, { practice: options.practice, engage: options.prepEngage, staff, bearer });
       if (options.learnSettings !== undefined) registerLearnSettingsRoutes(routes, { practice: options.practice, settings: options.learnSettings, service, staff });
       if (options.learnAnnouncements !== undefined) registerLearnAnnouncementRoutes(routes, { practice: options.practice, announcements: options.learnAnnouncements, service, staff, bearer });
+      // TP1 (migrations 0099, 0100).
+      if (options.learnCatalog !== undefined) registerLearnCatalogRoutes(routes, { practice: options.practice, catalog: options.learnCatalog, staff, bearer });
+      const learnSettings = options.learnSettings;
+      if (learnSettings !== undefined) registerLearnEngageRoutes(routes, { practice: options.practice, settings: (orgId) => learnSettings.config(orgId), staff, bearer });
+      if (options.learnSearch !== undefined) registerLearnSearchRoutes(routes, { practice: options.practice, search: options.learnSearch, bearer });
+      if (options.learnHome !== undefined) registerLearnHomeRoutes(routes, { practice: options.practice, home: options.learnHome });
       if (options.prepCampus !== undefined) registerPrepCampusRoutes(routes, { campus: options.prepCampus, service, staff });
       if (options.prepCommunity !== undefined) registerPrepCommunityRoutes(routes, { practice: options.practice, community: options.prepCommunity, packs: options.starterPacks, service, staff, bearer });
       if (options.contentUploads !== undefined) registerContentRoutes(routes, { uploads: options.contentUploads, service, staff });
+      if (options.contentManager !== undefined) {
+        registerContentManagerRoutes(routes, { manager: options.contentManager, staff });
+        registerMediaAdminRoutes(routes, { staff });
+      }
+      // ---- TP1 L1 ----
+      // The catalog's public counts go through the site's floor, and the console's writes to the audit log.
+      if (options.learnCatalog !== undefined) {
+        const settings = options.learnSettings;
+        options.learnCatalog.connect({
+          ...(settings === undefined ? {} : { settings: (orgId) => settings.config(orgId) }),
+          audit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+        });
+      }
+      // ---- end L1 ----
+      // ---- TP1 L4a ----
+      // A problem's and a lesson's likes show above the site's floor (its Learn settings); staff's hiding of a peer
+      // solution is audited like the rest.
+      if (learnSettings !== undefined) options.practice.useLearnConfig((orgId) => learnSettings.config(orgId));
+      options.practice.useAudit((actor, action, target, detail) => service.recordAudit(actor, action, target, detail));
+      // ---- end L4a ----
+      // ---- TP1 L5a ----
+      // ---- end L5a ----
+      // ---- TP1 L5b ----
+      // The problem-of-the-day fill is Prep's (prep-routes.ts); the seam's 501 stub is gone.
+      if (prep !== undefined) registerPotdFillRoute(routes, { prep, service, staff });
+      // ---- end L5b ----
+      // ---- TP1 L6 ----
+      // The item page and the editor: through the upload intake, audited.
+      if (options.contentManager !== undefined && options.contentUploads !== undefined) {
+        registerContentEditRoutes(routes, {
+          manager: options.contentManager,
+          uploads: options.contentUploads,
+          service,
+          staff,
+          ...(options.contentReadAudited === undefined ? {} : { sampleRead: options.contentReadAudited }),
+        });
+      }
+      // ---- end L6 ----
+      // ---- TP1 L7 ----
+      // ---- end L7 ----
       if (identity !== undefined) registerPracticeIdentityRoutes(routes, { practice: options.practice, identity, service, bearer, staff });
     }
 
@@ -1602,6 +1695,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     registerContestLearnerRoutes(routes, { ...(options.practice === undefined ? {} : { practice: options.practice }), bearer, candidate: requireAttempt, contests });
     registerContestAttemptRoutes(routes, { candidate: requireAttempt, contests });
     registerContestEyeRoutes(routes, { candidate: requireAttempt, bearer, contests });
+    registerContestMcqRoutes(routes, { staff: contestStaffGate, candidate: requireAttempt, contests }); // contest CB (MCQs)
     if (options.practice !== undefined) registerIntegrityLearnerRoutes(routes, { practice: options.practice, bearer, contests });
   });
 

@@ -63,9 +63,6 @@ const LAUNCH_ALSO: readonly string[] = ["signin", "signup", "course"];
 /** The query a lesson or a problem carries when it is opened in a course: `?course=<id>` (courses.ts). */
 export const COURSE_PARAM = "course";
 
-/** Every course's id, in courses.ts's order (courses.test.ts keeps the two the same), for the shell, which does not load the courses. */
-export const COURSE_IDS: readonly string[] = ["track-cpp", "track-java", "cpp", "java", "dsa-cpp", "dsa-java", "cp-cpp", "cp-java"];
-
 /** The course an address names (`?course=cpp`), checked; null when it names none. */
 export function courseFromAddress(search: string = window.location.search): string | null {
   const raw = new URLSearchParams(search).get(COURSE_PARAM);
@@ -90,9 +87,9 @@ export function placeQuery(search: string): string {
 }
 
 /**
- * A course's code language from its id, without loading the courses
- * themselves (the workspace and the shell use it): courses.ts names each
- * `cpp`, `java`, or ending in `-cpp` or `-java`.
+ * A course's code language from its slug, without loading the catalog (catalog-id.ts `codeLangOf`, until the catalog
+ * is read): `cpp`, `java`, or ending in `-cpp` or `-java` (the API refuses a course slug whose ending says another
+ * language than its own).
  */
 export function langOfCourse(id: string | null): "cpp" | "java" | null {
   const match = id === null ? null : /(?:^|-)(cpp|java)$/.exec(id);
@@ -169,3 +166,11 @@ export function launchRoute(route: string | null, config: LearnConfig = DEFAULT_
   if (route === null) return null;
   return launchShows(route, config) ? route : homeOf(config);
 }
+
+// TP1 lanes: each lane's launch-mode helpers in its own block (L2a may also edit COURSE_IDS, courseFromAddress, langOfCourse above: TP1-PLAN §5).
+// ---- TP1 L2a ----
+// ---- end L2a ----
+// ---- TP1 L2b ----
+// ---- end L2b ----
+// ---- TP1 L5b ----
+// ---- end L5b ----

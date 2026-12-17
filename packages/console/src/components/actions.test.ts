@@ -23,7 +23,21 @@ describe("the audit log's words", () => {
       });
     }
     expect(recorded.size).toBeGreaterThan(40);
-    const missing = [...recorded].filter((a) => !(a in ACTIONS) && !a.startsWith("greenhouse.io"));
+    // Quoted strings near an audit call that are host names, not actions.
+    const notActions = new Set(["greenhouse.io"]);
+    const missing = [...recorded].filter((a) => !(a in ACTIONS) && !notActions.has(a));
     expect(missing).toEqual([]);
+  });
+});
+
+describe("TP1's audit words", () => {
+  it("has words for every catalog action core names", async () => {
+    const { CATALOG_AUDIT } = await import("@parikshaa/core/browser");
+    expect(CATALOG_AUDIT.filter((a) => !(a in ACTIONS))).toEqual([]);
+  });
+
+  it("has words for the actions the TP1 routes name before any lane records them", () => {
+    const named = ["prep.solution_hidden", "prep.solution_shown", "content.item_drafted", "prep.potd_filled"];
+    expect(named.filter((a) => !(a in ACTIONS))).toEqual([]);
   });
 });

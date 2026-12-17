@@ -19,6 +19,8 @@ export interface ContentCan {
   readonly edit: Allowed;
   /** Show to learners or hide, place in tracks, set the problem of the day, schedule contests (`content:publish`). */
   readonly publish: Allowed;
+  /** Moderate what learners share, such as peer solutions (`content:review`). Absent: not given. */
+  readonly review?: Allowed;
 }
 
 /**

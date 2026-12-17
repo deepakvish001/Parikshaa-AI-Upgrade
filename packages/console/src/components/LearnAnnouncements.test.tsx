@@ -21,7 +21,7 @@ async function violations(container: Element): Promise<string[]> {
 const DAY = 86_400_000;
 const saved = (id: string, change: Partial<Announcement> = {}): Announcement => ({
   id,
-  text: { en: "Contest on Sunday", hg: "Sunday ko contest", hi: "रविवार को contest" },
+  text: { en: "Contest on Sunday", hg: "", hi: "" },
   link: null,
   startsAt: null,
   endsAt: null,
@@ -71,7 +71,7 @@ function show(client: ReturnType<typeof stub>, canWrite = true) {
 }
 
 describe("Announcements", () => {
-  it("starts empty, and writes one in English with Hinglish and Hindi flagged as missing until written", async () => {
+  it("starts empty, and writes one in English only (owner, 16 Dec 2026)", async () => {
     const client = stub();
     show(client);
     expect(await screen.findByText(/No announcements yet/)).toBeInTheDocument();
@@ -80,15 +80,16 @@ describe("Announcements", () => {
     expect(within(form).getByRole("button", { name: "Save announcement" })).toBeDisabled();
     // Nothing is called wrong before the author has done anything; leaving a field empty says so, in a sentence.
     expect(within(form).queryByRole("alert")).toBeNull();
-    await userEvent.click(within(form).getByLabelText("Words, English (required)"));
+    // One field of words, in English: no Hinglish or Hindi field, and nothing flagged as missing.
+    expect(within(form).getAllByRole("textbox")).toHaveLength(1);
+    expect(within(form).queryByText(/Hinglish|Hindi|Missing/)).toBeNull();
+    await userEvent.click(within(form).getByLabelText("Words"));
     await userEvent.tab();
     expect(within(form).getByRole("alert")).toHaveTextContent("Write the words in English.");
     expect(within(form).getByRole("alert")).not.toHaveTextContent("text.en");
 
-    await userEvent.type(within(form).getByLabelText("Words, English (required)"), "Contest on Sunday at 8");
-    expect(within(form).getByText("Missing: Hinglish, Hindi")).toBeInTheDocument();
-    await userEvent.type(within(form).getByLabelText("Words, Hinglish"), "Sunday 8 baje contest");
-    expect(within(form).getByText("Missing: Hindi")).toBeInTheDocument();
+    await userEvent.type(within(form).getByLabelText("Words"), "Contest on Sunday at 8");
+    expect(within(form).getByText("22 / 240 characters")).toBeInTheDocument();
     await userEvent.selectOptions(within(form).getByLabelText("Shown to"), "signed_in");
     await userEvent.click(within(form).getByLabelText(/Learners can close it/));
     await userEvent.type(within(form).getByLabelText("Shown until (empty: no end)"), "2026-12-20T20:00");
@@ -96,7 +97,7 @@ describe("Announcements", () => {
 
     await waitFor(() => expect(client.createLearnAnnouncement).toHaveBeenCalledTimes(1));
     expect(client.createLearnAnnouncement.mock.calls[0]![0]).toEqual({
-      text: { en: "Contest on Sunday at 8", hg: "Sunday 8 baje contest", hi: "" },
+      text: { en: "Contest on Sunday at 8", hg: "", hi: "" },
       link: null,
       startsAt: null,
       endsAt: new Date("2026-12-20T20:00").toISOString(),
@@ -106,7 +107,7 @@ describe("Announcements", () => {
     });
     expect(await screen.findByText("Saved. Learners see it within a minute.")).toBeInTheDocument();
     const row = screen.getByRole("row", { name: /Contest on Sunday at 8/ });
-    expect(within(row).getByText("Missing: Hindi")).toBeInTheDocument();
+    expect(within(row).queryByText(/Missing|All three/)).toBeNull();
     expect(within(row).getByText(/Signed-in learners, can't be closed/)).toBeInTheDocument();
   });
 
@@ -122,7 +123,6 @@ describe("Announcements", () => {
     expect(await screen.findByText("1 live")).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
     expect(within(screen.getByRole("row", { name: /Contest on Sunday/ })).getByText("Live")).toBeInTheDocument();
-    expect(within(screen.getByRole("row", { name: /Contest on Sunday/ })).getByText("All three")).toBeInTheDocument();
     expect(within(screen.getByRole("row", { name: /Next week/ })).getByText("Scheduled")).toBeInTheDocument();
     expect(within(screen.getByRole("row", { name: /Last week/ })).getByText("Ended")).toBeInTheDocument();
     expect(within(screen.getByRole("row", { name: /Parked/ })).getByText("Off")).toBeInTheDocument();
@@ -133,11 +133,11 @@ describe("Announcements", () => {
     await userEvent.click(within(form).getByLabelText("With a link"));
     expect(await violations(container)).toEqual([]);
     await userEvent.type(within(form).getByLabelText(/Link address/), "/practice/nit/contests");
-    await userEvent.type(within(form).getByLabelText("Link words, English (required)"), "Open");
+    await userEvent.type(within(form).getByLabelText("Link words"), "Open");
     await userEvent.click(within(form).getByRole("button", { name: "Save announcement" }));
     await waitFor(() => expect(client.saveLearnAnnouncement).toHaveBeenCalledTimes(1));
     const [id, draft, version] = client.saveLearnAnnouncement.mock.calls[0]!;
-    expect([id, version, draft.enabled, draft.link?.href]).toEqual(["off", 1, true, "/practice/nit/contests"]);
+    expect([id, version, draft.enabled, draft.link]).toEqual(["off", 1, true, { href: "/practice/nit/contests", label: { en: "Open", hg: "", hi: "" } }]);
 
     // Someone else saved in between.
     client.saveLearnAnnouncement.mockRejectedValueOnce(new ConsoleError(409, "stale", [], "changed"));
@@ -152,32 +152,48 @@ describe("Announcements", () => {
     await userEvent.click(await screen.findByRole("button", { name: 'Change "Old words"' }));
     client.elsewhere("a", { text: { en: "Their words", hg: "", hi: "" } });
     let form = screen.getByRole("form", { name: "Change announcement" });
-    await userEvent.type(within(form).getByLabelText("Words, Hinglish"), "Mere shabd");
+    await userEvent.type(within(form).getByLabelText("Words"), " now");
     await userEvent.click(within(form).getByRole("button", { name: "Save announcement" }));
     expect(await screen.findByText(/Their version is now in the form/)).toBeInTheDocument();
-    await waitFor(() => expect(within(form).getByLabelText("Words, English (required)")).toHaveValue("Their words"));
-    await userEvent.type(within(form).getByLabelText("Words, Hinglish"), "Mere shabd");
+    await waitFor(() => expect(within(form).getByLabelText("Words")).toHaveValue("Their words"));
+    await userEvent.type(within(form).getByLabelText("Words"), " now");
     await userEvent.click(within(form).getByRole("button", { name: "Save announcement" }));
     expect(await screen.findByText("Saved. Learners see it within a minute.")).toBeInTheDocument();
     expect(client.saveLearnAnnouncement.mock.calls.map((c) => c[2])).toEqual([1, 2]);
 
     // Stale again, then Cancel and open it afresh: the list was read again, so the save goes through.
-    await userEvent.click(screen.getByRole("button", { name: 'Change "Their words"' }));
+    await userEvent.click(screen.getByRole("button", { name: 'Change "Their words now"' }));
     client.elsewhere("a", { enabled: false });
     form = screen.getByRole("form", { name: "Change announcement" });
     await userEvent.click(within(form).getByRole("button", { name: "Save announcement" }));
     expect(await screen.findByText(/Someone else saved this announcement/)).toBeInTheDocument();
     await userEvent.click(within(form).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(client.learnAnnouncements.mock.calls.length).toBeGreaterThanOrEqual(5));
-    await userEvent.click(await screen.findByRole("button", { name: 'Change "Their words"' }));
+    await userEvent.click(await screen.findByRole("button", { name: 'Change "Their words now"' }));
     await userEvent.click(screen.getByRole("button", { name: "Save announcement" }));
     expect(await screen.findByText("Saved. Learners see it within a minute.")).toBeInTheDocument();
     expect(client.saveLearnAnnouncement.mock.calls.at(-1)![2]).toBe(4);
   });
 
+  it("drops the Hinglish and Hindi of one saved before the rule on its next save, and shows neither", async () => {
+    const client = stub([saved("old", { text: { en: "Contest on Sunday", hg: "Sunday ko contest", hi: "रविवार को contest" }, link: { href: "/x", label: { en: "Open", hg: "Kholo", hi: "खोलें" } } })]);
+    const { container } = show(client);
+    await screen.findByText("1 live");
+    expect(container.textContent).not.toMatch(/Sunday ko|[\u0900-\u097F]/);
+    await userEvent.click(screen.getByRole("button", { name: 'Change "Contest on Sunday"' }));
+    const form = screen.getByRole("form", { name: "Change announcement" });
+    expect(container.textContent).not.toMatch(/Sunday ko|Kholo|[\u0900-\u097F]/);
+    await userEvent.click(within(form).getByRole("button", { name: "Save announcement" }));
+    await waitFor(() => expect(client.saveLearnAnnouncement).toHaveBeenCalledTimes(1));
+    const draft = client.saveLearnAnnouncement.mock.calls[0]![1];
+    expect([draft.text, draft.link]).toEqual([{ en: "Contest on Sunday", hg: "", hi: "" }, { href: "/x", label: { en: "Open", hg: "", hi: "" } }]);
+  });
+
   it("says each problem as a plain sentence", () => {
     expect(plainProblem("text.en: English is required")).toBe("Write the words in English.");
-    expect(plainProblem("link.label.hg: at most 40 characters")).toBe("The link's words in Hinglish can be at most 40 characters.");
+    expect(plainProblem("text.en: words in English")).toBe("Write the words in English.");
+    expect(plainProblem("link.label.en: at most 40 characters")).toBe("The link's words can be at most 40 characters.");
+    expect(plainProblem("text.en: one line of plain text")).toBe("The words must be one line of plain text.");
     expect(plainProblem("link.href: an address on this site (/…) or https://…")).toBe("The link address must start with / (a page on this site) or with https://.");
     expect(plainProblem("endsAt: after it starts")).toBe("The end must be after the start.");
   });

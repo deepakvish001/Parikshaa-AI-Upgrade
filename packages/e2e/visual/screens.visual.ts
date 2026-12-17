@@ -65,7 +65,13 @@ async function signIn(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
 }
 
-const nav = (page: Page, name: string) => page.getByRole("navigation", { name: "Account" }).getByRole("button", { name, exact: true }).click();
+/** On a phone the sidebar is a closed drawer: open it with Menu first (choosing a page closes it again). */
+async function nav(page: Page, name: string) {
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole("navigation", { name: "Account" }).getByRole("button", { name, exact: true }).click();
+  await expect(page.locator(".shell.drawer-open")).toHaveCount(0);
+}
 
 /**
  * Fonts in, nothing moving, and what depends on the clock worded the same
@@ -167,6 +173,24 @@ const PAGES: readonly (readonly [string, (page: Page) => Promise<void>])[] = [
       await expect(page.getByRole("heading", { name: "New exam" })).toBeVisible();
     },
   ],
+  // TP1 L6: the content manager (P17), on a site with no content yet, and a new item's editor (P29a-lite).
+  [
+    "content",
+    async (page) => {
+      await nav(page, "Content");
+      await page.getByRole("tab", { name: "Content", exact: true }).click();
+      await expect(page.getByText(/No content yet/)).toBeVisible();
+    },
+  ],
+  [
+    "content-new",
+    async (page) => {
+      await nav(page, "Content");
+      await page.getByRole("tab", { name: "Content", exact: true }).click();
+      await page.getByRole("region", { name: "Content", exact: true }).getByRole("button", { name: "New item" }).first().click();
+      await expect(page.getByLabel("The item in English, as JSON")).toBeVisible();
+    },
+  ],
   [
     "bank",
     async (page) => {
@@ -183,10 +207,19 @@ const PAGES: readonly (readonly [string, (page: Page) => Promise<void>])[] = [
       await expect(page.getByRole("region", { name: "Add staff from a sheet" })).toBeVisible();
     },
   ],
+  [
+    // TP1 L1: Learn's catalog builder, as a site still on the built-in launch catalog first sees it.
+    "catalog",
+    async (page) => {
+      await nav(page, "Content");
+      await page.getByRole("tab", { name: "Catalog", exact: true }).click();
+      await expect(page.getByRole("region", { name: "Catalog" }).getByText(/Learn is showing the built-in launch catalog/)).toBeVisible();
+    },
+  ],
 ];
 
-/** What an invigilator opens on a phone. */
-const ON_A_PHONE = new Set(["exams", "exam-overview", "results", "live"]);
+/** What an invigilator opens on a phone, and (TP1) the catalog builder and the content manager in their phone layouts. */
+const ON_A_PHONE = new Set(["exams", "exam-overview", "results", "live", "catalog", "content"]);
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`1440 · ${scheme}`, () => {

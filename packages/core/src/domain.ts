@@ -118,6 +118,12 @@ export interface McqQuestion extends QuestionBase {
   readonly partialCredit?: boolean;
   /** Marks taken away for a wrong answer. Leaving it unanswered costs nothing. */
   readonly negativeMarks?: number;
+  /**
+   * A contest's mcq (core contest-mcq.ts): show its options in an order of each attempt's own. The answer is still
+   * the options' original positions, so it means the same whatever order a candidate saw. False: as written ("All
+   * of the above" last).
+   */
+  readonly shuffleOptions?: boolean;
 }
 
 export interface ShortQuestion extends QuestionBase {
@@ -379,6 +385,18 @@ export interface ProctoringPolicy {
   readonly singleDevice?: boolean;
   /** A phone as a second camera on the desk, a photo every this many seconds; null or absent: none. */
   readonly thirdEye?: { readonly everySeconds: number } | null;
+  /**
+   * Submitted at this many times the candidate left the tab or window (a tab_hidden from the page), counted by the
+   * server; null or absent: never. The candidate's notice says so, and an invigilator may reopen it.
+   */
+  readonly tabSwitchAutoSubmitAfter?: number | null;
+  /**
+   * A first entry needs the start PIN the invigilator's screen shows (a classroom: only those in the room read it).
+   * The PIN itself is never in the policy, which the candidate's page reads.
+   */
+  readonly startPin?: boolean;
+  /** Each candidate gets the multiple-choice questions in an order of their own (seeded by the attempt, so stable). */
+  readonly shuffle?: boolean;
 }
 
 /**

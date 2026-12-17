@@ -43,16 +43,16 @@ import "./visuals.css";
  */
 
 export const LV = {
-  label: ["Dry run", "Dry run", "ड्राई रन"],
-  loading: ["Loading the dry run…", "Dry run load ho raha hai…", "ड्राई रन लोड हो रहा है…"],
-  failedTitle: ["The dry run did not load", "Dry run load nahi hua", "ड्राई रन लोड नहीं हुआ"],
-  failedBody: ["What it shows is written above. Try again in a moment.", "Ye kya dikhata hai, upar likha hai. Thodi der me phir koshish karo.", "यह क्या दिखाता है, ऊपर लिखा है। थोड़ी देर में फिर कोशिश करें।"],
-  retry: ["Try again", "Phir koshish karo", "फिर कोशिश करें"],
-  offline: ["The dry run plays once you are back online.", "Net aane par dry run chalega.", "नेट आने पर ड्राई रन चलेगा।"],
-  picture: ["Picture", "Picture", "चित्र"],
-  enlarge: ["Enlarge picture", "Picture bada karo", "चित्र बड़ा करें"],
-  close: ["Close", "Band karo", "बंद करें"],
-  pictureFailed: ["The picture did not load", "Picture load nahi hui", "चित्र लोड नहीं हुआ"],
+  label: ["Dry run"],
+  loading: ["Loading the dry run…"],
+  failedTitle: ["The dry run did not load"],
+  failedBody: ["What it shows is written above. Try again in a moment."],
+  retry: ["Try again"],
+  offline: ["The dry run plays once you are back online."],
+  picture: ["Picture"],
+  enlarge: ["Enlarge picture"],
+  close: ["Close"],
+  pictureFailed: ["The picture did not load"],
 } as const satisfies Record<string, Tri>;
 
 /**

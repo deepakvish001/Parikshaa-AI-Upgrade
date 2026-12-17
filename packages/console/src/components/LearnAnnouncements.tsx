@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Megaphone, Pencil, Plus, Trash2 } from "lucide-react";
 import {
@@ -6,10 +6,10 @@ import {
   announcementPhase,
   announcementProblems,
   EMPTY_ANNOUNCEMENT,
-  missingLanguages,
+  EMPTY_ANNOUNCEMENT_TEXT,
+  englishText,
   type Announcement,
   type AnnouncementDraft,
-  type AnnouncementLang,
   type AnnouncementPhase,
   type AnnouncementText,
 } from "@parikshaa/core/browser";
@@ -18,15 +18,14 @@ import { EmptyState, SkeletonRows } from "./kit.tsx";
 
 /**
  * Learn's announcements (migration 0098, TUF-PARITY-PLAN §2 item 4): one quiet line at the top of Learn's pages.
- * Written in English (required), Hinglish and Hindi (flagged while missing; Learn shows English in their place),
- * shown between a start and an end, to everyone or signed-in learners only, closable or not. When several are live,
+ * Written in English only (owner, 16 Dec 2026: an announcement is one of Learn's own messages), shown between a
+ * start and an end, to everyone or signed-in learners only, closable or not. When several are live,
  * Learn shows the one that started last (one with no start: from when it was written, so fixing its words later does
  * not move it ahead). Learners see a change within a minute. An author's (`exam:write`); every
  * save is in the audit log.
  */
 
 const KEY = ["practice", "learn-announcements"];
-const LANG_NAME: Readonly<Record<AnnouncementLang, string>> = { en: "English", hg: "Hinglish", hi: "Hindi" };
 const PHASE_NAME: Readonly<Record<AnnouncementPhase, string>> = { off: "Off", scheduled: "Scheduled", live: "Live", ended: "Ended" };
 const PHASE_TONE: Readonly<Record<AnnouncementPhase, string>> = { off: "pill", scheduled: "pill", live: "pill tone-ok", ended: "pill" };
 
@@ -35,20 +34,18 @@ const STALE = "Someone else saved this announcement since you opened it. Their v
 const failure = (error: unknown, fallback: string) => (isStale(error) ? STALE : error instanceof ConsoleError ? (error.detail ?? fallback) : fallback);
 
 const FIELD: Readonly<Record<string, string>> = { text: "the words", "link.label": "the link's words" };
-const LANG_OF: Readonly<Record<string, string>> = { en: "English", hg: "Hinglish", hi: "Hindi" };
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** A problem from announcementProblems ("text.en: English is required") as a plain sentence for the form. */
 export function plainProblem(problem: string): string {
-  const words = /^(text|link\.label)\.(en|hg|hi): (.*)$/.exec(problem);
+  const words = /^(text|link\.label)(?:\.en)?: (.*)$/.exec(problem);
   if (words !== null) {
-    const [, field, lang, rest] = words as unknown as [string, string, string, string];
+    const [, field, rest] = words as unknown as [string, string, string];
     const what = FIELD[field]!;
-    const language = LANG_OF[lang]!;
-    if (rest === "English is required") return `Write ${what} in English.`;
+    if (rest === "English is required" || rest === "words in English") return `Write ${what} in English.`;
     const most = /^at most (\d+) characters$/.exec(rest);
-    if (most !== null) return `${capital(what)} in ${language} can be at most ${most[1]} characters.`;
-    if (rest === "one line of plain text") return `${capital(what)} in ${language} must be one line of plain text.`;
+    if (most !== null) return `${capital(what)} can be at most ${most[1]} characters.`;
+    if (rest === "one line of plain text") return `${capital(what)} must be one line of plain text.`;
   }
   if (problem.startsWith("link.href:")) return "The link address must start with / (a page on this site) or with https://.";
   if (problem === "endsAt: after it starts") return "The end must be after the start.";
@@ -67,8 +64,17 @@ export function toLocalInput(iso: string | null): string {
 const fromLocalInput = (value: string): string | null => (value === "" ? null : new Date(value).toISOString());
 const when = (iso: string | null) => (iso === null ? null : new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }));
 
+/** The form's words: English only, so one saved before the rule loses its Hinglish and Hindi on the next save. */
 function draftOf(a: Announcement): AnnouncementDraft {
-  return { text: a.text, link: a.link, startsAt: a.startsAt, endsAt: a.endsAt, audience: a.audience, dismissible: a.dismissible, enabled: a.enabled };
+  return {
+    text: englishText(a.text.en),
+    link: a.link === null ? null : { href: a.link.href, label: englishText(a.link.label.en) },
+    startsAt: a.startsAt,
+    endsAt: a.endsAt,
+    audience: a.audience,
+    dismissible: a.dismissible,
+    enabled: a.enabled,
+  };
 }
 
 export function LearnAnnouncements({ client, canWrite }: { readonly client: ConsoleClient; readonly canWrite: boolean }) {
@@ -116,8 +122,7 @@ export function LearnAnnouncements({ client, canWrite }: { readonly client: Cons
           ) : null}
         </div>
         <p className="notice">
-          One line at the top of Learn's pages. Write it in English; Hinglish and Hindi can follow, and Learn shows English until they do. When several are live, Learn
-          shows the one that started last (one with no start counts from when it was written, so fixing its words later does not move it ahead). Learners
+          One line at the top of Learn's pages, in English. When several are live, Learn shows the one that started last (one with no start counts from when it was written, so fixing its words later does not move it ahead). Learners
           see a change within a minute.
         </p>
         {said === null ? null : (
@@ -183,7 +188,6 @@ function AnnouncementTable({
         <thead>
           <tr>
             <th scope="col">Announcement</th>
-            <th scope="col">Languages</th>
             <th scope="col">Shown to</th>
             <th scope="col">When</th>
             <th scope="col">
@@ -194,13 +198,11 @@ function AnnouncementTable({
         <tbody>
           {items.map((a) => {
             const phase = announcementPhase(a, now);
-            const missing = missingLanguages(a);
             const from = when(a.startsAt);
             const until = when(a.endsAt);
             return (
               <tr key={a.id}>
                 <th scope="row">{a.text.en}</th>
-                <td>{missing.length === 0 ? <span className="pill tone-ok">All three</span> : <span className="pill tone-warn">Missing: {missing.map((l) => LANG_NAME[l]).join(", ")}</span>}</td>
                 <td>
                   {a.audience === "all" ? "Everyone" : "Signed-in learners"}
                   {a.dismissible ? "" : ", can't be closed"}
@@ -238,25 +240,18 @@ function AnnouncementTable({
   );
 }
 
-function Words({ legend, value, max, onChange, multiline }: { readonly legend: string; readonly value: AnnouncementText; readonly max: number; readonly onChange: (next: AnnouncementText) => void; readonly multiline: boolean }) {
+/** One field of English words, with how many characters are left. */
+function Words({ label, value, max, onChange, multiline }: { readonly label: string; readonly value: AnnouncementText; readonly max: number; readonly onChange: (next: AnnouncementText) => void; readonly multiline: boolean }) {
+  const count = useId();
+  const props = { "aria-label": label, value: value.en, maxLength: max, "aria-describedby": count, onChange: (e: { target: { value: string } }) => onChange(englishText(e.target.value)) };
   return (
-    <fieldset className="row">
-      <legend>{legend}</legend>
-      {(["en", "hg", "hi"] as const).map((lang) => {
-        const label = `${legend}, ${LANG_NAME[lang]}${lang === "en" ? " (required)" : ""}`;
-        const props = { "aria-label": label, value: value[lang], maxLength: max, lang: lang === "hi" ? "hi" : "en", onChange: (e: { target: { value: string } }) => onChange({ ...value, [lang]: e.target.value }) };
-        return (
-          <label key={lang}>
-            {LANG_NAME[lang]}
-            {lang !== "en" && value[lang].trim() === "" ? <span className="pill tone-warn">Missing</span> : null}
-            {multiline ? <textarea rows={2} {...props} /> : <input type="text" {...props} />}
-            <small>
-              {value[lang].length} / {max}
-            </small>
-          </label>
-        );
-      })}
-    </fieldset>
+    <label>
+      {label}
+      {multiline ? <textarea rows={2} {...props} /> : <input type="text" {...props} />}
+      <small id={count}>
+        {value.en.length} / {max} characters
+      </small>
+    </label>
   );
 }
 
@@ -288,7 +283,6 @@ function AnnouncementEditor({ client, editing, onClose }: { readonly client: Con
     onClose(null);
   };
   const problems = announcementProblems(draft).map(plainProblem);
-  const missing = missingLanguages(draft);
   const name = editing === "new" ? "New announcement" : "Change announcement";
   return (
     <form
@@ -302,15 +296,14 @@ function AnnouncementEditor({ client, editing, onClose }: { readonly client: Con
     >
       <div className="bar">
         <strong>{name}</strong>
-        {missing.length === 0 ? null : <span className="pill tone-warn">Missing: {missing.map((l) => LANG_NAME[l]).join(", ")}</span>}
       </div>
       <fieldset disabled={save.isPending}>
-        <Words legend="Words" value={draft.text} max={ANNOUNCEMENT_LIMITS.text} multiline onChange={(text) => setDraft({ ...draft, text })} />
+        <Words label="Words" value={draft.text} max={ANNOUNCEMENT_LIMITS.text} multiline onChange={(text) => setDraft({ ...draft, text })} />
         <label className="check">
           <input
             type="checkbox"
             checked={draft.link !== null}
-            onChange={(e) => setDraft({ ...draft, link: e.target.checked ? { href: "", label: { en: "", hg: "", hi: "" } } : null })}
+            onChange={(e) => setDraft({ ...draft, link: e.target.checked ? { href: "", label: EMPTY_ANNOUNCEMENT_TEXT } : null })}
           />{" "}
           With a link
         </label>
@@ -320,7 +313,7 @@ function AnnouncementEditor({ client, editing, onClose }: { readonly client: Con
               Link address (/practice/… on this site, or https://…)
               <input type="text" value={draft.link.href} maxLength={ANNOUNCEMENT_LIMITS.href} onChange={(e) => setDraft({ ...draft, link: { ...draft.link!, href: e.target.value } })} />
             </label>
-            <Words legend="Link words" value={draft.link.label} max={ANNOUNCEMENT_LIMITS.label} multiline={false} onChange={(label) => setDraft({ ...draft, link: { ...draft.link!, label } })} />
+            <Words label="Link words" value={draft.link.label} max={ANNOUNCEMENT_LIMITS.label} multiline={false} onChange={(label) => setDraft({ ...draft, link: { ...draft.link!, label } })} />
           </>
         )}
         <div className="row">

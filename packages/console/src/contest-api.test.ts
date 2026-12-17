@@ -41,7 +41,8 @@ afterEach(() => {
 function template(url: string): string {
   const path = new URL(url, "https://parikshaa.test").pathname.replace(/^\/api/, "");
   const params = (p: string) => p.match(/\{/g)?.length ?? 0;
-  const escape = (p: string) => p.replace(/[.]/g, "\\.").replace(/\{[^}]+\}/g, "[^/]+");
+  const literal = (s: string) => s.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&");
+  const escape = (p: string) => p.split(/\{[^}]+\}/).map(literal).join("[^/]+");
   const matching = Object.keys(spec.paths).filter((p) => new RegExp(`^${escape(p)}$`).test(path));
   return matching.sort((a, b) => params(a) - params(b))[0] ?? path;
 }
@@ -104,6 +105,13 @@ async function callEverything(api: ContestApi): Promise<void> {
     () => api.exportJob(c, "j1"),
     () => api.exportLink(c, "j1"),
     () => api.deleteExport(c, "j1"),
+    () => api.startPin(c),
+    // contest CB (MCQs)
+    () => api.mcqs(c),
+    () => api.setMcqs(c, [{ id: "q_1" }]),
+    () => api.mcqBank(),
+    () => api.mcqResults(c),
+    () => api.mcqResultsCsv(c),
   ];
   for (const call of calls) await call();
 }

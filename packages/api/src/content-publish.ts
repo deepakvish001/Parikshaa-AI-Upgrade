@@ -7,6 +7,8 @@ import {
   validateQuestion,
   VISUAL_LIMITS,
   type CodeQuestion,
+  type ProblemExtras,
+  type ProblemExtrasText,
   type CodeTest,
   type Question,
   type TextLanguage,
@@ -34,11 +36,12 @@ import {
 } from "@parikshaa/store";
 import { canonicalJson } from "./content-bundle.js";
 import { defaultSet, type Built, type BuiltTest } from "./content-gates.js";
+import { extrasOf } from "./content-extras.js";
 import { collectMedia } from "./content-media-refs.js";
 import { localizeItem } from "./content-text.js";
 import { currentVisuals, traceVisualsOf } from "./content-visuals.js";
 import { newlinesAsSpaces } from "./linear-text.js";
-import type { ContentChecker, DsaItem, HandsOn, KeptHandsOn, LessonItem, LessonSection, LessonTextOverlay, McqItem, ProblemTextOverlay, SqlItem, Tags, Visual } from "./content/types.js";
+import type { ContentChecker, DsaItem, HandsOn, KeptHandsOn, Level, LessonItem, LessonSection, LessonTextOverlay, McqItem, ProblemTextOverlay, SqlItem, Tags, Visual } from "./content/types.js";
 import type { KeptTests } from "./test-sets.js";
 
 /**
@@ -49,9 +52,13 @@ import type { KeptTests } from "./test-sets.js";
  * have no page on Learn yet, so they stay drafts.
  *
  * Variants are not per learner yet: the projection is the default set's.
- * Hint rungs after the first, revision cards, related links and company
- * claims stay with the item in `content_items` until the platform has a place
- * for them (CONTENT-FORMAT §12). Each language's time limit goes in the
+ * A DSA or SQL problem's extras (migration 0100, lane L4a: its level, every
+ * hint rung, approaches, related slugs, topics, patterns, company claims and
+ * the v1.2 predict question, doubts, follow-ups, facts and video) go on the
+ * live row with it (`extrasOf`), their text in other languages in each
+ * overlay's `extras`; the first hint stays the row's `hint` too, for the
+ * tutor. Revision cards stay with the item in `content_items` (CONTENT-FORMAT
+ * §12). Each language's time limit goes in the
  * question (`limits.timeMsByLanguage`, beside the largest as `timeMs`), and the
  * search fields (`seo`) on the problem's or lesson's row (`pageSeo`).
  *
@@ -82,6 +89,10 @@ export interface ProblemProjection {
   readonly tags: readonly string[];
   readonly editorial: string;
   readonly hint: string;
+  /** A DSA or SQL problem's level (migration 0100); absent for an MCQ and a lesson's quiz and hands-on problems (none). */
+  readonly level?: Level | null;
+  /** A DSA or SQL problem's extras (migration 0100, `extrasOf`); absent for the rest (none). */
+  readonly extras?: ProblemExtras;
 }
 
 export interface LessonProjection {
@@ -562,6 +573,8 @@ function dsa(original: DsaItem, built: Built, format: TextFormat, drawn: Readonl
     tags: tagsOf(item.tags),
     editorial: editorialText(item.editorial, references, item.visuals ?? [], format, drawn),
     hint: item.hints[0] ?? "",
+    level: item.level,
+    extras: extrasOf(item),
   };
 }
 
@@ -581,7 +594,33 @@ function sql(original: SqlItem, built: Built, format: TextFormat, said: Said): P
     ...(item.order_matters ? {} : { checker: { kind: "unordered" as const } }),
   };
   const code = [item.reference, ...(item.alternatives ?? [])].map((src) => ({ lang: "sql", src }));
-  return { slug: item.slug, title: item.title, question, difficulty: item.difficulty, tags: tagsOf(item.tags), editorial: editorialText(item.editorial, code, [], format, NONE_DRAWN), hint: item.hints[0] ?? "" };
+  return {
+    slug: item.slug,
+    title: item.title,
+    question,
+    difficulty: item.difficulty,
+    tags: tagsOf(item.tags),
+    editorial: editorialText(item.editorial, code, [], format, NONE_DRAWN),
+    hint: item.hints[0] ?? "",
+    level: item.level,
+    extras: extrasOf(item),
+  };
+}
+
+/**
+ * The extras' text in one language, as its overlay keeps it (`ProblemTextOverlay.extras`): the same lists in the same
+ * order, text only (never the predict's answer, a slug, a link or a company); undefined when there is none.
+ */
+function extrasText(extras: ProblemExtras | undefined): ProblemExtrasText | undefined {
+  if (extras === undefined) return undefined;
+  const out: { -readonly [K in keyof ProblemExtrasText]: ProblemExtrasText[K] } = {};
+  if (extras.hints.length > 0) out.hints = [...extras.hints];
+  if (extras.approaches.length > 0) out.approaches = extras.approaches.map((a) => ({ summary: a.summary }));
+  if (extras.predict !== null) out.predict = { input: extras.predict.input, options: [...extras.predict.options], why: extras.predict.why };
+  if (extras.doubts.length > 0) out.doubts = extras.doubts.map((d) => ({ q: d.q, a: d.a }));
+  if (extras.followUps.length > 0) out.followUps = extras.followUps.map((f) => (f.a === null ? { q: f.q } : { q: f.q, a: f.a }));
+  if (extras.facts.length > 0) out.facts = [...extras.facts];
+  return Object.keys(out).length === 0 ? undefined : out;
 }
 
 /** A picture the worker phase put in the library for a key of the item (`built.media`, plan P18): its hash. */
@@ -965,6 +1004,7 @@ function problemText(p: ProblemProjection): ProblemTextOverlay {
   const code = q.kind === "code" ? q : undefined;
   // A visible test's explanation is a worked example under it; a hidden test is never shown, nor anything of it.
   const tests = Object.fromEntries((code?.tests ?? code?.storedTests?.samples ?? []).flatMap((t) => (t.hidden || t.explanation === undefined ? [] : [[t.id, t.explanation]])));
+  const extras = extrasText(p.extras);
   return {
     title: p.title,
     stem: q.stem,
@@ -976,6 +1016,7 @@ function problemText(p: ProblemProjection): ProblemTextOverlay {
     editorial: p.editorial,
     hint: p.hint,
     ...(Object.keys(tests).length === 0 ? {} : { tests }),
+    ...(extras === undefined ? {} : { extras }),
   };
 }
 

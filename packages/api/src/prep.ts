@@ -1,6 +1,6 @@
 import { fitsRole, ROLE_SLUGS, type PrepRole } from "./prep-roles.js";
 import { randomBytes } from "node:crypto";
-import { candidateQuestion, DEFAULT_LEARN_CONFIG, scoreDeterministic, type LearnConfig, type OrgId, type TextLanguage } from "@parikshaa/core";
+import { candidateQuestion, DEFAULT_LEARN_CONFIG, scoreDeterministic, socialProof, type LearnConfig, type OrgId, type TextLanguage } from "@parikshaa/core";
 import {
   practiceLearner,
   practiceStaff,
@@ -113,6 +113,8 @@ export interface ItemView {
   readonly locked: boolean;
   /** A code problem's languages (`sql` for an SQL one); empty for a lesson and any other problem. */
   readonly languages: readonly string[];
+  /** A lesson's quiz questions (0 for none); absent on a problem. */
+  readonly quiz?: number;
   /** Asked with a reading language (`textLang`) only: the reading languages the item has (its title is in the one asked for where it has it). */
   readonly textLanguages?: readonly TextLanguage[];
 }
@@ -137,6 +139,8 @@ interface State {
   readonly doneDays: readonly string[];
   /** Days taken off on purpose. */
   readonly frozen: ReadonlySet<string>;
+  /** Each lesson's quiz questions, by lesson id. */
+  readonly quizzes: ReadonlyMap<string, number>;
 }
 
 /** What a plan is made from: and, to plan only part of the track, how many of its remaining items. */
@@ -261,12 +265,13 @@ export class PrepService {
 
   async #state(site: PracticeSite, learner: Learner | null, withTranslations = false): Promise<State> {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
-    const [lessons, tracks, progress, done, frozen] = await Promise.all([
+    const [lessons, tracks, progress, done, frozen, quizzes] = await Promise.all([
       this.#store.lessons(scope),
       this.#store.tracks(scope, { withTranslations }),
       this.#practice.progress(scope),
       this.#store.lessonsDone(scope),
       this.#store.freezes(scope),
+      this.#store.lessonQuizCounts(scope),
     ]);
     // By their ids, wherever they stand: a list of the site's problems once stopped at 2,000 and dropped
     // the rest from every track without a word (staging, 3 Dec 2026: dsa-cp showed 1,366 of its 1,990 items).
@@ -286,6 +291,7 @@ export class PrepService {
       progress,
       doneDays: done.map((d) => istDay(Date.parse(d.at))),
       frozen: new Set(frozen),
+      quizzes,
     };
   }
 
@@ -320,7 +326,18 @@ export class PrepService {
           return [];
         }
         return [
-          { id: l.id, kind: "lesson", slug: l.slug, title: l.title, difficulty: null, estMinutes: l.estMinutes, status: state.lessonsDone.has(l.id) ? "done" : null, locked: locked.has(l.id), languages: [] },
+          {
+            id: l.id,
+            kind: "lesson",
+            slug: l.slug,
+            title: l.title,
+            difficulty: null,
+            estMinutes: l.estMinutes,
+            status: state.lessonsDone.has(l.id) ? "done" : null,
+            locked: locked.has(l.id),
+            languages: [],
+            quiz: state.quizzes.get(l.id) ?? 0,
+          },
         ];
       }),
     }));
@@ -452,8 +469,21 @@ export class PrepService {
       visuals,
       media: media.list,
       seo: seoOf(found),
+      // TP1 L4a (migration 0100): its likes through the site's floor, and the learner's own.
+      reactions: await this.#lessonReactions(site, learner, lesson.id),
       ...(localized === null ? {} : { textLanguage: localized.served, textLanguages: localized.available }),
     };
+  }
+
+  /** A lesson's likes through the site's floor (null below it; a dislike count is never shown), and the learner's own (TP1 L4a). */
+  async #lessonReactions(site: PracticeSite, learner: Learner | null, lessonId: string): Promise<{ readonly up: number | null; readonly mine: -1 | 0 | 1 }> {
+    const reactions = this.#practice.reactions;
+    const [likes, mine, config] = await Promise.all([
+      reactions.likes(site.orgId, "lesson", lessonId),
+      learner === null ? (0 as const) : reactions.mine(site.orgId, learner.id, "lesson", lessonId),
+      this.#learnConfig(site.orgId),
+    ]);
+    return { up: socialProof(likes, config), mine };
   }
 
   /** An owner's pictures on a lesson's page (content-view.ts `LearnMedia.page`); none without pictures set up. */
@@ -1323,6 +1353,13 @@ export class PrepService {
    * to today (`month`, YYYY-MM), newest first; with today's date and the
    * learner's days off in that range, so a month can be drawn whole.
    */
+  /** Today's problem of the day's id, or null (a problem page's "Problem of the day" tag). */
+  async potdToday(site: PracticeSite): Promise<string | null> {
+    const today = this.#today();
+    const [potd] = await this.#store.potd(practiceLearner(site.orgId, null), today, today);
+    return potd?.problemId ?? null;
+  }
+
   async potd(site: PracticeSite, learner: Learner | null, month?: string) {
     const today = this.#today();
     let from = addDays(today, -29);
@@ -1477,10 +1514,15 @@ export class PrepService {
   async sharedCode(site: PracticeSite, id: string) {
     const share = /^[A-Za-z0-9_-]{10,24}$/.test(id) ? await this.#store.share(site.orgId, id) : null;
     if (share === null) throw new PracticeError("not_found", "No such shared solution");
-    const [[problem], author] = await Promise.all([this.#practice.problemsByIds(practiceStaff(site.orgId), [share.problemId]), this.#practice.learnerById(site.orgId, share.learnerId)]);
+    const [[problem], author, people] = await Promise.all([
+      this.#practice.problemsByIds(practiceStaff(site.orgId), [share.problemId]),
+      this.#practice.learnerById(site.orgId, share.learnerId),
+      share.listed ? this.#people(site.orgId, [share.learnerId]) : null,
+    ]);
     return {
       problem: problem === undefined || !problem.published ? null : { slug: problem.slug, title: problem.title },
-      author: author?.name ?? "A learner",
+      // A listed (peer) solution names its author as the peer list does: the public username, else the name (TP1 L4a).
+      author: people?.get(share.learnerId)?.username ?? author?.name ?? "A learner",
       language: share.language,
       source: share.source,
       createdAt: share.createdAt,
@@ -1545,7 +1587,7 @@ export class PrepService {
 
   async potdSchedule(orgId: OrgId) {
     const today = this.#today();
-    return { today, days: await this.#store.potd(practiceStaff(orgId), addDays(today, -30), addDays(today, 60)) };
+    return { today, days: await this.#store.potd(practiceStaff(orgId), addDays(today, -POTD_WINDOW.back), addDays(today, POTD_WINDOW.ahead)) };
   }
 
   async setPotd(orgId: OrgId, day: string, problemId: string | null): Promise<void> {
@@ -1557,7 +1599,50 @@ export class PrepService {
     }
     await this.#store.setPotd(orgId, day, problemId);
   }
+
+  /**
+   * The console's bulk fill (TP1 L5b): from `from` for `days` days, each day without a problem of the day takes the
+   * next of `problemIds` (in their order, each once); a day already set keeps its problem and is answered as skipped.
+   * The days stay in the schedule's window (30 days back to 60 ahead, as potdSchedule shows); every problem must be
+   * one of the site's, published. Stops when the list runs out.
+   */
+  async fillPotd(orgId: OrgId, from: string, days: number, problemIds: readonly string[]): Promise<{ set: { day: string; problemId: string }[]; skipped: string[] }> {
+    if (!DAY.test(from) || Number.isNaN(Date.parse(`${from}T00:00:00Z`)) || addDays(from, 0) !== from) throw new PracticeError("invalid", "A day is written YYYY-MM-DD");
+    if (!Number.isInteger(days) || days < 1 || days > POTD_FILL_MAX_DAYS) throw new PracticeError("invalid", `Fill 1 to ${POTD_FILL_MAX_DAYS} days at a time`);
+    const today = this.#today();
+    const to = addDays(from, days - 1);
+    if (from < addDays(today, -POTD_WINDOW.back) || to > addDays(today, POTD_WINDOW.ahead)) {
+      throw new PracticeError("invalid", `The days must be between ${addDays(today, -POTD_WINDOW.back)} and ${addDays(today, POTD_WINDOW.ahead)}`);
+    }
+    const wanted = [...new Set(problemIds)];
+    if (wanted.length === 0) throw new PracticeError("invalid", "Give at least one problem");
+    const found = new Map((await this.#practice.problemBriefsByIds(practiceStaff(orgId), wanted)).map((p) => [p.id, p]));
+    const missing = wanted.find((id) => found.get(id) === undefined);
+    if (missing !== undefined) throw new PracticeError("invalid", `The problem ${missing} is not one of the site's`);
+    const draft = wanted.find((id) => !found.get(id)!.published);
+    if (draft !== undefined) throw new PracticeError("invalid", `The problem of the day must be published: ${found.get(draft)!.title}`);
+    const filled = new Set((await this.#store.potd(practiceStaff(orgId), from, to)).map((d) => d.day));
+    const set: { day: string; problemId: string }[] = [];
+    const skipped: string[] = [];
+    let next = 0;
+    for (let i = 0; i < days && next < wanted.length; i++) {
+      const day = addDays(from, i);
+      if (filled.has(day)) {
+        skipped.push(day);
+        continue;
+      }
+      const problemId = wanted[next++]!;
+      await this.#store.setPotd(orgId, day, problemId);
+      set.push({ day, problemId });
+    }
+    return { set, skipped };
+  }
 }
+
+/** The days staff schedule the problem of the day in: 30 back, 60 ahead (potdSchedule). */
+export const POTD_WINDOW = { back: 30, ahead: 60 } as const;
+/** The most days one bulk fill covers. */
+export const POTD_FILL_MAX_DAYS = 60;
 
 function merge(rewards: readonly Reward[]): Reward {
   return { coins: rewards.reduce((sum, r) => sum + r.coins, 0), reasons: rewards.flatMap((r) => r.reasons) };

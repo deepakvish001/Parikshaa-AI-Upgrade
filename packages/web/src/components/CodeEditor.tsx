@@ -6,7 +6,7 @@ import { javascript } from "@codemirror/lang-javascript";
 import { python } from "@codemirror/lang-python";
 import { SQLite, sql } from "@codemirror/lang-sql";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
-import { HighlightStyle, bracketMatching, defaultHighlightStyle, indentOnInput, syntaxHighlighting } from "@codemirror/language";
+import { HighlightStyle, bracketMatching, defaultHighlightStyle, indentOnInput, indentRange, indentUnit, syntaxHighlighting } from "@codemirror/language";
 import { Compartment, EditorState, Prec, type Extension } from "@codemirror/state";
 import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
@@ -25,7 +25,27 @@ interface Props {
   readonly onRunShortcut?: () => void;
   /** Ctrl/Cmd+'. */
   readonly onSubmitShortcut?: () => void;
+  /**
+   * Optional (Learn's editor tools, TP1): the editor once it is made, and null when it goes, for `reindent` and
+   * focus. Nothing else (contest, exam) passes it, and nothing changes for them.
+   */
+  readonly onReady?: (view: EditorView | null) => void;
+  /** Optional: spaces per indent and per tab; unset keeps the editor's own default, as before. */
+  readonly tabSize?: number;
 }
+
+/**
+ * Re-indents the whole code by the language's own rules (CodeMirror has no formatter for C++, Java or Python: this
+ * fixes indentation only). Learn calls it through `onReady`'s view; false when nothing changed.
+ */
+export function reindent(view: EditorView): boolean {
+  const changes = indentRange(view.state, 0, view.state.doc.length);
+  if (changes.empty) return false;
+  view.dispatch({ changes, userEvent: "input.indent" });
+  return true;
+}
+
+const tabbing = (size: number | undefined): Extension => (size === undefined ? [] : [EditorState.tabSize.of(size), indentUnit.of(" ".repeat(size))]);
 
 const syntax = (language: string): Extension => {
   switch (language) {
@@ -109,7 +129,7 @@ const setup: Extension = [
  * A code editor for one answer. Tab indents, as it does in every editor a candidate has used;
  * Escape then Tab moves focus on, so the page stays keyboard-navigable.
  */
-export function CodeEditor({ value, language, label, disabled, onChange, dark: isDark = false, fontSize = 14, completion = false, onRunShortcut, onSubmitShortcut }: Props) {
+export function CodeEditor({ value, language, label, disabled, onChange, dark: isDark = false, fontSize = 14, completion = false, onRunShortcut, onSubmitShortcut, onReady, tabSize }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const languageSlot = useRef(new Compartment());
@@ -117,6 +137,9 @@ export function CodeEditor({ value, language, label, disabled, onChange, dark: i
   const themeSlot = useRef(new Compartment());
   const sizeSlot = useRef(new Compartment());
   const completionSlot = useRef(new Compartment());
+  const tabSlot = useRef(new Compartment());
+  const readyRef = useRef(onReady);
+  readyRef.current = onReady;
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const runRef = useRef(onRunShortcut);
@@ -144,6 +167,7 @@ export function CodeEditor({ value, language, label, disabled, onChange, dark: i
           themeSlot.current.of(isDark ? dark : light),
           sizeSlot.current.of(sized(fontSize)),
           completionSlot.current.of(completing(completion)),
+          tabSlot.current.of(tabbing(tabSize)),
           // In the tab order by name too: a long line scrolls the editor sideways (SQL on a phone), and axe
           // counts a scrolling region as reachable only through a focusable element inside it.
           EditorView.contentAttributes.of({ "aria-label": label, tabindex: "0" }),
@@ -154,7 +178,11 @@ export function CodeEditor({ value, language, label, disabled, onChange, dark: i
       }),
     });
     view.current = editor;
-    return () => editor.destroy();
+    readyRef.current?.(editor);
+    return () => {
+      readyRef.current?.(null);
+      editor.destroy();
+    };
     // Created once; the effects below keep it in step.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -187,6 +215,10 @@ export function CodeEditor({ value, language, label, disabled, onChange, dark: i
   useEffect(() => {
     view.current?.dispatch({ effects: completionSlot.current.reconfigure(completing(completion)) });
   }, [completion]);
+
+  useEffect(() => {
+    view.current?.dispatch({ effects: tabSlot.current.reconfigure(tabbing(tabSize)) });
+  }, [tabSize]);
 
   return <div className={`code-editor${isDark ? " dark" : ""}`} ref={host} />;
 }

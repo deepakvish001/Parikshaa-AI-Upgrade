@@ -387,3 +387,26 @@ describe("in Standard", () => {
     hook.unmount();
   });
 });
+
+describe("in Classroom", () => {
+  const visibility = (state: "hidden" | "visible") => {
+    Object.defineProperty(document, "visibilityState", { value: state, configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  };
+  afterEach(() => Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true }));
+
+  it("counts each tab left, and keeps the count on the device across a reload", async () => {
+    const { hook } = mount(PROCTORING_PRESETS.classroom, "live");
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(hook.result.current.tabSwitches).toBe(0);
+    for (let i = 0; i < 2; i++) {
+      act(() => visibility("hidden"));
+      act(() => visibility("visible"));
+    }
+    expect(hook.result.current.tabSwitches).toBe(2);
+    hook.unmount();
+    const again = mount(PROCTORING_PRESETS.classroom, "live");
+    expect(again.hook.result.current.tabSwitches).toBe(2);
+    again.hook.unmount();
+  });
+});

@@ -1018,3 +1018,17 @@ export const gradeSubmittedResponse = z.object({
 export const verifyEmailBody = z.object({ token: z.string().min(10).max(300).describe("From the link sent to the address.") });
 
 export const resendResponse = z.object({ sent: z.boolean().describe("False when the address is confirmed already.") });
+
+// TP1 lanes: shared request/response schemas, each lane in its own block (TP1-PLAN §0.8).
+// ---- TP1 L1 ----
+// ---- end L1 ----
+// ---- TP1 L4a ----
+// ---- end L4a ----
+// ---- TP1 L5a ----
+// ---- end L5a ----
+// ---- TP1 L5b ----
+// ---- end L5b ----
+// ---- TP1 L6 ----
+// ---- end L6 ----
+// ---- TP1 L7 ----
+// ---- end L7 ----

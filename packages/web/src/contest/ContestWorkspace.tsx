@@ -12,7 +12,8 @@ import type { AttemptProblem, CandidateWarning, Clarification, ContestAttempt, C
 import { BoardView } from "./ContestBoard.tsx";
 import { contestKey, useContest } from "./context.tsx";
 import { ComputerOnly, LOBBY_MIN_WIDTH } from "./Lobby.tsx";
-import { AutoSubmitOverlay, CameraOffOverlay, EyeLostBanner, FullscreenOverlay, PausedOverlay, SecondScreenOverlay, ShareStoppedOverlay, WarningDialog } from "./overlays.tsx";
+import { McqDock } from "./ContestMcqs.tsx"; // contest CB (MCQs)
+import { AutoSubmitOverlay, CameraOffOverlay, EyeLostBanner, FullscreenOverlay, PausedOverlay, SecondScreenOverlay, ShareStoppedOverlay, TabSwitchDialog, WarningDialog } from "./overlays.tsx";
 import { Badge, codeOf, count, cx } from "./parts.tsx";
 import type { ProctorView } from "./proctor-seam.ts";
 import { clockOf, leftInWords, timeOf, useServerNow } from "./time.ts";
@@ -393,9 +394,14 @@ export function ContestWorkspace({ slug, client, attempt, policy, proctor, block
   const [reshareRefused, setReshareRefused] = useState(false);
   const [cameraRefused, setCameraRefused] = useState(false);
   const outOfFullscreen = policy.fullscreen?.enforce === true && !proctor.fullscreen;
+  // A classroom's limit of tabs left: after each one, how many are left before the contest is submitted.
+  const tabLimit = policy.tabSwitchAutoSubmitAfter ?? null;
+  const tabs = proctor.tabSwitches ?? 0;
+  const [tabsSeen, setTabsSeen] = useState(tabs);
+  const tabWarning = tabLimit !== null && tabs > tabsSeen && tabs < tabLimit;
   const overlay: ReactNode =
     blocked ? null
-    : autoSubmit !== "no" ? <AutoSubmitOverlay waiting={autoSubmit === "waiting"} />
+    : autoSubmit !== "no" ? <AutoSubmitOverlay waiting={autoSubmit === "waiting"} reason={tabLimit !== null && tabs >= tabLimit ? "tabs" : "fullscreen"} />
     : paused ? <PausedOverlay />
     : outOfFullscreen ? (
       <FullscreenOverlay
@@ -408,6 +414,7 @@ export function ContestWorkspace({ slug, client, attempt, policy, proctor, block
     : proctor.screenShare === "off" ? <ShareStoppedOverlay refused={reshareRefused} onReshare={() => void proctor.reshare().then((ok) => setReshareRefused(!ok))} />
     : proctor.camera === "off" ? <CameraOffOverlay refused={cameraRefused} onRetry={() => void proctor.restartCamera().then((ok) => setCameraRefused(!ok))} />
     : policy.singleScreen === "require" && proctor.secondScreen ? <SecondScreenOverlay />
+    : tabWarning ? <TabSwitchDialog n={tabs} limit={tabLimit} onAck={() => setTabsSeen(tabs)} />
     : unread !== null ? <WarningDialog warning={unread} busy={acking} onAck={() => void ack(unread)} />
     : null;
   const covered = blocked || overlay !== null || finishing !== "no" || leaving !== "no" || timeUp;
@@ -640,6 +647,7 @@ export function ContestWorkspace({ slug, client, attempt, policy, proctor, block
             },
           ]}
         />
+        <McqDock client={client} attemptId={attempt.attemptId} hidden={outOfFullscreen} alone={problems.length === 0} /> {/* contest CB (MCQs) */}
       </div>
       {overlay}
       {autoSubmit !== "no" ? null : timeUp ? (

@@ -88,7 +88,7 @@ interface Shown {
 function show({ attempt = attemptOf(), proctor = proctorOf(), policy = PROCTORING_PRESETS.strict, autoSubmit }: Shown = {}) {
   const client = new ContestClient(SITE, { attempt: () => "attempt-token", device: () => "tab-1234abcd" });
   const done = { finished: vi.fn(), left: vi.fn(), errors: [] as unknown[] };
-  const view = render(
+  const tree = (proctor: ProctorView) =>
     wrap(
       <ContestProvider site={SITE}>
         <ContestWorkspace
@@ -106,9 +106,9 @@ function show({ attempt = attemptOf(), proctor = proctorOf(), policy = PROCTORIN
           {...(autoSubmit === undefined ? {} : { autoSubmit })}
         />
       </ContestProvider>,
-    ),
-  );
-  return { ...view, ...done };
+    );
+  const view = render(tree(proctor));
+  return { ...view, ...done, again: (next: ProctorView) => view.rerender(tree(next)) };
 }
 
 beforeEach(() => {
@@ -342,6 +342,28 @@ describe("what covers the workspace", () => {
     routes();
     show({ proctor: proctorOf({ fullscreen: false, exits: 4 }), policy: PROCTORING_PRESETS.maximum });
     expect(await screen.findByText("The next exit submits your contest.")).toBeInTheDocument();
+  });
+
+  it("after each tab left in a classroom, says which switch it was and how many more submit the contest", async () => {
+    routes();
+    const { again } = show({ proctor: proctorOf({ tabSwitches: 0 }), policy: PROCTORING_PRESETS.classroom });
+    await screen.findByRole("heading", { level: 1, name: "Weekly Round 13" });
+    expect(screen.queryByRole("dialog", { name: "You left the contest tab" })).not.toBeInTheDocument();
+    again(proctorOf({ tabSwitches: 1 }));
+    const first = await screen.findByRole("dialog", { name: "You left the contest tab" });
+    expect(within(first).getByText("Tab switch 1 of 3. It was recorded.")).toBeInTheDocument();
+    expect(within(first).getByText("2 more switches submit your contest.")).toBeInTheDocument();
+    await userEvent.click(within(first).getByRole("button", { name: "Back to the contest" }));
+    expect(screen.queryByRole("dialog", { name: "You left the contest tab" })).not.toBeInTheDocument();
+    again(proctorOf({ tabSwitches: 2 }));
+    expect(await screen.findByText("The next switch submits your contest.")).toBeInTheDocument();
+  });
+
+  it("says the tabs left submitted it, when they did", async () => {
+    routes();
+    show({ proctor: proctorOf({ tabSwitches: 3 }), policy: PROCTORING_PRESETS.classroom, autoSubmit: "busy" });
+    const overlay = await screen.findByRole("alertdialog", { name: "Your contest is being submitted" });
+    expect(within(overlay).getByText(/You left the contest tab as many times/)).toBeInTheDocument();
   });
 
   it("is covered while the contest submits itself at the limit, and says when it waits for the network", async () => {
