@@ -204,6 +204,8 @@ aur TUF se behtar features. Pehle text-only launch; video phase 2 me DRM ke saat
 
 ## 5. Abhi chal raha / agla kadam
 
+- **23 Dec ~20:45 UTC (session 15 "Parikshaa11"): ABHI YAHAN; AGLA SESSION YAHAN SE.** Do kaam chal rahe. (1) **Speed** (tracker 144): `wf_2ce42500-ba1`, branches `claude/speed-db` (migration 0107), `claude/speed-web`; naap aur wajah tracker me. (2) **TP2–TP8 ek saath** (tracker 145, owner 23 Dec): `docs/learn/launch/workflows/tp-all.js` args `{base, seam?, lanes?, atOnce}`; pehle seam `claude/tp-seam` (SEAM.md), phir lanes `claude/tp-lane-a`…`h`, har lane har slice ke baad push karti hai. TP2 ke naksche `docs/learn/launch/tp2/`. **Ruk jaye to:** isi container me runId se resume; naye container me script ko `seam: <claude/tp-seam ka tip>` aur bachi `lanes` ke saath chalao (lane apni origin branch se aage badhti). **Uske baad:** speed PR `main` → staging naap; phir `claude/tp-int` me lanes merge (openapi dobara, budgets), PR `main` (label `visual-update`), baselines, CI, merge (faisla 9), Deploy API, staging jaanch.
+
 - **15 Dec (session 13): TP0 INTEGRATE.** Branch `claude/tp0-int` (worktree `/home/user/wt/tp0-int`) = `claude/learn-v2` + `claude/tp0-ui` (A tokens/unslop, B kit, C console shell + Learn nav groups) + `claude/tp0-data` (D learn_settings 0097, E announcements 0098). Merge conflict sirf `Practice.tsx` (Learn settings + Announcements ab Site settings group me) aur tracker. Agla: PR `main` (label `visual-update`) → baselines (exam/console/Learn/prep sab badle) owner dekhe → merge (faisla 9) → Deploy API (0097, 0098) → staging. Contest files freeze me, chhue nahi.
 
 ### Row 141 content kit, part A (17 Nov 2026, `session_01CxKYSJpaMfGb259ZWTqTDB`, part A agents)
