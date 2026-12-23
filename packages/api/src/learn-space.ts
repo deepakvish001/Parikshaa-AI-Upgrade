@@ -132,7 +132,9 @@ export class LearnSpace implements LaneService {
     const smartOn = (await this.base.settings(site.orgId)).features.smartLists;
     const [{ lists, saved }, pool, standing, settings] = await Promise.all([this.store.lists(site.orgId, learner.id), this.#pool.get(site.orgId), this.store.standing(site.orgId, learner.id), this.settings(site.orgId)]);
     const solved = new Set(standing.flatMap((s) => (s.solved ? [s.problemId] : [])));
-    const names = [...new Set([BOOKMARKS, ...lists.filter((l) => l.rule === null).map((l) => l.name), ...saved.map((s) => s.list)])];
+    // The older route may save under a smart list's name; the smart list keeps the name.
+    const smartNames = new Set(lists.filter((l) => l.rule !== null).map((l) => l.name));
+    const names = [...new Set([BOOKMARKS, ...lists.map((l) => l.name), ...saved.map((s) => s.list)])].filter((name) => !smartNames.has(name));
     const own = names.map((name) => {
       const ids = saved.filter((s) => s.list === name && pool.byId.has(s.problemId)).map((s) => s.problemId);
       const row = lists.find((l) => l.name === name);
