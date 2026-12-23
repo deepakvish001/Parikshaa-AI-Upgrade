@@ -112,8 +112,9 @@ export function LessonTree({ title, modules, here, track, course, la, onFollow }
                   <span className="ln-sr">{`, ${fill(t(LT.done), { done: modDone, total: counted.length })}`}</span>
                 </span>
               </button>
+              {/* A folded module's items are drawn when it opens: a course has near two thousand, and `hidden` hid them from everyone. */}
               <ol className="lt-items" id={`${id}-m${mi}`} hidden={!open}>
-                {items.map((item) => {
+                {(open ? items : []).map((item) => {
                   const current = item.kind === here.kind && item.slug === here.slug;
                   const status = item.status === "done" ? LT.stDone : item.locked ? LT.stLocked : null;
                   const Kind = item.kind === "lesson" ? BookOpen : CodeXml;

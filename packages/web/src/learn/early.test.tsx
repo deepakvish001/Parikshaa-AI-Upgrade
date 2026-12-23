@@ -1,0 +1,274 @@
+import { act, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_LEARN_CONFIG, LAUNCH_COURSES } from "@parikshaa/core/browser";
+import { PracticeClient } from "../practice/client.ts";
+import type { ProblemSummary } from "../practice/client.ts";
+import { catalogKey } from "./catalog.ts";
+import { courseKey } from "./courses.ts";
+import { dropEarly, EARLY_FOR_MS, EARLY_GUESS, earlyReads, earlyWaiting, startEarly, takeEarly } from "./early.ts";
+import { bilingual, DSA, fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
+import { launchCatalog, serveLaunchCatalog } from "./fixtures-courses.ts";
+import { HUB, SHEET } from "./fixtures-tp1.ts";
+import { LAUNCH_TRACK, LEARN_FULL_KEY } from "./launch.ts";
+import { chunkOf, CHUNKS, openLearn, readyScreen } from "./screen-chunks.tsx";
+import { TEXT_KEY } from "./text-lang.ts";
+
+/**
+ * Learn's first reads (early.ts) and its screens' chunks (screen-chunks.tsx), against the fake API: a page's reads
+ * start before its code and beside the site's settings, each asked once and each one the page really makes; a screen
+ * the settings turn off never shows; an answer given to another session, before a write, or long ago is not used.
+ */
+
+const at = (path: string) => window.history.replaceState(null, "", `/practice/${SITE}${path}`);
+const CONFIG = `parikshaa.learn.config.${SITE}`;
+const base = `/api/practice/${SITE}`;
+const problems: readonly ProblemSummary[] = [{ slug: "pair-sum", title: "Pair with target sum", difficulty: "easy", tags: [], patterns: [], companies: [], kind: "code", acceptance: null, solvedBy: 0, status: null }];
+const withScreens = (on: readonly string[], off: readonly string[] = []) => ({
+  ...DEFAULT_LEARN_CONFIG,
+  screens: DEFAULT_LEARN_CONFIG.screens.map((s) => ({ ...s, state: on.includes(s.id) ? "on" : off.includes(s.id) ? "off" : s.state })),
+});
+const ALL_ON = withScreens(["practice", "sheet", "roadmap", "potd"]);
+
+let api: FakeApi;
+/** Every address fetched, in order, as the page asked for it. */
+const urls = (): readonly string[] => vi.mocked(fetch).mock.calls.map(([input]) => String(input).slice(base.length));
+
+beforeEach(() => {
+  localStorage.clear();
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+  window.matchMedia = vi.fn((query: string) => ({ matches: false, media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
+  api = fakeApi();
+  serveLaunchCatalog(api, () => false);
+  api.routes["GET /practice/demo/learn-config"] = () => ({ body: ALL_ON });
+  api.routes["GET /practice/demo/problems"] = () => ({ body: { problems } });
+  api.routes["GET /practice/demo/tracks"] = () => ({ body: { tracks: [] } });
+  api.routes["GET /practice/demo/tracks/dsa-cp"] = bilingual({ ...DSA, slug: "dsa-cp" });
+  api.routes["GET /practice/demo/catalog/sheets/dsa-cp"] = bilingual(SHEET);
+  api.routes["GET /practice/demo/catalog/hubs/learn"] = bilingual(HUB);
+  api.routes["GET /practice/demo/lessons/binary-search"] = bilingual({ slug: "binary-search", title: "Searching a sorted array", body: "Halve it.", videoUrl: null, estMinutes: 20, quiz: [], done: false, locked: false, visuals: [], images: [] });
+  api.routes["GET /practice/demo/potd"] = () => ({ body: { today: "2026-12-23", month: "2026-12", days: [], problem: null, streak: 0, frozen: [] } });
+});
+afterEach(() => {
+  dropEarly();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  // @ts-expect-error jsdom has none; each test sets its own.
+  delete window.matchMedia;
+  document.documentElement.removeAttribute("data-theme");
+});
+
+describe("what an address reads first", () => {
+  const PAGES: readonly (readonly [string, RegExp])[] = [
+    ["", /.*/],
+    ["/courses", /Learn anything/],
+    ["/course/cpp", /C\+\+ from zero/],
+    ["/practice", /Every problem, one place/],
+    ["/sheet/dsa-cp", new RegExp(SHEET.title)],
+    ["/sheet", new RegExp(SHEET.title)],
+    ["/roadmap", new RegExp(HUB.hub.title)],
+    ["/roadmap/learn", new RegExp(HUB.hub.title)],
+    ["/problems/two-sum", /Two sum/],
+    ["/problems/two-sum/editorial", /Two sum/],
+    ["/lessons/binary-search", /Searching a sorted array/],
+    ["/lessons/binary-search?track=dsa-cp&course=cpp", /Searching a sorted array/],
+    ["/signin", /.*/],
+  ];
+
+  it.each(PAGES)("%s: every early read is one the page makes, taken in its place and never asked twice", async (path, title) => {
+    at(path);
+    const early = earlyReads(SITE, window.location.pathname, window.location.search, false);
+    startEarly(SITE, window.location);
+    // Asked before anything of Learn is drawn, the settings among them, not after them.
+    expect(urls()).toEqual(early);
+    expect(early).toContain("/learn-config");
+    renderLearn(SITE, { launch: "switch" });
+    await screen.findByRole("heading", { level: 1, name: title });
+    // Taken: none is left.
+    await waitFor(() => expect(earlyWaiting()).toEqual([]));
+    await act(async () => new Promise((r) => setTimeout(r, 30)));
+    expect(early.filter((p) => urls().filter((u) => u === p).length !== 1)).toEqual([]);
+  });
+
+  it.each([["", /.*/], ["/practice", /Every problem, one place/], ["/lessons/binary-search", /Searching a sorted array/]] as const)("%s, signed in: the same, with the learner's session", async (path, title) => {
+    localStorage.setItem(SESSION, "pl_good");
+    at(path);
+    startEarly(SITE, window.location);
+    const early = urls().slice();
+    expect(early).toContain("/me");
+    expect(api.calls.every((c) => c.auth === "Bearer pl_good")).toBe(true);
+    renderLearn(SITE, { launch: "switch" });
+    await screen.findByRole("heading", { level: 1, name: title });
+    await waitFor(() => expect(earlyWaiting()).toEqual([]));
+    await act(async () => new Promise((r) => setTimeout(r, 30)));
+    // The learner and Plus too, which several parts of a page read: once.
+    expect(early.filter((p) => urls().filter((u) => u === p).length !== 1)).toEqual([]);
+  });
+
+  it("follows what this device keeps, under Learn's own keys: the course, the catalog, the reading language, the settings", () => {
+    const reads = (path: string, signedIn = false) => earlyReads(SITE, `/practice/${SITE}${path}`, "", signedIn);
+    expect(EARLY_GUESS).toEqual({ track: LAUNCH_TRACK, course: launchCatalog().courses.find((c) => c.default)?.slug, sheet: LAUNCH_TRACK, hub: "learn" });
+    expect(LAUNCH_COURSES.some((c) => c.slug === EARLY_GUESS.course)).toBe(true);
+    expect(reads("")).toContain("/catalog/courses/track-cpp?textLang=en");
+    localStorage.setItem(courseKey(SITE), "java");
+    expect(reads("")).toContain("/catalog/courses/java?textLang=en");
+    // The catalog's word over the guess: another track, a course that is not live, another hub, a sheet that is a track's.
+    const catalog = launchCatalog({ ...DSA, slug: "dsa-cp" });
+    localStorage.setItem(catalogKey(SITE), JSON.stringify({ ...catalog, hubs: [{ ...HUB.hub, slug: "start" }], sheets: [], courses: [{ ...catalog.courses[0], slug: "own", track: "own-track", live: true, default: true }] }));
+    expect(reads("")).toEqual(expect.arrayContaining(["/catalog/courses/own?textLang=en", "/tracks/own-track?textLang=en"]));
+    expect(reads("/roadmap")).toContain("/catalog/hubs/start?textLang=en");
+    expect(reads("/sheet/dsa-cp").some((p) => p.startsWith("/catalog/sheets/"))).toBe(false);
+    localStorage.setItem(TEXT_KEY, "hi-Latn");
+    expect(reads("/practice")).toContain("/problems?textLang=hi-Latn");
+    // The site has Hinglish off, as last read here: English.
+    localStorage.setItem(CONFIG, JSON.stringify({ ...ALL_ON, reading: { hinglish: false } }));
+    expect(reads("/practice")).toContain("/problems?textLang=en");
+    expect(reads("/practice", true)).toEqual(expect.arrayContaining(["/me", "/lists"]));
+    // Staff's full app reads no settings.
+    localStorage.setItem(LEARN_FULL_KEY, "1");
+    expect(reads("/practice")).not.toContain("/learn-config");
+    expect(chunkOf("aaj", true)).toBe(CHUNKS.aaj);
+  });
+
+  it("asks nothing of a screen the settings last read here have off, Soon, or for learners only", () => {
+    const reads = (config: object, signedIn = false) => {
+      localStorage.setItem(CONFIG, JSON.stringify(config));
+      return earlyReads(SITE, `/practice/${SITE}/practice`, "", signedIn);
+    };
+    const set = (patch: object) => ({ ...ALL_ON, screens: ALL_ON.screens.map((s) => (s.id === "practice" ? { ...s, ...patch } : s)) });
+    expect(reads(set({ state: "off" }))).toEqual(["/learn-config", "/plus", "/announcement"]);
+    expect(reads(set({ state: "soon" }))).toEqual(["/learn-config", "/plus", "/announcement"]);
+    expect(reads(set({ signIn: true }))).toEqual(["/learn-config", "/plus", "/announcement"]);
+    expect(reads(set({ signIn: true }), true)).toContain("/problems?textLang=en");
+    expect(reads("junk" as unknown as object)).toContain("/problems?textLang=en");
+  });
+
+  it("asks nothing when the address brings a session, a confirmation link or a failed sign-in", () => {
+    for (const path of ["#session=pl_new", "?verify=abc", "?signin_error=denied"]) {
+      at(path);
+      startEarly(SITE, window.location);
+    }
+    expect(urls()).toEqual([]);
+  });
+});
+
+describe("the settings still decide", () => {
+  it("a screen that is off never shows, though its list came first; the page goes home", async () => {
+    let settings: () => void = () => undefined;
+    api.routes["GET /practice/demo/learn-config"] = () => new Promise((resolve) => (settings = () => resolve({ body: withScreens([], ["practice"]) })));
+    at("/practice");
+    startEarly(SITE, window.location);
+    renderLearn(SITE, { launch: "switch" });
+    await act(async () => new Promise((r) => setTimeout(r, 30)));
+    // The list is here, the settings are not: it waits, as before.
+    expect(urls()).toContain("/problems?textLang=en");
+    expect(screen.queryByText("Pair with target sum")).not.toBeInTheDocument();
+    expect(window.location.pathname).toBe(`/practice/${SITE}/practice`);
+    act(() => settings());
+    expect(await screen.findByRole("heading", { level: 1, name: /Learn anything/ })).toBeInTheDocument();
+    expect(window.location.pathname).toBe(`/practice/${SITE}/courses`);
+    expect(screen.queryByText("Pair with target sum")).not.toBeInTheDocument();
+    // What it read is dropped, not kept for later.
+    expect(takeEarly(`${base}/problems?textLang=en`, null)).toBeUndefined();
+  });
+
+  it("a screen that is on shows as soon as both are here, its list asked for once", async () => {
+    let settings: () => void = () => undefined;
+    api.routes["GET /practice/demo/learn-config"] = () => new Promise((resolve) => (settings = () => resolve({ body: ALL_ON })));
+    at("/practice");
+    startEarly(SITE, window.location);
+    renderLearn(SITE, { launch: "switch" });
+    act(() => settings());
+    expect(await screen.findByRole("link", { name: "Pair with target sum" })).toBeInTheDocument();
+    expect(urls().filter((u) => u.startsWith("/problems"))).toHaveLength(1);
+  });
+});
+
+describe("an answer is given once, to who asked, and only while it holds", () => {
+  const list = `${base}/problems?textLang=en`;
+  const client = (token: string | null) => new PracticeClient(SITE, token);
+  const asked = () => vi.mocked(fetch).mock.calls.filter(([u]) => String(u) === list);
+
+  it("the first read takes it; the next asks again", async () => {
+    at("/practice");
+    startEarly(SITE, window.location);
+    expect(await client(null).problems({ textLang: "en" })).toEqual(problems);
+    expect(asked()).toHaveLength(1);
+    await client(null).problems({ textLang: "en" });
+    expect(asked()).toHaveLength(2);
+  });
+
+  it("another session (signed in or out since) gets its own", async () => {
+    localStorage.setItem(SESSION, "pl_good");
+    at("/practice");
+    startEarly(SITE, window.location);
+    await client(null).problems({ textLang: "en" });
+    expect(asked()).toHaveLength(2);
+    expect((asked()[0]![1]!.headers as Record<string, string>)["authorization"]).toBe("Bearer pl_good");
+    expect((asked()[1]![1]!.headers as Record<string, string>)["authorization"]).toBeUndefined();
+  });
+
+  it("a write (a solve, a tick) drops what was read before it", async () => {
+    localStorage.setItem(SESSION, "pl_good");
+    api.routes["POST /practice/demo/lessons/binary-search/done"] = () => ({ body: { coins: 0 } });
+    at("/practice");
+    startEarly(SITE, window.location);
+    const signals = vi.mocked(fetch).mock.calls.map(([, init]) => init!.signal!);
+    await client("pl_good").lessonDone("binary-search");
+    expect(signals.every((s) => s.aborted)).toBe(true);
+    await client("pl_good").problems({ textLang: "en" });
+    expect(asked()).toHaveLength(2);
+  });
+
+  it("one from half a minute ago is not used", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    at("/practice");
+    startEarly(SITE, window.location);
+    vi.setSystemTime(Date.now() + EARLY_FOR_MS + 1);
+    await client(null).problems({ textLang: "en" });
+    expect(asked()).toHaveLength(2);
+  });
+
+  it("one that never went is asked again; a refusal is the page's to show", async () => {
+    vi.mocked(fetch).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    at("/practice");
+    startEarly(SITE, window.location);
+    expect(await client(null).problems({ textLang: "en" })).toEqual(problems);
+    expect(asked()).toHaveLength(2);
+    api.routes["GET /practice/demo/problems"] = () => ({ status: 500, body: { error: "internal" } });
+    startEarly(SITE, window.location);
+    await expect(client(null).problems({ textLang: "en" })).rejects.toMatchObject({ status: 500 });
+  });
+});
+
+describe("the screens' chunks", () => {
+  it("opening Learn has the shell and the address's screen here before it draws, so nothing empty is drawn first", async () => {
+    at("/practice");
+    await openLearn(SITE);
+    expect(CHUNKS.app.now()).toBeDefined();
+    expect(CHUNKS.problems.now()).toBeDefined();
+    localStorage.setItem(CONFIG, JSON.stringify(ALL_ON));
+    renderLearn(SITE, { launch: "switch" });
+    // At once, not in a later turn: the settings of the last visit, the screen's code and its frame.
+    expect(screen.getByRole("heading", { level: 1, name: "Practice" })).toBeInTheDocument();
+  });
+
+  it("names the chunk of every address, and leaves an unknown one", () => {
+    expect(chunkOf("lessons/a?track=dsa-cp")).toBe(CHUNKS.lesson);
+    expect(chunkOf("problems/a")).toBe(CHUNKS.workspace);
+    expect(chunkOf("problems/a/editorial")).toBe(CHUNKS.editorial);
+    expect(chunkOf("signin?next=practice")).toBe(CHUNKS.account);
+    expect(chunkOf("aaj")).toBe(CHUNKS.today);
+    expect(chunkOf("constructor")).toBeUndefined();
+  });
+
+  it("a link's chunk is fetched as the pointer comes to it, and not offline", () => {
+    const load = vi.spyOn(CHUNKS.lesson, "load");
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    readyScreen("lessons/a");
+    expect(load).not.toHaveBeenCalled();
+    vi.mocked(Object.getOwnPropertyDescriptor(navigator, "onLine")!.get!).mockReturnValue(true);
+    readyScreen("lessons/a");
+    expect(load).toHaveBeenCalledOnce();
+    vi.restoreAllMocks();
+  });
+});

@@ -8,7 +8,7 @@ import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.ts
 import { PROGRESS } from "./fixtures-tp1.ts";
 import { DEFAULT_LEARN_CONFIG, type LearnConfig } from "@parikshaa/core/browser";
 import type { CompanyCard } from "../practice/client.ts";
-import { filterProblems, groupProblems, sameTopic, mostAsked, PB, PV, readParams, withPatterns, writeParams } from "./LearnProblems.tsx";
+import { filterProblems, groupProblems, sameTopic, mostAsked, PB, PV, readParams, topicsOf, withPatterns, writeParams } from "./LearnProblems.tsx";
 import { chooseTextLang, TEXT_KEY } from "./text-lang.ts";
 
 /**
@@ -260,6 +260,32 @@ describe("practice views, the address, the ring and the company panel (TP1 L5b)"
     expect(byCompany.without).toBe(1);
     expect(groupProblems(ASKED, "pattern").groups.map((g) => g.name)).toEqual(["Graphs", "Stacks and queues", "Two pointers"]);
     expect(mostAsked(ASKED).map((p) => p.slug)).toEqual(["valid-brackets", "pair-sum"]);
+  });
+
+  it("names each topic once with how many problems have it, in the order of names", () => {
+    const tagged = [problem("a", "A", { tags: ["graphs", "Arrays", "graphs"] }), problem("b", "B", { tags: ["arrays", "Arrays"] })];
+    expect(topicsOf(tagged)).toEqual([["arrays", 1], ["Arrays", 2], ["graphs", 1]]);
+  });
+
+  it("draws a closed section's rows after the page, for the browser's find in page, and at once when it is opened", async () => {
+    const idle: (() => void)[] = [];
+    vi.stubGlobal("requestIdleCallback", (run: () => void) => idle.push(run));
+    vi.stubGlobal("cancelIdleCallback", () => undefined);
+    const section = (name: string) => screen.getByText(name, { selector: "summary b" }).closest("details")!;
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: ASKED } });
+    at("/practice?view=pattern");
+    renderLearn();
+    await screen.findByRole("heading", { level: 1, name: en(PB.title) });
+    expect(section("Graphs").open).toBe(true);
+    expect(within(section("Graphs")).getByRole("link", { name: "Shortest paths" })).toBeInTheDocument();
+    expect(section("Two pointers").querySelector("a")).toBeNull();
+    await userEvent.click(screen.getByText("Two pointers", { selector: "summary b" }));
+    expect(section("Two pointers").querySelector("a")).toHaveTextContent("Pair with target sum");
+    // The rest come one at a time, whenever the browser is idle.
+    expect(section("Stacks and queues").querySelector("a")).toBeNull();
+    for (let i = 0; i < 3; i++) await act(async () => idle.shift()?.());
+    expect(section("Stacks and queues").open).toBe(false);
+    expect(section("Stacks and queues").querySelector("a")).toHaveTextContent("Valid brackets");
   });
 
   it("uses staff's patterns once they differ from the default list", () => {

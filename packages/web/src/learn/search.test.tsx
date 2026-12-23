@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
 import { fakeApi, HOME, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
 import { SEARCH } from "./fixtures-tp1.ts";
-import { learnPath, optionsOf, readRecent, rememberRecent, RECENT_MAX } from "./search.tsx";
+import { learnPath, optionsOf, readRecent, rememberRecent, RECENT_MAX, stillMatching } from "./search.tsx";
 import { TEXT_KEY } from "./text-lang.ts";
 import { TopStreak } from "./top-streak.tsx";
 
@@ -140,6 +140,67 @@ describe("search", () => {
     act(() => answer!());
     // "sum" answered, but the box says "sumx": only pages (none match), never the old answer.
     await waitFor(() => expect(within(dialog).queryByRole("group", { name: "Problems" })).not.toBeInTheDocument());
+  });
+
+  it("gives up the request for older words, keeps of the last answer what still matches while the next comes, and stays on the result chosen", async () => {
+    const asked: { q: string; answer: () => void; signal: AbortSignal | null | undefined }[] = [];
+    const reply = (q: string) => ({
+      body: {
+        q,
+        // Another order and one more for "su": a hit the learner chose moves.
+        groups: [
+          { type: "problem", items: [...(q === "su" ? [{ slug: "sub-array", title: "Longest subarray", difficulty: "easy", kind: "code", status: null, path: "problems/sub-array" }] : []), { slug: "two-sum", title: "Two sum", difficulty: "easy", kind: "code", status: null, path: "problems/two-sum" }, ...(q === "s" ? [{ slug: "stack", title: "Stack", difficulty: "easy", kind: "code", status: null, path: "problems/stack" }] : [])] },
+        ],
+      },
+    });
+    api.routes["GET /practice/demo/search"] = (url) =>
+      new Promise((resolve) => {
+        const q = url.searchParams.get("q")!;
+        asked.push({ q, answer: () => resolve(reply(q)), signal: vi.mocked(fetch).mock.calls.at(-1)![1]?.signal });
+      });
+    renderLearn();
+    const { dialog, box } = await open();
+    const problems = () => within(within(dialog).getByRole("group", { name: "Problems" })).getAllByRole("option").map((o) => o.textContent);
+    await userEvent.type(box, "s");
+    await waitFor(() => expect(asked.map((a) => a.q)).toEqual(["s"]));
+    act(() => asked[0]!.answer());
+    await waitFor(() => expect(problems()).toEqual(["Two sum · Easy", "Stack · Easy"]));
+
+    // "su": asked, not answered. Of the answer to "s" only what has "su" in its title is left, and it can be chosen.
+    await userEvent.type(box, "u");
+    expect(problems()).toEqual(["Two sum · Easy"]);
+    await waitFor(() => expect(asked.map((a) => a.q)).toEqual(["s", "su"]));
+    await userEvent.keyboard("{ArrowUp}");
+    expect(within(dialog).getByRole("option", { selected: true })).toHaveTextContent("Two sum");
+    act(() => asked[1]!.answer());
+    await waitFor(() => expect(problems()).toEqual(["Longest subarray · Easy", "Two sum · Easy"]));
+    expect(within(dialog).getByRole("option", { selected: true })).toHaveTextContent("Two sum");
+
+    // "sum" is on its way when the learner goes on to "sumx": it is given up, and coming late it shows nothing.
+    await userEvent.type(box, "m");
+    await waitFor(() => expect(asked).toHaveLength(3));
+    expect(asked[2]!.signal?.aborted).toBe(false);
+    await userEvent.type(box, "x");
+    await waitFor(() => expect(asked).toHaveLength(4));
+    expect(asked[2]!.signal?.aborted).toBe(true);
+    act(() => asked[2]!.answer());
+    await act(async () => new Promise((r) => setTimeout(r, 20)));
+    expect(within(dialog).queryByRole("group", { name: "Problems" })).not.toBeInTheDocument();
+
+    // Back to "su", answered in this visit: shown again, not asked again.
+    await userEvent.type(box, "{Backspace}{Backspace}");
+    await waitFor(() => expect(problems()).toEqual(["Longest subarray · Easy", "Two sum · Easy"]));
+    expect(asked).toHaveLength(4);
+  });
+
+  it("asks only for the words the learner stopped at", async () => {
+    renderLearn();
+    const { dialog, box } = await open();
+    await userEvent.type(box, "prefix sum");
+    await waitFor(() => expect(groups(dialog)).toContain("Problems"));
+    expect(vi.mocked(fetch).mock.calls.map(([u]) => String(u)).filter((u) => u.includes("/search?"))).toEqual(["/api/practice/demo/search?q=prefix+sum&textLang=en"]);
+    // Of another answer, only titles with the words.
+    expect(stillMatching(optionsOf(SEARCH.groups, DEFAULT_LEARN_CONFIG.levelNames), "RANGE").flatMap((g) => g.options.map((o) => o.title))).toEqual(["Range sum"]);
   });
 
   it("says when search could not answer, keeps the pages, and asks again", async () => {

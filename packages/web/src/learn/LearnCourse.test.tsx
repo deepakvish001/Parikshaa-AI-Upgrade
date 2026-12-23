@@ -9,7 +9,7 @@ import { chaptersOf, courseFromDetail, courseKey, courseOf } from "./courses.ts"
 import { bilingual, fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
 import { LAUNCH_SCREENS, LEARN_FULL_KEY } from "./launch.ts";
-import { courseDetail, serveLaunchCatalog, STAGES } from "./fixtures-courses.ts";
+import { courseDetail, launchCatalog, serveLaunchCatalog, STAGES } from "./fixtures-courses.ts";
 import { C, CS } from "./LearnCourse.tsx";
 import { LW } from "./LearnWorkspace.tsx";
 import { COURSE_SCREEN, LEARN_SCREENS } from "./screens.ts";
@@ -471,6 +471,21 @@ describe("a course's page", () => {
     renderLearn(SITE, { launch: true });
     await screen.findByRole("heading", { level: 1, name: "C++ from zero" });
     expect(screen.queryByRole("region", { name: en(CS.about) })).not.toBeInTheDocument();
+  });
+
+  it("reads its track beside its page once this device knows the catalog, which says which track it is", async () => {
+    const calls = () => api.calls.map((c) => c.path);
+    localStorage.setItem(catalogKey(SITE), JSON.stringify(launchCatalog(TRACK)));
+    let page: () => void = () => undefined;
+    const answer = api.routes["GET /practice/demo/catalog/courses/cpp"]!;
+    api.routes["GET /practice/demo/catalog/courses/cpp"] = (url) => new Promise((resolve) => (page = () => resolve(answer(url) as Awaited<ReturnType<typeof answer>>)));
+    at("/course/cpp");
+    renderLearn(SITE, { launch: true });
+    await waitFor(() => expect(calls()).toContain("/practice/demo/tracks/dsa-cp"));
+    expect(screen.queryByRole("heading", { level: 1, name: "C++ from zero" })).not.toBeInTheDocument();
+    await act(async () => page());
+    expect(await screen.findByRole("heading", { level: 1, name: "C++ from zero" })).toBeInTheDocument();
+    expect(calls().filter((p) => p === "/practice/demo/tracks/dsa-cp")).toHaveLength(1);
   });
 
   it("while loading shows the page's shape and says so", async () => {

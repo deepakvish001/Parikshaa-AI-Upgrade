@@ -339,7 +339,8 @@ function useTrackOf(course: CourseDef | null): string | null {
   const { signedIn } = useLearnData();
   const [fromAddress] = useState(trackFromAddress);
   const plan = usePlan();
-  const tracks = useTracks();
+  // Every track of the site only where neither the address nor the launch shell says which.
+  const tracks = useTracks(fromAddress === null && !launch);
   if (fromAddress !== null) return fromAddress;
   if (launch) return trackOf(course);
   const planned = signedIn ? (plan.data?.track.slug ?? null) : null;

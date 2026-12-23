@@ -3,7 +3,9 @@ import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { App } from "./App.tsx";
 import { PracticeRoot } from "./PracticeRoot.tsx";
+import { handOffPending, isContestPath } from "./contest/routes.ts";
 import { deviceStore, learnV2On } from "./learn/flag.ts";
+import { openLearn } from "./learn/screen-chunks.tsx";
 import "./styles.css";
 
 // A practice site (ROADMAP §15) lives at /practice/<site>; PracticeRoot loads it.
@@ -33,18 +35,25 @@ const eyePage = /^\/eye(?:\/|$)/.test(window.location.pathname);
 const root = document.getElementById("root");
 if (root === null) throw new Error("No #root element");
 
-createRoot(root).render(
-  <StrictMode>
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      {eyePage ? (
-        <Suspense fallback={<p role="status">Loading…</p>}>
-          <EyeApp />
-        </Suspense>
-      ) : practiceSite === null ? (
-        <App />
-      ) : (
-        <PracticeRoot site={practiceSite} learnV2={learnV2} />
-      )}
-    </QueryClientProvider>
-  </StrictMode>,
-);
+const draw = () =>
+  createRoot(root).render(
+    <StrictMode>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        {eyePage ? (
+          <Suspense fallback={<p role="status">Loading…</p>}>
+            <EyeApp />
+          </Suspense>
+        ) : practiceSite === null ? (
+          <App />
+        ) : (
+          <PracticeRoot site={practiceSite} learnV2={learnV2} />
+        )}
+      </QueryClientProvider>
+    </StrictMode>,
+  );
+
+// Learn's shell, its screen's code and what the page reads first are asked for together, and it is drawn when the
+// first two are here (learn/screen-chunks.tsx); not for the contest app, which PracticeRoot opens in its place. Not
+// awaited at the top: Learn's chunks import this one, and would wait for it to finish.
+if (learnV2 && practiceSite !== null && !isContestPath(practiceSite, window.location.pathname) && !handOffPending(practiceSite)) void openLearn(practiceSite).then(draw);
+else draw();

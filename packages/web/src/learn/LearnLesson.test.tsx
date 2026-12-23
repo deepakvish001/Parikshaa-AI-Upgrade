@@ -702,6 +702,11 @@ describe("three panes: the contents, the lesson with its video and foot, and \"O
     expect(here).toHaveTextContent(`${LESSON.title} 20 min`);
     expect(here).toHaveAccessibleName(/^Lesson:\s*Searching a sorted array\s*20 min\s*\(you are here\)$/);
     expect(within(tree).getByRole("link", { name: /^Problem:\s*Pair with target sum\s*30 min$/ })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
+    // A folded module draws none of its items (a course has near two thousand) till it opens; `aria-controls` still has its list.
+    expect(tree.querySelectorAll("a")).toHaveLength(2);
+    expect(document.getElementById(folds[0]!.getAttribute("aria-controls")!)).not.toBeNull();
+    // The site's list of tracks is not read: the address said which track.
+    expect(api.calls.some((c) => c.path === "/practice/demo/tracks")).toBe(false);
     // A fold opens: a done item says so.
     await userEvent.click(folds[0]!);
     expect(within(tree).getByRole("link", { name: /Sort colours\s*20 min\s*\(done\)/ })).toBeInTheDocument();
