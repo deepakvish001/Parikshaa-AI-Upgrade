@@ -235,7 +235,7 @@ describe("peer solutions", () => {
     // Not accepted, not theirs, or another problem's: 422.
     for (const id of [wrong.id, others.id, "nope"]) expect((await call("POST", asha.token, `${S}/problems/list-total/solutions`, { submissionId: id })).json()).toMatchObject({ error: "not_passed" });
     const listed = await ok("POST", asha.token, `${S}/problems/list-total/solutions`, { submissionId: passed.id });
-    expect(listed).toMatchObject({ author: "Asha", language: "cpp", source: "int main() { /* asha */ }", up: null });
+    expect(listed).toMatchObject({ author: "Learner", language: "cpp", source: "int main() { /* asha */ }", up: null });
     expect(listed).not.toHaveProperty("learnerId");
     // The same submission again: the same solution, nothing more of the day's limit.
     expect((await ok("POST", asha.token, `${S}/problems/list-total/solutions`, { submissionId: passed.id })).id).toBe(listed.id);
@@ -245,7 +245,7 @@ describe("peer solutions", () => {
     expect((await call("GET", ravi.token, `${S}/problems/list-total/solutions`)).json()).toMatchObject({ error: "editorial_locked" });
     await submit(ravi.id, total.id, "passed");
     const page = await ok("GET", ravi.token, `${S}/problems/list-total/solutions`);
-    expect(page).toEqual({ solutions: [{ id: listed.id, author: "Asha", language: "cpp", source: "int main() { /* asha */ }", createdAt: listed.createdAt, up: null }], next: null });
+    expect(page).toEqual({ solutions: [{ id: listed.id, author: "Learner", language: "cpp", source: "int main() { /* asha */ }", createdAt: listed.createdAt, up: null }], next: null });
     expect((await ok("GET", ravi.token, `${S}/problems/list-total/solutions?language=java`)).solutions).toEqual([]);
     // Only its own learner takes it down.
     expect((await call("DELETE", ravi.token, `${S}/problems/list-total/solutions/${listed.id}`)).statusCode).toBe(404);
@@ -255,7 +255,7 @@ describe("peer solutions", () => {
       { id: listed.id, problem: "list-total", learner: "Asha", language: "cpp", source: "int main() { /* asha */ }", createdAt: listed.createdAt, hiddenAt: null, hiddenBy: null },
     ]);
     // Its id is also its open share link, which names the author as the peer list does.
-    expect(await ok("GET", null, `${S}/shares/${listed.id}`)).toMatchObject({ author: "Asha", source: "int main() { /* asha */ }" });
+    expect(await ok("GET", null, `${S}/shares/${listed.id}`)).toMatchObject({ author: "Learner", source: "int main() { /* asha */ }" });
     await ok("PUT", asha.token, `${S}/profile`, { username: "asha_codes", public: true }, 200);
     expect((await ok("GET", ravi.token, `${S}/problems/list-total/solutions`)).solutions[0].author).toBe("asha_codes");
     expect((await ok("GET", null, `${S}/shares/${listed.id}`)).author).toBe("asha_codes");
