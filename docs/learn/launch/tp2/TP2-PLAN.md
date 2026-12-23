@@ -100,7 +100,7 @@ Contents: §0 ground rules · §1 goals and done · §2 decisions taken · §3 o
 | O2 | DPDP under-18 review: may the leaderboard and discussion open, and may an "under 18" answer given for a contest keep someone off the board | Both off. Joining needs "I am 18 or older", and an under-18 contest answer blocks it |
 | O3 | Closing comments and names on the **old** practice site too, which people can see today | Closed with the same switches; said plainly in the PR and to the owner before merge |
 | O4 | Who is Moderator and who is Finance, and how fast a report must be answered | Owner alone has both rights; discussion should not be switched on before a moderator exists |
-| O5 | The stricter streak rule of §5.2 | On, for days after the deploy; the lesson, revision and quiz parts each have a switch |
+| O5 | The stricter streak rule of §5.2 | On, for days after the deploy; the lesson, revision and quiz parts each have a switch. **Owner: yes, 23 Dec 2026** |
 | O6 | When to switch on the flame panel, achievements, rewards and "What's new" (no privacy question) | Off |
 
 ---
