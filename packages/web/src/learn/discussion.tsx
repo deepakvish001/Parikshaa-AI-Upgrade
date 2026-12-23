@@ -48,7 +48,13 @@ const why = (error: unknown) => saidWhy(error) ?? "That did not go through. Your
 const refusedAs = (error: unknown) => (error instanceof ApiError && error.status === 403 ? error.code : null);
 
 export function Discussion(props: { readonly kind: PostTarget; readonly slug: string }) {
-  return props.kind === "lesson" ? <LessonDiscussion {...props} /> : <Talk {...props} level={2} />;
+  return props.kind === "lesson" ? (
+    <LessonDiscussion {...props} />
+  ) : (
+    <div className="lb-pane">
+      <Talk {...props} level={2} />
+    </div>
+  );
 }
 
 /** Below a lesson: read once it comes near the screen, since most readers of a long lesson never reach it. */

@@ -207,6 +207,8 @@ export const LW = {
 } as const satisfies Record<string, Tri>;
 
 type Pane = "stmt" | "code" | "ai";
+/** `?tab=discussion`: the address of a post (discussion.tsx) opens the problem's pane on that tab. */
+const toDiscussion = () => new URLSearchParams(window.location.search).get("tab") === "discussion";
 type Side = "statement" | "editorial" | "solutions" | ProblemTab["id"] | "submissions" | "note";
 
 const Play = icon("play", <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />);
@@ -398,9 +400,8 @@ function Loaded({
 }) {
   const { t, site } = useLearn();
   const panes = usePanes<"stmt" | "code">({ stmt: true, code: true });
-  const [phoneTab, setPhoneTab] = useState<Pane>("code");
-  // `?tab=discussion` opens a lane's tab: a link to a post (discussion.tsx).
-  const [side, setSide] = useState<Side>(() => (new URLSearchParams(window.location.search).get("tab") === "discussion" ? "discussion" : "statement"));
+  const [phoneTab, setPhoneTab] = useState<Pane>(() => (toDiscussion() ? "stmt" : "code"));
+  const [side, setSide] = useState<Side>(() => (toDiscussion() ? "discussion" : "statement"));
   // The draft on this device: code tabs, each its own (editor-tools.tsx); one tab is the draft as it always was.
   const tabs = useCodeTabs(site, problem.slug);
   const value = tabs.value;

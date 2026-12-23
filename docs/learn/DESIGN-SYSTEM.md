@@ -229,6 +229,20 @@ Profile dashboard nahi, ek **document** hai jo HR ek nazar me maan le: har line 
   SkelRows; Learn launch me `ReasonDialog`, `BulkBar`, `useTotp` (neeche).
 - Har component ki haalatein (hover, focus, disabled, loading, khaali, error) `#brand` page par dikhti hain.
 
+### 8c. Leaderboard aur discussion (TP2 lane B, 23 Dec 2026)
+
+Dhaancha TUF-STUDY-DEC §5, §8 aur §13 jaisa; shabd, rang aur drawing hamare. Classes `.lb-…` (`web/src/learn/learn-social.css`, console
+`components/learn-social.css`).
+
+- **Top three:** 860 px (container) se upar teen seedhiyan, pehla beech me; unchai rank se (barabar rank, barabar seedhi), upar 4 px line
+  (pehla `--coin`, baaki `--line-2`). Usse kam par teen card, phir table. Gol nishaan me board ke naam ke akshar; photo, taj ya medal nahi.
+- **Table:** Rank, Learner, Points, Days; apni row `--pen-soft`. Neeche **apni jagah ki patti hamesha** (rank na ho to "–" aur ek line ki
+  kya karna hai), `--pen-line` dhaar. Points hamesha `--coin`.
+- **Post:** gol nishaan (`L2` = Learner 2), naam, tareekh, tag (`You`, `Team`, `Solution`), text, phir Like / Reply / ⋯. Jawab ek hi star
+  par, baayen 2 px line. Learner ka likha heading ya callout page jaisa nahi dikhta (`Markdown userText`), link ke saath uska host.
+- **Solution:** band ho to taale wali patti (text server se aata hi nahi); khula ho to bhi "Show solution" ke peeche.
+- **Likhne ka dabba:** Write / Preview, "This gives away a solution" (code ho to khud tick), aur saaf line ki naam kaise dikhega.
+
 ### 8a. Learn launch ke components (29 Nov 2026, PLAN P01; owner ki haan O23 baaki)
 
 Mock me `#problem`, `#editorial`, `#lesson`, `#apt-set`, `#checkpoint`, `#adm-content`, `#adm-content-item`; shots

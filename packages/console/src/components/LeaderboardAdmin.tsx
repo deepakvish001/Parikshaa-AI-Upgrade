@@ -119,21 +119,23 @@ function Members({ api }: { readonly api: LearnSocialApi }) {
                       </span>
                     )}
                   </td>
-                  <td className="lb-actions">
-                    {m.hiddenReason === null ? (
-                      <>
-                        <button type="button" className="secondary" disabled={m.renameAsked || step.isPending} onClick={() => step.mutate({ member: m, what: "rename" })}>
-                          Ask for a new name<span className="visually-hidden">: {m.name}</span>
+                  <td>
+                    <div className="lb-actions">
+                      {m.hiddenReason === null ? (
+                        <>
+                          <button type="button" className="secondary" disabled={m.renameAsked || step.isPending} onClick={() => step.mutate({ member: m, what: "rename" })}>
+                            Ask for a new name<span className="visually-hidden">: {m.name}</span>
+                          </button>
+                          <button type="button" className="secondary" onClick={() => setHiding(m)}>
+                            Hide<span className="visually-hidden">: {m.name}</span>
+                          </button>
+                        </>
+                      ) : (
+                        <button type="button" className="secondary" disabled={step.isPending} onClick={() => step.mutate({ member: m, what: "show" })}>
+                          Show again<span className="visually-hidden">: {m.name}</span>
                         </button>
-                        <button type="button" className="secondary" onClick={() => setHiding(m)}>
-                          Hide<span className="visually-hidden">: {m.name}</span>
-                        </button>
-                      </>
-                    ) : (
-                      <button type="button" className="secondary" disabled={step.isPending} onClick={() => step.mutate({ member: m, what: "show" })}>
-                        Show again<span className="visually-hidden">: {m.name}</span>
-                      </button>
-                    )}
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}

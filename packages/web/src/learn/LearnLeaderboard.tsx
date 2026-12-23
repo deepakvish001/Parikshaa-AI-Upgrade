@@ -171,8 +171,7 @@ function TopThree({ rows }: { readonly rows: readonly BoardRow[] }) {
             {r.you ? <span className="lb-tag">You</span> : null}
             <span className="lb-block">
               <span className="lb-block-rank">
-                <span className="ln-sr">Rank </span>
-                {r.rank}
+                #{r.rank}
               </span>
               <span className="lb-points">{points(r.points)}</span>
               <span className="ln-faint">{days(r.days)}</span>
@@ -203,10 +202,10 @@ function Mine({ board }: { readonly board: BoardPage }) {
       <span className="lb-rank">{me.rank === null ? "–" : `#${me.rank}`}</span>
       <Who row={{ name: me.name ?? "You", you: me.joined }} />
       <span className="lb-mine-n">
-        <b className="lb-points">{me.points ?? "–"}</b> <span className="ln-faint">points</span>
+        <b className="lb-points">{me.points ?? "–"}</b> <span className="ln-faint">{me.points === 1 ? "point" : "points"}</span>
       </span>
       <span className="lb-mine-n">
-        <b>{me.days ?? "–"}</b> <span className="ln-faint">days</span>
+        <b>{me.days ?? "–"}</b> <span className="ln-faint">{me.days === 1 ? "day" : "days"}</span>
       </span>
       {next === null ? null : <p className="lb-mine-next">{next}</p>}
     </section>
