@@ -326,6 +326,8 @@ export const DEFAULT_SPACE_SETTINGS: SpaceSettings = {
 };
 
 const said = (value: unknown, max: number, usual: string): string => (typeof value === "string" ? value.trim().slice(0, max) || usual : usual);
+/** A line staff may leave out: empty stays empty. */
+const line = (value: unknown, max: number, usual: string): string => (typeof value === "string" ? value.trim().slice(0, max) : usual);
 
 /** A stored or sent setting as it is used: every section once, known windows only, words within their limits. */
 export function normalizeSpaceSettings(input: unknown): SpaceSettings {
@@ -345,18 +347,18 @@ export function normalizeSpaceSettings(input: unknown): SpaceSettings {
   const windows = asked.length === 0 ? d.companies.windows : asked;
   const rounds = words(experiences["rounds"], 12, 40);
   return {
-    profile: { intro: said(profile["intro"], 200, d.profile.intro), sections },
-    lists: { intro: said(record(r["lists"])["intro"], 200, d.lists.intro) },
-    posts: { intro: said(record(r["posts"])["intro"], 200, d.posts.intro) },
+    profile: { intro: line(profile["intro"], 200, d.profile.intro), sections },
+    lists: { intro: line(record(r["lists"])["intro"], 200, d.lists.intro) },
+    posts: { intro: line(record(r["posts"])["intro"], 200, d.posts.intro) },
     companies: {
       title: said(companies["title"], 80, d.companies.title),
-      intro: said(companies["intro"], 200, d.companies.intro),
+      intro: line(companies["intro"], 200, d.companies.intro),
       windows,
       first: windows.find((w) => w === companies["first"]) ?? (windows.includes(d.companies.first) ? d.companies.first : windows[0]!),
     },
     experiences: {
       title: said(experiences["title"], 80, d.experiences.title),
-      intro: said(experiences["intro"], 300, d.experiences.intro),
+      intro: line(experiences["intro"], 300, d.experiences.intro),
       card: experiences["card"] !== false,
       cardCount: whole(experiences["cardCount"], 0, 6, d.experiences.cardCount),
       rounds: rounds.length === 0 ? d.experiences.rounds : rounds,

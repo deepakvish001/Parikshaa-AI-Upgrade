@@ -113,5 +113,7 @@ describe("what staff set", () => {
     expect(s.companies).toMatchObject({ windows: ["30", "90"], first: "90" });
     expect(s.experiences).toMatchObject({ cardCount: 6, guide: [] });
     expect(normalizeSpaceSettings({ companies: { windows: ["30"] } }).companies.first).toBe("30");
+    // A line may be left empty; a page's title may not.
+    expect(normalizeSpaceSettings({ companies: { intro: " ", title: " " }, lists: { intro: "" } })).toMatchObject({ companies: { intro: "", title: DEFAULT_SPACE_SETTINGS.companies.title }, lists: { intro: "" } });
   });
 });
