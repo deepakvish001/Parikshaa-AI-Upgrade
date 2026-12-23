@@ -18,6 +18,7 @@ import {
 import type { BoardPlace, Learner, LearnSocialStore, PracticeSite } from "@parikshaa/store";
 import type { LaneBase } from "./learn-lane-base.js";
 import { SocialError } from "./learn-social-error.js";
+import { RateLimiter } from "./rate-limit.js";
 
 /**
  * The leaderboard (TP2-PLAN §8): only learners who joined it, under a name typed for it. Nobody else is counted,
@@ -39,11 +40,16 @@ export class LearnBoard {
   readonly #store: LearnSocialStore;
   readonly #settings: (orgId: OrgId) => Promise<SocialSettings>;
   readonly #kept = new Map<string, Kept>();
+  readonly #reads: RateLimiter;
+  readonly #joins: RateLimiter;
 
   constructor(base: LaneBase, store: LearnSocialStore, settings: (orgId: OrgId) => Promise<SocialSettings>) {
     this.#base = base;
     this.#store = store;
     this.#settings = settings;
+    this.#reads = new RateLimiter({ perSecond: 2, burst: 120 }, base.now);
+    // A name is typed, not tried out: ten at once, then one in half a minute.
+    this.#joins = new RateLimiter({ perSecond: 1 / 30, burst: 10 }, base.now);
   }
 
   #today(): string {
@@ -69,7 +75,12 @@ export class LearnBoard {
     for (const key of this.#kept.keys()) if (key.startsWith(`${orgId}|`)) this.#kept.delete(key);
   }
 
+  #limit(limiter: RateLimiter, learner: Learner): void {
+    if (!limiter.take(learner.id).ok) throw new SocialError("too_many", "Slow down a little and try again in a moment.");
+  }
+
   async page(site: PracticeSite, learner: Learner, period: BoardPeriod, page: number): Promise<BoardPage> {
+    this.#limit(this.#reads, learner);
     const { from, to } = boardRange(period, this.#today());
     const [{ members, places }, settings, me] = await Promise.all([this.#places(site.orgId, from, to), this.#settings(site.orgId), this.#me(site.orgId, learner.id, from, to)]);
     const open = members >= settings.minMembers;
@@ -109,6 +120,7 @@ export class LearnBoard {
 
   /** Joins the board, or changes the name on it. */
   async join(site: PracticeSite, learner: Learner, input: { readonly name: string; readonly noticeVersion: number }): Promise<void> {
+    this.#limit(this.#joins, learner);
     if (!learner.emailVerified) throw new SocialError("email_not_verified", "Confirm your email address first: open the link we sent you.");
     if (input.noticeVersion !== BOARD_NOTICE_VERSION) throw new SocialError("stale", "What others see here has changed. Reload the page and read it again.");
     const name = normalBoardName(input.name);

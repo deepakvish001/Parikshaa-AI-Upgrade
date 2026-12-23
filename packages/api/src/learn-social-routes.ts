@@ -139,7 +139,8 @@ export function registerLearnSocialRoutes(routes: LaneRoutes, deps: LaneRouteDep
     async (request, reply) => {
       const who = await learner(request, reply, "leaderboard");
       if (who === null) return;
-      return reply.send(await board.page(who.site, who.learner, request.query.period, request.query.page));
+      const page = await socialRefusals(reply, () => board.page(who.site, who.learner, request.query.period, request.query.page));
+      return page === null ? undefined : reply.send(page);
     },
   );
 

@@ -252,6 +252,14 @@ describe("the leaderboard", () => {
     expect(await names()).toContain("Nice Fox");
   });
 
+  it("is not read in a loop, and names are not tried out one after another", async () => {
+    const asha = await join("Asha Rao");
+    for (let i = 0; i < 10; i++) expect((await refused("PUT", asha.token, `${S}/board/me`, { name: "Admin", adult: true, noticeVersion: 1 }))[1]).toBe("invalid_name");
+    expect(await refused("PUT", asha.token, `${S}/board/me`, { name: "Night Owl", adult: true, noticeVersion: 1 })).toEqual([429, "too_many"]);
+    for (let i = 0; i < 120; i++) await board(asha.token);
+    expect((await call("GET", asha.token, `${S}/board`)).statusCode).toBe(429);
+  });
+
   it("repairs in the sweep what a step missed", async () => {
     const asha = await join("Asha Rao");
     await enter(asha.token, "Night Owl");
