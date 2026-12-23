@@ -232,7 +232,7 @@ for (const scheme of ["light", "dark"] as const) {
         ["Commerce", ["Plus", "Coin store"]],
         ["Community", ["Companies", "Experiences", "Discussion"]],
         ["Practice contests", []],
-        ["Learners", []],
+        ["Learners", ["Learners", "Reports", "Help pages"]],
       ] as const) {
         await nav.getByRole("button", { name: group, exact: true }).click();
         await page.waitForLoadState("networkidle");
