@@ -329,6 +329,18 @@ describe("a problem's discussion", () => {
   });
 });
 
+describe("the editorial", () => {
+  it("links to the discussion of its problem while that is on", async () => {
+    at("/problems/two-sum/editorial");
+    const { unmount } = renderLearn(undefined, { features: ["discussion"] });
+    expect(await screen.findByRole("link", { name: "Discuss this problem" })).toHaveAttribute("href", "/practice/demo/problems/two-sum?tab=discussion");
+    unmount();
+    renderLearn();
+    await screen.findByRole("heading", { level: 1, name: "Two sum" });
+    expect(screen.queryByRole("link", { name: "Discuss this problem" })).toBeNull();
+  });
+});
+
 describe("a lesson's discussion", () => {
   it("is read only once it comes near the screen, below the lesson and outside its paper", async () => {
     let near: (() => void) | null = null;

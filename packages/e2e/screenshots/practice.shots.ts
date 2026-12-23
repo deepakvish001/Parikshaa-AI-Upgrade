@@ -2,6 +2,7 @@ import { expect, test, type APIRequestContext } from "@playwright/test";
 import { consoleSignIn, publisher } from "../tests/support.js";
 import { CODE_QUESTION, MERGE_INTERVALS, MERGE_SOLUTION, RUN_ORIGINAL } from "./fixtures.js";
 import { shoot } from "./shoot.js";
+import { ORG, verifyLearner } from "../src/database.js";
 
 /**
  * A practice site (ROADMAP §15), page by page: an institution's problems,
@@ -202,6 +203,11 @@ test("a practice site: problems, the workspace, a contest, progress and the cons
   await submit(request, asha, published["runs"]!.slug, RUN_ORIGINAL, "python", weekly);
   const comment = (token: string, slug: string, body: string) =>
     request.post(`/api/practice/${SITE}/problems/${slug}/comments`, { headers: { authorization: `Bearer ${token}` }, data: { body } });
+  // The discussion opens with its switch, for a learner whose address is confirmed.
+  await verifyLearner(ORG, "asha.verma@students.nit.test");
+  const learn = await (await request.get("/api/practice-admin/learn-config", { headers: staff })).json();
+  const opened = await request.put("/api/practice-admin/learn-config", { headers: staff, data: { config: { ...learn.config, features: { ...learn.config.features, discussion: true } }, version: learn.version } });
+  expect(opened.status(), await opened.text()).toBe(200);
   await comment(asha, published["twoSum"]!.slug, "Is it fine to sort the array first? That changes the indices.");
   await request.post("/api/practice-admin/comments", {
     headers: staff,
@@ -240,7 +246,7 @@ test("a practice site: problems, the workspace, a contest, progress and the cons
   await expect(page.getByRole("heading", { name: "Running now" })).toBeVisible();
   await shoot(page, "practice-05-contests", { fullPage: false });
   await page.getByRole("link", { name: "Weekly Contest 12" }).click();
-  await expect(page.getByRole("region", { name: "Scoreboard" })).toContainText("Priya Raman");
+  await expect(page.getByRole("region", { name: "Scoreboard" })).toContainText("You");
   await shoot(page, "practice-06-scoreboard");
 
   // --- progress and the leaderboard ------------------------------------------------------------
@@ -248,7 +254,7 @@ test("a practice site: problems, the workspace, a contest, progress and the cons
   await expect(page.getByRole("heading", { name: "Asha Verma" })).toBeVisible();
   await shoot(page, "practice-07-progress");
   await page.getByRole("link", { name: "Leaderboard" }).click();
-  await expect(page.getByRole("row").filter({ hasText: "Asha Verma" })).toContainText("You");
+  await expect(page.getByText("The leaderboard is closed.")).toBeVisible();
   await shoot(page, "practice-08-leaderboard", { fullPage: false });
 
   // --- on a phone: the problems as cards, the scoreboard with rank and name held ---------------
@@ -388,8 +394,9 @@ test("a practice site: problems, the workspace, a contest, progress and the cons
   await group("Practice contests");
   await expect(page.getByRole("region", { name: "Contests" })).toContainText("Weekly Contest 12");
   await group("Community");
-  await page.getByRole("tab", { name: "Discussion" }).click();
-  await expect(page.getByRole("region", { name: "Discussion" })).toContainText("Is it fine to sort");
+  await page.getByRole("tab", { name: "Moderation" }).click();
+  await page.getByRole("tab", { name: "All posts" }).click();
+  await expect(page.getByRole("region", { name: "Moderation" })).toContainText("Is it fine to sort");
   await shoot(page, "console-26-practice-discussion", { fullPage: false });
   // Prep, as the institution runs it.
   for (const [inGroup, tab, name] of [

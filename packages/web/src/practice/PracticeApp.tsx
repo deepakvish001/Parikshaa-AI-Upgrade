@@ -1048,7 +1048,7 @@ function Discussion({ client, nav, learner, site, slug, here }: Context & { read
   const { t } = usePreferences();
   const when = useWhen();
   const queryClient = useQueryClient();
-  const comments = useQuery({ queryKey: ["practice", site, "comments", slug], queryFn: () => client.comments(slug) });
+  const comments = useQuery({ queryKey: ["practice", site, "comments", slug], queryFn: () => client.comments(slug), enabled: learner !== null });
   const [text, setText] = useState("");
   const post = useMutation({
     mutationFn: () => client.comment(slug, text),
@@ -1060,9 +1060,9 @@ function Discussion({ client, nav, learner, site, slug, here }: Context & { read
   return (
     <div className="discussion">
       <p className="notice">{t("practice.discussionHint")}</p>
-      {comments.isError ? null : learner === null ? (
+      {learner === null ? (
         <SignInNeeded nav={nav} next={here} />
-      ) : (
+      ) : comments.isError ? null : (
         <form
           className="comment-form"
           onSubmit={(e) => {
@@ -1080,7 +1080,7 @@ function Discussion({ client, nav, learner, site, slug, here }: Context & { read
           </button>
         </form>
       )}
-      {comments.isError ? (
+      {learner === null ? null : comments.isError ? (
         <p className="notice">{messageOf(comments.error, t("practice.commentFailed"))}</p>
       ) : (comments.data ?? []).length === 0 ? (
         <p className="notice">{t("practice.noComments")}</p>
