@@ -1056,6 +1056,30 @@ If time is short, cut in this order: most-liked sort, "What's new" preview, the 
 
 It gives (read in its uncommitted worktree, 23 Dec): empty `learn-badges*` and `learn-social*` files in core, store and api, registered in `learn-lanes.ts`; `laneGuards`; `onStep` and an hourly `sweep`; `learnerDataParts`; the screen `achievements` and the features of §10.3; web files `LearnAchievements.tsx`, `LearnLeaderboard.tsx`, `discussion.tsx`, `milestone-card.tsx`, `whats-new.tsx`, `api-badges.ts`, `api-social.ts`, fixtures and css; the three desk permissions.
 
+**Coordinator's answer (23 Dec, the seam was already being built; this overrides the boxes below if the seam lacks them):**
+
+- Lane A alone adds `engage:manage` to `LEARN_DESK` as its first commit. Lane B uses `org:manage` nowhere new: if it needs `engage:manage` it adds the exact same line in the same place.
+- Both lanes create the same new file, `packages/core/src/learn-revision.ts`, byte for byte as below (plus the line `export * from "./learn-revision.js";` at the end of core's index), so the two branches merge cleanly. Lane A writes its tests.
+
+```ts
+/** Days that must pass before solving the same problem again counts as revision. */
+export const REVISION_GAP_DAYS = 7;
+/** How many times one problem can count as revision. */
+export const REVISION_MAX = 3;
+
+/** Whether an accepted answer at `at` counts as revision, given the times (ISO) of the same learner's earlier accepted answers to that problem. */
+export function revisionCounts(acceptedBefore: readonly string[], at: string): boolean {
+  const gap = REVISION_GAP_DAYS * 86_400_000;
+  const times = acceptedBefore.map((t) => Date.parse(t)).sort((a, b) => a - b);
+  const last = times.at(-1);
+  if (last === undefined || Date.parse(at) - last < gap) return false;
+  let counted = 0;
+  for (let i = 1; i < times.length; i += 1) if (times[i]! - times[i - 1]! >= gap) counted += 1;
+  return counted < REVISION_MAX;
+}
+```
+- Lane B: make the first slice (§18: closing names on the open boards and comments, answers during live contests) its own first commits, so the coordinator can ship them ahead of the rest.
+
 **Asked of the coordinator before the lanes start:**
 
 - [ ] `engage:manage` in `LEARN_DESK` (§13).
