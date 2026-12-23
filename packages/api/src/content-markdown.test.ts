@@ -110,7 +110,7 @@ describe("the renderer's reading, kept in step", () => {
     );
     // inline() itself: what it reads again inside a piece. If it changes, inlineLinks() must change with it.
     const inline = sourceOf(RENDERER, "export function inline(", "\n}\n");
-    expect(createHash("sha256").update(inline).digest("hex"), "inline() in packages/brand/src/markdown.tsx changed: make inlineLinks() read the same, then update this hash").toBe("b49b7b720e758534a4faa26ea903fccad827c8aeb5f5a725fada981f94557b77");
+    expect(createHash("sha256").update(inline).digest("hex"), "inline() in packages/brand/src/markdown.tsx changed: make inlineLinks() read the same, then update this hash").toBe("275e706fcad82b589b8feb9094fe1fc7fb99a30653dd3f861294a1d4ca0b111f");
   });
 
   it("finds the pieces the pattern finds, on random text made of the characters that matter", () => {

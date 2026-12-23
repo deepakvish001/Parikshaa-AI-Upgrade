@@ -431,7 +431,19 @@ export interface Embeds {
   readonly media?: (key: string, inline: boolean) => ReactNode;
   /** `[[visual:id]]`, alone in its paragraph: a dry run. */
   readonly visual?: (id: string) => ReactNode;
+  /** A link of a text other learners wrote (`userText`): the page says where it goes. Without one, an author's link. */
+  readonly link?: (href: string, label: ReactNode) => ReactNode;
 }
+
+/**
+ * A link in what a learner wrote: its host after its words, so a label cannot pass for another address, and nothing
+ * for a search engine to follow.
+ */
+const userLink = (href: string, label: ReactNode): ReactNode => (
+  <a href={href} target="_blank" rel="nofollow ugc noopener noreferrer">
+    {label} <span className="md-host">({new URL(href).host})</span>
+  </a>
+);
 
 /** Inline Markdown: code first, so nothing inside a code span is read as anything else. */
 export function inline(text: string, key = "i", embeds?: Embeds | undefined): ReactNode[] {
@@ -456,6 +468,8 @@ export function inline(text: string, key = "i", embeds?: Embeds | undefined): Re
       nodes.push(
         href === null ? (
           unescaped(piece.label)
+        ) : embeds?.link !== undefined ? (
+          <Fragment key={k}>{embeds.link(href, inline(piece.label, k, embeds))}</Fragment>
         ) : (
           <a key={k} href={href} target="_blank" rel="noopener noreferrer">
             {inline(piece.label, k, embeds)}
@@ -787,6 +801,7 @@ interface Reading {
   readonly codeAction?: CodeAction | undefined;
   readonly codeLines: boolean;
   readonly headingBase: number;
+  readonly userText: boolean;
   readonly embeds?: Embeds | undefined;
   readonly words: MarkdownWords;
   /** How many tables the text has, quotes' too, and the number of the next one drawn. */
@@ -809,6 +824,14 @@ function draw(list: readonly Block[], r: Reading, depth: number, prefix: string,
     const key = `${prefix}${i}`;
     switch (block.kind) {
       case "heading": {
+        if (r.userText) {
+          out.push(
+            <p key={key}>
+              <strong>{inline(block.text, key, r.embeds)}</strong>
+            </p>,
+          );
+          break;
+        }
         // `#` is the `headingBase` level and each `#` more one below it: inside a question, a statement's headings sit below the page's.
         const Tag = `h${Math.min(6, Math.max(1, r.headingBase + block.level - 1))}` as "h1";
         out.push(<Tag key={key}>{inline(block.text, key, r.embeds)}</Tag>);
@@ -854,7 +877,7 @@ function draw(list: readonly Block[], r: Reading, depth: number, prefix: string,
           out.push(<blockquote key={key}>{inline(block.text.replace(/\n/g, " "), key, r.embeds)}</blockquote>);
           break;
         }
-        const callout = calloutOf(block.text);
+        const callout = r.userText ? { kind: null, body: block.text } : calloutOf(block.text);
         const inner = draw(blocks(callout.body), r, depth + 1, `${key}-`, callout.kind === "steps");
         if (callout.kind === null) out.push(<blockquote key={key}>{inner}</blockquote>);
         else if (callout.kind === "steps") out.push(<Fragment key={key}>{inner}</Fragment>);
@@ -911,10 +934,15 @@ export interface MarkdownProps {
    */
   readonly codeAction?: CodeAction | undefined;
   readonly words?: Partial<MarkdownWords>;
+  /**
+   * A text other learners wrote (a discussion post), not the site's: a heading is a bold line and a callout a plain
+   * quote, so it does not look like the page's own, and a link shows its host.
+   */
+  readonly userText?: boolean;
 }
 
-export function Markdown({ source, className, copy, headingBase = 3, codeLines = false, embeds, codeAction, words }: MarkdownProps) {
+export function Markdown({ source, className, copy, headingBase = 3, codeLines = false, embeds, codeAction, words, userText = false }: MarkdownProps) {
   const all = blocks(source);
-  const reading: Reading = { copy, codeAction, codeLines, headingBase, embeds, words: { ...WORDS, ...words }, tables: countTables(all, 0), next: 0 };
+  const reading: Reading = { copy, codeAction, codeLines, headingBase, userText, embeds: userText ? { ...embeds, link: userLink } : embeds, words: { ...WORDS, ...words }, tables: countTables(all, 0), next: 0 };
   return <div className={className === undefined ? "markdown" : `markdown ${className}`}>{draw(all, reading, 0, "b")}</div>;
 }
