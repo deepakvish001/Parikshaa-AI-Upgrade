@@ -390,7 +390,7 @@ export class StreakEngine {
   /** `learn-streak-cli repair`: every day since `from` worked out again; a day staff set is kept. */
   async repair(orgId: OrgId, from: string): Promise<number> {
     let n = 0;
-    for (const m of await this.#store.run(orgId, (t) => t.missedDays(from))) if (await this.keep(orgId, m.learnerId, m.day)) n += 1;
+    for (const m of await this.#store.run(orgId, (t) => t.missedDays(from, 1_000_000))) if (await this.keep(orgId, m.learnerId, m.day)) n += 1;
     return n;
   }
 }

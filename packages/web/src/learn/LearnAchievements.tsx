@@ -52,7 +52,7 @@ export function Achievements({ sub }: LanePageProps) {
   return (
     <div className="la-page">
       <h1>Achievements</h1>
-      {tabs.length < 2 ? null : <Tabs label="Achievements" idBase={id} items={tabs} value={tab.id} onChange={(next) => go(`achievements/${next}`, true)} />}
+      {tabs.length < 2 ? null : <Tabs className="la-tabs" label="Achievements" idBase={id} items={tabs} value={tab.id} onChange={(next) => go(`achievements/${next}`, true)} />}
       {tabs.length < 2 ? (
         <Suspense fallback={<Loading />}>{tab.panel()}</Suspense>
       ) : (

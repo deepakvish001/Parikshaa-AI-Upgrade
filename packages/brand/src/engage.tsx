@@ -51,7 +51,7 @@ export function EngageGlyph({ art, className }: { readonly art: EngageArt; reado
  */
 export function BadgeMark({ art, tone, number, earned, size = 72 }: { readonly art: EngageArt; readonly tone: EngageTone; readonly number?: number | undefined; readonly earned: boolean; readonly size?: number }) {
   return (
-    <svg className={cx("eng-badge", `eng-tone-${tone}`, !earned && "eng-unearned")} width={size} height={size} viewBox="0 0 72 72" aria-hidden="true" focusable="false">
+    <svg className={cx("eng-badge", `eng-tone-${tone}`, !earned && "eng-unearned")} style={{ width: size, height: size }} viewBox="0 0 72 72" aria-hidden="true" focusable="false">
       <circle className="eng-ring" cx="36" cy="36" r="33" />
       <circle className="eng-ring-in" cx="36" cy="36" r="27.500" />
       <g transform={number === undefined ? "translate(18 18) scale(1.500)" : "translate(21.500 12) scale(1.200)"}>{ART[art]}</g>

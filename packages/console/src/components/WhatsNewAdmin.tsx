@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Sparkles } from "lucide-react";
+import { Newspaper } from "lucide-react";
 import { EngageGlyph } from "@parikshaa/brand/engage";
 import type { WhatsNewDraft, WhatsNewSlide } from "@parikshaa/core/browser";
 import { LearnBadgesApi, shortDate, type WhatsNewRow } from "../learn-badges-api.ts";
@@ -55,7 +55,7 @@ export function WhatsNewAdmin({ client, can }: LaneTabProps) {
               </p>
               <Problems of={problems} />
               {windows.length === 0 ? (
-                <EmptyState icon={Sparkles} compact>
+                <EmptyState icon={Newspaper} compact>
                   Nothing written yet.
                 </EmptyState>
               ) : (

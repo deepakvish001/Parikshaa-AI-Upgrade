@@ -848,14 +848,14 @@ export class BadgesTx {
   }
 
   /** Days since `from` on which a learner did something that the ledger has no row for. */
-  async missedDays(from: string): Promise<readonly { readonly learnerId: string; readonly day: string }[]> {
+  async missedDays(from: string, limit = 2000): Promise<readonly { readonly learnerId: string; readonly day: string }[]> {
     const rows = await this.tx.query<{ learner_id: string; day: string }>(
       `SELECT DISTINCT w.learner_id, w.day FROM (
          SELECT learner_id, ${IST_DAY("created_at")} AS day FROM practice_submissions WHERE org_id = $1 AND status = 'passed' AND created_at >= $2::timestamptz
          UNION SELECT learner_id, ${IST_DAY("done_at")} FROM prep_lessons_done WHERE org_id = $1 AND done_at >= $2::timestamptz) w
         JOIN learners l ON l.org_id = $1 AND l.id = w.learner_id AND l.erased_at IS NULL
-        WHERE NOT EXISTS (SELECT 1 FROM learn_streak_days d WHERE d.org_id = $1 AND d.learner_id = w.learner_id AND d.day = w.day::date AND d.kind <> 'day_off') ORDER BY 1, 2 LIMIT 2000`,
-      [this.orgId, dayStart(from)],
+        WHERE NOT EXISTS (SELECT 1 FROM learn_streak_days d WHERE d.org_id = $1 AND d.learner_id = w.learner_id AND d.day = w.day::date AND d.kind <> 'day_off') ORDER BY 1, 2 LIMIT $3`,
+      [this.orgId, dayStart(from), limit],
     );
     return rows.map((r) => ({ learnerId: r.learner_id, day: r.day }));
   }

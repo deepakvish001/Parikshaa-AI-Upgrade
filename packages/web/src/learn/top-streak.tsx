@@ -57,7 +57,7 @@ function StreakButton() {
   const news = newBadges.length > 0 ? ` ${newBadges.length === 1 ? "A new badge" : `${newBadges.length} new badges`}.` : "";
   const label = `Streak: ${current} ${current === 1 ? "day" : "days"}${kept ? "" : ", not kept yet today"}.${dayOff.yesterday === null ? "" : " Yesterday can still be saved."}${news} ${open ? "Close" : "Open"} details`;
   return (
-    <span className="ln-streak">
+    <span className="ln-streak-hold">
       <button
         ref={button}
         type="button"
