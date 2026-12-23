@@ -129,7 +129,7 @@ Har rang ke saath `-text`, `-soft`, `-line` (jaise `--pen-soft`) dono theme me. 
 
 | Layout | Kahan | Niyam |
 |---|---|---|
-| Learner shell | Aaj, Seekho, Abhyas, Career, Mera | Side bar 248 (chhota hone wala, `Ctrl+\`), top bar 56, rail 320 (≥1180 px), Sahayak **push pane** (overlay nahi), phone par neeche 5 tabs |
+| Learner shell | Today, Learn, Practice, Career, Extras, My space (aakhri do fold hote hain) | Side bar 248 (chhota hone wala, `Ctrl+\`), top bar 56, rail 320 (≥1180 px), Sahayak **push pane** (overlay nahi), phone par neeche 5 tabs |
 | Focus bar | Problem, SQL, Studio, notebook, interview | Sirf har minute kaam aane wali cheezein (wapas, title, kaam + timer, panes); bhasha, theme, shortcuts, pichhla/agla ek **⋯ menu** me |
 | Workspace | Problem, SQL | **Default 2 pane** (Problem 0.31, Code 0.42, min 300/380); Sahayak teesra (0.3, min 320) `Ctrl+J`/button se, band par wapas 2; beech ki patti khinchti hai; phone par tabs |
 | Code Studio | Projects | VS Code jaisa: activity bar, explorer/search/git/tests/steps, editor groups + preview, panel (problems/output/terminal/tests/ports), status bar, `Ctrl+Shift+P`; gutter me badlav ke nishaan, quick fix pehle diff dikhata hai, `Ctrl+I` line par Sahayak (sirf hint) |
