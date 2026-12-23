@@ -37,6 +37,8 @@ export interface LearnMine {
 export interface LearnDay {
   /** The learner's session, for `parikshaa.practice.<site>.session`. */
   readonly token: string;
+  /** The site's owner, signed in with their code, for what a test sets up afterwards. */
+  readonly staff: { readonly authorization: string };
   /** The plan's track (K2-4): Sorting (a lesson done, a problem tried), Searching (a lesson, a problem), Graphs (a problem solved). */
   readonly track: { readonly slug: string; readonly title: string };
   /** Its two lessons: the first done, the second not yet (with a quiz when seeded with `mine`). */
@@ -200,6 +202,7 @@ export async function seedLearnDay(
   await ok(request.post(`/api/practice/${site}/lessons/${sorting.slug}/done`, { headers: auth }));
   await ok(request.post(`/api/practice/${site}/problems/${stable.slug}/submit`, { headers: auth, data: { answer: "0" } }));
   const day = {
+    staff,
     token,
     track: { slug: track["slug"] as string, title: "DSA for placements" },
     lessons: [
