@@ -6,7 +6,7 @@ shuru karta hai aur isi ko update karta hai, isliye sab accounts sync me rehte h
 karta hai ([RESUME-PROMPT.md](RESUME-PROMPT.md)). Wo [HANDOFF.md](HANDOFF.md) ke raaste yahan pahunchata hai.
 Branch ya PR badle to pehle HANDOFF.md ki table update karo.
 
-**Migration numbers (15 Dec 2026):** Learn ne 0097–0109 le liye (TUF-PARITY-PLAN §4); **Hire ki agli migration 0110 se**.
+**Migration numbers (23 Dec 2026):** Learn ne 0097–0114 le liye (TUF-PARITY-PLAN §4); **Hire ki agli migration 0115 se**.
 
 ## 1. Naya session (kisi bhi account se): pehle ye, isi kram me
 
