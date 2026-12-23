@@ -2,9 +2,11 @@ import { lazy, Suspense, useId, type ReactNode } from "react";
 import { TabPanel, Tabs } from "@parikshaa/brand/ui";
 import type { LearnConfig } from "@parikshaa/core/browser";
 import { useLearn } from "./context.tsx";
-import { Loading, useSettings } from "./data.tsx";
+import { Loading, useLearnData, useSettings } from "./data.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
-import { Placeholder } from "./placeholder.tsx";
+import { useAchievements } from "./api-badges.ts";
+import { useTextLang } from "./text-lang.ts";
+import "@parikshaa/brand/engage.css";
 import "./learn-badges.css";
 
 /**
@@ -19,14 +21,18 @@ interface AchievementsTab {
   readonly panel: () => ReactNode;
 }
 
+// ---- Lane A ----
+const Badges = lazy(() => import("./achievements-badges.tsx").then((m) => ({ default: m.Badges })));
+const Rewards = lazy(() => import("./achievements-rewards.tsx").then((m) => ({ default: m.Rewards })));
+// ---- end lane A ----
 // ---- Lane B ----
 const Leaderboard = lazy(() => import("./LearnLeaderboard.tsx").then((m) => ({ default: m.Leaderboard })));
 // ---- end lane B ----
 
 const TABS: readonly AchievementsTab[] = [
   // ---- Lane A ----
-  { id: "badges", label: "Badges", on: () => true, panel: () => <Placeholder id="achievements" /> },
-  { id: "rewards", label: "Rewards", on: (c) => c.features.rewards, panel: () => <Placeholder id="achievements" /> },
+  { id: "badges", label: "Badges", on: () => true, panel: () => <Badges /> },
+  { id: "rewards", label: "Rewards", on: (c) => c.features.rewards, panel: () => <Rewards /> },
   // ---- end lane A ----
   // ---- Lane B ----
   { id: "leaderboard", label: "Leaderboard", on: (c) => c.features.leaderboard, panel: () => <Leaderboard /> },
@@ -37,13 +43,18 @@ export function Achievements({ sub }: LanePageProps) {
   const { go } = useLearn();
   const config = useSettings();
   const id = useId();
-  const tabs = TABS.filter((tab) => tab.on(config));
+  // Rewards switched off while a claim is under way: its tab stays for that learner, so an approved parcel gets its address.
+  const { signedIn } = useLearnData();
+  const { textLang } = useTextLang();
+  const claims = useAchievements(textLang, signedIn && !config.features.rewards).data?.openClaims ?? 0;
+  const tabs = TABS.filter((tab) => tab.on(config) || (tab.id === "rewards" && claims > 0));
   const tab = tabs.find((x) => x.id === sub) ?? tabs[0]!;
   return (
     <div className="la-page">
+      <h1>Achievements</h1>
       {tabs.length < 2 ? null : <Tabs label="Achievements" idBase={id} items={tabs} value={tab.id} onChange={(next) => go(`achievements/${next}`, true)} />}
       {tabs.length < 2 ? (
-        tab.panel()
+        <Suspense fallback={<Loading />}>{tab.panel()}</Suspense>
       ) : (
         tabs.map((x) => (
           <TabPanel key={x.id} idBase={id} id={x.id} value={tab.id}>
