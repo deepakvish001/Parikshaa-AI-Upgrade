@@ -305,6 +305,7 @@ describe("badges", () => {
     expect((await ok("GET", asha.token, `${S}/achievements`)).groups[1].earned).toBe(0);
     await ok("POST", owner, `${at}/badges`, { badgeId: "first-pass", reason: "Checked again: it was their own" });
     expect((await ok("GET", owner, at)).badges.map((b: { badgeId: string; source: string }) => [b.badgeId, b.source])).toEqual([["first-pass", "staff"], ["top-three", "staff"]]);
+    expect((await lanes.badges.earned(org, asha.id, "hi-Latn")).map((b) => b.title).sort()).toEqual(["Pehla pass", "Top teen"]);
     const log = (await admin(`SELECT action FROM audit_log WHERE action LIKE 'learn.badge%' ORDER BY action`)).map((r) => r["action"]);
     expect(log).toEqual(["learn.badge_given", "learn.badge_given", "learn.badge_taken_back"]);
   });

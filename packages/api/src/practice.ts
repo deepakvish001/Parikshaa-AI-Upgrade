@@ -1258,7 +1258,7 @@ export class PracticeService {
       total: verdict.total,
       timeMs: verdict.timeMs,
       memoryKb: verdict.memoryKb,
-    }, running === null ? new Date(this.#now()) : receivedAt);
+    }, running === null ? undefined : receivedAt);
     if (running !== null) this.#boards.delete(running.id);
     return { ...verdict, submissionId: saved.id, firstSolve: !solvedBefore && verdict.status === "passed" };
   }

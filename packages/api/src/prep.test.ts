@@ -489,9 +489,10 @@ describe("the end of a sprint, and a day off", () => {
   });
 
   it("takes a day off twice a month: the streak holds, and the day's tasks move on", async () => {
-    // Submissions are dated by the database's clock; put each on the test's day.
+    // Submissions are dated by the database's clock; put each on the test's day, and let the streak's days be worked out from there.
     const onTheDay = async () => {
       await db.exec(`RESET ROLE`);
+      await db.exec(`DELETE FROM learn_streak_days; DELETE FROM learn_streaks`);
       await db.exec(`UPDATE practice_submissions SET created_at = '${new Date(clock).toISOString()}' WHERE created_at BETWEEN now() - interval '1 minute' AND now() + interval '1 second'`);
       await db.exec(`SET ROLE parikshaa_app`);
     };

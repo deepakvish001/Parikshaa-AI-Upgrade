@@ -156,6 +156,17 @@ export class LearnBadges implements LaneService {
     };
   }
 
+  /** The badges a learner holds, newest first: for another page of theirs (the profile). Whether anyone else may see them is that page's to check. */
+  async earned(orgId: OrgId, learnerId: string, textLang?: string) {
+    const [badges, awards] = [new Map((await this.streak.badges(orgId)).map((b) => [b.id, b])), await this.store.run(orgId, (t) => t.awards(learnerId))];
+    return awards
+      .flatMap((a) => {
+        const b = badges.get(a.badgeId);
+        return b === undefined || a.revokedAt !== null ? [] : [{ id: b.id, ...engageText(b, textLang), art: b.art, tone: b.tone, earnedAt: a.earnedAt }];
+      })
+      .reverse();
+  }
+
   seen = (site: PracticeSite, learner: Learner, ids: readonly string[]): Promise<void> => this.store.run(site.orgId, (t) => t.seen(learner.id, ids, new Date(this.base.now())));
 
   // --- "What's new" -----------------------------------------------------------------------------------------------------
