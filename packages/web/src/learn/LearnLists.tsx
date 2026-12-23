@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Seg } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
@@ -22,8 +22,12 @@ import { Bin, Cross, dateOf, Head, LevelTag, Nothing, Pen, pending, PlusMark, Pr
 export function MyLists({ sub }: LanePageProps) {
   const { signedIn } = useLearnData();
   const lists = useSpaceLists();
-  const older = isOff(lists.error) || (lists.error instanceof ApiError && lists.error.status === 404);
-  if (!signedIn || older || (lists.data === undefined && lists.fetchStatus === "paused")) return <OlderLists />;
+  // Once the older page is on show it stays while the question is asked again (a list changed), so what is chosen on
+  // it is not lost; it gives way when the lists do come.
+  const older = useRef(false);
+  if (isOff(lists.error) || (lists.error instanceof ApiError && lists.error.status === 404)) older.current = true;
+  if (lists.data !== undefined) older.current = false;
+  if (!signedIn || older.current || (lists.data === undefined && lists.fetchStatus === "paused")) return <OlderLists />;
   return sub === null ? <All query={lists} /> : <One key={sub} id={sub} smartOn={lists.data?.recipes !== null} />;
 }
 

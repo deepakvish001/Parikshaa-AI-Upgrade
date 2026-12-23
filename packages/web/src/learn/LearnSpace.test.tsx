@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fakeApi, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
+import { fakeApi, LISTS, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
 import { SPACE_COMPANIES, SPACE_COMPANY, SPACE_EXPERIENCE, SPACE_EXPERIENCES, SPACE_LIST, SPACE_LIST_ROUTES, SPACE_LISTS, SPACE_OPEN, SPACE_POSTS, SPACE_PROFILE } from "./fixtures-space.ts";
 import { ruleWords } from "./LearnLists.tsx";
 import { plain } from "./space-parts.tsx";
@@ -116,6 +116,24 @@ describe("My lists", () => {
     await waitFor(() => expect(within(dialog).getAllByRole("listitem")).toHaveLength(1));
     await userEvent.click(within(dialog).getByRole("button", { name: "Add Graph walk" }));
     await waitFor(() => expect(sent("PUT", "/practice/demo/lists/Bookmarks/graph-walk")).toHaveLength(1));
+  });
+});
+
+describe("My lists while staff have the screen off (the preview)", () => {
+  it("is the older page, which keeps the list chosen on it after a change", async () => {
+    api.routes[`GET ${S}/lists`] = () => ({ status: 403, body: { error: "off", message: "This is not open on this site" } });
+    at("/lists");
+    renderLearn();
+    const lists = await screen.findByRole("list", { name: "Your lists" }, wait);
+    const own = within(lists).getAllByRole("button")[1]!;
+    await userEvent.click(own);
+    const [first] = LISTS[1]!.problems;
+    api.routes[`DELETE /practice/demo/lists/${LISTS[1]!.name}/${first!.slug}`] = () => ({ body: { ok: true } });
+    const asked = () => api.calls.filter((c) => c.path === `${S}/lists`).length;
+    const before = asked();
+    await userEvent.click(screen.getByRole("button", { name: new RegExp(`^Take ${first!.title} out`) }));
+    await waitFor(() => expect(asked()).toBeGreaterThan(before));
+    await waitFor(() => expect(within(screen.getByRole("list", { name: "Your lists" })).getAllByRole("button")[1]).toHaveAttribute("aria-pressed", "true"));
   });
 });
 
