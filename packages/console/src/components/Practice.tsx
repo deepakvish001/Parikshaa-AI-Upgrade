@@ -1,6 +1,6 @@
 import { Fragment, lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpen, ExternalLink, EyeOff, Eye, MessageSquare, Trophy, Users } from "lucide-react";
+import { BookOpen, ExternalLink, Trophy, Users } from "lucide-react";
 import {
   ConsoleError,
   type ConsoleClient,
@@ -63,7 +63,7 @@ type Tab = PracticeTab;
 
 export interface PracticeCan {
   readonly manage: boolean;
-  /** Change the site's other pages: companies, experiences, stories, the discussion (`exam:write`). Contests are Learn content's (P06). */
+  /** Change the site's other pages: companies, experiences, stories (`exam:write`). Contests are Learn content's (P06). */
   readonly write: boolean;
   /** Read the site's other pages (`exam:read`): a content role has Learn content only (F4 §3.8). */
   readonly read: boolean;
@@ -82,7 +82,7 @@ const failure = (error: unknown, fallback: string) =>
   error instanceof ConsoleError ? (error.detail ?? (error.problems[0]?.message ?? fallback)) : fallback;
 
 // Every page in one strip, where no group is chosen (the panel on its own, in tests and the gallery).
-const ALL: readonly Tab[] = ["site", "learn", "announcements", "analytics", "problems", "tracks", "lessons", "upload", "potd", "items", "catalog", "pictures", "solutions", "plus", "evals", "sales", "campus", "companies", "experiences", "stories", "store", "contests", "learners", "discussion", ...(Object.keys(LANE_TABS) as LaneTab[])];
+const ALL: readonly Tab[] = ["site", "learn", "announcements", "analytics", "problems", "tracks", "lessons", "upload", "potd", "items", "catalog", "pictures", "solutions", "plus", "evals", "sales", "campus", "companies", "experiences", "stories", "store", "contests", "learners", ...(Object.keys(LANE_TABS) as LaneTab[])];
 
 /** Where the content manager's tab is: its list, an item, or an item's editor (`item` null: a new one). */
 type ContentAt = null | { readonly view: "item"; readonly item: ContentRef } | { readonly view: "edit"; readonly item: ContentRef | null };
@@ -227,7 +227,6 @@ export function PracticePanel({
       {tab === "store" ? <CoinStore client={client} canManage={can.manage} /> : null}
       {tab === "contests" ? <Contests client={client} can={can.content} {...(onProctoredContests === undefined ? {} : { onProctoredContests })} /> : null}
       {tab === "learners" ? <Learners client={client} /> : null}
-      {tab === "discussion" ? <Discussion client={client} canWrite={can.write} /> : null}
       {isLaneTab(tab) ? <LanePage tab={tab} client={client} can={can} /> : null}
     </>
   );
@@ -1018,91 +1017,6 @@ function Learners({ client }: { client: ConsoleClient }) {
             ))}
           </tbody>
         </table>
-      )}
-    </section>
-  );
-}
-
-// --- discussion ------------------------------------------------------------------------------
-
-function Discussion({ client, canWrite }: { client: ConsoleClient; canWrite: boolean }) {
-  const queryClient = useQueryClient();
-  const comments = useQuery({ queryKey: ["practice", "comments"], queryFn: () => client.practiceComments() });
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["practice", "comments"] });
-  const hide = useMutation({ mutationFn: ({ id, hidden }: { id: string; hidden: boolean }) => client.hideComment(id, hidden), onSuccess: refresh });
-  const [replyTo, setReplyTo] = useState<string | null>(null);
-  const [text, setText] = useState("");
-  const reply = useMutation({
-    mutationFn: (problemSlug: string) => client.replyInPractice(problemSlug, text),
-    onSuccess: async () => {
-      setText("");
-      setReplyTo(null);
-      await refresh();
-    },
-  });
-  const list = comments.data ?? [];
-  return (
-    <section className="card" aria-label="Discussion">
-      <div className="bar">
-        <strong>Discussion</strong>
-      </div>
-      <p className="notice">
-        Every comment on every problem, newest first. Hide one that gives an answer away or does not belong; it is kept, and can be shown again. A reply from staff
-        is marked as such.
-      </p>
-      {comments.isPending ? (
-        <SkeletonRows rows={3} columns={2} label="Loading comments…" />
-      ) : list.length === 0 ? (
-        <EmptyState icon={MessageSquare} compact>
-          Learners' comments on problems appear here, newest first.
-        </EmptyState>
-      ) : (
-        <ul className="comment-list">
-          {list.map((c) => (
-            <li key={c.id} className={c.hidden ? "hidden-comment" : undefined}>
-              <p className="comment-head">
-                <strong>{c.authorName}</strong>
-                {c.fromStaff ? <span className="pill brand">Staff</span> : null}
-                {c.hidden ? <span className="pill warn">Hidden</span> : null}
-                <span className="notice small">
-                  on {c.problemTitle} · {when(c.createdAt)}
-                </span>
-              </p>
-              <p className="comment-body">{c.body}</p>
-              {canWrite ? (
-                <div className="row">
-                  <button type="button" className="secondary" onClick={() => hide.mutate({ id: c.id, hidden: !c.hidden })}>
-                    {c.hidden ? <Eye aria-hidden="true" className="inline-icon" /> : <EyeOff aria-hidden="true" className="inline-icon" />}
-                    {c.hidden ? "Show again" : "Hide"}
-                  </button>
-                  {c.fromStaff ? null : (
-                    <button type="button" className="secondary" onClick={() => setReplyTo(replyTo === c.id ? null : c.id)}>
-                      Reply
-                    </button>
-                  )}
-                </div>
-              ) : null}
-              {replyTo === c.id ? (
-                <form
-                  className="reply-form"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    reply.mutate(c.problemSlug);
-                  }}
-                >
-                  <label className="visually-hidden" htmlFor={`reply-${c.id}`}>
-                    Your reply
-                  </label>
-                  <textarea id={`reply-${c.id}`} rows={2} value={text} maxLength={4000} onChange={(e) => setText(e.target.value)} />
-                  {reply.isError ? <p className="error">{failure(reply.error, "Not posted.")}</p> : null}
-                  <button type="submit" disabled={text.trim() === "" || reply.isPending}>
-                    Post reply
-                  </button>
-                </form>
-              ) : null}
-            </li>
-          ))}
-        </ul>
       )}
     </section>
   );

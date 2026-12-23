@@ -290,12 +290,12 @@ export function registerLearnSocialRoutes(routes: LaneRoutes, deps: LaneRouteDep
 
   routes.get(
     "/practice-admin/social/settings",
-    { schema: { tags: LANE_ADMIN, summary: "The leaderboard's and the discussion's settings", security: LANE_STAFF, response: { 200: storedSettings.extend({ leaderboardOn: z.boolean(), discussionOn: z.boolean() }), ...laneRefusals } } },
+    { schema: { tags: LANE_ADMIN, summary: "The leaderboard's and the discussion's settings", security: LANE_STAFF, response: { 200: storedSettings.extend({ leaderboardOn: z.boolean(), discussionOn: z.boolean(), site: z.string().nullable().describe("The site's address, for links to its pages.") }), ...laneRefusals } } },
     async (request, reply) => {
       const actor = await moderator(request, reply);
       if (actor === null) return;
-      const [stored, config] = await Promise.all([lane.staffSettings(actor.orgId), lane.base.settings(actor.orgId)]);
-      return reply.send({ ...stored, leaderboardOn: config.features.leaderboard, discussionOn: config.features.discussion });
+      const [stored, config, site] = await Promise.all([lane.staffSettings(actor.orgId), lane.base.settings(actor.orgId), lane.base.practice.siteFor(actor.orgId)]);
+      return reply.send({ ...stored, leaderboardOn: config.features.leaderboard, discussionOn: config.features.discussion, site: site?.slug ?? null });
     },
   );
 

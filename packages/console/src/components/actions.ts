@@ -165,6 +165,17 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "prep.potd_filled": "filled the problems of the day",
   // ---- Lane A ----
   // ---- Lane B ----
+  "learn.social_saved": "changed the leaderboard's or the discussion's settings",
+  "learn.board_hidden": "hid a learner from the leaderboard",
+  "learn.board_shown": "showed a learner on the leaderboard again",
+  "learn.board_rename_asked": "asked a learner for another board name",
+  "learn.post_kept": "kept a reported post",
+  "learn.post_hidden": "hid a post",
+  "learn.post_shown": "showed a hidden post again",
+  "learn.post_spoiler": "marked a post as a solution, or not",
+  "learn.post_replied": "replied to a post as the site's team",
+  "learn.learner_muted": "muted a learner",
+  "learn.learner_unmuted": "let a muted learner post again",
   // ---- Lane C ----
   // ---- Lane D ----
   // ---- Lane E ----

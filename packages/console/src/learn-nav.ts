@@ -29,7 +29,6 @@ export type PracticeTab =
   | "store"
   | "contests"
   | "learners"
-  | "discussion"
   // TP1: the content manager (P17/P26/P29a), the catalog builder, the picture library (P28) and peer-solution moderation.
   | "items"
   | "catalog"
@@ -50,8 +49,8 @@ export const LANE_TABS = {
   rewards: { needs: "fulfil", built: false },
   "whats-new": { needs: "read", built: false },
   // ---- Lane B ----
-  leaderboard: { needs: "manage", built: false },
-  moderation: { needs: "moderate", built: false },
+  leaderboard: { needs: "moderate", built: true },
+  moderation: { needs: "moderate", built: true },
   // ---- Lane C ----
   planner: { needs: "content", built: false },
   // ---- Lane D ----
@@ -115,7 +114,6 @@ export const LEARN_GROUPS: readonly { readonly id: LearnGroup; readonly label: s
     id: "community",
     label: "Community",
     tabs: [
-      ["discussion", "Discussion"],
       ["experiences", "Experiences"],
       ["companies", "Companies"],
       ["stories", "Success stories"],
