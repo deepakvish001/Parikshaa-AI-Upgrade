@@ -5,8 +5,7 @@ import { usePlanner } from "./api-planner.ts";
 import { ScreenLink } from "./context.tsx";
 import { useLearnData } from "./data.tsx";
 import { ArrowRight } from "./icons.tsx";
-import { duration, plusDays, TaskRow, weekDay } from "./planner-parts.tsx";
-import { AddTask } from "./planner-add.tsx";
+import { AddTask, duration, plusDays, TaskRow, weekDay } from "./planner-parts.tsx";
 
 /**
  * Home: today's tasks of the plan, while the `planWizard` feature is on (TUF-PARITY-PLAN §2 item 6, as a part of the

@@ -8,8 +8,7 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, isNotFound, Loading, Offline, SignedOut, useLearnData, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Flag, Timer } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
-import { Check, ChevronDown, ChevronLeft, ChevronRight, duration, fullDay, Pause, plural, plusDays, saidBy, shortDay, TaskRow, today, useRefresh, useTaskAddress, weekDay } from "./planner-parts.tsx";
-import { AddTask } from "./planner-add.tsx";
+import { AddTask, Check, ChevronDown, ChevronLeft, ChevronRight, duration, fullDay, Pause, plural, plusDays, saidBy, shortDay, TaskRow, today, useRefresh, useTaskAddress, weekDay } from "./planner-parts.tsx";
 import { DaysOff, MinutesPick } from "./planner-fields.tsx";
 import "./planner-pages.css";
 
