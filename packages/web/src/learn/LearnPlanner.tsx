@@ -232,7 +232,7 @@ function Overall({ plan }: { readonly plan: PlannerDashboard }) {
   );
 }
 
-const DAY_WORD: Record<SprintDay["state"], string> = { done: "Done", today: "Today", missed: "Missed", next: "To come", off: "Day off", break: "Break" };
+const DAY_WORD: Record<SprintDay["state"], string> = { done: "Done", today: "Today", missed: "Missed", next: "To come", off: "Free day", break: "Break" };
 
 function SprintProgress({ plan }: { readonly plan: PlannerDashboard }) {
   const [shown, setShown] = useState(plan.sprint);

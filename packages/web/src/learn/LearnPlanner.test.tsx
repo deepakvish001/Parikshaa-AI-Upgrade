@@ -406,7 +406,7 @@ describe("the whole plan", () => {
     await user.click(row);
     expect(await screen.findByRole("link", { name: "Range sum" })).toBeVisible();
     expect(window.location.pathname).toBe(`${S}/plan/sprints/2`);
-    expect(screen.getByText("Day off")).toBeVisible();
+    expect(screen.getByText("Free day")).toBeVisible();
     expect(screen.getByRole("button", { name: "Complete sprint" })).toBeDisabled();
     expect(await violations(container)).toEqual([]);
     unmount();
