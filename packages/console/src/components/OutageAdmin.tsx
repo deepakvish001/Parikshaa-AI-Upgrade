@@ -75,7 +75,7 @@ export function OutageAdmin({ client }: { readonly client: ConsoleClient }) {
                   <button type="button" className="secondary" disabled={save.isPending} aria-label={`Change "${o.title}"`} onClick={() => setEditing({ id: o.id, draft: draftOf(o) })}>
                     Change
                   </button>
-                  <button type="button" disabled={save.isPending} aria-label={`Mark "${o.title}" fixed`} onClick={() => save.mutate({ id: o.id, draft: { ...draftOf(o), fixed: true } })}>
+                  <button type="button" disabled={save.isPending} aria-label={`Mark fixed: "${o.title}"`} onClick={() => save.mutate({ id: o.id, draft: { ...draftOf(o), fixed: true } })}>
                     Mark fixed
                   </button>
                 </li>

@@ -1,13 +1,12 @@
 import { useId, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { LifeBuoy } from "lucide-react";
 import { Markdown } from "@parikshaa/brand/markdown";
 import type { HelpIcon, HelpKind, HelpWords } from "@parikshaa/core/browser";
 import type { ConsoleClient } from "../api.ts";
 import { LearnSupportApi, type ArticleDraft, type CategoryDraft, type HelpArticle, type HelpBrief, type HelpCategory } from "../learn-support-api.ts";
 import { EmptyState, SkeletonRows } from "./kit.tsx";
 import type { LaneTabProps } from "./lane-tabs.tsx";
-import { DeskOnly, failure, isStale, when } from "./support-kit.tsx";
+import { DeskOnly, failure, isStale, LifeBuoy, when } from "./support-kit.tsx";
 import "./learn-support.css";
 
 /**

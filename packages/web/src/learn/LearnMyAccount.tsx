@@ -42,6 +42,7 @@ const W = {
   missing: "There is no such page",
   missingBody: "Your account's pages are in the menu.",
   plan: "Current plan",
+  name: "Plan",
   active: "Active",
   free: "Free",
   freeBody: "Everything that is open now is free for you.",
@@ -132,8 +133,9 @@ const W = {
   failed: "That did not go through. Nothing is lost; try again.",
   who: "Who can see what",
   whoRows: [
-    ["Your progress, notes, plan and lists", "Only you"],
-    ["Your email", "You, and this site's team"],
+    ["Your notes and lists", "Only you"],
+    ["Your email and progress", "You, and this site's team"],
+    ["Your name with your rank", "Anyone who opens a contest's standings or the practice site's leaderboard"],
     ["Code you submit", "You, and this site's team; other learners only when you list a solution yourself"],
     ["Reports you send us", "You, and this site's team"],
   ],
@@ -237,8 +239,9 @@ function Overview() {
   if (wait !== null || me.data === undefined) return wait;
   const p = plus.data;
   const bought = (orders.data ?? []).filter((o) => o.status !== "created");
-  const plan = p?.active === true ? W.plus : p?.dsaUntil != null ? W.dsa : W.free;
-  const until = p?.active === true ? p.until : (p?.dsaUntil ?? null);
+  // A site that sells nothing has everything open: that is Free, whatever `active` says.
+  const plan = p?.enabled !== true ? W.free : p.active ? W.plus : p.dsaUntil !== null ? W.dsa : W.free;
+  const until = plan === W.plus ? (p?.until ?? null) : (p?.dsaUntil ?? null);
   return (
     <>
       <Card title={W.plan}>
@@ -254,13 +257,15 @@ function Overview() {
           </div>
           <dl className="le-facts">
             <div>
-              <dt>{W.plan}</dt>
+              <dt>{W.name}</dt>
               <dd>{plan}</dd>
             </div>
-            <div>
-              <dt>{W.until}</dt>
-              <dd>{until === null ? W.noEnd : <Dated at={until} />}</dd>
-            </div>
+            {plan === W.free ? null : (
+              <div>
+                <dt>{W.until}</dt>
+                <dd>{until === null ? W.noEnd : <Dated at={until} />}</dd>
+              </div>
+            )}
           </dl>
           {plan === W.free ? <p className="le-note">{W.freeBody}</p> : null}
           {p?.enabled === true && p.checkout && !p.active ? (
@@ -468,7 +473,7 @@ function Pick({ label, hint, value, options, onChange }: { readonly label: strin
           </span>
         )}
       </span>
-      <select id={id} className="ln-input le-select" value={value} aria-describedby={hint === undefined ? undefined : `${id}-h`} onChange={(event) => onChange(event.target.value)}>
+      <select id={id} className="le-select" value={value} aria-describedby={hint === undefined ? undefined : `${id}-h`} onChange={(event) => onChange(event.target.value)}>
         {options.map(([v, words]) => (
           <option key={v} value={v}>
             {words}
@@ -551,7 +556,7 @@ function SignedInNow({ data }: { readonly data: Sessions }) {
           <li key={s.id} className="le-row">
             <Monitor className="le-row-ic" aria-hidden="true" />
             <div className="ln-grow">
-              <b>{s.device ?? (s.current ? W.thisDevice : W.aDevice)}</b> {s.current ? <span className="le-tag le-tag-ok">{W.thisDevice}</span> : null}
+              <b>{s.device ?? (s.current ? W.thisDevice : W.aDevice)}</b> {s.current && s.device !== null ? <span className="le-tag le-tag-ok">{W.thisDevice}</span> : null}
               <p className="ln-faint">
                 {W.since} <Dated at={s.startedAt} time />
               </p>

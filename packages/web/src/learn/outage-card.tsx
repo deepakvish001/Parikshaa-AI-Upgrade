@@ -35,7 +35,7 @@ export function OutageCard() {
               </p>
               {o.body === "" ? null : <p>{o.body}</p>}
               <p className="ln-faint">
-                {fixed ? "Fixed " : "Last word "}
+                {fixed ? "Fixed " : "Updated "}
                 <Dated at={fixed ? o.fixedAt! : o.updatedAt} time />
               </p>
             </div>

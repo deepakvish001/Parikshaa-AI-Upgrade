@@ -1,12 +1,11 @@
 import { useId, useState, type FormEvent } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Inbox } from "lucide-react";
 import type { ReportKind, ReportStatus, ReportTopic } from "@parikshaa/core/browser";
 import { LearnSupportApi, type DeskReport, type DeskThread, type QueueFilter } from "../learn-support-api.ts";
 import { EmptyState, SkeletonRows, ago } from "./kit.tsx";
 import type { LaneTabProps } from "./lane-tabs.tsx";
 import { OutageAdmin } from "./OutageAdmin.tsx";
-import { DeskOnly, failure, isStale, when } from "./support-kit.tsx";
+import { DeskOnly, failure, isStale, LifeBuoy, when } from "./support-kit.tsx";
 import "./learn-support.css";
 
 /**
@@ -118,7 +117,7 @@ function Queue({ client }: Pick<LaneTabProps, "client">) {
         ) : queue.data === undefined ? (
           <SkeletonRows rows={4} columns={5} label="Loading reports…" />
         ) : rows.length === 0 ? (
-          <EmptyState icon={Inbox} compact>
+          <EmptyState icon={LifeBuoy} compact>
             {plain ? (filter.status === "waiting" ? "Nothing waits. New reports show here, the oldest first." : "No reports stand here.") : "No report matches."}
           </EmptyState>
         ) : (

@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
+import { LifeBuoy } from "lucide-react";
 import { ConsoleError } from "../api.ts";
 import { TWO_STEP, waitsOnTwoStep, type Allowed } from "./content-kit.tsx";
 import { Banner } from "./kit.tsx";
+
+/** The desk's empty picture, through here so that it stays in the two pages' shared chunk. */
+export { LifeBuoy };
 
 /** What the desk's pages share (lane E): who may, and what a failed save says. */
 

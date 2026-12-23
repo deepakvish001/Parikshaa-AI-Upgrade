@@ -139,7 +139,7 @@ describe("the status notice", () => {
     await userEvent.click(screen.getByRole("button", { name: "Say something is wrong" }));
     await userEvent.type(screen.getByRole("textbox", { name: /What is wrong/ }), "Code does not run");
     await userEvent.click(screen.getByRole("button", { name: "Show it" }));
-    await userEvent.click(await screen.findByRole("button", { name: 'Mark "Code does not run" fixed' }));
+    await userEvent.click(await screen.findByRole("button", { name: 'Mark fixed: "Code does not run"' }));
     expect(await screen.findByText("Past notices (1)")).toBeInTheDocument();
     expect(s.of("PUT /outages/o1")[0]!.body).toEqual({ level: "down", title: "Code does not run", body: "We are on it.", fixed: true, version: 1 });
     expect(await serious(container)).toEqual([]);
