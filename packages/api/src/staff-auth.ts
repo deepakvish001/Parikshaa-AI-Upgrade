@@ -106,9 +106,15 @@ export type Permission =
   | "contest:read"
   | "contest:export"
   | "contest:export_evidence"
-  | "integrity:decide";
+  | "integrity:decide"
+  // Learn's service desk (docs/learn/ADMIN-PANEL.md §1; docs/learn/launch/tp-all/SEAM.md): hide, show and warn on what
+  // learners write; approve and send the rewards they claim; read and answer what they report, and write the help pages.
+  | "community:moderate"
+  | "rewards:fulfil"
+  | "support:manage";
 
 const CONTENT_ALL: readonly Permission[] = ["content:read", "content:edit", "content:review", "content:publish", "content:delete", "content:export"];
+const LEARN_DESK: readonly Permission[] = ["community:moderate", "rewards:fulfil", "support:manage"];
 const CONTEST_ALL: readonly Permission[] = ["contest:read", "contest:export", "contest:export_evidence", "integrity:decide"];
 
 const EVERYTHING: readonly Permission[] = [
@@ -133,6 +139,7 @@ const EVERYTHING: readonly Permission[] = [
   "hire:offer",
   ...CONTENT_ALL,
   ...CONTEST_ALL,
+  ...LEARN_DESK,
 ];
 
 const HIRE_ALL: readonly Permission[] = ["hire:manage", "hire:review", "hire:decide", "hire:offer"];
@@ -169,6 +176,10 @@ const GRANTS: Record<StaffRole, ReadonlySet<Permission>> = {
   // and publishes them, downloads their records; never the evidence, which their role does not see.
   content_editor: new Set(["content:read", "content:edit", "contest:read"]),
   content_reviewer: new Set(["content:read", "content:review", "content:publish", "content:delete", "content:export", "contest:read", "contest:export"]),
+  // Learn's service desk (ADMIN-PANEL §1): each its own pages, nothing of exams, hiring or content.
+  finance: new Set(["rewards:fulfil"]),
+  moderator: new Set(["community:moderate"]),
+  support: new Set(["support:manage"]),
 };
 
 /**
@@ -190,6 +201,8 @@ const PERSON_ONLY: ReadonlySet<Permission> = new Set([
   "contest:export",
   "contest:export_evidence",
   "integrity:decide",
+  // What a learner is told, sent or loses is a person's decision.
+  ...LEARN_DESK,
 ]);
 
 /**
@@ -214,6 +227,8 @@ export const NEEDS_TWO_FACTOR: ReadonlySet<Permission> = new Set([
   "contest:export",
   "contest:export_evidence",
   "integrity:decide",
+  // Learners' addresses, their reports and what they wrote.
+  ...LEARN_DESK,
 ]);
 
 /** What the role allows, before the rules about people, addresses and second factors. */
@@ -246,6 +261,10 @@ export const TWO_FACTOR_MESSAGE = "Turn on two-step sign-in in Account settings 
 /** For an account with a second factor whose session did not use it (D32). */
 export const SIGN_IN_AGAIN_MESSAGE = "Sign out and sign in again with a code from your authenticator app to publish";
 
+/** The same two for a step that publishes nothing: Learn's service desk. */
+export const TWO_FACTOR_DESK_MESSAGE = "Turn on two-step sign-in in Account settings to do this";
+export const SIGN_IN_AGAIN_DESK_MESSAGE = "Sign out and sign in again with a code from your authenticator app to do this";
+
 /**
  * The older problem, lesson and quiz pages change what learners see at once,
  * so only people use them; a `content_editor` key uploads a bundle, which is
@@ -264,7 +283,8 @@ export function refusalOf(actor: Actor, permission: Permission): Refusal | null 
     return { error: "email_unverified", message: "Confirm your email address first: open the link we sent to it" };
   }
   if (actor.kind === "user" && NEEDS_TWO_FACTOR.has(permission) && actor.twoStep !== true) {
-    return { error: "two_factor_required", message: actor.totpEnabled === true ? SIGN_IN_AGAIN_MESSAGE : TWO_FACTOR_MESSAGE };
+    const desk = LEARN_DESK.includes(permission);
+    return { error: "two_factor_required", message: actor.totpEnabled === true ? (desk ? SIGN_IN_AGAIN_DESK_MESSAGE : SIGN_IN_AGAIN_MESSAGE) : desk ? TWO_FACTOR_DESK_MESSAGE : TWO_FACTOR_MESSAGE };
   }
   return null;
 }
@@ -287,6 +307,8 @@ export const UNTIL_VERIFIED: ReadonlySet<Permission> = new Set([
   "content:export",
   "contest:export",
   "contest:export_evidence",
+  // Learners get what these send.
+  ...LEARN_DESK,
 ]);
 
 /** Everything an actor may do, for a client deciding what to show. */

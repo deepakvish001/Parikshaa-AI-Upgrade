@@ -37,3 +37,21 @@ export * from "./learn-announcement.js";
 // client in the player's lazy chunk, not in its entry.
 export type * from "./visual.js";
 export type * from "./visual-layout.js";
+// TP2-TP8's lanes: types only, as the player's above (docs/learn/launch/tp-all/SEAM.md).
+// ---- Lane A ----
+export type * from "./learn-badges.js";
+// ---- Lane B ----
+export type * from "./learn-social.js";
+// ---- Lane C ----
+export type * from "./learn-planner.js";
+// ---- Lane D ----
+export type * from "./learn-space.js";
+// ---- Lane E ----
+export type * from "./learn-account.js";
+// ---- Lane F ----
+export type * from "./learn-contests.js";
+// ---- Lane G ----
+export type * from "./learn-practice-tools.js";
+// ---- Lane H ----
+export type * from "./learn-public.js";
+// ---- end lanes ----

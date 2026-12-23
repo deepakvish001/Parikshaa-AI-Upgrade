@@ -22,6 +22,9 @@
  *     as a link.
  *   - `peerSolutions`: whether learners may list their accepted code for others (off until the owner says).
  *   - `supportEmail`: where "Report a mistake" writes to; null hides it.
+ * - TP2-TP8 (docs/learn/launch/tp-all/SEAM.md): `features`: the parts of Learn that are not a screen of their own (a
+ *   tab, a card, a panel, a public page), each off until staff turn it on. A feature that is off is refused by the
+ *   API too (403 `off`), never only hidden.
  *
  * `DEFAULT_LEARN_CONFIG` is exactly what Learn did before the setting existed: launch mode, Aaj + Courses +
  * Contests on and every other screen off, 2 freezes a month, the coins of `api/src/prep.ts`. A site that never saved
@@ -38,7 +41,9 @@ export const LEARN_SCREEN_IDS = [
   "daily",
   "courses",
   "roadmap",
+  "core-cs",
   "ai-track",
+  "blog",
   "practice",
   "sheet",
   "sql",
@@ -53,12 +58,59 @@ export const LEARN_SCREEN_IDS = [
   "pramaan",
   "profile",
   "jobs",
+  "achievements",
+  "ide",
+  "hall-of-fame",
+  "pricing",
+  "referral",
+  "help",
   "lists",
   "notes",
+  "saved-code",
+  "reports",
+  "posts",
   "community",
+  "account",
 ] as const;
 
 export type LearnScreenId = (typeof LEARN_SCREEN_IDS)[number];
+
+/**
+ * The parts of Learn that are not a screen of their own, each with a switch in the console ("Learn settings", Features).
+ * Every one is off until staff turn it on, and the API refuses what is off. A lane adds an id on its own lines
+ * (docs/learn/launch/tp-all/SEAM.md); the console names it in `LearnFeatures.tsx`.
+ */
+export const LEARN_FEATURE_IDS = [
+  // ---- Lane A ----
+  "streakPanel",
+  "rewards",
+  "whatsNew",
+  // ---- Lane B ----
+  "leaderboard",
+  "discussion",
+  // ---- Lane C ----
+  "planWizard",
+  "taskBar",
+  // ---- Lane D ----
+  "publicProfile",
+  "smartLists",
+  // ---- Lane E ----
+  "reportProblem",
+  "outageCard",
+  "loginHistory",
+  // ---- Lane F ----
+  "contestRating",
+  "contestVirtual",
+  "contestOneList",
+  // ---- Lane G ----
+  "moduleQuizzes",
+  // ---- Lane H ----
+  "landing",
+  // ---- end lanes ----
+] as const;
+
+export type LearnFeatureId = (typeof LEARN_FEATURE_IDS)[number];
+export type LearnFeatures = Readonly<Record<LearnFeatureId, boolean>>;
 
 /** On: shown and opens. Soon: shown with a "Soon" mark, its page says it is coming. Off: not shown; its address opens the home screen. */
 export const SCREEN_STATES = ["on", "soon", "off"] as const;
@@ -140,6 +192,7 @@ export interface LearnConfig {
   readonly video: { readonly hosts: readonly string[] };
   readonly peerSolutions: PeerSolutionState;
   readonly supportEmail: string | null;
+  readonly features: LearnFeatures;
 }
 
 /** The screens launch mode showed before this setting (web `launch.ts`, owner 30 Nov and 15 Dec 2026). */
@@ -198,6 +251,7 @@ export const DEFAULT_LEARN_CONFIG: LearnConfig = {
   // Built but off until the owner turns it on (DPDP: learners under 18; TP1 §17.2).
   peerSolutions: "off",
   supportEmail: null,
+  features: Object.fromEntries(LEARN_FEATURE_IDS.map((id) => [id, false])) as Record<LearnFeatureId, boolean>,
 };
 
 /** The bounds a saved setting is held to. */
@@ -239,7 +293,7 @@ const whole = (value: unknown, min: number, max: number): number | null =>
 const text = (value: unknown, max: number, min = 1): string | null =>
   typeof value === "string" && value.trim().length >= min && value.length <= max && value === value.trim() ? value : null;
 
-type TP1Key = "reading" | "levelNames" | "patterns" | "promos" | "popularTopics" | "video" | "peerSolutions" | "supportEmail";
+type TP1Key = "reading" | "levelNames" | "patterns" | "promos" | "popularTopics" | "video" | "peerSolutions" | "supportEmail" | "features";
 type Reader<K extends TP1Key> = (value: unknown, problems: string[]) => LearnConfig[K] | null;
 
 const L = LEARN_CONFIG_LIMITS;
@@ -368,6 +422,21 @@ const readSupportEmail: Reader<"supportEmail"> = (value, problems) => {
   return null;
 };
 
+/** A feature the setting does not name (one added since it was saved) is off; one Learn no longer has is dropped. */
+const readFeatures: Reader<"features"> = (value, problems) => {
+  if (!isRecord(value)) {
+    problems.push("features: each on or off");
+    return null;
+  }
+  const out: Record<string, boolean> = {};
+  for (const id of LEARN_FEATURE_IDS) {
+    const on = value[id];
+    if (on !== undefined && typeof on !== "boolean") problems.push(`features.${id}: on or off`);
+    out[id] = on === true;
+  }
+  return out as Record<LearnFeatureId, boolean>;
+};
+
 const TP1_READERS: { readonly [K in TP1Key]: Reader<K> } = {
   reading: readReading,
   levelNames: readLevelNames,
@@ -377,6 +446,7 @@ const TP1_READERS: { readonly [K in TP1Key]: Reader<K> } = {
   video: readVideo,
   peerSolutions: readPeerSolutions,
   supportEmail: readSupportEmail,
+  features: readFeatures,
 };
 
 /**
@@ -471,6 +541,9 @@ export function normalizeLearnConfig(input: unknown): LearnConfig {
     ...readTP1(input, []),
   };
 }
+
+/** Whether a feature is on for this site (`features`). */
+export const featureOn = (config: Pick<LearnConfig, "features">, id: LearnFeatureId): boolean => config.features[id];
 
 /** A problem's level in Learn's words (`levelNames`). */
 export const levelName = (difficulty: "easy" | "medium" | "hard", config: Pick<LearnConfig, "levelNames">): string => config.levelNames[difficulty];

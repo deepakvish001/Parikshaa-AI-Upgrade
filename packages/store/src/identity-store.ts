@@ -26,9 +26,13 @@ export type StaffRole =
   | "hiring_manager"
   // Learn content (migration 0076, F4 §3.8): writes drafts; reviews and publishes them.
   | "content_editor"
-  | "content_reviewer";
-/** An integration is never the owner, nor a job's hiring manager or a content reviewer, which are people. */
-export type ApiKeyRole = Exclude<StaffRole, "owner" | "hiring_manager" | "content_reviewer">;
+  | "content_reviewer"
+  // Learn's service desk (docs/learn/ADMIN-PANEL.md §1): sends rewards; moderates what learners write; answers reports.
+  | "finance"
+  | "moderator"
+  | "support";
+/** An integration is never the owner, nor a job's hiring manager, a content reviewer or Learn's service desk, which are people. */
+export type ApiKeyRole = Exclude<StaffRole, "owner" | "hiring_manager" | "content_reviewer" | "finance" | "moderator" | "support">;
 
 /** What an organisation is: a college examining its students, or a company hiring. */
 export type OrganisationKind = "institution" | "company";

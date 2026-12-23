@@ -139,7 +139,7 @@ async function main(): Promise<void> {
   const learnMediaPurge = mediaPurgeFromEnv(process.env);
   if (learnMediaPurge === null) process.stderr.write("No CDN purge (VERCEL_PURGE_TOKEN, VERCEL_PROJECT_ID): Learn's pictures are not kept by the CDN\n");
 
-  const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, contentUploads, contests } = assemble({
+  const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, contentUploads, contests, learnLanes } = assemble({
     blobs,
     testBlobs,
     requireTestStorage,
@@ -263,7 +263,9 @@ async function main(): Promise<void> {
         .then((deleted) => (deleted > 0 ? app.log.info({ deleted }, "erased attempts' photos deleted from storage") : undefined))
         .then(() => candidates.sweep())
         .then((swept) => (swept.warned + swept.erased > 0 ? app.log.info({ warned: swept.warned, erased: swept.erased }, "unused candidate accounts") : undefined))
-        .catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "retention sweep failed"));
+        .catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "retention sweep failed"))
+        // Learn's lanes keep themselves tidy (learn-lanes.ts), whatever happened above; each logs its own failure.
+        .then(() => learnLanes.sweep());
     retaining = setInterval(sweep, 60 * 60 * 1000);
     setTimeout(sweep, 60_000).unref();
   }

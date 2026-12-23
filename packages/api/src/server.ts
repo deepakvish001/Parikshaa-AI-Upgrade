@@ -56,6 +56,7 @@ import { registerLearnAnnouncementRoutes } from "./learn-announcement-routes.js"
 import type { LearnCatalog } from "./learn-catalog.js";
 import { registerLearnCatalogRoutes } from "./learn-catalog-routes.js";
 import { registerLearnEngageRoutes } from "./learn-engage-routes.js";
+import { registerLearnLaneRoutes, type LearnLanes } from "./learn-lanes.js";
 import type { LearnSearch } from "./learn-search.js";
 import { registerLearnSearchRoutes } from "./learn-search-routes.js";
 import type { LearnHome } from "./learn-home.js";
@@ -232,6 +233,8 @@ export interface ServerOptions {
   readonly learnHome?: LearnHome;
   /** The console's content manager and picture library (P17, P26, P28, P29a). */
   readonly contentManager?: ContentManager;
+  /** TP2 to TP8's services (docs/learn/launch/tp-all/SEAM.md), each lane's routes in its own file. Needs `practice`. */
+  readonly learnLanes?: LearnLanes;
   // ---- TP1 L1 ----
   // ---- end L1 ----
   // ---- TP1 L4a ----
@@ -1590,6 +1593,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       if (learnSettings !== undefined) registerLearnEngageRoutes(routes, { practice: options.practice, settings: (orgId) => learnSettings.config(orgId), staff, bearer });
       if (options.learnSearch !== undefined) registerLearnSearchRoutes(routes, { practice: options.practice, search: options.learnSearch, bearer });
       if (options.learnHome !== undefined) registerLearnHomeRoutes(routes, { practice: options.practice, home: options.learnHome });
+      if (options.learnLanes !== undefined) registerLearnLaneRoutes(routes, options.learnLanes, { staff, bearer, throttle });
       if (options.prepCampus !== undefined) registerPrepCampusRoutes(routes, { campus: options.prepCampus, service, staff });
       if (options.prepCommunity !== undefined) registerPrepCommunityRoutes(routes, { practice: options.practice, community: options.prepCommunity, packs: options.starterPacks, service, staff, bearer });
       if (options.contentUploads !== undefined) registerContentRoutes(routes, { uploads: options.contentUploads, service, staff });

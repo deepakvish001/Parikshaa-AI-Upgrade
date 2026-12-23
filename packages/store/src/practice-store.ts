@@ -6,6 +6,7 @@ import { enqueue } from "./outbox-store.js";
 import type { SqlExecutor, TransactionSettings } from "./sql.js";
 import { readTranslations, storedTranslations, translationsOf, type Translations } from "./translations.js";
 import { VisualStore } from "./visual-store.js";
+import { learnerDataParts } from "./learner-data.js";
 import { LearnReactionStore } from "./learn-reaction-store.js";
 import { PeerSolutionStore } from "./peer-solution-store.js";
 
@@ -768,6 +769,8 @@ export class PracticeStore {
       await tx.query(`DELETE FROM prep_targets WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       await tx.query(`UPDATE prep_store_orders SET address = '' WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       await tx.query(`UPDATE prep_experiences SET author_name = 'Anonymous' WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
+      // What TP2 to TP8's tables keep of them, each by its own store (learner-data.ts).
+      for (const part of learnerDataParts()) await part.erase(tx, orgId, learnerId);
     }, { "parikshaa.org_id": orgId, "parikshaa.actor": "staff", "parikshaa.attempt_id": "", "parikshaa.learner_id": "" });
   }
 

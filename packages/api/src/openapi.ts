@@ -47,6 +47,7 @@ import { buildServer } from "./server.js";
 import { LearnSettings } from "./learn-settings.js";
 import { LearnAnnouncements } from "./learn-announcements.js";
 import { LearnCatalog } from "./learn-catalog.js";
+import { createLearnLanes } from "./learn-lanes.js";
 import { LearnSearch } from "./learn-search.js";
 import { LearnHome } from "./learn-home.js";
 import { ContentManager } from "./content-manager.js";
@@ -186,6 +187,21 @@ export async function specDocument(): Promise<Record<string, unknown>> {
     learnSearch: new LearnSearch({ store: new LearnSearchStore(unusable) }),
     learnHome: new LearnHome({ store: new LearnCountsStore(unusable), settings: async () => DEFAULT_LEARN_CONFIG }),
     contentManager: new ContentManager({ store: new ContentStore(unusable) }),
+    learnLanes: createLearnLanes({
+      sql: unusable,
+      practice,
+      prep: new PrepService({ practice: new PracticeStore(unusable), store: new PrepStore(unusable) }),
+      plus: new PrepPlus({ store: new PrepPlusStore(unusable), practice: new PracticeStore(unusable) }),
+      community: new PrepCommunity({ practice: new PracticeStore(unusable), prep: new PrepStore(unusable), store: new PrepCommunityStore(unusable) }),
+      service,
+      identity,
+      contests: null,
+      settings: async () => DEFAULT_LEARN_CONFIG,
+      secret: "x".repeat(40),
+      publicUrl: "https://example.invalid",
+      now: () => 0,
+      warn: () => undefined,
+    }),
     // ---- TP1 L1 ----
     // ---- end L1 ----
     // ---- TP1 L4a ----

@@ -1,7 +1,7 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, RawReplyDefaultExpression, RawRequestDefaultExpression, RawServerDefault } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { LEARN_SCREEN_IDS, PEER_SOLUTION_STATES, PROMO_COUNTS, SCREEN_STATES } from "@parikshaa/core";
+import { LEARN_FEATURE_IDS, LEARN_SCREEN_IDS, PEER_SOLUTION_STATES, PROMO_COUNTS, SCREEN_STATES, type LearnFeatureId } from "@parikshaa/core";
 import { LearnSettingsChanged } from "@parikshaa/store";
 import { LEARN_CONFIG_CACHE_MS, type LearnSettings } from "./learn-settings.js";
 import type { PracticeService } from "./practice.js";
@@ -74,6 +74,9 @@ export const learnConfigSchema = z.object({
   video: z.object({ hosts: z.array(z.string()).readonly() }).describe("Hosts a video may play from inside Learn; others open as a link."),
   peerSolutions: z.enum(PEER_SOLUTION_STATES).describe("Whether learners may list their accepted code for others."),
   supportEmail: z.string().nullable().describe("Where Report a mistake writes; null hides it."),
+  features: z
+    .object(Object.fromEntries(LEARN_FEATURE_IDS.map((id) => [id, z.boolean()])) as Record<LearnFeatureId, z.ZodBoolean>)
+    .describe("The parts of Learn that are not a screen of their own; each off until staff turn it on, and refused by the API while off."),
 });
 
 const staffView = z.object({

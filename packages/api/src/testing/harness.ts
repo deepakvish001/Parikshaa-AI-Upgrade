@@ -94,6 +94,7 @@ import { PrepService } from "../prep.js";
 import { LearnSettings } from "../learn-settings.js";
 import { LearnAnnouncements } from "../learn-announcements.js";
 import { LearnCatalog } from "../learn-catalog.js";
+import { createLearnLanes, type LearnLanes } from "../learn-lanes.js";
 import { LearnSearch } from "../learn-search.js";
 import { LearnHome } from "../learn-home.js";
 import { ContentManager } from "../content-manager.js";
@@ -192,6 +193,8 @@ export interface Wiring {
   readonly contentUploads: ContentUploads;
   /** A proctored contest's services as the server has them (contest-wiring.ts): a test can tick their sweep. */
   readonly contests: ContestServices;
+  /** TP2 to TP8's services, as assemble.ts builds them. */
+  readonly learnLanes: LearnLanes;
 }
 
 export async function wire(
@@ -564,6 +567,10 @@ export async function wire(
     boardChangedMs: 0,
     warn: (line) => app.log.warn(line),
   });
+  const learnLanes = createLearnLanes({
+    sql, practice, prep: prepService, plus: prepPlus, community: prepCommunity, service, identity, contests,
+    settings: (orgId) => learnSettings.config(orgId), secret: TOKEN_SECRET, publicUrl: PUBLIC_URL, now: options.now ?? (() => Date.now()), warn: (line) => app.log.warn(line),
+  });
   const app = buildServer({
     service,
     invitations,
@@ -642,6 +649,7 @@ export async function wire(
     learnSearch: new LearnSearch({ store: new LearnSearchStore(sql) }),
     learnHome: new LearnHome({ store: new LearnCountsStore(sql), settings: (orgId) => learnSettings.config(orgId) }),
     contentManager: new ContentManager({ store: new ContentStore(sql) }),
+    learnLanes,
     prepCampus,
     prepPlus: {
       plus: prepPlus,
@@ -660,6 +668,7 @@ export async function wire(
   });
   await app.ready();
   return {
+    learnLanes,
     starterPacks,
     store,
     identity,

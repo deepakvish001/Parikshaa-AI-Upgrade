@@ -42,6 +42,7 @@ import {
   type VisualAnswer,
 } from "./content-view.js";
 import { editorialPrograms } from "./editorial-code.js";
+import type { LearnerStep } from "./learn-lane-base.js";
 import { PracticeError, istDay, slugOf, streaks, type People, type ReadingOptions } from "./practice.js";
 import { addDays, countStudyDays, daysBetween, generatePlan, reschedule, review, studyDays, type PlanItem } from "./prep-plan.js";
 import type { PrepPlus } from "./prep-plus.js";
@@ -190,6 +191,9 @@ export class PrepService {
   readonly #media: LearnMedia | null;
   /** Learn's settings (0097), read for the site's rules. */
   readonly #learnConfig: (orgId: OrgId) => Promise<LearnConfig>;
+
+  /** Told what a learner finishes (learn-lanes.ts), until `useSteps`: nobody. */
+  #steps: ((step: LearnerStep) => Promise<void>) | null = null;
 
   constructor(options: {
     practice: PracticeStore;
@@ -616,7 +620,16 @@ export class PrepService {
     if (!first) return NONE;
     const rewards = [await this.#pay(site, learner, "lesson", (await this.#rules(site)).coins.lesson, `lesson:${lesson.id}`)];
     rewards.push(...(await this.#milestones(site, learner)));
+    await this.#steps?.({ kind: "lesson", site, learner, refId: lesson.id, first: true, at: new Date(this.#now()) });
     return merge(rewards);
+  }
+
+  /**
+   * Who is told what a learner finishes: the streak, the badges, the leaderboard, the plan (learn-lanes.ts, which
+   * catches what they throw).
+   */
+  useSteps(told: (step: LearnerStep) => Promise<void>): void {
+    this.#steps = told;
   }
 
   // --- rewards ------------------------------------------------------------------------------------
@@ -666,7 +679,11 @@ export class PrepService {
     const problem = await this.#practice.problemBySlug(practiceStaff(site.orgId), problemSlug);
     if (problem === null) return NONE;
     await this.#store.completeItem(scope, problem.id, new Date(this.#now()));
-    if (!verdict.firstSolve) return NONE;
+    const step = { kind: "solve", site, learner, refId: problem.id, question: problem.question.kind, difficulty: problem.difficulty, at: new Date(this.#now()) } as const;
+    if (!verdict.firstSolve) {
+      await this.#steps?.({ ...step, first: false });
+      return NONE;
+    }
     const today = this.#today();
     await this.#store.addCard(scope, problem.id, addDays(today, 1));
     // Solved after the tutor gave the worked solution: half the coins.
@@ -678,6 +695,7 @@ export class PrepService {
     const [potd] = await this.#store.potd(scope, today, today);
     if (potd?.problemId === problem.id) rewards.push(await this.#pay(site, learner, "potd", coins.potd, `potd:${today}`));
     rewards.push(...(await this.#milestones(site, learner)));
+    await this.#steps?.({ ...step, first: true, potd: potd?.problemId === problem.id });
     return merge(rewards);
   }
 
