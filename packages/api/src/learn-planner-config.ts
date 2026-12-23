@@ -1,0 +1,102 @@
+import { z } from "zod";
+import { CODE_LANGS, DEFAULT_PLANNER_CONFIG, PLAN_STEPS, PLANNER_LIMITS as L, plannerConfigProblems, type PlanDraft, type PlannerConfig } from "@parikshaa/core";
+
+/** The planner's shapes as the API checks them (TP3; core learn-planner.ts has what each part means). */
+
+export const slugId = z.string().regex(/^[a-z0-9][a-z0-9+-]{0,39}$/, "An id is small letters, digits and dashes");
+export const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((d) => !Number.isNaN(Date.parse(`${d}T00:00:00Z`)), "Not a date");
+const text = (max: number) => z.string().trim().max(max);
+const words = (max: number) => text(max).min(1);
+const difficulty = z.enum(["easy", "medium", "hard"]);
+const minutes = z.number().int().min(15).max(720);
+const offDays = z.array(z.number().int().min(0).max(6)).max(6).readonly();
+const pick = z.strictObject({ subject: slugId, level: slugId });
+
+export const levelSchema = z.strictObject({
+  id: slugId,
+  label: words(60),
+  hint: text(160),
+  from: z.number().int().min(1).max(500),
+  to: z.number().int().min(1).max(500).nullable(),
+  difficulties: z.array(difficulty).max(3).readonly(),
+  lessons: z.boolean(),
+  perModule: z.number().int().min(1).max(200).nullable(),
+  pace: z.number().int().min(50).max(200),
+});
+
+export const plannerConfigSchema = z.strictObject({
+  landing: z.strictObject({ headline: words(120), line: text(300), cta: words(40) }),
+  questions: z.array(z.strictObject({ id: slugId, text: words(160), options: z.array(z.strictObject({ id: slugId, label: words(60) })).min(1).max(L.options).readonly() })).max(L.questions).readonly(),
+  codeLangs: z.array(z.enum(CODE_LANGS)).min(1).max(CODE_LANGS.length).readonly(),
+  templates: z
+    .array(
+      z.strictObject({
+        id: slugId,
+        name: words(80),
+        blurb: text(200),
+        on: z.boolean(),
+        fits: z.array(z.string().max(90)).max(30).readonly(),
+        days: z.number().int().min(L.minDays).max(L.maxDays),
+        dailyMinutes: minutes,
+        weekendMinutes: minutes.nullable(),
+        offDays,
+        subjects: z.array(pick).min(1).max(L.subjects).readonly(),
+      }),
+    )
+    .max(L.templates)
+    .readonly(),
+  subjects: z
+    .array(
+      z.strictObject({
+        id: slugId,
+        name: words(80),
+        blurb: text(200),
+        on: z.boolean(),
+        recommended: z.boolean(),
+        source: z.strictObject({ type: z.enum(["sheet", "track"]), slug: z.string().regex(/^[a-z0-9][a-z0-9-]{0,79}$/, "A source is a sheet's or a track's address") }),
+        levels: z.array(levelSchema).min(1).max(L.levels).readonly(),
+      }),
+    )
+    .min(1)
+    .max(L.subjects)
+    .readonly(),
+  note: text(400),
+  breaks: z.strictObject({ on: z.boolean(), maxDays: z.number().int().min(1).max(60), perPlan: z.number().int().min(1).max(20) }),
+});
+
+export const planDraftSchema = z.strictObject({
+  answers: z.record(slugId, slugId).refine((a) => Object.keys(a).length <= L.questions, "Too many answers"),
+  template: slugId.nullable(),
+  codeLang: z.enum(CODE_LANGS).nullable(),
+  deadline: isoDay.nullable(),
+  subjects: z.array(pick).max(L.subjects).readonly(),
+  dailyMinutes: minutes,
+  weekendMinutes: minutes.nullable(),
+  offDays,
+  removed: z.array(z.string().regex(/^(lesson|problem|module):[a-z0-9][A-Za-z0-9:._+-]{0,180}$/)).max(L.removed).readonly(),
+  onlyFits: z.boolean(),
+});
+
+export const planStep = z.enum(PLAN_STEPS);
+
+const lines = (error: z.ZodError): string[] => error.issues.slice(0, 10).map((i) => `${i.path.join(".") || "setting"}: ${i.message}`);
+
+/** A setting a person sent: itself, or what is wrong with it. */
+export function checkPlannerConfig(input: unknown): { readonly config: PlannerConfig; readonly problems?: never } | { readonly problems: readonly string[]; readonly config?: never } {
+  const parsed = plannerConfigSchema.safeParse(input);
+  if (!parsed.success) return { problems: lines(parsed.error) };
+  const problems = plannerConfigProblems(parsed.data);
+  return problems.length > 0 ? { problems } : { config: parsed.data };
+}
+
+/** A stored setting; one that no longer fits this shape reads as the built-in default. */
+export const readPlannerConfig = (stored: unknown): PlannerConfig => {
+  const parsed = plannerConfigSchema.safeParse(stored);
+  return parsed.success ? parsed.data : DEFAULT_PLANNER_CONFIG;
+};
+
+/** A stored draft; null when it no longer fits this shape (the wizard starts again). */
+export const readPlanDraft = (stored: unknown): PlanDraft | null => {
+  const parsed = planDraftSchema.safeParse(stored);
+  return parsed.success ? parsed.data : null;
+};

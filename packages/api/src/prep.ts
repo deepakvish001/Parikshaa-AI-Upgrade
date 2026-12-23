@@ -1059,6 +1059,8 @@ export class PrepService {
     const scope = practiceLearner(site.orgId, learner.id);
     const plan = await this.#store.activePlan(scope);
     if (plan === null) throw new PracticeError("not_found", "There is no plan to change");
+    // The planner's own (learn-planner.ts): its subjects are not one track's, so laying a track out again would lose them.
+    if (plan.mode === "sprints") throw new PracticeError("invalid", "This plan is changed from its own page");
     const settings = this.#settings({
       deadline: change.deadline ?? plan.deadline,
       dailyMinutes: change.dailyMinutes ?? plan.dailyMinutes,
@@ -1098,7 +1100,9 @@ export class PrepService {
     if (plan === null) return null;
     const today = this.#today();
     let tasks = await this.#store.tasks(scope, plan.id);
-    const { moves } = reschedule(tasks, today, plan.dailyMinutes, plan.offDays, plan.weekendMinutes);
+    // The planner's plan keeps what was missed until the learner adjusts it or takes a break (learn-planner.ts); with the planner off, it moves on by itself as every plan did.
+    const waits = plan.mode === "sprints" && (await this.#rules(site)).features.planWizard;
+    const { moves } = waits ? { moves: [] } : reschedule(tasks, today, plan.dailyMinutes, plan.offDays, plan.weekendMinutes);
     if (moves.length > 0) {
       await this.#store.moveTasks(scope, moves);
       tasks = await this.#store.tasks(scope, plan.id);
@@ -1115,7 +1119,7 @@ export class PrepService {
     const todays = tasks.filter((t) => t.day === today);
     const current = todays[0]?.sprint ?? open[0]?.sprint ?? Math.max(0, ...tasks.map((t) => t.sprint));
     return {
-      track: { slug: track?.slug ?? "", title: track?.title ?? "Track" },
+      track: { slug: track?.slug ?? "", title: track?.title ?? (plan.mode === "sprints" ? plan.name : "Track") },
       level: plan.level,
       deadline: plan.deadline,
       dailyMinutes: plan.dailyMinutes,

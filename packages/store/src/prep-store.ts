@@ -185,7 +185,10 @@ export interface CoinEntry {
 export type PlanLevel = "beginner" | "intermediate" | "advanced";
 export interface Plan {
   readonly id: string;
-  readonly trackId: string;
+  /** "sprints": made by the planner (learn-planner-store.ts, migration 0103), from several subjects, so with no track. */
+  readonly mode: "track" | "sprints";
+  readonly name: string;
+  readonly trackId: string | null;
   readonly level: PlanLevel;
   readonly deadline: string;
   readonly dailyMinutes: number;
@@ -197,7 +200,7 @@ export interface Plan {
   readonly role: string | null;
   readonly createdAt: string;
 }
-export type PlanDraft = Omit<Plan, "id" | "createdAt" | "role"> & { readonly role?: string | null };
+export type PlanDraft = Omit<Plan, "id" | "createdAt" | "role" | "mode" | "name"> & { readonly role?: string | null };
 /** What a learner may change in a plan already running. */
 export type PlanSettings = Pick<Plan, "deadline" | "dailyMinutes" | "weekendMinutes" | "offDays">;
 
@@ -913,7 +916,9 @@ export class PrepStore {
     return scoped(this.#sql, scope, async (tx) => {
       const rows = await tx.query<{
         id: string;
-        track_id: string;
+        mode: "track" | "sprints";
+        name: string;
+        track_id: string | null;
         level: PlanLevel;
         deadline: string;
         daily_minutes: number;
@@ -923,7 +928,7 @@ export class PrepStore {
         role: string | null;
         created_at: string | Date;
       }>(
-        `SELECT id, track_id, level, to_char(deadline, 'YYYY-MM-DD') AS deadline, daily_minutes, weekend_minutes, off_days, goal, role, created_at
+        `SELECT id, mode, name, track_id, level, to_char(deadline, 'YYYY-MM-DD') AS deadline, daily_minutes, weekend_minutes, off_days, goal, role, created_at
            FROM prep_plans WHERE org_id = $1 AND learner_id = $2 AND status = 'active'`,
         [scope.orgId, own(scope)],
       );
@@ -932,6 +937,8 @@ export class PrepStore {
         ? null
         : {
             id: r.id,
+            mode: r.mode,
+            name: r.name,
             trackId: r.track_id,
             level: r.level,
             deadline: r.deadline,
