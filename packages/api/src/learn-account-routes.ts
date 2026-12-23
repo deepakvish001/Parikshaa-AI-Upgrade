@@ -1,8 +1,191 @@
+import type { FastifyReply } from "fastify";
+import { z } from "zod";
+import { PREFERENCE_FONT_SIZES, PREFERENCE_TAB_SIZES, SIGN_IN_METHODS, SIGN_IN_RETENTION_DAYS } from "@parikshaa/core";
 import type { LearnAccount } from "./learn-account.js";
-import type { LaneRouteDeps, LaneRoutes } from "./learn-lane-base.js";
+import { LANE_LEARNER, LANE_PRACTICE, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
+import { RateLimiter } from "./rate-limit.js";
+import * as S from "./schemas.js";
 
 /**
- * The account area (TP5): the learner's routes under `/practice/:site`, staff's under `/practice-admin`. Lane E's own file; `laneGuards`
- * (learn-lane-base.ts) has the site, the learner and the switches. None yet.
+ * The account area (TP5): the learner's routes under `/practice/:site`. Lane E's own file; `laneGuards`
+ * (learn-lane-base.ts) has the site, the learner and the switches. Each is behind the `account` screen, but for reading
+ * the preferences' own route, which is too: a device follows them only while the area is open.
  */
-export function registerLearnAccountRoutes(_routes: LaneRoutes, _deps: LaneRouteDeps, _lane: LearnAccount): void {}
+const numberOf = <const T extends readonly number[]>(values: T) => z.union(values.map((v) => z.literal(v)) as unknown as readonly [z.ZodLiteral<number>, z.ZodLiteral<number>, ...z.ZodLiteral<number>[]]);
+
+const preferences = z.strictObject({
+  theme: z.enum(["dark", "light"]).nullable(),
+  textLang: z.enum(["en", "hi-Latn"]).nullable(),
+  codeLang: z.enum(["cpp", "java"]).nullable(),
+  editor: z.strictObject({ fontSize: numberOf(PREFERENCE_FONT_SIZES), tabSize: numberOf(PREFERENCE_TAB_SIZES).nullable() }),
+  hideDifficulty: z.boolean(),
+  hideCompanies: z.boolean(),
+});
+const overview = z.object({ name: z.string(), email: z.string(), emailVerified: z.boolean(), createdAt: z.string(), hasPassword: z.boolean().describe("False for an account made with Google, which has none.") });
+const method = z.enum(SIGN_IN_METHODS);
+const sessionView = z.object({
+  id: z.string(),
+  current: z.boolean().describe("The session asking."),
+  startedAt: z.string(),
+  expiresAt: z.string(),
+  device: z.string().nullable().describe('A browser and system family, "Chrome on Windows"; null while the site keeps no sign-in history.'),
+  method: method.nullable(),
+});
+const signInView = z.object({
+  id: z.string(),
+  current: z.boolean(),
+  device: z.string(),
+  method,
+  at: z.string(),
+  end: z.enum(["active", "signed_out", "removed", "password_changed", "expired"]),
+  sameNetwork: z.boolean().nullable().describe("On the network this request came from; the address itself is never kept."),
+});
+const sessionId = z.object({ id: z.string().regex(/^[0-9a-f]{32}$/) });
+
+const tooMany = (reply: FastifyReply, seconds: number) => reply.header("retry-after", String(seconds)).code(429).send({ error: "too_many", message: "Try again a little later" });
+
+export function registerLearnAccountRoutes(routes: LaneRoutes, deps: LaneRouteDeps, lane: LearnAccount): void {
+  const guard = laneGuards(deps);
+  const { bearer, throttle } = deps;
+  // A download reads every table: three at once, then one in twenty minutes.
+  const exports = new RateLimiter({ perSecond: 1 / 1200, burst: 3 }, lane.base.now);
+  const saves = new RateLimiter({ perSecond: 1 / 2, burst: 30 }, lane.base.now);
+  /** Signed in, with the area on. */
+  const open = async (request: Parameters<typeof guard.signedIn>[0], reply: FastifyReply) => {
+    const who = await guard.signedIn(request, reply);
+    return who !== null && (await guard.screen(who.site.orgId, "account", reply)) ? { ...who, token: bearer(request)! } : null;
+  };
+
+  routes.get(
+    "/practice/:site/account",
+    { schema: { tags: LANE_PRACTICE, summary: "My account", security: LANE_LEARNER, params: laneSite, response: { 200: overview, ...laneRefusals } } },
+    async (request, reply) => {
+      const who = await open(request, reply);
+      if (who === null) return;
+      return reply.send(await lane.overview(who.learner));
+    },
+  );
+
+  routes.get(
+    "/practice/:site/account/preferences",
+    {
+      schema: { tags: LANE_PRACTICE, summary: "My preferences, the same on every device", description: "`updatedAt` null: none saved yet.", security: LANE_LEARNER, params: laneSite, response: { 200: z.object({ preferences, updatedAt: z.string().nullable() }), ...laneRefusals } },
+    },
+    async (request, reply) => {
+      const who = await open(request, reply);
+      if (who === null) return;
+      return reply.send(await lane.preferences(who.learner));
+    },
+  );
+
+  routes.put(
+    "/practice/:site/account/preferences",
+    { schema: { tags: LANE_PRACTICE, summary: "Save my preferences, whole", security: LANE_LEARNER, params: laneSite, body: preferences, response: { 200: z.object({ preferences, updatedAt: z.string() }), ...laneRefusals } } },
+    async (request, reply) => {
+      const who = await open(request, reply);
+      if (who === null) return;
+      const allowed = saves.take(who.learner.id);
+      if (!allowed.ok) return tooMany(reply, allowed.retryAfterSeconds);
+      return reply.send(await lane.savePreferences(who.learner, request.body));
+    },
+  );
+
+  routes.get(
+    "/practice/:site/account/sessions",
+    {
+      schema: {
+        tags: LANE_PRACTICE,
+        summary: "Where I am signed in",
+        description: `The open sessions. With the site's \`loginHistory\` feature on, also each one's device family and \`history\`: the sign-ins of the last ${SIGN_IN_RETENTION_DAYS} days. Never an address or a place.`,
+        security: LANE_LEARNER,
+        params: laneSite,
+        response: { 200: z.object({ sessions: z.array(sessionView).readonly(), history: z.array(signInView).readonly().nullable(), historyDays: z.number() }), ...laneRefusals },
+      },
+    },
+    async (request, reply) => {
+      const who = await open(request, reply);
+      if (who === null) return;
+      return reply.header("cache-control", "private, no-store").send({ ...(await lane.sessions(who.learner, who.token, request.ip)), historyDays: SIGN_IN_RETENTION_DAYS });
+    },
+  );
+
+  routes.delete(
+    "/practice/:site/account/sessions/:id",
+    { schema: { tags: LANE_PRACTICE, summary: "Sign out one of my sessions", security: LANE_LEARNER, params: laneSite.merge(sessionId), response: { 200: S.okResponse, ...laneRefusals } } },
+    async (request, reply) => {
+      const who = await open(request, reply);
+      if (who === null) return;
+      if (!(await lane.endSession(who.learner, request.params.id))) return reply.code(404).send({ error: "not_found", message: "That session has already ended" });
+      return reply.send({ ok: true });
+    },
+  );
+
+  routes.post(
+    "/practice/:site/account/sessions/end-others",
+    { schema: { tags: LANE_PRACTICE, summary: "Sign out everywhere but here", security: LANE_LEARNER, params: laneSite, response: { 200: z.object({ ended: z.number() }), ...laneRefusals } } },
+    async (request, reply) => {
+      const who = await open(request, reply);
+      if (who === null) return;
+      return reply.send({ ended: await lane.endOtherSessions(who.learner, who.token) });
+    },
+  );
+
+  routes.post(
+    "/practice/:site/account/password",
+    {
+      schema: {
+        tags: LANE_PRACTICE,
+        summary: "Change my password",
+        description: "With the current one. Every other session ends. 409 `no_password` for an account that signs in with Google; 403 `wrong_password`.",
+        security: LANE_LEARNER,
+        params: laneSite,
+        body: z.object({ current: z.string().min(1).max(200), next: z.string().min(1).max(200) }),
+        response: { 200: z.object({ ended: z.number().describe("Other sessions signed out.") }), ...laneRefusals },
+      },
+    },
+    async (request, reply) => {
+      const who = await open(request, reply);
+      if (who === null) return;
+      const key = `practice-password:${who.learner.id}`;
+      if (throttle.blocked("any", key)) return tooMany(reply, 900);
+      const done = await lane.changePassword(who.learner, who.token, request.body.current, request.body.next);
+      switch (done.kind) {
+        case "changed":
+          throttle.succeeded("any", key);
+          return reply.send({ ended: done.ended });
+        case "wrong":
+          throttle.failed("any", key);
+          // 403, not 401: the session is good, only the password is not.
+          return reply.code(403).send({ error: "wrong_password", message: "That is not your current password" });
+        case "weak":
+          return reply.code(422).send({ error: "weak_password", message: "A password is at least 12 characters" });
+        case "none":
+          return reply.code(409).send({ error: "no_password", message: "This account signs in with Google and has no password" });
+        case "again":
+          return reply.code(409).send({ error: "changed", message: "Your password was changed just now; sign in again" });
+      }
+    },
+  );
+
+  routes.get(
+    "/practice/:site/account/export",
+    {
+      schema: {
+        tags: LANE_PRACTICE,
+        summary: "Download everything this site keeps about me",
+        description: "One JSON document. Submissions: the newest 2,000. Three at once, then one in twenty minutes.",
+        security: LANE_LEARNER,
+        params: laneSite,
+        response: { 200: z.record(z.string(), z.unknown()), ...laneRefusals },
+      },
+    },
+    async (request, reply) => {
+      const who = await open(request, reply);
+      if (who === null) return;
+      const allowed = exports.take(who.learner.id);
+      if (!allowed.ok) return tooMany(reply, allowed.retryAfterSeconds);
+      const data = await lane.export(who.site, who.learner);
+      return reply.header("cache-control", "private, no-store").header("content-disposition", `attachment; filename="my-data-${who.site.slug}.json"`).send(data);
+    },
+  );
+}

@@ -1,6 +1,6 @@
 import { PGlite } from "@electric-sql/pglite";
 import type { OrgId } from "@parikshaa/core";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { HelpChanged, HelpSlugTaken, LEARN_HELP_DATA, LearnHelpStore, type HelpArticleDraft, type NewReport } from "./learn-help-store.js";
 import { migrate } from "./migrate.js";
 import { practiceLearner, practiceStaff } from "./practice-store.js";
@@ -18,10 +18,17 @@ const at = (minute: number) => new Date(Date.UTC(2026, 11, 23, 10, minute));
 const scope = (org: string, actor: string, learner = ""): TransactionSettings => ({ "parikshaa.org_id": org, "parikshaa.actor": actor, "parikshaa.attempt_id": "", "parikshaa.learner_id": learner });
 const report = (key: string, change: Partial<NewReport> = {}): NewReport => ({ clientKey: `key-${key}-0000`, kind: "other", ref: null, topic: "other", body: `Something is wrong ${key}`, device: null, ...change });
 
+/** Migrated once: each test starts from a copy. */
+let migrated: Blob;
+beforeAll(async () => {
+  const template = new PGlite();
+  await migrate(pgliteExecutor(template));
+  migrated = await template.dumpDataDir("none");
+  await template.close();
+}, 120_000);
 beforeEach(async () => {
-  db = new PGlite();
+  db = new PGlite({ loadDataDir: migrated });
   sql = pgliteExecutor(db);
-  await migrate(sql);
   await sql.exec(`
     INSERT INTO organisations (id, name) VALUES ('org-a', 'A'), ('org-b', 'B');
     INSERT INTO learners (id, org_id, email, name, password_hash) VALUES ('l-1', 'org-a', 'a@x.test', 'Asha', '!'), ('l-2', 'org-a', 'b@x.test', 'Bina', '!');
@@ -29,7 +36,7 @@ beforeEach(async () => {
   await db.exec("SET ROLE parikshaa_app");
   let n = 0;
   store = new LearnHelpStore(sql, { newId: () => `id-${String(++n).padStart(3, "0")}` });
-});
+}, 60_000);
 afterEach(() => db.close());
 
 describe("reports", () => {

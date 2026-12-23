@@ -44,6 +44,7 @@ export const EXPORT_TABLES: readonly ExportTable[] = [
   { key: "aiCredits", table: "prep_credits", columns: `t.delta, t.reason, t.created_at`, order: "t.created_at" },
   { key: "plus", table: "prep_plus", columns: `t.starts_at, t.ends_at, t.source`, order: "t.starts_at" },
   { key: "orders", table: "prep_orders", columns: `t.id, t.title, t.amount_paise, t.tax_paise, t.status, t.created_at, t.paid_at`, order: "t.created_at" },
+  { key: "coupons", table: "prep_coupons", columns: `t.code, t.kind, t.value, t.ends_at, t.created_at`, order: "t.created_at" },
   { key: "invoices", table: "prep_invoices", columns: `t.number, t.total_paise, t.document, t.issued_at`, order: "t.issued_at" },
   { key: "creditNotes", table: "prep_credit_notes", columns: `t.number, t.total_paise, t.document, t.issued_at`, order: "t.issued_at" },
   { key: "rewards", table: "prep_store_orders", columns: `t.title, t.price_coins, t.address, t.status, t.created_at`, order: "t.created_at" },

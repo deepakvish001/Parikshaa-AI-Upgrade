@@ -330,7 +330,7 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
     async (request, reply) => {
       await siteOf(request);
       if (!signups.take(request.ip).ok) return tooMany(reply);
-      const created = await practice.signUp(request.params.site, request.body);
+      const created = await practice.signUp(request.params.site, request.body, { method: "signup", userAgent: request.headers["user-agent"], address: request.ip });
       await identity?.sendVerification(created.learner);
       return reply.code(201).send(created);
     },
@@ -352,7 +352,7 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       await siteOf(request);
       const account = `practice:${request.params.site}:${request.body.email}`;
       if (throttle.blocked(request.ip, account)) return tooMany(reply);
-      const result = await practice.signIn(request.params.site, request.body.email, request.body.password);
+      const result = await practice.signIn(request.params.site, request.body.email, request.body.password, { method: "password", userAgent: request.headers["user-agent"], address: request.ip });
       if (result === null) {
         throttle.failed(request.ip, account);
         return reply.code(401).send({ error: "sign_in_failed", message: "That email and password do not match an account here" });

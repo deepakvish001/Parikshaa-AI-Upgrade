@@ -1,6 +1,6 @@
 import { PGlite } from "@electric-sql/pglite";
 import { DEFAULT_PREFERENCES, type OrgId } from "@parikshaa/core";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { LEARN_ACCOUNT_DATA, LearnAccountStore } from "./learn-account-store.js";
 import { EXPORT_LEFT_OUT, EXPORT_TABLES, exportLearner } from "./learn-export-store.js";
 import { migrate } from "./migrate.js";
@@ -16,10 +16,17 @@ const NOW = new Date("2026-12-23T10:00:00Z");
 const days = (n: number) => new Date(NOW.getTime() - n * 86_400_000);
 const scope = (org: string, actor: string, learner = ""): TransactionSettings => ({ "parikshaa.org_id": org, "parikshaa.actor": actor, "parikshaa.attempt_id": "", "parikshaa.learner_id": learner });
 
+/** Migrated once: each test starts from a copy. */
+let migrated: Blob;
+beforeAll(async () => {
+  const template = new PGlite();
+  await migrate(pgliteExecutor(template));
+  migrated = await template.dumpDataDir("none");
+  await template.close();
+}, 120_000);
 beforeEach(async () => {
-  db = new PGlite();
+  db = new PGlite({ loadDataDir: migrated });
   sql = pgliteExecutor(db);
-  await migrate(sql);
   await sql.exec(`
     INSERT INTO organisations (id, name) VALUES ('org-a', 'A'), ('org-b', 'B');
     INSERT INTO learners (id, org_id, email, name, password_hash) VALUES ('l-1', 'org-a', 'a@x.test', 'Asha', 'hash-1'), ('l-2', 'org-a', 'b@x.test', 'Bina', '!');
@@ -27,7 +34,7 @@ beforeEach(async () => {
   `);
   await db.exec("SET ROLE parikshaa_app");
   store = new LearnAccountStore(sql);
-});
+}, 60_000);
 afterEach(() => db.close());
 
 const signIn = (id: string, learner: string, at: Date) => store.recordSignIn(A, learner, { id: `session-${id}-0000000`, method: "password", device: "Chrome on Windows", networkHash: "abcdef012345", at });

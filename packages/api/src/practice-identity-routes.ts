@@ -158,7 +158,7 @@ export function registerPracticeIdentityRoutes(routes: Routes, deps: PracticeIde
       const { code, state } = request.query;
       if (code === undefined || state === undefined) return reply.redirect(`/practice/${site.slug}?signin_error=sign_in_failed`, 302);
       try {
-        const session = await identity.googleCallback(site, code, state);
+        const session = await identity.googleCallback(site, code, state, { userAgent: request.headers["user-agent"], address: request.ip });
         return reply.redirect(`/practice/${site.slug}#session=${encodeURIComponent(session.token)}`, 302);
       } catch (error) {
         if (error instanceof PracticeError) return reply.redirect(`/practice/${site.slug}?signin_error=sign_in_failed`, 302);
