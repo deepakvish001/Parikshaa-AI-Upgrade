@@ -3,6 +3,7 @@ import type { EditorView } from "@codemirror/view";
 import type { RunOutcome } from "../api.ts";
 import type { Verdict } from "../practice/client.ts";
 import { useLearn } from "./context.tsx";
+import { FONT_SIZES, TAB_SIZES } from "./editor-sizes.ts";
 import { icon } from "./icons.tsx";
 import { fill } from "./text.ts";
 
@@ -257,7 +258,7 @@ export interface EditorSettings {
   readonly tabSize?: number;
 }
 
-export const FONT_SIZES = [12, 13, 14, 15, 16, 18, 20] as const;
+export { FONT_SIZES, TAB_SIZES };
 
 /**
  * The indent the code already uses, when the learner left "Tab size" on "Follow the code": the smallest of 2, 4 or 8
@@ -273,7 +274,6 @@ export function indentOf(source: string): number {
   }
   return unit === 0 ? 4 : unit;
 }
-export const TAB_SIZES = [2, 4, 8] as const;
 const settingsKey = "parikshaa.learn.editor";
 
 function loadSettings(): EditorSettings {

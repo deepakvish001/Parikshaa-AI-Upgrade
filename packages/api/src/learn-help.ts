@@ -111,6 +111,7 @@ export class LearnHelp implements LaneService {
       title: said(article.title, lang),
       body: said(article.body, lang),
       textLanguage: inHinglish ? ("hi-Latn" as const) : ("en" as const),
+      textLanguages: article.body.hg.trim() === "" ? (["en"] as const) : (["en", "hi-Latn"] as const),
       category: { slug: category?.slug ?? "", title: category === undefined ? "" : said(category.title, lang) },
       updatedAt: article.updatedAt,
       more: articles.filter((a) => a.categoryId === article.categoryId && a.id !== article.id).slice(0, 5).map((a) => ({ slug: a.slug, title: said(a.title, lang) })),

@@ -11,7 +11,7 @@ import { ChoiceField, statementBody } from "./choice.tsx";
 import { ScreenLink, useLearn, type SahayakAbout } from "./context.tsx";
 import { Failed, Loading, Offline, SoonTag, useAiSoon, useLearnConfig, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
 import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, Sparkles, Table2, Users } from "./icons.tsx";
-import { forLanguage, type CodeLang } from "./code-language.ts";
+import { chosenCodeLang, forLanguage, type CodeLang } from "./code-language.ts";
 import { codeLangOf } from "./catalog-id.ts";
 import { courseFromAddress } from "./launch.ts";
 import { problemReturnPath, sequenceFromAddress } from "./sequence.ts";
@@ -404,7 +404,7 @@ function Loaded({
   const tabs = useCodeTabs(site, problem.slug);
   const value = tabs.value;
   const change = tabs.change;
-  const preferred = useCourseLang();
+  const preferred = useCourseLang() ?? chosenCodeLang();
   // "Fail kyun? Poochho": Sahayak opens on the learner's last verdict, until its pane closes.
   const [why, setWhy] = useState(false);
   const open = { ...panes.open, ai };
@@ -779,7 +779,7 @@ function Hints({ problem }: { readonly problem: Problem }) {
   const id = useId();
   const tutor = useTutor(problem.slug, signedIn && problem.contest === null);
   const soon = useAiSoon();
-  const preferred = useCourseLang();
+  const preferred = useCourseLang() ?? chosenCodeLang();
   const hint = useMutation({
     mutationFn: (): Promise<TutorAnswer> => {
       const draft = readCodeAnswer(loadDraft(site, problem.slug), problem.question.kind === "code" ? (problem.question as CandidateCodeQuestion) : CODELESS, preferred);

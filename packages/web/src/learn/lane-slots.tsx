@@ -20,6 +20,7 @@ const TaskBar = lazy(() => import("./task-bar.tsx").then((m) => ({ default: m.Ta
 const ExperiencesCard = lazy(() => import("./experiences-card.tsx").then((m) => ({ default: m.ExperiencesCard })));
 // ---- Lane E ----
 const OutageCard = lazy(() => import("./outage-card.tsx").then((m) => ({ default: m.OutageCard })));
+const PrefsSync = lazy(() => import("./prefs-sync.tsx").then((m) => ({ default: m.PrefsSync })));
 const ReportProblem = lazy(() => import("./report-problem.tsx").then((m) => ({ default: m.ReportProblem })));
 // ---- Lane G ----
 const ModuleQuiz = lazy(() => import("./module-quiz.tsx").then((m) => ({ default: m.ModuleQuiz })));
@@ -40,6 +41,7 @@ export function ShellSlot(): ReactNode {
   const c = useSettings();
   return slot(
     c.features.outageCard ? <OutageCard key="e" /> : null, // Lane E
+    screenOn(c, "account") ? <PrefsSync key="ep" /> : null, // Lane E
     c.features.whatsNew ? <WhatsNew key="a" /> : null, // Lane A
   );
 }
@@ -66,6 +68,7 @@ export function WorkTopSlot(about: SlotAbout): ReactNode {
   const c = useSettings();
   return slot(
     c.features.taskBar ? <TaskBar key="c" {...about} /> : null, // Lane C
+    screenOn(c, "account") ? <PrefsSync key="ep" /> : null, // Lane E
   );
 }
 

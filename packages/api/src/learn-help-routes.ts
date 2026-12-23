@@ -52,6 +52,7 @@ const helpPage = z.object({
   title: z.string(),
   body: z.string().describe("Markdown."),
   textLanguage: z.enum(["en", "hi-Latn"]),
+  textLanguages: z.array(z.enum(["en", "hi-Latn"])).readonly(),
   category: z.object({ slug: z.string(), title: z.string() }),
   updatedAt: z.string(),
   more: z.array(z.object({ slug: z.string(), title: z.string() })).readonly(),

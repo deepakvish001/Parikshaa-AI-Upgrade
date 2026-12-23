@@ -76,7 +76,7 @@ describe("the lanes' screens", () => {
     await waitFor(() => expect(within(nav).getByRole("link", { name: /Aarav Sharma/ })).toHaveAttribute("href", "/practice/demo/account"));
     await userEvent.click(screen.getByRole("button", { name: "More options" }));
     await userEvent.click(within(screen.getByRole("menu")).getByRole("menuitem", { name: "Help" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Help" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "How can we help?" })).toBeInTheDocument();
   });
 });
 
