@@ -26,6 +26,9 @@ const ROLE_HELP: Record<StaffRole, string> = {
   hiring_manager: "Reviews and decides on the jobs they manage, and nothing else",
   content_editor: "Writes Learn content: uploads bundles and saves drafts, which learners see only once a reviewer publishes them",
   content_reviewer: "Reviews, publishes and takes down Learn content, with two-step sign-in; nothing of exams or hiring",
+  finance: "Approves and sends the rewards learners claim on Learn, with two-step sign-in, and nothing else",
+  moderator: "Hides and answers what learners write on Learn, with two-step sign-in, and nothing else",
+  support: "Answers learners' reports and writes Learn's help pages, with two-step sign-in, and nothing else",
 };
 const ROLE_WORDS: Record<StaffRole, string> = {
   owner: "Owner",
@@ -37,11 +40,15 @@ const ROLE_WORDS: Record<StaffRole, string> = {
   hiring_manager: "Hiring manager",
   content_editor: "Content editor",
   content_reviewer: "Content reviewer",
+  finance: "Finance",
+  moderator: "Moderator",
+  support: "Support",
 };
 
 const ROLES = Object.keys(ROLE_HELP) as StaffRole[];
-// Reviewing and publishing Learn content are a person's decisions: no key is a content reviewer (D31).
-const KEY_ROLES = ROLES.filter((r): r is ApiKeyRole => r !== "owner" && r !== "hiring_manager" && r !== "content_reviewer");
+// Reviewing and publishing Learn content are a person's decisions (D31), and so is what a learner is told or sent.
+const PEOPLE_ONLY: ReadonlySet<StaffRole> = new Set(["owner", "hiring_manager", "content_reviewer", "finance", "moderator", "support"]);
+const KEY_ROLES = ROLES.filter((r): r is ApiKeyRole => !PEOPLE_ONLY.has(r));
 /** What a key of each role may do, where it differs from a person's. */
 const KEY_HELP: Partial<Record<ApiKeyRole, string>> = {
   author: "Writes exams and starts attempts; changes no Learn content",

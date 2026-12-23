@@ -68,9 +68,13 @@ export type StaffRole =
   | "hiring_manager"
   // Learn content (F4 §3.8): writes drafts; reviews and publishes them.
   | "content_editor"
-  | "content_reviewer";
-/** A key is never an owner, a job's hiring manager or a content reviewer: those are people. */
-export type ApiKeyRole = Exclude<StaffRole, "owner" | "hiring_manager" | "content_reviewer">;
+  | "content_reviewer"
+  // Learn's service desk (docs/learn/ADMIN-PANEL.md §1).
+  | "finance"
+  | "moderator"
+  | "support";
+/** A key is never an owner, a job's hiring manager, a content reviewer or Learn's service desk: those are people. */
+export type ApiKeyRole = Exclude<StaffRole, "owner" | "hiring_manager" | "content_reviewer" | "finance" | "moderator" | "support">;
 
 export interface StaffUser {
   readonly id: string;

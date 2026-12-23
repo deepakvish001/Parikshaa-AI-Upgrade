@@ -17,7 +17,8 @@ import { CoinStore, Companies, Experiences, StarterPacks, Stories } from "./Comm
 import { Lessons, PlusAdmin, ProblemOfTheDay, Tracks, TutorEvals } from "./PrepAdmin.tsx";
 // Learn's button, card and eyebrow, in this lazy chunk only (TUF-PARITY-PLAN §3 Step 2).
 import "./learn-kit.css";
-import { CONTENT_TABS, groupTabs, LEARN_GROUPS, tabAllowed, tabShown, type LearnGroup, type PracticeTab, type PracticeTabCan, type PracticeTabShown } from "../learn-nav.ts";
+import { LanePage, type DeskCan } from "./lane-tabs.tsx";
+import { CONTENT_TABS, groupTabs, isLaneTab, LANE_TABS, LEARN_GROUPS, tabAllowed, tabShown, type LearnGroup, type LaneTab, type PracticeTab, type PracticeTabCan, type PracticeTabShown } from "../learn-nav.ts";
 import type { ContentRef } from "./Content.tsx";
 
 // Coupons and sales are a manager's, and seldom opened: a chunk of their own.
@@ -73,13 +74,15 @@ export interface PracticeCan {
   readonly bank: boolean;
   /** Learn content: problems, tracks, lessons, uploads and the problem of the day (P06). */
   readonly content: ContentCan;
+  /** The service desk's steps: moderation, rewards, support. Absent: none is given. */
+  readonly desk?: DeskCan;
 }
 
 const failure = (error: unknown, fallback: string) =>
   error instanceof ConsoleError ? (error.detail ?? (error.problems[0]?.message ?? fallback)) : fallback;
 
 // Every page in one strip, where no group is chosen (the panel on its own, in tests and the gallery).
-const ALL: readonly Tab[] = ["site", "learn", "announcements", "analytics", "problems", "tracks", "lessons", "upload", "potd", "items", "catalog", "pictures", "solutions", "plus", "evals", "sales", "campus", "companies", "experiences", "stories", "store", "contests", "learners", "discussion"];
+const ALL: readonly Tab[] = ["site", "learn", "announcements", "analytics", "problems", "tracks", "lessons", "upload", "potd", "items", "catalog", "pictures", "solutions", "plus", "evals", "sales", "campus", "companies", "experiences", "stories", "store", "contests", "learners", "discussion", ...(Object.keys(LANE_TABS) as LaneTab[])];
 
 /** Where the content manager's tab is: its list, an item, or an item's editor (`item` null: a new one). */
 type ContentAt = null | { readonly view: "item"; readonly item: ContentRef } | { readonly view: "edit"; readonly item: ContentRef | null };
@@ -106,6 +109,9 @@ export function PracticePanel({
     manage: can.manage,
     learners: can.readLearners,
     review: (can.content.review ?? "no") !== "no",
+    moderate: (can.desk?.moderate ?? "no") !== "no",
+    fulfil: (can.desk?.fulfil ?? "no") !== "no",
+    support: (can.desk?.support ?? "no") !== "no",
   };
   // Peer solutions show to their moderators while Learn's settings let learners list them. Those settings are read with
   // the site's other pages (`exam:read`); a moderator without them sees the tab, and the page says when listing is off
@@ -222,6 +228,7 @@ export function PracticePanel({
       {tab === "contests" ? <Contests client={client} can={can.content} {...(onProctoredContests === undefined ? {} : { onProctoredContests })} /> : null}
       {tab === "learners" ? <Learners client={client} /> : null}
       {tab === "discussion" ? <Discussion client={client} canWrite={can.write} /> : null}
+      {isLaneTab(tab) ? <LanePage tab={tab} client={client} can={can} /> : null}
     </>
   );
 }

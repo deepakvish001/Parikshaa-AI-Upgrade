@@ -1,0 +1,74 @@
+import { memo } from "react";
+import { LEARN_FEATURE_IDS, type LearnFeatureId, type LearnFeatures as Switches } from "@parikshaa/core/browser";
+
+/**
+ * Learn's features (core learn-config.ts `features`): the parts of Learn that are not a screen of their own, each with a
+ * switch, off until staff turn it on. A lane names its own here (docs/learn/launch/tp-all/SEAM.md); a feature without a name fails the typecheck.
+ */
+interface FeatureWords {
+  readonly name: string;
+  readonly what: string;
+  /** What to do before turning it on, said beside the switch. */
+  readonly first?: string;
+}
+
+const FEATURES: Readonly<Record<LearnFeatureId, FeatureWords>> = {
+  // ---- Lane A ----
+  streakPanel: { name: "Streak panel", what: "The flame in the top bar opens this week, days off left and the next milestone." },
+  rewards: { name: "Rewards", what: "The Rewards tab of Achievements: milestones and what learners may claim for them." },
+  whatsNew: { name: "What's new", what: "A window of up to three pages about a new part of Learn, once per learner." },
+  // ---- Lane B ----
+  leaderboard: { name: "Leaderboard", what: "The Leaderboard tab of Achievements. Only learners who join are on it, under a name they choose.", first: "Shows learners to each other. Some are under 18: have the privacy review done first." },
+  discussion: { name: "Discussion", what: "Threads and replies on problems and lessons.", first: "Learners write to each other here: have a moderator in place first." },
+  // ---- Lane C ----
+  planWizard: { name: "Plan wizard", what: "The step-by-step planner, its dashboard and today's tasks on the home page." },
+  taskBar: { name: "Task bar", what: "The plan's task and its timer above a problem and a lesson." },
+  // ---- Lane D ----
+  publicProfile: { name: "Public profiles", what: "A learner may open their profile to anyone with its link. Each profile stays private until its owner opens it.", first: "Shows learners to anyone with the link. Some are under 18: have the privacy review done first." },
+  smartLists: { name: "Smart lists", what: "Lists that fill themselves, such as problems tried and not solved." },
+  // ---- Lane E ----
+  reportProblem: { name: "Report a problem", what: "A form on problems and lessons, with replies under My reports. It takes the place of the mail link." },
+  outageCard: { name: "Status notice", what: "The notice above every page while something is not working." },
+  loginHistory: { name: "Sign-in history", what: "A learner sees where their account was used: device and time.", first: "Keeps more about each sign-in: have the privacy review done first." },
+  // ---- Lane F ----
+  contestRating: { name: "Contest rating", what: "Proctored contests change a rating learners can see." },
+  contestVirtual: { name: "Practise a past contest", what: "Take a finished contest against its clock, and solve what was left." },
+  contestOneList: { name: "One contest list", what: "Practice contests are listed with the proctored ones." },
+  // ---- Lane G ----
+  moduleQuizzes: { name: "Module quizzes", what: "A short quiz after a module's last lesson." },
+  // ---- Lane H ----
+  landing: { name: "Landing page", what: "The page written in the console opens at the site's address in place of the present one.", first: "Changes the first page everyone sees." },
+  // ---- end lanes ----
+};
+
+export const LearnFeatures = memo(function LearnFeatures({ features, onSet }: { readonly features: Switches; readonly onSet: (id: LearnFeatureId, on: boolean) => void }) {
+  return (
+    <section className="card" aria-label="Features">
+      <div className="bar">
+        <strong>Features</strong>
+        <span className="pill">{LEARN_FEATURE_IDS.filter((id) => features[id]).length} on</span>
+      </div>
+      <p className="notice">Parts of Learn that sit inside its screens. Each is off until you turn it on, and learners see nothing of it until then.</p>
+      {LEARN_FEATURE_IDS.map((id) => {
+        const { name, what, first } = FEATURES[id];
+        return (
+          <div key={id} className="field">
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={features[id]}
+                aria-describedby={`feature-${id}`}
+                onChange={(e) => onSet(id, e.target.checked)}
+              />{" "}
+              {name}
+            </label>
+            <p className="notice" id={`feature-${id}`}>
+              {what}
+              {first === undefined ? null : <strong> {first}</strong>}
+            </p>
+          </div>
+        );
+      })}
+    </section>
+  );
+});

@@ -5,6 +5,7 @@ import axe from "axe-core";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App.tsx";
+import { LANE_TABS, LEARN_GROUPS } from "./learn-nav.ts";
 import {
   ConsoleClient,
   ConsoleError,
@@ -447,6 +448,8 @@ function stubClient(overrides: Record<string, unknown> = {}) {
     ...overrides,
   } as unknown as ConsoleClient;
 }
+
+const PERMISSION_OF = { moderate: "community:moderate", fulfil: "rewards:fulfil", support: "support:manage" } as const;
 
 function renderApp(element: ReactElement) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -1110,6 +1113,20 @@ describe("administration", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Commerce" })).toBeInTheDocument();
     expect(screen.getByText("Plus, coupons and sales, campus seats and the coin store.")).toBeInTheDocument();
     expect(screen.queryByText(/A practice site for your learners/)).toBeNull();
+  });
+
+  it.each([
+    ["finance", "rewards:fulfil"],
+    ["moderator", "community:moderate"],
+    ["support", "support:manage"],
+  ])("gives the %s role no page of anyone else's: only its own, once a lane has built it", async (role, permission) => {
+    renderApp(<App client={stubClient({ me: vi.fn(async () => who(role as "support", [permission])) })} />);
+    const nav = await screen.findByRole("navigation", { name: "Account" });
+    const built = Object.values(LANE_TABS).filter((tab) => tab.built && PERMISSION_OF[tab.needs as keyof typeof PERMISSION_OF] === permission).length;
+    const learn = LEARN_GROUPS.filter((g) => within(nav).queryByRole("button", { name: g.label }) !== null);
+    expect(learn.length > 0).toBe(built > 0);
+    expect(within(nav).queryByRole("button", { name: "Question bank" })).toBeNull();
+    expect(within(nav).queryByRole("button", { name: "Staff" })).toBeNull();
   });
 
   it("names a Learn group's tabs, and its tab strip, in English", async () => {

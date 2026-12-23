@@ -12,6 +12,8 @@ import {
   permissionsOf,
   refusalOf,
   SIGN_IN_AGAIN_MESSAGE,
+  SIGN_IN_AGAIN_DESK_MESSAGE,
+  TWO_FACTOR_DESK_MESSAGE,
   TWO_FACTOR_MESSAGE,
   waitingOnEmail,
   waitingOnTwoFactor,
@@ -44,6 +46,7 @@ const user = (role: StaffRole, extra: Partial<Extract<Actor, { kind: "user" }>> 
   ...extra,
 });
 const key = (role: ApiKeyRole): Actor => ({ kind: "api_key", id: `k-${role}`, orgId: ORG, role, name: "Pipeline" });
+const DESK: readonly Permission[] = ["community:moderate", "rewards:fulfil", "support:manage"];
 const contentOf = (actor: Actor) => CONTENT.filter((p) => can(actor, p));
 
 describe("content permissions (F4 §3.8)", () => {
@@ -58,6 +61,9 @@ describe("content permissions (F4 §3.8)", () => {
       invigilator: [],
       recruiter: [],
       hiring_manager: [],
+      finance: [],
+      moderator: [],
+      support: [],
     };
     for (const [role, permissions] of Object.entries(expected)) expect(contentOf(user(role as StaffRole)), role).toEqual(permissions);
   });
@@ -85,12 +91,12 @@ describe("content permissions (F4 §3.8)", () => {
   });
 
   it("refuse publishing, review, delete and export without two-step sign-in, saying so (D32)", () => {
-    expect([...NEEDS_TWO_FACTOR]).toEqual(["content:review", "content:publish", "content:delete", "content:export", "contest:export", "contest:export_evidence", "integrity:decide"]);
+    expect([...NEEDS_TWO_FACTOR]).toEqual(["content:review", "content:publish", "content:delete", "content:export", "contest:export", "contest:export_evidence", "integrity:decide", ...DESK]);
     for (const role of ["owner", "content_reviewer"] as const) {
       const without = user(role, { totpEnabled: false, twoStep: false });
       expect(contentOf(without), role).toEqual(role === "owner" ? ["content:read", "content:edit"] : ["content:read"]);
       expect(waitingOnTwoFactor(without), role).toEqual(
-        role === "owner" ? [...CONTENT.slice(2), "contest:export", "contest:export_evidence", "integrity:decide"] : [...CONTENT.slice(2), "contest:export"],
+        role === "owner" ? [...CONTENT.slice(2), "contest:export", "contest:export_evidence", "integrity:decide", ...DESK] : [...CONTENT.slice(2), "contest:export"],
       );
       expect(refusalOf(without, "content:publish")).toEqual({ error: "two_factor_required", message: TWO_FACTOR_MESSAGE });
     }
@@ -110,6 +116,19 @@ describe("content permissions (F4 §3.8)", () => {
   it("name the role, not the second factor, to someone whose role could never publish", () => {
     expect(refusalOf(user("content_editor", { totpEnabled: false, twoStep: false }), "content:publish")?.error).toBe("forbidden");
     expect(waitingOnTwoFactor(user("content_editor", { totpEnabled: false, twoStep: false }))).toEqual([]);
+  });
+
+  it("give Learn's service desk one step each, with two-step sign-in, and nothing else (ADMIN-PANEL §1)", () => {
+    const steps = { moderator: "community:moderate", finance: "rewards:fulfil", support: "support:manage" } as const;
+    for (const [role, step] of Object.entries(steps) as [keyof typeof steps, Permission][]) {
+      expect(permissionsOf(user(role)), role).toEqual([step]);
+      expect(refusalOf(user(role, { totpEnabled: false, twoStep: false }), step)).toEqual({ error: "two_factor_required", message: TWO_FACTOR_DESK_MESSAGE });
+      expect(refusalOf(user(role, { totpEnabled: true, twoStep: false }), step)).toEqual({ error: "two_factor_required", message: SIGN_IN_AGAIN_DESK_MESSAGE });
+      // The owner has all three; a content reviewer, a recruiter and a key none.
+      expect(can(user("owner"), step)).toBe(true);
+      for (const other of ["content_reviewer", "author", "recruiter", "viewer"] as const) expect(can(user(other), step), other).toBe(false);
+      expect(can(key("author"), step)).toBe(false);
+    }
   });
 
   it("wait, for publishing, deleting and exporting, until an owner's address is confirmed", () => {
@@ -279,7 +298,7 @@ describe("the content routes and the older Learn writes", () => {
     const me = (await call("GET", owner, "/auth/me")).json() as { permissions: string[]; waitingOnTwoFactor: string[] };
     expect(me.permissions).toEqual(expect.arrayContaining(["content:read", "content:edit"]));
     expect(me.permissions).not.toContain("content:publish");
-    expect(me.waitingOnTwoFactor).toEqual(["content:review", "content:publish", "content:delete", "content:export", "contest:export", "contest:export_evidence", "integrity:decide"]);
+    expect(me.waitingOnTwoFactor).toEqual(["content:review", "content:publish", "content:delete", "content:export", "contest:export", "contest:export_evidence", "integrity:decide", ...DESK]);
   });
 
   it("let the owner show a lesson an editor wrote", async () => {

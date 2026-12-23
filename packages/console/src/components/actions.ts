@@ -163,6 +163,15 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "prep.solution_shown": "showed a learner's listed solution again",
   "content.item_drafted": "saved a draft of a content item",
   "prep.potd_filled": "filled the problems of the day",
+  // ---- Lane A ----
+  // ---- Lane B ----
+  // ---- Lane C ----
+  // ---- Lane D ----
+  // ---- Lane E ----
+  // ---- Lane F ----
+  // ---- Lane G ----
+  // ---- Lane H ----
+  // ---- end lanes ----
   // ---- TP1 L1 ----
   // ---- end L1 ----
   // ---- TP1 L4a ----

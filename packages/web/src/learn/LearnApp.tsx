@@ -85,7 +85,7 @@ const LAZY: Readonly<Record<string, () => ReactNode>> = {
  * shown on a practice site only where the flag `learn_v2` is on (flag.ts).
  * Ported from the mock's shell (docs/learn/mock-v3/app/src/ui/shell.tsx):
  *
- * - a side bar in five groups (Aaj, Seekho, Abhyas, Career, Mera), narrow
+ * - a side bar in six groups (Today, Learn, Practice, Career, Extras, My space; the last two fold away), narrow
  *   (icons, each link still named) at 1180 px and below or by Ctrl+\;
  * - a top bar with where you are, the ⋯ menu (theme, the current site) and
  *   the Sahayak button; Sahayak opens as a pane that pushes the page (while AI

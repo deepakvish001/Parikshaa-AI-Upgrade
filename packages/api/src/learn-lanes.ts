@@ -55,17 +55,15 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
   const pages = new LearnPublic(base);
   const services: readonly LaneService[] = [badges, social, planner, space, account, help, contests, aptitude, ide, pages];
   // What a learner finishes, told to each lane that listens. Never fails the step itself: the learner's answer is stored.
-  const listeners = services.filter((s) => s.onStep !== undefined);
-  if (listeners.length > 0)
-    base.prep.useSteps(async (step: LearnerStep) => {
-      for (const service of listeners) {
-        try {
-          await service.onStep!(step);
-        } catch (error) {
-          base.warn(`Learn ${service.name}: a learner's step was not counted (${typeOf(error)})`);
-        }
+  base.prep.useSteps(async (step: LearnerStep) => {
+    for (const service of services) {
+      try {
+        await service.onStep?.(step);
+      } catch (error) {
+        base.warn(`Learn ${service.name}: a learner's step was not counted (${typeOf(error)})`);
       }
-    });
+    }
+  });
   return {
     base,
     badges,

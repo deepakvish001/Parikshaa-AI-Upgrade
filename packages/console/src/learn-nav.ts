@@ -34,7 +34,43 @@ export type PracticeTab =
   | "items"
   | "catalog"
   | "pictures"
-  | "solutions";
+  | "solutions"
+  | LaneTab;
+
+/** What a lane's tab asks of whoever opens it: a site permission, or one of the service desk's (docs/learn/ADMIN-PANEL.md §1). */
+type LaneNeed = "content" | "read" | "manage" | "moderate" | "fulfil" | "support";
+
+/**
+ * TP2 to TP8's pages (docs/learn/launch/tp-all/SEAM.md; drawn by components/lane-tabs.tsx). A tab is in the nav once its
+ * lane sets `built`: an empty page would only say "later".
+ */
+export const LANE_TABS = {
+  // ---- Lane A ----
+  badges: { needs: "manage", built: false },
+  rewards: { needs: "fulfil", built: false },
+  "whats-new": { needs: "read", built: false },
+  // ---- Lane B ----
+  leaderboard: { needs: "manage", built: false },
+  moderation: { needs: "moderate", built: false },
+  // ---- Lane C ----
+  planner: { needs: "content", built: false },
+  // ---- Lane D ----
+  space: { needs: "manage", built: false },
+  // ---- Lane E ----
+  support: { needs: "support", built: false },
+  "help-pages": { needs: "support", built: false },
+  // ---- Lane F ----
+  "contest-rating": { needs: "content", built: false },
+  // ---- Lane G ----
+  "aptitude-sets": { needs: "content", built: false },
+  // ---- Lane H ----
+  pages: { needs: "content", built: false },
+  referral: { needs: "manage", built: false },
+  "hall-of-fame": { needs: "read", built: false },
+  // ---- end lanes ----
+} as const satisfies Readonly<Record<string, { readonly needs: LaneNeed; readonly built: boolean }>>;
+export type LaneTab = keyof typeof LANE_TABS;
+export const isLaneTab = (tab: PracticeTab): tab is LaneTab => Object.hasOwn(LANE_TABS, tab);
 
 export type LearnGroup = "content" | "learners" | "commerce" | "community" | "contests" | "ai" | "analytics" | "system";
 
@@ -53,9 +89,16 @@ export const LEARN_GROUPS: readonly { readonly id: LearnGroup; readonly label: s
       ["catalog", "Catalog"],
       ["pictures", "Pictures"],
       ["solutions", "Peer solutions"],
+      ["planner", "Plan templates"], // Lane C
+      ["aptitude-sets", "Aptitude and quizzes"], // Lane G
+      ["pages", "Landing and blog"], // Lane H
     ],
   },
-  { id: "learners", label: "Learners", tabs: [["learners", "Learners"]] },
+  { id: "learners", label: "Learners", tabs: [
+      ["learners", "Learners"],
+      ["support", "Reports"], // Lane E
+      ["help-pages", "Help pages"], // Lane E
+    ] },
   {
     id: "commerce",
     label: "Commerce",
@@ -64,6 +107,8 @@ export const LEARN_GROUPS: readonly { readonly id: LearnGroup; readonly label: s
       ["sales", "Coupons and sales"],
       ["campus", "Campus"],
       ["store", "Coin store"],
+      ["rewards", "Rewards"], // Lane A
+      ["referral", "Referral"], // Lane H
     ],
   },
   {
@@ -74,9 +119,17 @@ export const LEARN_GROUPS: readonly { readonly id: LearnGroup; readonly label: s
       ["experiences", "Experiences"],
       ["companies", "Companies"],
       ["stories", "Success stories"],
+      ["badges", "Badges and streaks"], // Lane A
+      ["leaderboard", "Leaderboard"], // Lane B
+      ["moderation", "Moderation"], // Lane B
+      ["space", "Lists and profiles"], // Lane D
+      ["hall-of-fame", "Hall of fame"], // Lane H
     ],
   },
-  { id: "contests", label: "Practice contests", tabs: [["contests", "Contests"]] },
+  { id: "contests", label: "Practice contests", tabs: [
+      ["contests", "Contests"],
+      ["contest-rating", "Rating and practice"], // Lane F
+    ] },
   { id: "ai", label: "AI", tabs: [["evals", "Sahayak evals"]] },
   { id: "analytics", label: "Analytics", tabs: [["analytics", "Analytics"]] },
   {
@@ -86,6 +139,7 @@ export const LEARN_GROUPS: readonly { readonly id: LearnGroup; readonly label: s
       ["site", "Site"],
       ["learn", "Learn settings"],
       ["announcements", "Announcements"],
+      ["whats-new", "What's new"], // Lane A
     ],
   },
 ];
@@ -103,7 +157,7 @@ export interface PracticeTabShown {
 }
 
 /** Whether a tab that depends on the site's set-up is shown now. */
-export const tabShown = (tab: PracticeTab, shown: PracticeTabShown): boolean => (tab === "pictures" ? shown.pictures : tab === "solutions" ? shown.solutions : true);
+export const tabShown = (tab: PracticeTab, shown: PracticeTabShown): boolean => (isLaneTab(tab) ? LANE_TABS[tab].built : tab === "pictures" ? shown.pictures : tab === "solutions" ? shown.solutions : true);
 
 export interface PracticeTabCan {
   /** Learn content (`content:read`). */
@@ -116,10 +170,15 @@ export interface PracticeTabCan {
   readonly learners: boolean;
   /** Moderate what learners share, peer solutions among it (`content:review`). Absent: as `content`. */
   readonly review?: boolean;
+  /** The service desk's: moderate (`community:moderate`), send rewards (`rewards:fulfil`), answer reports (`support:manage`), two-step sign-in still to come included. Absent: not given. */
+  readonly moderate?: boolean;
+  readonly fulfil?: boolean;
+  readonly support?: boolean;
 }
 
 /** Whether a tab is anyone's to see: Learn content's for its readers, the site's others for whoever reads the exams' side. */
 export function tabAllowed(tab: PracticeTab, can: PracticeTabCan): boolean {
+  if (isLaneTab(tab)) return can[LANE_TABS[tab].needs] ?? false;
   if (tab === "solutions") return can.content && (can.review ?? true);
   if (CONTENT_TABS.has(tab)) return can.content;
   if (tab === "learners") return can.learners;

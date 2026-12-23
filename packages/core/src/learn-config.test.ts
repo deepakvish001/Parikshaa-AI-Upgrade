@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as browser from "./browser.js";
-import { DEFAULT_COINS, DEFAULT_LEARN_CONFIG, DEFAULT_PATTERNS, DEFAULT_VIDEO_HOSTS, LEARN_SCREEN_IDS, learnConfigProblems, levelName, normalizeLearnConfig, patternsOfTags, socialProof, videoEmbeddable } from "./learn-config.js";
+import { DEFAULT_COINS, DEFAULT_LEARN_CONFIG, DEFAULT_PATTERNS, DEFAULT_VIDEO_HOSTS, featureOn, LEARN_FEATURE_IDS, LEARN_SCREEN_IDS, learnConfigProblems, levelName, normalizeLearnConfig, patternsOfTags, socialProof, videoEmbeddable } from "./learn-config.js";
 
 describe("Learn's settings (0097)", () => {
   it("defaults to what Learn did before the setting: launch mode, Aaj + Courses + Contests on, 2 freezes, today's coins", () => {
@@ -35,6 +35,19 @@ describe("Learn's settings (0097)", () => {
     expect(read.socialProofFloor).toBe(DEFAULT_LEARN_CONFIG.socialProofFloor);
     // Nothing on would leave Learn empty.
     expect(normalizeLearnConfig({ screens: LEARN_SCREEN_IDS.map((id) => ({ id, state: "off", signIn: false })) }).screens).toEqual(DEFAULT_LEARN_CONFIG.screens);
+  });
+
+  it("keeps every feature off until staff turn it on: one it does not name is off, one Learn no longer has is dropped", () => {
+    expect(Object.keys(DEFAULT_LEARN_CONFIG.features)).toEqual([...LEARN_FEATURE_IDS]);
+    expect(Object.values(DEFAULT_LEARN_CONFIG.features).some((on) => on)).toBe(false);
+    const read = normalizeLearnConfig({ features: { discussion: true, gone: true } });
+    expect(read.features).toEqual({ ...DEFAULT_LEARN_CONFIG.features, discussion: true });
+    expect(featureOn(read, "discussion")).toBe(true);
+    expect(featureOn(read, "leaderboard")).toBe(false);
+    expect(learnConfigProblems({ ...DEFAULT_LEARN_CONFIG, features: { leaderboard: "yes" } })).toEqual(["features.leaderboard: on or off"]);
+    expect(learnConfigProblems({ ...DEFAULT_LEARN_CONFIG, features: [] })).toEqual(["features: each on or off"]);
+    // A wrong one leaves them all off, never on.
+    expect(normalizeLearnConfig({ features: { discussion: true, leaderboard: "yes" } }).features).toEqual(DEFAULT_LEARN_CONFIG.features);
   });
 
   it("holds a saved setting to every screen once, whole numbers in bounds, and one screen on", () => {

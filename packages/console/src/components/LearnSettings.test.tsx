@@ -31,6 +31,19 @@ function show(client: ReturnType<typeof stub>, canManage = true) {
 }
 
 describe("Learn settings", () => {
+  it("turns a feature on, saying first what to do about one that shows learners to each other", async () => {
+    const client = stub();
+    show(client);
+    const box = await screen.findByLabelText("Leaderboard");
+    expect(screen.getByText("0 on")).toBeInTheDocument();
+    expect(box).not.toBeChecked();
+    expect(box).toHaveAccessibleDescription(/have the privacy review done first/);
+    await userEvent.click(box);
+    await userEvent.click(screen.getByRole("button", { name: "Save Learn settings" }));
+    await waitFor(() => expect(client.saveLearnSettings).toHaveBeenCalledTimes(1));
+    expect(client.saveLearnSettings.mock.calls[0]![0].features).toEqual({ ...DEFAULT_LEARN_CONFIG.features, leaderboard: true });
+  });
+
   it("starts from the launch default, and saves a screen turned on, one marked Soon, the order and the rules", async () => {
     const client = stub();
     show(client);
