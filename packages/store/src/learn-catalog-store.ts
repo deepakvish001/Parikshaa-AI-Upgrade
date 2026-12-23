@@ -105,6 +105,12 @@ const toNode = (r: NodeRow): StoredCatalogNode => ({
   updatedAt: new Date(r.updated_at).toISOString(),
 });
 
+/**
+ * SQL: a practice problem (`p` the row's alias) Learn counts as a problem: a code problem. An MCQ or a numeric
+ * question is a quiz, never a problem (owner, 17 Dec 2026), wherever Learn says how many problems there are.
+ */
+export const CODE_PROBLEM_SQL = (p: string): string => `${p}.question->>'kind' = 'code'`;
+
 /** In the scope's transaction, as every practice store. */
 export function learnScoped<T>(sql: SqlExecutor, scope: PracticeScope, fn: (tx: SqlExecutor) => Promise<T>): Promise<T> {
   return sql.transaction(fn, {
@@ -437,7 +443,7 @@ export class LearnCatalogStore {
     const rows = await learnScoped(this.#sql, practiceStaffScope(orgId), (tx) =>
       tx.query<{ learners: number; problems: number; lessons: number }>(
         `SELECT (SELECT count(*)::int FROM learners WHERE org_id = $1 AND erased_at IS NULL) AS learners,
-                (SELECT count(*)::int FROM practice_problems WHERE org_id = $1 AND published) AS problems,
+                (SELECT count(*)::int FROM practice_problems p WHERE p.org_id = $1 AND p.published AND ${CODE_PROBLEM_SQL("p")}) AS problems,
                 (SELECT count(*)::int FROM prep_lessons WHERE org_id = $1 AND published) AS lessons`,
         [orgId],
       ),

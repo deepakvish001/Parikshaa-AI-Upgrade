@@ -126,7 +126,7 @@ export const DSA: TrackView = {
       done: 2,
       items: [
         { kind: "lesson", slug: "stable-sorting", title: "Stable sorting", difficulty: null, estMinutes: 15, status: "done", locked: false },
-        { kind: "problem", slug: "sort-colours", title: "Sort colours", difficulty: "easy", estMinutes: 20, status: "done", locked: false },
+        { kind: "problem", slug: "sort-colours", title: "Sort colours", difficulty: "easy", estMinutes: 20, status: "done", locked: false, languages: ["cpp"] },
       ],
     },
     {
@@ -134,10 +134,10 @@ export const DSA: TrackView = {
       done: 0,
       items: [
         { kind: "lesson", slug: "binary-search", title: "Searching a sorted array", difficulty: null, estMinutes: 20, status: null, locked: false },
-        { kind: "problem", slug: "pair-sum", title: "Pair with target sum", difficulty: "medium", estMinutes: 30, status: "attempted", locked: false },
+        { kind: "problem", slug: "pair-sum", title: "Pair with target sum", difficulty: "medium", estMinutes: 30, status: "attempted", locked: false, languages: ["cpp"] },
       ],
     },
-    { title: "Graphs", done: 0, items: [{ kind: "problem", slug: "bellman", title: "Shortest paths", difficulty: "hard", estMinutes: 40, status: null, locked: true }] },
+    { title: "Graphs", done: 0, items: [{ kind: "problem", slug: "bellman", title: "Shortest paths", difficulty: "hard", estMinutes: 40, status: null, locked: true, languages: ["cpp"] }] },
   ],
 };
 

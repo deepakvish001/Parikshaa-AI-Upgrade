@@ -607,7 +607,10 @@ function Bank({
   );
 }
 
-/** The learner's problems by level: a ring with each level's share in words (the progress API's totals, as the bank lists them). */
+/**
+ * The learner's DSA (code) problems by level: a ring with each level's share in words (the progress API, by subject).
+ * MCQs and SQL never count (owner, 17 Dec). A site with no DSA problem has no ring at all: that is meant, not a gap.
+ */
 function ProgressCard({ levels }: { readonly levels: LevelNames }) {
   const progress = useProgress();
   const id = useId();
@@ -632,9 +635,9 @@ function ProgressCard({ levels }: { readonly levels: LevelNames }) {
       </p>
     );
   }
-  // Every problem the bank lists (code, MCQ and SQL alike), not only DSA: a bank of MCQs alone still has its ring.
-  const { solved, available } = progress.data;
-  if (available.total === 0) return null;
+  const dsa = progress.data.bySubject?.dsa;
+  if (dsa === undefined || dsa.available.total === 0) return null;
+  const { solved, available } = dsa;
   const label = PV.ring;
   return (
     <section className="ln-card lp-ring" aria-labelledby={`${id}-ring`}>

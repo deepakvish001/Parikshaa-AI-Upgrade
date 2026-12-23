@@ -44,7 +44,8 @@ test("the sheet and a lesson on a laptop: standing from the API, done, quiz and 
   // The sheet: the plan's track, its first unfinished module open, the learner's standing in words.
   await page.goto(`/practice/${site}/sheet?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: day.track.title })).toBeVisible();
-  await expect(page.getByRole("progressbar", { name: "Sheet progress" })).toHaveAttribute("aria-valuetext", "2 of 5 done");
+  // Done of total counts lessons and code problems; this track's problems are MCQs (quizzes), so its two lessons (owner, 17 Dec 2026).
+  await expect(page.getByRole("progressbar", { name: "Sheet progress" })).toHaveAttribute("aria-valuetext", "1 of 2 done");
   await expect(page.getByRole("button", { name: /·\s*Sorting/ })).toHaveAttribute("aria-expanded", "true");
   // Each item a row of its module's table (TP1 L2b): the problem tried, the lesson done (ticked, as a lesson can be here).
   const tried = page.getByRole("row").filter({ has: page.getByRole("link", { name: day.now.title, exact: true }) }).filter({ hasText: "Problem" });
@@ -52,8 +53,8 @@ test("the sheet and a lesson on a laptop: standing from the API, done, quiz and 
   await expect(tried.getByRole("link", { name: `Editorial of ${day.now.title}` })).toBeVisible();
   const doneLesson = page.getByRole("row").filter({ has: page.getByRole("link", { name: sorting!.title, exact: true }) }).filter({ hasText: "Lesson" });
   await expect(doneLesson.getByRole("checkbox", { name: `Mark ${sorting!.title} done` })).toBeChecked();
-  // Progress by level: the donut's legend says every number.
-  await expect(page.getByRole("group", { name: "Problems by level" })).toBeVisible();
+  // Progress by level counts code problems: none here (MCQs only), so no donut and no empty card.
+  await expect(page.getByRole("group", { name: "Problems by level" })).toHaveCount(0);
   const next = page.getByRole("region", { name: "Up next" });
   await expect(next).toContainText(day.now.title);
   expect(await seriousOrCritical(page)).toEqual([]);
@@ -132,7 +133,7 @@ test("the sheet and a lesson on a laptop: standing from the API, done, quiz and 
 
   // Back on the sheet, the lesson is done.
   await page.getByRole("link", { name: day.track.title }).first().click();
-  await expect(page.getByRole("progressbar", { name: "Sheet progress" })).toHaveAttribute("aria-valuetext", "3 of 5 done");
+  await expect(page.getByRole("progressbar", { name: "Sheet progress" })).toHaveAttribute("aria-valuetext", "2 of 2 done");
 
   // Focus mode (TP1 L2b, #32): the next item opens, in the sheet's order; the filters stay in the address.
   await page.getByRole("radio", { name: /^To do/ }).click();

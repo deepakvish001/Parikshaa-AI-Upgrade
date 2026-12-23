@@ -15,6 +15,7 @@ import { pickUnsolved, sheetItems, sheetStepPath } from "./sequence.ts";
 import { fill } from "./text.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf, type TextLang } from "./text-lang.ts";
+import { countsToward, isCodeProblem } from "./courses.ts";
 import "./learn-sheet.css";
 
 // "Choose how you learn" shows at most once per sheet (and from the ⋯ menu), so it loads only when asked: its own chunk.
@@ -244,7 +245,11 @@ const TIER_OF = { easy: 1, medium: 2, hard: 3 } as const;
 
 /** A track as a one-level sheet: each module a section of one sub-section (itself); levels named by learn-config `levelNames`. */
 export function fromTrack(view: TrackView, levelNames: { readonly easy: string; readonly medium: string; readonly hard: string }): SheetModel {
-  const tally = (items: readonly SheetItem[]) => ({ done: items.filter((i) => i.status === "done").length, total: items.length });
+  // Done of total as the API's sheets count it: lessons and code problems; an MCQ shows, as a quiz, but does not count (owner, 17 Dec 2026).
+  const tally = (items: readonly SheetItem[]) => {
+    const counted = items.filter(countsToward);
+    return { done: counted.filter((i) => i.status === "done").length, total: counted.length };
+  };
   const sections = view.modules.map((m, i): SheetSection => {
     const items = m.items.map(
       (x): SheetItem => ({
@@ -478,9 +483,12 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
 
   // ---- what the learner has ----
   const items = sheetItems(model);
-  const problems = items.filter((x) => x.kind === "problem");
+  const problems = items.filter(isCodeProblem);
   const lessons = items.filter((x) => x.kind === "lesson");
-  const doneCount = items.filter((x) => x.status === "done").length;
+  // The sheet's done of total: lessons and code problems (an MCQ is a quiz); the list's own filters count every row.
+  const counted = items.filter(countsToward);
+  const doneCount = counted.filter((x) => x.status === "done").length;
+  const listedDone = items.filter((x) => x.status === "done").length;
   const lessonsDone = lessons.filter((x) => x.status === "done").length;
   const next = items.find((x) => x.status !== "done" && !x.locked) ?? null;
   const notes = useNotes();
@@ -500,7 +508,8 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
 
   // ---- the sections that are open: the first unfinished one to begin with ----
   const [open, setOpen] = useState<ReadonlySet<string>>(() => {
-    const first = model.sections.find((s) => s.done < s.total) ?? model.sections[0];
+    // Every item counts here, MCQs too: the done-of-total numbers leave a quiz out, but where to begin does not.
+    const first = model.sections.find((s) => s.subsections.some((x) => x.items.some((i) => i.status !== "done"))) ?? model.sections[0];
     return new Set(first === undefined ? [] : [first.id]);
   });
   const toggle = (sid: string) =>
@@ -572,7 +581,7 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
   });
   const share = async () => {
     const url = `${window.location.origin}${href(`sheet/${encodeURIComponent(model.slug)}`)}`;
-    const text = fill(SH.shareText, { done: doneCount, items: items.length, sheet: model.title });
+    const text = fill(SH.shareText, { done: doneCount, items: counted.length, sheet: model.title });
     try {
       if (typeof navigator.share === "function") {
         await navigator.share({ title: model.title, text, url });
@@ -662,7 +671,7 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
         </p>
       )}
 
-      {items.length === 0 ? null : (
+      {counted.length === 0 ? null : (
         <section className="ln-card ls-progress" aria-labelledby={`${id}-progress`}>
           <div className="ls-total">
             <h2 className="ln-eyebrow ls-progress-h" id={`${id}-progress`}>
@@ -670,9 +679,9 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
             </h2>
             <p className="ls-big">
               <b>{doneCount}</b>
-              <span className="ln-faint"> / {items.length}</span> <span className="ls-big-word ln-faint">{SH.done}</span>
+              <span className="ln-faint"> / {counted.length}</span> <span className="ls-big-word ln-faint">{SH.done}</span>
             </p>
-            <Meter label={SH.sheetProgress} value={doneCount} max={Math.max(1, items.length)} valueText={fill(SH.progress, { done: doneCount, items: items.length })} size="thin" tone={doneCount === items.length ? "tick" : "pen"} />
+            <Meter label={SH.sheetProgress} value={doneCount} max={Math.max(1, counted.length)} valueText={fill(SH.progress, { done: doneCount, items: counted.length })} size="thin" tone={doneCount === counted.length ? "tick" : "pen"} />
             <div className="ls-total-foot">
               {lessons.length === 0 ? null : (
                 <span className="ls-lessons ln-faint">
@@ -742,8 +751,8 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
               onChange={(show) => change({ show })}
               items={[
                 { id: "all", label: SH.all },
-                { id: "todo", label: `${SH.todo} ${items.length - doneCount}` },
-                { id: "done", label: `${SH.doneFilter} ${doneCount}` },
+                { id: "todo", label: `${SH.todo} ${items.length - listedDone}` },
+                { id: "done", label: `${SH.doneFilter} ${listedDone}` },
               ]}
             />
             {model.levels.length === 0 ? null : (

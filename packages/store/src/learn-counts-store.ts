@@ -1,5 +1,5 @@
 import type { OrgId } from "@parikshaa/core";
-import { learnScoped } from "./learn-catalog-store.js";
+import { CODE_PROBLEM_SQL, learnScoped } from "./learn-catalog-store.js";
 import type { SqlExecutor } from "./sql.js";
 
 /**
@@ -15,8 +15,9 @@ import type { SqlExecutor } from "./sql.js";
 export interface LearnCounts {
   readonly learners: number;
   readonly plans: number;
-  /** Distinct (learner, problem) pairs with a passed submission. */
+  /** Distinct (learner, code problem) pairs with a passed submission (an MCQ answered right is not a problem solved). */
   readonly problemsSolved: number;
+  /** Published code problems: an MCQ is a quiz, not a problem (owner, 17 Dec 2026). */
   readonly problems: number;
   readonly lessons: number;
 }
@@ -33,8 +34,9 @@ export class LearnCountsStore {
       tx.query<LearnCounts>(
         `SELECT (SELECT count(*)::int FROM learners WHERE org_id = $1 AND erased_at IS NULL) AS learners,
                 (SELECT count(*)::int FROM prep_plans WHERE org_id = $1) AS plans,
-                (SELECT count(*)::int FROM (SELECT DISTINCT learner_id, problem_id FROM practice_submissions WHERE org_id = $1 AND status = 'passed') s) AS "problemsSolved",
-                (SELECT count(*)::int FROM practice_problems WHERE org_id = $1 AND published) AS problems,
+                (SELECT count(*)::int FROM (SELECT DISTINCT s.learner_id, s.problem_id FROM practice_submissions s JOIN practice_problems p ON p.org_id = s.org_id AND p.id = s.problem_id
+                                               WHERE s.org_id = $1 AND s.status = 'passed' AND ${CODE_PROBLEM_SQL("p")}) x) AS "problemsSolved",
+                (SELECT count(*)::int FROM practice_problems p WHERE p.org_id = $1 AND p.published AND ${CODE_PROBLEM_SQL("p")}) AS problems,
                 (SELECT count(*)::int FROM prep_lessons WHERE org_id = $1 AND published) AS lessons`,
         [orgId],
       ),

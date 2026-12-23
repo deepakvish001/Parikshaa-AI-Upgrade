@@ -6,10 +6,11 @@ import { Markdown } from "@parikshaa/brand/markdown";
 import { ApiError } from "../api.ts";
 import type { Lesson, QuizResult, TrackItem, TrackView } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { trackOf, useCourseDef, type CourseDef } from "./catalog.ts";
-import { courseTrack, forLanguage, inLanguageQuiz, type CodeLang } from "./courses.ts";
+import { trackOf, useCatalogIndex, useCourseDef, type CourseDef } from "./catalog.ts";
+import { courseTrack, followedCard, forLanguage, inLanguageQuiz, rememberedCourse, type CodeLang } from "./courses.ts";
 import { Failed, Loading, Offline, SoonTag, useLearnConfig, useLearnData, useLearnQuery, useLesson, useOnline, usePlan, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Bookmark, BookOpen, icon, Lightbulb, Lock, Sparkles, Target } from "./icons.tsx";
+import { deviceStore } from "./flag.ts";
 import { courseFromAddress, LAUNCH_HOME } from "./launch.ts";
 import { LESSON_SCREEN, screenById, type Tri } from "./screens.ts";
 import { D, fill } from "./text.ts";
@@ -494,6 +495,13 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
   const body = useMemo(() => forLanguage(lesson.body, course?.lang ?? null), [lesson.body, course]);
   const lead = useMemo(() => (lesson.locked ? null : interviewLead(body)), [body, lesson.locked]);
   const held = track.data === undefined ? undefined : course === null ? track.data : courseTrack(track.data, course);
+  // Opened outside a course (no `?course=`): the contents, and their done-of-total, are those of the course this
+  // device follows when it is of this track, so they match that course's ring; else the whole track.
+  const catalogIndex = useCatalogIndex();
+  const followedSlug = courseId !== null ? null : (followedCard(catalogIndex.index?.courses ?? [], rememberedCourse(deviceStore(), site))?.slug ?? null);
+  const followed = useCourseDef(followedSlug) ?? null;
+  const treeCourse = course ?? (followed !== null && track.data !== undefined && followed.track === track.data.slug ? followed : null);
+  const treeHeld = track.data === undefined || treeCourse === course ? held : courseTrack(track.data, treeCourse!);
   const place = held === undefined ? null : placeOf(held, lesson.slug);
   const problems = place === null ? [] : ideaProblems(place.items, lesson.slug);
   const practise = problems.find((p) => p.status !== "done" && !p.locked) ?? problems[0];
@@ -525,13 +533,13 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
     box.focus({ preventScroll: true });
   };
   const reactions = lesson.reactions;
-  const treeTitle = course !== null ? t(course.title) : (track.data?.title ?? null);
+  const treeTitle = treeCourse !== null ? t(treeCourse.title) : (track.data?.title ?? null);
   const tree =
-    held === undefined || track.data === undefined || treeTitle === null ? null : (onFollow?: () => void) => (
+    treeHeld === undefined || track.data === undefined || treeTitle === null ? null : (onFollow?: () => void) => (
       <LessonTree
         key={lesson.slug}
         title={treeTitle}
-        modules={held.modules}
+        modules={treeHeld.modules}
         here={{ kind: "lesson", slug: lesson.slug }}
         track={track.data!.slug}
         course={inCourse}
