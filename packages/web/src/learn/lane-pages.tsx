@@ -15,7 +15,7 @@ const Achievements = lazy(() => import("./LearnAchievements.tsx").then((m) => ({
 // ---- Lane C ----
 const Planner = lazy(() => import("./LearnPlanner.tsx").then((m) => ({ default: m.Planner })));
 // ---- Lane D ----
-const Lists = lazy(() => import("./LearnMine.tsx").then((m) => ({ default: m.Lists })));
+const Lists = lazy(() => import("./LearnLists.tsx").then((m) => ({ default: m.MyLists })));
 const Notes = lazy(() => import("./LearnMine.tsx").then((m) => ({ default: m.Notes })));
 const Profile = lazy(() => import("./LearnProfile.tsx").then((m) => ({ default: m.Profile })));
 const Companies = lazy(() => import("./LearnCompanies.tsx").then((m) => ({ default: m.Companies })));
@@ -45,7 +45,7 @@ const PAGES: Readonly<Record<string, (sub: string | null) => ReactNode>> = {
   // ---- Lane C ----
   plan: (sub) => <Planner sub={sub} />,
   // ---- Lane D ----
-  lists: () => <Lists />,
+  lists: (sub) => <Lists sub={sub} />,
   notes: () => <Notes />,
   profile: (sub) => <Profile sub={sub} />,
   companies: (sub) => <Companies sub={sub} />,
