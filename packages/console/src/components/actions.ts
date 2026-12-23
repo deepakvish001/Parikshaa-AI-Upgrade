@@ -164,6 +164,26 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "content.item_drafted": "saved a draft of a content item",
   "prep.potd_filled": "filled the problems of the day",
   // ---- Lane A ----
+  "learn.badge_created": "added a badge",
+  "learn.badge_saved": "changed a badge",
+  "learn.badges_ordered": "reordered the badges",
+  "learn.badge_given": "gave a learner a badge",
+  "learn.badge_taken_back": "took a badge back from a learner",
+  "learn.streak_rules_saved": "changed what keeps a streak",
+  "learn.streak_day_set": "corrected a day of a learner's streak",
+  "learn.milestone_created": "added a streak milestone",
+  "learn.milestone_saved": "changed a streak milestone",
+  "learn.reward_item_created": "added a reward",
+  "learn.reward_item_saved": "changed a reward",
+  "learn.order_approved": "approved a learner's reward",
+  "learn.order_refused": "refused a learner's reward",
+  "learn.order_sent": "marked a reward sent",
+  "learn.order_tracking_changed": "corrected a parcel's tracking number",
+  "learn.order_reopened": "reopened a refused reward",
+  "learn.order_address_viewed": "opened a parcel's address",
+  "learn.whats_new_created": "wrote a What's new window",
+  "learn.whats_new_saved": "changed a What's new window",
+  "learn.whats_new_deleted": "deleted a What's new window",
   // ---- Lane B ----
   // ---- Lane C ----
   // ---- Lane D ----

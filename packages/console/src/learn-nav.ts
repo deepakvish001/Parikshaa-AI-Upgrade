@@ -46,9 +46,9 @@ type LaneNeed = "content" | "read" | "manage" | "moderate" | "fulfil" | "support
  */
 export const LANE_TABS = {
   // ---- Lane A ----
-  badges: { needs: "manage", built: false },
-  rewards: { needs: "fulfil", built: false },
-  "whats-new": { needs: "read", built: false },
+  badges: { needs: "manage", built: true },
+  rewards: { needs: "fulfil", built: true },
+  "whats-new": { needs: "read", built: true },
   // ---- Lane B ----
   leaderboard: { needs: "manage", built: false },
   moderation: { needs: "moderate", built: false },

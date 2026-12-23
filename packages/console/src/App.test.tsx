@@ -1123,8 +1123,8 @@ describe("administration", () => {
     renderApp(<App client={stubClient({ me: vi.fn(async () => who(role as "support", [permission])) })} />);
     const nav = await screen.findByRole("navigation", { name: "Account" });
     const built = Object.values(LANE_TABS).filter((tab) => tab.built && PERMISSION_OF[tab.needs as keyof typeof PERMISSION_OF] === permission).length;
-    const learn = LEARN_GROUPS.filter((g) => within(nav).queryByRole("button", { name: g.label }) !== null);
-    expect(learn.length > 0).toBe(built > 0);
+    // Its groups come once the account is known.
+    await waitFor(() => expect(LEARN_GROUPS.filter((g) => within(nav).queryByRole("button", { name: g.label }) !== null).length > 0).toBe(built > 0));
     expect(within(nav).queryByRole("button", { name: "Question bank" })).toBeNull();
     expect(within(nav).queryByRole("button", { name: "Staff" })).toBeNull();
   });
