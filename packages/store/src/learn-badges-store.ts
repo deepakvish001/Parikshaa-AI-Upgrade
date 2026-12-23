@@ -838,11 +838,11 @@ export class BadgesTx {
   }
 
   /** Learners nobody has worked out yet, a batch at a time. */
-  async withoutStreak(limit: number): Promise<readonly string[]> {
+  async withoutStreak(after: string, limit: number): Promise<readonly string[]> {
     return (
       await this.tx.query<{ id: string }>(
-        `SELECT l.id FROM learners l WHERE l.org_id = $1 AND l.erased_at IS NULL AND NOT EXISTS (SELECT 1 FROM learn_streaks s WHERE s.org_id = $1 AND s.learner_id = l.id) ORDER BY l.id LIMIT $2`,
-        [this.orgId, limit],
+        `SELECT l.id FROM learners l WHERE l.org_id = $1 AND l.id > $2 AND l.erased_at IS NULL AND NOT EXISTS (SELECT 1 FROM learn_streaks s WHERE s.org_id = $1 AND s.learner_id = l.id) ORDER BY l.id LIMIT $3`,
+        [this.orgId, after, limit],
       )
     ).map((r) => r.id);
   }

@@ -170,7 +170,11 @@ export class StreakEngine {
       for (const m of await t.milestones()) if (m.builtin && longest >= m.days) await t.reach(learnerId, m, reachedOn(before, m.days) ?? today, "history", at);
       return { summary: await this.#settle(t, learnerId, today), fresh: true };
     });
-    if (made.fresh) await this.checkBadges(orgId, learnerId, TYPES_ALL, { ensured: true });
+    if (made.fresh) {
+      // Reading every course is dear: only for someone who has ever finished a module.
+      const modules = await this.#store.run(orgId, (t) => t.moduleSince(learnerId, new Date(0)));
+      await this.checkBadges(orgId, learnerId, modules ? TYPES_ALL : TYPES_ALL.filter((type) => !TYPES_COURSE.includes(type)), { ensured: true });
+    }
     return made.summary;
   }
 
@@ -358,10 +362,19 @@ export class StreakEngine {
   async sweep(orgId: OrgId, until: number = Date.now() + SWEEP_MS): Promise<void> {
     await this.seed(orgId);
     const inTime = () => Date.now() < until;
-    while (inTime()) {
-      const ids = await this.#store.run(orgId, (t) => t.withoutStreak(SWEEP_BATCH));
-      for (const id of ids) if (inTime()) await this.ensure(orgId, id);
+    for (let after = ""; inTime(); ) {
+      const ids = await this.#store.run(orgId, (t) => t.withoutStreak(after, SWEEP_BATCH));
+      for (const id of ids) {
+        if (!inTime()) break;
+        try {
+          await this.ensure(orgId, id);
+        } catch (error) {
+          // One learner who cannot be worked out does not keep the rest waiting; the next hour tries again.
+          this.#base.warn(`Learn badges: a learner's past was not worked out (${error instanceof Error ? error.name : typeof error})`);
+        }
+      }
       if (ids.length < SWEEP_BATCH) break;
+      after = ids.at(-1)!;
     }
     for (const m of await this.#store.run(orgId, (t) => t.missedDays(dayAfter(this.today(), -2)))) {
       if (!inTime()) return;

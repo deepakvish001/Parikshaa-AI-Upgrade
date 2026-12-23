@@ -24,10 +24,10 @@ const sql = connect(url, { max: 2 });
 const settings = new LearnSettings({ store: new LearnSettingsStore(sql) });
 const store = new LearnBadgesStore(sql);
 // What the engine reads of a lane's base, without a server.
-const base = { sql, prep: new PrepService({ practice: new PracticeStore(sql), store: new PrepStore(sql) }), settings: (id: ReturnType<typeof orgId>) => settings.config(id), now: () => Date.now() } as unknown as LaneBase;
+const base = { sql, prep: new PrepService({ practice: new PracticeStore(sql), store: new PrepStore(sql) }), settings: (id: ReturnType<typeof orgId>) => settings.config(id), now: () => Date.now(), warn: (line: string) => process.stderr.write(`${line}\n`) } as unknown as LaneBase;
 const engine = new StreakEngine(base, store);
 const id = orgId(org);
-const waiting = (await store.run(id, (t) => t.withoutStreak(1_000_000))).length;
+const waiting = (await store.run(id, (t) => t.withoutStreak("", 1_000_000))).length;
 if (command === "repair") process.stdout.write(`${await engine.repair(id, arg!)} days kept\n`);
 else if (arg === "--dry-run") process.stdout.write(`${waiting} learners to work out\n`);
 else {

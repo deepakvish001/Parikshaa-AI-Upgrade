@@ -219,7 +219,8 @@ describe("milestones", () => {
       await Promise.all([solve(asha, p), solve(asha, p, clock + 1, false)]);
     }
     expect(await coins(asha.id, "milestone")).toEqual([["milestone:streak-3", 10]]);
-    expect(await streak(asha.token)).toMatchObject({ current: 3, reached: { days: 3, coins: 10, daysOff: 1 }, dayOff: { left: 3, extra: 1 }, next: { days: 10, toGo: 7 }, newBadges: [{ id: "first-pass" }, { id: "warm-start" }, { id: "first-contest" }].map((b) => expect.objectContaining(b)) });
+    expect(await streak(asha.token)).toMatchObject({ current: 3, reached: { days: 3, coins: 10, daysOff: 1 }, dayOff: { left: 3, extra: 1 }, next: { days: 10, toGo: 7 } });
+    expect((await streak(asha.token)).newBadges.map((b: { id: string }) => b.id).sort()).toEqual(["first-contest", "first-pass", "warm-start"]);
     // Lost and reached again: nothing more.
     clock += 5 * DAY;
     for (let i = 0; i < 3; i += 1) {

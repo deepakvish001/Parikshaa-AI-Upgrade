@@ -31,6 +31,9 @@ async function seedPractice(request: APIRequestContext): Promise<{ title: string
     data: { slug: SITE, title: "E2E Practice", welcome: "Practise **daily**.", open: true },
   });
   expect(site.status(), await site.text()).toBe(200);
+  // One quiz question right keeps a day here (five by default, 0101). A run beside this one may save the same rule first.
+  const { rules, rulesVersion } = (await (await request.get("/api/practice-admin/engagement/badges", { headers })).json()) as { rules: { quizRight: number }; rulesVersion: number };
+  if (rules.quizRight !== 1) await request.put("/api/practice-admin/engagement/rules", { headers, data: { rules: { ...rules, quizRight: 1 }, version: rulesVersion } });
 
   const unique = Math.random().toString(36).slice(2, 8);
   const title = `Stable sorting ${unique}`;
