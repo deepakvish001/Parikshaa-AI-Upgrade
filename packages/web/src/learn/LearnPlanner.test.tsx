@@ -153,7 +153,8 @@ describe("the wizard", () => {
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
     const goal = await screen.findByRole("radio", { name: /Campus placement/ });
-    expect(screen.getByRole("heading", { level: 1, name: "Your goal" })).toHaveFocus();
+    expect(screen.getByRole("heading", { level: 1, name: "Your goal" })).toBeVisible();
+    expect(main()).toHaveFocus(); // the shell moves it, as between any two pages
     expect(sent<{ step: string; draft: PlanDraft }>("PUT", "/planner/draft").at(-1)).toMatchObject({ step: "goal", draft: { answers: { aim: "first-job", experience: "student" }, codeLang: "cpp" } });
     expect(screen.getByText("Best match")).toBeVisible();
     expect(screen.getByText("Draft saved")).toBeVisible();

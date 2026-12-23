@@ -228,7 +228,7 @@ for (const scheme of ["light", "dark"] as const) {
       const nav = page.getByRole("navigation", { name: "Account" });
       for (const [group, tabs] of [
         ["Site settings", []],
-        ["Content", ["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day"]],
+        ["Content", ["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Plan templates"]],
         ["Commerce", ["Plus", "Coin store"]],
         ["Community", ["Companies", "Experiences", "Discussion"]],
         ["Practice contests", []],

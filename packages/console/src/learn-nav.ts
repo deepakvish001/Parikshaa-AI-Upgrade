@@ -53,7 +53,7 @@ export const LANE_TABS = {
   leaderboard: { needs: "manage", built: false },
   moderation: { needs: "moderate", built: false },
   // ---- Lane C ----
-  planner: { needs: "content", built: false },
+  planner: { needs: "content", built: true },
   // ---- Lane D ----
   space: { needs: "manage", built: false },
   // ---- Lane E ----

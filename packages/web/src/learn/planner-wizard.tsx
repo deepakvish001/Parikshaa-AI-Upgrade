@@ -80,9 +80,6 @@ export function PlanWizard({ step }: { readonly step: string }) {
   return <Steps setup={setup.data} from={kept.data.draft} firstBest={kept.data.best} step={step} />;
 }
 
-/** Set as a step is left by its own buttons: the next one takes the focus (the shell draws each address anew). */
-let stepped = false;
-
 function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup; readonly from: { readonly id: string; readonly step: PlanStep; readonly draft: PlanDraft } | null; readonly firstBest: string | null; readonly step: string }) {
   const { go, notify } = useLearn();
   const { client } = useLearnData();
@@ -136,14 +133,6 @@ function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup;
     mutate({ to: toStep, of: settled });
   }, [settled, mutate, toStep]);
 
-  const top = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (!stepped) return;
-    stepped = false;
-    top.current?.focus();
-    window.scrollTo(0, 0);
-  }, []);
-
   const discard = useMutation({
     mutationFn: () => new PlannerApi(client).dropDraft(),
     onSuccess: async () => {
@@ -162,7 +151,6 @@ function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup;
   };
   const back = () => {
     if (draft !== first.current) mutate({ to: here.id, of: draft });
-    stepped = true;
     go(`plan/new/${STEPS[at - 1]!.id}`);
   };
   const ready = stepDone(here.id, draft, setup, now);
@@ -174,7 +162,6 @@ function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup;
     } catch {
       return;
     }
-    stepped = true;
     go(`plan/new/${to}`);
   };
 
@@ -186,7 +173,7 @@ function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup;
     <div className="lc-wiz">
       <header className="lc-head">
         <div className="lc-head-main">
-          <h1 className="ln-page-h1" ref={top} tabIndex={-1}>
+          <h1 className="ln-page-h1">
             {here.title}
           </h1>
           <p className="lc-sub">{here.line}</p>
