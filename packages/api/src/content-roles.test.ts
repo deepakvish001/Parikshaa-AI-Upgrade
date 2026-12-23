@@ -46,7 +46,7 @@ const user = (role: StaffRole, extra: Partial<Extract<Actor, { kind: "user" }>> 
   ...extra,
 });
 const key = (role: ApiKeyRole): Actor => ({ kind: "api_key", id: `k-${role}`, orgId: ORG, role, name: "Pipeline" });
-const DESK: readonly Permission[] = ["community:moderate", "rewards:fulfil", "support:manage"];
+const DESK: readonly Permission[] = ["community:moderate", "rewards:fulfil", "support:manage", "engage:manage"];
 const contentOf = (actor: Actor) => CONTENT.filter((p) => can(actor, p));
 
 describe("content permissions (F4 §3.8)", () => {

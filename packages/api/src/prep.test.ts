@@ -495,6 +495,8 @@ describe("the end of a sprint, and a day off", () => {
       await db.exec(`UPDATE practice_submissions SET created_at = '${new Date(clock).toISOString()}' WHERE created_at BETWEEN now() - interval '1 minute' AND now() + interval '1 second'`);
       await db.exec(`SET ROLE parikshaa_app`);
     };
+    // One quiz question right keeps a day here (five by default: learn-badges.test.ts).
+    await ok("PUT", owner, "/practice-admin/engagement/rules", { rules: { lesson: true, revision: true, quizRight: 1, lateDayOff: true, minAccountDays: 14, addressKeepDays: 30, rewardsNote: "" }, version: 0 }, 200);
     const asha = await signUp();
     await ok("POST", asha, `${S}/plan`, input);
     expect(await ok("GET", asha, `${S}/home`)).toMatchObject({ freezesLeft: 2, frozenToday: false });
@@ -627,17 +629,18 @@ describe("a deleted account (plan row 47)", () => {
       await ok("POST", t, `${S}/plan`, { track: "dsa-basics", level: "beginner", deadline: "2026-10-30", dailyMinutes: 60, offDays: [] });
       await ok("PUT", t, `${S}/notes/problem/${problems.search!.slug}`, { body: "Sorted first." }, 200);
       await ok("PUT", t, `${S}/lists/Bookmarks/${problems.search!.slug}`, undefined, 200);
+      // A day off first: a day a lesson already keeps needs none.
+      await ok("POST", t, `${S}/streak/freeze`, undefined, 200);
       await ok("POST", t, `${S}/lessons/what-an-array-is/done`, undefined, 200);
       const session = await ok("POST", t, `${S}/focus`, {});
       clock += 60_000;
       await ok("POST", t, `${S}/focus/${session.id}/stop`, undefined, 200);
-      await ok("POST", t, `${S}/streak/freeze`, undefined, 200);
     }
     const me = await ok("GET", asha, `${S}/me`);
     expect((await call("DELETE", asha, `${S}/me`, { password: PASSWORD })).statusCode).toBe(200);
 
     await db.exec(`RESET ROLE`);
-    const tables = ["prep_plans", "prep_tasks", "prep_cards", "prep_saved", "prep_focus", "prep_freezes", "prep_lessons_done", "prep_coins", "prep_notes"];
+    const tables = ["prep_plans", "prep_tasks", "prep_cards", "prep_saved", "prep_focus", "prep_freezes", "prep_lessons_done", "prep_coins", "prep_notes", "learn_streak_days", "learn_streaks"];
     for (const table of tables) {
       const count = async (id: string) => Number((await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM ${table} WHERE learner_id = $1`, [id])).rows[0]!.n);
       expect(await count(me.id), table).toBe(0);

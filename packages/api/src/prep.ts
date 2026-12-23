@@ -59,8 +59,8 @@ import type { PrepPlus } from "./prep-plus.js";
 
 /**
  * What each thing pays, by default: a site's own rules are Learn's settings (0097, core learn-config.ts, whose
- * DEFAULT_COINS equal these; learn-settings.test.ts keeps them so). Milestones are outside the daily cap; the streak ladder
- * stays here until the rewards migration (0101).
+ * DEFAULT_COINS equal these; learn-settings.test.ts keeps them so). Modules and tracks are outside the daily cap; what a
+ * streak pays is the site's milestones (0101, learn-streak.ts).
  */
 export const COINS = {
   checkin: 1,
@@ -71,12 +71,6 @@ export const COINS = {
   quiz: 20,
   module: 100,
   track: 1000,
-  streak: new Map<number, number>([
-    [7, 50],
-    [30, 250],
-    [100, 1000],
-    [365, 5000],
-  ]),
 } as const;
 export const DAILY_COIN_CAP = 300;
 /** Days off a learner may take in a calendar month without breaking their streak, by default (Learn's settings, 0097). */
@@ -86,7 +80,7 @@ export const QUIZ_PASS_PERCENT = 70;
 /** Questions in a sprint's quiz at most. */
 export const QUIZ_QUESTIONS = 10;
 // Paid outside the daily cap: milestones, a published interview experience, a contest rank, and coins a cancelled order gives back.
-const MILESTONES = ["module", "track", "streak", "experience", "store_refund", "grant", "contest_rank"];
+const MILESTONES = ["module", "track", "streak", "milestone", "experience", "store_refund", "grant", "contest_rank"];
 /** Questions a lesson's quiz asks at most. */
 export const LESSON_QUIZ_MAX = 10;
 /** Solutions one learner may share in a day. */
@@ -126,6 +120,14 @@ export interface Reward {
 }
 
 const NONE: Reward = { coins: 0, reasons: [] };
+
+/** Who keeps the streak (learn-streak.ts). */
+export interface StreakSource {
+  shown(orgId: OrgId, learnerId: string): Promise<{ readonly current: number; readonly longest: number }>;
+  daysOffLeft(orgId: OrgId, learnerId: string): Promise<{ readonly month: number; readonly extra: number }>;
+  /** Refuses (PracticeError) a day that needs none, or with none left. */
+  takeDayOff(orgId: OrgId, learnerId: string, which: "today" | "yesterday"): Promise<{ readonly day: string; readonly left: number }>;
+}
 
 interface State {
   /** The problems the tracks name, read by their ids as briefs: for a learner, the published ones. */
@@ -194,6 +196,7 @@ export class PrepService {
 
   /** Told what a learner finishes (learn-lanes.ts), until `useSteps`: nobody. */
   #steps: ((step: LearnerStep) => Promise<void>) | null = null;
+  #streaks: StreakSource | undefined;
 
   constructor(options: {
     practice: PracticeStore;
@@ -632,9 +635,16 @@ export class PrepService {
     this.#steps = told;
   }
 
+  /** The one source of a learner's streak and days off (TP2, learn-streak.ts). */
+  useStreaks(streaks: StreakSource): void {
+    this.#streaks = streaks;
+  }
+
   // --- rewards ------------------------------------------------------------------------------------
 
   async #pay(site: PracticeSite, learner: Learner, rule: string, amount: number, key: string): Promise<Reward> {
+    // A step staff set to pay nothing: the ledger takes no row of 0.
+    if (amount <= 0) return NONE;
     let pay = amount;
     if (!MILESTONES.includes(rule)) {
       const start = Date.parse(`${this.#today()}T00:00:00+05:30`);
@@ -645,7 +655,7 @@ export class PrepService {
     return (await this.#store.award(site.orgId, learner.id, { rule, amount: pay, key }, new Date(this.#now()))) ? { coins: pay, reasons: [rule] } : NONE;
   }
 
-  /** Modules and tracks finished, and streaks reached, each paid once. */
+  /** Modules and tracks finished, each paid once. */
   async #milestones(site: PracticeSite, learner: Learner): Promise<Reward[]> {
     const state = await this.#state(site, learner);
     const { coins } = await this.#rules(site);
@@ -658,12 +668,12 @@ export class PrepService {
       const all = modules.flatMap((m) => m.items);
       if (all.length > 0 && all.every((x) => x.status === "done")) rewards.push(await this.#pay(site, learner, "track", coins.track, `track:${track.id}`));
     }
-    const { current } = this.#streak(state);
-    for (const [days, amount] of COINS.streak) if (current >= days) rewards.push(await this.#pay(site, learner, "streak", amount, `streak:${days}`));
     return rewards;
   }
 
-  #streak(state: State) {
+  /** The learner's streak, from the ledger (learn-streak.ts); without one, worked out from the days read. */
+  async #streak(site: PracticeSite, learner: Learner, state: State) {
+    if (this.#streaks !== undefined) return this.#streaks.shown(site.orgId, learner.id);
     const days = [...state.progress.days, ...state.doneDays.map((day) => ({ day, accepted: 1 }))];
     return streaks(days, this.#today(), state.frozen);
   }
@@ -713,7 +723,7 @@ export class PrepService {
       this.potd(site, learner),
       this.#store.focusByDay(scope, today),
     ]);
-    const { current, longest } = this.#streak(state);
+    const { current, longest } = await this.#streak(site, learner, state);
     const plan = await this.plan(site, learner);
     const continuing = state.tracks
       .map((t) => {
@@ -737,7 +747,7 @@ export class PrepService {
       continue: active ?? continuing[0] ?? null,
       solved: state.solved.size,
       frozenToday: state.frozen.has(today),
-      freezesLeft: Math.max(0, rules.freezesPerMonth - [...state.frozen].filter((d) => d.slice(0, 7) === today.slice(0, 7)).length),
+      freezesLeft: this.#streaks !== undefined ? await this.#streaks.daysOffLeft(site.orgId, learner.id).then((l) => l.month + l.extra) : Math.max(0, rules.freezesPerMonth - [...state.frozen].filter((d) => d.slice(0, 7) === today.slice(0, 7)).length),
     };
   }
 
@@ -753,36 +763,35 @@ export class PrepService {
       today,
       tasks: (plan?.today ?? []).filter((t) => !t.done).map((t) => ({ title: t.title, estMinutes: t.estMinutes })),
       dueCards: Math.min(REVISE_PER_DAY, cards.filter((c) => c.dueOn <= today).length),
-      streak: this.#streak(state).current,
+      streak: (await this.#streak(site, learner, state)).current,
     };
   }
 
   // --- a day off ----------------------------------------------------------------------------------
 
   /**
-   * Take today off: the streak neither grows nor breaks, no reminder goes,
-   * and the day's open tasks move on to the days ahead.
+   * Take today off (or, until midnight, yesterday): the streak neither grows
+   * nor breaks, no reminder goes, and today's open tasks move on to the days
+   * ahead.
    */
-  async freeze(site: PracticeSite, learner: Learner) {
+  async freeze(site: PracticeSite, learner: Learner, which: "today" | "yesterday" = "today") {
     const scope = practiceLearner(site.orgId, learner.id);
     const today = this.#today();
-    const taken = await this.#store.freezes(scope);
-    const thisMonth = taken.filter((d) => d.slice(0, 7) === today.slice(0, 7));
-    const { freezesPerMonth } = await this.#rules(site);
-    if (!taken.includes(today)) {
-      if (thisMonth.length >= freezesPerMonth) throw new PracticeError("limit_reached", freezesPerMonth === 0 ? "This site gives no days off" : `A month has ${freezesPerMonth} days off; this month's are taken`);
-      await this.#store.freeze(scope, today);
-    }
+    const { day, left } = await this.#dayOff(site, learner, which);
     let moved = 0;
     const plan = await this.#store.activePlan(scope);
-    if (plan !== null) {
+    if (plan !== null && which === "today") {
       // As if today were already over.
       const { moves } = reschedule(await this.#store.tasks(scope, plan.id), addDays(today, 1), plan.dailyMinutes, plan.offDays, plan.weekendMinutes);
       await this.#store.moveTasks(scope, moves);
       moved = moves.length;
     }
-    const used = thisMonth.length + (taken.includes(today) ? 0 : 1);
-    return { day: today, freezesLeft: Math.max(0, freezesPerMonth - used), moved };
+    return { day, freezesLeft: left, moved };
+  }
+
+  async #dayOff(site: PracticeSite, learner: Learner, which: "today" | "yesterday"): Promise<{ readonly day: string; readonly left: number }> {
+    if (this.#streaks === undefined) throw new PracticeError("unavailable", "Days off are not open on this server");
+    return this.#streaks.takeDayOff(site.orgId, learner.id, which);
   }
 
   // --- the end of a sprint ----------------------------------------------------------------------
@@ -1610,6 +1619,11 @@ export class PrepService {
 
   async setPotd(orgId: OrgId, day: string, problemId: string | null): Promise<void> {
     if (!DAY.test(day) || Number.isNaN(Date.parse(`${day}T00:00:00Z`))) throw new PracticeError("invalid", "A day is written YYYY-MM-DD");
+    // Badges count who solved a day's problem on the day (0101), so a day that is over keeps the one it had.
+    if (day < this.#today()) {
+      const [was] = await this.#store.potd(practiceStaff(orgId), day, day);
+      if (was !== undefined && was.problemId !== problemId) throw new PracticeError("invalid", "That day is over and its problem stays as it was");
+    }
     if (problemId !== null) {
       const [p] = await this.#practice.problemsByIds(practiceStaff(orgId), [problemId]);
       if (p === undefined) throw new PracticeError("invalid", "The problem must be one of the site's");

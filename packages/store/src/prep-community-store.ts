@@ -23,6 +23,43 @@ function scoped<T>(sql: SqlExecutor, scope: PracticeScope, fn: (tx: SqlExecutor)
 const iso = (value: string | Date) => new Date(value).toISOString();
 const isUnique = (error: unknown) => (error as { code?: string }).code === "23505";
 
+/**
+ * What an item that gives itself gives, once its order is written: the days of Plus, or a coupon for this learner alone
+ * (its code on the order's note). For a purchase with coins (`redeem`) and a claimed milestone (learn-badges-store.ts).
+ */
+export async function giveItem(tx: SqlExecutor, newId: () => string, orgId: OrgId, learnerId: string, orderId: string, item: StoreItem, at: Date): Promise<void> {
+  if (item.kind === "plus") {
+    const held = await tx.query<{ ends_at: string | Date | null }>(
+      `SELECT max(ends_at) AS ends_at FROM prep_plus WHERE org_id = $1 AND learner_id = $2 AND ends_at > $3 AND pass = 'plus' AND revoked_at IS NULL`,
+      [orgId, learnerId, at],
+    );
+    const from = held[0]?.ends_at === null || held[0]?.ends_at === undefined ? at : new Date(held[0].ends_at);
+    await tx.query(`INSERT INTO prep_plus (org_id, id, learner_id, starts_at, ends_at, source, ref) VALUES ($1, $2, $3, $4, $5, 'coins', $6)`, [
+      orgId,
+      newId(),
+      learnerId,
+      from,
+      new Date(from.getTime() + item.plusDays * 86_400_000),
+      orderId,
+    ]);
+  }
+  if (item.kind === "coupon") {
+    // A coupon for this learner alone, used once, for 90 days; its code goes on the order.
+    const code = `COIN-${[...crypto.getRandomValues(new Uint8Array(8))].map((b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("")}`;
+    const until = new Date(at.getTime() + 90 * 86_400_000);
+    await tx.query(
+      `INSERT INTO prep_coupons (org_id, code, kind, value, product_id, max_uses, ends_at, affiliate, active, created_at, learner_id)
+       VALUES ($1, $2, 'percent', $3, NULL, 1, $4, '', true, $5, $6)`,
+      [orgId, code, item.couponPercent, until, at, learnerId],
+    );
+    await tx.query(`UPDATE prep_store_orders SET note = $3 WHERE org_id = $1 AND id = $2`, [
+      orgId,
+      orderId,
+      `Your coupon: ${code}, ${item.couponPercent}% off a Plus plan, for you alone, once, until ${until.toISOString().slice(0, 10)}.`,
+    ]);
+  }
+}
+
 export class CommunitySlugTaken extends Error {
   constructor() {
     super("That company address is taken");
@@ -194,7 +231,7 @@ const toExperience = (r: ExperienceRow): Experience => ({
   votes: Number(r.votes),
 });
 
-interface ItemRow {
+export interface ItemRow {
   id: string;
   title: string;
   description: string;
@@ -207,8 +244,8 @@ interface ItemRow {
   per_month: number | null;
   active: boolean;
 }
-const ITEM_COLUMNS = "id, title, description, kind, plus_days, coupon_percent, price_coins, stock, per_learner, per_month, active";
-const toItem = (r: ItemRow): StoreItem => ({
+export const ITEM_COLUMNS = "id, title, description, kind, plus_days, coupon_percent, price_coins, stock, per_learner, per_month, active";
+export const toItem = (r: ItemRow): StoreItem => ({
   id: r.id,
   title: r.title,
   description: r.description,
@@ -606,7 +643,7 @@ export class PrepCommunityStore {
   // --- the store ---------------------------------------------------------------------------
 
   async items(scope: PracticeScope): Promise<readonly StoreItem[]> {
-    return scoped(this.#sql, scope, async (tx) => (await tx.query<ItemRow>(`SELECT ${ITEM_COLUMNS} FROM prep_store_items WHERE org_id = $1 ORDER BY price_coins`, [scope.orgId])).map(toItem));
+    return scoped(this.#sql, scope, async (tx) => (await tx.query<ItemRow>(`SELECT ${ITEM_COLUMNS} FROM prep_store_items WHERE org_id = $1 AND price_coins > 0 ORDER BY price_coins`, [scope.orgId])).map(toItem));
   }
 
   async saveItem(orgId: OrgId, id: string | null, draft: StoreItemDraft): Promise<StoreItem | null> {
@@ -654,14 +691,14 @@ export class PrepCommunityStore {
       if (item === undefined || !item.active) return "no_item";
       if (item.stock !== null && item.stock <= 0) return "sold_out";
       const taken = await tx.query<{ n: string }>(
-        `SELECT count(*) AS n FROM prep_store_orders WHERE org_id = $1 AND learner_id = $2 AND item_id = $3 AND status <> 'cancelled'`,
+        `SELECT count(*) AS n FROM prep_store_orders WHERE org_id = $1 AND learner_id = $2 AND item_id = $3 AND source = 'coins' AND status <> 'cancelled'`,
         [orgId, learnerId, itemId],
       );
       if (Number(taken[0]!.n) >= item.perLearner) return "limit";
       if (item.perMonth !== null) {
         // The calendar month in India.
         const month = await tx.query<{ n: string }>(
-          `SELECT count(*) AS n FROM prep_store_orders WHERE org_id = $1 AND learner_id = $2 AND item_id = $3 AND status <> 'cancelled'
+          `SELECT count(*) AS n FROM prep_store_orders WHERE org_id = $1 AND learner_id = $2 AND item_id = $3 AND source = 'coins' AND status <> 'cancelled'
               AND date_trunc('month', created_at AT TIME ZONE 'Asia/Kolkata') = date_trunc('month', $4::timestamptz AT TIME ZONE 'Asia/Kolkata')`,
           [orgId, learnerId, itemId, at],
         );
@@ -685,38 +722,9 @@ export class PrepCommunityStore {
         at,
       ]);
       if (item.stock !== null) await tx.query(`UPDATE prep_store_items SET stock = stock - 1 WHERE org_id = $1 AND id = $2`, [orgId, item.id]);
-      if (item.kind === "plus") {
-        const held = await tx.query<{ ends_at: string | Date | null }>(
-          `SELECT max(ends_at) AS ends_at FROM prep_plus WHERE org_id = $1 AND learner_id = $2 AND ends_at > $3 AND pass = 'plus' AND revoked_at IS NULL`,
-          [orgId, learnerId, at],
-        );
-        const from = held[0]?.ends_at === null || held[0]?.ends_at === undefined ? at : new Date(held[0].ends_at);
-        await tx.query(`INSERT INTO prep_plus (org_id, id, learner_id, starts_at, ends_at, source, ref) VALUES ($1, $2, $3, $4, $5, 'coins', $6)`, [
-          orgId,
-          this.#newId(),
-          learnerId,
-          from,
-          new Date(from.getTime() + item.plusDays * 86_400_000),
-          orderId,
-        ]);
-      }
-      if (item.kind === "coupon") {
-        // A coupon for this learner alone, used once, for 90 days; its code goes on the order.
-        const code = `COIN-${[...crypto.getRandomValues(new Uint8Array(8))].map((b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("")}`;
-        const until = new Date(at.getTime() + 90 * 86_400_000);
-        await tx.query(
-          `INSERT INTO prep_coupons (org_id, code, kind, value, product_id, max_uses, ends_at, affiliate, active, created_at, learner_id)
-           VALUES ($1, $2, 'percent', $3, NULL, 1, $4, '', true, $5, $6)`,
-          [orgId, code, item.couponPercent, until, at, learnerId],
-        );
-        const noted = await tx.query<OrderRow>(`UPDATE prep_store_orders SET note = $3 WHERE org_id = $1 AND id = $2 RETURNING ${ORDER_COLUMNS}`, [
-          orgId,
-          orderId,
-          `Your coupon: ${code}, ${item.couponPercent}% off a Plus plan, for you alone, once, until ${until.toISOString().slice(0, 10)}.`,
-        ]);
-        return toOrder(noted[0]!);
-      }
-      return toOrder(rows[0]!);
+      if (item.kind !== "plus" && item.kind !== "coupon") return toOrder(rows[0]!);
+      await giveItem(tx, this.#newId, orgId, learnerId, orderId, item, at);
+      return toOrder((await tx.query<OrderRow>(`SELECT ${ORDER_COLUMNS} FROM prep_store_orders WHERE org_id = $1 AND id = $2`, [orgId, orderId]))[0]!);
     });
   }
 
@@ -725,7 +733,7 @@ export class PrepCommunityStore {
     return scoped(this.#sql, scope, async (tx) =>
       (
         await tx.query<OrderRow>(
-          `SELECT ${ORDER_COLUMNS} FROM prep_store_orders WHERE org_id = $1 AND ($2::text IS NULL OR learner_id = $2) ORDER BY created_at DESC LIMIT 2000`,
+          `SELECT ${ORDER_COLUMNS} FROM prep_store_orders WHERE org_id = $1 AND source = 'coins' AND ($2::text IS NULL OR learner_id = $2) ORDER BY created_at DESC LIMIT 2000`,
           [scope.orgId, scope.actor === "learner" ? scope.learnerId : null],
         )
       ).map(toOrder),
@@ -736,7 +744,7 @@ export class PrepCommunityStore {
   async closeOrder(orgId: OrgId, id: string, status: "fulfilled" | "cancelled", note: string, at: Date): Promise<StoreOrder | null> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
       const rows = await tx.query<OrderRow>(
-        `UPDATE prep_store_orders SET status = $3, note = $4, closed_at = $5 WHERE org_id = $1 AND id = $2 AND status = 'placed' RETURNING ${ORDER_COLUMNS}`,
+        `UPDATE prep_store_orders SET status = $3, note = $4, closed_at = $5 WHERE org_id = $1 AND id = $2 AND source = 'coins' AND status = 'placed' RETURNING ${ORDER_COLUMNS}`,
         [orgId, id, status, note, at],
       );
       const order = rows[0] === undefined ? null : toOrder(rows[0]);

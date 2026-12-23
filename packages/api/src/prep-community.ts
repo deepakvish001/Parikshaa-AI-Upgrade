@@ -141,6 +141,8 @@ export class PrepCommunity {
   readonly #plus: PrepPlus | null;
   readonly #now: () => number;
   readonly #publicUrl: string;
+  #streakOf = async (orgId: OrgId, learnerId: string): Promise<{ readonly current: number; readonly longest: number }> =>
+    streaks((await this.#practice.progress(practiceLearner(orgId, learnerId))).days, this.#today());
 
   constructor(options: { practice: PracticeStore; prep: PrepStore; store: PrepCommunityStore; plus?: PrepPlus | null; now?: () => number; publicUrl?: string }) {
     this.#practice = options.practice;
@@ -660,6 +662,11 @@ export class PrepCommunity {
     return { username, public: input.public, bio };
   }
 
+  /** Where every page's streak comes from (TP2's ledger, learn-streak.ts); without it, the last 400 days' answers. */
+  useStreaks(shown: (orgId: OrgId, learnerId: string) => Promise<{ readonly current: number; readonly longest: number }>): void {
+    this.#streakOf = shown;
+  }
+
   /** Where a public profile is, for a card or a link. */
   #profileUrl(site: PracticeSite, username: string): string {
     return `${this.#publicUrl}/practice/${site.slug}/u/${username}`;
@@ -686,7 +693,7 @@ export class PrepCommunity {
       const d = difficulty.get(s.problemId);
       if (d !== undefined) solved[d] += 1;
     }
-    const streak = streaks(progress.days, this.#today());
+    const streak = await this.#streakOf(site.orgId, learner.id);
     return {
       username: profile.username,
       name: learner.name,
@@ -732,7 +739,7 @@ export class PrepCommunity {
     const problems = await this.#practice.problemsByIds(practiceLearner(site.orgId, null), progress.solved.map((s) => s.problemId));
     const solved = progress.solved.length;
     const hard = new Set(problems.filter((p) => p.difficulty === "hard").map((p) => p.id));
-    const longest = streaks(progress.days, this.#today()).longest;
+    const { longest } = await this.#streakOf(site.orgId, learnerId);
     const best = Math.max(0, ...history.map((h) => h.after));
     const podium = history.some((h) => h.rank <= 3 && h.field >= 3) ? 1 : 0;
     const wrote = experiences.filter((e) => e.learnerId === learnerId).length;

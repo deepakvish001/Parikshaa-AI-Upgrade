@@ -108,13 +108,15 @@ export type Permission =
   | "contest:export_evidence"
   | "integrity:decide"
   // Learn's service desk (docs/learn/ADMIN-PANEL.md §1; docs/learn/launch/tp-all/SEAM.md): hide, show and warn on what
-  // learners write; approve and send the rewards they claim; read and answer what they report, and write the help pages.
+  // learners write; approve and send the rewards they claim; read and answer what they report, and write the help pages;
+  // set what engagement gives (badges, milestones, streak rules) and correct one learner's (TP2: the owner's alone).
   | "community:moderate"
   | "rewards:fulfil"
-  | "support:manage";
+  | "support:manage"
+  | "engage:manage";
 
 const CONTENT_ALL: readonly Permission[] = ["content:read", "content:edit", "content:review", "content:publish", "content:delete", "content:export"];
-const LEARN_DESK: readonly Permission[] = ["community:moderate", "rewards:fulfil", "support:manage"];
+const LEARN_DESK: readonly Permission[] = ["community:moderate", "rewards:fulfil", "support:manage", "engage:manage"];
 const CONTEST_ALL: readonly Permission[] = ["contest:read", "contest:export", "contest:export_evidence", "integrity:decide"];
 
 const EVERYTHING: readonly Permission[] = [

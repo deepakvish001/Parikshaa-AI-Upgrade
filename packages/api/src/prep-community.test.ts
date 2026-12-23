@@ -446,6 +446,8 @@ describe("profiles and cards", () => {
     expect((await call("GET", null, `${S}/u/asha_r`)).statusCode).toBe(404);
     expect((await call("PUT", ravi, `${S}/profile`, { username: "asha_r", public: true })).statusCode).toBe(409);
 
+    // One quiz question right keeps a day here (five by default: learn-badges.test.ts).
+    await ok("PUT", owner, "/practice-admin/engagement/rules", { rules: { lesson: true, revision: true, quizRight: 1, lateDayOff: true, minAccountDays: 14, addressKeepDays: 30, rewardsNote: "" }, version: 0 }, 200);
     await ok("POST", asha, `${S}/problems/${problems[0]!.slug}/submit`, { answer: "1" }, 200);
     await ok("PUT", asha, `${S}/profile`, { username: "asha_r", public: true, bio: "Final year, NIT Trichy" }, 200);
     const shown = await call("GET", null, `${S}/u/ASHA_R`);
