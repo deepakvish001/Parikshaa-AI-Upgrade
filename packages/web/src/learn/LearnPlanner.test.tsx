@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PlanDraft } from "@parikshaa/core/browser";
 import { fakeApi, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
 import { BAR, DASHBOARD, ESTIMATE, plannerTask, REVIEW, SETUP, SPRINT } from "./fixtures-planner.ts";
@@ -30,6 +30,9 @@ async function violations(container: Element): Promise<string[]> {
 }
 const sent = <T,>(method: string, path: string): T[] => api.calls.filter((c) => c.method === method && c.path === `${S}${path}`).map((c) => (c as { body?: unknown }).body as T);
 const main = () => screen.getByRole("main");
+
+// The planner's lazy chunks, loaded before the first page needs one: a busy machine takes longer than a query waits.
+beforeAll(() => Promise.all([import("./LearnPlan.tsx"), import("./planner-landing.tsx"), import("./planner-card.tsx")]), 60_000);
 
 let api: FakeApi;
 let still = true;
@@ -85,6 +88,16 @@ describe("the switch", () => {
     show();
     expect(await screen.findByRole("link", { name: "Try the new planner" })).toHaveAttribute("href", `${S}/plan/new`);
     await waitFor(() => expect(api.calls.some((c) => c.path === `${S}/plan`)).toBe(true));
+  });
+});
+
+describe("the older questions", () => {
+  it("lead to the planner while it is on, so they never put a one-track plan in the place of a running one", async () => {
+    withPlan();
+    at("/onboarding");
+    show();
+    expect(await screen.findByRole("heading", { level: 1, name: "Campus placement" })).toBeVisible();
+    expect(window.location.pathname).toBe(`${S}/plan`);
   });
 });
 

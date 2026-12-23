@@ -51,7 +51,9 @@ function Plan({ sub }: { readonly sub: string | null }) {
             Try the new planner
           </ScreenLink>
         </section>
-        <MeraPlan />
+        <Suspense fallback={<Loading shape="cards" />}>
+          <MeraPlan />
+        </Suspense>
       </div>
     );
   }

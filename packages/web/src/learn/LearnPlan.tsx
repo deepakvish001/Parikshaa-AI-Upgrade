@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, BedDouble, BookOpen, CalendarRange, Check, ChevronLeft, ChevronRight, Clock, Feather, Gauge, GraduationCap, NotebookPen, RotateCcw, Settings2 } from "lucide-react";
 import { Empty, Seg } from "@parikshaa/brand/kit";
@@ -7,7 +7,7 @@ import { ApiError } from "../api.ts";
 import { PREP_ROLES, type Level, type Plan, type PlanInput, type PlanTask, type PrepRole } from "../practice/client.ts";
 import { daysBetween, istDay, longDay, taskScreen } from "./Aaj.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, Loading, Offline, SignedOut, useCompanies, useHome, useLearnData, useLearnQuery, useMe, useOnline, usePlan, useTargets, useTracks, waitingForNetwork } from "./data.tsx";
+import { Failed, Loading, Offline, SignedOut, useCompanies, useHome, useLearnData, useLearnQuery, useMe, useOnline, usePlan, useSettings, useTargets, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Building2, CodeXml, Snowflake, Target } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
 import { fill } from "./text.ts";
@@ -368,6 +368,13 @@ const READING: readonly TextLang[] = ["en", "hi-Latn"];
 export function Onboarding() {
   const { t } = useLearn();
   const { signedIn } = useLearnData();
+  const { planWizard } = useSettings().features;
+  const { go } = useLearn();
+  // With the planner on (TP3), a plan is made in its wizard: these questions would put a one-track plan in the place of a running one.
+  useEffect(() => {
+    if (planWizard) go("plan", true);
+  }, [planWizard, go]);
+  if (planWizard) return <Loading shape="cards" />;
   if (!signedIn) {
     return (
       <div className="lp-onb-body">
