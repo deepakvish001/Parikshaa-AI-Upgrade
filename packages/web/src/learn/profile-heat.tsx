@@ -61,7 +61,8 @@ export function Heat({ days, today }: { readonly days: readonly ActivityDay[]; r
     if (day < from) continue;
     if (day.slice(0, 7) !== month) {
       month = day.slice(0, 7);
-      // A name needs three weeks of room before the next one.
+      // A name needs three weeks of room before the next one: a first month with less gives way to the second.
+      if (names.length === 1 && week - names[0]!.week <= 2) names.pop();
       if (names.length === 0 || week - names[names.length - 1]!.week > 2) names.push({ week, name: MONTHS.format(ms) });
     }
     const d = by.get(day);

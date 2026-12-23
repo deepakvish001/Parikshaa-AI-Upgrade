@@ -25,6 +25,14 @@ export const dateOf = (at: string): string => DATE.format(new Date(at));
 /** `2026-11` as "Nov 2026". */
 export const monthOf = (month: string): string => (/^\d{4}-\d{2}$/.test(month) ? MONTH.format(new Date(`${month}-01T00:00:00Z`)) : month);
 export const count = (n: number, one: string, many: string): string => `${new Intl.NumberFormat("en-IN").format(n)} ${n === 1 ? one : many}`;
+/** The start of a write-up, which is Markdown, as one plain line. */
+export const plain = (text: string): string =>
+  text
+    .replace(/```[\s\S]*?(```|$)/g, " ")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[*`]+|^#+\s*/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
 export const initials = (name: string): string =>
   name
     .trim()

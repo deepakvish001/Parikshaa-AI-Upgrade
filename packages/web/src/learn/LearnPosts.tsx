@@ -6,7 +6,7 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { Offline, SignedOut, useLearnData, useOnline, useSettings } from "./data.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
 import { screenOn } from "./screen-on.ts";
-import { Bin, dateOf, Head, Nothing, Pager, Pen, pending, Wrong } from "./space-parts.tsx";
+import { Bin, dateOf, Head, Nothing, Pager, Pen, pending, plain, Wrong } from "./space-parts.tsx";
 
 /**
  * My posts (lane D; TUF-PARITY-PLAN §2 item 68): what the learner wrote for others, in one place, with where each
@@ -115,7 +115,7 @@ function Row({ post: p, online, onAsk }: { readonly post: Post; readonly online:
             </ScreenLink>
           )}
         </b>
-        {p.text === "" ? null : <span className="lds-line">{p.kind === "solution" ? `Written in ${p.text}` : p.text}</span>}
+        {p.text === "" ? null : <span className="lds-line">{p.kind === "solution" ? `Written in ${p.text}` : plain(p.text)}</span>}
       </span>
       <span className={`lds-verdict ${p.status === "published" ? "lds-v-offer" : p.status === "pending" ? "lds-v-waiting" : "lds-v-reject"}`}>{STATUS[p.status] ?? p.status}</span>
       {p.kind !== "experience" ? null : (

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeApi, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
 import { SPACE_COMPANIES, SPACE_COMPANY, SPACE_EXPERIENCE, SPACE_EXPERIENCES, SPACE_LIST, SPACE_LIST_ROUTES, SPACE_LISTS, SPACE_OPEN, SPACE_POSTS, SPACE_PROFILE } from "./fixtures-space.ts";
 import { ruleWords } from "./LearnLists.tsx";
+import { plain } from "./space-parts.tsx";
 import { doneOn, heatTotals, shade } from "./profile-heat.tsx";
 
 /** Lane D's pages (TP4): lists and smart lists, companies, interview experiences, my posts, the profile, and the home card. */
@@ -357,6 +358,10 @@ describe("the profile", () => {
     at("/profile/nobody");
     renderLearn();
     expect(await screen.findByRole("heading", { name: "No such profile" }, wait)).toBeVisible();
+  });
+
+  it("reads a write-up's start as plain words", () => {
+    expect(plain("## Coding\nOne on **two pointers**, `n` up to [10](https://x.example)\n```cpp\nint a;\n```")).toBe("Coding One on two pointers, n up to 10");
   });
 
   it("shades and adds up days", () => {

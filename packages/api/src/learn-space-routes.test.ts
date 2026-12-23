@@ -274,6 +274,13 @@ describe("the profile", () => {
   it("is refused to one who said they are under 18, and hidden by a moderator with a reason", async () => {
     await open(ALL, ["publicProfile"]);
     const { token, id } = await learner("Asha");
+    const young = await learner("Ravi");
+    await rows(`
+      INSERT INTO exams (org_id, id, title, definition) VALUES ('${org}', 'x-1', 'Exam', '{}');
+      INSERT INTO exam_contests (org_id, id, exam_id, slug, title, starts_at, ends_at, preset, created_by) VALUES ('${org}', 'ct-1', 'x-1', 'cup', 'Cup', '2026-12-30T10:00:00Z', '2026-12-30T12:00:00Z', 'strict', 'u-1');
+      INSERT INTO contest_registrations (org_id, id, contest_id, learner_id, display_name, adult_declared, birth_year, rules_version, eligibility_basis) VALUES ('${org}', 'g-1', 'ct-1', '${young.id}', 'Young One', false, 2010, '${"a".repeat(64)}', 'open');`);
+    await refused("invalid", "PUT", young.token, `${S}/space/profile/open`, { on: true, username: "ravi", adult: true });
+    expect((await ok("GET", young.token, `${S}/space/profile`)).open).toMatchObject({ on: false, username: null });
     await ok("PUT", token, `${S}/space/profile/open`, { on: true, username: "asha", adult: true });
     const { profiles } = await ok("GET", owner, "/practice-admin/space/profiles");
     expect(profiles).toMatchObject([{ learnerId: id, username: "asha", hiddenAt: null }]);

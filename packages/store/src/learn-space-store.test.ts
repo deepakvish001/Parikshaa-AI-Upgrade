@@ -114,6 +114,25 @@ describe("the profile", () => {
     expect(standing.find((s) => s.problemId === "p-1")).toMatchObject({ solved: true, code: true, solvedAt: "2026-12-01T19:00:00.000Z", lastAt: "2026-12-04T11:00:00.000Z" });
   });
 
+  it("counts a proctored contest once its attempt was made, on the contest's day; and knows who said they are under 18", async () => {
+    await db.exec("RESET ROLE");
+    const hash = "a".repeat(64);
+    await sql.exec(`
+      INSERT INTO exams (org_id, id, title, definition) VALUES ('org-a', 'x-1', 'Exam', '{}');
+      INSERT INTO attempts (org_id, id, exam_id, candidate_id) VALUES ('org-a', 'att-1', 'x-1', 'learner:l-1');
+      INSERT INTO exam_contests (org_id, id, exam_id, slug, title, state, starts_at, ends_at, preset, created_by) VALUES
+        ('org-a', 'ct-1', 'x-1', 'cup', 'Cup', 'ended', '2026-11-20T10:00:00Z', '2026-11-20T12:00:00Z', 'strict', 'u-1');
+      INSERT INTO contest_registrations (org_id, id, contest_id, learner_id, display_name, adult_declared, birth_year, rules_version, eligibility_basis, invitation_id, attempt_id) VALUES
+        ('org-a', 'g-1', 'ct-1', 'l-1', 'Coder One', true, NULL, '${hash}', 'open', 'inv-1', 'att-1'), ('org-a', 'g-2', 'ct-1', 'l-2', 'No Show', false, 2010, '${hash}', 'open', NULL, NULL);`);
+    // The day is past whatever the clock says when this runs.
+    await sql.exec(`UPDATE exam_contests SET starts_at = '2026-01-20T10:00:00Z', ends_at = '2026-01-20T12:00:00Z'`);
+    await db.exec("SET ROLE parikshaa_app");
+    const since = new Date("2026-01-01T00:00:00Z");
+    expect(await store.activity(A, "l-1", since)).toEqual([{ day: "2026-01-20", problems: 0, quizzes: 0, lessons: 0, contests: 1 }]);
+    expect(await store.activity(A, "l-2", since)).toEqual([]);
+    expect([await store.saidUnder18(A, "l-1"), await store.saidUnder18(A, "l-2")]).toEqual([false, true]);
+  });
+
   it("is private until opened, and gone from others when closed, hidden or deleted", async () => {
     await learnScoped(sql, { orgId: A, actor: "staff" }, (tx) => tx.query(`INSERT INTO prep_profiles (org_id, learner_id, username, public) VALUES ('org-a', 'l-1', 'one', true)`));
     await store.saveProfileBody(A, "l-1", { headline: "Hi" });

@@ -1,6 +1,6 @@
 import type { ExperienceItem } from "./api-space.ts";
 import { ScreenLink } from "./context.tsx";
-import { count, Logo, monthOf, VerdictTag } from "./space-parts.tsx";
+import { count, Logo, monthOf, plain, VerdictTag } from "./space-parts.tsx";
 
 /** One write-up in a list: the company, the role, how it went, its rounds and how it starts. */
 export function StoryLink({ e }: { readonly e: ExperienceItem }) {
@@ -13,7 +13,7 @@ export function StoryLink({ e }: { readonly e: ExperienceItem }) {
         </b>{" "}
         <VerdictTag verdict={e.verdict} />
       </span>
-      <span className="lds-line">{e.excerpt}</span>
+      <span className="lds-line">{plain(e.excerpt)}</span>
       <span className="lds-meta ln-faint">
         <span>{count(e.rounds.length, "round", "rounds")}</span> <span>{monthOf(e.interviewed)}</span> <span>By {e.author}</span> {e.votes === 0 ? null : <span>{count(e.votes, "person found it", "people found it")} helpful</span>}
       </span>
