@@ -413,7 +413,7 @@ export class LearnSpace implements LaneService {
       on: stored?.public ?? false,
       username,
       views: stored?.views ?? 0,
-      hidden: stored === null || stored.hiddenAt === null ? null : stored.hiddenReason || "Hidden by the site's team",
+      closedByStaff: stored === null || stored.hiddenAt === null ? null : stored.hiddenReason || "Hidden by the site's team",
       /** The words were changed since the learner agreed. */
       noticeOld: stored !== null && stored.public && stored.noticeVersion < PROFILE_NOTICE_VERSION,
     };
@@ -446,7 +446,7 @@ export class LearnSpace implements LaneService {
     if (stored === null) throw new PracticeError("not_found", "No such profile");
     const [record, settings] = await Promise.all([this.#record(site.orgId, stored.learnerId), this.settings(site.orgId)]);
     const body = normalizeProfile(stored.body);
-    const sections = settings.profile.sections.filter((s) => s.on && !body.hidden.includes(s.id)).map((s) => s.id);
+    const sections = settings.profile.sections.filter((s) => s.on && !body.keptBack.includes(s.id)).map((s) => s.id);
     const shows = (id: ProfileSectionId) => sections.includes(id);
     if (reader.learner?.id !== stored.learnerId && this.#firstToday(stored.learnerId, reader.learner?.id ?? reader.ip)) await this.store.addView(site.orgId, stored.learnerId);
     return {
@@ -472,7 +472,7 @@ export class LearnSpace implements LaneService {
         coding: shows("coding") ? body.coding : [],
         social: shows("social") ? body.social : [],
         other: shows("other") ? body.other : [],
-        hidden: [],
+        keptBack: [],
       } satisfies ProfileBody,
     };
   }

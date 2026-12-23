@@ -53,12 +53,12 @@ export interface ProfileBody {
   readonly social: readonly ProfileLink[];
   readonly other: readonly ProfileLink[];
   /** Sections the learner keeps from others when their profile is open. */
-  readonly hidden: readonly ProfileSectionId[];
+  readonly keptBack: readonly ProfileSectionId[];
 }
 
 export const PROFILE_LIMITS = { headline: 80, about: 400, skills: 30, skill: 30, projects: 8, work: 10, education: 6, links: 8, name: 100, what: 400, url: 300, label: 40, tech: 8 } as const;
 
-export const EMPTY_PROFILE: ProfileBody = { headline: "", about: "", cover: "paper", skills: [], projects: [], work: [], education: [], coding: [], social: [], other: [], hidden: [] };
+export const EMPTY_PROFILE: ProfileBody = { headline: "", about: "", cover: "paper", skills: [], projects: [], work: [], education: [], coding: [], social: [], other: [], keptBack: [] };
 
 /** The words a learner agrees to when they open their profile; a new version asks again. */
 export const PROFILE_NOTICE_VERSION = 1;
@@ -139,7 +139,7 @@ export function normalizeProfile(input: unknown): ProfileBody {
     coding: links(r["coding"]),
     social: links(r["social"]),
     other: links(r["other"]),
-    hidden: PROFILE_SECTION_IDS.filter((id) => list(r["hidden"]).includes(id)),
+    keptBack: PROFILE_SECTION_IDS.filter((id) => list(r["keptBack"]).includes(id)),
   };
 }
 

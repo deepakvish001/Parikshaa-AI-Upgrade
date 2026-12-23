@@ -353,7 +353,7 @@ describe("the profile", () => {
     await clean(dialog);
     await userEvent.click(go);
     await waitFor(() => expect(sent("PUT", `${S}/profile/open`)).toEqual([{ on: true, username: "aarav", adult: true }]));
-    expect(sent("PUT", `${S}/profile`)[0]).toMatchObject({ hidden: ["work"] });
+    expect(sent("PUT", `${S}/profile`)[0]).toMatchObject({ keptBack: ["work"] });
     await userEvent.click(await screen.findByRole("button", { name: "Sharing" }, wait));
     await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Close to others" }));
     await waitFor(() => expect(sent("PUT", `${S}/profile/open`).at(-1)).toEqual({ on: false }));

@@ -217,7 +217,7 @@ describe("write-ups and my posts", () => {
   });
 });
 
-const BODY = { headline: "Final year, NIT", about: "I like graphs", cover: "leaf", skills: ["C++"], projects: [], work: [{ place: "Acme", role: "Intern", from: "2026-05", to: null, what: "" }], education: [], coding: [], social: [{ label: "Blog", url: "https://example.com/asha" }], other: [{ label: "x", url: "javascript:alert(1)" }], hidden: ["work"] };
+const BODY = { headline: "Final year, NIT", about: "I like graphs", cover: "leaf", skills: ["C++"], projects: [], work: [{ place: "Acme", role: "Intern", from: "2026-05", to: null, what: "" }], education: [], coding: [], social: [{ label: "Blog", url: "https://example.com/asha" }], other: [{ label: "x", url: "javascript:alert(1)" }], keptBack: ["work"] };
 
 describe("the profile", () => {
   it("counts a year of the learner's own work: code problems as problems, a quiz as a quiz", async () => {
@@ -251,7 +251,7 @@ describe("the profile", () => {
     expect(await ok("PUT", token, `${S}/space/profile/open`, { on: true, username: "Asha", adult: true })).toMatchObject({ on: true, username: "asha", views: 0 });
     const page = await call("GET", null, `${S}/space/profiles/asha`);
     expect(page.headers["x-robots-tag"]).toBe("noindex");
-    expect(page.body).toMatchObject({ name: "Asha", body: { headline: "Final year, NIT", work: [], hidden: [] } });
+    expect(page.body).toMatchObject({ name: "Asha", body: { headline: "Final year, NIT", work: [], keptBack: [] } });
     expect(page.body.sections).not.toContain("work");
     expect(JSON.stringify(page.body)).not.toContain("asha@example.com");
     expect(JSON.stringify(page.body)).not.toContain(id);
@@ -286,7 +286,7 @@ describe("the profile", () => {
     expect(profiles).toMatchObject([{ learnerId: id, username: "asha", hiddenAt: null }]);
     await ok("POST", owner, `/practice-admin/space/profiles/${id}/hide`, { hidden: true, reason: "Not your name" });
     await refused("not_found", "GET", null, `${S}/space/profiles/asha`);
-    expect((await ok("GET", token, `${S}/space/profile`)).open.hidden).toBe("Not your name");
+    expect((await ok("GET", token, `${S}/space/profile`)).open.closedByStaff).toBe("Not your name");
     await ok("POST", owner, `/practice-admin/space/profiles/${id}/hide`, { hidden: false });
     await ok("GET", null, `${S}/space/profiles/asha`);
     // The account deleted: gone, its name free.

@@ -99,7 +99,7 @@ export const SPACE_PROFILE: MyProfile = {
   intro: "What you did here.",
   today: "2026-10-27",
   sections: ["consistency", "badges", "projects", "progress", "topics", "skills", "work", "education", "coding", "social", "other"],
-  body: { headline: "Third year, CSE", about: "", cover: "leaf", skills: ["C++"], projects: [], work: [{ place: "Acme", role: "Intern", from: "2026-05", to: null, what: "" }], education: [], coding: [{ label: "Judge", url: "https://judge.example.com/aarav" }], social: [], other: [], hidden: [] },
+  body: { headline: "Third year, CSE", about: "", cover: "leaf", skills: ["C++"], projects: [], work: [{ place: "Acme", role: "Intern", from: "2026-05", to: null, what: "" }], education: [], coding: [{ label: "Judge", url: "https://judge.example.com/aarav" }], social: [], other: [], keptBack: [] },
   days: [day("2026-10-25", { problems: 2 }), day("2026-10-26", { problems: 1, contests: 1 }), day("2026-10-27", { lessons: 1 }), day("2026-02-03", { problems: 1 })],
   totals: { contributions: 6, activeDays: 4, bestRun: 3, contests: 1 },
   levels: { easy: { solved: 3, of: 40 }, medium: { solved: 1, of: 60 }, hard: { solved: 0, of: 20 } },
@@ -110,7 +110,7 @@ export const SPACE_PROFILE: MyProfile = {
     { id: "contests", have: 1, steps: [1, 5] },
     { id: "writing", have: 0, steps: [1, 3] },
   ],
-  open: { allowed: false, on: false, username: null, views: 0, hidden: null, noticeOld: false },
+  open: { allowed: false, on: false, username: null, views: 0, closedByStaff: null, noticeOld: false },
 };
 export const SPACE_OPEN: OpenProfile = { ...SPACE_PROFILE, username: "aarav", sections: ["badges", "skills", "projects", "topics"], days: [], totals: null, levels: null };
 

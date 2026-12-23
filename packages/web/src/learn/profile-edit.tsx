@@ -260,13 +260,13 @@ function Open({ p, onClose }: { readonly p: MyProfile; readonly onClose: () => v
   const queryClient = useQueryClient();
   const [username, setUsername] = useState((p.open.username ?? "").replace(/_/g, "-"));
   const [adult, setAdult] = useState(p.open.on);
-  const [hidden, setHidden] = useState<readonly ProfileSectionId[]>(p.body.hidden);
+  const [hidden, setHidden] = useState<readonly ProfileSectionId[]>(p.body.keptBack);
   const api = new SpaceApi(client);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["practice", site, "space"] });
   const open = useMutation({
     mutationFn: async () => {
       // What is kept back is saved first, so nothing shows that was not meant to.
-      await api.saveProfile({ ...p.body, hidden });
+      await api.saveProfile({ ...p.body, keptBack: hidden });
       return api.setOpen({ on: true, username, adult: true });
     },
     onSuccess: (state) => {

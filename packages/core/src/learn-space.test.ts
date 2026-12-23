@@ -91,11 +91,11 @@ describe("a profile", () => {
       projects: [{ title: "Bus tracker", link: "javascript:alert(1)", tech: ["React"] }, { title: "" }],
       work: [{ place: "Acme", role: "Intern", from: "2026-05", to: "soon" }, { place: "No date" }],
       social: [{ label: "", url: "https://example.com/me" }, { label: "bad", url: "http://example.com" }],
-      hidden: ["work", "email"],
+      keptBack: ["work", "email"],
       email: "a@b.c",
     });
     expect(p.headline).toHaveLength(80);
-    expect(p).toMatchObject({ cover: "paper", skills: ["C++", "SQL"], hidden: ["work"] });
+    expect(p).toMatchObject({ cover: "paper", skills: ["C++", "SQL"], keptBack: ["work"] });
     expect(p.projects).toEqual([{ title: "Bus tracker", what: "", link: "", tech: ["React"] }]);
     expect(p.work).toEqual([{ place: "Acme", role: "Intern", from: "2026-05", to: null, what: "" }]);
     expect(p.social).toEqual([{ label: "example.com", url: "https://example.com/me" }]);

@@ -70,7 +70,7 @@ const profileBody = z.object({
   coding: z.array(link).max(L.links).readonly(),
   social: z.array(link).max(L.links).readonly(),
   other: z.array(link).max(L.links).readonly(),
-  hidden: z.array(sectionId).max(PROFILE_SECTION_IDS.length).readonly().describe("Sections kept from others when the profile is open."),
+  keptBack: z.array(sectionId).max(PROFILE_SECTION_IDS.length).readonly().describe("Sections kept from others when the profile is open."),
 });
 const day = z.object({ day: z.string(), problems: z.number(), quizzes: z.number(), lessons: z.number(), contests: z.number() });
 const totals = z.object({ contributions: z.number(), activeDays: z.number(), bestRun: z.number(), contests: z.number() });
@@ -78,7 +78,7 @@ const share = z.object({ solved: z.number(), of: z.number() });
 const levels = z.object({ easy: share, medium: share, hard: share });
 const topics = z.array(z.object({ tag: z.string(), solved: z.number(), of: z.number() })).readonly();
 const milestones = z.array(z.object({ id: z.enum(["problems", "streak", "contests", "writing"]), have: z.number(), steps: z.array(z.number()).readonly() })).readonly();
-const openState = z.object({ allowed: z.boolean(), on: z.boolean(), username: z.string().nullable(), views: z.number(), hidden: z.string().nullable().describe("Staff's reason, when they hid it."), noticeOld: z.boolean() });
+const openState = z.object({ allowed: z.boolean(), on: z.boolean(), username: z.string().nullable(), views: z.number(), closedByStaff: z.string().nullable().describe("Staff's reason, when they hid it."), noticeOld: z.boolean() });
 
 const settings = z.object({
   profile: z.object({ intro: z.string().max(200), sections: z.array(z.object({ id: sectionId, on: z.boolean() })).max(PROFILE_SECTION_IDS.length).readonly() }),

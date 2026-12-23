@@ -163,7 +163,7 @@ export interface OpenState {
   readonly on: boolean;
   readonly username: string | null;
   readonly views: number;
-  readonly hidden: string | null;
+  readonly closedByStaff: string | null;
   readonly noticeOld: boolean;
 }
 export interface ProfileView {

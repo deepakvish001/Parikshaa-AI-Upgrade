@@ -48,7 +48,7 @@ function Own({ p }: { readonly p: MyProfile }) {
   return (
     <div className="ln-stack lds-page">
       {online ? null : <Offline />}
-      {open.hidden === null ? null : <p className="lds-note">Our team closed your profile to others: {open.hidden}</p>}
+      {open.closedByStaff === null ? null : <p className="lds-note">Our team closed your profile to others: {open.closedByStaff}</p>}
       <Card
         p={p}
         handle={open.on ? open.username : null}
