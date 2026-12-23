@@ -310,13 +310,6 @@ export interface Progress {
   readonly rank: number | null;
 }
 
-export interface Leader extends Person {
-  readonly rank: number;
-  readonly name: string;
-  readonly solved: number;
-  readonly you: boolean;
-}
-
 export type ContestState = "upcoming" | "running" | "ended";
 
 export interface ContestSummary {
@@ -594,10 +587,6 @@ export class PracticeClient {
 
   progress(): Promise<Progress> {
     return this.#request("/progress");
-  }
-
-  async leaderboard(): Promise<readonly Leader[]> {
-    return (await this.#request<{ leaders: Leader[] }>("/leaderboard")).leaders;
   }
 
   async contests(): Promise<readonly ContestSummary[]> {
@@ -999,10 +988,6 @@ export class PracticeClient {
 
   async forgetTutor(slug?: string): Promise<number> {
     return (await this.#request<{ deleted: number }>(`/tutor${slug === undefined ? "" : `?problem=${encodeURIComponent(slug)}`}`, { method: "DELETE" })).deleted;
-  }
-
-  async coinLeaders(): Promise<readonly (Person & { readonly rank: number; readonly name: string; readonly coins: number; readonly you: boolean })[]> {
-    return (await this.#request<{ leaders: (Person & { rank: number; name: string; coins: number; you: boolean })[] }>("/coins/leaders")).leaders;
   }
 
   // --- companies, experiences, the store, ratings ------------------------------------------------

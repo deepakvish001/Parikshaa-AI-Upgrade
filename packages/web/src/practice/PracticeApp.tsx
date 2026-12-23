@@ -436,7 +436,7 @@ function Shell({ site, baseUrl }: { readonly site: string; readonly baseUrl: str
         ) : route.page === "contest" ? (
           <ContestPage {...context} slug={route.slug} />
         ) : route.page === "leaderboard" ? (
-          <LeaderboardPage {...context} />
+          <LeaderboardPage />
         ) : route.page === "tracks" ? (
           <TracksPage {...context} />
         ) : route.page === "track" ? (
@@ -1060,7 +1060,7 @@ function Discussion({ client, nav, learner, site, slug, here }: Context & { read
   return (
     <div className="discussion">
       <p className="notice">{t("practice.discussionHint")}</p>
-      {learner === null ? (
+      {comments.isError ? null : learner === null ? (
         <SignInNeeded nav={nav} next={here} />
       ) : (
         <form
@@ -1080,7 +1080,9 @@ function Discussion({ client, nav, learner, site, slug, here }: Context & { read
           </button>
         </form>
       )}
-      {(comments.data ?? []).length === 0 ? (
+      {comments.isError ? (
+        <p className="notice">{messageOf(comments.error, t("practice.commentFailed"))}</p>
+      ) : (comments.data ?? []).length === 0 ? (
         <p className="notice">{t("practice.noComments")}</p>
       ) : (
         <ul className="comments">
@@ -1354,43 +1356,14 @@ function ProgressPage({
 
 // --- the leaderboard -------------------------------------------------------------------------------
 
-function LeaderboardPage({ client, nav, learner, site }: Context) {
+/** Closed: it listed learners by their account's name, and nobody was asked. Learn's leaderboard is only of those who join it. */
+function LeaderboardPage() {
   const { t } = usePreferences();
-  const leaders = useQuery({ queryKey: ["practice", site, "leaderboard", learner?.id ?? null], queryFn: () => client.leaderboard() });
   return (
     <div className="leaderboard-page">
       <h1>{t("practice.leaderboard")}</h1>
-      <p className="notice">{t("practice.leaderboardHint")}</p>
       <div className="card">
-        {(leaders.data ?? []).length === 0 ? (
-          <p className="notice empty">{leaders.isPending ? t("practice.loading") : t("practice.noLeaders")}</p>
-        ) : (
-          <table>
-            <thead>
-              <tr>
-                <th scope="col" className="num">
-                  {t("practice.rank")}
-                </th>
-                <th scope="col">{t("practice.name")}</th>
-                <th scope="col" className="num">
-                  {t("practice.solved")}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {leaders.data!.map((l) => (
-                <tr key={`${l.rank}-${l.name}`} className={l.you ? "you" : undefined}>
-                  <td className="num">{l.rank <= 3 ? <span className="rank-chip">{l.rank}</span> : l.rank}</td>
-                  <td>
-                    <Who nav={nav} name={l.name} title={l.title} username={l.username} />
-                    {l.you ? <span className="pill brand">{t("practice.you")}</span> : null}
-                  </td>
-                  <td className="num">{l.solved}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        <p className="notice empty">The leaderboard is closed.</p>
       </div>
     </div>
   );
