@@ -11,6 +11,7 @@ import { PinnedCards } from "./pinned-cards.tsx";
 import { PopularTopics } from "./popular-topics.tsx";
 import { PotdCard, potdShown } from "./potd-card.tsx";
 import { PromoCards } from "./promo-card.tsx";
+import { HomeMainSlot, HomeSideSlot } from "./lane-slots.tsx";
 import { screenById, type Tri } from "./screens.ts";
 import { A, DB, fill, pick } from "./text.ts";
 
@@ -186,6 +187,7 @@ function Day({ home, offline }: { readonly home: Home; readonly offline: boolean
       {plan === null ? null : <Then tasks={tasks.filter((task) => task !== now)} all={tasks} />}
       <PinnedCards config={config} />
       <PopularTopics config={config} />
+      <HomeMainSlot />
     </div>
   );
 }
@@ -401,6 +403,7 @@ export function AajRail() {
   const contest = registered === null ? nextContest(contests.data) : null;
   return (
     <>
+      <HomeSideSlot />
       {potdCard ? <PotdCard potd={h.potd!} config={config} /> : null}
       <section className="ln-card ln-card-pad" aria-labelledby="ln-week-title">
         <h2 className="ln-h3" id="ln-week-title">

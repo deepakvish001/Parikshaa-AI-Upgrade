@@ -448,6 +448,11 @@ export class PracticeClient {
     return body as T;
   }
 
+  /** Any route of this site, for the lazy modules with calls of their own (web `learn/api-*.ts`), as `#request` makes it. */
+  request<T>(path: string, init: RequestInit = {}): Promise<T> {
+    return this.#request<T>(path, init);
+  }
+
   #post<T>(path: string, body?: object): Promise<T> {
     return this.#request<T>(path, { method: "POST", ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
   }

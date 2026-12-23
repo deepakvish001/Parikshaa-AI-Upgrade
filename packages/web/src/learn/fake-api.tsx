@@ -3,6 +3,15 @@ import { render } from "@testing-library/react";
 import { vi } from "vitest";
 import type { ContestSummary, Home, Note, PlanTask, PlusOverview, ProblemList, Revision, Submission, TextLanguage, TrackView, VisualSummary } from "../practice/client.ts";
 import { LearnApp } from "./LearnApp.tsx";
+import type { LearnFeatureId } from "@parikshaa/core/browser";
+import { ACCOUNT_ROUTES } from "./fixtures-account.ts";
+import { BADGES_ROUTES } from "./fixtures-badges.ts";
+import { CONTESTS_ROUTES } from "./fixtures-contests.ts";
+import { PLANNER_ROUTES } from "./fixtures-planner.ts";
+import { PUBLIC_ROUTES } from "./fixtures-public.ts";
+import { SOCIAL_ROUTES } from "./fixtures-social.ts";
+import { SPACE_ROUTES } from "./fixtures-space.ts";
+import { TOOLS_ROUTES } from "./fixtures-tools.ts";
 import { LAUNCH_COURSE_ROUTES } from "./fixtures-courses.ts";
 import { CATALOG, CATALOG_HG, COUNTS_BELOW, COURSE_DETAIL, HUB, PREDICT_ANSWER, PROBLEM_EXTRAS, PROBLEM_EXTRAS_HG, PROGRESS, SEARCH, SHEET, SOLUTIONS, TOPICS } from "./fixtures-tp1.ts";
 
@@ -220,6 +229,15 @@ export function fakeApi(): FakeApi {
       "GET /practice/demo/counts": () => ({ body: COUNTS_BELOW }),
       "GET /practice/demo/topics": () => ({ body: { topics: TOPICS } }),
       "GET /practice/demo/progress": () => ({ body: PROGRESS }),
+      // TP2 to TP8's lanes, each from its own file (docs/learn/launch/tp-all/SEAM.md).
+      ...BADGES_ROUTES,
+      ...SOCIAL_ROUTES,
+      ...PLANNER_ROUTES,
+      ...SPACE_ROUTES,
+      ...ACCOUNT_ROUTES,
+      ...CONTESTS_ROUTES,
+      ...TOOLS_ROUTES,
+      ...PUBLIC_ROUTES,
       // ---- TP1 L2a ----
       // Every launch course's page with its stages (fixtures-courses.ts), as a site with no catalog of its own serves
       // them: a lesson, a problem or an editorial read in a course (`?course=`) lays the course out from it.
@@ -259,11 +277,11 @@ export function fakeApi(): FakeApi {
  * The screens' own tests run the full app (`launch: false`); launch mode's tests pass
  * `launch: true`, or `launch: "switch"` to let the switch and the address decide (launch.ts).
  */
-export function renderLearn(site = SITE, { launch = false }: { readonly launch?: boolean | "switch" } = {}) {
+export function renderLearn(site = SITE, { launch = false, features = [] }: { readonly launch?: boolean | "switch"; readonly features?: readonly LearnFeatureId[] } = {}) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
-      <LearnApp site={site} {...(launch === "switch" ? {} : { launch })} />
+      <LearnApp site={site} {...(launch === "switch" ? {} : { launch, features })} />
     </QueryClientProvider>,
   );
 }

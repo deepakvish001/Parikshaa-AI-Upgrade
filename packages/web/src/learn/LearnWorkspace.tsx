@@ -15,6 +15,7 @@ import { forLanguage, type CodeLang } from "./code-language.ts";
 import { codeLangOf } from "./catalog-id.ts";
 import { courseFromAddress } from "./launch.ts";
 import { problemReturnPath, sequenceFromAddress } from "./sequence.ts";
+import { useProblemTabs, WorkTopSlot, type ProblemTab } from "./lane-slots.tsx";
 import { PROBLEM_SCREEN, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
@@ -206,7 +207,7 @@ export const LW = {
 } as const satisfies Record<string, Tri>;
 
 type Pane = "stmt" | "code" | "ai";
-type Side = "statement" | "editorial" | "solutions" | "submissions" | "note";
+type Side = "statement" | "editorial" | "solutions" | ProblemTab["id"] | "submissions" | "note";
 
 const Play = icon("play", <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />);
 const Send = icon(
@@ -477,6 +478,7 @@ function Loaded({
           <ProblemCenter slug={problem.slug} />
         </Suspense>,
       )}
+      <WorkTopSlot kind="problem" slug={problem.slug} />
       <Panes<Pane>
         className="lw-panes"
         open={open}
@@ -549,10 +551,14 @@ function ProblemPane({
   // code (the API shares and lists code only; a choice problem has nothing to share).
   const { config } = useLearnConfig();
   const peers = config.peerSolutions === "on" && problem.question.kind === "code";
+  // The lanes' tabs (lane-slots.tsx), each while its switch is on.
+  const lanes = useProblemTabs();
+  const lane = lanes.find((tab) => tab.id === side);
   const tabs: readonly [Side, Tri, ReactNode][] = [
     ["statement", LW.tabStatement, <FileText key="i" />],
     ["editorial", LW.tabEditorial, <BookOpen key="i" />],
     ...(peers ? [["solutions", LW.tabSolutions, <Users key="i" />] satisfies [Side, Tri, ReactNode]] : []),
+    ...lanes.map((tab): [Side, Tri, ReactNode] => [tab.id, [tab.label], null]),
     ["submissions", LW.tabSubmissions, null],
     ["note", LW.tabNote, null],
   ];
@@ -602,6 +608,8 @@ function ProblemPane({
           <Suspense fallback={<Loading shape="list" />}>
             <Solutions problem={problem} />
           </Suspense>
+        ) : lane !== undefined ? (
+          lane.panel(problem.slug)
         ) : side === "submissions" || side === "solutions" ? (
           <Submissions problem={problem} onLoad={onLoad} />
         ) : (

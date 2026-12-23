@@ -53,7 +53,7 @@ import {
   type VisualDoc,
 } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { screenById } from "./screens.ts";
+import { LANE_ROUTE, screenById } from "./screens.ts";
 import { chooseTextLang, primeReadingOn, readingOn, setReadingOn, TEXT_MISSED, textChoice, useTextLang, type TextLang } from "./text-lang.ts";
 import { AI, D } from "./text.ts";
 
@@ -118,6 +118,8 @@ const nextKey = (site: string) => `parikshaa.learn.next.${site}`;
  */
 export function safeNext(raw: string | null | undefined): string | null {
   if (raw === null || raw === undefined) return null;
+  // Below a lane's screen (`achievements/rewards`, `help/<article>`; screens.ts), without a query.
+  if (LANE_ROUTE.test(raw)) return raw;
   const match = /^([a-z][a-z0-9-]{0,30})(?:\/([a-z0-9][a-z0-9-]{0,120}))?(?:\?((?:track|course)=[a-z0-9][a-z0-9-]{0,120}(?:&(?:track|course)=[a-z0-9][a-z0-9-]{0,120})?))?$/.exec(raw);
   if (match === null) return null;
   const [, screen, slug, query] = match;
@@ -312,6 +314,13 @@ export function useLearnConfig(enabled = true): { readonly config: LearnConfig; 
     }
   }, [real, site]);
   return { config, settled: real !== undefined || query.isError || query.fetchStatus === "paused" };
+}
+
+/** The settings this page goes by: the shell's forced ones (`?learn_full=1`, a test's `launch`; ForcedConfig), else the site's. What a lane's switch is read from. */
+export function useSettings(): LearnConfig {
+  const forced = useContext(ForcedConfigContext);
+  const { config } = useLearnConfig(forced === null);
+  return forced ?? config;
 }
 
 /** How learners may sign in here (Google or not), and whether an address must be confirmed first. Open to anyone. */

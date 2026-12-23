@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import type { Difficulty, Problem } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
+import { WorkToolsSlot } from "./lane-slots.tsx";
 import { useLearnConfig } from "./data.tsx";
 import { Building2, icon, Lightbulb, Timer } from "./icons.tsx";
 import { courseFromAddress } from "./launch.ts";
@@ -421,12 +422,12 @@ export function StatementFoot({ problem }: { readonly problem: Problem }) {
       {/* Like and dislike: the lesson's own (reactions.tsx, TP1 L3); none from a server before TP1. */}
       {problem.reactions === undefined ? null : <Reactions kind="problem" slug={problem.slug} view={problem.reactions} next={problemReturnPath(problem.slug)} />}
       <span className="ln-grow" />
-      {email === null ? null : (
+      <WorkToolsSlot kind="problem" slug={problem.slug} title={problem.title} mail={email === null ? null : (
         <a className="ln-btn ln-btn-ghost ln-btn-sm" href={`mailto:${email}?subject=${encodeURIComponent(fill(PX.reportSubject, { slug: problem.slug }))}`}>
           <Flag aria-hidden="true" />
           {PX.report}
         </a>
-      )}
+      )} />
       <InOrder slug={problem.slug} show={(slug, place) => <FootNav slug={slug} place={place} />} />
     </div>
   );

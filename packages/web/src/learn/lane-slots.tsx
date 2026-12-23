@@ -1,0 +1,99 @@
+import { lazy, Suspense, type ReactNode } from "react";
+import { useSettings } from "./data.tsx";
+import { screenOn } from "./screen-on.ts";
+
+/**
+ * Where a shared page takes a lane's part (docs/learn/launch/tp-all/SEAM.md). The page draws the slot; each lane fills its own component's file
+ * and never edits the page. A part is a chunk of its own, fetched only while its switch is on, and draws nothing while
+ * it loads. In the shell's chunk, so a page with a slot fetches nothing more while everything is off.
+ */
+
+// ---- Lane A ----
+const MilestoneCard = lazy(() => import("./milestone-card.tsx").then((m) => ({ default: m.MilestoneCard })));
+const WhatsNew = lazy(() => import("./whats-new.tsx").then((m) => ({ default: m.WhatsNew })));
+// ---- Lane B ----
+const Discussion = lazy(() => import("./discussion.tsx").then((m) => ({ default: m.Discussion })));
+// ---- Lane C ----
+const PlannerCard = lazy(() => import("./planner-card.tsx").then((m) => ({ default: m.PlannerCard })));
+const TaskBar = lazy(() => import("./task-bar.tsx").then((m) => ({ default: m.TaskBar })));
+// ---- Lane D ----
+const ExperiencesCard = lazy(() => import("./experiences-card.tsx").then((m) => ({ default: m.ExperiencesCard })));
+// ---- Lane E ----
+const OutageCard = lazy(() => import("./outage-card.tsx").then((m) => ({ default: m.OutageCard })));
+const ReportProblem = lazy(() => import("./report-problem.tsx").then((m) => ({ default: m.ReportProblem })));
+// ---- Lane G ----
+const ModuleQuiz = lazy(() => import("./module-quiz.tsx").then((m) => ({ default: m.ModuleQuiz })));
+// ---- end lanes ----
+
+export interface SlotAbout {
+  readonly kind: "problem" | "lesson";
+  readonly slug: string;
+}
+
+const slot = (...parts: readonly ReactNode[]) => {
+  const on = parts.filter((p) => p !== null);
+  return on.length === 0 ? null : <Suspense fallback={null}>{on}</Suspense>;
+};
+
+/** Above every page of the shell, before the announcement. */
+export function ShellSlot(): ReactNode {
+  const c = useSettings();
+  return slot(
+    c.features.outageCard ? <OutageCard key="e" /> : null, // Lane E
+    c.features.whatsNew ? <WhatsNew key="a" /> : null, // Lane A
+  );
+}
+
+/** Home's main column, after its own cards (Aaj, and Today in launch mode). */
+export function HomeMainSlot(): ReactNode {
+  const c = useSettings();
+  return slot(
+    screenOn(c, "experiences") ? <ExperiencesCard key="d" /> : null, // Lane D
+  );
+}
+
+/** Home's side column: before the problem of the day. */
+export function HomeSideSlot(): ReactNode {
+  const c = useSettings();
+  return slot(
+    c.features.planWizard ? <PlannerCard key="c" /> : null, // Lane C
+    screenOn(c, "achievements") ? <MilestoneCard key="a" /> : null, // Lane A
+  );
+}
+
+/** Above a problem's panes, and above a lesson. */
+export function WorkTopSlot(about: SlotAbout): ReactNode {
+  const c = useSettings();
+  return slot(
+    c.features.taskBar ? <TaskBar key="c" {...about} /> : null, // Lane C
+  );
+}
+
+/** Beside the likes at a problem's and a lesson's foot. `mail`: the mail link shown while reports are off. */
+export function WorkToolsSlot({ mail, title, ...about }: SlotAbout & { readonly title: string; readonly mail: ReactNode }): ReactNode {
+  const c = useSettings();
+  return c.features.reportProblem ? slot(<ReportProblem key="e" {...about} title={title} />) : mail; // Lane E
+}
+
+/** Below a lesson's text and tools. */
+export function LessonEndSlot({ slug }: { readonly slug: string }): ReactNode {
+  const c = useSettings();
+  return slot(
+    c.features.moduleQuizzes ? <ModuleQuiz key="g" slug={slug} /> : null, // Lane G
+    c.features.discussion ? <Discussion key="b" kind="lesson" slug={slug} /> : null, // Lane B
+  );
+}
+
+/** The lanes' tabs in a problem's pane, after the solutions; each only while its switch is on. */
+export interface ProblemTab {
+  readonly id: "discussion";
+  readonly label: string;
+  readonly panel: (slug: string) => ReactNode;
+}
+
+export function useProblemTabs(): readonly ProblemTab[] {
+  const c = useSettings();
+  return [
+    ...(c.features.discussion ? [{ id: "discussion", label: "Discussion", panel: (slug) => slot(<Discussion key="b" kind="problem" slug={slug} />) } satisfies ProblemTab] : []), // Lane B
+  ];
+}

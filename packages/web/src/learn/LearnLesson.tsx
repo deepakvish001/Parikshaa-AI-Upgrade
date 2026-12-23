@@ -12,6 +12,7 @@ import { Failed, Loading, Offline, SoonTag, useLearnConfig, useLearnData, useLea
 import { ArrowRight, Bookmark, BookOpen, icon, Lightbulb, Lock, Sparkles, Target } from "./icons.tsx";
 import { deviceStore } from "./flag.ts";
 import { courseFromAddress, LAUNCH_HOME } from "./launch.ts";
+import { LessonEndSlot, WorkToolsSlot, WorkTopSlot } from "./lane-slots.tsx";
 import { LESSON_SCREEN, screenById, type Tri } from "./screens.ts";
 import { D, fill } from "./text.ts";
 import { langOf, useTextLang } from "./text-lang.ts";
@@ -563,6 +564,7 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
         )}
         <div className="ll-main">
           {online ? null : <Offline />}
+          <WorkTopSlot kind="lesson" slug={lesson.slug} />
           <div className="ll-top">
             {back === null ? null : (
               <ScreenLink to={back.to} className="ln-btn ln-btn-ghost ln-btn-sm">
@@ -628,13 +630,13 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
                     {t(LL.toNote)}
                   </button>
                 ) : null}
-                {report === null ? null : (
+                <WorkToolsSlot kind="lesson" slug={lesson.slug} title={lesson.title} mail={report === null ? null : (
                   <a className="ln-btn ln-btn-sm ln-btn-ghost" href={report}>
                     <Flag aria-hidden="true" />
                     {t(LL.report)}
                     <span className="ln-sr">{` (${t(LL.reportNote)})`}</span>
                   </a>
-                )}
+                )} />
               </div>
             )}
             <div className="ll-foot">
@@ -664,6 +666,7 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
             </div>
           </article>
           {signedIn && !lesson.locked ? <LessonNote slug={lesson.slug} offline={!online} /> : null}
+          {lesson.locked ? null : <LessonEndSlot slug={lesson.slug} />}
         </div>
         <div className="ll-rail">
           {toc(false)}

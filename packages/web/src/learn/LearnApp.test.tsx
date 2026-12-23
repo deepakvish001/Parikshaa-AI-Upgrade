@@ -343,7 +343,7 @@ describe("Learn v2's shell", () => {
     button.focus();
     await userEvent.keyboard("{ArrowDown}");
     const items = menuItems();
-    expect(items.map((i) => i.textContent)).toEqual([en(T.toLight), en(T.oldSite), en(D.signOut)]);
+    expect(items.map((i) => i.textContent)).toEqual([en(T.toLight), "Account", "Help", en(T.oldSite), en(D.signOut)]);
     expect(items[0]).toHaveFocus();
     await userEvent.keyboard("{ArrowUp}");
     expect(items.at(-1)).toHaveFocus();

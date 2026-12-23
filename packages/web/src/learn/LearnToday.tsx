@@ -8,6 +8,7 @@ import { Offline, useLearnData, useMe, useOnline } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { useShownConfig } from "./dash.ts";
 import { ArrowRight } from "./icons.tsx";
+import { HomeMainSlot, HomeSideSlot } from "./lane-slots.tsx";
 import { LevelDonut } from "./level-donut.tsx";
 import { PinnedCards } from "./pinned-cards.tsx";
 import { PopularTopics } from "./popular-topics.tsx";
@@ -43,8 +44,10 @@ function Today({ course, laid }: { readonly course: CourseDef; readonly laid: Re
         <CourseDay course={course} laid={laid} />
         <PinnedCards config={config} />
         <PopularTopics config={config} />
+        <HomeMainSlot />
       </div>
       <div className="ld-today-side">
+        <HomeSideSlot />
         <TodayPotdCard config={config} />
         <LevelDonut config={config} />
         <PromoCards config={config} />
