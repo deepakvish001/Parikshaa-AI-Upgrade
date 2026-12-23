@@ -469,10 +469,12 @@ export class LearnSpaceStore {
 
   /** A moderator hides a profile from others, or shows it again. */
   async hideProfile(orgId: OrgId, learnerId: string, hide: { readonly by: string; readonly reason: string } | null, at: Date): Promise<boolean> {
-    const rows = await learnScoped(this.sql, staff(orgId), (tx) =>
-      tx.query(`UPDATE learn_profiles SET hidden_at = $3, hidden_by = $4, hidden_reason = $5 WHERE org_id = $1 AND learner_id = $2 RETURNING learner_id`, [orgId, learnerId, hide === null ? null : at, hide?.by ?? null, hide?.reason ?? ""]),
-    );
-    return rows.length > 0;
+    return learnScoped(this.sql, staff(orgId), async (tx) => {
+      const rows = await tx.query(`UPDATE learn_profiles SET hidden_at = $3, hidden_by = $4, hidden_reason = $5 WHERE org_id = $1 AND learner_id = $2 RETURNING learner_id`, [orgId, learnerId, hide === null ? null : at, hide?.by ?? null, hide?.reason ?? ""]);
+      // The older pages' profile of the same learner closes with it; its owner may open that again.
+      if (hide !== null && rows.length > 0) await tx.query(`UPDATE prep_profiles SET public = false WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
+      return rows.length > 0;
+    });
   }
 
   // --- companies -----------------------------------------------------------------------------------

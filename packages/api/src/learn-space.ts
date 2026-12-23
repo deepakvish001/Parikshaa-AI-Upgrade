@@ -1,17 +1,511 @@
-import { LearnSpaceStore } from "@parikshaa/store";
+import { createHash, createHmac } from "node:crypto";
+import {
+  activityTotals,
+  DEFAULT_RECIPES,
+  EMPTY_PROFILE,
+  normalizeProfile,
+  normalizeSmartRule,
+  normalizeSpaceSettings,
+  PROFILE_NOTICE_VERSION,
+  smartPick,
+  type CompanyWindow,
+  type OrgId,
+  type ProfileBody,
+  type ProfileSectionId,
+  type SmartRule,
+  type SpaceSettings,
+} from "@parikshaa/core";
+import {
+  askedIn,
+  LearnSpaceStore,
+  ListNameTaken,
+  practiceLearner,
+  PracticeStore,
+  type ExperienceFilter,
+  type Learner,
+  type PostKind,
+  type PracticeSite,
+  type ProblemBrief,
+  type ReportRow,
+  type StoredProfile,
+  type StoredRecipe,
+} from "@parikshaa/store";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
+import { PracticeError } from "./practice.js";
+import { FREE_COMPANY_PROBLEMS } from "./prep-community.js";
 
 /**
  * My Space, profile, companies and experiences (TP4). Lane D's own file (docs/learn/launch/tp-all/SEAM.md): built once in learn-lanes.ts, its routes in
  * learn-space-routes.ts, its rows in store learn-space-store.ts (migration 0110).
  */
+
+/** How long a server keeps the site's published problems (names, levels and topics alone) and staff's settings. */
+const KEEP_MS = 30_000;
+const DAY_MS = 86_400_000;
+const LIST_NAME = /^[\p{L}\p{N} _\-'&()]{1,60}$/u;
+/** The API's own list, in every learner's lists (prep.ts). */
+const BOOKMARKS = "Bookmarks";
+/** As many as `PrepService.save` allows with saved problems; smart lists count too. */
+export const MAX_LISTS = 30;
+/** A username that may be an address of Learn's: no `_`, unlike the older pages (LANE_ROUTE, web screens.ts). */
+const USERNAME = /^[a-z0-9][a-z0-9-]{2,29}$/;
+const RESERVED = new Set(["admin", "administrator", "staff", "support", "help", "moderator", "owner", "parikshaa", "official", "team", "root", "system", "null", "undefined", "me", "edit", "settings"]);
+/** What each family of milestones asks for, in order. */
+const MILESTONES = { problems: [1, 10, 50, 100, 250], streak: [7, 30, 100], contests: [1, 5, 10], writing: [1, 3, 5] } as const;
+export type MilestoneFamily = keyof typeof MILESTONES;
+
+/** A list's address: made from its name, so an older list, which has no id, has one too. */
+export const listId = (name: string): string => createHash("sha256").update(name.toLowerCase()).digest("hex").slice(0, 20);
+
+interface Pool {
+  /** Published code problems, in the site's order. */
+  readonly code: readonly ProblemBrief[];
+  /** Every published problem (a list may hold a quiz question saved from the older pages). */
+  readonly byId: ReadonlyMap<string, ProblemBrief>;
+  readonly bySlug: ReadonlyMap<string, ProblemBrief>;
+}
+
+class Kept<T> {
+  readonly #kept = new Map<string, { readonly at: number; readonly value: Promise<T> }>();
+  constructor(
+    private readonly now: () => number,
+    private readonly read: (orgId: OrgId) => Promise<T>,
+  ) {}
+  get(orgId: OrgId): Promise<T> {
+    const hit = this.#kept.get(orgId);
+    if (hit !== undefined && this.now() - hit.at < KEEP_MS) return hit.value;
+    const value = this.read(orgId);
+    this.#kept.set(orgId, { at: this.now(), value });
+    value.catch(() => this.forget(orgId));
+    return value;
+  }
+  forget(orgId: OrgId): void {
+    this.#kept.delete(orgId);
+  }
+}
+
 export class LearnSpace implements LaneService {
   readonly name = "space";
   readonly base: LaneBase;
   readonly store: LearnSpaceStore;
+  readonly #pool: Kept<Pool>;
+  readonly #settings: Kept<SpaceSettings>;
+  /** Who was counted as a profile's reader today: a keyed hash, kept in memory for the day and nowhere else. */
+  #seen: { day: string; keys: Set<string> } = { day: "", keys: new Set() };
 
   constructor(base: LaneBase) {
     this.base = base;
     this.store = new LearnSpaceStore(base.sql);
+    const problems = new PracticeStore(base.sql);
+    this.#pool = new Kept(base.now, async (orgId) => {
+      const all = (await problems.problemBriefs(practiceLearner(orgId, null))).filter((p) => p.published);
+      return { code: all.filter((p) => p.kind === "code"), byId: new Map(all.map((p) => [p.id, p])), bySlug: new Map(all.map((p) => [p.slug, p])) };
+    });
+    this.#settings = new Kept(base.now, async (orgId) => normalizeSpaceSettings((await this.store.settings(orgId))?.config));
+  }
+
+  settings(orgId: OrgId): Promise<SpaceSettings> {
+    return this.#settings.get(orgId);
+  }
+  /** India's date now. */
+  #today(): string {
+    return new Date(this.base.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+  }
+  async #floor(orgId: OrgId, n: number): Promise<number | null> {
+    return n >= (await this.base.settings(orgId)).socialProofFloor ? n : null;
+  }
+  #logo(site: PracticeSite, slug: string, at: string | null): string | null {
+    return at === null ? null : `/api/practice/${site.slug}/companies/${slug}/logo?v=${Date.parse(at)}`;
+  }
+
+  // --- lists -------------------------------------------------------------------------------------------
+
+  /** The recipes learners may start a smart list from: staff's, or the ones every site starts with. */
+  async recipes(orgId: OrgId): Promise<readonly (Omit<StoredRecipe, "rule"> & { readonly rule: SmartRule })[]> {
+    // The staff read, for whether any exist: a site that hid them all offers none.
+    const stored = await this.store.recipes(orgId, true);
+    const rows = stored.length === 0 ? DEFAULT_RECIPES.map((r) => ({ ...r, shown: true })) : stored;
+    return rows.map((r) => ({ ...r, rule: normalizeSmartRule(r.rule) }));
+  }
+
+  async lists(site: PracticeSite, learner: Learner) {
+    const smartOn = (await this.base.settings(site.orgId)).features.smartLists;
+    const [{ lists, saved }, pool, standing, settings] = await Promise.all([this.store.lists(site.orgId, learner.id), this.#pool.get(site.orgId), this.store.standing(site.orgId, learner.id), this.settings(site.orgId)]);
+    const solved = new Set(standing.flatMap((s) => (s.solved ? [s.problemId] : [])));
+    const names = [...new Set([BOOKMARKS, ...lists.filter((l) => l.rule === null).map((l) => l.name), ...saved.map((s) => s.list)])];
+    const own = names.map((name) => {
+      const ids = saved.filter((s) => s.list === name && pool.byId.has(s.problemId)).map((s) => s.problemId);
+      const row = lists.find((l) => l.name === name);
+      return { id: listId(name), name, note: row?.note ?? "", smart: false, problems: ids.length, solved: ids.filter((id) => solved.has(id)).length, at: saved.find((s) => s.list === name)?.addedAt ?? row?.updatedAt ?? null };
+    });
+    const smart = smartOn
+      ? await Promise.all(
+          lists
+            .filter((l) => l.rule !== null)
+            .map(async (l) => {
+              const picked = await this.#pick(site.orgId, normalizeSmartRule(l.rule), standing, saved.map((s) => s.problemId));
+              return { id: listId(l.name), name: l.name, note: l.note, smart: true, problems: picked.length, solved: picked.filter((p) => solved.has(p.id)).length, at: l.updatedAt };
+            }),
+        )
+      : [];
+    return { intro: settings.lists.intro, lists: [...own, ...smart], recipes: smartOn ? (await this.recipes(site.orgId)).filter((r) => r.shown).map(({ id, title, what, rule }) => ({ id, title, what, rule })) : null };
+  }
+
+  /** The problems a rule means for this learner, now. */
+  async #pick(orgId: OrgId, rule: SmartRule, standing: Awaited<ReturnType<LearnSpaceStore["standing"]>>, saved: readonly string[]): Promise<readonly ProblemBrief[]> {
+    const pool = await this.#pool.get(orgId);
+    let asked: Map<string, number> | null = null;
+    if (rule.company !== null) {
+      const company = (await this.store.companies(orgId, null, rule.company))[0];
+      asked = new Map(company === undefined ? [] : (await this.store.reports(orgId, this.#today(), company.id)).filter((r) => askedIn(r, rule.window) > 0).map((r) => [r.problemId, askedIn(r, rule.window)]));
+    }
+    return smartPick(rule, pool.code, {
+      solved: new Set(standing.flatMap((s) => (s.solved ? [s.problemId] : []))),
+      tried: new Set(standing.map((s) => s.problemId)),
+      saved: new Set(saved),
+      lastAt: new Map(standing.map((s) => [s.problemId, Date.parse(s.lastAt)])),
+      asked,
+      now: this.base.now(),
+    });
+  }
+
+  #rows(problems: readonly ProblemBrief[], standing: Awaited<ReturnType<LearnSpaceStore["standing"]>>) {
+    const byId = new Map(standing.map((s) => [s.problemId, s]));
+    return problems.map((p) => {
+      const s = byId.get(p.id);
+      return { slug: p.slug, title: p.title, difficulty: p.difficulty, tags: p.tags.slice(0, 6), status: s === undefined ? ("new" as const) : s.solved ? ("solved" as const) : ("tried" as const), lastAt: s?.lastAt ?? null };
+    });
+  }
+
+  async #find(site: PracticeSite, learner: Learner, id: string) {
+    const { lists, saved } = await this.store.lists(site.orgId, learner.id);
+    const names = new Set([BOOKMARKS, ...lists.map((l) => l.name), ...saved.map((s) => s.list)]);
+    const name = [...names].find((n) => listId(n) === id);
+    if (name === undefined) throw new PracticeError("not_found", "No such list");
+    const row = lists.find((l) => l.name === name);
+    return { name, note: row?.note ?? "", rule: row === undefined || row.rule === null ? null : normalizeSmartRule(row.rule), saved, names };
+  }
+
+  async list(site: PracticeSite, learner: Learner, id: string) {
+    const [found, pool, standing] = await Promise.all([this.#find(site, learner, id), this.#pool.get(site.orgId), this.store.standing(site.orgId, learner.id)]);
+    const problems =
+      found.rule === null
+        ? found.saved.filter((s) => s.list === found.name).flatMap((s) => pool.byId.get(s.problemId) ?? [])
+        : await this.#pick(site.orgId, found.rule, standing, found.saved.map((s) => s.problemId));
+    return { id, name: found.name, note: found.note, fixed: found.name === BOOKMARKS, rule: found.rule, problems: this.#rows(problems, standing) };
+  }
+
+  /** What a rule would hold now, before the learner keeps it. */
+  async preview(site: PracticeSite, learner: Learner, rule: SmartRule) {
+    const [{ saved }, standing] = await Promise.all([this.store.lists(site.orgId, learner.id), this.store.standing(site.orgId, learner.id)]);
+    const picked = await this.#pick(site.orgId, normalizeSmartRule(rule), standing, saved.map((s) => s.problemId));
+    return { total: picked.length, problems: this.#rows(picked.slice(0, 5), standing) };
+  }
+
+  #name(name: string): string {
+    const clean = name.normalize("NFC").trim().replace(/\s+/g, " ");
+    if (!LIST_NAME.test(clean)) throw new PracticeError("invalid", "A list's name is 1 to 60 letters, digits and spaces");
+    return clean;
+  }
+
+  async createList(site: PracticeSite, learner: Learner, input: { readonly name: string; readonly note: string; readonly rule: SmartRule | null }) {
+    const name = this.#name(input.name);
+    if (name.toLowerCase() === BOOKMARKS.toLowerCase()) throw new PracticeError("slug_taken", "You have a list by this name");
+    const { lists, saved } = await this.store.lists(site.orgId, learner.id);
+    if (new Set([...lists.map((l) => l.name), ...saved.map((s) => s.list)]).size >= MAX_LISTS) throw new PracticeError("limit_reached", `Keep ${MAX_LISTS} lists at most`);
+    await this.#saving(() => this.store.createList(site.orgId, learner.id, { name, note: input.note.trim(), rule: input.rule === null ? null : normalizeSmartRule(input.rule) }));
+    return { id: listId(name), name };
+  }
+
+  async changeList(site: PracticeSite, learner: Learner, id: string, input: { readonly name: string; readonly note: string; readonly rule?: SmartRule | undefined }) {
+    const found = await this.#find(site, learner, id);
+    const name = this.#name(input.name);
+    if (found.name === BOOKMARKS && name !== BOOKMARKS) throw new PracticeError("invalid", "Bookmarks keeps its name");
+    if (found.name !== BOOKMARKS && name.toLowerCase() === BOOKMARKS.toLowerCase()) throw new PracticeError("slug_taken", "You have a list by this name");
+    // An ordinary list stays one, and a smart one smart: what each holds is kept in different places.
+    const rule = found.rule === null ? null : normalizeSmartRule(input.rule ?? found.rule);
+    await this.#saving(() => this.store.changeList(site.orgId, learner.id, found.name, { name, note: input.note.trim(), rule }));
+    return { id: listId(name), name };
+  }
+
+  async deleteList(site: PracticeSite, learner: Learner, id: string): Promise<void> {
+    const found = await this.#find(site, learner, id);
+    if (found.name === BOOKMARKS) throw new PracticeError("invalid", "Bookmarks stays; take its problems out one by one");
+    await this.store.deleteList(site.orgId, learner.id, found.name);
+  }
+
+  async #saving(save: () => Promise<void>): Promise<void> {
+    try {
+      await save();
+    } catch (error) {
+      if (error instanceof ListNameTaken) throw new PracticeError("slug_taken", error.message);
+      throw error;
+    }
+  }
+
+  // --- companies ---------------------------------------------------------------------------------------
+
+  async companies(site: PracticeSite, learner: Learner | null) {
+    const [rows, reports, pool, settings] = await Promise.all([this.store.companies(site.orgId, learner?.id ?? null), this.store.reports(site.orgId, this.#today()), this.#pool.get(site.orgId), this.settings(site.orgId)]);
+    const by = new Map<string, ReportRow[]>();
+    for (const r of reports) if (pool.byId.has(r.problemId)) by.set(r.companyId, [...(by.get(r.companyId) ?? []), r]);
+    const windows = settings.companies.windows;
+    return {
+      title: settings.companies.title,
+      intro: settings.companies.intro,
+      windows,
+      first: settings.companies.first,
+      companies: rows.map((c) => ({
+        slug: c.slug,
+        name: c.name,
+        region: c.region,
+        logo: this.#logo(site, c.slug, c.logoAt),
+        target: c.target,
+        experiences: c.experiences,
+        problems: Object.fromEntries(windows.map((w) => [w, (by.get(c.id) ?? []).filter((r) => askedIn(r, w) > 0).length])),
+      })),
+    };
+  }
+
+  /** A company's problems in a window, most reported first; without the paid access a site may ask for, the first few. */
+  async company(site: PracticeSite, learner: Learner | null, slug: string, asked: CompanyWindow | undefined) {
+    const company = (await this.store.companies(site.orgId, learner?.id ?? null, slug))[0];
+    if (company === undefined) throw new PracticeError("not_found", "No such company");
+    const [reports, pool, standing, settings, plus, experiences] = await Promise.all([
+      this.store.reports(site.orgId, this.#today(), company.id),
+      this.#pool.get(site.orgId),
+      learner === null ? [] : this.store.standing(site.orgId, learner.id),
+      this.settings(site.orgId),
+      this.base.plus.companyAccess(site, learner),
+      this.store.experiences(site.orgId, learner?.id ?? null, { company: slug, sort: "recent", limit: 3, offset: 0 }),
+    ]);
+    const windows = settings.companies.windows;
+    const window = asked !== undefined && windows.includes(asked) ? asked : settings.companies.first;
+    const known = reports.filter((r) => pool.byId.has(r.problemId));
+    const rows = known
+      .filter((r) => askedIn(r, window) > 0)
+      .map((r) => ({ problem: pool.byId.get(r.problemId)!, times: askedIn(r, window), last: r.last }))
+      .sort((a, b) => b.times - a.times || b.last.localeCompare(a.last) || a.problem.title.localeCompare(b.problem.title));
+    const topics = new Map<string, number>();
+    const levels = { easy: 0, medium: 0, hard: 0 };
+    for (const { problem } of rows) {
+      levels[problem.difficulty]++;
+      for (const tag of problem.tags) topics.set(tag, (topics.get(tag) ?? 0) + 1);
+    }
+    const shown = plus.active ? rows : rows.slice(0, FREE_COMPANY_PROBLEMS);
+    const status = this.#rows(shown.map((r) => r.problem), standing);
+    const solved = new Set(standing.flatMap((s) => (s.solved ? [s.problemId] : [])));
+    return {
+      slug: company.slug,
+      name: company.name,
+      about: company.about,
+      region: company.region,
+      logo: this.#logo(site, company.slug, company.logoAt),
+      target: company.target,
+      window,
+      counts: Object.fromEntries(windows.map((w) => [w, known.filter((r) => askedIn(r, w) > 0).length])),
+      windows,
+      solved: rows.filter((r) => solved.has(r.problem.id)).length,
+      problems: shown.map((r, i) => ({ ...status[i]!, times: r.times, lastAsked: r.last })),
+      locked: rows.length - shown.length,
+      levels,
+      topics: [...topics].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 12).map(([tag, problems]) => ({ tag, problems })),
+      experiences,
+    };
+  }
+
+  // --- experiences -------------------------------------------------------------------------------------
+
+  async experiences(site: PracticeSite, learner: Learner | null, filter: ExperienceFilter) {
+    const [page, counts, settings] = await Promise.all([this.store.experiences(site.orgId, learner?.id ?? null, filter), this.store.experienceCounts(site.orgId), this.settings(site.orgId)]);
+    const { title, intro, rounds, guide } = settings.experiences;
+    return { ...page, title, intro, rounds, guide, companies: counts.companies, counts: { experiences: await this.#floor(site.orgId, counts.experiences), companies: await this.#floor(site.orgId, counts.companies.length) } };
+  }
+
+  /** The home page's card; `card: false` when staff turned it off or there is nothing to read. */
+  async experiencesCard(site: PracticeSite) {
+    const settings = (await this.settings(site.orgId)).experiences;
+    const counts = settings.card ? await this.store.experienceCounts(site.orgId) : null;
+    if (counts === null || counts.experiences === 0) return { card: false, title: settings.title, counts: { experiences: null, companies: null }, latest: [] };
+    const latest = settings.cardCount === 0 ? [] : (await this.store.experiences(site.orgId, null, { sort: "recent", limit: settings.cardCount, offset: 0 })).items;
+    return {
+      card: true,
+      title: settings.title,
+      counts: { experiences: await this.#floor(site.orgId, counts.experiences), companies: await this.#floor(site.orgId, counts.companies.length) },
+      latest: latest.map(({ id, company, role, verdict, rounds }) => ({ id, company, role, verdict, rounds: rounds.length })),
+    };
+  }
+
+  async experience(site: PracticeSite, learner: Learner | null, id: string) {
+    const [found, pool] = await Promise.all([this.store.experience(site.orgId, learner?.id ?? null, id), this.#pool.get(site.orgId)]);
+    if (found === null) throw new PracticeError("not_found", "No such write-up");
+    const { parts, excerpt: _, ...rest } = found;
+    return {
+      ...rest,
+      parts: parts.map((p) => ({ kind: p.kind, asked: p.asked, problems: p.problemSlugs.flatMap((slug) => { const b = pool.bySlug.get(slug); return b === undefined ? [] : [{ slug, title: b.title, difficulty: b.difficulty }]; }) })),
+    };
+  }
+
+  async posts(site: PracticeSite, learner: Learner, kind: PostKind | null, page: number, size: number) {
+    const [found, settings] = await Promise.all([this.store.posts(site.orgId, learner.id, kind, size, page * size), this.settings(site.orgId)]);
+    return { intro: settings.posts.intro, ...found };
+  }
+
+  async deleteExperience(site: PracticeSite, learner: Learner, id: string): Promise<void> {
+    if (!(await this.store.deleteExperience(site.orgId, learner.id, id))) throw new PracticeError("not_found", "Only a write-up of yours that is not published can be deleted; on a published one, take your name off");
+  }
+  async unnameExperience(site: PracticeSite, learner: Learner, id: string): Promise<void> {
+    if (!(await this.store.unnameExperience(site.orgId, learner.id, id))) throw new PracticeError("not_found", "No write-up of yours by that id");
+  }
+
+  // --- the profile -------------------------------------------------------------------------------------
+
+  /** The year's activity and what was solved: read for the owner, and for a visitor of an open profile. */
+  async #record(orgId: OrgId, learnerId: string) {
+    const today = this.#today();
+    // Whole India days, back to the same date a year ago.
+    const from = new Date(Date.parse(`${today}T00:00:00+05:30`) - 364 * DAY_MS);
+    const [days, standing, pool, posts] = await Promise.all([this.store.activity(orgId, learnerId, from), this.store.standing(orgId, learnerId), this.#pool.get(orgId), this.store.posts(orgId, learnerId, "experience", 100, 0)]);
+    const totals = activityTotals(days);
+    const solvedIds = new Set(standing.flatMap((s) => (s.solved ? [s.problemId] : [])));
+    const levels = { easy: { solved: 0, of: 0 }, medium: { solved: 0, of: 0 }, hard: { solved: 0, of: 0 } };
+    const topics = new Map<string, { solved: number; of: number }>();
+    for (const p of pool.code) {
+      const has = solvedIds.has(p.id);
+      levels[p.difficulty].of++;
+      if (has) levels[p.difficulty].solved++;
+      for (const tag of p.tags) {
+        const t = topics.get(tag) ?? { solved: 0, of: 0 };
+        topics.set(tag, { solved: t.solved + (has ? 1 : 0), of: t.of + 1 });
+      }
+    }
+    const solved = levels.easy.solved + levels.medium.solved + levels.hard.solved;
+    const have: Record<MilestoneFamily, number> = { problems: solved, streak: totals.bestRun, contests: totals.contests, writing: posts.posts.filter((p) => p.status === "published").length };
+    return {
+      today,
+      days,
+      totals,
+      levels,
+      topics: [...topics].map(([tag, t]) => ({ tag, ...t })).sort((a, b) => b.solved - a.solved || b.of - a.of || a.tag.localeCompare(b.tag)).slice(0, 40),
+      milestones: (Object.keys(MILESTONES) as MilestoneFamily[]).map((id) => ({ id, have: have[id], steps: MILESTONES[id] })),
+    };
+  }
+
+  async profile(site: PracticeSite, learner: Learner) {
+    const [stored, record, settings, account, config] = await Promise.all([this.store.profile(site.orgId, learner.id), this.#record(site.orgId, learner.id), this.settings(site.orgId), this.base.community.myProfile(site, learner), this.base.settings(site.orgId)]);
+    return {
+      name: learner.name,
+      joinedAt: learner.createdAt,
+      intro: settings.profile.intro,
+      sections: settings.profile.sections.filter((s) => s.on).map((s) => s.id),
+      body: stored === null ? EMPTY_PROFILE : normalizeProfile(stored.body),
+      ...record,
+      open: this.#open(stored, account.username, config.features.publicProfile),
+    };
+  }
+
+  #open(stored: StoredProfile | null, username: string | null, allowed: boolean) {
+    return {
+      /** Staff let learners open their profiles on this site. */
+      allowed,
+      on: stored?.public ?? false,
+      username,
+      views: stored?.views ?? 0,
+      hidden: stored === null || stored.hiddenAt === null ? null : stored.hiddenReason || "Hidden by the site's team",
+      /** The words were changed since the learner agreed. */
+      noticeOld: stored !== null && stored.public && stored.noticeVersion < PROFILE_NOTICE_VERSION,
+    };
+  }
+
+  async saveProfile(site: PracticeSite, learner: Learner, input: unknown): Promise<ProfileBody> {
+    return normalizeProfile((await this.store.saveProfileBody(site.orgId, learner.id, normalizeProfile(input))).body);
+  }
+
+  /** Opens the profile to anyone with its address, or closes it. Closing also closes the older pages' one. */
+  async setOpen(site: PracticeSite, learner: Learner, input: { readonly on: false } | { readonly on: true; readonly username: string; readonly adult: true }) {
+    const account = await this.base.community.myProfile(site, learner);
+    if (!input.on) {
+      const stored = await this.store.setOpen(site.orgId, learner.id, null, new Date(this.base.now()));
+      if (account.username !== null && account.public) await this.base.community.saveProfile(site, learner, { username: account.username, public: false, bio: account.bio });
+      return this.#open(stored, account.username, (await this.base.settings(site.orgId)).features.publicProfile);
+    }
+    const username = input.username.trim().toLowerCase();
+    if (!USERNAME.test(username)) throw new PracticeError("invalid", "A username is 3 to 30 small letters, digits and -, starting with a letter or digit");
+    if (RESERVED.has(username)) throw new PracticeError("slug_taken", "That username is taken");
+    if (await this.store.saidUnder18(site.orgId, learner.id)) throw new PracticeError("invalid", "You told a contest that you are under 18, so your profile stays private");
+    // The name first: if it is taken, nothing is opened.
+    await this.base.community.saveProfile(site, learner, { username, public: account.public, bio: account.bio });
+    return this.#open(await this.store.setOpen(site.orgId, learner.id, { notice: PROFILE_NOTICE_VERSION }, new Date(this.base.now())), username, true);
+  }
+
+  /** An open profile, as anyone with its address sees it: only the sections the site shows and its owner did not keep back. */
+  async publicProfile(site: PracticeSite, username: string, reader: { readonly learner: Learner | null; readonly ip: string }) {
+    const stored = await this.store.openProfile(site.orgId, username.toLowerCase());
+    if (stored === null) throw new PracticeError("not_found", "No such profile");
+    const [record, settings] = await Promise.all([this.#record(site.orgId, stored.learnerId), this.settings(site.orgId)]);
+    const body = normalizeProfile(stored.body);
+    const sections = settings.profile.sections.filter((s) => s.on && !body.hidden.includes(s.id)).map((s) => s.id);
+    const shows = (id: ProfileSectionId) => sections.includes(id);
+    if (reader.learner?.id !== stored.learnerId && this.#firstToday(stored.learnerId, reader.learner?.id ?? reader.ip)) await this.store.addView(site.orgId, stored.learnerId);
+    return {
+      username: username.toLowerCase(),
+      name: stored.name,
+      joinedAt: stored.joinedAt,
+      sections,
+      today: record.today,
+      // What is kept back is left out here, not only on the page.
+      days: shows("consistency") ? record.days : [],
+      totals: shows("consistency") ? record.totals : null,
+      levels: shows("progress") ? record.levels : null,
+      topics: shows("topics") ? record.topics : [],
+      milestones: shows("badges") ? record.milestones : [],
+      body: {
+        headline: body.headline,
+        about: body.about,
+        cover: body.cover,
+        skills: shows("skills") ? body.skills : [],
+        projects: shows("projects") ? body.projects : [],
+        work: shows("work") ? body.work : [],
+        education: shows("education") ? body.education : [],
+        coding: shows("coding") ? body.coding : [],
+        social: shows("social") ? body.social : [],
+        other: shows("other") ? body.other : [],
+        hidden: [],
+      } satisfies ProfileBody,
+    };
+  }
+
+  /** Whether this reader is new to the profile today, on this server. */
+  #firstToday(profile: string, reader: string): boolean {
+    const day = this.#today();
+    if (this.#seen.day !== day) this.#seen = { day, keys: new Set() };
+    const key = createHmac("sha256", `${this.base.secret}:profile-views:${day}`).update(`${profile}\n${reader}`).digest("base64url").slice(0, 22);
+    if (this.#seen.keys.has(key) || this.#seen.keys.size >= 100_000) return false;
+    this.#seen.keys.add(key);
+    return true;
+  }
+
+  // --- staff -------------------------------------------------------------------------------------------
+
+  async staffSettings(orgId: OrgId) {
+    const stored = await this.store.settings(orgId);
+    return { config: normalizeSpaceSettings(stored?.config), version: stored?.version ?? 0, updatedBy: stored?.updatedBy ?? null, updatedAt: stored?.updatedAt ?? null, recipes: await this.recipes(orgId) };
+  }
+  async saveSettings(orgId: OrgId, config: unknown, version: number, by: string) {
+    await this.store.saveSettings(orgId, normalizeSpaceSettings(config), by, version);
+    this.#settings.forget(orgId);
+    return this.staffSettings(orgId);
+  }
+  async saveRecipes(orgId: OrgId, recipes: readonly { readonly id?: string | undefined; readonly title: string; readonly what: string; readonly rule: unknown; readonly shown: boolean }[]) {
+    const ids = new Set<string>();
+    await this.store.saveRecipes(
+      orgId,
+      recipes.map((r) => {
+        const id = r.id !== undefined && !ids.has(r.id) ? r.id : this.store.newId();
+        ids.add(id);
+        return { id, title: r.title.trim(), what: r.what.trim(), rule: normalizeSmartRule(r.rule), shown: r.shown };
+      }),
+    );
+    return this.recipes(orgId);
   }
 }
