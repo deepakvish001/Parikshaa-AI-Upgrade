@@ -250,6 +250,11 @@ export class PrepService {
     return new Set([...paid].filter((id) => !free.has(id)));
   }
 
+  /** Whether a lesson comes with Plus and this learner has none (its discussion would quote it: learn-discussion.ts). */
+  async lessonLocked(site: PracticeSite, learner: Learner, lessonId: string): Promise<boolean> {
+    return (await this.#locked(site, learner, await this.#store.tracks(practiceLearner(site.orgId, learner.id)))).has(lessonId);
+  }
+
   /** The site's streak and coin rules (Learn's settings, 0097). */
   #rules(site: PracticeSite): Promise<LearnConfig> {
     return this.#learnConfig(site.orgId);

@@ -213,6 +213,7 @@ describe("verifying a learner's email", () => {
     const refused = await call("POST", token, `/practice/nit-practice/problems/${slug}/submit`, { answer: DIFFERENT, language: "python" });
     expect(refused.statusCode).toBe(403);
     expect(refused.json().error).toBe("email_not_verified");
+    // Writing in a discussion asks for a confirmed address whatever this setting says (learn-social.test.ts).
     expect((await call("POST", token, `/practice/nit-practice/problems/${slug}/comments`, { body: "hi" })).statusCode).toBe(403);
 
     await worker.tick();

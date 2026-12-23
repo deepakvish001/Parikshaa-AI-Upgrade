@@ -171,8 +171,10 @@ export interface BoardMe {
   readonly points: number | null;
   readonly days: number | null;
   readonly rank: number | null;
-  readonly hidden: boolean;
+  /** A moderator hid them, and why; null: not hidden. */
   readonly hiddenReason: string | null;
+  /** They said in a contest's registration that they are under 18: they cannot join, and nobody sees them if they had. */
+  readonly ageLocked: boolean;
   /** The first day the name may change again; null: now. */
   readonly renameFrom: string | null;
 }
