@@ -100,7 +100,7 @@ class Reader {
     if (Object.hasOwn(LETTERS, name)) return h("mi", null, LETTERS[name]);
     if (Object.hasOwn(BIG, name)) return h("mo", { largeop: "true" }, BIG[name]);
     if (Object.hasOwn(SIGNS, name)) return h("mo", null, SIGNS[name]);
-    if (NAMES.has(name)) return h("mi", null, name);
+    if (NAMES.has(name)) return h("mi", { mathvariant: "normal" }, name);
     return h("mtext", null, `\\${name}`);
   }
 
