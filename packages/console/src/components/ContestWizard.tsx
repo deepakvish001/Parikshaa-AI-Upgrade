@@ -748,8 +748,8 @@ function Basics({ form: f, set, problems: p, slugTouched, onSlug }: { form: Form
         <input type="checkbox" checked={f.rated} onChange={(e) => set("rated", e.target.checked)} aria-describedby="ct-rated-note" /> Rated
       </label>
       <p id="ct-rated-note" className="notice small">
-        A rated contest takes problems from the private pool only, and its confirmed cases can reach a learner&apos;s public record. Unrated: published problems are allowed (learners
-        could have solved them already), and nothing reaches a public record.
+        A rated contest takes problems from the private pool only, and counts for contest ratings where the site has them on. Unrated: published problems are allowed (learners
+        could have solved them already), and nobody&apos;s rating changes.
       </p>
     </>
   );
@@ -1262,7 +1262,7 @@ function Eligibility({ client, form: f, set, problems: p }: { client: ConsoleCli
         <input type="checkbox" checked={f.adultsOnly} onChange={(e) => set("adultsOnly", e.target.checked)} aria-describedby="ct-adults-note" /> 18 and over only
       </label>
       <p id="ct-adults-note" className="notice small">
-        Off: a learner under 18 takes it once a parent or guardian agrees, by a one-time code sent to them. Their public record never shows their name.
+        Off: a learner under 18 takes it once a parent or guardian agrees, by a one-time link sent to their email.
       </p>
       <div className="grid">
         <Field id="ct-identity-top" label="Identities reviewed before results" note="From the top of the board; anyone with a high case is reviewed too." problem={p["identityReviewTop"]}>

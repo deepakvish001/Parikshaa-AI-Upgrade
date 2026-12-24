@@ -49,7 +49,7 @@ describe("times and words", () => {
       ],
       automatic: [],
     });
-    // Standard takes no photo and hears nothing: no word of deleting photos it never took, and an unrated contest reaches no public record.
+    // Standard takes no photo and hears nothing: no word of deleting photos it never took, and an unrated contest says nothing of a finding.
     expect(noticeLines(PROCTORING_PRESETS.standard, { rated: false, mediaKeepDays: 30 })).toEqual({ lines: [keys, network, typed, erased], automatic: [] });
     const maximum = noticeLines(PROCTORING_PRESETS.maximum, { rated: true, mediaKeepDays: 60 });
     expect(maximum.lines).toContain("A second camera: your phone, placed to see your desk, screen and hands. It takes a photo every half minute, and four photos of the room before you start.");
