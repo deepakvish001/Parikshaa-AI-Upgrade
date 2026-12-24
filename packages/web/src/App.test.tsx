@@ -881,3 +881,17 @@ describe("the practice test", () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe("a scorecard's address", () => {
+  afterEach(() => {
+    window.history.replaceState(null, "", "/");
+    vi.unstubAllGlobals();
+  });
+
+  it("opens the check of that scorecard", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ valid: false, reason: "withdrawn" }), { headers: { "content-type": "application/json" } })));
+    window.history.replaceState(null, "", "/?scorecard=org-a.att.mac");
+    renderApp(<App />);
+    expect(await screen.findByRole("heading", { name: "This result has been withdrawn by the institution." })).toBeInTheDocument();
+  });
+});

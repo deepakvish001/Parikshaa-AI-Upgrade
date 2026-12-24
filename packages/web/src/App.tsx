@@ -10,9 +10,9 @@ import { splitStem } from "./components/code-meta.ts";
 import { TimelineSender } from "./code-timeline.ts";
 import { ProbePanel } from "./components/ProbePanel.tsx";
 import { Receipt } from "./components/Receipt.tsx";
-import { ScorecardCheck } from "./components/ScorecardCheck.tsx";
 
 /** Pages opened from a link with no account; loaded only when one is. */
+const ScorecardCheck = lazy(() => import("./components/ScorecardCheck.tsx").then((m) => ({ default: m.ScorecardCheck })));
 const ShortlistPage = lazy(() => import("./components/PublicPages.tsx").then((m) => ({ default: m.ShortlistPage })));
 const ReportPage = lazy(() => import("./components/PublicPages.tsx").then((m) => ({ default: m.ReportPage })));
 const AiInterviewPage = lazy(() => import("./components/AiInterview.tsx").then((m) => ({ default: m.AiInterviewPage })));
@@ -141,7 +141,9 @@ export function App(props: { client?: ParikshaaClient } = {}) {
   return (
     <PreferencesProvider>
       {scorecard !== null ? (
-        <ScorecardCheck code={scorecard} />
+        <Suspense fallback={null}>
+          <ScorecardCheck code={scorecard} />
+        </Suspense>
       ) : shortlist !== null ? (
         <Suspense fallback={null}>
           <ShortlistPage code={shortlist} />
