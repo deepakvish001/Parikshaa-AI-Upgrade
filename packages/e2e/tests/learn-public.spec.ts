@@ -176,6 +176,8 @@ test("Learn's blog, prices, invite link and hall of fame at each width", async (
 });
 
 test("the operator's command puts the starter landing up and takes it off, and leaves staff's words alone", async ({ browser, request }) => {
+  // It waits three times for the server's kept copies to run out.
+  test.setTimeout(300_000);
   const site = await openSite(request);
   const at = `/site/${site.slug}`;
   const off = async () => (await request.get(at, { maxRedirects: 0 })).status();
@@ -194,7 +196,7 @@ test("the operator's command puts the starter landing up and takes it off, and l
   const parts = ["courses", "practice", "sheet", "roadmap", "revision", "contests", "plan"];
   const config = { ...read.config, screens: read.config.screens.map((s) => (parts.includes(s.id) ? { ...s, state: "on" } : s)) };
   expect((await request.put("/api/practice-admin/learn-config", { headers: site.headers, data: { config, version: read.version } })).status()).toBe(200);
-  await expect.poll(async () => (await request.get(at)).text(), { timeout: 45_000 }).toContain("Planner");
+  await expect.poll(async () => (await (await request.get(at)).text()).includes("Planner"), { timeout: 45_000 }).toBe(true);
   for (const colorScheme of ["light", "dark"] as const) {
     const context = await browser.newContext({ colorScheme, baseURL: test.info().project.use.baseURL! });
     const page = await context.newPage();

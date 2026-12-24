@@ -76,7 +76,7 @@ main section{padding:56px 0}main section+section{border-top:1px solid var(--line
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:8px;border:1px solid var(--line2);color:var(--ink);background:var(--panel);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}.btn:hover{border-color:var(--ink3)}.btn.main{background:var(--pen);border-color:var(--pen);color:var(--on)}.btn.sm{min-height:40px;padding:0 14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}.card p{margin:8px 0 0;color:var(--ink2)}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));margin:28px 0 0;padding:0;list-style:none}
-.fan{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;margin:52px 0 10px;padding:0;list-style:none}.fan li{min-height:150px;margin:0 -7px}.fan li:nth-child(odd){transform:rotate(-3deg)}.fan li:nth-child(even){transform:rotate(2.5deg) translateY(14px)}.fan .bar{display:block;height:6px;border-radius:3px;background:var(--sunk);margin-top:16px;overflow:hidden}.fan .bar:before{content:"";display:block;height:100%;background:var(--pen)}.fan li:nth-child(1) .bar:before{width:35%}.fan li:nth-child(2) .bar:before{width:60%}.fan li:nth-child(3) .bar:before{width:75%}.fan li:nth-child(4) .bar:before{width:48%}
+.fan{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;margin:52px 0 10px;padding:0;list-style:none}.fan li{min-height:120px;margin:0 -7px}.fan li:nth-child(odd){transform:rotate(-3deg)}.fan li:nth-child(even){transform:rotate(2.5deg) translateY(14px)}
 .proof{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:baseline}.proof strong{display:block;font-size:34px;font-variant-numeric:tabular-nums}
 .rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px;margin:28px 0 0;padding:0;list-style:none}.rows li{display:flex;align-items:center;gap:14px}.rows .grow{flex:1;min-width:0}.rows p{margin:2px 0 0;font-size:14.5px}
 .demo{display:grid;grid-template-columns:1fr 1.25fr;margin-top:28px;padding:0;overflow:hidden}.demo>div{padding:20px;min-width:0}.demo>div+div{border-left:1px solid var(--line);background:var(--page)}.demo .t{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0;padding:0;list-style:none}.demo .t li{border:1px solid var(--line2);border-radius:6px;padding:3px 10px;font-size:14px}.demo .t b{color:var(--ok)}
@@ -239,7 +239,7 @@ export function landingHtml(f: PublicFrame, page: PublicPage, live: LandingLive)
         ? ""
         : `<ul class="fan">${openItems(f, s.items)
             .slice(0, 4)
-            .map((it) => `<li class="card"><h${level + 1}>${e(it.title.en)}</h${level + 1}><p>${inlineOf(it.body)}</p><span class="bar" aria-hidden="true"></span></li>`)
+            .map((it) => `<li class="card"><h${level + 1}>${e(it.title.en)}</h${level + 1}><p>${inlineOf(it.body)}</p></li>`)
             .join("")}</ul>`),
     proof: (s, level) => {
       const numbers = [
