@@ -1,18 +1,22 @@
 import { useState, type FormEvent } from "react";
-import { Empty } from "@parikshaa/brand/kit";
 import type { PlusOverview } from "../practice/client.ts";
 import { ApiError } from "../api.ts";
 import { usePricing, usePublicChange, type PricingView } from "./api-public.ts";
 import { ScreenLink } from "./context.tsx";
 import { hereAsNext, useLearnData, useMe, usePlus } from "./data.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
-import { Buttons, CompareTable, dayOf, inWords, Panel, PublicFrame, Questions, rupees, SectionHead, usePlusHref, useStart, Waiting } from "./public-parts.tsx";
+import { Buttons, CompareTable, dayOf, inWords, Panel, NothingYet, PublicFrame, Questions, rupees, SectionHead, usePlusHref, Waiting } from "./public-parts.tsx";
 
 /**
  * Plans and prices (TUF-PARITY-PLAN §2 row 84): the plan the learner holds, the plans on sale, free beside Plus, and
  * questions about paying, and a number to be rung on while staff offer it. Words are staff's; plans and prices are the site's own (`GET /plus`), and paying happens on
  * the Plus page as it always has. Nothing here renews by itself, so nothing here says it does.
+ *
+ * With nothing on sale the page says that what is open is free, and no more: no table of limits, no GST, nothing about
+ * paying. A number can still be left where staff offer to ring back.
  */
+
+const forSale = (plus: PlusOverview) => (plus.enabled ? plus.products.filter((p) => p.kind !== "credits") : []);
 
 function Active({ plus }: { readonly plus: PlusOverview }) {
   const until = plus.until ?? plus.dsaUntil;
@@ -28,22 +32,7 @@ function Active({ plus }: { readonly plus: PlusOverview }) {
 function Plans({ plus, level }: { readonly plus: PlusOverview; readonly level: 2 | 3 }) {
   const Title = `h${level}` as const;
   const href = usePlusHref();
-  const start = useStart();
-  const plans = plus.products.filter((p) => p.kind !== "credits");
-  if (!plus.enabled || plans.length === 0) {
-    return (
-      <Empty
-        title="No plan is on sale now"
-        body={plus.enabled ? "Free features stay free." : "Everything open on this site is free to use."}
-        headingLevel={level}
-        action={
-          <ScreenLink to={start} className="ln-btn ln-btn-pri">
-            Start learning
-          </ScreenLink>
-        }
-      />
-    );
-  }
+  const plans = forSale(plus);
   // The most days for the money, said only where there is more than one plan to compare.
   const perDay = (p: (typeof plans)[number]) => p.pricePaise / Math.max(1, p.days);
   const best = plans.length < 2 ? null : plans.reduce((a, b) => (perDay(b) < perDay(a) ? b : a));
@@ -103,7 +92,7 @@ function Callback({ asked }: { readonly asked: PricingView["callback"] }) {
   return (
     <form
       className="ln-card ln-card-pad lh-form"
-      aria-label="Request a callback"
+      aria-label="Ask for a call"
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         send.mutate();
@@ -123,7 +112,7 @@ function Callback({ asked }: { readonly asked: PricingView["callback"] }) {
         </label>
       </div>
       <label className="ln-field">
-        What is not clear?
+        What do you want to ask?
         <textarea className="ln-input" rows={3} value={draft.question} maxLength={500} onChange={(e) => setDraft({ ...draft, question: e.target.value })} />
       </label>
       <p className="ln-faint">Used for this call only. We delete the number 30 days after it, or as soon as you take it back.</p>
@@ -141,13 +130,29 @@ function Callback({ asked }: { readonly asked: PricingView["callback"] }) {
 export function Pricing(_: LanePageProps) {
   const page = usePricing();
   const plus = usePlus();
-  if (page.data === undefined) return <Waiting title="Plans and pricing" query={page} />;
-  if (plus.data === undefined) return <Waiting title="Plans and pricing" query={plus} />;
+  if (page.data === undefined) return <Waiting title="Plans" query={page} />;
+  if (plus.data === undefined) return <Waiting title="Plans" query={plus} />;
   const shown = page.data.page.sections.filter((s) => s.on && !((s.id === "compare" || s.id === "faq") && s.items.length === 0));
   const callback = page.data.callback;
+  if (forSale(plus.data).length === 0) {
+    const call = shown.find((s) => s.id === "callback");
+    return (
+      <PublicFrame>
+        <h1 className="ln-page-h1">Plans</h1>
+        <Active plus={plus.data} />
+        <NothingYet title="Everything open here is free" body="There is no plan to buy now. Whatever is open on this site costs nothing to use, and your progress stays with your account." action="Open the lessons" />
+        {call === undefined ? null : (
+          <section aria-label={inWords(call.title)} className="lh-sec">
+            <SectionHead section={call} />
+            <Callback asked={callback} />
+          </section>
+        )}
+      </PublicFrame>
+    );
+  }
   return (
     <PublicFrame>
-      {shown.length === 0 ? <h1 className="ln-page-h1">Plans and pricing</h1> : null}
+      {shown.length === 0 ? <h1 className="ln-page-h1">Plans</h1> : null}
       <Active plus={plus.data} />
       {shown.map((s, i) => (
         <section key={s.id} aria-label={inWords(s.title)} className="lh-sec">

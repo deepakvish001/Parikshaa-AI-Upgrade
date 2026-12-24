@@ -7,7 +7,7 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { isNotFound, useDebounced, useLearnData } from "./data.tsx";
 import { ArrowRight, icon, Search } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
-import { Buttons, dayOf, headingBaseOf, inWords, Panel, PublicFrame, sectionOf, useStart, Waiting } from "./public-parts.tsx";
+import { Buttons, dayOf, headingBaseOf, inWords, NothingYet, Panel, PublicFrame, sectionOf, useStart, Waiting } from "./public-parts.tsx";
 
 /**
  * The blog (TUF-PARITY-PLAN §2 row 88; `blog` and `blog/<post>`): a search and topics on top, the featured posts, then
@@ -88,7 +88,6 @@ function List() {
   const [offset, setOffset] = useState(0);
   const q = useDebounced(typed.trim(), 250);
   const search = useId();
-  const start = useStart();
   const blog = useBlog(q, tag, offset);
   if (blog.data === undefined) return <Waiting title="Blog" query={blog} shape="list" />;
   const { page, posts, total, tags } = blog.data;
@@ -102,13 +101,24 @@ function List() {
     setOffset(0);
   };
   const title = hero === undefined || inWords(hero.title) === "" ? "Blog" : inWords(hero.title);
+  const head = (
+    <div className="lh-head">
+      <h1 className="ln-page-h1">{title}</h1>
+      {hero === undefined || inWords(hero.body) === "" ? null : <Markdown source={inWords(hero.body)} className="lh-lead" />}
+    </div>
+  );
+  // Nothing published yet: nothing to search, pick or share, and one thing to do.
+  if (typed === "" && !asked && offset === 0 && posts.length === 0 && !blog.isPlaceholderData)
+    return (
+      <PublicFrame>
+        {head}
+        <NothingYet title="The first post is being written" body="Until then, there is plenty to learn." action="Open the lessons" />
+      </PublicFrame>
+    );
   return (
     <PublicFrame>
       <div className="lh-top">
-        <div className="lh-head">
-          <h1 className="ln-page-h1">{title}</h1>
-          {hero === undefined || inWords(hero.body) === "" ? null : <Markdown source={inWords(hero.body)} className="lh-lead" />}
-        </div>
+        {head}
         <ShareButton path={`/site/${site}/blog`} title={title} />
       </div>
       <div className="lh-search">
@@ -129,29 +139,31 @@ function List() {
           }}
         />
       </div>
-      <div className="lh-chips" role="group" aria-label="Topic">
-        <button type="button" aria-pressed={tag === null} onClick={() => choose(null)}>
-          All
-        </button>
-        {tags.map((x) => (
-          <button key={x} type="button" aria-pressed={tag === x} onClick={() => choose(x)}>
-            {topicName(x)}
+      {tags.length === 0 ? null : (
+        <div className="lh-chips" role="group" aria-label="Topic">
+          <button type="button" aria-pressed={tag === null} onClick={() => choose(null)}>
+            All
           </button>
-        ))}
-      </div>
+          {tags.map((x) => (
+            <button key={x} type="button" aria-pressed={tag === x} onClick={() => choose(x)}>
+              {topicName(x)}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="lh-cols">
         <div className="lh-main" aria-busy={blog.isPlaceholderData}>
           {featured.length === 0 ? null : (
-            <section aria-labelledby={`${search}-f`}>
+            <section className="lh-sec" aria-labelledby={`${search}-f`}>
               <h2 className="lh-h2" id={`${search}-f`}>
-                Featured
+                Start with these
               </h2>
               <Rows posts={featured} />
             </section>
           )}
-          <section aria-labelledby={`${search}-l`}>
+          <section className="lh-sec" aria-labelledby={`${search}-l`}>
             <h2 className="lh-h2" id={`${search}-l`}>
-              {asked ? "Posts found" : "Latest"}
+              {asked ? "Posts found" : "Newest posts"}
             </h2>
             <p className="ln-sr" role="status">
               {asked ? (total === 1 ? "1 post found" : `${total} posts found`) : ""}
@@ -176,10 +188,8 @@ function List() {
                   </button>
                 }
               />
-            ) : featured.length > 0 ? (
-              <p className="ln-faint">That is all for now.</p>
             ) : (
-              <Empty title="The first post is being written" body="Until then, there is plenty to learn." headingLevel={3} action={<ScreenLink to={start} className="ln-btn ln-btn-pri">Start learning</ScreenLink>} />
+              <p className="ln-faint">That is all for now.</p>
             )}
             {total <= PER_PAGE ? null : (
               <nav className="lh-acts" aria-label="Pages">

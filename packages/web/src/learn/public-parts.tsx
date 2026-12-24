@@ -124,7 +124,7 @@ function Cell({ value }: { readonly value: string }) {
 }
 
 /**
- * Free beside Plus: categories down the side, each with how many features it holds, and the chosen one's rows; "All"
+ * Free beside Plus: categories down the side, each with how many things it holds, and the chosen one's rows; "All"
  * first. The categories are filters of one table, so the table stays one for a screen reader.
  */
 export function CompareTable({ items }: { readonly items: readonly PublicItem[] }) {
@@ -135,13 +135,13 @@ export function CompareTable({ items }: { readonly items: readonly PublicItem[] 
   const pick = (tag: string | null, label: string, n: number) => (
     <button key={label} type="button" className="lh-cat" aria-pressed={chosen === tag} onClick={() => setChosen(tag)}>
       <span>{label}</span>
-      <span className="ln-faint">{n === 1 ? "1 feature" : `${n} features`}</span>
+      <span className="ln-faint">{n === 1 ? "1 thing" : `${n} things`}</span>
     </button>
   );
   return (
     <div className="lh-compare">
       {named.length < 2 ? null : (
-        <div className="lh-cats" role="group" aria-label="Kind of feature">
+        <div className="lh-cats" role="group" aria-label="Part of Learn">
           {pick(null, "All", items.length)}
           {named.map(([tag, list]) => pick(tag, tag, list.length))}
         </div>
@@ -150,7 +150,7 @@ export function CompareTable({ items }: { readonly items: readonly PublicItem[] 
         <table className="lh-table">
           <thead>
             <tr>
-              <th scope="col">Feature</th>
+              <th scope="col">In Learn</th>
               <th scope="col">Free</th>
               <th scope="col" className="lh-plus">
                 Plus
@@ -201,6 +201,23 @@ export function Questions({ items }: { readonly items: readonly PublicItem[] }) 
         </div>
       ))}
     </div>
+  );
+}
+
+/** One thing to say and one button, in a page's place while there is nothing to buy, or nothing to read yet. */
+export function NothingYet({ title, body, action, headingLevel = 2 }: { readonly title: string; readonly body: string; readonly action: string; readonly headingLevel?: 2 | 3 }) {
+  const start = useStart();
+  return (
+    <Empty
+      title={title}
+      body={body}
+      headingLevel={headingLevel}
+      action={
+        <ScreenLink to={start} className="ln-btn ln-btn-pri">
+          {action}
+        </ScreenLink>
+      }
+    />
   );
 }
 

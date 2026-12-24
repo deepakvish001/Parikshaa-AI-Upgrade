@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Browser, type Page } from "@playwright/test";
 import { hashPassword } from "@parikshaa/api/passwords";
 import { appUrl, seedPrepOrganisation } from "../src/database.js";
 import { hallStories } from "../src/hall-stories.js";
@@ -31,6 +31,13 @@ async function clean(page: Page, name: string): Promise<void> {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${name}: sideways`).toBeLessThanOrEqual(0);
 }
 
+/** The site sells one plan: its pricing page has the plans, the table and the questions, and an invite is worth something. */
+async function sellPlan(request: APIRequestContext, headers: Record<string, string>): Promise<void> {
+  expect((await request.put("/api/practice-admin/plus", { headers, data: { plusEnabled: true } })).status()).toBe(200);
+  const made = await request.post("/api/practice-admin/plus/products", { headers, data: { title: "Plus, 6 months", kind: "plus", days: 180, credits: 0, pricePaise: 199_900, active: true } });
+  expect(made.ok(), await made.text()).toBe(true);
+}
+
 /** The operator's command, as the Staging admin workflow runs it in the API's container (the runtime role's database). */
 function landingCli(...args: readonly string[]) {
   const done = spawnSync(process.execPath, [fileURLToPath(new URL("../../api/dist/learn-landing-cli.js", import.meta.url)), ...args], { encoding: "utf8", env: { ...process.env, DATABASE_URL: appUrl } });
@@ -57,6 +64,19 @@ test("the landing page and a post: drafted, previewed and published in the conso
   const config = { ...read.config, screens: read.config.screens.map((s) => (["blog", "pricing", "hall-of-fame", "referral"].includes(s.id) ? { ...s, state: "on" } : s)), features: { ...read.config.features, landing: true } };
   const saved = await request.put("/api/practice-admin/learn-config", { headers: site.headers, data: { config, version: read.version } });
   expect(saved.status(), await saved.text()).toBe(200);
+
+  // With nothing for sale, the plans' page says that what is open is free, and no more.
+  await page.goto(`/site/${site.slug}/pricing`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Everything open here is free");
+  await expect(page.getByRole("table")).toHaveCount(0);
+  for (const path of ["/pricing", "/blog"]) {
+    await page.goto(`/site/${site.slug}${path}`);
+    for (const width of [320, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await clean(page, `${path} with nothing in it, ${width}`);
+    }
+  }
+  await sellPlan(request, site.headers);
 
   await consoleSignIn(page, site, site.recoveryCode);
   await page.getByRole("navigation", { name: "Account" }).getByRole("button", { name: "Content", exact: true }).click();
@@ -129,11 +149,26 @@ test("Learn's blog, prices, invite link and hall of fame at each width", async (
 
   // Names and companies of different lengths, for the cards' sizes.
   await hallStories(request, site.slug, site.headers);
+  // Nothing is sold yet: no table, no promise and no link to make.
+  for (const [path, said] of [
+    ["pricing", "Everything open here is free"],
+    ["referral", "Nothing to share yet"],
+  ] as const) {
+    await page.goto(`/practice/${site.slug}/${path}?learn_v2=1`);
+    await expect(page.getByRole("heading", { level: 2, name: said })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("table")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Make my link" })).toHaveCount(0);
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await clean(page, `${path} with nothing for sale, ${width}`);
+    }
+  }
+  await sellPlan(request, site.headers);
   for (const [path, heading] of [
     ["blog", "Blog"],
-    ["pricing", "Upgrade your plan"],
-    ["referral", "Invite friends, earn together"],
-    ["hall-of-fame", "Got placed? Take your place here"],
+    ["pricing", "Pick how long you want"],
+    ["referral", "Bring a friend to Learn"],
+    ["hall-of-fame", "Found a job? Tell others what helped"],
   ] as const) {
     await page.goto(`/practice/${site.slug}/${path}?learn_v2=1`);
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
@@ -153,8 +188,9 @@ test("Learn's blog, prices, invite link and hall of fame at each width", async (
     }
   }
   // The free-and-Plus table on the open web shows one kind of feature at a time.
+  await expect.poll(async () => (await (await request.get(`/site/${site.slug}/pricing`)).text()).includes("<table"), { timeout: 45_000 }).toBe(true);
   await page.goto(`/site/${site.slug}/pricing`);
-  await page.getByText("Learn with clarity", { exact: true }).first().click();
+  await page.getByRole("group", { name: "Part of Learn" }).getByText("Lessons", { exact: true }).click();
   await expect(page.getByRole("rowheader", { name: "Dry runs, line by line" })).toBeVisible();
   await expect(page.getByRole("rowheader", { name: "Problem of the day and streak" })).toBeHidden();
   await page.goto(`/site/${site.slug}/hall-of-fame`);
@@ -166,7 +202,7 @@ test("Learn's blog, prices, invite link and hall of fame at each width", async (
   await expect(page.getByRole("alert")).toContainText("Confirm your email address first");
   // From the keyboard, a story goes to the readers.
   await page.goto(`/practice/${site.slug}/hall-of-fame?learn_v2=1`);
-  await page.getByRole("button", { name: "Submit your achievement" }).press("Enter");
+  await page.getByRole("button", { name: "Write your story" }).press("Enter");
   await page.getByRole("textbox", { name: "Company" }).fill("Acme");
   await page.getByRole("textbox", { name: "Role" }).fill("SDE");
   await page.getByRole("textbox", { name: /How you got there/ }).fill("I solved two problems a day for four months, then revised them on Sundays.");
@@ -203,12 +239,13 @@ test("the operator's command puts the starter landing up and takes it off, and l
     await page.goto(at);
     await expect(page.getByRole("heading", { level: 1, name: "Learn to code from zero, in C++ or Java" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Why we built this" })).toBeVisible();
-    for (const width of [320, 390, 1440]) {
+    for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await clean(page, `the starter, ${width}, ${colorScheme}`);
     }
     await context.close();
   }
+  await finish(browser, at);
 
   // Staff write over it: the command says it leaves their words, and does.
   const page = (await (await request.get("/api/practice-admin/public/pages/landing", { headers: site.headers })).json()) as { draft: { sections: { title: { en: string } }[] }; version: number };
@@ -220,6 +257,76 @@ test("the operator's command puts the starter landing up and takes it off, and l
   expect(landingCli("--site", site.slug, "--off", "--confirm")).toMatchObject({ status: 0, said: expect.stringContaining("landing is off now") });
   await expect.poll(off, { timeout: 75_000 }).toBe(302);
 });
+
+/** The starter landing page's finish: Learn's own fonts, nothing that moves as they come, and room for wider ones. */
+async function finish(browser: Browser, at: string): Promise<void> {
+  const baseURL = test.info().project.use.baseURL!;
+  // The fonts take a second and a half: the words are there first, and nothing shifts when ours replace the stand-in.
+  for (const width of [320, 390, 768, 1440]) {
+    const context = await browser.newContext({ baseURL, viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    await page.route("**/site/-/fonts/**", async (route) => {
+      await new Promise((r) => setTimeout(r, 1500));
+      await route.continue();
+    });
+    await page.addInitScript(() => {
+      const seen = window as unknown as { shift: number; largest: number };
+      seen.shift = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) seen.shift += (entry as unknown as { value: number }).value;
+      }).observe({ type: "layout-shift", buffered: true });
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) seen.largest = entry.startTime;
+      }).observe({ type: "largest-contentful-paint", buffered: true });
+    });
+    await page.goto(at);
+    await expect.poll(() => page.evaluate(() => document.fonts.check('700 40px "IBM Plex Sans"') && document.fonts.check('14px "JetBrains Mono"'))).toBe(true);
+    // The dry run plays once and rests on its last step, with its result.
+    await expect(page.getByText("Sample passed")).toBeVisible();
+    await expect(page.getByText("top is now 48", { exact: true })).toBeVisible();
+    const seen = await page.evaluate(() => ({ ...(window as unknown as { shift: number; largest: number }), first: performance.getEntriesByName("first-contentful-paint")[0]!.startTime }));
+    // Under a thousandth is the browser's rounding of glyph edges, not a move anyone sees.
+    expect(seen.shift, `${width}: layout shift`).toBeLessThan(0.001);
+    expect(seen.largest - seen.first, `${width}: the largest text is in the first paint`).toBeLessThan(50);
+    await context.close();
+  }
+  // No font of ours comes, and the machine's own is wide: nothing is cut off and nothing spills.
+  const context = await browser.newContext({ baseURL, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.route("**/site/-/fonts/**", (route) => route.abort());
+  for (const path of ["", "/pricing", "/blog", "/hall-of-fame"]) {
+    await page.goto(`${at}${path}`);
+    for (const style of ["", 'body, .btn, input, select { font-family: "DejaVu Sans", Verdana, sans-serif !important; letter-spacing: 0.04em; }']) {
+      if (style !== "") await page.addStyleTag({ content: style });
+      for (const width of [320, 390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path || "landing"}, ${width}, ${style === "" ? "no fonts" : "a wide font"}`).toBeLessThanOrEqual(0);
+      }
+    }
+  }
+  await page.goto(at);
+  // With less motion asked for, the last step is there at once.
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await expect(page.getByText("top is now 48", { exact: true })).toBeVisible();
+  // Every row of cards is full at a desktop's width, and a whole card is its link.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const features = page.locator("#features");
+  const [list, rows] = await features.locator("ul").evaluate((ul) => {
+    const box = ul.getBoundingClientRect();
+    const right = new Map<number, number>();
+    for (const li of ul.children) {
+      const r = li.getBoundingClientRect();
+      right.set(Math.round(r.top), Math.max(right.get(Math.round(r.top)) ?? 0, r.right));
+    }
+    return [box.right, [...right.values()]] as const;
+  });
+  for (const right of rows) expect(Math.abs(right - list)).toBeLessThan(1.5);
+  const card = features.getByRole("listitem").last();
+  await card.getByRole("link").focus();
+  await card.click({ position: { x: 12, y: 12 }, trial: true });
+  expect(await card.evaluate((li) => document.elementFromPoint(li.getBoundingClientRect().left + 12, li.getBoundingClientRect().top + 12)?.closest("a")?.className)).toBe("all");
+  await context.close();
+}
 
 test("a legal page: refused while a [to fill] is left, then open, linked and read at each width", async ({ page, request }) => {
   const site = await openSite(request);

@@ -32,14 +32,14 @@ export const BLOG: BlogList = {
 export const POST: BlogPost = { card: BLOG.posts[0]!, body: t("## The idea\n\nMove both ends."), next: [BLOG.posts[1]!] };
 
 export const PRICING: PublicPage = page([
-  section("plans", "Upgrade your plan"),
-  section("compare", "Free and Plus, side by side", { items: [item("Practise", "Problems with hidden tests", { free: "yes", plus: "yes" }), item("Your plan", "A study plan", { free: "no", plus: "yes" }), item("Your plan", "Mock interviews", { free: "1 a month", plus: "yes" })] }),
-  section("faq", "About payments", { items: [item("", "Does a plan renew by itself?", { body: t("No. It ends.") })] }),
-  section("callback", "Request a callback", { body: t("Leave your number.") }),
+  section("plans", "Pick how long you want"),
+  section("compare", "What free covers, and what Plus adds", { items: [item("Problems", "Problems with hidden tests", { free: "yes", plus: "yes" }), item("Planning", "A study plan", { free: "no", plus: "yes" }), item("Planning", "Mock interviews", { free: "1 a month", plus: "yes" })] }),
+  section("faq", "Before you pay", { items: [item("", "Does a plan renew by itself?", { body: t("No. It ends.") })] }),
+  section("callback", "Talk to us first", { body: t("Leave your number.") }),
 ]);
 
 export const HALL: Hall = {
-  page: page([section("hero", "Got placed? Take your place here", { body: t("Tell the next learner how you did it.") })]),
+  page: page([section("hero", "Found a job? Tell others what helped", { body: t("Say what you practised.") })]),
   entries: [
     { id: "s1", name: "Meera K", company: "Acme", role: "SDE 1", story: "Two problems a day for four months.\nThen mock interviews." },
     { id: "s2", name: "Anonymous", company: "Globex", role: "Analyst", story: "SQL every morning, aptitude every evening, for a term." },
@@ -50,7 +50,7 @@ export const HALL: Hall = {
 
 export const REFERRAL: ReferralView = {
   page: page(
-    [section("hero", "Invite friends, earn together"), section("example", "How the sum works"), section("steps", "How it works", { items: [item("", "Share your link"), item("", "A friend takes their first plan")] }), section("terms", "The rules", { body: t("- Your own accounts do not count.") })],
+    [section("hero", "Bring a friend to Learn"), section("example", "One plan, worked out"), section("steps", "What happens, in order", { items: [item("", "Send your link to a friend"), item("", "They open an account and buy a plan")] }), section("terms", "What does not count", { body: t("- Your own accounts do not count.") })],
     { friendPercent: 10, rewardPercent: 15, holdDays: 15, newAccountDays: 30, monthlyCap: 20 },
   ),
   code: null,

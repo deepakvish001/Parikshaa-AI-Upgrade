@@ -126,13 +126,13 @@ function Submit({ onDone }: { readonly onDone: () => void }) {
   return (
     <form
       className="ln-card ln-card-pad lh-form"
-      aria-label="Your achievement"
+      aria-label="Your story"
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         send.mutate(undefined, { onSuccess: onDone });
       }}
     >
-      <h2 className="ln-h3">Your achievement</h2>
+      <h2 className="ln-h3">Your story</h2>
       <div className="lh-two">
         <label className="ln-field">
           Company
@@ -195,11 +195,11 @@ export function HallOfFame(_: LanePageProps) {
                 setSent(false);
               }}
             >
-              Submit your achievement
+              Write your story
             </button>
           ) : (
             <ScreenLink to={next === null ? "signin" : `signin?next=${encodeURIComponent(next)}`} className="ln-btn ln-btn-pri">
-              Sign in to share yours
+              Sign in to write yours
             </ScreenLink>
           )}
         </div>

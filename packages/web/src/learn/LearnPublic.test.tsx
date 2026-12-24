@@ -37,8 +37,8 @@ describe("the blog", () => {
     at("/blog");
     const { container } = renderLearn();
     await h1("Blog");
-    expect(within(await screen.findByRole("region", { name: "Featured" })).getByRole("link", { name: "Two pointers" })).toHaveAttribute("href", "/practice/demo/blog/two-pointers");
-    expect(within(screen.getByRole("region", { name: "Latest" })).getByRole("link", { name: "Prefix sums" })).toBeInTheDocument();
+    expect(within(await screen.findByRole("region", { name: "Start with these" })).getByRole("link", { name: "Two pointers" })).toHaveAttribute("href", "/practice/demo/blog/two-pointers");
+    expect(within(screen.getByRole("region", { name: "Newest posts" })).getByRole("link", { name: "Prefix sums" })).toBeInTheDocument();
     // A real count from the server shows; one below the floor (null) is not made up.
     expect(screen.getAllByText(/reads/)).toHaveLength(1);
     expect(await violations(container)).toEqual([]);
@@ -51,6 +51,20 @@ describe("the blog", () => {
     await userEvent.click(within(screen.getByRole("group", { name: "Topic" })).getByRole("button", { name: "Interview" }));
     expect(await screen.findByRole("heading", { name: "Nothing matches" })).toBeInTheDocument();
     expect(asked).toEqual(["?tag=interview"]);
+  });
+
+  it("has one thing to do while no post is up: no search, no topics, nothing to share", async () => {
+    api.routes["GET /practice/demo/blog"] = () => ({ body: { ...BLOG, posts: [], total: 0, tags: [] } });
+    at("/blog");
+    const { container } = renderLearn();
+    await h1("Blog");
+    expect(await screen.findByRole("heading", { name: "The first post is being written" })).toBeInTheDocument();
+    const main = document.querySelector("main")!;
+    expect(within(main).queryByRole("searchbox")).toBeNull();
+    expect(within(main).queryByRole("group", { name: "Topic" })).toBeNull();
+    expect(within(main).queryByRole("button")).toBeNull();
+    expect(within(main).getAllByRole("link").map((a) => a.textContent)).toEqual(["Open the lessons"]);
+    expect(await violations(container)).toEqual([]);
   });
 
   it("opens a post in English alone, whatever language lessons are read in, and shares its open address", async () => {
@@ -89,7 +103,7 @@ describe("Terms, Privacy and Refunds", () => {
   it("are linked at the foot once one is switched on, and cost no request before", async () => {
     at("/pricing");
     const off = renderLearn();
-    await h1("Upgrade your plan");
+    await h1("Plans");
     expect(screen.queryByRole("navigation", { name: "Legal" })).toBeNull();
     expect(api.calls.some((c) => c.path.endsWith("/legal"))).toBe(false);
     off.unmount();
@@ -108,10 +122,16 @@ describe("Terms, Privacy and Refunds", () => {
 describe("plans and pricing", () => {
   it("says nothing is on sale while Plus is off, and never a made-up price", async () => {
     at("/pricing");
-    renderLearn();
-    await h1("Upgrade your plan");
-    expect(screen.getByRole("heading", { name: "No plan is on sale now" })).toBeInTheDocument();
-    expect(document.body.textContent).not.toContain("₹");
+    const { container } = renderLearn();
+    await h1("Plans");
+    expect(await screen.findByRole("heading", { name: "Everything open here is free" })).toBeInTheDocument();
+    const main = document.querySelector("main")!;
+    expect(main.textContent).not.toMatch(/₹|GST|upgrade|renew|for sale|on sale/i);
+    // One thing to do, and nothing to compare or to ask about paying.
+    expect(within(main).queryByRole("table")).toBeNull();
+    expect(screen.queryByRole("region", { name: "Before you pay" })).toBeNull();
+    expect(within(main).getAllByRole("link")).toHaveLength(1);
+    expect(await violations(container)).toEqual([]);
   });
 
   it("shows the site's plans, the plan held, and one kind of feature at a time", async () => {
@@ -124,7 +144,7 @@ describe("plans and pricing", () => {
     });
     at("/pricing");
     const { container } = renderLearn();
-    await h1("Upgrade your plan");
+    await h1("Pick how long you want");
     expect(screen.getByRole("region", { name: "Your plan" })).toHaveTextContent("Until 1 Mar 2027");
     expect(screen.getByText("₹1,999")).toBeInTheDocument();
     expect(screen.queryByText("₹99")).toBeNull();
@@ -132,7 +152,7 @@ describe("plans and pricing", () => {
     expect(screen.getByRole("link", { name: "Choose Plus, 1 month" })).toHaveAttribute("href", "/practice/demo/plus?learn_v2=0");
     const table = screen.getByRole("region", { name: "Free and Plus compared" });
     expect(within(table).getAllByRole("rowheader")).toHaveLength(5);
-    await userEvent.click(screen.getByRole("button", { name: /^Your plan/ }));
+    await userEvent.click(screen.getByRole("button", { name: /^Planning/ }));
     expect(within(table).queryByText("Problems with hidden tests")).toBeNull();
     expect(within(table).getByText("1 a month")).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
@@ -152,16 +172,16 @@ describe("a callback", () => {
       return { status: 204, body: null };
     };
     const { container } = renderLearn();
-    const form = await screen.findByRole("form", { name: "Request a callback" });
+    const form = await screen.findByRole("form", { name: "Ask for a call" });
     expect(await violations(container)).toEqual([]);
     await waitFor(() => expect(within(form).getByRole("textbox", { name: "Name" })).not.toHaveValue(""));
     await userEvent.type(within(form).getByRole("textbox", { name: "Mobile number" }), "98765 43210");
-    await userEvent.type(within(form).getByRole("textbox", { name: "What is not clear?" }), "Which plan?");
+    await userEvent.type(within(form).getByRole("textbox", { name: "What do you want to ask?" }), "Which plan?");
     await userEvent.click(within(form).getByRole("button", { name: "Ask for a call" }));
     expect(await screen.findByText(/Our team will ring \+919876543210/)).toBeInTheDocument();
     expect(calls("PUT")[0]!.body).toMatchObject({ phone: "98765 43210", question: "Which plan?" });
     await userEvent.click(screen.getByRole("button", { name: "Take it back" }));
-    expect(await screen.findByRole("form", { name: "Request a callback" })).toBeInTheDocument();
+    expect(await screen.findByRole("form", { name: "Ask for a call" })).toBeInTheDocument();
   });
 
   it("says when the number is not one, and asks a visitor to sign in", async () => {
@@ -189,9 +209,9 @@ describe("invite friends", () => {
     localStorage.clear();
     at("/referral");
     renderLearn();
-    await h1("Invite friends, earn together");
+    await h1("Bring a friend to Learn");
     expect(screen.getByText("₹135")).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Your earnings" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "What your link has earned" })).toBeNull();
     expect(within(screen.getByRole("region", { name: "Your invite link" })).getByRole("link", { name: "Sign in" })).toHaveAttribute("href", expect.stringContaining("next=referral"));
   });
 
@@ -203,12 +223,26 @@ describe("invite friends", () => {
       return { body: made };
     };
     const { container } = renderLearn();
-    await h1("Invite friends, earn together");
-    expect(screen.getByRole("heading", { name: "Nothing earned yet" })).toBeInTheDocument();
+    await h1("Bring a friend to Learn");
+    expect(screen.getByRole("heading", { name: "No reward so far" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Make my link" }));
     expect(await screen.findByRole("textbox", { name: "Your invite link" })).toHaveValue(made.link);
     expect(within(screen.getByRole("region", { name: "What your link earned" })).getByText("Waiting, due 16 Dec 2026")).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("promises nothing and makes no link while the site sells no plan, and keeps what a link earned before", async () => {
+    at("/referral");
+    api.routes["GET /practice/demo/referral"] = () => ({ body: { ...REFERRAL, example: null } });
+    const first = renderLearn();
+    await h1("Bring a friend");
+    expect(await screen.findByRole("heading", { name: "Nothing to share yet" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Make my link" })).toBeNull();
+    expect(document.querySelector("main")!.textContent).not.toMatch(/%|₹|earn/);
+    first.unmount();
+    api.routes["GET /practice/demo/referral"] = () => ({ body: { ...REFERRAL, example: null, earnedPaise: 13_500, history: [{ amountPaise: 13_500, state: "paid", earnedAt: "2026-12-01T00:00:00Z", dueAt: "2026-12-16T00:00:00Z", note: "" }] } });
+    renderLearn();
+    expect(await screen.findByRole("region", { name: "What your link has earned" })).toHaveTextContent("₹135");
   });
 
   it("asks for a confirmed address when the server does", async () => {
@@ -224,7 +258,7 @@ describe("the hall of fame", () => {
   it("filters by company and opens a story from the keyboard", async () => {
     at("/hall-of-fame");
     const { container } = renderLearn();
-    await h1("Got placed? Take your place here");
+    await h1("Found a job? Tell others what helped");
     expect(await violations(container)).toEqual([]);
     await userEvent.selectOptions(screen.getByRole("combobox", { name: "Company" }), "Acme");
     const stories = screen.getByRole("region", { name: "Stories" });
@@ -266,8 +300,8 @@ describe("the hall of fame", () => {
     api.routes["POST /practice/demo/stories"] = () => ({ status: 201, body: {} });
     renderLearn();
     expect(await screen.findByRole("heading", { name: "No story is up yet" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Submit your achievement" }));
-    const form = screen.getByRole("form", { name: "Your achievement" });
+    await userEvent.click(screen.getByRole("button", { name: "Write your story" }));
+    const form = screen.getByRole("form", { name: "Your story" });
     await userEvent.type(within(form).getByRole("textbox", { name: "Company" }), "Acme");
     await userEvent.type(within(form).getByRole("textbox", { name: "Role" }), "SDE");
     await userEvent.type(within(form).getByRole("textbox", { name: /How you got there/ }), "I solved two problems a day for four months, then revised.");
