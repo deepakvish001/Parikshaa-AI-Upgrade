@@ -220,7 +220,14 @@ function Write({
         {setup.ask.heading}
       </h1>
       <form className="pa-form" onSubmit={submit}>
-        <div className="pa-frame" ref={frame}>
+        <div
+          className="pa-frame"
+          ref={frame}
+          onBlur={(event) => {
+            // The keyboard went on past the box: its picker closes behind it.
+            if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) setOpen(null);
+          }}
+        >
           <div className={text === "" ? "pa-box pa-empty" : "pa-box"}>
             <textarea
               ref={box}
@@ -252,7 +259,11 @@ function Write({
             </div>
           </div>
           {open === null ? null : (
-            <Picker label={chips.find((c) => c.id === open)!.label} onClose={() => close(open)} onClear={open === "goal" ? () => pick({ template: undefined }) : open === "date" ? () => pick({ deadline: undefined }) : open === "time" ? () => pick({ dailyMinutes: undefined }) : () => pick({ offDays: undefined })}>
+            <Picker label={chips.find((c) => c.id === open)!.label} onClose={() => close(open)} onDone={() => {
+              // Every day is ticked from the start: Done takes it as chosen.
+              if (open === "days" && picks.offDays === undefined) pick({ offDays: [] });
+              close(open);
+            }} onClear={open === "goal" ? () => pick({ template: undefined }) : open === "date" ? () => pick({ deadline: undefined }) : open === "time" ? () => pick({ dailyMinutes: undefined }) : () => pick({ offDays: undefined })}>
               {open === "goal" ? (
                 <fieldset className="lc-pills">
                   <legend>Your goal</legend>
@@ -331,7 +342,7 @@ function Write({
 }
 
 /** A chip's small picker, under the box: Escape, Done, a press outside or leaving it with the keyboard closes it. */
-function Picker({ label, onClose, onClear, children }: { readonly label: string; readonly onClose: () => void; readonly onClear: () => void; readonly children: ReactNode }) {
+function Picker({ label, onClose, onDone, onClear, children }: { readonly label: string; readonly onClose: () => void; readonly onDone: () => void; readonly onClear: () => void; readonly children: ReactNode }) {
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const inputs = panel.current?.querySelectorAll<HTMLElement>("input");
@@ -356,7 +367,7 @@ function Picker({ label, onClose, onClear, children }: { readonly label: string;
         <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => (onClear(), onClose())}>
           Clear
         </button>
-        <button type="button" className="ln-btn ln-btn-sm" onClick={onClose}>
+        <button type="button" className="ln-btn ln-btn-sm" onClick={onDone}>
           Done
         </button>
       </div>

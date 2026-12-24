@@ -107,6 +107,18 @@ describe("the box", () => {
     expect(sent("POST", "/planner/ask")).toEqual([{ text: "", picks: { template: "campus", deadline: "2026-12-26", dailyMinutes: 90, offDays: [0] }, ai: false }]);
   });
 
+  it("takes every day as chosen on Done, and closes a picker the keyboard leaves", async () => {
+    at("/plan");
+    show();
+    await box();
+    await userEvent.click(screen.getByRole("button", { name: "Days of the week" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(screen.getByRole("button", { name: "Days of the week: Every day" })).toHaveFocus();
+    await userEvent.click(screen.getByRole("button", { name: "Goal" }));
+    act(() => screen.getByRole("button", { name: /^Starting from zero/ }).focus());
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
   it("names the AI and its cost before it reads, says when it did, and when it could not", async () => {
     api.routes[`GET ${S}/planner/ask`] = () => ({ body: { ai: { credits: 10 } } });
     api.routes[`POST ${S}/planner/ask`] = () => ({ body: { ...GOT, readBy: "ai", credits: 10 } });

@@ -3,7 +3,7 @@ import { LearnSpaceStore, type Learner, type PracticeSite } from "@parikshaa/sto
 import type { LaneBase } from "./learn-lane-base.js";
 import type { LearnPlanner } from "./learn-planner.js";
 import { rulesReader, tutorReader } from "./plan-reader.js";
-import { daysAWeek, type PlanOptions } from "./plan-rules.js";
+import { daysAWeek, plain, type PlanOptions } from "./plan-rules.js";
 import { addDays } from "./prep-plan.js";
 import { PracticeError } from "./practice.js";
 import { PLAN_READ_CREDITS, type Sahayak } from "./sahayak.js";
@@ -20,9 +20,9 @@ const DAYS = 90;
 const MINUTES = 60;
 
 /** "I am 16", "16 saal ka": a learner who says so is read by the rules alone. */
-const SAYS_UNDER_18 = /\b(?:i am|i'm|im|main|age|umar)(?: is| hai)? (\d{1,2})\b(?! ?(?:%|percent|days?|weeks?|months?|hours?|h\b|min))|\b(\d{1,2}) ?(?:years? old|yrs? old|saal k[aie])\b/i;
+const SAYS_UNDER_18 = /\b(?:i am|i'm|im|main|age|umar)(?: is| hai)?:? (?:a |an |only |just |abhi )*(\d{1,2})\b(?! ?(?:%|percent|days?|weeks?|months?|hours?|h\b|min))|\b(\d{1,2})[ -]?(?:years?[ -]old|yrs? old|saal k[aie])\b/i;
 export const saysUnder18 = (text: string): boolean => {
-  const m = SAYS_UNDER_18.exec(text);
+  const m = SAYS_UNDER_18.exec(plain(text));
   const age = m === null ? null : Number(m[1] ?? m[2]);
   return age !== null && age >= 5 && age < 18;
 };
