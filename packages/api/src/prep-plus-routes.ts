@@ -399,7 +399,7 @@ export function registerPrepPlusRoutes(routes: Routes, deps: PrepPlusRouteDeps):
         tags: PREP,
         summary: "The next rung of the hint ladder",
         description:
-          "Rung 1: an observation. 2: the approach. 3: pseudo-code. 4: the worked solution, only after three wrong submissions. Costs credits, given back if the tutor fails. Closed while a contest that includes the problem runs. While the AI is coming soon in the paid plan, only the author's own first hint is given (free); any other rung is 403 coming_soon, nothing spent. The author's hint comes in the reading language asked for (`textLang`) where the problem has it.",
+          "Rung 1: an observation. 2: the approach. 3: pseudo-code. 4: the worked solution, only after three wrong submissions. Costs credits, given back if the tutor fails. Closed while a contest that includes the problem runs, and while a timed set of the learner's own does (403 in_timed_set). While the AI is coming soon in the paid plan, only the author's own first hint is given (free); any other rung is 403 coming_soon, nothing spent. The author's hint comes in the reading language asked for (`textLang`) where the problem has it.",
         security: LEARNER,
         params: problemParams,
         body: z.object({ code: z.string().max(20_000).optional(), language: z.string().max(20).optional(), replyIn, textLang: textLang.optional() }),

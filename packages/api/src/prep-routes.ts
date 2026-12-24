@@ -53,14 +53,17 @@ const itemView = z.object({
   quiz: z.number().optional().describe("A lesson's quiz questions (0 for none); absent on a problem."),
   textLanguages: servedText.textLanguages.describe("With `textLang` only: the reading languages the item has; its title is in the one asked for where it has it."),
 });
-const trackSummary = z.object({ slug: z.string(), title: z.string(), description: z.string(), modules: z.number(), items: z.number(), done: z.number(), ...servedText });
+/** `items` and `done` count every item; what a learner reads as progress is this. */
+const itemProgress = z.object({ done: z.number(), total: z.number() }).describe("Done of total as it is shown to a learner: lessons and code problems. A quiz (an MCQ or number problem) is in `items` and `done` only.");
+const trackSummary = z.object({ slug: z.string(), title: z.string(), description: z.string(), modules: z.number(), items: z.number(), done: z.number(), progress: itemProgress, ...servedText });
 const trackView = z.object({
   slug: z.string(),
   title: z.string(),
   description: z.string().describe("Markdown."),
   items: z.number(),
   done: z.number(),
-  modules: z.array(z.object({ title: z.string(), done: z.number(), items: z.array(itemView).readonly() })).readonly(),
+  progress: itemProgress,
+  modules: z.array(z.object({ title: z.string(), done: z.number(), progress: itemProgress, items: z.array(itemView).readonly() })).readonly(),
   ...servedText,
 });
 const lessonView = z.object({
@@ -169,7 +172,7 @@ const homeView = z.object({
   potd: potdDay.nullable(),
   plan: planView.pick({ track: true, startedAt: true, finishOn: true, deadline: true, sprint: true, sprints: true, today: true, moved: true }).nullable(),
   continue: z
-    .object({ slug: z.string(), title: z.string(), items: z.number(), done: z.number(), next: z.object({ kind: z.enum(["problem", "lesson"]), slug: z.string(), title: z.string() }).nullable() })
+    .object({ slug: z.string(), title: z.string(), items: z.number(), done: z.number(), progress: itemProgress, next: z.object({ kind: z.enum(["problem", "lesson"]), slug: z.string(), title: z.string() }).nullable() })
     .nullable(),
   solved: z.number(),
   frozenToday: z.boolean().describe("Today was taken off: the streak neither grows nor breaks."),

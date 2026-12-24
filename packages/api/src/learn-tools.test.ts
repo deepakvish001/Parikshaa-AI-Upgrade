@@ -172,6 +172,23 @@ describe("aptitude: a timed set", () => {
     expect((await ok("GET", asha, `${S}/aptitude`)).topics[0].sets[0].standing).toMatchObject({ open: false, taken: 2 });
   });
 
+  it("closes Sahayak while the clock runs, not after it, and never the author's hint on another problem", async () => {
+    const { ids, setId } = await ready();
+    const other = [...ids.keys()].find((slug) => slug !== PRICE && slug !== TAILORS)!;
+    for (const slug of [PRICE, other]) await ok("PATCH", owner, `/practice-admin/problems/${ids.get(slug)!}`, { hint: "Take 100 first." });
+    const asha = await learner();
+    await ok("POST", asha, `${S}/sets/${setId}/attempts`);
+    const doubt = (slug: string) => call("POST", asha, `${S}/tutor/doubt`, { problem: slug, question: "What is 20% of 80?" });
+    for (const slug of [PRICE, other]) expect((await doubt(slug)).json().error).toBe("in_timed_set");
+    expect((await no("POST", asha, `${S}/problems/${PRICE}/tutor/hint`, 403, {})).error).toBe("in_timed_set");
+    expect((await ok("POST", asha, `${S}/problems/${other}/tutor/hint`, {})).answer).toBe("Take 100 first.");
+    // Someone else has no set running; and when the time is up it opens again (no model here: 503).
+    expect((await ok("POST", await learner(), `${S}/problems/${PRICE}/tutor/hint`, {})).answer).toBe("Take 100 first.");
+    clock += 10 * 60_000 + 1;
+    expect((await doubt(other)).statusCode).toBe(503);
+    expect((await ok("POST", asha, `${S}/problems/${PRICE}/tutor/hint`, {})).answer).toBe("Take 100 first.");
+  });
+
   it("holds back a question of a contest running now", async () => {
     const { ids, setId } = await ready();
     const asha = await learner();

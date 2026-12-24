@@ -104,8 +104,10 @@ describe("content", () => {
     expect(track.modules.map((m: { items: unknown[] }) => m.items.length)).toEqual([2, 2]);
 
     const list = await ok("GET", null, `${S}/tracks`);
-    expect(list.tracks).toEqual([{ slug: "dsa-basics", title: "DSA Basics", description: "Start here.", modules: 2, items: 4, done: 0 }]);
+    expect(list.tracks).toEqual([{ slug: "dsa-basics", title: "DSA Basics", description: "Start here.", modules: 2, items: 4, done: 0, progress: { done: 0, total: 1 } }]);
     const view = await ok("GET", null, `${S}/tracks/dsa-basics`);
+    // Its three MCQs are quizzes: in the items, not in the progress a learner reads.
+    expect([view.progress, ...view.modules.map((m: { progress: object }) => m.progress)]).toEqual([{ done: 0, total: 1 }, { done: 0, total: 1 }, { done: 0, total: 0 }]);
     expect(view.modules[0].items.map((i: { kind: string; slug: string }) => [i.kind, i.slug])).toEqual([
       ["lesson", "what-an-array-is"],
       ["problem", problems.arrays!.slug],
@@ -186,7 +188,7 @@ describe("a learner's day", () => {
     expect((await ok("GET", asha, `${S}/home`)).checkin).toBe(0);
     clock += DAY;
     const home = await ok("GET", asha, `${S}/home`);
-    expect(home).toMatchObject({ checkin: 1, coins: 2, plan: null, continue: { slug: "dsa-basics", done: 0, items: 4, next: { kind: "lesson" } } });
+    expect(home).toMatchObject({ checkin: 1, coins: 2, plan: null, continue: { slug: "dsa-basics", done: 0, items: 4, progress: { done: 0, total: 1 }, next: { kind: "lesson" } } });
     expect((await call("GET", null, `${S}/home`)).statusCode).toBe(401);
   });
 
