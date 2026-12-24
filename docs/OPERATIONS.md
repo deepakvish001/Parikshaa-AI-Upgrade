@@ -435,7 +435,7 @@ are, and red when either failed, was cancelled or ran out of time:
   --minutes 0.4 --p95 5000`: signed-in learners going round Aaj, a course, a
   lesson, its quiz and search, with p50, p95 and errors for each. On its own
   it makes a site of its own on this machine. It takes a server that is up
-  (`--target`, `--site`, `--tokens`), and refuses any host but this machine
+  (`--target`, `--site`, the sessions in `LEARN_LOAD_TOKENS`), and refuses any host but this machine
   unless `--host` names it. Never production.
 
 They need a throwaway Postgres 16 — `trust` authentication on localhost, as

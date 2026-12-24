@@ -149,8 +149,9 @@ export class LearnNotices implements LaneService {
   }
 
   async choose(learner: Learner, choice: NoticeChoice): Promise<readonly NoticeChoice[]> {
-    if (!(await this.choices(learner.orgId, learner.id)).some((c) => c.kind === choice.kind)) throw new PracticeError("not_found", "This site does not send that");
-    await this.store.choose(learner.orgId, learner.id, { [choice.kind]: choice.on });
+    const offered = (await this.choices(learner.orgId, learner.id)).find((c) => c.kind === choice.kind);
+    if (offered === undefined) throw new PracticeError("not_found", "This site does not send that");
+    await this.store.choose(learner.orgId, learner.id, { [offered.kind]: choice.on });
     return this.choices(learner.orgId, learner.id);
   }
 

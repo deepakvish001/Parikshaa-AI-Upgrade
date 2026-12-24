@@ -1,7 +1,6 @@
-import { existsSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { api, asked, BASE, fetchIn, finding, metric, onSite, sample, SITE } from "./lib.js";
 import { learner, signInPage } from "./learner.js";
 import { Challenged, visit } from "./visit.js";
@@ -57,8 +56,12 @@ const given = (process.env["STAGING_LEARNER_EMAIL"] ?? "") !== "" && (process.en
 test.describe.configure({ retries: 0 });
 test.skip(!given && !asked("STAGING_T3"), "waiting: signs in as a learner. Set STAGING_LEARNER_EMAIL and STAGING_LEARNER_PASSWORD, or STAGING_T3=1 to make one");
 
-/** The host stopped a visit of this run: kept for the run, not the worker, which a failed test ends (learner.ts `keptAt`). */
-const stopped = join(tmpdir(), `parikshaa-staging-${process.ppid}-stopped`);
+/** The host stopped a visit of this run: a folder in the run's own output, for the run, not the worker, which a failed test ends. */
+const STOPPED = `host-stopped-${process.ppid}`;
+const wasStopped = (info: TestInfo): boolean => {
+  mkdirSync(info.project.outputDir, { recursive: true });
+  return readdirSync(info.project.outputDir).includes(STOPPED);
+};
 
 interface Config {
   readonly screens: readonly { readonly id: string; readonly state: string }[];
@@ -73,7 +76,7 @@ async function settings(p: Page): Promise<Config> {
 
 for (const target of PAGES) {
   test(`${target.path}: opens, whole, at 1440 and 390 px`, async ({ page: p }, info) => {
-    test.skip(existsSync(stopped), "not tried: the host's firewall stopped an earlier visit of this run");
+    test.skip(wasStopped(info), "not tried: the host's firewall stopped an earlier visit of this run");
     await p.waitForTimeout(PACE_MS);
     try {
       const first = await p.goto(`${BASE}/api/health`);
@@ -95,7 +98,7 @@ for (const target of PAGES) {
       }
     } catch (error) {
       if (error instanceof Challenged) {
-        writeFileSync(stopped, "");
+        mkdirSync(join(info.project.outputDir, STOPPED), { recursive: true });
         finding(error.message, info);
       }
       throw error;

@@ -18,7 +18,7 @@ test("loads this machine, and another host only when that host is named", async 
   // As it is run: refused before anything is asked, and a named host still needs its site and sessions.
   const run = promisify(execFile);
   const cli = fileURLToPath(new URL("../dist/learn-load.js", import.meta.url));
-  for (const [args, said] of [[["--target", "https://learn.example.org"], "is not this machine"], [["--target", "https://learn.example.org", "--host", "learn.example.org"], "--target needs --site and --tokens"]] as const) {
+  for (const [args, said] of [[["--target", "https://learn.example.org"], "is not this machine"], [["--target", "https://learn.example.org", "--host", "learn.example.org"], "--target needs --site, and LEARN_LOAD_TOKENS"]] as const) {
     const stopped = await run(process.execPath, [cli, ...args]).catch((e: unknown) => e as { code: number; stderr: string });
     expect(stopped).toMatchObject({ code: 1, stderr: expect.stringContaining(said) });
   }

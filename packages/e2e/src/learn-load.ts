@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
 import { hashPassword } from "@parikshaa/api";
@@ -16,9 +15,9 @@ import { seedLearnSite } from "./learn-site.js";
  *     `--spread`: they arrive over so many seconds; `--think`: about how long each stays on a page, in ms;
  *     `--requests` prints each request's numbers as well
  *
- *   npm run learn-load -w @parikshaa/e2e -- --target https://learn.example.org --host learn.example.org --site demo --tokens sessions.txt
+ *   npm run learn-load -w @parikshaa/e2e -- --target https://learn.example.org --host learn.example.org --site demo   (with LEARN_LOAD_TOKENS set)
  *     a server that is up. Anything but this machine is refused unless `--host` names the same host. It makes nobody an
- *     account: `--tokens` is a file with a session (pl_…) a line, one a learner. It writes what learners write: quiz
+ *     account: LEARN_LOAD_TOKENS holds the sessions (pl_…), one a learner, split by spaces or lines, and never a file. It writes what learners write: quiz
  *     answers, the day's check-in. Never aim it at production.
  *
  * One machine plays everyone (and, on its own, runs the server and the database), so the numbers are a floor for what a
@@ -160,7 +159,6 @@ async function main(): Promise<void> {
       target: { type: "string" },
       host: { type: "string" },
       site: { type: "string" },
-      tokens: { type: "string" },
       learners: { type: "string", default: "100" },
       minutes: { type: "string", default: "1" },
       think: { type: "string", default: "2000" },
@@ -175,7 +173,7 @@ async function main(): Promise<void> {
   if (!(learners >= 1 && learners <= 5000) || !(minutes > 0 && minutes <= 60)) throw new Error("--learners is 1 to 5000, --minutes up to 60");
   const why = values.target === undefined ? null : refusalFor(values.target, values.host);
   if (why !== null) throw new Error(why);
-  if (values.target !== undefined && (values.site === undefined || values.tokens === undefined)) throw new Error("--target needs --site and --tokens: a file with a learner's session a line");
+  if (values.target !== undefined && (values.site === undefined || (process.env["LEARN_LOAD_TOKENS"] ?? "") === "")) throw new Error("--target needs --site, and LEARN_LOAD_TOKENS with the learners' sessions");
 
   let server: Server | null = null;
   try {
@@ -190,8 +188,8 @@ async function main(): Promise<void> {
       tokens = made.learners.map((l) => l.token);
     } else {
       base = `${values.target.replace(/\/+$/, "")}/api/practice/${values.site!}`;
-      tokens = readFileSync(values.tokens!, "utf8").split(/\s+/).filter((t) => t.startsWith("pl_"));
-      if (tokens.length < learners) throw new Error(`${values.tokens!} has ${tokens.length} sessions for ${learners} learners`);
+      tokens = process.env["LEARN_LOAD_TOKENS"]!.split(/\s+/).filter((t) => t.startsWith("pl_"));
+      if (tokens.length < learners) throw new Error(`LEARN_LOAD_TOKENS has ${tokens.length} sessions for ${learners} learners`);
     }
     const samples: Sample[] = [];
     const requests: Sample[] = [];
