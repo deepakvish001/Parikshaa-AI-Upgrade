@@ -89,13 +89,16 @@ export class LearnContests implements LaneService {
 
   // --- the rating ----------------------------------------------------------------------------------------------------
 
+  /** Bring the rating up to date: practice contests that ended, then the proctored ones due. At most once a minute a site in this process, but for the sweep. */
   async #rateDue(orgId: OrgId, now = false): Promise<void> {
     const at = this.base.now();
+    if (!(await this.base.settings(orgId)).features.contestRating) return;
     if (!now && at - (this.#looked.get(orgId) ?? -Infinity) < RATE_LOOK_MS) return;
-    if (!(await this.base.settings(orgId)).features.contestRating || !(await this.store.settings(orgId)).autoRate) return;
-    for (const contest of await this.store.due(orgId)) await this.#rate(orgId, contest.id);
     if (this.#looked.size > 1000) this.#looked.clear();
     this.#looked.set(orgId, at);
+    await this.base.community.settleRatings(orgId);
+    if (!(await this.store.settings(orgId)).autoRate) return;
+    for (const contest of await this.store.due(orgId)) await this.#rate(orgId, contest.id);
   }
 
   /** Rate one contest: true when this call did it. The practice contests that ended go first, so the chain has one order. */
@@ -139,7 +142,6 @@ export class LearnContests implements LaneService {
 
   /** The learner's own rating: their title, every contest that moved it, and how far the next title is. */
   async rating(site: PracticeSite, learner: Learner) {
-    await this.base.community.settleRatings(site.orgId);
     await this.#rateDue(site.orgId);
     const history = await this.store.history(site.orgId, learner.id);
     const rating = history.at(-1)?.after ?? null;
