@@ -223,6 +223,7 @@ function Pace({ home }: { readonly home: Home }) {
 }
 
 function meta(task: PlanTask, t: (tri: Tri) => string, noLevel: boolean): string {
+  if (task.quiz === true) return t(A.kQuiz);
   return [t(KIND_WORD[task.kind]), task.difficulty === null || noLevel ? null : t(LEVEL_WORD[task.difficulty])].filter((part) => part !== null).join(" · ");
 }
 

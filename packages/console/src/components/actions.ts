@@ -166,6 +166,7 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   // ---- Lane A ----
   // ---- Lane B ----
   // ---- Lane C ----
+  "learn.planner_saved": "changed the plan templates",
   // ---- Lane D ----
   // ---- Lane E ----
   "learn.report_updated": "moved a learner's report on",

@@ -66,7 +66,7 @@ export function HomeMainSlot(): ReactNode {
 export function HomeSideSlot(): ReactNode {
   const c = useSettings();
   return slot(
-    c.features.planWizard ? <PlannerCard key="c" /> : null, // Lane C
+    c.features.planWizard && screenOn(c, "plan") ? <PlannerCard key="c" /> : null, // Lane C
     screenOn(c, "achievements") ? <MilestoneCard key="a" /> : null, // Lane A
   );
 }

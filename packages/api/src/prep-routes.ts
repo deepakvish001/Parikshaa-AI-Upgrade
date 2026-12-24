@@ -96,6 +96,7 @@ const taskView = z.object({
   day,
   sprint: z.number(),
   kind: z.enum(["learn", "practice", "revise", "custom"]),
+  quiz: z.boolean().describe("A question with one answer: a quiz, not a problem."),
   title: z.string(),
   estMinutes: z.number(),
   done: z.boolean(),

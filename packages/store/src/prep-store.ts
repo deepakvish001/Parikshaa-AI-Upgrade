@@ -185,7 +185,10 @@ export interface CoinEntry {
 export type PlanLevel = "beginner" | "intermediate" | "advanced";
 export interface Plan {
   readonly id: string;
-  readonly trackId: string;
+  /** "sprints": made by the planner (learn-planner-store.ts, migration 0103), from several subjects, so with no track. */
+  readonly mode: "track" | "sprints";
+  readonly name: string;
+  readonly trackId: string | null;
   readonly level: PlanLevel;
   readonly deadline: string;
   readonly dailyMinutes: number;
@@ -197,7 +200,7 @@ export interface Plan {
   readonly role: string | null;
   readonly createdAt: string;
 }
-export type PlanDraft = Omit<Plan, "id" | "createdAt" | "role"> & { readonly role?: string | null };
+export type PlanDraft = Omit<Plan, "id" | "createdAt" | "role" | "mode" | "name"> & { readonly role?: string | null };
 /** What a learner may change in a plan already running. */
 export type PlanSettings = Pick<Plan, "deadline" | "dailyMinutes" | "weekendMinutes" | "offDays">;
 
@@ -214,8 +217,10 @@ export interface Task {
   readonly estMinutes: number;
   readonly doneAt: string | null;
   readonly rescheduledFrom: string | null;
+  /** A question with one answer (the planner's plans say so, migration 0103): never named a problem. */
+  readonly quiz: boolean;
 }
-export type TaskDraft = Omit<Task, "id" | "doneAt" | "rescheduledFrom">;
+export type TaskDraft = Omit<Task, "id" | "doneAt" | "rescheduledFrom" | "quiz">;
 
 interface LessonRow {
   id: string;
@@ -250,9 +255,10 @@ interface TaskRow {
   est_minutes: number;
   done_at: string | Date | null;
   rescheduled_from: string | null;
+  quiz: boolean;
 }
 const TASK_COLUMNS = `id, to_char(day, 'YYYY-MM-DD') AS day, sprint, position, kind, item_id, title, est_minutes, done_at,
-  to_char(rescheduled_from, 'YYYY-MM-DD') AS rescheduled_from`;
+  to_char(rescheduled_from, 'YYYY-MM-DD') AS rescheduled_from, quiz`;
 const toTask = (r: TaskRow): Task => ({
   id: r.id,
   day: r.day,
@@ -264,6 +270,7 @@ const toTask = (r: TaskRow): Task => ({
   estMinutes: Number(r.est_minutes),
   doneAt: r.done_at === null ? null : iso(r.done_at),
   rescheduledFrom: r.rescheduled_from,
+  quiz: r.quiz,
 });
 
 interface CardRow {
@@ -913,7 +920,9 @@ export class PrepStore {
     return scoped(this.#sql, scope, async (tx) => {
       const rows = await tx.query<{
         id: string;
-        track_id: string;
+        mode: "track" | "sprints";
+        name: string;
+        track_id: string | null;
         level: PlanLevel;
         deadline: string;
         daily_minutes: number;
@@ -923,7 +932,7 @@ export class PrepStore {
         role: string | null;
         created_at: string | Date;
       }>(
-        `SELECT id, track_id, level, to_char(deadline, 'YYYY-MM-DD') AS deadline, daily_minutes, weekend_minutes, off_days, goal, role, created_at
+        `SELECT id, mode, name, track_id, level, to_char(deadline, 'YYYY-MM-DD') AS deadline, daily_minutes, weekend_minutes, off_days, goal, role, created_at
            FROM prep_plans WHERE org_id = $1 AND learner_id = $2 AND status = 'active'`,
         [scope.orgId, own(scope)],
       );
@@ -932,6 +941,8 @@ export class PrepStore {
         ? null
         : {
             id: r.id,
+            mode: r.mode,
+            name: r.name,
             trackId: r.track_id,
             level: r.level,
             deadline: r.deadline,
@@ -1078,10 +1089,12 @@ export class PrepStore {
   async startFocus(scope: PracticeScope, taskId: string | null, at: Date): Promise<string> {
     return scoped(this.#sql, scope, async (tx) => {
       const who = own(scope);
-      // One session at a time: starting another ends any left open.
+      // One session at a time: starting another ends any left open; a task's clock not heard from for 3 minutes (learn-planner-store.ts), where it was last heard.
       await tx.query(
-        `UPDATE prep_focus SET ended_at = $3, seconds = greatest(0, extract(epoch FROM ($3 - started_at))::int)
-          WHERE org_id = $1 AND learner_id = $2 AND ended_at IS NULL`,
+        `UPDATE prep_focus SET ended_at = e.at, seconds = greatest(0, extract(epoch FROM (e.at - started_at))::int)
+           FROM (SELECT id AS fid, CASE WHEN seen_at < $3::timestamptz - interval '3 minutes' THEN seen_at ELSE $3::timestamptz END AS at
+                   FROM prep_focus WHERE org_id = $1 AND learner_id = $2 AND ended_at IS NULL) e
+          WHERE id = e.fid AND org_id = $1 AND learner_id = $2 AND ended_at IS NULL`,
         [scope.orgId, who, at],
       );
       const id = this.#newId();
@@ -1099,6 +1112,14 @@ export class PrepStore {
         [scope.orgId, own(scope), id, at],
       );
       return rows[0] === undefined ? null : Number(rows[0].seconds);
+    });
+  }
+
+  /** What a session that has ended counted. Null when there is no such one. */
+  async endedFocus(scope: PracticeScope, id: string): Promise<number | null> {
+    return scoped(this.#sql, scope, async (tx) => {
+      const rows = await tx.query<{ seconds: number | null }>(`SELECT seconds FROM prep_focus WHERE org_id = $1 AND learner_id = $2 AND id = $3 AND ended_at IS NOT NULL`, [scope.orgId, own(scope), id]);
+      return rows[0] === undefined ? null : Number(rows[0].seconds ?? 0);
     });
   }
 

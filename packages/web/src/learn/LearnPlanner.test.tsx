@@ -1,0 +1,584 @@
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_LEARN_CONFIG, type PlanDraft } from "@parikshaa/core/browser";
+import { fakeApi, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
+import { BAR, DASHBOARD, ESTIMATE, plannerTask, REVIEW, SETUP, SPRINT } from "./fixtures-planner.ts";
+import { duration } from "./planner-parts.tsx";
+import { firstDraft, stepDone, subjectMinutes } from "./planner-wizard.tsx";
+import { clock } from "./task-bar.tsx";
+
+/**
+ * The planner (TP3) against a fake of its API: the landing and its demo, the wizard's steps and what each saves, the
+ * dashboard, a missed day, the whole plan, the home card and the task bar; off, signed out, failed; axe in each.
+ */
+
+const S = "/practice/demo";
+const at = (path: string) => window.history.replaceState(null, "", `${S}${path}`);
+const on = { features: ["planWizard", "taskBar"] } as const;
+const show = () => renderLearn(undefined, on);
+
+async function violations(container: Element): Promise<string[]> {
+  const result = await axe.run(container, {
+    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"] },
+    // jsdom lays nothing out: colour and target size are the browser check's.
+    rules: { "color-contrast": { enabled: false }, "target-size": { enabled: false } },
+    resultTypes: ["violations"],
+  });
+  return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+}
+const sent = <T,>(method: string, path: string): T[] => api.calls.filter((c) => c.method === method && c.path === `${S}${path}`).map((c) => (c as { body?: unknown }).body as T);
+const main = () => screen.getByRole("main");
+
+// The planner's lazy chunks, loaded before the first page needs one: a busy machine takes longer than a query waits.
+beforeAll(() => Promise.all([import("./LearnPlan.tsx"), import("./planner-landing.tsx"), import("./planner-card.tsx")]), 60_000);
+
+let api: FakeApi;
+let still = true;
+beforeEach(() => {
+  still = true;
+  localStorage.clear();
+  localStorage.setItem(SESSION, "learner-token");
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+  // Reduced motion: the demo stands still and the last step does not wait.
+  window.matchMedia = vi.fn((query: string) => ({ matches: still && query.includes("reduced-motion"), media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-10-27T06:30:00Z"));
+  api = fakeApi();
+  api.routes[`POST ${S}/planner/review`] = () => ({ body: { subjects: REVIEW, estimate: ESTIMATE } });
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+const withPlan = (plan: Partial<typeof DASHBOARD> = {}) => {
+  api.routes[`GET ${S}/planner`] = () => ({ body: { mode: "sprints", plan: { ...DASHBOARD, ...plan } } });
+};
+const DRAFT: PlanDraft = {
+  answers: { aim: "first-job", experience: "student" },
+  template: "campus",
+  codeLang: "cpp",
+  deadline: "2027-01-25",
+  subjects: [{ subject: "dsa", level: "basics" }],
+  dailyMinutes: 120,
+  weekendMinutes: 180,
+  offDays: [],
+  removed: [],
+  onlyFits: false,
+};
+const withDraft = (draft: Partial<PlanDraft> = {}, step = "review") => {
+  api.routes[`GET ${S}/planner/draft`] = () => ({ body: { draft: { id: "d1", step, draft: { ...DRAFT, ...draft }, savedAt: "2026-10-27T06:00:00Z" }, best: "campus", allowed: true } });
+};
+
+describe("the switch", () => {
+  it("off, the plan's page is as it was, and nothing of the planner is asked for", async () => {
+    api.routes[`GET ${S}/plan`] = () => ({ body: { plan: null } });
+    at("/plan");
+    renderLearn();
+    expect(await screen.findByText("No plan yet")).toBeVisible();
+    expect(api.calls.some((c) => c.path.includes("/planner"))).toBe(false);
+  });
+
+  it("on, a plan of before opens as it did, with the way to the new planner", async () => {
+    api.routes[`GET ${S}/planner`] = () => ({ body: { mode: "track", plan: null } });
+    api.routes[`GET ${S}/plan`] = () => ({ body: { plan: null } });
+    at("/plan");
+    show();
+    expect(await screen.findByRole("link", { name: "Try the new planner" })).toHaveAttribute("href", `${S}/plan/new`);
+    await waitFor(() => expect(api.calls.some((c) => c.path === `${S}/plan`)).toBe(true));
+  });
+});
+
+describe("the older questions", () => {
+  it("lead to the planner while it is on, so they never put a one-track plan in the place of a running one", async () => {
+    withPlan();
+    at("/onboarding");
+    show();
+    expect(await screen.findByRole("heading", { level: 1, name: "Campus placement" })).toBeVisible();
+    expect(window.location.pathname).toBe(`${S}/plan`);
+  });
+});
+
+describe("the landing", () => {
+  it("says what the planner does in the site's words, with the demo's steps as tabs, and leads to the wizard", async () => {
+    at("/plan");
+    const { container } = show();
+    expect(await screen.findByRole("heading", { level: 1, name: SETUP.landing.headline })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Make my plan" })).toHaveAttribute("href", `${S}/plan/new`);
+    const tabs = within(screen.getByRole("tablist", { name: "Steps of the planner" })).getAllByRole("tab");
+    expect(tabs).toHaveLength(7);
+    expect(await violations(container)).toEqual([]);
+    tabs[0]!.focus();
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+    expect(tabs[2]).toHaveFocus();
+    expect(within(screen.getByRole("tabpanel", { name: "Week by week" })).getByText("Recursion and backtracking")).toBeVisible();
+    expect(screen.getByText("Sample")).toBeVisible();
+    // Still: nothing moves by itself, so nothing to pause.
+    expect(screen.queryByRole("button", { name: /the demo/ })).toBeNull();
+    // Below the floor, no number.
+    expect(screen.queryByText(/plans made/)).toBeNull();
+  });
+
+  it("has no demo where the site shows none", async () => {
+    api.routes[`GET ${S}/planner/setup`] = () => ({ body: { ...SETUP, landing: { ...SETUP.landing, demo: false } } });
+    at("/plan");
+    show();
+    expect(await screen.findByRole("link", { name: "Make my plan" })).toBeVisible();
+    expect(screen.queryByRole("tablist")).toBeNull();
+  });
+
+  it("plays by itself, with a way to stop it", async () => {
+    still = false;
+    at("/plan");
+    show();
+    await userEvent.click(await screen.findByRole("button", { name: "Pause the demo" }));
+    expect(screen.getByRole("button", { name: "Play the demo" })).toBeVisible();
+  });
+
+  it("signed out, shows the same and asks to sign in on the way in; a draft is gone on with", async () => {
+    localStorage.removeItem(SESSION);
+    at("/plan");
+    const { unmount } = show();
+    expect(await screen.findByRole("link", { name: "Make my plan" })).toHaveAttribute("href", `${S}/signin?next=plan%2Fnew`);
+    unmount();
+    localStorage.setItem(SESSION, "learner-token");
+    withDraft();
+    show();
+    expect(await screen.findByRole("link", { name: "Continue your plan" })).toBeVisible();
+  });
+
+  it("failed, says so with a way to try again", async () => {
+    api.routes[`GET ${S}/planner/setup`] = () => ({ status: 500, body: { error: "internal" } });
+    at("/plan");
+    show();
+    expect(await screen.findByRole("alert")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+});
+
+describe("the wizard", () => {
+  it("goes from the questions to the subjects, saving each step", async () => {
+    const user = userEvent.setup();
+    at("/plan/new");
+    const { container } = show();
+    expect(await screen.findByRole("heading", { level: 1, name: "About you" })).toBeVisible();
+    await waitFor(() => expect(window.location.pathname).toBe(`${S}/plan/new/about`));
+    expect(screen.getByText("Step 1 of 6")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+    await user.click(screen.getByRole("radio", { name: "My first job" }));
+    await user.click(screen.getByRole("radio", { name: "Still studying" }));
+    await user.click(screen.getByRole("radio", { name: "C++" }));
+    expect(await violations(container)).toEqual([]);
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+
+    const goal = await screen.findByRole("radio", { name: /Campus placement/ });
+    expect(screen.getByRole("heading", { level: 1, name: "Your goal" })).toBeVisible();
+    expect(main()).toHaveFocus(); // the shell moves it, as between any two pages
+    expect(sent<{ step: string; draft: PlanDraft }>("PUT", "/planner/draft").at(-1)).toMatchObject({ step: "goal", draft: { answers: { aim: "first-job", experience: "student" }, codeLang: "cpp" } });
+    expect(screen.getByText("Best match")).toBeVisible();
+    expect(screen.getByText("Draft saved")).toBeVisible();
+    expect(await violations(container)).toEqual([]);
+    await user.click(goal);
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(await screen.findByRole("radio", { name: /I know a language/ })).toBeChecked();
+    expect(screen.getByText("Est. 50h")).toBeVisible();
+    // Another subject, whose one level is taken; the ticked one can go, and then nothing is left to go on with.
+    await user.click(screen.getByRole("checkbox", { name: /SQL/ }));
+    expect(screen.getByRole("radio", { name: /From the start/ })).toBeChecked();
+    expect(await violations(container)).toEqual([]);
+    await user.click(screen.getByRole("checkbox", { name: /SQL/ }));
+    await user.click(screen.getByRole("checkbox", { name: /Data structures/ }));
+    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+    await user.click(screen.getByRole("checkbox", { name: /Data structures/ }));
+    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled(); // its level is not chosen yet
+    await user.click(screen.getByRole("radio", { name: /New to coding/ }));
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+
+    await user.click(await screen.findByRole("checkbox", { name: "Sunday" }));
+    const daily = screen.getByRole("group", { name: "Time on a study day" });
+    await user.type(within(daily).getByRole("spinbutton"), "45");
+    expect(screen.getByText(/a week\. A fifth/)).toHaveTextContent("6h 45m a week"); // five weekdays of 45m, Saturday 3h
+    expect(await violations(container)).toEqual([]);
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await screen.findByRole("heading", { level: 1, name: "What you know already" });
+    expect(sent<{ draft: PlanDraft }>("PUT", "/planner/draft").at(-1)!.draft).toMatchObject({ template: "campus", deadline: "2027-01-25", subjects: [{ subject: "dsa", level: "zero" }], dailyMinutes: 45, weekendMinutes: 180, offDays: [0] });
+  });
+
+  it("opens where the draft was left, and no step before its turn", async () => {
+    withDraft({}, "hours");
+    at("/plan/new");
+    const { unmount } = show();
+    expect(await screen.findByRole("heading", { level: 1, name: "Your week" })).toBeVisible();
+    unmount();
+    withDraft({ deadline: null }, "review");
+    at("/plan/new/review");
+    show();
+    expect(await screen.findByRole("heading", { level: 1, name: "Your goal" })).toBeVisible();
+  });
+
+  it("takes out what the learner knows, and shows it in the review, to put back", async () => {
+    const user = userEvent.setup();
+    withDraft();
+    at("/plan/new/known");
+    const { container } = show();
+    const known = await screen.findByRole("checkbox", { name: /Two pointers/ });
+    expect(screen.getByText("2h 15m of study in all.")).toBeVisible();
+    await user.click(known);
+    expect(screen.getByText("1h 15m of study in all.")).toBeVisible();
+    expect(await violations(container)).toEqual([]);
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+
+    await user.click(await screen.findByRole("button", { name: /Array techniques/ }));
+    await user.click(screen.getByRole("button", { name: /Prefix sums/, expanded: false }));
+    await user.click(screen.getByRole("button", { name: "Remove: Range sum" }));
+    expect(screen.getByText("35m of study in all.")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Put back: Two pointers" }));
+    expect(screen.getByText("1h 35m of study in all.")).toBeVisible();
+    expect(await violations(container)).toEqual([]);
+    await waitFor(() => expect(sent<{ draft: PlanDraft }>("PUT", "/planner/draft").at(-1)!.draft.removed).toEqual(["problem:range-sum"]), { timeout: 3000 });
+  });
+
+  it("late, offers more a day, a later date, or only what fits", async () => {
+    const user = userEvent.setup();
+    api.routes[`POST ${S}/planner/review`] = () => ({ body: { subjects: REVIEW, estimate: { ...ESTIMATE, fits: false, finishOn: "2027-03-01", minutesToFit: 150, tasksThatFit: 2 } } });
+    withDraft();
+    at("/plan/new/review");
+    show();
+    expect(await screen.findByRole("heading", { name: "This ends after your date, 25 Jan 2027" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Study 2h 30m a day" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Move my date to 1 Mar 2027" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Plan only what fits, 2 tasks" }));
+    await waitFor(() => expect(sent<{ draft: PlanDraft; tree: boolean }>("POST", "/planner/review").some((b) => b.draft.onlyFits)).toBe(true), { timeout: 3000 });
+    expect(await screen.findByRole("button", { name: "Plan all of it again" })).toBeVisible();
+  });
+
+  it("closed at once after a choice, keeps the choice; deleted, keeps nothing", async () => {
+    const user = userEvent.setup();
+    withDraft({}, "hours");
+    at("/plan/new/hours");
+    show();
+    await user.click(await screen.findByRole("checkbox", { name: "Sunday" }));
+    await user.click(screen.getByRole("link", { name: "Close" }));
+    await waitFor(() => expect(sent<{ step: string; draft: PlanDraft }>("PUT", "/planner/draft")).toMatchObject([{ step: "hours", draft: { offDays: [0] } }]));
+    await user.click(await screen.findByRole("link", { name: "Continue your plan" }));
+    await user.click(await screen.findByRole("checkbox", { name: "Monday" }));
+    await user.click(screen.getByRole("button", { name: "Delete this draft" }));
+    await waitFor(() => expect(window.location.pathname).toBe(`${S}/plan`));
+    expect(sent("PUT", "/planner/draft")).toHaveLength(1);
+  });
+
+  it("asks for the titles in the reading language", async () => {
+    localStorage.setItem("parikshaa.learn.text", "hi-Latn");
+    const asked: (string | null)[] = [];
+    api.routes[`POST ${S}/planner/review`] = (url) => (asked.push(url.searchParams.get("textLang")), { body: { subjects: REVIEW, estimate: ESTIMATE } });
+    withDraft();
+    at("/plan/new/review");
+    show();
+    await screen.findByText("2h 15m of study in all.");
+    expect(asked).toContain("hi-Latn");
+  });
+
+  it("makes the plan once and says it is ready; the browser's Back does not offer to make it again", async () => {
+    const user = userEvent.setup();
+    withDraft();
+    api.routes[`POST ${S}/planner`] = () => ({ status: 201, body: { plan: DASHBOARD } });
+    at("/plan/new/review");
+    const { container } = show();
+    await user.click(await screen.findByRole("button", { name: "Make this plan" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Your plan is made" })).toHaveFocus();
+    expect(sent("POST", "/planner")).toEqual([{ draft: "d1" }]);
+    expect(screen.getByText("83 days")).toBeVisible();
+    expect(await violations(container)).toEqual([]);
+    // The review gave its place in the history to this page, and the draft is gone from the copy kept here.
+    act(() => window.history.back());
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Your plan is made" })).toBeNull());
+    expect(screen.queryByRole("button", { name: "Make this plan" })).toBeNull();
+    act(() => window.history.forward());
+    withPlan();
+    expect(await screen.findByRole("heading", { level: 1, name: "Campus placement" })).toBeVisible();
+    expect(sent("POST", "/planner")).toHaveLength(1);
+  });
+
+  it("goes to the plan from there", async () => {
+    const user = userEvent.setup();
+    withDraft();
+    api.routes[`POST ${S}/planner`] = () => ({ status: 201, body: { plan: DASHBOARD } });
+    at("/plan/new/review");
+    show();
+    await user.click(await screen.findByRole("button", { name: "Make this plan" }));
+    await screen.findByRole("heading", { level: 1, name: "Your plan is made" });
+    withPlan();
+    await user.click(screen.getByRole("button", { name: "Open my plan" }));
+    expect(await screen.findByRole("heading", { level: 2, name: "Overall progress" })).toBeVisible();
+  });
+
+  it("says why a plan was not made, in the server's words", async () => {
+    withDraft();
+    api.routes[`POST ${S}/planner`] = () => ({ status: 422, body: { error: "invalid", message: "Nothing is left to plan" } });
+    at("/plan/new/review");
+    show();
+    await userEvent.click(await screen.findByRole("button", { name: "Make this plan" }));
+    expect(await screen.findByText("Nothing is left to plan")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Back to the review" })).toBeVisible();
+  });
+
+  it("keeps what was chosen when a save fails, and offers to save again; a draft can be discarded", async () => {
+    const user = userEvent.setup();
+    withDraft({}, "hours");
+    api.routes[`PUT ${S}/planner/draft`] = () => ({ status: 500, body: { error: "internal" } });
+    at("/plan/new/hours");
+    show();
+    await user.click(await screen.findByRole("checkbox", { name: "Sunday" }));
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(await screen.findByText("Not saved yet")).toBeVisible();
+    expect(screen.getByRole("checkbox", { name: "Sunday" })).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Delete this draft" }));
+    await waitFor(() => expect(sent("DELETE", "/planner/draft")).toHaveLength(1));
+    await waitFor(() => expect(window.location.pathname).toBe(`${S}/plan`));
+  });
+
+  it("asks to sign in, and says when a plan needs Plus or there is nothing to plan", async () => {
+    localStorage.removeItem(SESSION);
+    at("/plan/new/about");
+    const { unmount } = show();
+    expect(await screen.findByText("Sign in to make your plan")).toBeVisible();
+    unmount();
+    localStorage.setItem(SESSION, "learner-token");
+    api.routes[`GET ${S}/planner/draft`] = () => ({ body: { draft: null, best: null, allowed: false } });
+    const second = show();
+    expect(await screen.findByText("A study plan comes with Plus")).toBeVisible();
+    second.unmount();
+    api.routes[`GET ${S}/planner/draft`] = () => ({ body: { draft: null, best: null, allowed: true } });
+    api.routes[`GET ${S}/planner/setup`] = () => ({ body: { ...SETUP, subjects: [], templates: [] } });
+    show();
+    expect(await screen.findByText("Plans are on their way")).toBeVisible();
+  });
+
+  it("knows when a step has what it needs", () => {
+    const draft = firstDraft(SETUP);
+    expect(draft.subjects).toEqual([{ subject: "dsa", level: "" }]);
+    expect(stepDone("about", draft, SETUP, "2026-10-27")).toBe(false);
+    expect(stepDone("goal", { ...draft, deadline: "2026-10-30" }, SETUP, "2026-10-27")).toBe(false);
+    expect(stepDone("goal", { ...draft, deadline: "2026-11-02" }, SETUP, "2026-10-27")).toBe(true);
+    expect(stepDone("subjects", draft, SETUP, "2026-10-27")).toBe(false);
+    expect(subjectMinutes(REVIEW[0]!, new Set(["module:dsa:s1-m1", "problem:range-sum"]))).toBe(60);
+    expect([duration(45), duration(120), duration(4325)]).toEqual(["45m", "2h", "72h 5m"]);
+  });
+});
+
+describe("the dashboard", () => {
+  it("shows the plan's progress, the sprint's days, today's tasks and the way on", async () => {
+    withPlan();
+    at("/plan");
+    const { container } = show();
+    expect(await screen.findByRole("heading", { level: 1, name: "Campus placement" })).toBeVisible();
+    expect(screen.getByText("Began 20 Oct 2026 · Sprint 2 now")).toBeVisible();
+    expect(screen.getByRole("progressbar", { name: "Plan done" })).toHaveAttribute("aria-valuenow", "31");
+    expect(within(screen.getByRole("region", { name: "Overall progress" })).getByText("13h 50m / 38h")).toBeVisible();
+    expect(within(screen.getByRole("region", { name: "Sprint progress" })).getByText("Today, 1/3")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Go on with your plan: Range sum" })).toHaveAttribute("href", `${S}/problems/range-sum`);
+    expect(screen.getByRole("checkbox", { name: "Done: Prefix sums: the idea" })).toBeChecked();
+    expect(await violations(container)).toEqual([]);
+    api.routes[`PUT ${S}/plan/tasks/range-sum`] = () => ({ body: { ok: true } });
+    await userEvent.click(screen.getByRole("checkbox", { name: "Done: Range sum" }));
+    await waitFor(() => expect(sent("PUT", "/plan/tasks/range-sum")).toEqual([{ done: true }]));
+  });
+
+  it("moves between sprints, and takes a task of the learner's own", async () => {
+    const user = userEvent.setup();
+    withPlan();
+    api.routes[`GET ${S}/planner/sprints/1`] = () => ({ body: { ...SPRINT, days: [{ day: "2026-10-20", no: 1, state: "done", minutes: 100, done: 3, total: 3, tasks: [] }] } });
+    api.routes[`POST ${S}/plan/tasks`] = () => ({ status: 201, body: { ok: true } });
+    at("/plan");
+    show();
+    await user.click(await screen.findByRole("button", { name: "Previous sprint" }));
+    expect(await screen.findByText("20 Oct", { exact: false, selector: ".lc-day-name span" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Previous sprint" })).toBeDisabled();
+    await user.click(within(main()).getByRole("button", { name: "+ Add a task" }));
+    await user.type(screen.getByRole("textbox", { name: "Task" }), "Read my notes");
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    await waitFor(() => expect(sent("POST", "/plan/tasks")).toEqual([{ title: "Read my notes", estMinutes: 30, day: "2026-10-27" }]));
+  });
+
+  it("after a missed day, shows the new date before it moves anything", async () => {
+    const user = userEvent.setup();
+    withPlan({ missed: [plannerTask("late", "A late one", { day: "2026-10-26" })], missedTotal: 1, onTrack: false });
+    api.routes[`POST ${S}/planner/adjust`] = () => ({ body: { was: "2027-01-10", finishOn: "2027-01-12", moved: 1 } });
+    at("/plan");
+    show();
+    const note = await screen.findByRole("region", { name: "One task was missed" });
+    await user.click(within(note).getByRole("button", { name: "Adjust plan" }));
+    const dialog = await screen.findByRole("dialog", { name: "Adjust plan" });
+    await user.click(within(dialog).getByRole("checkbox", { name: "Sunday" }));
+    await user.click(within(dialog).getByRole("button", { name: "Check the date" }));
+    expect(await within(dialog).findByText("12 Jan 2027")).toBeVisible();
+    expect(within(dialog).getByRole("status")).toHaveTextContent("2 days later than now");
+    expect(await violations(dialog)).toEqual([]);
+    await user.click(within(dialog).getByRole("button", { name: "Adjust plan" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(sent("POST", "/planner/adjust")).toEqual([
+      { dailyMinutes: 120, weekendMinutes: 180, offDays: [0], preview: true },
+      { dailyMinutes: 120, weekendMinutes: 180, offDays: [0], preview: false },
+    ]);
+  });
+
+  it("takes a break within the site's rules, and comes back early", async () => {
+    const user = userEvent.setup();
+    withPlan({ missedTotal: 2 });
+    api.routes[`POST ${S}/planner/break`] = () => ({ body: { was: "2027-01-10", finishOn: "2027-01-15", moved: 2 } });
+    at("/plan");
+    const { unmount } = show();
+    await user.click(await screen.findByRole("button", { name: "Take a break" }));
+    const dialog = await screen.findByRole("dialog", { name: "Take a break" });
+    await user.click(within(dialog).getByRole("radio", { name: "5 days" }));
+    expect(within(dialog).getByRole("status")).toHaveTextContent("Back on Sun, 1 Nov. 3 breaks left in this plan.");
+    expect(await violations(dialog)).toEqual([]);
+    await user.click(within(dialog).getByRole("button", { name: "Take a break" }));
+    await waitFor(() => expect(sent("POST", "/planner/break")).toEqual([{ days: 5, preview: false }]));
+    unmount();
+    withPlan({ onBreak: { from: "2026-10-27", to: "2026-10-31" }, today: { ...DASHBOARD.today, tasks: [] } });
+    api.routes[`DELETE ${S}/planner/break`] = () => ({ body: { was: "2027-01-15", finishOn: "2027-01-10", moved: 0 } });
+    show();
+    expect(await screen.findByRole("heading", { name: "You are on a break until Sat, 31 Oct" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Resume now" }));
+    await waitFor(() => expect(sent("DELETE", "/planner/break")).toHaveLength(1));
+  });
+
+  it("gives no break where the site gives none, and offers the next plan when this one is done", async () => {
+    withPlan({ missedTotal: 1, breaks: { on: false, left: 3, maxDays: 14 } });
+    at("/plan");
+    const { unmount } = show();
+    expect(await screen.findByRole("button", { name: "Adjust plan" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Take a break" })).toBeNull();
+    unmount();
+    withPlan({ finished: true, next: null, today: { ...DASHBOARD.today, tasks: [] } });
+    show();
+    expect(await screen.findByRole("link", { name: "Make your next plan" })).toBeVisible();
+  });
+});
+
+describe("the whole plan", () => {
+  it("opens a sprint into its days and tasks, and is wrapped up only when all is done", async () => {
+    const user = userEvent.setup();
+    withPlan();
+    at("/plan/sprints");
+    const { container, unmount } = show();
+    const row = await screen.findByRole("button", { name: /Sprint 2/ });
+    expect(row).toHaveTextContent("In progress");
+    await user.click(row);
+    expect(await screen.findByRole("link", { name: "Range sum" })).toBeVisible();
+    expect(window.location.pathname).toBe(`${S}/plan/sprints/2`);
+    expect(screen.getByText("Free day")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Close sprint" })).toBeDisabled();
+    expect(await violations(container)).toEqual([]);
+    unmount();
+    const done = { ...SPRINT, sprint: { ...SPRINT.sprint, done: 24, state: "done" as const } };
+    api.routes[`GET ${S}/planner/sprints/2`] = () => ({ body: done });
+    api.routes[`POST ${S}/planner/sprints/2/wrap`] = () => {
+      const wrapped = { ...done, wrap: { on: "2026-10-27", tasks: 24, spentMinutes: 90, plannedMinutes: 800 } };
+      api.routes[`GET ${S}/planner/sprints/2`] = () => ({ body: wrapped });
+      return { body: wrapped };
+    };
+    show();
+    await user.click(await screen.findByRole("button", { name: "Close sprint" }));
+    expect(await screen.findByRole("heading", { name: "Sprint 2 is complete" })).toBeVisible();
+    expect(screen.getByText("1h 30m")).toBeVisible();
+  });
+
+  it("signed out, asks to sign in", async () => {
+    localStorage.removeItem(SESSION);
+    at("/plan/sprints");
+    show();
+    expect(await screen.findByText("Sign in to see your plan")).toBeVisible();
+  });
+});
+
+describe("the home card", () => {
+  it("has today's tasks under Ongoing, Completed and Missed; with no plan, the way to one", async () => {
+    withPlan({ missed: [plannerTask("late", "A late one", { day: "2026-10-26" })], missedTotal: 1 });
+    at("/aaj");
+    const { unmount } = show();
+    const card = await screen.findByRole("region", { name: "Daily planner" });
+    expect(within(card).getByRole("tab", { name: "Ongoing (2)" })).toHaveAttribute("aria-selected", "true");
+    expect(within(card).getByRole("link", { name: "Range sum" })).toBeVisible();
+    await userEvent.click(within(card).getByRole("tab", { name: "Missed (1)" }));
+    expect(within(card).getByRole("link", { name: "A late one" })).toBeVisible();
+    expect(await violations(card)).toEqual([]);
+    unmount();
+    api.routes[`GET ${S}/planner`] = () => ({ body: { mode: null, plan: null } });
+    show();
+    expect(await screen.findByRole("link", { name: "Build my plan" })).toHaveAttribute("href", `${S}/plan`);
+  });
+
+  it("is not there while the My plan screen is off, and the task bar has no way to it", async () => {
+    withPlan();
+    api.routes[`GET ${S}/planner/task`] = () => ({ body: { bar: BAR } });
+    const screens = DEFAULT_LEARN_CONFIG.screens.map((s) => ({ ...s, state: s.id === "plan" ? ("off" as const) : ("on" as const) }));
+    api.routes[`GET ${S}/learn-config`] = () => ({ body: { ...DEFAULT_LEARN_CONFIG, launch: false, screens, features: { ...DEFAULT_LEARN_CONFIG.features, planWizard: true, taskBar: true } } });
+    at("/problems/two-sum");
+    const { unmount } = renderLearn(undefined, { launch: "switch" });
+    const bar = await screen.findByRole("region", { name: "Your plan's task" });
+    await userEvent.click(within(bar).getByRole("button", { name: /^Task/ }));
+    expect(within(bar).getByText("Today's tasks")).toBeVisible();
+    expect(within(bar).queryByRole("link", { name: "Open my plan" })).toBeNull();
+    unmount();
+    api.calls.length = 0;
+    at("/aaj");
+    renderLearn(undefined, { launch: "switch" });
+    await waitFor(() => expect(api.calls.some((c) => c.path === `${S}/home`)).toBe(true));
+    expect(screen.queryByRole("region", { name: "Daily planner" })).toBeNull();
+    expect(api.calls.some((c) => c.path.includes("/planner"))).toBe(false);
+  });
+
+  it("is not there while the planner is off", async () => {
+    at("/aaj");
+    renderLearn();
+    await waitFor(() => expect(api.calls.some((c) => c.path === `${S}/home`)).toBe(true));
+    expect(api.calls.some((c) => c.path.includes("/planner"))).toBe(false);
+  });
+});
+
+describe("the task bar", () => {
+  const timers = () => sent<{ task: string; action: string }>("POST", "/planner/timer").map((b) => `${b.task} ${b.action}`);
+
+  it("runs the task's clock over its page, lists the day, and pauses", async () => {
+    const user = userEvent.setup();
+    api.routes[`GET ${S}/planner/task`] = () => ({ body: { bar: { ...BAR, current: plannerTask("two-sum", "Two sum", { spentSeconds: 1601 }), tasks: [BAR.tasks[0]!, plannerTask("two-sum", "Two sum", { spentSeconds: 1601 })] } } });
+    at("/problems/two-sum");
+    show();
+    const bar = await screen.findByRole("region", { name: "Your plan's task" });
+    expect(within(bar).getByRole("timer", { name: "Time on this task" })).toHaveTextContent("26:41");
+    await waitFor(() => expect(timers()).toEqual(["two-sum start"]));
+    await user.click(within(bar).getByRole("button", { name: "Task 2 / 2" }));
+    expect(within(bar).getByRole("link", { name: "Prefix sums: the idea" })).toHaveAttribute("href", `${S}/lessons/prefix-sums`);
+    expect(within(bar).getByText("In progress")).toBeVisible();
+    expect(await violations(bar)).toEqual([]);
+    await user.keyboard("{Escape}");
+    expect(within(bar).getByRole("button", { name: "Task 2 / 2" })).toHaveFocus();
+    await user.click(within(bar).getByRole("button", { name: "Pause the timer" }));
+    await waitFor(() => expect(timers()).toEqual(["two-sum start", "two-sum pause"]));
+    // A hidden page does not run a clock its learner stopped.
+    act(() => void fireEvent(document, new Event("visibilitychange")));
+    expect(timers()).toHaveLength(2);
+    expect(within(bar).getByRole("button", { name: "Start the timer" })).toBeVisible();
+  });
+
+  it("is not there on a page outside the plan, nor while it is off", async () => {
+    at("/problems/two-sum");
+    const { unmount } = show();
+    await waitFor(() => expect(api.calls.some((c) => c.path === `${S}/planner/task`)).toBe(true));
+    expect(screen.queryByRole("region", { name: "Your plan's task" })).toBeNull();
+    unmount();
+    api.calls.length = 0;
+    renderLearn();
+    await waitFor(() => expect(api.calls.some((c) => c.path === `${S}/problems/two-sum`)).toBe(true));
+    expect(api.calls.some((c) => c.path.includes("/planner"))).toBe(false);
+  });
+
+  it("tells the time", () => {
+    expect([clock(0), clock(65), clock(3729)]).toEqual(["0:00", "1:05", "1:02:09"]);
+  });
+});

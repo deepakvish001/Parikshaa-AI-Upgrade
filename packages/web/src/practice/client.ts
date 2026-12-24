@@ -1270,6 +1270,8 @@ export interface PlanTask {
   readonly day: string;
   readonly sprint: number;
   readonly kind: "learn" | "practice" | "revise" | "custom";
+  /** A question with one answer: a quiz, not a problem. */
+  readonly quiz?: boolean;
   readonly title: string;
   readonly estMinutes: number;
   readonly done: boolean;
