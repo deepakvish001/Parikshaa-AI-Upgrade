@@ -148,7 +148,7 @@ describe("notifications", () => {
     expect(await ok("POST", asha, `${S}/push`, { endpoint: `${FCM}one`, keys })).toEqual({ devices: 1 });
     // The same browser again (new keys) is still one browser.
     expect(await ok("POST", asha, `${S}/push`, { endpoint: `${FCM}one`, keys: { ...keys, auth: "y".repeat(22) } })).toEqual({ devices: 1 });
-    expect(await ok("POST", asha, `${S}/push`, { endpoint: `${FCM}two`, keys })).toEqual({ devices: 2, notices: [{ kind: "editorials", on: false }] });
+    expect(await ok("POST", asha, `${S}/push`, { endpoint: `${FCM}two`, keys })).toEqual({ devices: 2 });
     expect(await ok("GET", asha, `${S}/reminders`)).toEqual({ enabled: false, hour: 19, email: true, push: true, devices: 2, notices: [{ kind: "editorials", on: false }] });
     expect(await ok("DELETE", asha, `${S}/push`, { endpoint: `${FCM}two` })).toEqual({ devices: 1 });
 

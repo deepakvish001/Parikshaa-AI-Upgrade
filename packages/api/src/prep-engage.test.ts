@@ -124,7 +124,7 @@ describe("the daily reminder", () => {
     // The link in the email turns it off, without signing in; a forged one does not.
     const token = decodeURIComponent(/reminders\?off=(\S+)/.exec(sent[0]!.text)![1]!);
     expect((await call("POST", null, `${S}/reminders/off`, { token: `${token.split(".")[0]}.forged` })).statusCode).toBe(422);
-    expect(await ok("POST", null, `${S}/reminders/off`, { token }, 200)).toEqual({ off: true });
+    expect(await ok("POST", null, `${S}/reminders/off`, { token }, 200)).toEqual({ off: true, what: "reminder" });
     expect((await ok("GET", asha, `${S}/reminders`)).enabled).toBe(false);
     clock = at("2026-10-06T19:05:00");
     expect(await engage.queueDue(["org-a"])).toBe(0);
