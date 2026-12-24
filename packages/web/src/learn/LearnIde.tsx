@@ -12,6 +12,7 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, isNotFound, learnKey, Loading, Offline, useLearnData, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
 import { CopyButton, EditorSettingsButton, FullscreenButton, indentOf, ReindentButton, useEditorSettings } from "./editor-tools.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
+import { Placeholder } from "./placeholder.tsx";
 import { screenOn } from "./screen-on.ts";
 import { fill } from "./text.ts";
 import { Cross, DownloadIcon, FolderIcon, PlayIcon, PlusIcon, ResetIcon, SaveIcon, TerminalIcon, UploadIcon } from "./tools-icons.tsx";
@@ -139,6 +140,8 @@ const editorChunk = lazyEditor(() => import("../components/CodeEditor.tsx"));
 
 export function Ide({ sub }: LanePageProps) {
   const offer = useIdeOffer();
+  // Forced on for a look (`?learn_full=1`) while the site has it off.
+  if (offer.error instanceof ApiError && offer.error.code === "off") return <Placeholder id="ide" />;
   if (offer.data === undefined) {
     return (
       <div className="lg-page">
@@ -497,7 +500,7 @@ function InputPane({ value, hint, onChange }: { readonly value: string; readonly
         <button type="button" className="ln-icon-btn ln-sm" aria-label={ID.upload} title={ID.upload} onClick={() => file.current?.click()}>
           <UploadIcon aria-hidden="true" />
         </button>
-        <input ref={file} type="file" accept="text/plain,.txt,.in" hidden aria-label={ID.upload} onChange={(event) => { void read(event.target.files?.[0]); event.target.value = ""; }} />
+        <input ref={file} type="file" accept="text/plain,.txt,.in" className="lg-file-in" hidden aria-label={ID.upload} onChange={(event) => { void read(event.target.files?.[0]); event.target.value = ""; }} />
         <CopyButton source={value} />
         <button type="button" className="ln-icon-btn ln-sm" aria-label={ID.clear} title={ID.clear} disabled={value === ""} onClick={() => onChange("")}>
           <ResetIcon aria-hidden="true" />

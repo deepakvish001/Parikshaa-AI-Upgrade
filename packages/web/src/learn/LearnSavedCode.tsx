@@ -8,6 +8,7 @@ import { useSavedCode, useTools } from "./api-tools.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, SignedOut, useLearnData, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
+import { Placeholder } from "./placeholder.tsx";
 import { screenOn } from "./screen-on.ts";
 import { fill } from "./text.ts";
 import { FolderIcon, PencilIcon, PlusIcon, TrashIcon } from "./tools-icons.tsx";
@@ -63,6 +64,8 @@ export function SavedCode({ sub }: LanePageProps) {
   const online = useOnline();
   const settings = useSettings();
   const [naming, setNaming] = useState<Naming | null>(null);
+  // Forced on for a look (`?learn_full=1`) while the site has it off.
+  if (list.error instanceof ApiError && list.error.code === "off") return <Placeholder id="saved-code" />;
   const ide = screenOn(settings, "ide") ? (
     <ScreenLink to="ide" className="ln-btn ln-btn-pri">
       {SC.openIde}

@@ -62,7 +62,7 @@ export const LANE_TABS = {
   // ---- Lane F ----
   "contest-rating": { needs: "content", built: false },
   // ---- Lane G ----
-  "aptitude-sets": { needs: "content", built: false },
+  "aptitude-sets": { needs: "content", built: true },
   // ---- Lane H ----
   pages: { needs: "content", built: false },
   referral: { needs: "manage", built: false },
