@@ -103,7 +103,7 @@ export function registerPlanAskRoutes(routes: LaneRoutes, deps: LaneRouteDeps, a
         security: LANE_OPEN,
         params: laneSite,
         querystring: z.object({ textLang: textLang.optional() }),
-        body: z.strictObject({ draft: planDraftSchema }),
+        body: z.strictObject({ draft: planDraftSchema, companies: z.array(z.string().max(120)).max(10).default([]).describe("Companies, by address, that join the learner's targets when the plan is made: their problems are counted beside those of the targets there are.") }),
         response: {
           200: z.object({
             estimate: estimateView,
@@ -118,7 +118,7 @@ export function registerPlanAskRoutes(routes: LaneRoutes, deps: LaneRouteDeps, a
     async (request, reply) => {
       const at = await open(request, reply);
       if (at === null || !(await within(request, at.learner, reply))) return;
-      return reply.send(await ask.preview(at.site, at.learner, request.body.draft, request.query.textLang));
+      return reply.send(await ask.preview(at.site, at.learner, request.body.draft, request.body.companies, request.query.textLang));
     },
   );
 }

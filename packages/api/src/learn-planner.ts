@@ -352,9 +352,9 @@ export class LearnPlanner implements LaneService {
   }
 
   /** Code problems of the learner's target companies, most asked first, a company at a time, their titles in the reading language. */
-  async #companies(site: PracticeSite, learner: Learner, config: PlannerConfig, textLang?: TextLanguage): Promise<readonly CompanyWork[]> {
+  async #companies(site: PracticeSite, learner: Learner | null, config: PlannerConfig, textLang?: TextLanguage, also: readonly string[] = []): Promise<readonly CompanyWork[]> {
     if (!config.companies.on) return [];
-    const asked = await this.base.community.targetQuestions(site, learner);
+    const asked = await this.base.community.targetQuestions(site, learner, also);
     if (asked.length === 0) return [];
     const titled = textLang === undefined ? null : await this.base.prep.titlesIn(site, textLang);
     return asked.flatMap(({ problem: p, askedBy }) =>
@@ -441,12 +441,23 @@ export class LearnPlanner implements LaneService {
     };
   }
 
-  /** The plan page's preview, open to a visitor too: when the draft would end, and the sections it covers without what is taken out. */
-  async preview(site: PracticeSite, learner: Learner | null, draft: PlanDraft, textLang?: TextLanguage): Promise<PlanPreview> {
-    const [config, subjects] = await Promise.all([this.config(site.orgId), this.#subjects(site, learner, draft, textLang)]);
+  /**
+   * The plan page's preview, open to a visitor too: the very plan the draft would make today, with the problems of the
+   * learner's target companies and of `aims`, those that join them when the plan is made. It names the sections that have
+   * work in it, so a plan cut at its finish date names only what is before it.
+   */
+  async preview(site: PracticeSite, learner: Learner | null, draft: PlanDraft, aims: readonly string[] = [], textLang?: TextLanguage): Promise<PlanPreview> {
+    const config = await this.config(site.orgId);
+    const [subjects, companies] = await Promise.all([this.#subjects(site, learner, draft, textLang), this.#companies(site, learner, config, undefined, aims)]);
+    const { laid, estimate } = this.#planOf(draft, config, subjects, companies);
+    const planned = new Map<string, number>();
+    for (const { item } of laid) planned.set(item.module, (planned.get(item.module) ?? 0) + item.minutes);
     return {
-      estimate: this.#planOf(draft, config, subjects, []).estimate,
-      subjects: subjects.map(({ view: v }) => ({ id: v.id, name: v.name, level: v.level, minutes: v.minutes, done: v.done, sections: v.sections.map((s) => ({ title: s.title, minutes: s.minutes })) })),
+      estimate,
+      subjects: subjects.map(({ view: v }) => {
+        const sections = v.sections.map((s) => ({ title: s.title, minutes: sum(s.modules, (m) => planned.get(m.key) ?? 0) })).filter((s) => s.minutes > 0);
+        return { id: v.id, name: v.name, level: v.level, minutes: sum(sections, (s) => s.minutes), done: v.done, sections };
+      }),
     };
   }
 

@@ -228,6 +228,31 @@ describe("the target companies' problems", () => {
     expect(plan.finishOn <= plan.deadline).toBe(true);
   });
 
+  it("are counted in the plan page's preview, a visitor's too: it is the plan that is then made", async () => {
+    const acme = await company("Acme", [code[0]!, code[1]!, code[2]!]);
+    const beta = await company("Beta", [code[4]!]);
+    const preview = (token: string | null, companies: string[], draft: Partial<PlanDraft> = {}) => ok("POST", token, `${S}/planner/ask/preview`, { draft: { ...DRAFT, ...draft }, companies });
+    const alone = await preview(null, []);
+    expect(alone.estimate.companies).toEqual([]);
+    const visitor = await preview(null, [beta, acme, "no-such-company"]);
+    expect(visitor.estimate.companies).toHaveLength(3);
+    expect(visitor.estimate.tasks).toBe(alone.estimate.tasks + 3);
+
+    // One she aimed at before, one she ticks now.
+    await aim(asha, beta);
+    const seen = await preview(asha, [acme]);
+    await aim(asha, acme);
+    const plan = await makePlan(asha);
+    const tasks = (await tasksOf(asha)).filter((t) => t.kind !== "revise");
+    expect({ tasks: tasks.length, minutes: tasks.reduce((n, t) => n + t.estMinutes, 0), finishOn: tasks.at(-1)!.day }).toEqual({ tasks: seen.estimate.tasks, minutes: seen.estimate.minutes, finishOn: seen.estimate.finishOn });
+    expect(plan.finishOn).toBe(seen.estimate.finishOn);
+
+    // Cut at its date, it names only what is before it, not the whole sheet.
+    const cut = await preview(null, [], { deadline: "2027-01-10", dailyMinutes: 60, onlyFits: true });
+    expect(cut.subjects[0].minutes).toBe(cut.estimate.minutes);
+    expect(cut.subjects[0].minutes).toBeLessThan(alone.subjects[0].minutes);
+  });
+
   it("are only as many as there is room for, and as staff allow; a problem taken out stays out", async () => {
     await aim(asha, await company("Acme", [code[1]!, code[2]!, code[3]!, code[4]!, code[5]!]));
     const estimate = async (draft: Partial<PlanDraft>) => (await ok("POST", asha, `${S}/planner/review`, { draft: { ...DRAFT, ...draft }, tree: false })).estimate;

@@ -55,12 +55,14 @@ interface Kept {
   readonly got: PlanUnderstanding;
   readonly draft: PlanDraft;
   readonly open: readonly PlanField[];
+  /** The companies unticked, by address. */
+  readonly leftOut: readonly string[];
 }
 const keptKey = (site: string) => `parikshaa.learn.${site}.plan-ask`;
 function readKept(site: string): Kept | null {
   try {
     const kept = JSON.parse(sessionStorage.getItem(keptKey(site)) ?? "null") as Kept | null;
-    return kept !== null && typeof kept.text === "string" && Array.isArray(kept.draft.subjects) && Array.isArray(kept.open) && Array.isArray(kept.got.missing) ? kept : null;
+    return kept !== null && typeof kept.text === "string" && Array.isArray(kept.draft.subjects) && Array.isArray(kept.open) && Array.isArray(kept.got.missing) && Array.isArray(kept.got.companies) && Array.isArray(kept.leftOut) ? kept : null;
   } catch {
     return null;
   }
@@ -73,6 +75,9 @@ function writeKept(site: string, kept: Kept | null) {
     // A browser that keeps nothing: the learner writes it again.
   }
 }
+
+/** What was understood, and what the learner made of it. */
+type Checked = Pick<Kept, "got" | "draft" | "open" | "leftOut">;
 
 /** The plan a new one would take the place of. */
 export interface Running {
@@ -111,7 +116,7 @@ function Ask({ setup }: { readonly setup: PlannerSetup }) {
   const [text, setText] = useState(kept?.text ?? "");
   const [picks, setPicks] = useState<PlanPicks>(kept?.picks ?? {});
   const [withAi, setWithAi] = useState(true);
-  const [got, setGot] = useState<Pick<Kept, "got" | "draft" | "open"> | null>(kept);
+  const [got, setGot] = useState<Checked | null>(kept);
   // Signed in: what waited is on the page again, so the tab keeps it no more.
   useEffect(() => {
     if (signedIn) writeKept(site, null);
@@ -120,7 +125,7 @@ function Ask({ setup }: { readonly setup: PlannerSetup }) {
   const ai = who.data?.ai ?? null;
   const send = useMutation({
     mutationFn: () => new PlannerApi(client).ask(text.trim(), picks, ai !== null && withAi),
-    onSuccess: (answer) => setGot({ got: answer, draft: answer.draft, open: answer.missing }),
+    onSuccess: (answer) => setGot({ got: answer, draft: answer.draft, open: answer.missing, leftOut: [] }),
   });
   if (got !== null) return <Check setup={setup} text={text} picks={picks} start={got} back={() => setGot(null)} />;
   return <Write setup={setup} text={text} setText={setText} picks={picks} setPicks={setPicks} ai={ai} withAi={withAi} setWithAi={setWithAi} busy={send.isPending} error={send.isError ? saidBy(send.error) : null} send={() => send.mutate()} />;
@@ -403,7 +408,7 @@ const NOTE: Record<PlanNote, string> = {
   minutes_out_of_range: "A study day in a plan is between 15 minutes and 12 hours.",
 };
 
-function Check({ setup, text, picks, start, back }: { readonly setup: PlannerSetup; readonly text: string; readonly picks: PlanPicks; readonly start: Pick<Kept, "got" | "draft" | "open">; readonly back: () => void }) {
+function Check({ setup, text, picks, start, back }: { readonly setup: PlannerSetup; readonly text: string; readonly picks: PlanPicks; readonly start: Checked; readonly back: () => void }) {
   const { go, notify } = useLearn();
   const { site, client, token, signedIn } = useLearnData();
   const { got } = start;
@@ -444,7 +449,8 @@ function Check({ setup, text, picks, start, back }: { readonly setup: PlannerSet
     set({ subjects: setup.subjects.flatMap((s) => next.filter((p) => p.subject === s.id)) }, "subjects", "level");
   };
 
-  const [leftOut, setLeftOut] = useState<readonly string[]>([]);
+  const [leftOut, setLeftOut] = useState(start.leftOut);
+  const aims = setup.companies ? got.companies.filter((c) => !leftOut.includes(c.slug)) : [];
   const save = async () => {
     const answer = await new PlannerApi(client).saveDraft("review", draft);
     queryClient.setQueryData<DraftState>(learnKey(site, "planner", "draft", token), { allowed: true, best: answer.best, draft: { id: answer.id, step: "review", draft, savedAt: answer.savedAt } });
@@ -453,7 +459,7 @@ function Check({ setup, text, picks, start, back }: { readonly setup: PlannerSet
   /** The companies ticked join those the learner aims for: a plan takes its company problems from there. Returns what to say of those that could not be added. */
   const aim = async () => {
     const missed: string[] = [];
-    for (const c of setup.companies ? got.companies.filter((x) => !leftOut.includes(x.slug)) : []) {
+    for (const c of aims) {
       try {
         await client.setTarget(c.slug, true);
       } catch {
@@ -463,7 +469,7 @@ function Check({ setup, text, picks, start, back }: { readonly setup: PlannerSet
     return missed.length === 0 ? "" : `${missed.join(", ")} could not be added to the companies you aim for. You can add them in Companies.`;
   };
   const wait = () => {
-    writeKept(site, { text, picks, got, draft, open });
+    writeKept(site, { text, picks, got, draft, open, leftOut });
     go(`signin?next=${encodeURIComponent("plan/ask")}`);
   };
   const create = useMutation({
@@ -617,7 +623,7 @@ function Check({ setup, text, picks, start, back }: { readonly setup: PlannerSet
                       {c.name}
                     </label>
                   ))}
-                  <span className="ln-faint">The last part of your plan takes in problems asked there, where the time allows. The preview does not count them.</span>
+                  <span className="ln-faint">The last part of your plan takes in problems asked there, where the time allows.</span>
                 </>
               ) : (
                 <>
@@ -634,7 +640,7 @@ function Check({ setup, text, picks, start, back }: { readonly setup: PlannerSet
           <h2 className="ln-h3" id={`${id}-preview`}>
             Your plan would be
           </h2>
-          {ready ? <Preview draft={draft} now={now} change={(part) => set(part, ...("deadline" in part ? (["date"] as const) : "dailyMinutes" in part ? (["minutes"] as const) : []))} /> : <p className="ln-faint">Set the rows marked in red to see it.</p>}
+          {ready ? <Preview draft={draft} companies={aims.map((c) => c.slug)} now={now} change={(part) => set(part, ...("deadline" in part ? (["date"] as const) : "dailyMinutes" in part ? (["minutes"] as const) : []))} /> : <p className="ln-faint">Set the rows marked in red to see it.</p>}
           {mine.data?.draft === null || mine.data === undefined ? null : <p className="ln-faint">This takes the place of the unfinished plan you saved.</p>}
           {!allowed ? (
             <p className="ln-notice ln-notice-info">A study plan comes with Plus on this site.</p>
@@ -675,10 +681,10 @@ function Row({ label, ask, note, children }: { readonly label: string; readonly 
   );
 }
 
-function Preview({ draft, now, change }: { readonly draft: PlanDraft; readonly now: string; readonly change: (part: Partial<PlanDraft>) => void }) {
+function Preview({ draft, companies, now, change }: { readonly draft: PlanDraft; readonly companies: readonly string[]; readonly now: string; readonly change: (part: Partial<PlanDraft>) => void }) {
   const { textLang } = useTextLang();
   const settled = useDebounced(draft, 400);
-  const view = useLearnQuery(["planner", "ask-preview", textLang, JSON.stringify(settled)], (c) => new PlannerApi(c).askPreview(settled, textLang), { session: false, keepAt: 3, staleTime: 60_000 });
+  const view = useLearnQuery(["planner", "ask-preview", textLang, JSON.stringify(settled), companies.join()], (c) => new PlannerApi(c).askPreview(settled, companies, textLang), { session: false, keepAt: 3, staleTime: 60_000 });
   if (view.isPending) return <Loading />;
   if (view.isError) return <Failed error={view.error} onRetry={() => void view.refetch()} retrying={view.isFetching} headingLevel={3} />;
   const { estimate: e, subjects } = view.data;
@@ -743,6 +749,7 @@ function Preview({ draft, now, change }: { readonly draft: PlanDraft; readonly n
           )}
         </div>
       )}
+      {e.companies.length === 0 ? null : <p className="ln-faint">{plural(e.companies.length, "of the tasks is a problem", "of the tasks are problems")} asked at the companies you aim for, in the last part.</p>}
       <h3 className="pa-covers-h">What it covers</h3>
       <ul className="pa-covers">
         {subjects.map((s) => (

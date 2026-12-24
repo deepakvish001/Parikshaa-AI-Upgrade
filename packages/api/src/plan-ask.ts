@@ -139,5 +139,5 @@ export class PlanAsk {
   }
 
   today = (): string => this.#planner.today();
-  preview = (site: PracticeSite, learner: Learner | null, draft: PlanDraft, textLang?: TextLanguage): Promise<PlanPreview> => this.#planner.preview(site, learner, draft, textLang);
+  preview = (site: PracticeSite, learner: Learner | null, draft: PlanDraft, companies: readonly string[], textLang?: TextLanguage): Promise<PlanPreview> => this.#planner.preview(site, learner, draft, companies, textLang);
 }

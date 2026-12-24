@@ -170,8 +170,13 @@ describe("what was understood", () => {
 
   it("leaves out a company unticked, and says so when one could not be added", async () => {
     api.routes[`POST ${S}/planner/ask`] = () => ({ body: { ...GOT, companies: [...GOT.companies, { slug: "wipro", name: "Wipro" }] } });
+    api.routes[`POST ${S}/planner/ask/preview`] = () => ({ body: { ...FITS, estimate: { ...FITS.estimate, companies: ["problem:a", "problem:b"] } } });
     await understood();
+    // The preview counts the companies ticked, and says so.
+    expect(await screen.findByText("2 of the tasks are problems asked at the companies you aim for, in the last part.")).toBeInTheDocument();
+    expect(sent<{ companies: string[] }>("POST", "/planner/ask/preview").at(-1)!.companies).toEqual(["infosys", "wipro"]);
     await userEvent.click(screen.getByRole("checkbox", { name: "Infosys" }));
+    await waitFor(() => expect(sent<{ companies: string[] }>("POST", "/planner/ask/preview").at(-1)!.companies).toEqual(["wipro"]));
     api.routes[`PUT ${S}/companies/wipro/target`] = () => ({ status: 400, body: { error: "invalid", message: "Ten at most" } });
     api.routes[`PUT ${S}/planner/draft`] = () => ({ body: { id: "d1", savedAt: "2026-10-27T06:30:00Z", best: null } });
     api.routes[`POST ${S}/planner`] = () => ({ status: 201, body: { plan: DASHBOARD } });
@@ -225,6 +230,7 @@ describe("signed out", () => {
   it("understands and previews, asks to sign in to create, and has the words again after", async () => {
     localStorage.removeItem(SESSION);
     const first = await understood("Campus placement in 3 months");
+    await userEvent.click(screen.getByRole("checkbox", { name: "Infosys" }));
     await userEvent.click(screen.getByRole("button", { name: "Sign in to create my plan" }));
     await waitFor(() => expect(window.location.search).toBe("?next=plan%2Fask"));
     expect(JSON.parse(sessionStorage.getItem(KEPT)!)).toMatchObject({ text: "Campus placement in 3 months" });
@@ -237,6 +243,8 @@ describe("signed out", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Here is what I understood" })).toBeInTheDocument();
     expect(screen.getByText("Campus placement in 3 months")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Create my plan" })).toBeEnabled();
+    // A company unticked before signing in is still unticked: it never becomes a target.
+    expect(screen.getByRole("checkbox", { name: "Infosys" })).not.toBeChecked();
     await act(async () => undefined);
     // It was for the sign-in only.
     expect(sessionStorage.getItem(KEPT)).toBeNull();
