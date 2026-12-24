@@ -34,7 +34,7 @@ export function Moderation({ client, can }: LaneTabProps) {
   return (
     <section className="card lb-admin" aria-labelledby={id}>
       <h2 id={id}>Moderation</h2>
-      <p className="notice">What learners write on problems and lessons. Learners see a number or a public username, never the account name shown here.</p>
+      <p className="notice">What learners share with each other. In a discussion they see a number or a public username, never the account name shown here.</p>
       <ModeratorOnly allowed={can.desk?.moderate ?? "no"}>
         <Parts client={client} can={can} api={api} />
       </ModeratorOnly>

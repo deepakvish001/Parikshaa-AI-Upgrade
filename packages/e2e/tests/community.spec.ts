@@ -48,6 +48,13 @@ test("a learner joins the leaderboard under a name of their own, and leaves it",
   await page.getByRole("dialog").getByRole("button", { name: "Leave", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Join the leaderboard" })).toBeVisible();
   await expect(page.getByText("Night Owl")).toHaveCount(0);
+  // Leaving is no way around "once in 30 days": back under that name, or not yet.
+  await expect(page.getByText(/you can come back only under that name/)).toBeVisible();
+  await page.getByLabel("Board name").fill("Day Owl");
+  await page.getByRole("checkbox", { name: "I am 18 or older" }).check();
+  await page.getByRole("button", { name: "Join" }).click();
+  await expect(page.getByRole("alert")).toContainText("You left with another name");
+  await fits(page);
 });
 
 test("a post with a solution is kept back, reported, held, and decided by a moderator", async ({ page, request, browser }) => {
@@ -89,8 +96,10 @@ test("a post with a solution is kept back, reported, held, and decided by a mode
   await consoleSignIn(desk, s.moderator, s.moderator.codes[0]!);
   const nav = desk.getByRole("navigation", { name: "Account" });
   await expect(nav.getByRole("button", { name: "Question bank" })).toHaveCount(0);
-  await nav.getByRole("button", { name: "Community", exact: true }).click();
-  await desk.getByRole("tab", { name: "Moderation", exact: true }).click();
+  await expect(nav.getByRole("button", { name: "Community", exact: true })).toBeVisible();
+  // Home says that a report waits, and leads to it.
+  await expect(desk.getByText("1 reported post is waiting")).toBeVisible();
+  await desk.getByRole("button", { name: "Open Moderation" }).click();
   const card = desk.getByRole("article", { name: /Post by Asha/ });
   await expect(card).toContainText("Personal details");
   await fits(desk, ".lb-admin");
@@ -116,6 +125,13 @@ test("a post with a solution is kept back, reported, held, and decided by a mode
   await expect(page.getByText(/You cannot post until/)).toBeVisible();
   await desk.getByRole("button", { name: "Lift the mute on Asha" }).click();
   await expect(desk.getByText("Nobody is muted now.")).toBeVisible();
+
+  // What learners share elsewhere is on the same page, and answers this role.
+  for (const [tab, text] of [["Interview write-ups", "No write-up is reported."], ["Success stories", "No stories here yet."], ["Peer solutions", /No learner has listed a solution yet|Peer solutions are off/]] as const) {
+    await desk.getByRole("tab", { name: tab }).click();
+    await expect(desk.getByText(text).first()).toBeVisible();
+    await fits(desk, ".lb-admin");
+  }
 
   // The leaderboard's own page, for the same Moderator.
   await desk.getByRole("tab", { name: "Leaderboard" }).click();

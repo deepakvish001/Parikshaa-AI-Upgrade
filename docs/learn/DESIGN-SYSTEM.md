@@ -242,6 +242,9 @@ Dhaancha TUF-STUDY-DEC §5, §8 aur §13 jaisa; shabd, rang aur drawing hamare. 
   par, baayen 2 px line. Learner ka likha heading ya callout page jaisa nahi dikhta (`Markdown userText`), link ke saath uska host.
 - **Solution:** band ho to taale wali patti (text server se aata hi nahi); khula ho to bhi "Show solution" ke peeche.
 - **Likhne ka dabba:** Write / Preview, "This gives away a solution" (code ho to khud tick), aur saaf line ki naam kaise dikhega.
+- **Naam aur ginti:** number har thread me naye sire se (list ke upar ek line ye kehti hai); thread ka naam screen reader ko uske pehle shabd bhi deta hai.
+- **Console Moderation:** upar char tab (Discussion, Interview write-ups, Success stories, Peer solutions), Discussion ke andar Reported / Held / All /
+  Muted. Home par report ho to `Banner` (warning) aur "Open Moderation". Learn settings me leaderboard ya discussion chalu karte waqt pehle poochta hai; band karte waqt nahi.
 
 ### 8a. Learn launch ke components (29 Nov 2026, PLAN P01; owner ki haan O23 baaki)
 
