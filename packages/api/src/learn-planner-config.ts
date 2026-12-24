@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CODE_LANGS, DEFAULT_PLANNER_CONFIG, DEMO_STEPS, PLAN_STEPS, PLANNER_LIMITS as L, plannerConfigProblems, type PlanDraft, type PlannerConfig } from "@parikshaa/core";
+import { CODE_LANGS, DEFAULT_PLAN_ASK, DEFAULT_PLANNER_CONFIG, DEMO_STEPS, PLAN_ASK_LIMITS as A, PLAN_STEPS, PLANNER_LIMITS as L, plannerConfigProblems, type PlanDraft, type PlannerConfig } from "@parikshaa/core";
 
 /** The planner's shapes as the API checks them (TP3; core learn-planner.ts has what each part means). */
 
@@ -24,8 +24,16 @@ export const levelSchema = z.strictObject({
   pace: z.number().int().min(50).max(200),
 });
 
+export const planAskWords = z.strictObject({
+  heading: words(A.heading),
+  placeholder: words(A.placeholder),
+  examples: z.array(z.strictObject({ title: words(A.exampleTitle), text: words(A.exampleText) })).max(A.examples).readonly(),
+});
+
 export const plannerConfigSchema = z.strictObject({
   landing: z.strictObject({ headline: words(120), line: text(300), cta: words(40), demo: z.boolean(), steps: z.array(z.strictObject({ title: words(40), line: text(120) })).length(DEMO_STEPS).readonly() }),
+  // A setting saved before the plan page has none: the built-in words.
+  ask: planAskWords.default(DEFAULT_PLAN_ASK),
   questions: z.array(z.strictObject({ id: slugId, text: words(160), options: z.array(z.strictObject({ id: slugId, label: words(60) })).min(1).max(L.options).readonly() })).max(L.questions).readonly(),
   codeLangs: z.array(z.enum(CODE_LANGS)).min(1).max(CODE_LANGS.length).readonly(),
   templates: z

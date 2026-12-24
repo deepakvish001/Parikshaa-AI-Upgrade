@@ -40,6 +40,8 @@ export const COMING_SOON_MESSAGE = "Coming soon in paid plan";
 
 /** Credits each kind of answer costs. The first hint is cheap: it is the one most asked. */
 export const TUTOR_CREDITS = { hint1: 10, hint: 20, review: 40, doubt: 15, notes: 15, followup: 15, followupReply: 10 } as const;
+/** Credits a reading of the plan page's text costs: told on the page before it is sent. */
+export const PLAN_READ_CREDITS = 10;
 /** Wrong submissions before the last rung (a worked solution) is offered. */
 export const SOLUTION_AFTER_FAILURES = 3;
 
@@ -359,6 +361,49 @@ export class Sahayak {
     }
     const saved = await this.#plus.store.addTutor(site.orgId, learner.id, { ...entry, answer, credits: cost, model: this.#model, data }, new Date(this.#now()));
     return { id: saved.id, mode: saved.mode, hintLevel: saved.hintLevel, answer: saved.answer, credits: saved.credits, createdAt: saved.createdAt, data };
+  }
+
+  /**
+   * Whether the tutor would read a learner's own words for the plan page now: open, on at this site, within its monthly
+   * budget. Asked before the learner writes, so that the page says it, and what it costs, first.
+   */
+  async readsPlans(site: PracticeSite): Promise<boolean> {
+    try {
+      await this.#open(site);
+      return true;
+    } catch (error) {
+      if (error instanceof PracticeError) return false;
+      throw error;
+    }
+  }
+
+  /**
+   * A learner's own words about what they prepare for, as JSON in `schema`'s shape (plan-reader.ts checks it): through
+   * every gate of an answer (coming soon, the site's switch and budget, a timed set, credits given back when it fails),
+   * its spend recorded as one. The words are the learner's data and are kept nowhere: no name, no address goes with them.
+   */
+  async readPlan(site: PracticeSite, learner: Learner, input: { readonly system: string; readonly text: string; readonly schema: Record<string, unknown>; readonly accept: (answer: unknown) => boolean }): Promise<unknown> {
+    const client = await this.#open(site);
+    await this.#notInSet(site, learner);
+    const key = `tutor:plan:${crypto.randomUUID()}`;
+    await this.#plus.spend(site, learner, PLAN_READ_CREDITS, key);
+    try {
+      const response = await client.messages.create({
+        model: this.#model,
+        max_tokens: 1200,
+        output_config: { effort: "low", format: { type: "json_schema", schema: input.schema } },
+        system: [{ type: "text", text: input.system, cache_control: { type: "ephemeral" } }],
+        messages: [{ role: "user", content: input.text }],
+      });
+      await this.#plus.store.recordUsage(site.orgId, measure("tutor", this.#model, response.usage), new Date(this.#now()));
+      const answer = JSON.parse(response.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("")) as unknown;
+      if (response.stop_reason === "refusal" || !input.accept(answer)) throw new PracticeError("unavailable", "The tutor could not read that. Your credits are back.");
+      return answer;
+    } catch (error) {
+      await this.#plus.refund(site, learner, PLAN_READ_CREDITS, key);
+      if (error instanceof PracticeError) throw error;
+      throw new PracticeError("unavailable", "The tutor could not be reached. Your credits are back; try again in a minute.");
+    }
   }
 
   #problemContext(problem: PracticeProblem): string {

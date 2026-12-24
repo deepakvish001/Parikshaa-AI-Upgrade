@@ -75,6 +75,7 @@ function Editor({ view, sources, can, api }: { readonly view: PlannerSettingsVie
   };
   return (
     <form className="lc-admin" onSubmit={submit}>
+      <AskWords ask={config.ask} set={(ask) => set({ ask })} />
       <Words config={config} set={set} />
       <Questions questions={config.questions} set={(questions) => set({ questions })} />
       <Subjects subjects={config.subjects} sources={sources} set={(subjects) => set({ subjects })} />
@@ -176,10 +177,31 @@ function RowTools({ name, at, list, set }: { readonly name: string; readonly at:
 
 const swap = <T,>(list: readonly T[], at: number, part: Partial<T>): readonly T[] => list.map((x, i) => (i === at ? { ...x, ...part } : x));
 
+/** The plan page: its question, the words in the empty box, and up to four examples whose text fills the box. */
+function AskWords({ ask, set }: { readonly ask: PlannerConfig["ask"]; readonly set: (ask: PlannerConfig["ask"]) => void }) {
+  const { examples } = ask;
+  return (
+    <Card title="The plan page" note="The first page of the planner: a learner writes what they are preparing for and checks what was understood. Pressing an example puts its text in the box.">
+      <Text label="Question at the top" value={ask.heading} max={120} required onChange={(heading) => set({ ...ask, heading })} />
+      <Text label="Words in the empty box" value={ask.placeholder} max={160} required onChange={(placeholder) => set({ ...ask, placeholder })} />
+      <ol className="lc-options" aria-label="Examples">
+        {examples.map((e, i) => (
+          <li key={i}>
+            <Text label={`Example ${i + 1}`} value={e.title} max={60} required onChange={(title) => set({ ...ask, examples: swap(examples, i, { title }) })} />
+            <Text label={`Text of example ${i + 1}`} value={e.text} max={300} required onChange={(text) => set({ ...ask, examples: swap(examples, i, { text }) })} />
+            <RowTools name={`example ${i + 1}`} at={i} list={examples} set={(next) => set({ ...ask, examples: next })} />
+          </li>
+        ))}
+      </ol>
+      <Adder label="New example" disabled={examples.length >= 4} onAdd={(title) => set({ ...ask, examples: [...examples, { title: title.slice(0, 60), text: title }] })} />
+    </Card>
+  );
+}
+
 function Words({ config, set }: { readonly config: PlannerConfig; readonly set: (part: Partial<PlannerConfig>) => void }) {
   const { landing } = config;
   return (
-    <Card title="The planner's page" note="Shown to a learner with no plan. The headline's last word is in the accent colour.">
+    <Card title="The planner's older page" note="Shown to a learner with no plan while Plan page is off in Learn settings. The headline's last word is in the accent colour.">
       <Text label="Headline" value={landing.headline} max={120} required onChange={(headline) => set({ landing: { ...landing, headline } })} />
       <Text label="Line under it" value={landing.line} max={300} onChange={(line) => set({ landing: { ...landing, line } })} />
       <Text label="Button" value={landing.cta} max={40} required onChange={(cta) => set({ landing: { ...landing, cta } })} />

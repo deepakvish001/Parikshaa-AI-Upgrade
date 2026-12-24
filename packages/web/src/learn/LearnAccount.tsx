@@ -103,7 +103,8 @@ export function AccountPage({ mode }: { readonly mode: "signin" | "signup" }) {
     onSuccess: (session) => {
       signIn(session.token);
       if (mode === "signup") {
-        go("onboarding");
+        // From the plan page, with a goal already written: back to it, not to the questions that would ask the same.
+        go(next === "plan/ask" ? next : "onboarding");
         notify({ tone: "info", text: fill(t(W.checkEmail), { email: session.learner.email }) });
       } else {
         go(next ?? "aaj");

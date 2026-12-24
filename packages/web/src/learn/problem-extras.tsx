@@ -406,6 +406,7 @@ function FootNav({ slug, place }: { readonly slug: string; readonly place: Place
           {stepLabel(sequence.prev, PX.prev, PX.prevLesson)}
         </ScreenLink>
       )}
+      {sequence.numbered ? <span className="lw-small ln-faint lw-nbr-at">{fill(PX.number, { n: (sequence.index ?? 0) + 1, total: sequence.total })}</span> : null}
       {sequence.next === null ? null : (
         <ScreenLink to={sequence.next.path} className="ln-btn ln-btn-sm">
           {stepLabel(sequence.next, PX.next, PX.nextLesson)}

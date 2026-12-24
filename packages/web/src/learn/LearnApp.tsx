@@ -10,7 +10,7 @@ import { Dialog } from "@parikshaa/brand/ui";
 import { Broken } from "../Broken.tsx";
 import { isPracticeContestPage } from "../practice/contest-path.ts";
 import { LearnProvider, ScreenLink, useLearn, type LearnState, type Notice, type SahayakAbout } from "./context.tsx";
-import { DEFAULT_LEARN_CONFIG, type LearnConfig, type LearnFeatureId } from "@parikshaa/core/browser";
+import { DEFAULT_LEARN_CONFIG, LEARN_FEATURE_IDS, type LearnConfig, type LearnFeatureId } from "@parikshaa/core/browser";
 import { ForcedConfig, LearnDataProvider, learnKey, Loading, SignedOut, SoonTag, useAiSoon, useLearnConfig, useLearnData, useMe, useReadingGate, useSettings, useSignInOptions } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { Search, Sparkles, Target } from "./icons.tsx";
@@ -182,14 +182,14 @@ export function routeOf(site: string, pathname: string): string | null {
 
 /**
  * `launch` decides for tests: true the default settings (launch mode), false the full app. Left out, this device's
- * `learn_full` choice and the site's Learn settings do (launch.ts, `GET …/learn-config`). `features` turns features on
+ * `learn_full` choice and the site's Learn settings do (launch.ts, `GET …/learn-config`). `features`, when given, are the only features on
  * for a test, over `launch`'s settings.
  */
 export function LearnApp({ site, launch, features = [] }: { readonly site: string; readonly launch?: boolean; readonly features?: readonly LearnFeatureId[] }) {
   const [forced] = useState<LearnConfig | null>(() => {
     if (launch === undefined) return learnFullOn(window.location.search, deviceStore()) ? FULL_CONFIG : null;
     const base = launch ? DEFAULT_LEARN_CONFIG : FULL_CONFIG;
-    return features.length === 0 ? base : { ...base, features: { ...base.features, ...Object.fromEntries(features.map((id) => [id, true])) } };
+    return features.length === 0 ? base : { ...base, features: Object.fromEntries(LEARN_FEATURE_IDS.map((id) => [id, features.includes(id)])) as LearnConfig["features"] };
   });
   return (
     <LearnDataProvider site={site}>

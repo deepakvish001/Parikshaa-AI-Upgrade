@@ -1,4 +1,4 @@
-import type { PlanDraft, PlanEstimate, PlannerDashboard, PlannerSetup, PlanStep, ReviewSubject, SavedDraft, SprintDetail, TaskBarView } from "@parikshaa/core/browser";
+import type { PlanPicks, PlanPreview, PlanUnderstanding, PlanDraft, PlanEstimate, PlannerDashboard, PlannerSetup, PlanStep, ReviewSubject, SavedDraft, SprintDetail, TaskBarView } from "@parikshaa/core/browser";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { PracticeClient } from "../practice/client.ts";
 import { useLearnQuery } from "./data.tsx";
@@ -45,6 +45,10 @@ export class PlannerApi {
   saveDraft = (step: PlanStep, draft: PlanDraft) => this.#send<{ id: string; savedAt: string; best: string | null }>("PUT", "/draft", { step, draft });
   dropDraft = () => this.#send<{ ok: true }>("DELETE", "/draft");
   review = (draft: PlanDraft, tree: boolean, lang: TextLang) => this.#send<{ subjects: readonly ReviewSubject[] | null; estimate: PlanEstimate }>("POST", `/review?textLang=${lang}`, { draft, tree });
+  /** The plan page (planner-ask.tsx): who would read what is written, what it was understood as, and what the plan would be. */
+  askWho = () => this.client.request<{ ai: { credits: number } | null }>("/planner/ask");
+  ask = (text: string, picks: PlanPicks, ai: boolean) => this.#send<PlanUnderstanding>("POST", "/ask", { text, picks, ai });
+  askPreview = (draft: PlanDraft, lang: TextLang) => this.#send<PlanPreview>("POST", `/ask/preview?textLang=${lang}`, { draft });
   dashboard = (lang: TextLang) => this.client.request<PlannerState>(`/planner?textLang=${lang}`);
   create = (draft: string) => this.#send<{ plan: PlannerDashboard }>("POST", "", { draft });
   sprint = (n: number, lang: TextLang) => this.client.request<SprintDetail>(`/planner/sprints/${n}?textLang=${lang}`);

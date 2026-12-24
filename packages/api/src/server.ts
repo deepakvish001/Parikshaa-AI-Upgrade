@@ -1594,6 +1594,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       if (learnSettings !== undefined) registerLearnEngageRoutes(routes, { practice: options.practice, settings: (orgId) => learnSettings.config(orgId), staff, bearer });
       if (options.learnSearch !== undefined) registerLearnSearchRoutes(routes, { practice: options.practice, search: options.learnSearch, bearer });
       if (options.learnHome !== undefined) registerLearnHomeRoutes(routes, { practice: options.practice, home: options.learnHome });
+      // The plan page may ask the tutor to read what a learner wrote (plan-ask.ts).
+      if (options.learnLanes !== undefined && options.prepPlus !== undefined) options.learnLanes.planner.ask.useTutor(options.prepPlus.tutor);
       if (options.learnLanes !== undefined) registerLearnLaneRoutes(routes, options.learnLanes, { staff, bearer, throttle });
       if (options.prepCampus !== undefined) registerPrepCampusRoutes(routes, { campus: options.prepCampus, service, staff });
       if (options.prepCommunity !== undefined) registerPrepCommunityRoutes(routes, { practice: options.practice, community: options.prepCommunity, packs: options.starterPacks, service, staff, bearer });

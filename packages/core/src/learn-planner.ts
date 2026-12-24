@@ -1,5 +1,6 @@
 import type { CatalogCodeLang } from "./learn-catalog.js";
 import type { LearnConfig } from "./learn-config.js";
+import { DEFAULT_PLAN_ASK, type PlanAskWords } from "./plan-ask.js";
 
 /**
  * Planner (TP3): the shapes and pure rules the API, the console and Learn share. Lane C's own file (migration 0103;
@@ -96,6 +97,8 @@ export interface BreakPolicy {
 export interface PlannerConfig {
   /** The page of a learner with no plan: its words, whether the demo is on it, and the words of the demo's screens in their order (their pictures are Learn's). */
   readonly landing: { readonly headline: string; readonly line: string; readonly cta: string; readonly demo: boolean; readonly steps: readonly { readonly title: string; readonly line: string }[] };
+  /** The words of the plan page, where a learner writes what they are preparing for (plan-ask.ts). */
+  readonly ask: PlanAskWords;
   readonly questions: readonly PlannerQuestion[];
   /** Code languages a plan may be made in, first the default. */
   readonly codeLangs: readonly CatalogCodeLang[];
@@ -125,6 +128,7 @@ export interface PlanDraft {
 /** What the wizard offers: the site's goals and subjects that have content, each level with its hours. */
 export interface PlannerSetup {
   readonly landing: PlannerConfig["landing"];
+  readonly ask: PlanAskWords;
   readonly questions: readonly PlannerQuestion[];
   readonly codeLangs: readonly CatalogCodeLang[];
   readonly templates: readonly Omit<PlanTemplate, "on" | "fits">[];
@@ -297,6 +301,7 @@ export const DEFAULT_PLANNER_CONFIG: PlannerConfig = {
       { title: "A day that slips", line: "Lay the work out again, or rest for a few days." },
     ],
   },
+  ask: DEFAULT_PLAN_ASK,
   questions: [
     {
       id: "aim",
