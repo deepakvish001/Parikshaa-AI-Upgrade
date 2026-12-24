@@ -4,7 +4,7 @@ import type { Learner, OutboxItem, PracticeSite, PracticeStore } from "@pariksha
 import type { ItemHandler, Mailer } from "./delivery.js";
 import { withoutTrailingSlashes } from "./linear-text.js";
 import { OidcClient, OidcError, randomToken } from "./oidc.js";
-import { PracticeError, type LearnerSession, type PracticeService } from "./practice.js";
+import { PracticeError, type LearnerSession, type PracticeService, type SignInFrom } from "./practice.js";
 import { RateLimiter } from "./rate-limit.js";
 import type { SafeHttpOptions } from "./safe-http.js";
 import type { StaffSecrets } from "./staff-secrets.js";
@@ -195,7 +195,7 @@ export class PracticeIdentity {
   }
 
   /** Google sent the browser back: sign the learner in, making their account the first time. */
-  async googleCallback(site: PracticeSite, code: string, stateParam: string): Promise<LearnerSession> {
+  async googleCallback(site: PracticeSite, code: string, stateParam: string, from?: Omit<SignInFrom, "method">): Promise<LearnerSession> {
     const opened = this.#secrets.open("practice-state", "state", stateParam);
     if (opened === null) throw new PracticeError("sign_in_failed", "This sign-in did not start here");
     const state = JSON.parse(opened) as { s: string; n: string; v: string; e: number };
@@ -235,7 +235,7 @@ export class PracticeIdentity {
       learner = { ...rest, emailVerified: true };
     }
     await this.#onVerified(site.orgId, learner);
-    return this.#practice.sessionFor(learner);
+    return this.#practice.sessionFor(learner, from === undefined ? undefined : { ...from, method: "google" });
   }
 }
 

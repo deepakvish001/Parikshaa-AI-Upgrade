@@ -1,5 +1,6 @@
-import { lazy, Suspense, type ReactNode } from "react";
-import { useSettings } from "./data.tsx";
+import { lazy, Suspense, useLayoutEffect, type ReactNode } from "react";
+import { useLearnData, useSettings } from "./data.tsx";
+import { hideKeptTags } from "./hidden-tags.ts";
 import { screenOn } from "./screen-on.ts";
 
 /**
@@ -20,6 +21,7 @@ const TaskBar = lazy(() => import("./task-bar.tsx").then((m) => ({ default: m.Ta
 const ExperiencesCard = lazy(() => import("./experiences-card.tsx").then((m) => ({ default: m.ExperiencesCard })));
 // ---- Lane E ----
 const OutageCard = lazy(() => import("./outage-card.tsx").then((m) => ({ default: m.OutageCard })));
+const PrefsSync = lazy(() => import("./prefs-sync.tsx").then((m) => ({ default: m.PrefsSync })));
 const ReportProblem = lazy(() => import("./report-problem.tsx").then((m) => ({ default: m.ReportProblem })));
 // ---- Lane G ----
 const ModuleQuiz = lazy(() => import("./module-quiz.tsx").then((m) => ({ default: m.ModuleQuiz })));
@@ -35,11 +37,19 @@ const slot = (...parts: readonly ReactNode[]) => {
   return on.length === 0 ? null : <Suspense fallback={null}>{on}</Suspense>;
 };
 
+/** Lane E: the account's preferences on this device; the tags it hides go before the first paint. */
+function Preferences(): ReactNode {
+  const { signedIn } = useLearnData();
+  useLayoutEffect(() => hideKeptTags(signedIn), [signedIn]);
+  return <PrefsSync />;
+}
+
 /** Above every page of the shell, before the announcement. */
 export function ShellSlot(): ReactNode {
   const c = useSettings();
   return slot(
     c.features.outageCard ? <OutageCard key="e" /> : null, // Lane E
+    screenOn(c, "account") ? <Preferences key="ep" /> : null, // Lane E
     c.features.whatsNew ? <WhatsNew key="a" /> : null, // Lane A
   );
 }
@@ -65,7 +75,10 @@ export function HomeSideSlot(): ReactNode {
 export function WorkTopSlot(about: SlotAbout): ReactNode {
   const c = useSettings();
   return slot(
+    // The lesson's page has it from ShellSlot; the workspace is outside the shell.
+    c.features.outageCard && about.kind === "problem" ? <OutageCard key="e" line /> : null, // Lane E
     c.features.taskBar ? <TaskBar key="c" {...about} /> : null, // Lane C
+    screenOn(c, "account") ? <Preferences key="ep" /> : null, // Lane E
   );
 }
 

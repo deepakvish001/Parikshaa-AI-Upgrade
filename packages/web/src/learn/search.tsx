@@ -5,6 +5,7 @@ import type { SearchGroup, SearchType } from "@parikshaa/core/browser";
 import { useLearn } from "./context.tsx";
 import { SEARCH_DEBOUNCE_MS, useDebounced, useLearnConfig, useOnline, useSearchIn } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
+import { useDifficultyHidden } from "./hidden-tags.ts";
 import { BookOpen, Building2, CodeXml, ListChecks, Search, type LearnIcon } from "./icons.tsx";
 import { LEARN_SCREENS, type LearnScreen } from "./screens.ts";
 import { langOf, type TextLang } from "./text-lang.ts";
@@ -117,8 +118,8 @@ const ONE: Readonly<Record<SearchType, string>> = { course: "Course", lesson: "L
 const ICON: Readonly<Record<SearchType, LearnIcon>> = { course: BookOpen, lesson: BookOpen, problem: CodeXml, topic: ListChecks, company: Building2 };
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
-/** The API's groups as options, in its order, each hit's words in English (levels in the site's names). */
-export function optionsOf(groups: readonly SearchGroup[], levels: { readonly easy: string; readonly medium: string; readonly hard: string }): { type: SearchType; options: SearchOption[] }[] {
+/** The API's groups as options, in its order, each hit's words in English (levels in the site's names; null: the learner hides them). */
+export function optionsOf(groups: readonly SearchGroup[], levels: { readonly easy: string; readonly medium: string; readonly hard: string } | null): { type: SearchType; options: SearchOption[] }[] {
   return groups.map((group) => {
     const icon = ICON[group.type];
     const options: SearchOption[] = [];
@@ -138,7 +139,7 @@ export function optionsOf(groups: readonly SearchGroup[], levels: { readonly eas
         for (const p of group.items) {
           const kind = p.kind === "sql" ? " · SQL" : p.kind === "mcq" ? " · Multiple choice" : "";
           const status = p.status === "solved" ? " · Solved" : p.status === "attempted" ? " · Tried" : "";
-          add(p.slug, p.title, `${levels[p.difficulty]}${kind}${status}`, p.path, langOfHit(p));
+          add(p.slug, p.title, (levels === null ? `Problem${kind}${status}` : `${levels[p.difficulty]}${kind}${status}`), p.path, langOfHit(p));
         }
         break;
       case "topic":
@@ -158,6 +159,7 @@ const normal = (q: string) => q.replace(/\s+/g, " ").trim();
 export function SearchDialog({ nav, onClose }: { readonly nav: readonly LearnScreen[]; readonly onClose: () => void }) {
   const { t, go } = useLearn();
   const { config } = useLearnConfig();
+  const noLevel = useDifficultyHidden();
   const online = useOnline();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -176,7 +178,7 @@ export function SearchDialog({ nav, onClose }: { readonly nav: readonly LearnScr
   }
   const screens = findScreens(query, t, nav).map((s): SearchOption => ({ key: `screen:${s.id}`, title: t(s.title), detail: t(s.desc), icon: s.icon, to: s.id }));
   if (screens.length > 0) sections.push({ key: "screen", heading: HEADING.screen, options: screens });
-  if (current !== undefined) for (const g of optionsOf(current.groups, config.levelNames)) if (g.options.length > 0) sections.push({ key: g.type, heading: HEADING[g.type], options: g.options });
+  if (current !== undefined) for (const g of optionsOf(current.groups, noLevel ? null : config.levelNames)) if (g.options.length > 0) sections.push({ key: g.type, heading: HEADING[g.type], options: g.options });
 
   const items = sections.flatMap((s) => s.options);
   const chosen = items[Math.min(active, items.length - 1)];

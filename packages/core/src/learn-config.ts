@@ -98,6 +98,7 @@ export const LEARN_FEATURE_IDS = [
   "reportProblem",
   "outageCard",
   "loginHistory",
+  "oneDevice",
   // ---- Lane F ----
   "contestRating",
   "contestVirtual",

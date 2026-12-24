@@ -168,6 +168,16 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   // ---- Lane C ----
   // ---- Lane D ----
   // ---- Lane E ----
+  "learn.report_updated": "moved a learner's report on",
+  "learn.report_replied": "answered a learner's report",
+  "learn.report_noted": "left a note on a learner's report",
+  "learn.help_category_saved": "saved a help topic",
+  "learn.help_category_deleted": "deleted a help topic",
+  "learn.help_article_saved": "saved a help page",
+  "learn.help_article_deleted": "deleted a help page",
+  "learn.help_starter_added": "added the starter help pages",
+  "learn.outage_saved": "saved a status notice",
+  "learn.outage_deleted": "deleted a status notice",
   // ---- Lane F ----
   // ---- Lane G ----
   // ---- Lane H ----

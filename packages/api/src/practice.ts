@@ -17,6 +17,7 @@ import {
   publicExtras,
   socialProof,
   type LearnConfig,
+  type SignInMethod,
   type PatternSetting,
   type ProblemExtras,
   type CandidateQuestion,
@@ -130,6 +131,13 @@ export class PracticeError extends Error {
     super(message);
     this.name = "PracticeError";
   }
+}
+
+/** Where a sign-in came from. Never kept as it is: learn-account.ts turns it into a device family and a salted hash. */
+export interface SignInFrom {
+  readonly method: SignInMethod;
+  readonly userAgent: string | undefined;
+  readonly address: string;
 }
 
 /** The learners' runner when only content has one: their code cannot run. */
@@ -568,7 +576,7 @@ export class PracticeService {
 
   // --- learner accounts -------------------------------------------------------------------
 
-  async signUp(slug: string, input: { name: string; email: string; password: string }): Promise<LearnerSession> {
+  async signUp(slug: string, input: { name: string; email: string; password: string }, from?: SignInFrom | undefined): Promise<LearnerSession> {
     const site = await this.site(slug);
     const name = input.name.trim();
     const email = input.email.trim();
@@ -584,11 +592,11 @@ export class PracticeService {
       if ((error as Error).name === "EmailTaken") throw new PracticeError("email_taken", "There is already an account with that email here");
       throw error;
     }
-    return this.#session(learner);
+    return this.#session(learner, from);
   }
 
   /** Null for any failure, saying nothing about which part failed. */
-  async signIn(slug: string, email: string, password: string): Promise<LearnerSession | null> {
+  async signIn(slug: string, email: string, password: string, from?: SignInFrom | undefined): Promise<LearnerSession | null> {
     const site = await this.site(slug);
     const learner = await this.#store.learnerByEmail(site.orgId, email);
     if (learner === null) {
@@ -597,18 +605,25 @@ export class PracticeService {
     }
     if (!(await argon2Verify(learner.passwordHash, password).catch(() => false))) return null;
     const { passwordHash: _, ...safe } = learner;
-    return this.#session(safe);
+    return this.#session(safe, from);
   }
 
   /** A session for a learner already proven to be who they are, by a password or a provider. */
-  sessionFor(learner: Learner): Promise<LearnerSession> {
-    return this.#session(learner);
+  sessionFor(learner: Learner, from?: SignInFrom | undefined): Promise<LearnerSession> {
+    return this.#session(learner, from);
   }
 
-  async #session(learner: Learner): Promise<LearnerSession> {
+  #signIns: ((learner: Learner, tokenHash: string, from: SignInFrom) => Promise<unknown>) | null = null;
+  /** Told of each sign-in once its session is stored (learn-account.ts, which keeps it only while the site's sign-in history is on). It never fails the sign-in. */
+  useSignIns(told: (learner: Learner, tokenHash: string, from: SignInFrom) => Promise<unknown>): void {
+    this.#signIns = told;
+  }
+
+  async #session(learner: Learner, from?: SignInFrom | undefined): Promise<LearnerSession> {
     const token = `${SESSION_PREFIX}${randomBytes(32).toString("base64url")}`;
     const expiresAt = new Date(this.#now() + SESSION_TTL_MS);
     await this.#store.createSession(learner.id, digest(token), expiresAt);
+    if (from !== undefined) await this.#signIns?.(learner, digest(token), from).catch(() => undefined);
     return { token, expiresAt: expiresAt.toISOString(), learner };
   }
 

@@ -57,8 +57,8 @@ export const LANE_TABS = {
   // ---- Lane D ----
   space: { needs: "manage", built: false },
   // ---- Lane E ----
-  support: { needs: "support", built: false },
-  "help-pages": { needs: "support", built: false },
+  support: { needs: "support", built: true },
+  "help-pages": { needs: "support", built: true },
   // ---- Lane F ----
   "contest-rating": { needs: "content", built: false },
   // ---- Lane G ----

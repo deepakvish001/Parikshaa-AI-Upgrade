@@ -10,8 +10,9 @@ import type { Problem, Submission, TutorAnswer, Verdict } from "../practice/clie
 import { ChoiceField, statementBody } from "./choice.tsx";
 import { ScreenLink, useLearn, type SahayakAbout } from "./context.tsx";
 import { Failed, Loading, Offline, SoonTag, useAiSoon, useLearnConfig, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
+import { useDifficultyHidden } from "./hidden-tags.ts";
 import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, Sparkles, Table2, Users } from "./icons.tsx";
-import { forLanguage, type CodeLang } from "./code-language.ts";
+import { chosenCodeLang, forLanguage, type CodeLang } from "./code-language.ts";
 import { codeLangOf } from "./catalog-id.ts";
 import { courseFromAddress } from "./launch.ts";
 import { problemReturnPath, sequenceFromAddress } from "./sequence.ts";
@@ -404,7 +405,7 @@ function Loaded({
   const tabs = useCodeTabs(site, problem.slug);
   const value = tabs.value;
   const change = tabs.change;
-  const preferred = useCourseLang();
+  const preferred = useCourseLang() ?? chosenCodeLang();
   // "Fail kyun? Poochho": Sahayak opens on the learner's last verdict, until its pane closes.
   const [why, setWhy] = useState(false);
   const open = { ...panes.open, ai };
@@ -456,7 +457,8 @@ function Loaded({
   );
   const icons: Record<Pane, ReactNode> = { stmt: <FileText />, code: sql ? <Database /> : <CodeXml />, ai: <Sparkles /> };
   const { config } = useLearnConfig();
-  const sub = [config.levelNames[problem.difficulty], ...problem.tags.slice(0, 2)].join(" · ");
+  const noLevel = useDifficultyHidden();
+  const sub = [...(noLevel ? [] : [config.levelNames[problem.difficulty]]), ...problem.tags.slice(0, 2)].join(" · ");
   const toggles = (
     <div className="lw-toggles" role="group" aria-label={t(LW.paneToggles)}>
       {(["stmt", "code", "ai"] as const).map((id) => (
@@ -779,7 +781,7 @@ function Hints({ problem }: { readonly problem: Problem }) {
   const id = useId();
   const tutor = useTutor(problem.slug, signedIn && problem.contest === null);
   const soon = useAiSoon();
-  const preferred = useCourseLang();
+  const preferred = useCourseLang() ?? chosenCodeLang();
   const hint = useMutation({
     mutationFn: (): Promise<TutorAnswer> => {
       const draft = readCodeAnswer(loadDraft(site, problem.slug), problem.question.kind === "code" ? (problem.question as CandidateCodeQuestion) : CODELESS, preferred);
@@ -1196,7 +1198,7 @@ function CodePane({
       </PaneHead>
       {/* SQL keeps its one query (K2-7); code gets tabs, each a draft of its own. */}
       {sql ? null : <CodeTabStrip tabs={tabs} panel={`${id}-editor`} />}
-      <div className="lw-editor" data-content ref={editorBox} id={`${id}-editor`} {...(sql ? {} : { role: "tabpanel", "aria-label": fill(ED.tabN, { n: tabs.active + 1 }) })}>
+      <div className={`lw-editor${settings.font === "system" ? " lw-own-font" : ""}`} {...(settings.colours === "dark" ? { "data-theme": "dark" } : {})} data-content ref={editorBox} id={`${id}-editor`} {...(sql ? {} : { role: "tabpanel", "aria-label": fill(ED.tabN, { n: tabs.active + 1 }) })}>
         <Suspense fallback={plain}>
           <CodeEditor
             value={source}
@@ -1204,7 +1206,7 @@ function CodePane({
             label={t(sql ? LW.queryEditor : LW.editor)}
             disabled={false}
             onChange={(next) => write({ language, source: next })}
-            dark={theme === "dark"}
+            dark={theme === "dark" || settings.colours === "dark"}
             completion
             onRunShortcut={doRun}
             onSubmitShortcut={doSubmit}

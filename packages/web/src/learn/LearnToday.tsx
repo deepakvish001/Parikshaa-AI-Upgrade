@@ -7,6 +7,7 @@ import { courseById, courseOf, DEFAULT_COURSE, itemPath, liveCourses, pickCourse
 import { Offline, useLearnData, useMe, useOnline } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { useShownConfig } from "./dash.ts";
+import { useDifficultyHidden } from "./hidden-tags.ts";
 import { ArrowRight } from "./icons.tsx";
 import { HomeMainSlot, HomeSideSlot } from "./lane-slots.tsx";
 import { LevelDonut } from "./level-donut.tsx";
@@ -57,6 +58,7 @@ function Today({ course, laid }: { readonly course: CourseDef; readonly laid: Re
 }
 
 function CourseDay({ course, laid }: { readonly course: CourseDef; readonly laid: ReturnType<typeof courseOf> }) {
+  const noLevel = useDifficultyHidden();
   const { t } = useLearn();
   const { signedIn } = useLearnData();
   const me = useMe();
@@ -110,7 +112,7 @@ function CourseDay({ course, laid }: { readonly course: CourseDef; readonly laid
               <p className="ln-now-why">
                 <span>
                   {t(next.item.kind === "lesson" ? C.lesson : C.problem)}
-                  {next.item.difficulty === null ? "" : ` · ${t(LEVEL_WORD[next.item.difficulty])}`}
+                  {next.item.difficulty === null || noLevel ? "" : ` · ${t(LEVEL_WORD[next.item.difficulty])}`}
                 </span>
               </p>
             </div>
