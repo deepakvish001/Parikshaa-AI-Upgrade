@@ -51,14 +51,15 @@ export function publicFont(file: string): Buffer | null {
 
 /**
  * What stands in while a font loads: the phone's or computer's own, scaled so that a line takes the room it will take in
- * ours and nothing moves when ours arrives. Each number is our face's average width over the other's for English text
- * at that weight, measured in Chromium, then moved by under one percent to where the landing page's own lines break alike
- * at the usual widths of phones and desktops. Arial and Liberation Sans share their widths.
+ * ours and nothing moves when ours arrives. Each number is our face's width over the other's for the pages' own words
+ * at that weight, then moved by under one and a half percent to where the landing page's lines break alike at the most
+ * widths. learn-public.spec.ts (e2e) measures both against the real files in Chromium, so a wrong one is not missed.
+ * Arial and Liberation Sans share their widths; Roboto is what a phone with Android has.
  */
-const STAND_INS = [
+export const STAND_INS = [
   { family: "Plex near Arial", local: { 400: ["Arial", "Liberation Sans"], 700: ["Arial Bold", "Arial-BoldMT", "Liberation Sans Bold"] }, size: { 400: 101, 700: 97 }, up: 102.5, down: 27.5 },
-  { family: "Plex near Roboto", local: { 400: ["Roboto", "Roboto Regular"], 700: ["Roboto Bold", "Roboto-Bold"] }, size: { 400: 110.6, 700: 107.3 }, up: 102.5, down: 27.5 },
-  { family: "Mono near Courier", local: { 400: ["Courier New", "Liberation Mono", "Menlo Regular"], 700: [] }, size: { 400: 100, 700: 100 }, up: 102, down: 30 },
+  { family: "Plex near Roboto", local: { 400: ["Roboto", "Roboto Regular"], 700: ["Roboto Bold", "Roboto-Bold"] }, size: { 400: 101.4, 700: 104 }, up: 102.5, down: 27.5 },
+  { family: "Mono near Courier", local: { 400: ["Courier New", "Liberation Mono", "Menlo Regular", "Droid Sans Mono", "DejaVu Sans Mono"], 700: [] }, size: { 400: 100, 700: 100 }, up: 102, down: 30 },
 ] as const;
 
 const percent = (n: number) => `${Math.round(n * 10) / 10}%`;

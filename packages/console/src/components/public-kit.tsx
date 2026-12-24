@@ -55,7 +55,12 @@ export function Preview({ client, kind, draft }: { readonly client: ConsoleClien
         </label>
       </div>
       <Refusal error={read.error} fallback="The preview could not be drawn." />
-      {read.data === undefined ? <p className="notice">See the words as they are now, saved or not.</p> : <iframe title="Preview of the page" className={`lh-frame${phone ? " lh-phone" : ""}`} sandbox="" srcDoc={read.data} />}
+      {read.data === undefined || read.data.note === null ? null : (
+        <p className="notice" role="status">
+          {read.data.note}
+        </p>
+      )}
+      {read.data === undefined ? <p className="notice">See the words as they are now, saved or not.</p> : <iframe title="Preview of the page" className={`lh-frame${phone ? " lh-phone" : ""}`} sandbox="" srcDoc={read.data.html} />}
     </section>
   );
 }

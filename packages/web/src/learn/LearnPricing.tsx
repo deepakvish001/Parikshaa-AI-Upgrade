@@ -13,7 +13,7 @@ import { Buttons, CompareTable, dayOf, inWords, Panel, NothingYet, PublicFrame, 
  * the Plus page as it always has. Nothing here renews by itself, so nothing here says it does.
  *
  * With nothing on sale the page says that what is open is free, and no more: no table of limits, no GST, nothing about
- * paying. A number can still be left where staff offer to ring back.
+ * paying. (While Plus is on with no plan listed, later lessons are locked, so it says only that the free ones stay free.) A number can still be left where staff offer to ring back.
  */
 
 const forSale = (plus: PlusOverview) => (plus.enabled ? plus.products.filter((p) => p.kind !== "credits") : []);
@@ -140,7 +140,11 @@ export function Pricing(_: LanePageProps) {
       <PublicFrame>
         <h1 className="ln-page-h1">Plans</h1>
         <Active plus={plus.data} />
-        <NothingYet title="Everything open here is free" body="There is no plan to buy now. Whatever is open on this site costs nothing to use, and your progress stays with your account." />
+        {plus.data.enabled ? (
+          <NothingYet title="No plan is on sale now" body="The free lessons and problems stay free, and your progress stays with your account." />
+        ) : (
+          <NothingYet title="Everything open here is free" body="There is no plan to buy now. Whatever is open on this site costs nothing to use, and your progress stays with your account." />
+        )}
         {call === undefined ? null : (
           <section aria-label={inWords(call.title)} className="lh-sec">
             <SectionHead section={call} />

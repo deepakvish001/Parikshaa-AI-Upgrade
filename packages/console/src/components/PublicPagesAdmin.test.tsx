@@ -64,7 +64,7 @@ describe("Landing and blog", () => {
       "GET /public/pages/landing": () => ({ id: "landing", draft: LANDING, live: null, version: 0, liveVersion: null, publishedAt: null }),
       "PUT /public/pages/landing": (b) => ({ id: "landing", draft: b["draft"], live: null, version: (b["version"] as number) + 1, liveVersion: null, publishedAt: null }),
       "POST /public/pages/landing/live": (b) => ({ id: "landing", draft: LANDING, live: LANDING, version: b["version"], liveVersion: b["live"] === true ? b["version"] : null, publishedAt: "2026-12-01T00:00:00Z" }),
-      "POST /public/preview": (b) => ({ html: `<h1>${(b["draft"] as PublicPage).sections[0]!.title.en}</h1>` }),
+      "POST /public/preview": (b) => ({ html: `<h1>${(b["draft"] as PublicPage).sections[0]!.title.en}</h1>`, note: b["kind"] === "pricing" ? "No plan is on sale" : null }),
       ...extra,
     });
 
@@ -96,6 +96,15 @@ describe("Landing and blog", () => {
     await userEvent.click(screen.getByRole("button", { name: "Publish" }));
     await screen.findByText(/^Published\. Visitors/);
     expect(asked.find((a) => a.call === "POST /public/pages/landing/live")!.body).toEqual({ live: true, version: 1 });
+  });
+
+  it("says beside the preview when visitors see something else for now", async () => {
+    pages({ "GET /public/pages/pricing": () => ({ id: "pricing", draft: LANDING, live: null, version: 0, liveVersion: null, publishedAt: null }) });
+    await userEvent.click(await screen.findByRole("button", { name: "Open Pricing" }));
+    const preview = await screen.findByRole("region", { name: "Preview" });
+    expect(within(preview).queryByRole("status")).toBeNull();
+    await userEvent.click(within(preview).getByRole("button", { name: "Show the preview" }));
+    expect(await within(preview).findByRole("status")).toHaveTextContent("No plan is on sale");
   });
 
   it("says a lawyer must read a legal page, and shows where the server still found a [to fill]", async () => {

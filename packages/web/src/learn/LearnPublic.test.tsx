@@ -134,6 +134,14 @@ describe("plans and pricing", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("does not say that all is free while Plus is on with no plan listed", async () => {
+    api.routes["GET /practice/demo/plus"] = () => ({ body: { ...PLUS, enabled: true, products: [{ id: "c", title: "Credits", kind: "credits", days: 0, credits: 100, pricePaise: 9_900, taxPaise: 1_510 }] } });
+    at("/pricing");
+    renderLearn();
+    expect(await screen.findByRole("heading", { name: "No plan is on sale now" })).toBeInTheDocument();
+    expect(document.querySelector("main")!.textContent).not.toMatch(/everything open|costs nothing|₹/i);
+  });
+
   it("shows the site's plans, the plan held, and one kind of feature at a time", async () => {
     api.routes["GET /practice/demo/plus"] = () => ({
       body: { ...PLUS, enabled: true, active: true, until: "2027-03-01T00:00:00Z", products: [

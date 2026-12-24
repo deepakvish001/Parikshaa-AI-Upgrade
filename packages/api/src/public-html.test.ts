@@ -90,14 +90,23 @@ describe("the picture at the top", () => {
     // What the program itself says of each step's line, worked out apart from `sceneSteps`.
     expect(output).toBe(String(Math.max(...SCENE_MARKS)));
     for (const s of steps) {
+      if (lines[s.line - 1]!.includes("cout")) {
+        expect([s.i, s.changed, s.top]).toEqual([null, false, Math.max(...SCENE_MARKS)]);
+        continue;
+      }
       const seen = SCENE_MARKS.slice(0, (s.i ?? 0) + 1);
       if (lines[s.line - 1]!.includes("if (")) expect(s.top).toBe(Math.max(...seen.slice(0, -1)));
       else expect([s.top, s.changed]).toEqual([Math.max(...seen), true]);
     }
-    expect(lines[steps.at(-1)!.line - 1]!.trim()).toBe("top = marks[i];");
-    expect(sceneSteps([3, 9, 1, 9]).steps.map((s) => s.top)).toEqual([3, 3, 9, 9, 9]);
+    // It rests on the line that prints: before it there is no output to show.
+    expect(lines[steps.at(-1)!.line - 1]!.trim()).toBe("cout << top;");
+    expect(steps.at(-1)!.says).toBe(`Prints ${output}`);
+    expect(steps.slice(0, -1).some((s) => /cout/.test(lines[s.line - 1]!) || /print/i.test(s.says))).toBe(false);
+    expect(sceneSteps([3, 9, 1, 9]).steps.map((s) => s.top)).toEqual([3, 3, 9, 9, 9, 9]);
     const html = sceneHtml();
-    expect(html).toContain(`Output <b>${output}</b>`);
+    expect(html).toContain(`Output <b class="said">${output}</b>`);
+    // The output and the verdict are held back until the last step, together.
+    expect(SCENE_CSS).toMatch(/\.scene \.step:last-child,\.verdict,\.said\{animation:off [\d.]+s 0s\}/);
     expect(html).toContain(`Line ${steps.at(-1)!.line} is lit`);
     expect(SCENE_CSS).toContain(`.lit{transform:translateY(calc(${steps.at(-1)!.line - 1}*var(--lh)))}`);
   });
@@ -167,13 +176,16 @@ describe("the program beside its question", () => {
     expect(codeLines("print('<b>')")).toEqual(["print(&#39;&lt;b&gt;&#39;)"]);
   });
 
-  it("has its samples and what it printed; of staff's own program no input is made up", () => {
+  it("has its samples and what it printed; of staff's own program no input and no result is made up", () => {
     const html = landingHtml(f, DEFAULT_PAGES.landing, live);
     expect(html).toContain("<dd>3\n40 35 20</dd>");
     expect(html).toContain("<dd>95</dd>");
     expect(html).toContain("Output <b>95</b>");
-    const own = landingHtml(f, allOn({ demo: { items: [item("", "Ours", { code: "print(1)" })] } }), live);
-    expect(own).toContain("Samples passed");
+    const own = landingHtml(f, allOn({ demo: { items: [item("", "Ours", { code: "print(1)" })] } }), live).split('<section id="demo"')[1]!.split("</section>")[0]!;
+    // Nobody ran it, so nothing says it passed.
+    expect(own).toContain("<code>");
+    expect(own).not.toContain('class="result"');
+    expect(own).not.toMatch(/samples? passed</i);
     expect(own).not.toContain('<dl class="io">');
   });
 });
@@ -195,7 +207,7 @@ describe("the typefaces", () => {
   it("are asked for early only where they are seen first: the code's on the landing page alone", () => {
     const early = (html: string) => [...html.matchAll(/<link rel="preload" href="([^"]*)" as="font" type="font\/woff2" crossorigin>/g)].map((m) => m[1]);
     expect(early(landingHtml(f, DEFAULT_PAGES.landing, live))).toEqual([TEXT_FONT, CODE_FONT]);
-    expect(early(pricingHtml(f, DEFAULT_PAGES.pricing, [], false))).toEqual([TEXT_FONT]);
+    expect(early(pricingHtml(f, DEFAULT_PAGES.pricing, [], "free"))).toEqual([TEXT_FONT]);
   });
 
   it("leave the landing page under 200 KB as it is sent", () => {
@@ -224,7 +236,7 @@ describe("the first words", () => {
     const theirs = /learn with clarity|upgrade your plan|compare all plans|discover what more|personali[sz]ed plan|learning experience|video solutions|request a callback|i am confused|start for free|get plus|\d+ features|one-stop|sheets used by|best way to learn|what they actually ask|free to learn|plus to be ready|note before you begin|head over to|signed up|get rewarded|cash reward|your earnings|earning history|no earnings|affiliate|referral link|submit your achievement|goodies|featured blogs|latest blogs|see plans and pricing/i;
     const plans = [{ title: "Plus", days: 30, pricePaise: 49_900 }];
     const all = { ...f, opens: () => true };
-    const drawn = [landingHtml(all, DEFAULT_PAGES.landing, live), pricingHtml(all, DEFAULT_PAGES.pricing, plans, true), pricingHtml(all, DEFAULT_PAGES.pricing, [], false), hallHtml(all, DEFAULT_PAGES["hall-of-fame"], [], null), blogHtml(all, DEFAULT_PAGES.blog, { posts: [], tags: [], q: "", tag: null, page: 1, pages: 1 }), JSON.stringify(DEFAULT_PAGES)];
+    const drawn = [landingHtml(all, DEFAULT_PAGES.landing, live), pricingHtml(all, DEFAULT_PAGES.pricing, plans, "plans"), pricingHtml(all, DEFAULT_PAGES.pricing, [], "free"), hallHtml(all, DEFAULT_PAGES["hall-of-fame"], [], null), blogHtml(all, DEFAULT_PAGES.blog, { posts: [], tags: [], q: "", tag: null, page: 1, pages: 1 }), JSON.stringify(DEFAULT_PAGES)];
     for (const words of drawn) expect(words.replace(/<style>[\s\S]*?<\/style>/, "")).not.toMatch(theirs);
   });
 });
@@ -246,7 +258,7 @@ describe("tabs", () => {
     expect(sheets).toContain("<span>Interview prep</span>");
     expect(sheets.match(/<div class="panel">/g)).toHaveLength(3);
     // The pricing page's questions are of one group: no tabs, and its table has them.
-    const pricing = pricingHtml(f, DEFAULT_PAGES.pricing, [{ title: "Plus", days: 30, pricePaise: 49_900 }], true);
+    const pricing = pricingHtml(f, DEFAULT_PAGES.pricing, [{ title: "Plus", days: 30, pricePaise: 49_900 }], "plans");
     expect(pricing).toContain('name="kind"');
     expect(pricing).not.toContain('name="about"');
   });
@@ -269,7 +281,7 @@ describe("headings", () => {
     const card = { slug: "a", title: text("A"), summary: text("s"), tags: [], author: "T", minutes: 1, featured: false, publishedAt: "2026-12-01T00:00:00Z", updatedAt: "2026-12-01T00:00:00Z", views: null };
     const pages = {
       landing: landingHtml(f, allOn({ companies: { items: [item("Acme", "Two sum")] } }), { ...live, stories, sheets: [{ title: "S", subtitle: "", href: "/x", group: "a" }] }),
-      pricing: pricingHtml(f, DEFAULT_PAGES.pricing, [{ title: "Plus", days: 30, pricePaise: 49_900 }], true),
+      pricing: pricingHtml(f, DEFAULT_PAGES.pricing, [{ title: "Plus", days: 30, pricePaise: 49_900 }], "plans"),
       hall: hallHtml(f, DEFAULT_PAGES["hall-of-fame"], stories, null),
       post: postHtml(f, { card, body: text("## One\n\nx\n\n### Two"), seo: { title: text(""), description: text("") }, next: [], blogPath: "/blog" }),
     };
@@ -284,13 +296,33 @@ describe("headings", () => {
 describe("the other pages", () => {
   it("name no price while nothing is on sale", () => {
     const plans = [{ title: "Plus", days: 30, pricePaise: 49_900 }];
-    for (const off of [pricingHtml(f, DEFAULT_PAGES.pricing, plans, false), pricingHtml(f, DEFAULT_PAGES.pricing, [], true)]) {
+    for (const [off, said] of [
+      [pricingHtml(f, DEFAULT_PAGES.pricing, plans, "free"), "Everything open here is free"],
+      // Plus is on, so later lessons are locked: it does not say that all is free.
+      [pricingHtml(f, DEFAULT_PAGES.pricing, [], "plans"), "No plan is on sale now"],
+    ] as const) {
       const body = off.slice(off.indexOf("<body"));
-      expect(body).toContain("<h1>Everything open here is free</h1>");
+      expect(body).toContain(`<h1>${said}</h1>`);
+      expect(body.includes("costs nothing")).toBe(said === "Everything open here is free");
       expect(body).not.toMatch(/₹|GST|upgrade|<table|renew/i);
       expect(body.split("<main")[1]!.split("</main>")[0]!.match(/class="btn[ "]/g)).toHaveLength(1);
     }
-    expect(pricingHtml(f, DEFAULT_PAGES.pricing, plans, true)).toContain("₹499");
+    expect(pricingHtml(f, DEFAULT_PAGES.pricing, plans, "plans")).toContain("₹499");
+  });
+
+  it("show staff their own words in the preview before anything is on sale, and make up no price", () => {
+    const html = pricingHtml(f, DEFAULT_PAGES.pricing, [], "preview");
+    const body = html.slice(html.indexOf("<body"));
+    expect(body).toContain("<h1>Choose a plan</h1>");
+    expect(body).toContain("<table");
+    expect(body).toContain("Before you pay");
+    expect(body).not.toMatch(/₹|Everything open here is free/);
+  });
+
+  it("fill the stories' rows, one or many", () => {
+    const story = (company: string) => ({ name: "A", company, role: "SDE", story: "s" });
+    const spans = (n: number) => [...hallHtml(f, DEFAULT_PAGES["hall-of-fame"], Array.from({ length: n }, (_, i) => story(`C${i}`)), null).matchAll(/<li class="card c(\d+)"/g)].map((m) => Number(m[1]));
+    for (const n of [1, 2, 3, 5]) expect(spans(n), String(n)).toEqual([...widths(n)]);
   });
 
   it("filter the hall of fame by a company, kept out of search results", () => {
@@ -319,7 +351,7 @@ describe("the other pages", () => {
 
   it("are all kept out of search engines on a copy of the site", () => {
     const copy = { ...f, noindex: true };
-    for (const html of [landingHtml(copy, allOn(), live), pricingHtml(copy, DEFAULT_PAGES.pricing, [], false), hallHtml(copy, DEFAULT_PAGES["hall-of-fame"], [], null), legalHtml(copy, DEFAULT_PAGES.terms, null), missingHtml(copy)]) {
+    for (const html of [landingHtml(copy, allOn(), live), pricingHtml(copy, DEFAULT_PAGES.pricing, [], "free"), hallHtml(copy, DEFAULT_PAGES["hall-of-fame"], [], null), legalHtml(copy, DEFAULT_PAGES.terms, null), missingHtml(copy)]) {
       expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
     }
     expect(landingHtml(f, allOn(), live)).not.toContain('name="robots"');

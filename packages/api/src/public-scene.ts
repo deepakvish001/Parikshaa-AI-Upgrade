@@ -5,7 +5,7 @@ import { icon } from "./public-icons.js";
  * The picture at the top of the landing page: Learn's own dry run and result, drawn in HTML and CSS. The steps come from
  * running the program's own loop here (`steps`), so the lit line, the variables, the array and the output cannot disagree.
  *
- * It plays once, a little over three seconds, and rests on its last step; for someone who asked for less motion, and
+ * It plays once, in four seconds, and rests on its last step, the one that prints: the output and the verdict come with it; for someone who asked for less motion, and
  * where animations are off, that step is all there is. A screen reader gets one sentence in place of the drawing.
  */
 
@@ -42,11 +42,12 @@ export function sceneSteps(marks: readonly number[] = SCENE_MARKS): { readonly s
     top = mark;
     steps.push({ line: lineOf("  top = "), i, top, changed: true, says: `top is now ${top}` });
   }
+  steps.push({ line: lineOf("cout"), i: null, top, changed: false, says: `Prints ${top}` });
   return { steps, output: String(top) };
 }
 
 /** How long each step but the last is up, in seconds. */
-const EACH = 1.1;
+const EACH = 1;
 const { steps: STEPS, output: OUTPUT } = sceneSteps();
 const moving = STEPS.slice(0, -1);
 const LAST = STEPS[STEPS.length - 1]!;
@@ -58,7 +59,7 @@ export const SCENE_CSS = `
 .lit{${place(LAST)}}.step{visibility:hidden}.step:last-child{visibility:visible}
 @media (prefers-reduced-motion:no-preference){@keyframes on{0%,to{visibility:visible}}@keyframes off{0%,to{visibility:hidden}}@keyframes lit{${moving
   .map((s, k) => `${Math.round((k * 100) / moving.length)}%,${Math.round(((k + 0.85) * 100) / moving.length)}%{${place(s)}}`)
-  .join("")}}.lit{animation:lit ${total}s cubic-bezier(.2,.7,.2,1)}.step{animation:on ${EACH}s}${moving.map((_, k) => `.step:nth-child(${k + 1}){animation-delay:${Math.round(k * EACH * 10) / 10}s}`).join("")}.scene .step:last-child,.verdict{animation:off ${total}s 0s}}
+  .join("")}}.lit{animation:lit ${total}s cubic-bezier(.2,.7,.2,1)}.step{animation:on ${EACH}s}${moving.map((_, k) => `.step:nth-child(${k + 1}){animation-delay:${Math.round(k * EACH * 10) / 10}s}`).join("")}.scene .step:last-child,.verdict,.said{animation:off ${total}s 0s}}
 `;
 
 const cell = (mark: number, k: number, step: SceneStep) => `<span class="cell${k === step.i ? " now" : ""}"><b>${mark}</b><i>${k === step.i ? `i = ${k}` : k}</i></span>`;
@@ -68,6 +69,6 @@ const drawn = (step: SceneStep) =>
 
 /** `sentence` for the drawing's name; the drawing itself is one picture to a screen reader. */
 export const sceneHtml = (): string =>
-  `<div class="scene" role="img" aria-label="A dry run in Learn. A C++ program looks for the highest of the marks ${SCENE_MARKS.join(", ")}. Line ${LAST.line} is lit: i is ${LAST.i}, and ${LAST.says}. The sample test passed with output ${OUTPUT}."><div class="bar"><span>highest.cpp</span><span>Dry run</span></div><div class="stage"><div class="code"><span class="lit"></span><pre>${codeLines(SCENE_CODE)
+  `<div class="scene" role="img" aria-label="A dry run in Learn. A C++ program looks for the highest of the marks ${SCENE_MARKS.join(", ")}. Line ${LAST.line} is lit: top is ${LAST.top}, and the program prints ${OUTPUT}. The sample test passed."><div class="bar"><span>highest.cpp</span><span>Dry run</span></div><div class="stage"><div class="code"><span class="lit"></span><pre>${codeLines(SCENE_CODE)
     .map((l) => `<span class="ln">${l}</span>`)
-    .join("\n")}</pre></div><div class="state"><div class="steps">${STEPS.map(drawn).join("")}</div></div></div><div class="done"><span class="verdict">${icon("circle-check")}Sample passed</span><span>Output <b>${OUTPUT}</b></span><span>Expected <b>${OUTPUT}</b></span></div></div>`;
+    .join("\n")}</pre></div><div class="state"><div class="steps">${STEPS.map(drawn).join("")}</div></div></div><div class="done"><span class="verdict">${icon("circle-check")}Sample passed</span><span>Output <b class="said">${OUTPUT}</b></span><span>Expected <b>${OUTPUT}</b></span></div></div>`;

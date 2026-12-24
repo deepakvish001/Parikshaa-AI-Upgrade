@@ -477,10 +477,10 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       schema: {
         tags: LANE_ADMIN,
         summary: "A page or a post as its visitors would see it",
-        description: "The words sent, as a whole HTML document; nothing is saved.",
+        description: "The words sent, as a whole HTML document; nothing is saved. `note` says what visitors see instead for now, when that differs (the plans' page while no plan is on sale); else null.",
         security: LANE_STAFF,
         body: z.object({ kind: z.enum([...PUBLIC_PAGE_IDS, "post"]), draft: z.unknown() }),
-        response: { 200: z.object({ html: z.string() }), ...laneRefusals },
+        response: { 200: z.object({ html: z.string(), note: z.string().nullable() }), ...laneRefusals },
       },
     },
     async (request, reply) => {
@@ -488,7 +488,7 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       if (actor === null) return;
       const site = await base.practice.siteFor(actor.orgId);
       if (site === null) return reply.code(404).send({ error: "not_found", message: "Open the practice site first" });
-      return reply.send({ html: await lane.preview(site, request.body) });
+      return reply.send(await lane.preview(site, request.body));
     },
   );
 

@@ -256,7 +256,9 @@ woff2 files (`public-fonts.ts`, `/site/-/fonts/…`), saath me same chaudai ka s
 - **Cards:** 12 column me har row poori bharti (`widths`), icon side bar wala, poora card ek link, heading par underline nahi.
 - **Sections:** ek chhod kar ek alag zameen; ant ka hissa logo ke neele par, sunehra tick. Landing ke header/footer me plans, referral,
   hall of fame kabhi nahi; staff chahe to button de.
-- **Bikri na ho:** Plans par sirf "sab khula free hai" + ek button; referral par koi vaada nahi. Khaali blog par sirf ek button.
+- **Bikri na ho:** Plans par sirf "sab khula free hai" + ek button; referral par koi vaada nahi. Plus chalu ho par koi plan na
+  ho to "sab free" nahi likhte (aage ke lesson band hain), sirf "abhi koi plan nahi". Console preview staff ke shabd phir bhi dikhata hai, ek note ke saath.
+- **Dry run ka sach:** output aur "Sample passed" tabhi, jab `cout` wali line lit ho. Staff ke apne program par koi result nahi likhte. Khaali blog par sirf ek button.
 - Lambai `em` me, `ch` nahi (`ch` font ke saath badalta hai).
 
 ### 8a. Learn launch ke components (29 Nov 2026, PLAN P01; owner ki haan O23 baaki)

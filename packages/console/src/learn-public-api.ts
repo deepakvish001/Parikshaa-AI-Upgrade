@@ -100,8 +100,8 @@ export class LearnPublicApi {
   setPageLive(id: PublicPageId, live: boolean, version: number): Promise<SavedPage> {
     return this.client.request(`/practice-admin/public/pages/${id}/live`, send("POST", { live, version }));
   }
-  async preview(kind: PublicPageId | "post", draft: PublicPage | BlogDraft): Promise<string> {
-    return (await this.client.request<{ html: string }>("/practice-admin/public/preview", send("POST", { kind, draft }))).html;
+  preview(kind: PublicPageId | "post", draft: PublicPage | BlogDraft): Promise<{ readonly html: string; readonly note: string | null }> {
+    return this.client.request("/practice-admin/public/preview", send("POST", { kind, draft }));
   }
   async posts(): Promise<readonly PostRow[]> {
     return (await this.client.request<{ posts: PostRow[] }>("/practice-admin/blog")).posts;

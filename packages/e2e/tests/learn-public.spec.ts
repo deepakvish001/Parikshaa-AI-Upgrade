@@ -1,4 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type APIRequestContext, type Browser, type Page } from "@playwright/test";
@@ -164,6 +166,12 @@ test("Learn's blog, prices, invite link and hall of fame at each width", async (
     }
   }
   await sellPlan(request, site.headers);
+  // Plus switched off again with its plan still listed: nothing can be bought, so still no promise and no link.
+  expect((await request.put("/api/practice-admin/plus", { headers: site.headers, data: { plusEnabled: false } })).status()).toBe(200);
+  await page.goto(`/practice/${site.slug}/referral?learn_v2=1`);
+  await expect(page.getByRole("heading", { level: 2, name: "Nothing to share yet" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Make my link" })).toHaveCount(0);
+  expect((await request.put("/api/practice-admin/plus", { headers: site.headers, data: { plusEnabled: true } })).status()).toBe(200);
   for (const [path, heading] of [
     ["blog", "Blog"],
     ["pricing", "Choose a plan"],
@@ -246,6 +254,7 @@ test("the operator's command puts the starter landing up and takes it off, and l
     await context.close();
   }
   await finish(browser, at);
+  await standIns(browser, at);
 
   // Staff write over it: the command says it leaves their words, and does.
   const page = (await (await request.get("/api/practice-admin/public/pages/landing", { headers: site.headers })).json()) as { draft: { sections: { title: { en: string } }[] }; version: number };
@@ -257,6 +266,82 @@ test("the operator's command puts the starter landing up and takes it off, and l
   expect(landingCli("--site", site.slug, "--off", "--confirm")).toMatchObject({ status: 0, said: expect.stringContaining("landing is off now") });
   await expect.poll(off, { timeout: 75_000 }).toBe(302);
 });
+
+/** A font file of the packages here, as an address a page of ours may load it from. */
+const fontFile = (file: string) => readFileSync(createRequire(import.meta.url).resolve(file));
+const inPage = (file: string) => `url(data:font/woff2;base64,${fontFile(file).toString("base64")})`;
+const ROBOTO = { 400: "@fontsource/roboto/files/roboto-latin-400-normal.woff2", 700: "@fontsource/roboto/files/roboto-latin-700-normal.woff2" } as const;
+
+/**
+ * What stands in for our face while it loads takes the room ours takes: its size in the page's stylesheet is held to the
+ * width of the page's own words in both, from the real files, and with Roboto (a phone's own) the first screen's blocks
+ * are as tall as they will be.
+ */
+async function standIns(browser: Browser, at: string): Promise<void> {
+  const baseURL = test.info().project.use.baseURL!;
+  const context = await browser.newContext({ baseURL, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto(at);
+  const css = await page.evaluate(() => document.querySelector("style")!.textContent);
+  const said = (local: string) => Number(new RegExp(`src:local\\("${local}"\\)[^}]*size-adjust:([\\d.]+)%`).exec(css)?.[1]);
+  const words = await page.evaluate(() => {
+    const out: Record<string, string> = {};
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const { fontFamily, fontWeight } = getComputedStyle(walk.currentNode.parentElement!);
+      if (fontFamily.startsWith('"IBM Plex Sans"')) out[fontWeight] = `${out[fontWeight] ?? ""} ${walk.currentNode.textContent!.trim()}`;
+    }
+    return out;
+  });
+  const bench = await context.newPage();
+  await bench.setContent(
+    `<style>@font-face{font-family:Ours;font-weight:100 700;src:${inPage("@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2")}}
+    @font-face{font-family:Phone;font-weight:400;src:${inPage(ROBOTO[400])}}@font-face{font-family:Phone;font-weight:700;src:${inPage(ROBOTO[700])}}
+    @font-face{font-family:Desk;font-weight:400;src:local("Arial"),local("Liberation Sans")}@font-face{font-family:Desk;font-weight:700;src:local("Arial Bold"),local("Liberation Sans Bold")}span{font-size:20px;white-space:nowrap}</style>`,
+  );
+  for (const [weight, desk, phone] of [["400", said("Arial"), said("Roboto")], ["700", said("Arial Bold"), said("Roboto Bold")]] as const) {
+    const wide = await bench.evaluate(
+      async ([text, w]) => {
+        const out: Record<string, number> = {};
+        for (const family of ["Ours", "Phone", "Desk"]) {
+          // Refused when the machine has none: then nothing was measured, and this says so.
+          if ((await document.fonts.load(`${w} 20px ${family}`)).length === 0) throw new Error(`no ${family}`);
+          const span = document.createElement("span");
+          Object.assign(span.style, { fontFamily: family, fontWeight: w });
+          span.textContent = text;
+          document.body.append(span);
+          out[family] = span.getBoundingClientRect().width;
+        }
+        return out;
+      },
+      [words[weight]!, weight] as const,
+    );
+    for (const [name, size, family] of [["Arial", desk, "Desk"], ["Roboto", phone, "Phone"]] as const)
+      expect(Math.abs(size - (wide["Ours"]! / wide[family]!) * 100), `${name} ${weight}: ${size}% in the stylesheet, ${(wide["Ours"]! / wide[family]!) * 100} measured`).toBeLessThan(1.6);
+  }
+  const phone = await context.newPage();
+  await phone.route("**/site/-/fonts/**", async (route) => {
+    const weight = /stand-in-(400|700)/.exec(route.request().url())?.[1];
+    await (weight === undefined ? route.abort() : route.fulfill({ contentType: "font/woff2", body: fontFile(ROBOTO[weight as "400"]) }));
+  });
+  await phone.route((url) => url.pathname === at, async (route) => {
+    const answer = await route.fetch();
+    const body = (await answer.text())
+      .replaceAll('"Plex near Arial",', "")
+      .replace(/local\("Roboto"\)[^;]*/, 'url("/site/-/fonts/stand-in-400.woff2")')
+      .replace(/local\("Roboto Bold"\)[^;]*/, 'url("/site/-/fonts/stand-in-700.woff2")');
+    await route.fulfill({ response: answer, body });
+  });
+  await phone.goto(at);
+  const tall = (on: Page) => on.evaluate(() => ["header.top", "h1", ".hero .lead", ".hero .btns"].map((q) => [q, Math.round(document.querySelector(q)!.getBoundingClientRect().height)]));
+  for (const p of [page, phone]) await p.evaluate(() => document.fonts.ready.then(() => undefined));
+  expect(await phone.evaluate(() => [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replaceAll('"', "")))).toContain("Plex near Roboto");
+  for (const width of [360, 375, 384, 393, 412, 430, 768, 1280, 1440]) {
+    for (const p of [page, phone]) await p.setViewportSize({ width, height: 900 });
+    expect(await tall(phone), `${width}: with Roboto until ours is there`).toEqual(await tall(page));
+  }
+  await context.close();
+}
 
 /** The starter landing page's finish: Learn's own fonts, nothing that moves as they come, and room for wider ones. */
 async function finish(browser: Browser, at: string): Promise<void> {
@@ -283,13 +368,36 @@ async function finish(browser: Browser, at: string): Promise<void> {
     await expect.poll(() => page.evaluate(() => document.fonts.check('700 40px "IBM Plex Sans"') && document.fonts.check('14px "JetBrains Mono"'))).toBe(true);
     // The dry run plays once and rests on its last step, with its result.
     await expect(page.getByText("Sample passed")).toBeVisible();
-    await expect(page.getByText("top is now 48", { exact: true })).toBeVisible();
+    await expect(page.getByText("Prints 48", { exact: true })).toBeVisible();
     const seen = await page.evaluate(() => ({ ...(window as unknown as { shift: number; largest: number }), first: performance.getEntriesByName("first-contentful-paint")[0]!.startTime }));
     // Under a thousandth is the browser's rounding of glyph edges, not a move anyone sees.
     expect(seen.shift, `${width}: layout shift`).toBeLessThan(0.001);
     expect(seen.largest - seen.first, `${width}: the largest text is in the first paint`).toBeLessThan(50);
     await context.close();
   }
+  // What the program prints is not there before the line that prints it: the dry run held at two of its steps, then let go.
+  const run = await browser.newContext({ baseURL });
+  const held = await run.newPage();
+  await held.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync("*{animation-play-state:paused!important}");
+      document.adoptedStyleSheets = [sheet];
+    });
+  });
+  await held.goto(at);
+  const hold = (ms: number) => held.evaluate((t) => document.getAnimations().forEach((a) => (a.currentTime = t)), ms);
+  for (const [ms, says] of [[500, "top starts at 42"], [3500, "top is now 48"]] as const) {
+    await hold(ms);
+    await expect(held.getByText(says, { exact: true })).toBeVisible();
+    await expect(held.locator(".scene .said")).toBeHidden();
+    await expect(held.getByText("Sample passed")).toBeHidden();
+  }
+  await held.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
+  await expect(held.getByText("Prints 48", { exact: true })).toBeVisible();
+  await expect(held.locator(".scene .said")).toHaveText("48");
+  await expect(held.locator(".scene .said")).toBeVisible();
+  await run.close();
   // No font of ours comes, and the machine's own is wide: nothing is cut off and nothing spills.
   const context = await browser.newContext({ baseURL, reducedMotion: "reduce" });
   const page = await context.newPage();
@@ -307,7 +415,7 @@ async function finish(browser: Browser, at: string): Promise<void> {
   await page.goto(at);
   // With less motion asked for, the last step is there at once.
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
-  await expect(page.getByText("top is now 48", { exact: true })).toBeVisible();
+  await expect(page.getByText("Prints 48", { exact: true })).toBeVisible();
   // Every row of cards is full at a desktop's width, and a whole card is its link.
   await page.setViewportSize({ width: 1440, height: 900 });
   const features = page.locator("#features");
