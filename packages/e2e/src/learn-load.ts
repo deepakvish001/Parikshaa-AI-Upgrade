@@ -135,7 +135,7 @@ async function courseOf(player: Player): Promise<Course> {
 async function evening(player: Player, course: Course, n: number, until: number, { thinkMs, spreadMs }: { readonly thinkMs: number; readonly spreadMs: number }, search: () => Promise<boolean>): Promise<void> {
   const think = () => pause(thinkMs * (0.5 + Math.random()));
   await pause(Math.random() * spreadMs);
-  await player.does("Aaj, first", [...SHELL, "/home", "/companies/targets", "/contests", "/proctored-contests", "/topics", "/progress", `/planner?${T}`]);
+  await player.does("Aaj, first", [...SHELL, `/home?${T}`, "/companies/targets", "/contests", "/proctored-contests", "/topics", "/progress", `/planner?${T}`]);
   for (let i = n; Date.now() < until; i += 1) {
     const lesson = course.lessons[i % course.lessons.length]!;
     await think();
@@ -149,7 +149,7 @@ async function evening(player: Player, course: Course, n: number, until: number,
     await think();
     if (await search()) await player.does("Search", [`/search?q=${WORDS[i % WORDS.length]!}&${T}`]);
     await think();
-    await player.does("Aaj", ["/home", "/streak", "/progress", `/planner?${T}`]);
+    await player.does("Aaj", [`/home?${T}`, "/streak", "/progress", `/planner?${T}`]);
   }
 }
 
