@@ -1,0 +1,590 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "substations-every-supply-route-uses",
+  "version": 1,
+  "title": "Substations the hospital cannot do without",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "graphs",
+      "topological-sort"
+    ],
+    "patterns": [
+      "topological-order",
+      "must-pass-nodes",
+      "furthest-reach-sweep"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a one-way power grid and a hospital, with our own numbers and tests; finding the nodes every path of a directed acyclic graph uses is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S6 ladder",
+      "position": 23
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has two integers `u` and `v`.",
+  "output_format": "Print `-1` if there is no route. Otherwise print the number `k` of critical substations, followed by their `k` numbers in order.",
+  "constraints": "- `2 ≤ n ≤ 6 · 10^4`\n- `0 ≤ m ≤ 6 · 10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v`, no line is listed twice\n- the lines never form a circle",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 60000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 60000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is a route but no substation is critical, print 0.",
+    "no_answer": "If no route reaches n, print -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-dead-ends-kept.py"
+      },
+      "expect": "WA",
+      "why": "Keeps substations that cannot reach the hospital, so lines into dead ends hide or invent critical substations."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-line-in-one-out.cpp"
+      },
+      "expect": "WA",
+      "why": "Calls a substation critical only when it has one line in and one line out, which is neither needed nor enough."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remove-each-substation.py"
+      },
+      "expect": "TLE",
+      "why": "Removes each substation in turn and searches again, about 3.6 billion steps on a long grid."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 5\n1 2\n1 3\n2 4\n3 4\n4 5\n",
+          "expected": "1 4\n",
+          "explanation": "Power can go through 2 or 3, so neither is critical. Both routes meet at 4, so 4 is critical."
+        },
+        {
+          "input": "4 2\n1 2\n3 4\n",
+          "expected": "-1\n",
+          "explanation": "Power from the plant stops at substation 2 and never reaches substation 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 2\n",
+          "note": "one direct line"
+        },
+        {
+          "input": "2 0\n",
+          "note": "no line at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4\n1 2\n2 3\n3 4\n4 5\n",
+          "note": "a straight chain"
+        },
+        {
+          "input": "4 4\n1 2\n2 3\n3 4\n1 4\n",
+          "note": "a direct line skips everything"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n1 2\n2 4\n2 3\n",
+          "note": "a dead end branch is ignored"
+        },
+        {
+          "input": "4 3\n1 3\n2 3\n3 4\n",
+          "note": "a line from outside is ignored"
+        },
+        {
+          "input": "7 8\n1 2\n1 3\n2 4\n3 4\n4 5\n4 6\n5 7\n6 7\n",
+          "note": "two diamonds in a row"
+        },
+        {
+          "input": "5 4\n1 4\n4 2\n2 3\n3 5\n",
+          "note": "numbers are not in route order"
+        },
+        {
+          "input": "6 6\n1 2\n2 3\n3 6\n1 4\n4 5\n5 6\n",
+          "note": "two separate routes, nothing critical"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n1 2\n2 3\n",
+          "note": "route ends before n"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          4,
+          "spine"
+        ],
+        [
+          2,
+          6,
+          5,
+          "spine"
+        ],
+        [
+          3,
+          7,
+          6,
+          "spine"
+        ],
+        [
+          4,
+          8,
+          8,
+          "spine"
+        ],
+        [
+          5,
+          9,
+          10,
+          "spine"
+        ],
+        [
+          6,
+          10,
+          6,
+          "spine"
+        ],
+        [
+          7,
+          6,
+          7,
+          "any"
+        ],
+        [
+          8,
+          7,
+          9,
+          "any"
+        ],
+        [
+          9,
+          8,
+          10,
+          "any"
+        ],
+        [
+          10,
+          9,
+          12,
+          "any"
+        ],
+        [
+          11,
+          10,
+          14,
+          "any"
+        ],
+        [
+          12,
+          5,
+          3,
+          "any"
+        ],
+        [
+          13,
+          12,
+          8,
+          "spine"
+        ],
+        [
+          14,
+          8,
+          12,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60000,
+          0,
+          "spine"
+        ],
+        [
+          22,
+          20000,
+          60000,
+          "any"
+        ],
+        [
+          23,
+          60000,
+          60000,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          0,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which substations matter at all? Only those on some route from `1` to `n`.",
+    "Put them in an order where every line goes forward. A substation is critical when no line jumps from before it to after it.",
+    "Sweep the order and remember the furthest position any earlier line reaches. At position `i`, if that is at most `i`, the substation there is critical."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · (n + m))",
+      "space": "O(n + m)",
+      "summary": "Remove one substation at a time and check whether the plant still reaches the hospital."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "Keep only substations on some route, order them topologically, and sweep with the furthest position reached so far."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "substations-every-supply-route-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The sweep goes along the order and remembers the furthest reach of the lines seen.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "route",
+          "v",
+          "i",
+          "far",
+          "critical",
+          "b"
+        ],
+        "steps": {
+          "keep": {
+            "caption": "No earlier line jumps past substation {v}, so it is critical.",
+            "focus": {
+              "layer": "critical",
+              "at": "len(critical) - 1"
+            }
+          },
+          "far": {
+            "caption": "A line from substation {v} reaches position {far} of the order.",
+            "focus": {
+              "layer": "route",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the count and then the critical substations."
+        },
+        "view": [
+          {
+            "id": "route",
+            "layer": "array",
+            "label": "substations on some route, in order",
+            "value": "route"
+          },
+          {
+            "id": "critical",
+            "layer": "array",
+            "label": "critical substations found so far",
+            "value": "critical"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "v",
+              "far"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "In a DAG, which nodes lie on every path from s to t?",
+    "back": "Keep nodes reachable from s and reaching t, sort topologically, sweep with `far` = furthest position an earlier edge reaches. Node at i is compulsory when far ≤ i. O(n + m)."
+  },
+  "related": [
+    "bridge-repair-earliest-latest-turn",
+    "one-road-to-close-break-loops",
+    "shamiana-roof-outline"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jin substations ke bina hospital nahi chalta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me do integers `u` aur `v` hain.",
+      "output_format": "Route na ho to `-1` print karo. Warna critical substations ki ginti `k` print karo, phir unke `k` numbers kram se.",
+      "constraints": "- `2 ≤ n ≤ 6 · 10^4`\n- `0 ≤ m ≤ 6 · 10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v`, no line is listed twice\n- the lines never form a circle",
+      "statement_rules": {
+        "output_when_empty": "Route ho par koi substation critical na ho to 0 print karo.",
+        "no_answer": "Agar n tak koi route na ho to -1 print karo."
+      },
+      "hints": [
+        "Kaun se substations matter karte hain? Sirf wo jo `1` se `n` ke kisi route par hain.",
+        "Unhe aise kram me rakho jisme har line aage jaati ho. Substation tab critical hai jab koi line uske pehle se uske baad tak na koode.",
+        "Kram par chalte hue yaad rakho ki pehle ki lines sabse door kis position tak jaati hain. Position `i` par agar wo `i` se zyada na ho to wahan ka substation critical hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek substation hatao aur dekho ki plant ab bhi hospital tak pahunchta hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf route wale substations rakho, topological kram banao, aur ab tak ki sabse door pahunch ke saath sweep karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Power 2 ya 3 se ja sakti hai, to dono critical nahi. Dono route 4 par milte hain, to 4 critical hai."
+            },
+            {
+              "explanation": "Plant ki power substation 2 par ruk jaati hai aur substation 4 tak kabhi nahi pahunchti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "substations-every-supply-route-run",
+          "alt": "Pehla sample. Sweep kram par chalta hai aur ab tak ki lines ki sabse door pahunch yaad rakhta hai.",
+          "data": {
+            "steps": {
+              "keep": {
+                "caption": "Koi pehli line substation {v} ke aage nahi koodti, to wo critical hai."
+              },
+              "far": {
+                "caption": "Substation {v} ki line kram ki position {far} tak pahunchti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: ginti aur phir critical substations."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "DAG me s se t ke har path par kaun se nodes hain?",
+        "back": "s se pahunchne wale aur t tak jaane wale nodes rakho, topological kram, aur `far` = pehli edges ki sabse door position. Node i compulsory jab far ≤ i. O(n + m)."
+      }
+    }
+  }
+}
