@@ -90,6 +90,25 @@ describe("a track as a sheet (no live catalog sheet)", () => {
     api.routes["GET /practice/demo/catalog"] = () => ({ body: { ...CATALOG, sheets: [] } });
   });
 
+  it("calls an MCQ a quiz, says how many it leaves out of the count, and has no 0 / 0 for a module of quizzes", async () => {
+    const quiz = (slug: string, title: string, status: "done" | null) => ({ kind: "problem" as const, slug, title, difficulty: null, estMinutes: 5, status, locked: false, languages: [] });
+    const checks = { title: "Checks", done: 1, items: [quiz("which-sort", "Which sort is stable?", null), quiz("big-o", "What does O(n) say?", "done")] };
+    api.routes["GET /practice/demo/tracks/dsa"] = () => ({ body: { ...DSA, items: 7, done: 3, modules: [checks, ...DSA.modules] } });
+    at("/sheet");
+    renderLearn();
+    expect(await screen.findByText("5 lessons and problems, plus 2 quizzes, in 4 sections.")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: SH.sheetProgress })).toHaveAttribute("aria-valuetext", "2 of 5 done");
+    expect(screen.getByText("2 quizzes, not counted")).toBeInTheDocument();
+    // Up next: no level for it, so no empty place between two dots.
+    const next = screen.getByRole("region", { name: SH.next });
+    expect(within(next).getByText("Quiz · 5 min")).toBeInTheDocument();
+    expect(within(next).getByRole("link", { name: SH.nextQuiz })).toBeInTheDocument();
+    const module = screen.getByRole("button", { name: /·\s*Checks/ });
+    expect(module).not.toHaveTextContent("/");
+    expect(screen.queryByRole("progressbar", { name: /^Checks/ })).toBeNull();
+    expect(screen.getAllByRole("rowheader").map((x) => x.textContent)).toEqual(["QuizWhich sort is stable?", "QuizWhat does O(n) say?"]);
+  });
+
   it("opens the first module with any item not done, an MCQ too, though its counts leave the MCQ out", async () => {
     const quiz = { kind: "problem" as const, slug: "which-sort", title: "Which sort is stable?", difficulty: "easy" as const, estMinutes: 5, status: null, locked: false, languages: [] };
     api.routes["GET /practice/demo/tracks/dsa"] = () => ({ body: { ...DSA, modules: DSA.modules.map((m, i) => (i === 0 ? { ...m, items: [...m.items, quiz] } : m)) } });

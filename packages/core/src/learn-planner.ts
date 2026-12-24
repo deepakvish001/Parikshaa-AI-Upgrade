@@ -382,7 +382,7 @@ export const DEFAULT_PLANNER_CONFIG: PlannerConfig = {
       levels: [
         { id: "start", label: "New to contests", hint: "The first rating band, with lessons", from: 10, to: 10, difficulties: DSA_ALL, lessons: true, perModule: null, pace: 125 },
         { id: "middle", label: "Comfortable in contests", hint: "The next two bands", from: 11, to: 12, difficulties: DSA_ALL, lessons: true, perModule: null, pace: 100 },
-        { id: "full", label: "All of it", hint: "Every band and team contests", from: 10, to: 13, difficulties: DSA_ALL, lessons: true, perModule: null, pace: 100 },
+        { id: "full", label: "Start from the beginning", hint: "Every band and team contests", from: 10, to: 13, difficulties: DSA_ALL, lessons: true, perModule: null, pace: 100 },
       ],
     },
   ],

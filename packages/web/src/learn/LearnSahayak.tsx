@@ -96,6 +96,7 @@ export const LS = {
   offTitle: ["Sahayak is off on this site"],
   offBody: ["The site's staff have turned it off."],
   contestTitle: ["Sahayak is off during the contest"],
+  inSet: ["Sahayak is closed while your timed set runs. Hand it in first, or wait for its time to end."],
   contestBody: ["So every score is your own. It opens again when the contest ends."],
   plusTitle: ["This lesson comes with Plus"],
   plusBody: ["Sahayak reads it for learners with Plus."],
@@ -142,6 +143,7 @@ function trouble(error: unknown): { readonly tri: Tri; readonly why?: string; re
   if (error.code === "no_credits") return { tri: LS.noCredits, buy: true };
   if (error.code === "plus_required") return { tri: LS.plusTitle, plus: true };
   if (error.code === "tutor_closed") return { tri: LS.contestTitle };
+  if (error.code === "in_timed_set") return { tri: LS.inSet };
   if (error.code === "too_many_runs" || error.status === 429) return { tri: LS.tooMany };
   if (error.code === "unavailable" || error.status === 503) return { tri: LS.unavailable, retry: true };
   const message = error.detail["message"];

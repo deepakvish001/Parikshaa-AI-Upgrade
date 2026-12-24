@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { setupOnce } from "./setup-once.js";
+import { expectWhole } from "./whole.js";
 
 /**
  * A new institution's first day, held to its committed images: the form that
@@ -9,15 +11,15 @@ import { expect, test, type Page } from "@playwright/test";
 
 let token = "";
 
-test.describe.configure({ mode: "serial" });
-
-test.beforeAll(async ({ request }) => {
-  const email = `owner-${Date.now().toString(36)}@onboarding-visual.test`;
-  const res = await request.post("/api/auth/signup", {
-    data: { organisation: "Sahyadri College of Engineering", name: "Meera Kulkarni", email, password: "our first pilot, carefully" },
+test.beforeAll(async ({ request }, info) => {
+  token = await setupOnce(info, async () => {
+    const email = `owner-${Date.now().toString(36)}@onboarding-visual.test`;
+    const res = await request.post("/api/auth/signup", {
+      data: { organisation: "Sahyadri College of Engineering", name: "Meera Kulkarni", email, password: "our first pilot, carefully" },
+    });
+    expect(res.status(), await res.text()).toBe(201);
+    return ((await res.json()) as { token: string }).token;
   });
-  expect(res.status(), await res.text()).toBe(201);
-  token = ((await res.json()) as { token: string }).token;
 });
 
 /** Signed in as the new owner, on Home, with the clock-bound greeting and the run's own address and Company ID worded the same every run. */
@@ -84,7 +86,7 @@ for (const [label, viewport, schemes] of [
 
       test("welcome", async ({ page }) => {
         await home(page);
-        await expect(page).toHaveScreenshot(`console-welcome-${label}-${scheme}.png`, { fullPage: true, mask: masks(page) });
+        await expectWhole(page, `console-welcome-${label}-${scheme}.png`, { mask: masks(page) });
       });
     });
   }
@@ -106,6 +108,6 @@ test.describe("the tour and the sample", () => {
     expect((await request.post("/api/onboarding/sample", { headers: { authorization: `Bearer ${token}` } })).status()).toBe(200);
     await home(page);
     await expect(page.getByRole("button", { name: "Try it as a candidate" })).toBeVisible();
-    await expect(page).toHaveScreenshot("console-welcome-sample-1440-light.png", { fullPage: true, mask: masks(page) });
+    await expectWhole(page, "console-welcome-sample-1440-light.png", { mask: masks(page) });
   });
 });

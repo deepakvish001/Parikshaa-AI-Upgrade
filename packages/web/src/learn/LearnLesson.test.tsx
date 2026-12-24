@@ -672,16 +672,18 @@ describe("three panes: the contents, the lesson with its video and foot, and \"O
 
   it("counts lessons and code problems in the contents, never an MCQ item (it shows, as a quiz), as the course's ring counts", async () => {
     const quiz = { kind: "problem" as const, slug: "which-half", title: "Which half next?", difficulty: "easy" as const, estMinutes: 5, status: "done" as const, locked: false, languages: [] };
-    const withQuiz = { ...DSA, modules: DSA.modules.map((m, i) => (i === 1 ? { ...m, items: [...m.items, quiz] } : m)) };
+    const withQuiz = { ...DSA, modules: DSA.modules.map((m, i) => (i === 1 ? { ...m, items: [...m.items, quiz] } : m)).concat({ title: "Checks", done: 1, items: [{ ...quiz, slug: "big-o", title: "What does O(n) say?" }] }) };
     api.routes["GET /practice/demo/tracks/dsa"] = () => ({ body: withQuiz });
     at("/lessons/binary-search?track=dsa");
     renderLearn();
     await screen.findByRole("article", { name: LESSON.title });
     const tree = await waitFor(contents);
-    expect(tree).toHaveTextContent("2 of 5 done");
+    expect(tree).toHaveTextContent("2 of 5 done · quizzes not counted");
     expect(within(tree).getByRole("button", { name: /^Searching/ })).toHaveTextContent("0/2");
+    // A module of quizzes alone has nothing to count.
+    expect(within(tree).getByRole("button", { name: /^Checks/ })).toHaveAccessibleName("Checks");
     // The module on show is open: the MCQ is listed there.
-    expect(within(tree).getByRole("link", { name: /Which half next\?/ })).toBeInTheDocument();
+    expect(within(tree).getByRole("link", { name: /^Quiz:\s*Which half next\?/ })).toBeInTheDocument();
   });
 
   it("lists the whole sheet in its order: a search, each module a fold, minutes, done ticks, the lesson on show marked", async () => {

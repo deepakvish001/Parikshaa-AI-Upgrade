@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Ellipsis, House, LayoutGrid, Library, LogOut, MailWarning, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Sun, Undo2, UserRound, X } from "lucide-react";
+import { EDGE_FADE, moreEdges } from "@parikshaa/brand/edges";
 import { LogoMark } from "@parikshaa/brand/react";
 import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
@@ -262,7 +263,17 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
   const narrow = useMedia(NARROW_QUERY);
   const [chosenMini, setChosenMini] = useState(false);
   const mini = !phone && (narrow || chosenMini);
-  const [ai, setAi] = useState(false);
+  const [aiAsked, setAi] = useState(false);
+  // While a set's paper is open there is no Sahayak anywhere in the shell: it is closed, and its ways in go.
+  const [held, setHeld] = useState(false);
+  const holding = useRef(0);
+  const holdSahayak = useCallback((hold: boolean) => {
+    // Counted: a lesson may have two quizzes open under it.
+    holding.current += hold ? 1 : -1;
+    setHeld(holding.current > 0);
+    if (hold) setAi(false);
+  }, []);
+  const ai = aiAsked && !held;
   // What Sahayak is about: what opened it ("Fail kyun?" on Aaj), else the screen's own subject (a lesson).
   const [about, setAbout] = useState<SahayakAbout | null>(null);
   const [here, setHere] = useState<SahayakAbout | null>(null);
@@ -328,7 +339,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
         setSearch((open) => !open);
       } else if (key === "j") {
         event.preventDefault();
-        setAi((open) => !open);
+        if (holding.current === 0) setAi((open) => !open);
       } else if (key === "\\") {
         event.preventDefault();
         setChosenMini((on) => !on);
@@ -341,14 +352,16 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
   const state = useMemo<LearnState>(
     () => ({ site, lang, t, theme, setTheme, launch, href: (id) => `/practice/${site}/${id}`, go,
       openSahayak: (next?: SahayakAbout) => {
+        if (holding.current > 0) return setNotice({ tone: "info", text: t(T.aiHeld) });
         setAbout(next ?? null);
         setAi(true);
       },
+      holdSahayak,
       setHere,
       notify: setNotice,
       setTitle,
     }),
-    [site, lang, t, theme, setTheme, launch, go, setTitle],
+    [site, lang, t, theme, setTheme, launch, go, setTitle, holdSahayak],
   );
   // Aaj's rail is the learner's own week; signed out there is none, and in launch mode Aaj is the course's, without one.
   const rail =
@@ -357,6 +370,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
         <AajRail />
       </Suspense>
     ) : null;
+  const toggle = held ? {} : { toggleAi: () => setAi((open) => !open) };
   const noticeLine = <NoticeLine notice={notice} onDismiss={() => setNotice(null)} />;
 
   // Ctrl+K opens the same search on a problem's focus screen as in the shell.
@@ -439,9 +453,9 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
         >
           {t(T.skip)}
         </a>
-        {phone ? null : <SideNav route={place} launch={launch} nav={nav} mini={mini} narrow={narrow} setMini={setChosenMini} ai={ai} toggleAi={() => setAi((open) => !open)} openSearch={() => setSearch(true)} />}
+        {phone ? null : <SideNav route={place} launch={launch} nav={nav} mini={mini} narrow={narrow} setMini={setChosenMini} ai={ai} {...toggle} openSearch={() => setSearch(true)} />}
         <div className="ln-col">
-          <TopBar screen={screen} title={title} phone={phone} ai={ai} toggleAi={() => setAi((open) => !open)} openMore={() => setMore(true)} openSearch={() => setSearch(true)} />
+          <TopBar screen={screen} title={title} phone={phone} ai={ai} {...toggle} openMore={() => setMore(true)} openSearch={() => setSearch(true)} />
           <main id="ln-main" ref={main} tabIndex={-1} className={`ln-main${rail === null ? "" : " ln-has-rail"}`}>
             <div className="ln-page" key={route ?? "none"}>
               {noticeLine}
@@ -460,7 +474,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
           </main>
         </div>
         {ai ? <SahayakPane phone={phone} about={about ?? here} onClose={() => setAi(false)} /> : null}
-        {phone ? <BottomTabs route={place} launch={launch} nav={nav} ai={ai} toggleAi={() => setAi((open) => !open)} more={more} openMore={() => setMore(true)} /> : null}
+        {phone ? <BottomTabs route={place} launch={launch} nav={nav} ai={ai} {...toggle} more={more} openMore={() => setMore(true)} /> : null}
         {more ? <MoreSheet route={place} nav={nav} onClose={() => setMore(false)} /> : null}
         {searchDialog}
       </div>
@@ -512,13 +526,24 @@ function SideNav({
   readonly narrow: boolean;
   readonly setMini: (mini: boolean) => void;
   readonly ai: boolean;
-  readonly toggleAi: () => void;
+  readonly toggleAi?: () => void;
   readonly openSearch: () => void;
 }) {
   const { t } = useLearn();
   const id = useId();
   const soon = useAiSoon() === true;
   const [folded, fold] = useFolded();
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => moreEdges(list.current), []);
+  // The item on show is brought in from past the list's edge, clear of the fade: the list alone moves, at once, and the focus stays.
+  useEffect(() => {
+    const box = list.current;
+    const item = box?.querySelector('[aria-current="page"]');
+    if (box === null || !item) return;
+    const [all, one] = [box.getBoundingClientRect(), item.getBoundingClientRect()];
+    if (one.top < all.top + EDGE_FADE) box.scrollTop -= all.top + EDGE_FADE - one.top;
+    else if (one.bottom > all.bottom - EDGE_FADE) box.scrollTop += one.bottom - all.bottom + EDGE_FADE;
+  }, [route, nav, mini]);
   // In the narrow side bar each name is hidden from the eye, not from a screen reader, and shown as a tooltip.
   const name = (text: string) => <span className={mini ? "ln-sr" : "ln-grow"}>{text}</span>;
   return (
@@ -548,7 +573,7 @@ function SideNav({
           </kbd>
         )}
       </button>
-      <div className="ln-side-nav">
+      <div className="ln-side-nav" ref={list}>
         {LEARN_GROUPS.map((group) => {
           const labelId = `${id}-${group.id}`;
           const screens = nav.filter((screen) => screen.group === group.id);
@@ -595,19 +620,21 @@ function SideNav({
         })}
       </div>
       <div className="ln-side-foot">
-        <button type="button" className={`ln-side-ai${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai} aria-keyshortcuts="Control+J" {...(mini ? { title: soon ? `${t(T.askSahayak)} · ${t(AI.soon)}` : t(T.askSahayak) } : {})}>
-          <Sparkles aria-hidden="true" />
-          {/* Its name keeps its width, so "Soon" follows it at the button's gap. */}
-          <span className={mini ? "ln-sr" : undefined}>{t(T.askSahayak)}</span>
-          <SoonTag quiet={mini} />
-          {/* The bar has no room for both the tag and the key cap: while AI is coming soon (Ctrl+J opens only that card) the
-              tag takes the cap's place, and the shortcut stays in aria-keyshortcuts. */}
-          {mini || soon ? null : (
-            <kbd className="ln-kbd" aria-hidden="true">
-              Ctrl J
-            </kbd>
-          )}
-        </button>
+        {toggleAi === undefined ? null : (
+          <button type="button" className={`ln-side-ai${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai} aria-keyshortcuts="Control+J" {...(mini ? { title: soon ? `${t(T.askSahayak)} · ${t(AI.soon)}` : t(T.askSahayak) } : {})}>
+            <Sparkles aria-hidden="true" />
+            {/* Its name keeps its width, so "Soon" follows it at the button's gap. */}
+            <span className={mini ? "ln-sr" : undefined}>{t(T.askSahayak)}</span>
+            <SoonTag quiet={mini} />
+            {/* The bar has no room for both the tag and the key cap: while AI is coming soon (Ctrl+J opens only that card) the
+                tag takes the cap's place, and the shortcut stays in aria-keyshortcuts. */}
+            {mini || soon ? null : (
+              <kbd className="ln-kbd" aria-hidden="true">
+                Ctrl J
+              </kbd>
+            )}
+          </button>
+        )}
         <Account mini={mini} launch={launch} />
       </div>
     </nav>
@@ -690,7 +717,7 @@ function TopBar({
   readonly title: string;
   readonly phone: boolean;
   readonly ai: boolean;
-  readonly toggleAi: () => void;
+  readonly toggleAi?: () => void;
   readonly openMore: () => void;
   readonly openSearch: () => void;
 }) {
@@ -717,7 +744,7 @@ function TopBar({
       ) : null}
       <TopStreak />
       <MoreMenu />
-      {phone ? null : (
+      {phone || toggleAi === undefined ? null : (
         <button type="button" className={`ln-btn ln-btn-ai${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai} aria-keyshortcuts="Control+J">
           <Sparkles aria-hidden="true" />
           {t(T.sahayak)}
@@ -1025,7 +1052,7 @@ function BottomTabs({
   /** The screens Learn's settings offer (navScreens): a tab whose screen they turn off is left out, and one marked Soon says so. */
   readonly nav: readonly LearnScreen[];
   readonly ai: boolean;
-  readonly toggleAi: () => void;
+  readonly toggleAi?: () => void;
   readonly more: boolean;
   readonly openMore: () => void;
 }) {
@@ -1061,17 +1088,19 @@ function BottomTabs({
       </ScreenLink>,
     ];
   });
-  const count = items.length + (launch ? 1 : 2);
+  const count = items.length + (toggleAi === undefined ? 0 : 1) + (launch ? 0 : 1);
   return (
     <nav className={`ln-tabs${launch ? " ln-tabs-3" : ""}`} aria-label={t(T.phoneNav)} style={{ gridTemplateColumns: `repeat(${count}, minmax(min-content, 1fr))` }}>
       {items}
-      <button type="button" className={`ln-tab${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai}>
-        <Sparkles aria-hidden="true" />
-        <span className="ln-soon-pair">
-          {t(T.sahayak)}
-          <SoonTag />
-        </span>
-      </button>
+      {toggleAi === undefined ? null : (
+        <button type="button" className={`ln-tab${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai}>
+          <Sparkles aria-hidden="true" />
+          <span className="ln-soon-pair">
+            {t(T.sahayak)}
+            <SoonTag />
+          </span>
+        </button>
+      )}
       {launch ? null : (
         <button type="button" className={`ln-tab${more ? " ln-on" : ""}`} onClick={openMore} aria-haspopup="dialog" aria-expanded={more}>
           <LayoutGrid aria-hidden="true" />

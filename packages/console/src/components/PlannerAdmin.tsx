@@ -346,7 +346,7 @@ function Subjects({ subjects, sources, set }: { readonly subjects: readonly Plan
         disabled={subjects.length >= 12}
         onAdd={(name) => {
           const id = idFrom(name, subjects.map((s) => s.id));
-          set([...subjects, { id, name, blurb: "", on: false, recommended: false, source: { type: "track", slug: id }, levels: [{ ...NEW_LEVEL, id: "full", label: "All of it" }] }]);
+          set([...subjects, { id, name, blurb: "", on: false, recommended: false, source: { type: "track", slug: id }, levels: [{ ...NEW_LEVEL, id: "full", label: "Start from the beginning" }] }]);
         }}
       />
     </Card>

@@ -45,6 +45,7 @@ export const T = {
   collapse: ["Narrow side bar (Ctrl \\)"],
   expand: ["Wide side bar (Ctrl \\)"],
   askSahayak: ["Ask Sahayak"],
+  aiHeld: ["Sahayak is closed while a set is open. It is back once you hand the set in."],
   sahayak: ["Sahayak"],
   close: ["Close"],
   announcement: ["Announcement"],

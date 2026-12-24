@@ -482,6 +482,14 @@ export class LearnAptitudeStore {
     return rows.map(toAttempt);
   }
 
+  /** The problems on the learner's timed papers still running at `at`, or null when none runs. */
+  async runningPaper(orgId: OrgId, learnerId: string, at: Date): Promise<ReadonlySet<string> | null> {
+    const rows = await learnScoped(this.sql, practiceLearner(orgId, learnerId), (tx) =>
+      tx.query<AttemptSql>(`SELECT ${ATTEMPT} FROM learn_set_attempts WHERE org_id = $1 AND learner_id = $2 AND submitted_at IS NULL AND ends_at > $3`, [orgId, learnerId, at]),
+    );
+    return rows.length === 0 ? null : new Set(rows.flatMap((r) => toAttempt(r).paper.map((p) => p.problemId)));
+  }
+
   /** Start one, or the open one there is: starts at the same moment share it. */
   async start(orgId: OrgId, learnerId: string, setId: string, make: (id: string) => readonly PaperItem[], at: Date, endsAt: Date | null): Promise<AttemptRow> {
     const id = this.#newId();

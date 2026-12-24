@@ -585,7 +585,7 @@ describe("community v2", () => {
     expect((await put({ mime: "image/png", data: Buffer.from("GIF89a....").toString("base64") })).statusCode).toBe(422);
     expect((await put({ mime: "image/jpeg", data: png.toString("base64") })).statusCode).toBe(422);
     expect((await put({ mime: "image/png", data: Buffer.concat([png, Buffer.alloc(101 * 1024)]).toString("base64") })).statusCode).toBe(422);
-    expect((await put({ mime: "image/svg+xml", data: png.toString("base64") })).statusCode).toBe(400);
+    for (const mime of ["image/svg+xml", "constructor", "toString"]) expect((await put({ mime, data: png.toString("base64") })).statusCode, mime).toBe(400);
     expect((await put({ mime: "image/png", data: png.toString("base64") })).statusCode).toBe(204);
 
     const card = (await ok("GET", null, `${S}/companies`)).companies[0];

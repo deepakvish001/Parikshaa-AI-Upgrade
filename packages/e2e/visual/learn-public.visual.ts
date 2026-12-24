@@ -3,6 +3,8 @@ import { hashPassword } from "@parikshaa/api/passwords";
 import { seedPrepOrganisation } from "../src/database.js";
 import { hallStories } from "../src/hall-stories.js";
 import { turnOnTwoStep } from "../tests/support.js";
+import { setupOnce } from "./setup-once.js";
+import { expectWhole } from "./whole.js";
 
 /**
  * Lane H's pages held to their images: the outside landing page and blog (the server's own HTML, light and dark by the
@@ -13,9 +15,9 @@ import { turnOnTwoStep } from "../tests/support.js";
 
 const SITE = "visual-public";
 const SELLS = "visual-public-sells";
-const tokens: Record<string, string> = {};
+let tokens: Record<string, string> = {};
 
-async function open(request: APIRequestContext, site: string): Promise<Record<string, string>> {
+async function open(request: APIRequestContext, site: string): Promise<{ readonly headers: Record<string, string>; readonly token: string }> {
   const owner = await seedPrepOrganisation(hashPassword);
   const login = (await (await request.post("/api/auth/login", { data: { email: owner.email, password: owner.password } })).json()) as { token: string };
   const headers = { authorization: `Bearer ${login.token}` };
@@ -28,16 +30,19 @@ async function open(request: APIRequestContext, site: string): Promise<Record<st
   expect((await request.put("/api/practice-admin/public/pages/landing", { headers, data: { draft, version: 0 } })).status()).toBe(200);
   expect((await request.post("/api/practice-admin/public/pages/landing/live", { headers, data: { live: true, version: 1 } })).status()).toBe(200);
   const up = await request.post(`/api/practice/${site}/signup`, { data: { name: "Asha Verma", email: `asha.${site}@visual.test`, password: "a long enough password" } });
-  tokens[site] = ((await up.json()) as { token: string }).token;
-  return headers;
+  return { headers, token: ((await up.json()) as { token: string }).token };
 }
 
-test.beforeAll(async ({ request }) => {
-  await hallStories(request, SITE, await open(request, SITE));
-  const headers = await open(request, SELLS);
-  expect((await request.put("/api/practice-admin/plus", { headers, data: { plusEnabled: true } })).status()).toBe(200);
-  for (const [title, days, pricePaise] of [["Plus, 1 month", 30, 49_900], ["Plus, 6 months", 180, 199_900]] as const)
-    expect((await request.post("/api/practice-admin/plus/products", { headers, data: { title, kind: "plus", days, credits: 0, pricePaise, active: true } })).ok()).toBe(true);
+test.beforeAll(async ({ request }, info) => {
+  tokens = await setupOnce(info, async () => {
+    const free = await open(request, SITE);
+    await hallStories(request, SITE, free.headers);
+    const { headers, token } = await open(request, SELLS);
+    expect((await request.put("/api/practice-admin/plus", { headers, data: { plusEnabled: true } })).status()).toBe(200);
+    for (const [title, days, pricePaise] of [["Plus, 1 month", 30, 49_900], ["Plus, 6 months", 180, 199_900]] as const)
+      expect((await request.post("/api/practice-admin/plus/products", { headers, data: { title, kind: "plus", days, credits: 0, pricePaise, active: true } })).ok()).toBe(true);
+    return { [SITE]: free.token, [SELLS]: token };
+  });
 });
 
 const shot = async (page: Page, name: string) => {
@@ -65,7 +70,8 @@ for (const width of [1440, 390])
         await page.goto(`/practice/${site}/${path}?learn_v2=1`);
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         await expect(page.locator(".kit-skel")).toHaveCount(0);
-        await shot(page, `learn-${name}-${width}-${scheme}`);
+        await page.evaluate(() => document.fonts.ready.then(() => undefined));
+        await expectWhole(page, `learn-${name}-${width}-${scheme}.png`);
       }
     });
   }

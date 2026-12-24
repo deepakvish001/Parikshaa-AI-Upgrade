@@ -3,6 +3,7 @@ import { expect, test, type APIRequestContext, type APIResponse, type Page } fro
 import { hashPassword } from "@parikshaa/api/passwords";
 import { seedOrganisation } from "../src/database.js";
 import { turnOnTwoStep } from "../tests/support.js";
+import { setupOnce } from "./setup-once.js";
 
 /**
  * A practice site's Prep pages (ROADMAP §16), held to their committed images:
@@ -18,78 +19,79 @@ let learnerToken = "";
 let trackSlug = "";
 let companySlug = "";
 
-test.describe.configure({ mode: "serial" });
-
 async function ok(res: Promise<APIResponse>, status = 200): Promise<Record<string, unknown>> {
   const r = await res;
   expect(r.status(), await r.text()).toBe(status);
   return (await r.json()) as Record<string, unknown>;
 }
 
-test.beforeAll(async ({ request }) => {
-  const owner = await seedOrganisation(hashPassword, "e2e-prep-visual", "Nalanda Institute of Technology");
-  const signedIn = await ok(request.post("/api/auth/login", { data: { email: owner.email, password: owner.password } }));
-  // Publishing Learn content needs two-step sign-in, the owner's too (P06, D32).
-  await turnOnTwoStep(request, signedIn["token"] as string, owner.password);
-  const staff = { authorization: `Bearer ${signedIn["token"] as string}` };
-  await ok(request.put("/api/practice-admin/site", { headers: staff, data: { slug: SITE, title: "Nalanda Practice", welcome: "", open: true } }));
+test.beforeAll(async ({ request }, info) => {
+  ({ trackSlug, companySlug, learnerToken } = await setupOnce(info, async () => {
+    const owner = await seedOrganisation(hashPassword, "e2e-prep-visual", "Nalanda Institute of Technology");
+    const signedIn = await ok(request.post("/api/auth/login", { data: { email: owner.email, password: owner.password } }));
+    // Publishing Learn content needs two-step sign-in, the owner's too (P06, D32).
+    await turnOnTwoStep(request, signedIn["token"] as string, owner.password);
+    const staff = { authorization: `Bearer ${signedIn["token"] as string}` };
+    await ok(request.put("/api/practice-admin/site", { headers: staff, data: { slug: SITE, title: "Nalanda Practice", welcome: "", open: true } }));
 
-  const problem = async (stem: string, options: string[], correctIndex: number, difficulty: "easy" | "medium" | "hard", tags: string[]) => {
-    const filed = await ok(request.post("/api/bank", { headers: staff, data: { question: { kind: "mcq", stem, maxScore: 1, rubric: [], options, correctIndex }, difficulty, tags } }), 201);
-    return (await ok(request.post("/api/practice-admin/problems", { headers: staff, data: { bankQuestionId: filed["id"] } }), 201)) as { id: string; slug: string };
-  };
-  const stable = await problem("Stable sorting\n\nWhich of these sorts is **stable**?", ["Heap sort", "Merge sort"], 1, "easy", ["sorting"]);
-  const search = await problem("Binary search\n\nHow many comparisons does binary search make on 1,024 items, at most?", ["10", "11", "512"], 1, "medium", ["searching"]);
-  const graph = await problem("Shortest paths\n\nWhich algorithm finds shortest paths with negative edges?", ["Dijkstra", "Bellman–Ford"], 1, "hard", ["graphs"]);
+    const problem = async (stem: string, options: string[], correctIndex: number, difficulty: "easy" | "medium" | "hard", tags: string[]) => {
+      const filed = await ok(request.post("/api/bank", { headers: staff, data: { question: { kind: "mcq", stem, maxScore: 1, rubric: [], options, correctIndex }, difficulty, tags } }), 201);
+      return (await ok(request.post("/api/practice-admin/problems", { headers: staff, data: { bankQuestionId: filed["id"] } }), 201)) as { id: string; slug: string };
+    };
+    const stable = await problem("Stable sorting\n\nWhich of these sorts is **stable**?", ["Heap sort", "Merge sort"], 1, "easy", ["sorting"]);
+    const search = await problem("Binary search\n\nHow many comparisons does binary search make on 1,024 items, at most?", ["10", "11", "512"], 1, "medium", ["searching"]);
+    const graph = await problem("Shortest paths\n\nWhich algorithm finds shortest paths with negative edges?", ["Dijkstra", "Bellman–Ford"], 1, "hard", ["graphs"]);
 
-  const lesson = async (title: string, body: string, estMinutes: number) =>
-    (await ok(request.post("/api/practice-admin/lessons", { headers: staff, data: { title, body, estMinutes, published: true } }), 201)) as { id: string; slug: string };
-  const sorting = await lesson("Stable sorting", "A sort is **stable** when equal keys keep their order.", 15);
-  const searching = await lesson("Searching a sorted array", "Halve the range at every step.", 20);
-  const track = await ok(
-    request.post("/api/practice-admin/tracks", {
-      headers: staff,
-      data: {
-        title: "DSA for placements",
-        description: "Sorting, searching and graphs: the rounds most campus drives open with.",
-        published: true,
-        modules: [
-          { title: "Sorting", items: [{ lessonId: sorting.id }, { problemId: stable.id }] },
-          { title: "Searching", items: [{ lessonId: searching.id }, { problemId: search.id }] },
-          { title: "Graphs", items: [{ problemId: graph.id }] },
-        ],
-      },
-    }),
-    201,
-  );
-  trackSlug = track["slug"] as string;
-  const today = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
-  await ok(request.put(`/api/practice-admin/potd/${today}`, { headers: staff, data: { problemId: search.id } }));
-  const company = await ok(request.post("/api/practice-admin/companies", { headers: staff, data: { name: "Infosys", about: "Online test, then two technical rounds and HR." } }), 201);
-  companySlug = company["slug"] as string;
-  await ok(request.post(`/api/practice-admin/companies/${company["id"] as string}/reports`, { headers: staff, data: { problemIds: [stable.id, search.id], reportedOn: today } }), 201);
-  await ok(request.post("/api/practice-admin/store/items", { headers: staff, data: { title: "Arena T-shirt", description: "Delivered on campus.", kind: "physical", priceCoins: 500, stock: 40 } }), 201);
+    const lesson = async (title: string, body: string, estMinutes: number) =>
+      (await ok(request.post("/api/practice-admin/lessons", { headers: staff, data: { title, body, estMinutes, published: true } }), 201)) as { id: string; slug: string };
+    const sorting = await lesson("Stable sorting", "A sort is **stable** when equal keys keep their order.", 15);
+    const searching = await lesson("Searching a sorted array", "Halve the range at every step.", 20);
+    const track = await ok(
+      request.post("/api/practice-admin/tracks", {
+        headers: staff,
+        data: {
+          title: "DSA for placements",
+          description: "Sorting, searching and graphs: the rounds most campus drives open with.",
+          published: true,
+          modules: [
+            { title: "Sorting", items: [{ lessonId: sorting.id }, { problemId: stable.id }] },
+            { title: "Searching", items: [{ lessonId: searching.id }, { problemId: search.id }] },
+            { title: "Graphs", items: [{ problemId: graph.id }] },
+          ],
+        },
+      }),
+      201,
+    );
+    const trackSlug = track["slug"] as string;
+    const today = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+    await ok(request.put(`/api/practice-admin/potd/${today}`, { headers: staff, data: { problemId: search.id } }));
+    const company = await ok(request.post("/api/practice-admin/companies", { headers: staff, data: { name: "Infosys", about: "Online test, then two technical rounds and HR." } }), 201);
+    const companySlug = company["slug"] as string;
+    await ok(request.post(`/api/practice-admin/companies/${company["id"] as string}/reports`, { headers: staff, data: { problemIds: [stable.id, search.id], reportedOn: today } }), 201);
+    await ok(request.post("/api/practice-admin/store/items", { headers: staff, data: { title: "Arena T-shirt", description: "Delivered on campus.", kind: "physical", priceCoins: 500, stock: 40 } }), 201);
 
-  const signedUp = await ok(request.post(`/api/practice/${SITE}/signup`, { data: { name: "Asha Verma", email: "asha@students.prep-visual.test", password: "practice every single day" } }), 201);
-  learnerToken = signedUp["token"] as string;
-  const learner = { authorization: `Bearer ${learnerToken}` };
-  await ok(request.post(`/api/practice/${SITE}/problems/${stable.slug}/submit`, { headers: learner, data: { answer: "1" } }));
-  await ok(request.post(`/api/practice/${SITE}/lessons/${sorting.slug}/done`, { headers: learner }));
-  // No rest days: the plan's first day is today whatever day of the week the images are taken.
-  await ok(
-    request.post(`/api/practice/${SITE}/plan`, {
-      headers: learner,
-      data: { track: trackSlug, level: "intermediate", deadline: new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10), dailyMinutes: 60, offDays: [], goal: "Infosys, SDE" },
-    }),
-    201,
-  );
-  await ok(
-    request.post(`/api/practice/${SITE}/experiences`, {
-      headers: learner,
-      data: { company: companySlug, role: "Systems Engineer", interviewed: today.slice(0, 7), verdict: "offer", rounds: [{ kind: "Technical", asked: "Why is merge sort stable?", problemSlugs: [stable.slug] }], tips: "Think out loud." },
-    }),
-    201,
-  );
+    const signedUp = await ok(request.post(`/api/practice/${SITE}/signup`, { data: { name: "Asha Verma", email: "asha@students.prep-visual.test", password: "practice every single day" } }), 201);
+    const learnerToken = signedUp["token"] as string;
+    const learner = { authorization: `Bearer ${learnerToken}` };
+    await ok(request.post(`/api/practice/${SITE}/problems/${stable.slug}/submit`, { headers: learner, data: { answer: "1" } }));
+    await ok(request.post(`/api/practice/${SITE}/lessons/${sorting.slug}/done`, { headers: learner }));
+    // No rest days: the plan's first day is today whatever day of the week the images are taken.
+    await ok(
+      request.post(`/api/practice/${SITE}/plan`, {
+        headers: learner,
+        data: { track: trackSlug, level: "intermediate", deadline: new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10), dailyMinutes: 60, offDays: [], goal: "Infosys, SDE" },
+      }),
+      201,
+    );
+    await ok(
+      request.post(`/api/practice/${SITE}/experiences`, {
+        headers: learner,
+        data: { company: companySlug, role: "Systems Engineer", interviewed: today.slice(0, 7), verdict: "offer", rounds: [{ kind: "Technical", asked: "Why is merge sort stable?", problemSlugs: [stable.slug] }], tips: "Think out loud." },
+      }),
+      201,
+    );
+    return { trackSlug, companySlug, learnerToken };
+  }));
 });
 
 /** Signed in as the learner, on a page, with its fonts in and nothing moving. */

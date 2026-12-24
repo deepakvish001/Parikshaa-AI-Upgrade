@@ -310,6 +310,11 @@ export class LearnAptitude implements LaneService {
     if (Object.keys(answers).some((k) => Number(k) >= n) || (flags ?? []).some((f) => f >= n)) throw new PracticeError("invalid", `This paper has ${n} questions`);
   }
 
+  /** The problems on the learner's timed papers running now, or null: Sahayak is closed meanwhile (sahayak.ts). */
+  runningPaper(site: PracticeSite, learner: Learner): Promise<ReadonlySet<string> | null> {
+    return this.store.runningPaper(site.orgId, learner.id, new Date(this.base.now()));
+  }
+
   /** An attempt past its end (and the grace) is handed in as it stands. */
   async #settle(site: PracticeSite, learner: Learner, attempt: AttemptRow | null): Promise<AttemptRow | null> {
     if (attempt === null || attempt.submittedAt !== null || attempt.endsAt === null || this.base.now() <= Date.parse(attempt.endsAt) + SET_GRACE_MS) return attempt;

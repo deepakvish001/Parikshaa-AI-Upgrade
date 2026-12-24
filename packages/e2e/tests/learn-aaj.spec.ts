@@ -48,7 +48,9 @@ for (const [name, viewport] of [
     // The task at hand: the problem after the done lesson, with its wrong answer from the judge.
     const now = page.getByRole("region", { name: day.now.title });
     await expect(now).toBeVisible();
-    await expect(now).toContainText("Wrong answer · 0 of 1 tests");
+    // A quiz: one answer, no tests to count.
+    await expect(now).toContainText("Wrong answer");
+    await expect(now).not.toContainText("tests");
     await expect(now.getByRole("progressbar", { name: "Today's tasks" })).toHaveAttribute("aria-valuenow", "1");
     await expect(now.getByRole("button", { name: "Ask why it fails" })).toBeVisible();
 

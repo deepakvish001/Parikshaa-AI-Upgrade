@@ -256,7 +256,7 @@ function Company({ c, window, setWindow }: { readonly c: CompanyView; readonly w
                 {c.topics.map((t) => (
                   <li key={t.tag} className="lds-topic">
                     <span>{t.tag}</span> <span className="ln-faint">{t.problems}</span>
-                    <span className="lds-bar" aria-hidden="true">
+                    <span className="lds-bar lds-bar-count" aria-hidden="true">
                       <i style={{ width: `${Math.round((t.problems / topicMost) * 100)}%` }} />
                     </span>
                   </li>

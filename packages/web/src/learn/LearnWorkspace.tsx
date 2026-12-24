@@ -120,6 +120,7 @@ export const LW = {
   hintSignIn: ["Sign in to open hints"],
   noCredits: ["Not enough credits for this hint."],
   getCredits: ["Get credits on the current site"],
+  tutorInSet: ["Hints are closed while your timed set runs. Hand it in first, or wait for its time to end."],
   tutorClosed: ["Hints are closed while a contest with this problem runs."],
   tutorOff: ["Hints are not available on this site."],
   editorialLocked: ["The editorial opens once you solve this problem, or after {n} wrong submissions."],
@@ -324,6 +325,7 @@ function refusal(error: unknown): Tri | null {
   if (!(error instanceof ApiError)) return null;
   if (error.code === "no_credits") return LW.noCredits;
   if (error.code === "tutor_closed") return LW.tutorClosed;
+  if (error.code === "in_timed_set") return LW.tutorInSet;
   if (error.code === "unavailable" || error.status === 503) return LW.tutorOff;
   return null;
 }

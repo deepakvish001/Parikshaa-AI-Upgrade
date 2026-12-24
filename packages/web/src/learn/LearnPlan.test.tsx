@@ -116,6 +116,13 @@ describe("the plan's arithmetic", () => {
     expect(days[5]!.off).toBe(true);
     expect(days[2]!.off).toBe(false);
   });
+
+  it("has a task done today once, though the plan lists it as today's and as completed", () => {
+    const done = { ...PLAN.today[0]!, done: true };
+    const [first] = sevenDays({ ...PLAN, completed: [done], today: [done, ...PLAN.today.slice(1)], upcoming: [] }, done.day);
+    expect(first!.tasks.filter((x) => x.id === done.id)).toHaveLength(1);
+    expect(first!.tasks).toHaveLength(PLAN.today.length);
+  });
 });
 
 describe("onboarding", () => {

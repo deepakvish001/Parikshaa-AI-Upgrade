@@ -85,13 +85,16 @@ function Group({ group: g, onOpen }: { readonly group: BadgeGroup; readonly onOp
             </span>
             <span className="la-group-line">{line}</span>
           </span>
-          <span className="la-group-next">
-            <BadgeMark art={next.art} tone={next.tone} number={numberOf(next)} earned={next.state === "earned"} size={64} />
-            <span>
-              <span data-content="">{next.title}</span>
-              <small>{state}</small>
+          {/* Open, it is among the stamps below. */}
+          {open ? null : (
+            <span className="la-group-next">
+              <BadgeMark art={next.art} tone={next.tone} number={numberOf(next)} earned={next.state === "earned"} size={64} />
+              <span>
+                <span data-content="">{next.title}</span>
+                <small>{state}</small>
+              </span>
             </span>
-          </span>
+          )}
           <svg className="la-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="m9 6 6 6-6 6" />
           </svg>

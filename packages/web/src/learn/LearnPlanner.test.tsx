@@ -187,7 +187,11 @@ describe("the wizard", () => {
     expect(screen.getByText("Est. 50h")).toBeVisible();
     // Another subject, whose one level is taken; the ticked one can go, and then nothing is left to go on with.
     await user.click(screen.getByRole("checkbox", { name: /SQL/ }));
-    expect(screen.getByRole("radio", { name: /From the start/ })).toBeChecked();
+    // One level is no question: how long it takes, with nothing to choose.
+    expect(screen.queryByRole("radio", { name: /From the start/ })).toBeNull();
+    expect(screen.getByText("Est. 10h")).toBeVisible();
+    expect(screen.getAllByRole("group", { name: "Where do you want to start?" })).toHaveLength(1);
+    await waitFor(() => expect(sent<{ draft: PlanDraft }>("PUT", "/planner/draft").at(-1)!.draft.subjects).toContainEqual({ subject: "sql", level: "full" }));
     expect(await violations(container)).toEqual([]);
     await user.click(screen.getByRole("checkbox", { name: /SQL/ }));
     await user.click(screen.getByRole("checkbox", { name: /Data structures/ }));

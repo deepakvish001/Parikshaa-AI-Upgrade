@@ -108,13 +108,14 @@ function ListLink({ list: l }: { readonly list: ListCard }) {
         {l.smart ? <span className="lds-chip">Smart</span> : null}
       </span>
       {l.note === "" ? null : <span className="ln-faint lds-line">{l.note}</span>}
-      <span className="lds-bar" aria-hidden="true">
-        <i style={{ width: `${percent}%` }} />
-      </span>
+      {l.problems === 0 ? null : (
+        <span className="lds-bar" aria-hidden="true">
+          <i style={{ width: `${percent}%` }} />
+        </span>
+      )}
       <span className="ln-faint lds-card-foot">
         <span>
-          {l.solved} of {l.problems} solved
-          {l.quizzes === 0 ? "" : `, and ${count(l.quizzes, "quiz question", "quiz questions")}`}
+          {[...(l.problems === 0 ? [] : [`${l.solved} of ${l.problems} solved`]), ...(l.quizzes === 0 ? [] : [count(l.quizzes, "quiz question", "quiz questions")])].join(", and ") || "Empty"}
         </span>{" "}
         {l.at === null ? null : <span className="ln-dated">{dateOf(l.at)}</span>}
       </span>
@@ -155,6 +156,8 @@ function One({ id, smartOn }: { readonly id: string; readonly smartOn: boolean }
   if (wait !== null || list.data === undefined) return wait;
   const l = list.data;
   const solved = l.problems.filter((p) => p.status === "solved").length;
+  // A list of quiz questions alone has no problems to count, nor to say are missing.
+  const quizOnly = l.problems.length === 0 && l.quizzes.length > 0 && l.rule === null && l.locked === 0;
   const left = l.problems.filter((p) => p.status !== "solved");
   const takeOut =
     l.rule !== null
@@ -196,25 +199,31 @@ function One({ id, smartOn }: { readonly id: string; readonly smartOn: boolean }
           </button>
         )}
       </Head>
-      <section className="ln-card" aria-label="Problems in this list">
-        <div className="lds-tablehead">
-          <span>
-            <b>{solved}</b> / {l.problems.length} solved
-          </span>
-          {l.rule === null ? null : <span className="ln-faint">{ruleWords(l.rule)}</span>}
-        </div>
-        {l.problems.length === 0 ? (
-          <Nothing
-            of="cards"
-            title={l.rule === null ? "Nothing in this list yet" : "Nothing matches right now"}
-            body={l.rule === null ? "Add problems here, or save one from its page." : "It fills itself as you practise. Change its rule to widen it."}
-            headingLevel={3}
-          />
-        ) : (
-          <ProblemTable label={l.name} rows={l.problems} {...takeOut} />
-        )}
-        <LockedMore n={l.locked} />
-      </section>
+      {quizOnly ? null : (
+        <section className="ln-card" aria-label="Problems in this list">
+          {l.problems.length === 0 && l.rule === null ? null : (
+            <div className="lds-tablehead">
+              {l.problems.length === 0 ? null : (
+                <span>
+                  <b>{solved}</b> / {l.problems.length} solved
+                </span>
+              )}
+              {l.rule === null ? null : <span className="ln-faint">{ruleWords(l.rule)}</span>}
+            </div>
+          )}
+          {l.problems.length === 0 ? (
+            <Nothing
+              of="cards"
+              title={l.rule === null ? "Nothing in this list yet" : "Nothing matches right now"}
+              body={l.rule === null ? "Add problems here, or save one from its page." : "It fills itself as you practise. Change its rule to widen it."}
+              headingLevel={3}
+            />
+          ) : (
+            <ProblemTable label={l.name} rows={l.problems} {...takeOut} />
+          )}
+          <LockedMore n={l.locked} />
+        </section>
+      )}
       {l.quizzes.length === 0 ? null : (
         <section className="ln-card" aria-labelledby="lds-quizzes">
           <div className="lds-tablehead">

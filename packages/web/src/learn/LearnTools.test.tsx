@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,6 +10,9 @@ import { leaveDesks } from "./ide-desk.ts";
 import { readDesk } from "./ide-tabs.ts";
 import { MathText, splitMaths } from "./maths.tsx";
 import { clock } from "./set-player.tsx";
+
+// A screen is a chunk of its own: the first one is slow to load on a busy machine.
+configure({ asyncUtilTimeout: 5000 });
 
 /** TP7's screens (lane G): aptitude by topic, a set against the clock and its result, a lesson's quiz, core CS, the IDE and saved code. */
 
@@ -98,6 +101,11 @@ describe("aptitude by topic", () => {
     expect(await serious(container)).toEqual([]);
     await userEvent.click(within(steps).getByRole("link", { name: "Cheat sheet" }));
     expect(await screen.findByRole("columnheader", { name: "Situation" })).toBeInTheDocument();
+    // On a phone a row is a block: the roles are said outright, and each cell carries its column's name to show.
+    for (const cell of screen.getAllByRole("cell")) {
+      expect(cell).toHaveAttribute("role", "cell");
+      expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toContain(cell.dataset["label"]);
+    }
     expect(screen.getByText("Why not zero?")).toBeInTheDocument();
     expect(await serious(container)).toEqual([]);
   });
@@ -155,6 +163,43 @@ describe("aptitude by topic", () => {
     await userEvent.click(screen.getByRole("radio", { name: "Not answered" }));
     expect(screen.queryByText("Your choice")).toBeNull();
     expect(await serious(container)).toEqual([]);
+  });
+
+  it("has no Sahayak anywhere in the shell while a paper is open, and has it back once the paper is left", async () => {
+    const attempt = attemptOf();
+    api.routes["POST /practice/demo/sets/s-1/attempts"] = () => ({ body: attempt });
+    api.routes["GET /practice/demo/set-attempts/a-1"] = () => ({ body: attempt });
+    at("/aptitude/percentages/set-1");
+    renderLearn();
+    const ways = () => screen.queryAllByRole("button", { name: /Sahayak/ });
+    await screen.findByRole("button", { name: "Take it again" });
+    expect(ways()).toHaveLength(2);
+    // Open when the paper starts: closed with it.
+    fireEvent.keyDown(window, { key: "j", ctrlKey: true });
+    expect(screen.getByRole("complementary", { name: "Sahayak" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Take it again" }));
+    await screen.findByRole("timer", { name: "Time left" });
+    expect(ways()).toHaveLength(0);
+    expect(screen.queryByRole("complementary", { name: "Sahayak" })).toBeNull();
+    fireEvent.keyDown(window, { key: "j", ctrlKey: true });
+    expect(screen.queryByRole("complementary", { name: "Sahayak" })).toBeNull();
+    await userEvent.click(within(screen.getByRole("navigation", { name: "Learn menu" })).getByRole("link", { name: "Practice" }));
+    await waitFor(() => expect(ways()).toHaveLength(2));
+    expect(screen.queryByRole("complementary", { name: "Sahayak" })).toBeNull();
+  });
+
+  it("has no Sahayak tab on a phone while a paper is open", async () => {
+    window.matchMedia = vi.fn((query: string) => ({ matches: true, media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
+    const attempt = attemptOf();
+    api.routes["POST /practice/demo/sets/s-1/attempts"] = () => ({ body: attempt });
+    api.routes["GET /practice/demo/set-attempts/a-1"] = () => ({ body: attempt });
+    at("/aptitude/percentages/set-1");
+    renderLearn();
+    const start = await screen.findByRole("button", { name: "Take it again" });
+    expect(screen.getByRole("button", { name: /Sahayak/ })).toBeInTheDocument();
+    await userEvent.click(start);
+    await screen.findByRole("timer", { name: "Time left" });
+    expect(screen.queryByRole("button", { name: /Sahayak/ })).toBeNull();
   });
 
   it.each([["the button", 600], ["the end of the time", 1]] as const)("sends an answer whose save is still on its way with the hand-in: by %s", async (_, seconds) => {

@@ -493,6 +493,8 @@ describe("the address in the pages", () => {
     expect(copy.robots()).toBe("User-agent: *\nDisallow: /\n");
     expect((await copy.html(await copy.base.practice.site(SITE), "/blog")).html).toContain('<meta name="robots" content="noindex, nofollow">');
     expect(lanes.public.robots()).toContain("Sitemap: https://exam.test/sitemap.xml");
+    // An address set with slashes at its end gives none before a page's own.
+    for (const publicUrl of ["https://exam.test/", "https://exam.test///"]) expect(new LearnPublic({ ...lanes.public.base, publicUrl } as never, { rootSite: SITE }).origin).toBe("https://exam.test");
   });
 });
 

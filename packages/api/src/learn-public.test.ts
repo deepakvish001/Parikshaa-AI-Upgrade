@@ -110,7 +110,7 @@ describe("Markdown as HTML", () => {
     expect(html).toContain("<li>two</li>");
     expect(html).toContain("print(&#39;&lt;b&gt;&#39;)");
     expect(html).toContain('<td class="num">1</td>');
-    expect(html).not.toMatch(/<(?:script|b)>/);
+    expect(html).not.toMatch(/<\/?(?:script|b)\b/i);
   });
 
   it("gives a plain start for a search result", () => {

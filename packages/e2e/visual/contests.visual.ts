@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { hashPassword } from "@parikshaa/api/passwords";
-import { seedContest, seedLearners, type SeededContest } from "../src/contest-seed.js";
+import { seedContest, seedLearners } from "../src/contest-seed.js";
+import { setupOnce } from "./setup-once.js";
+import { expectWhole } from "./whole.js";
 
 /**
  * TP6 lane F's pages, each at 1440 and 390 px, dark and light: contests in one list with the learner's rating, and a past
@@ -20,7 +22,14 @@ const LIST = {
     listed({ slug: "november-cup", title: "November Cup", startsAt: at(-32 * DAY), endsAt: at(-32 * DAY + 120), resultsOut: false, after: { released: false, practice: false } }),
   ],
 };
-const AFTERS = [1492, 1520, 1561, 1492, 1533];
+/** The last two are the list's own contests, with its places and changes. */
+const RATED = [
+  ["weekly-10", 1520, 3, 90],
+  ["weekly-11", 1561, 4, 90],
+  ["weekly-12", 1500, 41, 90],
+  ["weekly-13", 1492, 30, 90],
+  ["december-cup", 1533, 12, 160],
+] as const;
 const RATING = {
   rating: 1533,
   title: "Coder",
@@ -32,7 +41,16 @@ const RATING = {
     { from: 1400, name: "Coder" },
     { from: 1600, name: "Expert" },
   ],
-  history: AFTERS.map((after, i) => ({ kind: "practice", slug: `weekly-${i}`, title: `Weekly ${i + 9}`, rank: 3 + i, field: 90, before: AFTERS[i - 1] ?? 1500, after, at: at((i - 5) * 7 * DAY) })),
+  history: RATED.map(([slug, after, rank, field], i) => ({
+    kind: slug === "december-cup" ? "proctored" : "practice",
+    slug,
+    title: slug === "december-cup" ? "December Cup" : `Weekly ${10 + i}`,
+    rank,
+    field,
+    before: RATED[i - 1]?.[1] ?? 1500,
+    after,
+    at: at((i === 4 ? -4 : i * 7 - 32) * DAY),
+  })),
 };
 const AFTER = {
   kind: "practice",
@@ -51,13 +69,16 @@ const AFTER = {
   runs: { closed: null, mine: [{ id: "r1", startedAt: at(-30), endsAt: at(60), finishedAt: null, scoring: "icpc", solved: 1, of: 2, penalty: 26, points: 100, place: null, problems: [{ letter: "A", minute: 6, wrong: 1 }, { letter: "B", minute: null, wrong: 0 }] }] },
 };
 
-let contest: SeededContest;
+let site = "";
 let session = "";
-test.beforeAll(async ({ baseURL }) => {
-  contest = await seedContest(`${baseURL ?? "http://localhost:4173"}/api`, hashPassword, { preset: "standard" });
-  session = (await seedLearners(contest.org, 1, "Asha", hashPassword))[0]!.token;
-  const { config, version } = await contest.owner.json<{ config: { features: Record<string, boolean> }; version: number }>("GET", "/practice-admin/learn-config");
-  await contest.owner.json("PUT", "/practice-admin/learn-config", { config: { ...config, features: { ...config.features, contestRating: true, contestVirtual: true, contestOneList: true, contestShell: true } }, version });
+test.beforeAll(async ({ baseURL }, info) => {
+  ({ site, session } = await setupOnce(info, async () => {
+    const contest = await seedContest(`${baseURL ?? "http://localhost:4173"}/api`, hashPassword, { preset: "standard" });
+    const session = (await seedLearners(contest.org, 1, "Asha", hashPassword))[0]!.token;
+    const { config, version } = await contest.owner.json<{ config: { features: Record<string, boolean> }; version: number }>("GET", "/practice-admin/learn-config");
+    await contest.owner.json("PUT", "/practice-admin/learn-config", { config: { ...config, features: { ...config.features, contestRating: true, contestVirtual: true, contestOneList: true, contestShell: true } }, version });
+    return { site: contest.site, session };
+  }));
 });
 
 async function open(page: Page, path: string, theme: "dark" | "light", title: string) {
@@ -68,8 +89,8 @@ async function open(page: Page, path: string, theme: "dark" | "light", title: st
   await page.addInitScript(([key, value, t]) => {
     localStorage.setItem(key!, value!);
     localStorage.setItem("parikshaa.learn.theme", t!);
-  }, [`parikshaa.practice.${contest.site}.session`, session, theme]);
-  await page.goto(`/practice/${contest.site}${path}?learn_v2=1`);
+  }, [`parikshaa.practice.${site}.session`, session, theme]);
+  await page.goto(`/practice/${site}${path}?learn_v2=1`);
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => document.fonts.ready);
@@ -84,12 +105,12 @@ for (const theme of ["dark", "light"] as const)
       test("one list, with the learner's rating", async ({ page }) => {
         await open(page, "/contests", theme, "Contests");
         await expect(page.getByText("67 to Expert")).toBeVisible();
-        await expect(page).toHaveScreenshot(`contests-list-${width}-${theme}.png`, { fullPage: true });
+        await expectWhole(page, `contests-list-${width}-${theme}.png`);
       });
 
       test("a past contest against its clock", async ({ page }) => {
         await open(page, "/contest/practice/weekly-13", theme, "Weekly 13");
         await expect(page.getByRole("timer", { name: "Time left" })).toBeVisible();
-        await expect(page).toHaveScreenshot(`contests-after-${width}-${theme}.png`, { fullPage: true });
+        await expectWhole(page, `contests-after-${width}-${theme}.png`);
       });
     });

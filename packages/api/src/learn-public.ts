@@ -123,7 +123,10 @@ export class LearnPublic implements LaneService {
 
   /** The server's own address, which every link in a page and the sitemap start with. */
   get origin(): string {
-    return this.base.publicUrl.replace(/\/+$/, "");
+    const url = this.base.publicUrl;
+    let end = url.length;
+    while (end > 0 && url[end - 1] === "/") end--;
+    return url.slice(0, end);
   }
 
   /** The legal pages a visitor may open: switched on, and published. */

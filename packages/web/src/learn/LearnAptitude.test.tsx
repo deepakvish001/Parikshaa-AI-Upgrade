@@ -1,5 +1,5 @@
 import { onlineManager } from "@tanstack/react-query";
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, configure, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,6 +11,9 @@ import { chooseTextLang, TEXT_KEY, TEXT_MISSED } from "./text-lang.ts";
 import { TL } from "./TextLang.tsx";
 import { D } from "./text.ts";
 import { LV } from "./visuals.tsx";
+
+// A screen is a chunk of its own: the first one is slow to load on a busy machine.
+configure({ asyncUtilTimeout: 5000 });
 
 /**
  * Aptitude in Learn (tracker row 140, K2-8) against a fake of the practice

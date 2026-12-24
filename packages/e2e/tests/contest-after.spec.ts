@@ -89,7 +89,8 @@ test("a past contest: released, found in the one list, taken again against its c
   await expect(page.getByRole("timer", { name: "Time left" })).toBeVisible();
   for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width} px`).toBe(true);
+    // The shell changes to a phone's in the frame after the width does.
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), { message: `${width} px`, timeout: 3000 }).toBeLessThanOrEqual(0);
     expect(await seriousOrCritical(page), `${width} px`).toEqual([]);
   }
   await page.setViewportSize({ width: 1440, height: 900 });

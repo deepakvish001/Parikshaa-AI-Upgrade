@@ -111,6 +111,7 @@ export class PracticeError extends Error {
       | "plus_required"
       | "no_credits"
       | "tutor_closed"
+      | "in_timed_set"
       | "unavailable"
       | "payment_invalid"
       | "not_configured"

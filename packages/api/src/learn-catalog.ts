@@ -87,6 +87,11 @@ type Item = TrackView["modules"][number]["items"][number] & Pick<ItemView, "quiz
  */
 export const isCodeProblem = (i: { readonly kind: string; readonly languages: readonly string[] }): boolean => i.kind === "problem" && i.languages.length > 0;
 export const countsToward = (i: { readonly kind: string; readonly languages: readonly string[] }): boolean => i.kind === "lesson" || isCodeProblem(i);
+/** Done of total, as it counts everywhere a learner reads one. */
+export function progressOf(items: readonly { readonly kind: string; readonly languages: readonly string[]; readonly status: string | null }[]): { readonly done: number; readonly total: number } {
+  const counted = items.filter(countsToward);
+  return { done: counted.filter((i) => i.status === "done").length, total: counted.length };
+}
 
 interface Reading {
   readonly textLang?: TextLanguage | undefined;
@@ -245,7 +250,7 @@ export class LearnCatalog {
       badge: meta.badge,
       track: source?.track ?? null,
       stats,
-      progress: learner === null ? null : { done: items.filter((i) => countsToward(i) && i.status === "done").length, total: items.filter(countsToward).length },
+      progress: learner === null ? null : progressOf(items),
       live: items.length > 0,
       textLanguage: text.textLanguage,
       textLanguages: text.textLanguages,
@@ -384,11 +389,10 @@ export class LearnCatalog {
       tier: sheetTier({ tier: own.tier, difficulty: i.difficulty }, meta.levels),
       extras: own.extras,
     });
-    const tally = (items: readonly SheetItem[]) => ({ done: items.filter((i) => countsToward(i) && i.status === "done").length, total: items.filter(countsToward).length });
     const subsectionsOf = (list: readonly PlacedModule[], prefix: string) =>
       list.map((m, k) => {
         const items = m.items.map((i) => itemOf(i));
-        return { id: `${prefix}-m${k + 1}`, title: m.title, ...tally(items), items };
+        return { id: `${prefix}-m${k + 1}`, title: m.title, ...progressOf(items), items };
       });
     const text = (n: Node) => catalogText({ ...n, translations: readCatalogTranslations(n.translations, n.textLanguage) }, reading.textLang ?? null);
     const sectionNodes = tree.nodes.filter((n) => n.published && n.kind === "section" && n.parentId === node.id).sort((a, b) => a.position - b.position);
@@ -398,10 +402,10 @@ export class LearnCatalog {
         const subsections = s.lists
           .map((l) => {
             const items = l.items.map((i) => itemOf(i.item, i));
-            return { id: l.node.id, title: text(l.node).title, ...tally(items), items };
+            return { id: l.node.id, title: text(l.node).title, ...progressOf(items), items };
           })
           .filter((l) => l.items.length > 0);
-        if (subsections.length > 0) sections.push({ id: s.section.id, title: text(s.section).title, ...tally(subsections.flatMap((x) => x.items)), subsections });
+        if (subsections.length > 0) sections.push({ id: s.section.id, title: text(s.section).title, ...progressOf(subsections.flatMap((x) => x.items)), subsections });
       }
     } else {
       for (const s of sectionNodes) {
@@ -409,7 +413,7 @@ export class LearnCatalog {
         const index = src !== null && "stage" in src ? stages.findIndex((x) => x.id === src.stage) : -1;
         const subsections = subsectionsOf(index < 0 ? [] : modules.filter((m) => m.stage === index), s.id);
         if (subsections.length === 0) continue;
-        sections.push({ id: s.id, title: text(s).title, ...tally(subsections.flatMap((x) => x.items)), subsections });
+        sections.push({ id: s.id, title: text(s).title, ...progressOf(subsections.flatMap((x) => x.items)), subsections });
       }
       // Modules in no section's stage: one more section at the end.
       const shown = new Set(
@@ -419,7 +423,7 @@ export class LearnCatalog {
         }),
       );
       const rest = subsectionsOf(modules.filter((m) => m.stage === null || !shown.has(m.stage)), `${node.id}-more`);
-      if (rest.length > 0) sections.push({ id: `${node.id}-more`, title: "More", ...tally(rest.flatMap((x) => x.items)), subsections: rest });
+      if (rest.length > 0) sections.push({ id: `${node.id}-more`, title: "More", ...progressOf(rest.flatMap((x) => x.items)), subsections: rest });
     }
     const items = sections.flatMap((s) => s.subsections.flatMap((x) => x.items));
     const next = learner === null ? undefined : items.find((i) => i.status !== "done" && !i.locked);
@@ -430,7 +434,7 @@ export class LearnCatalog {
       faq: t.faq,
       opening: meta.opening,
       // Every item with a tier (each problem; a lesson only by its own override): a level's count is what it lists.
-      levels: meta.levels.map((l) => ({ tier: l.tier, label: l.label, ...tally(items.filter((i) => i.tier === l.tier)) })),
+      levels: meta.levels.map((l) => ({ tier: l.tier, label: l.label, ...progressOf(items.filter((i) => i.tier === l.tier)) })),
       sections,
       online: await this.#online(site, items),
       next: next === undefined ? null : { kind: next.kind, slug: next.slug, title: next.title },

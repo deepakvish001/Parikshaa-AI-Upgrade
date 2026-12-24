@@ -23,9 +23,9 @@ export const ACHIEVEMENTS: AchievementsView = {
   groups: [
     {
       id: "consistency",
-      earned: 1,
-      total: 2,
-      badges: [badge({ id: "warm-start", title: "Warm start", state: "earned", have: 3, earnedAt: "2026-10-01T06:30:00.000Z", isNew: true }), badge({ id: "ten-in-a-row", title: "Ten in a row", line: "Ten days, none missed", state: "started", have: 4, need: 10 })],
+      earned: 2,
+      total: 3,
+      badges: [badge({ id: "warm-start", title: "Warm start", state: "earned", have: 3, earnedAt: "2026-10-01T06:30:00.000Z", isNew: true }), badge({ id: "ten-in-a-row", title: "Ten in a row", line: "Ten days, none missed", state: "earned", have: 10, need: 10, earnedAt: "2026-10-06T06:30:00.000Z" }), badge({ id: "three-weeks", title: "Three weeks in", line: "21 days, none missed", art: "calendar", state: "started", have: 12, need: 21 })],
     },
     { id: "solving", earned: 0, total: 1, badges: [badge({ id: "first-pass", title: "First pass", line: "Your first problem accepted", art: "tick", tone: "tick", need: 1, unit: "problems" })] },
   ],

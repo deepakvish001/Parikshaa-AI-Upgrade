@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { LEARNER_PASSWORD, openHelpSite } from "../tests/learn-help-seed.js";
 import { ownAddress } from "../tests/support.js";
+import { setupOnce } from "./setup-once.js";
+import { expectWhole } from "./whole.js";
 
 /**
  * The account area, My reports and the help centre (TP5, lane E), held to their committed images: a learner with one
@@ -11,23 +13,23 @@ import { ownAddress } from "../tests/support.js";
 let site = "";
 let token = "";
 
-test.describe.configure({ mode: "serial" });
-
-test.beforeAll(async ({ request }) => {
-  const { slug, headers } = await openHelpSite(request);
-  site = slug;
-  const signUp = await request.post(`/api/practice/${slug}/signup`, { headers: ownAddress(), data: { name: "Asha Verma", email: "asha@help-visual.test", password: LEARNER_PASSWORD } });
-  token = ((await signUp.json()) as { token: string }).token;
-  await request.post("/api/practice-admin/help/starter", { headers });
-  const { articles } = (await (await request.get("/api/practice-admin/help", { headers })).json()) as { articles: { id: string; slug: string }[] };
-  for (const a of articles) {
-    const { id, updatedAt: _, updatedBy: __, ...page } = (await (await request.get(`/api/practice-admin/help/articles/${a.id}`, { headers })).json()) as Record<string, unknown>;
-    const saved = await request.put(`/api/practice-admin/help/articles/${String(id)}`, { headers, data: { ...page, published: true } });
-    expect(saved.status(), await saved.text()).toBe(200);
-  }
-  const report = await request.post(`/api/practice/${slug}/reports`, { headers: { authorization: `Bearer ${token}` }, data: { key: "visual-report", kind: "other", topic: "display", body: "The menu covers the page on my phone.", device: false } });
-  const { id } = (await report.json()) as { id: string };
-  await request.post(`/api/practice-admin/reports/${id}/messages`, { headers, data: { body: "Thank you. We have fixed the menu: reload the page.", internal: false } });
+test.beforeAll(async ({ request }, info) => {
+  ({ site, token } = await setupOnce(info, async () => {
+    const { slug, headers } = await openHelpSite(request);
+    const signUp = await request.post(`/api/practice/${slug}/signup`, { headers: ownAddress(), data: { name: "Asha Verma", email: "asha@help-visual.test", password: LEARNER_PASSWORD } });
+    const token = ((await signUp.json()) as { token: string }).token;
+    await request.post("/api/practice-admin/help/starter", { headers });
+    const { articles } = (await (await request.get("/api/practice-admin/help", { headers })).json()) as { articles: { id: string; slug: string }[] };
+    for (const a of articles) {
+      const { id, updatedAt: _, updatedBy: __, ...page } = (await (await request.get(`/api/practice-admin/help/articles/${a.id}`, { headers })).json()) as Record<string, unknown>;
+      const saved = await request.put(`/api/practice-admin/help/articles/${String(id)}`, { headers, data: { ...page, published: true } });
+      expect(saved.status(), await saved.text()).toBe(200);
+    }
+    const report = await request.post(`/api/practice/${slug}/reports`, { headers: { authorization: `Bearer ${token}` }, data: { key: "visual-report", kind: "other", topic: "display", body: "The menu covers the page on my phone.", device: false } });
+    const { id } = (await report.json()) as { id: string };
+    await request.post(`/api/practice-admin/reports/${id}/messages`, { headers, data: { body: "Thank you. We have fixed the menu: reload the page.", internal: false } });
+    return { site: slug, token };
+  }));
 });
 
 async function open(page: Page, path: string, theme: "dark" | "light") {
@@ -63,7 +65,7 @@ for (const [size, viewport, themes] of [
       ] as const) {
         test(name, async ({ page }) => {
           await open(page, path, theme);
-          await expect(page).toHaveScreenshot(`learn-${name}-${size}-${theme}.png`, { fullPage: true, mask: [page.locator(".ln-dated")] });
+          await expectWhole(page, `learn-${name}-${size}-${theme}.png`, { mask: [page.locator(".ln-dated")] });
         });
       }
     });

@@ -4,7 +4,7 @@ import { ArrowLeft, BedDouble, BookOpen, CalendarRange, Check, ChevronLeft, Chev
 import { Empty, Seg } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import { ApiError } from "../api.ts";
-import { PREP_ROLES, type Level, type Plan, type PlanInput, type PlanTask, type PrepRole } from "../practice/client.ts";
+import { PREP_ROLES, progressOf, type Level, type Plan, type PlanInput, type PlanTask, type PrepRole } from "../practice/client.ts";
 import { daysBetween, istDay, longDay, taskScreen } from "./Aaj.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, SignedOut, useCompanies, useHome, useLearnData, useLearnQuery, useMe, useOnline, usePlan, useSettings, useTargets, useTracks, waitingForNetwork } from "./data.tsx";
@@ -617,9 +617,10 @@ function Questions() {
             <Empty title={t(P.noTracks)} />
           ) : (
             <div className="lp-opts" role="group" aria-labelledby={`${qid}-q`}>
-              {tracks.data.map((x) => (
-                <Option key={x.slug} on={track === x.slug} onPick={() => set({ track: x.slug })} icon={<BookOpen />} title={x.title} sub={fill(t(P.items), { done: x.done, n: x.items })} />
-              ))}
+              {tracks.data.map((x) => {
+                const { done, total } = progressOf(x);
+                return <Option key={x.slug} on={track === x.slug} onPick={() => set({ track: x.slug })} icon={<BookOpen />} title={x.title} {...(total === 0 ? {} : { sub: fill(t(P.items), { done, n: total }) })} />;
+              })}
             </div>
           )
         ) : step === "role" ? (
@@ -803,7 +804,8 @@ const KIND_ICON: Record<PlanTask["kind"], ReactNode> = {
 
 /** The seven days from `from`: each with its tasks, and whether it is a day off. */
 export function sevenDays(plan: Pick<Plan, "today" | "upcoming" | "completed" | "offDays">, from: string) {
-  const all = [...plan.completed, ...plan.today, ...plan.upcoming];
+  // A task done today is in both `completed` and `today`: once here.
+  const all = [...new Map([...plan.completed, ...plan.today, ...plan.upcoming].map((task) => [task.id, task])).values()];
   return Array.from({ length: 7 }, (_, i) => {
     const day = addDays(from, i);
     const tasks = all.filter((task) => task.day === day);

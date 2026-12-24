@@ -78,7 +78,7 @@ const COIN_FIELDS: readonly (readonly [keyof CoinRules, string])[] = [
 ];
 
 const failure = (error: unknown, fallback: string) =>
-  error instanceof ConsoleError ? (error.code === "stale" ? "Someone else saved these settings since you opened them. Reload to see theirs, then make your change again." : (error.detail ?? fallback)) : fallback;
+  error instanceof ConsoleError ? (error.code === "stale" ? "Someone else saved these settings since you opened them. Reload and change them again." : (error.detail ?? fallback)) : fallback;
 
 const whole = (value: string) => (value.trim() === "" ? Number.NaN : Number(value));
 

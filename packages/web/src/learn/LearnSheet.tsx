@@ -7,7 +7,7 @@ import { Menu, TabPanel, Tabs } from "@parikshaa/brand/ui";
 import type { TrackView } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, useCatalog, useLearnConfig, useLearnData, useLists, useNotes, useOnline, usePlan, useSheet, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
-import { ArrowRight, Bookmark, BookOpen, CodeXml, icon, ListChecks, Lock, Search, Target, Users } from "./icons.tsx";
+import { ArrowRight, Bookmark, BookOpen, CircleHelp, CodeXml, icon, ListChecks, Lock, Search, Target, Users } from "./icons.tsx";
 import { screenSetting } from "./launch.ts";
 import { keepView, keptView, markAsked, shouldAsk, type LearnView } from "./learn-mode.ts";
 import { screenById } from "./screens.ts";
@@ -15,7 +15,7 @@ import { pickUnsolved, sheetItems, sheetStepPath } from "./sequence.ts";
 import { fill } from "./text.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf, type TextLang } from "./text-lang.ts";
-import { countsToward, isCodeProblem } from "./courses.ts";
+import { countsToward, isCodeProblem, isQuiz } from "./courses.ts";
 import "./learn-sheet.css";
 
 // "Choose how you learn" shows at most once per sheet (and from the ⋯ menu), so it loads only when asked: its own chunk.
@@ -52,6 +52,10 @@ const ViewChooser = lazy(() => import("./focus-mode.tsx").then((m) => ({ default
 export const SH = {
   eyebrow: "Sheet",
   sub: "{items} lessons and problems in {sections} sections.",
+  subQuizzes: "{items} lessons and problems, plus {quizzes}, in {sections} sections.",
+  quizzesOnly: "{quizzes} in {sections} sections.",
+  quizN: "{n} quizzes",
+  quizNotCounted: "{quizzes}, not counted",
   online: "{n} learning now",
   knowMore: "Know more",
   startFocus: "Start focus mode",
@@ -69,6 +73,7 @@ export const SH = {
   next: "Up next",
   nextLesson: "Read the lesson",
   nextProblem: "Solve the problem",
+  nextQuiz: "Answer the quiz",
   allDone: "Every item on this sheet is done.",
   search: "Search this sheet",
   show: "Show",
@@ -97,6 +102,7 @@ export const SH = {
   colSaved: "Saved",
   lesson: "Lesson",
   problem: "Problem",
+  quiz: "Quiz",
   minutes: "{n} min",
   stDone: "Done",
   stTried: "Tried, not solved yet",
@@ -291,6 +297,8 @@ export function fromTrack(view: TrackView, levelNames: { readonly easy: string; 
     catalog: false,
   };
 }
+
+const kindWord = (item: SheetItem): string => (item.kind === "lesson" ? SH.lesson : isQuiz(item) ? SH.quiz : SH.problem);
 
 /** Where an item opens from the list: a lesson in Learn's reader (with the sheet's track, for the way back), a problem at its address. */
 const itemPath = (item: Pick<SheetItem, "kind" | "slug">, track: string | null): string =>
@@ -490,6 +498,8 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
   const lessons = items.filter((x) => x.kind === "lesson");
   // The sheet's done of total: lessons and code problems (an MCQ is a quiz); the list's own filters count every row.
   const counted = items.filter(countsToward);
+  const quizCount = items.length - counted.length;
+  const quizzes = quizCount === 1 ? "1 quiz" : fill(SH.quizN, { n: quizCount });
   const doneCount = counted.filter((x) => x.status === "done").length;
   const listedDone = items.filter((x) => x.status === "done").length;
   const lessonsDone = lessons.filter((x) => x.status === "done").length;
@@ -630,7 +640,7 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
           </p>
         )}
         <p className="ls-size ln-faint">
-          <span>{fill(SH.sub, { items: items.length, sections: model.sections.length })}</span>
+          <span>{fill(quizCount === 0 ? SH.sub : counted.length === 0 ? SH.quizzesOnly : SH.subQuizzes, { items: counted.length, quizzes, sections: model.sections.length })}</span>
           {model.online === null ? null : (
             <span className="ls-online">
               <Users aria-hidden="true" />
@@ -699,6 +709,13 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
                   </span>
                 </span>
               )}
+              {/* The list and its To do / Done filters have the quizzes too, so the count says it leaves them out. */}
+              {quizCount === 0 ? null : (
+                <span className="ls-lessons ln-faint">
+                  <CircleHelp aria-hidden="true" />
+                  {fill(SH.quizNotCounted, { quizzes })}
+                </span>
+              )}
               {signedIn ? (
                 <button type="button" className="ln-btn ln-btn-sm ls-share" onClick={() => void share()}>
                   <Share aria-hidden="true" />
@@ -723,7 +740,7 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
       ) : (
         <section className="ln-card ls-next" aria-labelledby={`${id}-next`}>
           <span className={`ls-next-ic ${next.kind === "lesson" ? "ls-k-lesson" : "ls-k-problem"}`} aria-hidden="true">
-            {next.kind === "lesson" ? <BookOpen /> : <CodeXml />}
+            {next.kind === "lesson" ? <BookOpen /> : isQuiz(next) ? <CircleHelp /> : <CodeXml />}
           </span>
           <div className="ln-grow ls-next-text">
             <p className="ln-eyebrow" id={`${id}-next`}>
@@ -731,12 +748,11 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
             </p>
             <b className="ls-next-title">{next.title}</b>
             <span className="ln-faint">
-              {next.kind === "lesson" ? SH.lesson : SH.problem}
-              {next.tier === null ? "" : ` · ${levelOf.get(next.tier)?.label ?? ""}`} · {fill(SH.minutes, { n: next.estMinutes })}
+              {[kindWord(next), next.tier === null ? undefined : levelOf.get(next.tier)?.label, fill(SH.minutes, { n: next.estMinutes })].filter((x) => x !== undefined && x !== "").join(" · ")}
             </span>
           </div>
           <ScreenLink to={openPath(next)} className="ln-btn ln-btn-pri">
-            {next.kind === "lesson" ? SH.nextLesson : SH.nextProblem}
+            {next.kind === "lesson" ? SH.nextLesson : isQuiz(next) ? SH.nextQuiz : SH.nextProblem}
             <ArrowRight aria-hidden="true" />
           </ScreenLink>
         </section>
@@ -827,12 +843,17 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
                         {section.title}
                       </span>
                       {complete ? <span className="ln-badge ln-tone-tick">{SH.sectionDone}</span> : null}
-                      <span className="ls-num ln-faint">
-                        {section.done} / {section.total}
-                      </span>
+                      {/* A section of quizzes alone has nothing to count. */}
+                      {section.total === 0 ? null : (
+                        <span className="ls-num ln-faint">
+                          {section.done} / {section.total}
+                        </span>
+                      )}
                     </button>
                   </h2>
-                  <Meter className="ls-mod-meter" label={fill(SH.sectionProgress, { title: section.title, done: section.done, total: section.total })} value={section.done} max={Math.max(1, section.total)} size="thin" tone={complete ? "tick" : "pen"} />
+                  {section.total === 0 ? null : (
+                    <Meter className="ls-mod-meter" label={fill(SH.sectionProgress, { title: section.title, done: section.done, total: section.total })} value={section.done} max={section.total} size="thin" tone={complete ? "tick" : "pen"} />
+                  )}
                   {isOpen ? (
                     <div className={`ls-panel${long ? " ls-long" : ""}`} id={panel} {...(long ? { style: { "--ls-rows": rows.reduce((n, x) => n + x.length, 0) } as CSSProperties } : {})}>
                       {section.subsections.map((sub, k) => {
@@ -844,9 +865,11 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
                             {oneLevel ? null : (
                               <h3 className="ls-sub-h" id={subId}>
                                 <span className="ln-grow">{sub.title}</span>
-                                <span className="ls-num ln-faint">
-                                  {sub.done} / {sub.total}
-                                </span>
+                                {sub.total === 0 ? null : (
+                                  <span className="ls-num ln-faint">
+                                    {sub.done} / {sub.total}
+                                  </span>
+                                )}
                               </h3>
                             )}
                             <div className="ls-scroll" role="region" aria-labelledby={oneLevel ? `${panel}-h` : subId} tabIndex={0}>
@@ -956,7 +979,7 @@ function Row({
         )}
       </td>
       <th scope="row" className="ls-c-title">
-        <span className={`ls-kind ${item.kind === "lesson" ? "ls-k-lesson" : "ls-k-problem"}`}>{item.kind === "lesson" ? SH.lesson : SH.problem}</span>
+        <span className={`ls-kind ${item.kind === "lesson" ? "ls-k-lesson" : "ls-k-problem"}`}>{kindWord(item)}</span>
         <ScreenLink to={to} className="ls-link">
           {item.title}
         </ScreenLink>

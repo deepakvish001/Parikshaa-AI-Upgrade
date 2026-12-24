@@ -218,6 +218,7 @@ export function chapterPlaces(stages: readonly CourseStageDef[]): ReadonlyMap<st
 const isDone = (item: TrackItem) => item.status === "done";
 /** A code problem (an older server sends no languages: taken as one). An MCQ is a quiz, never a problem (owner, 17 Dec 2026). */
 export const isCodeProblem = (item: Pick<TrackItem, "kind" | "languages">): boolean => item.kind === "problem" && (item.languages === undefined || item.languages.length > 0);
+export const isQuiz = (item: Pick<TrackItem, "kind" | "languages">): boolean => item.kind === "problem" && !isCodeProblem(item);
 /** What a done-of-total counts: lessons and code problems; an MCQ item shows, but does not count. The course's ring and a lesson's contents count alike. */
 export const countsToward = (item: Pick<TrackItem, "kind" | "languages">): boolean => item.kind === "lesson" || isCodeProblem(item);
 const count = (items: readonly TrackItem[]) => {
