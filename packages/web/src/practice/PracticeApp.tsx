@@ -34,6 +34,7 @@ import { approachesOf } from "./editorial.ts";
 import { isPracticeContestPage } from "./contest-path.ts";
 import { DifficultyPill, Link, messageOf, SignInNeeded, useWhen, Who, type Context, type Nav } from "./parts.tsx";
 import { navWord } from "./prep-nav.ts";
+import { FORGOT, resetOffer } from "../learn/reset-link.ts";
 
 // The prep pages come in a chunk of their own, when one is first opened.
 const prep = () => import("./PrepPages.tsx");
@@ -511,7 +512,7 @@ function Shell({ site, baseUrl, learn }: { readonly site: string; readonly baseU
             <ProgressPage {...context} learner={learner} onSignOut={() => void signOut()} onDeleted={() => void signOut()} />
           )
         ) : (
-          <AccountForm {...context} mode={route.page} next={route.next} onSignedIn={signedIn} google={options.data?.google === true} />
+          <AccountForm {...context} mode={route.page} next={route.next} onSignedIn={signedIn} google={options.data?.google === true} forgot={resetOffer(options.data)} />
         )}
         </Suspense>
       </main>
@@ -1613,11 +1614,14 @@ function AccountForm({
   next,
   onSignedIn,
   google,
+  forgot,
 }: Context & {
   readonly mode: "signin" | "signup";
   readonly next: string | undefined;
   readonly onSignedIn: (token: string, next: string | undefined) => void;
   readonly google: boolean;
+  /** What to offer someone who forgot their password (learn/reset-link.ts). */
+  readonly forgot: ReturnType<typeof resetOffer>;
 }) {
   const { t } = usePreferences();
   const [name, setName] = useState("");
@@ -1687,6 +1691,18 @@ function AccountForm({
         <button type="submit" disabled={send.isPending}>
           {mode === "signup" ? t("practice.signUp") : t("practice.signIn")}
         </button>
+        {mode === "signup" || forgot === null ? null : (
+          // The platform's words are English (owner, 16 Dec 2026), whatever language the rest of this older page is in.
+          <p className="notice switch" lang="en">
+            {forgot === "page" ? (
+              <a href={nav.href(`/${FORGOT}`)}>Forgot password?</a>
+            ) : (
+              <>
+                Forgot your password? Write to <a href={`mailto:${forgot.email}`}>{forgot.email}</a>
+              </>
+            )}
+          </p>
+        )}
         <p className="notice switch">
           {mode === "signup" ? t("practice.haveAccount") : t("practice.newHere")}{" "}
           <Link nav={nav} to={next === undefined ? other : `${other}?next=${encodeURIComponent(next)}`}>

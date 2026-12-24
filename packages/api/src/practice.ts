@@ -622,7 +622,7 @@ export class PracticeService {
     }
     if (!(await argon2Verify(learner.passwordHash, password).catch(() => false))) return null;
     const { passwordHash: _, ...safe } = learner;
-    return this.#session(safe, from);
+    return this.#session(safe, from, learner.passwordHash);
   }
 
   /** A session for a learner already proven to be who they are, by a password or a provider. */
@@ -636,10 +636,13 @@ export class PracticeService {
     this.#signIns = told;
   }
 
-  async #session(learner: Learner, from?: SignInFrom | undefined): Promise<LearnerSession> {
+  async #session(learner: Learner, from?: SignInFrom | undefined): Promise<LearnerSession>;
+  /** Null when `passwordHash`, the one just checked, is no longer the account's. */
+  async #session(learner: Learner, from: SignInFrom | undefined, passwordHash: string): Promise<LearnerSession | null>;
+  async #session(learner: Learner, from?: SignInFrom | undefined, passwordHash?: string): Promise<LearnerSession | null> {
     const token = `${SESSION_PREFIX}${randomBytes(32).toString("base64url")}`;
     const expiresAt = new Date(this.#now() + SESSION_TTL_MS);
-    await this.#store.createSession(learner.id, digest(token), expiresAt);
+    if (!(await this.#store.createSession(learner.id, digest(token), expiresAt, passwordHash))) return null;
     if (from !== undefined) await this.#signIns?.(learner, digest(token), from).catch(() => undefined);
     return { token, expiresAt: expiresAt.toISOString(), learner };
   }

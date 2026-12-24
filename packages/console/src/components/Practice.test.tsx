@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
@@ -70,6 +70,7 @@ function stub() {
       requireVerified: false,
       google: { enabled: false, clientId: null, secretSet: false },
       redirectUri: "https://exam.test/api/practice/nit-practice/auth/google/callback",
+      mail: true as boolean,
     })),
     savePracticeSignIn: vi.fn(async () => ({
       requireVerified: true,
@@ -317,6 +318,19 @@ describe("finishing the site (ROADMAP §15)", () => {
         google: { enabled: true, clientId: "id.apps.googleusercontent.com", clientSecret: "shh" },
       }),
     );
+  });
+
+  it("tells an owner whether learners can reset a forgotten password", async () => {
+    show(stub());
+    expect(await screen.findByText(/Nobody on your team can see or set a learner's password/)).toBeInTheDocument();
+    expect(screen.queryByText("Learners cannot reset a forgotten password")).toBeNull();
+    cleanup();
+    const client = stub();
+    vi.mocked(client.practiceSignIn).mockResolvedValue({ requireVerified: false, google: { enabled: false, clientId: null, secretSet: false }, redirectUri: "https://exam.test/cb", mail: false });
+    show(client);
+    expect(await screen.findByText("Learners cannot reset a forgotten password")).toBeInTheDocument();
+    expect(screen.getByText(/not set up to send email yet/)).toBeInTheDocument();
+    expect(screen.queryByText(/is emailed a link to set a new one/)).toBeNull();
   });
 
   it("shows a reviewer learners whose code is alike, side by side", async () => {

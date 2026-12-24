@@ -57,6 +57,7 @@ import { leaveDevice } from "./ide-desk.ts";
 import { LANE_ROUTE, screenById } from "./screens.ts";
 import { chooseTextLang, primeReadingOn, readingOn, setReadingOn, TEXT_MISSED, textChoice, useTextLang, type TextLang } from "./text-lang.ts";
 import { AI, D } from "./text.ts";
+import { takeResetToken } from "./reset-link.ts";
 
 /**
  * Learn v2's data (tracker row 140, K2-0): the practice site's own API client
@@ -165,6 +166,7 @@ function takeNext(site: string): string | null {
  * taken out of the address so a reload or a shared link carries none of them.
  */
 export function arrival(site: string): Arrival {
+  takeResetToken(site);
   const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
   const query = new URLSearchParams(window.location.search);
   const session = hash.get("session") || null;

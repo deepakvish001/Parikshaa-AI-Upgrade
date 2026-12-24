@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { verify as argon2Verify } from "@node-rs/argon2";
 import { deviceFamily, normalizePreferences, DEFAULT_PREFERENCES, SIGN_IN_RETENTION_DAYS, type LearnerPreferences, type OrgId, type SignInEnd, type SignInMethod } from "@parikshaa/core";
-import { EXPORT_NOT_IN_IT, exportLearner, LearnAccountStore, type Learner, type PracticeSite, type PreferencesRow } from "@parikshaa/store";
+import { EXPORT_NOT_IN_IT, exportLearner, LearnAccountStore, LearnerResetStore, type Learner, type PracticeSite, type PreferencesRow } from "@parikshaa/store";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
 import type { SignInFrom } from "./practice.js";
 import { digest, hashPassword, WeakPassword } from "./staff-auth.js";
@@ -180,9 +180,13 @@ export class LearnAccount implements LaneService {
 
   /* ---------------- hourly ---------------- */
 
-  /** Forget sign-ins past their days, and all of them on a site that no longer keeps any. */
+  /** Forget sign-ins past their days, and all of them on a site that no longer keeps any; and password links asked for over a day ago. */
   async sweep(): Promise<void> {
     const before = new Date(this.base.now() - SIGN_IN_RETENTION_DAYS * DAY_MS);
-    for (const orgId of await this.store.siteOrgs()) await this.store.forgetSignIns(orgId, (await this.#historyOn(orgId)) ? before : null);
+    const resets = new LearnerResetStore(this.base.sql);
+    for (const orgId of await this.store.siteOrgs()) {
+      await this.store.forgetSignIns(orgId, (await this.#historyOn(orgId)) ? before : null);
+      await resets.forget(orgId, new Date(this.base.now() - DAY_MS));
+    }
   }
 }

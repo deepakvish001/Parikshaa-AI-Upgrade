@@ -64,6 +64,7 @@ export * from "./learn-social-store.js";
 export * from "./learn-planner-store.js";
 export * from "./learn-space-store.js";
 export * from "./learn-account-store.js";
+export * from "./learner-reset-store.js";
 export * from "./learn-export-store.js";
 export * from "./learn-help-store.js";
 export * from "./learn-contests-store.js";

@@ -10,6 +10,7 @@ import { LEARN_APTITUDE_DATA } from "./learn-aptitude-store.js";
 import { LEARN_IDE_DATA } from "./learn-ide-store.js";
 import { LEARN_PUBLIC_DATA } from "./learn-public-store.js";
 import { LEARN_NOTICES_DATA } from "./learn-notice-store.js";
+import { LEARNER_RESET_DATA } from "./learner-reset-store.js";
 import type { SqlExecutor } from "./sql.js";
 
 /**
@@ -40,6 +41,7 @@ export const learnerDataParts = (): readonly LearnerDataPart[] => [
   LEARN_IDE_DATA,
   LEARN_PUBLIC_DATA,
   LEARN_NOTICES_DATA,
+  LEARNER_RESET_DATA,
 ];
 
 /** Every part's rows of one learner, by key, without the parts that hold none. Run in the staff scope. */

@@ -43,6 +43,7 @@ import { StarterPacks } from "./starter-packs.js";
 import { ContentUploads } from "./content-uploads.js";
 import { Sahayak } from "./sahayak.js";
 import { PracticeIdentity } from "./practice-identity.js";
+import { LearnerReset } from "./learner-reset.js";
 import { buildServer } from "./server.js";
 import { LearnSettings } from "./learn-settings.js";
 import { LearnAnnouncements } from "./learn-announcements.js";
@@ -164,6 +165,7 @@ export async function specDocument(): Promise<Record<string, unknown>> {
     media: new QuestionMedia(unusable),
     practice,
     practiceIdentity: new PracticeIdentity({ store: new PracticeStore(unusable), practice, secrets, secret: "x".repeat(40), publicUrl: "https://example.invalid" }),
+    learnerReset: new LearnerReset({ sql: unusable, practice, settings: async () => DEFAULT_LEARN_CONFIG, publicUrl: "https://example.invalid" }),
     prep: new PrepService({ practice: new PracticeStore(unusable), store: new PrepStore(unusable) }),
     starterPacks: new StarterPacks({
       practice: new PracticeStore(unusable),

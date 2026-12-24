@@ -15,6 +15,7 @@ import { ForcedConfig, LearnDataProvider, learnKey, Loading, SignedOut, SoonTag,
 import { deviceStore } from "./flag.ts";
 import { Search, Sparkles, Target } from "./icons.tsx";
 import { Placeholder } from "./placeholder.tsx";
+import { FORGOT, isRecoverPath, RESET } from "./reset-link.ts";
 import { screenOn } from "./screen-on.ts";
 import { useSignOut } from "./sign-out.tsx";
 import { lanePage } from "./lane-pages.tsx";
@@ -35,6 +36,8 @@ import "./learn.css";
 const AajBody = fromChunk(CHUNKS.aaj, (m) => m.AajBody);
 const AajRail = fromChunk(CHUNKS.aaj, (m) => m.AajRail);
 const AccountPage = fromChunk(CHUNKS.account, (m) => m.AccountPage);
+const ForgotPage = fromChunk(CHUNKS.reset, (m) => m.ForgotPage);
+const ResetPage = fromChunk(CHUNKS.reset, (m) => m.ResetPage);
 const Onboarding = fromChunk(CHUNKS.plan, (m) => m.Onboarding);
 // Revision (K2-3), on its own; lists and notes are a lane's (lane-pages.tsx).
 const Revision = fromChunk(CHUNKS.revise, (m) => m.Revision);
@@ -164,8 +167,8 @@ function useLearnTheme(): ["dark" | "light", (theme: "dark" | "light") => void] 
   return [theme, setTheme];
 }
 
-/** The pages shown without the side bar: signing in and up, and onboarding. */
-export const BARE = ["signin", "signup", "onboarding"] as const;
+/** The pages shown without the side bar: signing in and up, a forgotten password's two, and onboarding. */
+export const BARE = ["signin", "signup", FORGOT, RESET, "onboarding"] as const;
 export type BareRoute = (typeof BARE)[number];
 const isBare = (route: string | null): route is BareRoute => BARE.some((id) => id === route);
 /** A problem's workspace is a focus screen (DESIGN-SYSTEM §7): its own bar and panes, no side bar (K2-5). */
@@ -184,9 +187,10 @@ export function routeOf(site: string, pathname: string): string | null {
 /**
  * `launch` decides for tests: true the default settings (launch mode), false the full app. Left out, this device's
  * `learn_full` choice and the site's Learn settings do (launch.ts, `GET …/learn-config`). `features` turns features on
- * for a test, over `launch`'s settings.
+ * for a test, over `launch`'s settings. `older`: opened for a forgotten password alone, on a site that shows the older
+ * pages (PracticeRoot.tsx): every other address is theirs, by a load.
  */
-export function LearnApp({ site, launch, features = [] }: { readonly site: string; readonly launch?: boolean; readonly features?: readonly LearnFeatureId[] }) {
+export function LearnApp({ site, launch, features = [], older = false }: { readonly site: string; readonly launch?: boolean; readonly features?: readonly LearnFeatureId[]; readonly older?: boolean }) {
   const [forced] = useState<LearnConfig | null>(() => {
     if (launch === undefined) return learnFullOn(window.location.search, deviceStore()) ? FULL_CONFIG : null;
     const base = launch ? DEFAULT_LEARN_CONFIG : FULL_CONFIG;
@@ -195,7 +199,7 @@ export function LearnApp({ site, launch, features = [] }: { readonly site: strin
   return (
     <LearnDataProvider site={site}>
       <ForcedConfig value={forced}>
-        <Shell site={site} forced={forced} />
+        <Shell site={site} forced={forced} older={older} />
       </ForcedConfig>
     </LearnDataProvider>
   );
@@ -223,7 +227,7 @@ function FocusWorkspace({ slug, from, launch, ai, setAi }: { readonly slug: stri
   return <Workspace slug={slug} more={<MoreMenu />} back={back} ai={ai} setAi={setAi} />;
 }
 
-function Shell({ site, forced }: { readonly site: string; readonly forced: LearnConfig | null }) {
+function Shell({ site, forced, older }: { readonly site: string; readonly forced: LearnConfig | null; readonly older: boolean }) {
   const { lang, t } = useLearnLang();
   const [theme, setTheme] = useLearnTheme();
   const { signedIn, arrived, client } = useLearnData();
@@ -291,6 +295,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
   const go = useCallback(
     (id: string, replace = false) => {
       const url = `/practice/${site}/${id}`;
+      if (older && !isRecoverPath(site, url)) return window.location.assign(id === "aaj" ? `/practice/${site}/home` : url);
       const was = routeOf(site, window.location.pathname);
       // With its sheet and course: a lesson read in a course (`?course=`) is gone back to in that course; the staff flags stay behind.
       // Not from a problem nor its editorial: the workspace's "back" skips the editorial a learner went to and came back from.
@@ -304,7 +309,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
       setPath(window.location.pathname);
       window.scrollTo(0, 0);
     },
-    [site],
+    [site, older],
   );
   useEffect(() => {
     const back = () => {
@@ -450,7 +455,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
           <main id="ln-main" ref={main} tabIndex={-1} className="ln-bare-main">
             {noticeLine}
             <Broken at={path}>
-              <Suspense fallback={<Loading />}>{route === "onboarding" ? <Onboarding /> : <AccountPage mode={route} />}</Suspense>
+              <Suspense fallback={<Loading />}>{route === "onboarding" ? <Onboarding /> : route === FORGOT ? <ForgotPage /> : route === RESET ? <ResetPage /> : <AccountPage mode={route} />}</Suspense>
             </Broken>
           </main>
         </div>

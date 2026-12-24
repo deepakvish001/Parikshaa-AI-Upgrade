@@ -70,6 +70,19 @@ describe("a contest's brief", () => {
     expect(api.calls.filter((c) => c.path.endsWith(`/${SLUG}`)).at(-1)?.auth).toBe("Bearer pl_new");
   });
 
+  it("offers a forgotten password on signing in: Learn's page while the server sends mail, else the help address", async () => {
+    const options = (more: object) => ({ [BRIEF]: () => ({ body: brief() }), [`GET /practice/${SITE}/sign-in-options`]: () => ({ body: { google: false, requireVerified: true, ...more } }) });
+    fakeApi(options({ passwordReset: true, helpEmail: null }));
+    const first = renderApp();
+    expect(await screen.findByRole("link", { name: "Forgot password?" })).toHaveAttribute("href", `/practice/${SITE}/forgot-password`);
+    await userEvent.click(screen.getByRole("radio", { name: "Create account" }));
+    expect(screen.queryByRole("link", { name: "Forgot password?" })).not.toBeInTheDocument();
+    first.unmount();
+    fakeApi(options({ passwordReset: false, helpEmail: "help@nit.test" }));
+    renderApp();
+    expect(await screen.findByRole("link", { name: "help@nit.test" })).toHaveAttribute("href", "mailto:help@nit.test");
+  });
+
   it("keeps this page before Google's sign-in, so it comes back here", async () => {
     fakeApi({ [BRIEF]: () => ({ body: brief() }) });
     const assign = vi.fn();
