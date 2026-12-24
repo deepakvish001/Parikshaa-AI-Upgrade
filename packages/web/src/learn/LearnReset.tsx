@@ -36,7 +36,7 @@ export const R = {
   badEmail: ["Check the email address."],
   askMany: ["Too many links asked for. If one came, use the newest; otherwise wait a while and ask again."],
   newTitle: ["Set a new password."],
-  newSub: ["You are signed in with it at once, and signed out on every other device."],
+  newSub: ["Saving it signs you in here, and out on every other device."],
   password: ["New password"],
   show: ["Show the password"],
   save: ["Save the new password"],
