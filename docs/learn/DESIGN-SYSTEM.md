@@ -249,7 +249,8 @@ Dhaancha TUF-STUDY-DEC §5, §8 aur §13 jaisa; shabd, rang aur drawing hamare. 
 ### 8d. Bahar ke pages (landing, blog, pricing, hall of fame, legal; 24 Dec 2026)
 
 Server ka HTML (`api/src/public-html.ts`), bina script. Rang `public-style.ts` me, yahin ke tokens se (test pakadta hai); font wahi
-woff2 files (`public-fonts.ts`, `/site/-/fonts/…`), saath me same chaudai ka stand-in, isliye kuch khisakta nahi.
+woff2 files (`public-fonts.ts`, `/site/-/fonts/…`), `font-display: optional`: font time par aaya to wahi, warna us view me same chaudai ka stand-in
+rehta hai aur agle page par font cache se aata hai. Beech me kabhi badalta nahi (`swap` nahi), isliye kuch khisakta nahi.
 
 - **Hero:** 900 px se do column; daayein asli dry run (`public-scene.ts`): program ke apne kadam se bana, ek baar chalta (5 s se kam),
   aakhri kadam par rukta. Reduced motion par seedha aakhri kadam. Lit line `--marker-soft` + 3 px `--marker`.

@@ -2,7 +2,7 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 import { hashPassword } from "@parikshaa/api/passwords";
 import { seedPrepOrganisation } from "../src/database.js";
 import { hallStories } from "../src/hall-stories.js";
-import { turnOnTwoStep } from "../tests/support.js";
+import { turnOnTwoStep, visitAgain } from "../tests/support.js";
 import { setupOnce } from "./setup-once.js";
 import { expectWhole } from "./whole.js";
 
@@ -56,7 +56,8 @@ for (const width of [1440, 390])
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ colorScheme: scheme });
       for (const [site, path, name] of [[SITE, "", "landing"], [SITE, "/blog", "blog"], [SITE, "/pricing", "pricing"], [SITE, "/hall-of-fame", "hall-of-fame"], [SELLS, "/pricing", "pricing-plans"]] as const) {
-        await page.goto(`/site/${site}${path}`);
+        // Its fonts come from the cache: whether a first visit has them in time is a race, and no image may hang on it.
+        await visitAgain(page, `/site/${site}${path}`);
         await shot(page, `public-${name}-${width}-${scheme}`);
       }
     });
