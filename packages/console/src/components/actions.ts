@@ -188,6 +188,10 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   // ---- Lane C ----
   "learn.planner_saved": "changed the plan templates",
   // ---- Lane D ----
+  "learn.space_settings_saved": "changed Learn's profile, lists, companies and experiences pages",
+  "learn.space_recipes_saved": "changed the smart lists learners may start from",
+  "learn.profile_hidden": "hid a learner's open profile",
+  "learn.profile_shown": "showed a learner's open profile again",
   // ---- Lane E ----
   "learn.report_updated": "moved a learner's report on",
   "learn.report_replied": "answered a learner's report",

@@ -232,7 +232,7 @@ for (const scheme of ["light", "dark"] as const) {
         ["Site settings", []],
         ["Content", ["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Plan templates", "Aptitude and quizzes", "Landing and blog"]],
         ["Commerce", ["Plus", "Coin store", "Rewards", "Referral"]],
-        ["Community", ["Companies", "Experiences", "Discussion", "Badges and streaks", "Hall of fame"]],
+        ["Community", ["Companies", "Experiences", "Discussion", "Badges and streaks", "Lists and profiles", "Hall of fame"]],
         ["Practice contests", []],
         ["Learners", ["Learners", "Reports", "Help pages"]],
       ] as const) {
