@@ -1,9 +1,9 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_LEARN_CONFIG, type OrgId } from "@parikshaa/core";
-import { IdentityStore, InvitationStore, LedgerStore, OutboxStore, pgliteExecutor } from "@parikshaa/store";
+import { IdentityStore, InvitationStore, LearnerResetStore, LedgerStore, OutboxStore, pgliteExecutor } from "@parikshaa/store";
 import { DeliveryWorker, OutboxLog, type EmailMessage, type Mailer } from "./delivery.js";
 import type { LearnLanes } from "./learn-lanes.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
@@ -24,21 +24,19 @@ let mail: OutboxLog;
 let worker: DeliveryWorker;
 let clock: number;
 let lines: string[];
-/** What an ask waited, and what the database "took" before it did. */
+/** What each ask waited. */
 let waits: number[];
-let took: () => number;
 
 async function start(mailer: Mailer | null): Promise<void> {
   db = await freshDatabase();
   const sql = pgliteExecutor(db);
   lines = [];
   waits = [];
-  took = () => 0;
   const wired = await wire(sql, {
     client: {} as unknown as Anthropic,
     ...(mailer === null ? {} : { mailer }),
     now: () => clock,
-    learnerReset: { clock: () => took(), pause: async (ms) => void waits.push(ms) },
+    learnerReset: { pause: async (ms) => void waits.push(ms) },
     server: { log: { level: "trace", stream: { write: (line: string) => void lines.push(line) } } },
   });
   ({ app, learnLanes: lanes } = wired);
@@ -61,6 +59,7 @@ beforeEach(async () => {
   await start(mail);
 }, 120_000);
 afterEach(async () => {
+  vi.restoreAllMocks();
   await app.close();
   await db.close();
 });
@@ -124,21 +123,48 @@ describe("a learner's forgotten password", () => {
     await signUp();
     await signUp("gone@example.com").then((t) => ok("DELETE", t, `${S}/me`));
     const answers = [];
-    for (const [email, ms] of [[ASHA, 31], ["nobody@example.com", 3], ["gone@example.com", 5]] as const) {
-      let n = 0;
-      took = () => (n++ === 0 ? 0 : ms);
+    for (const email of [ASHA, "nobody@example.com", "gone@example.com"]) {
       const res = await ask(email);
-      answers.push([res.statusCode, res.payload, ms + waits.at(-1)!]);
+      answers.push([res.statusCode, res.payload, waits.at(-1)]);
     }
-    expect(new Set(answers.map((a) => JSON.stringify(a))).size).toBe(1);
-    expect(answers[0]).toEqual([202, '{"ok":true}', 400]);
-    // Slower than that moves to the next step, never to a time of its own.
-    let n = 0;
-    took = () => (n++ === 0 ? 0 : 401);
-    await ask("nobody@example.com");
-    expect(401 + waits.at(-1)!).toBe(800);
+    expect(answers).toEqual(Array.from({ length: 3 }, () => [202, '{"ok":true}', 400]));
     await worker.tick();
     expect(mails().map((m) => m.to)).toEqual([ASHA]);
+  });
+
+  it("answers at its time however long an account's writes take, and says when they failed in time", async () => {
+    await signUp();
+    const slow = vi.spyOn(LearnerResetStore.prototype, "request");
+    let fail!: (error: Error) => void;
+    slow.mockImplementation(() => new Promise((_, reject) => (fail = reject)));
+    // The database has not answered, and the learner has: with the answer and the wait of an address without an account.
+    const late = await ask();
+    expect([late.statusCode, late.payload, waits.at(-1)]).toEqual([202, '{"ok":true}', 400]);
+    fail(new Error(`no room for ${ASHA}`));
+    await vi.waitFor(() => expect(lines.join("")).toContain("a link asked for was not written (Error)"));
+    expect(lines.join("")).not.toContain(ASHA);
+    slow.mockRejectedValue(new Error("the database is down"));
+    expect((await ask()).statusCode).toBe(500);
+    slow.mockRestore();
+    expect((await ask("a\u0000b@example.com")).statusCode).toBe(422);
+  });
+
+  it("a mailbox is not filled by asking all day, nor its learner shut out by it", async () => {
+    await signUp();
+    const sent: number[] = [];
+    for (let minute = 0; minute < 24 * 60; minute += 21) {
+      const before = mails().length;
+      expect((await ask(ASHA, `10.4.${minute / 21}.1`)).statusCode).toBe(202);
+      await worker.tick();
+      if (mails().length > before) sent.push(minute);
+      clock += 21 * MIN;
+    }
+    expect(sent).toEqual([0, 21, 42, 63, 84, 105, 294, 483, 672, 861, 1050, 1239, 1428]);
+    // An ask that is not mailed ends nothing: the newest link works for its hour.
+    expect((await ask()).statusCode).toBe(202);
+    await worker.tick();
+    expect(mails()).toHaveLength(sent.length);
+    expect((await use(tokenIn(mails().at(-1)!))).statusCode).toBe(200);
   });
 
   it("keeps only the token's hash, makes the token when the mail goes, and writes it in no log", async () => {

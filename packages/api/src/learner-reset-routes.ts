@@ -33,7 +33,7 @@ export function registerLearnerResetRoutes(routes: LaneRoutes, deps: { readonly 
       schema: {
         tags: LANE_PRACTICE,
         summary: "Email a learner a link to set a new password",
-        description: `Answers 202 for every address, after the same time, whether or not it has an account here. The link works once, for ${LEARNER_RESET_MINUTES} minutes; a new one ends the older. 3 at once for one address, then one in 20 minutes; 20 at once from one network, then 2 a minute. 503 \`mail_off\` for everyone while this server sends no mail (\`passwordReset\` of the sign-in options says so).`,
+        description: `Answers 202 for every address, after the same time, whether or not it has an account here. The link works once, for ${LEARNER_RESET_MINUTES} minutes; a new one ends the older. 3 at once for one address, then one in 20 minutes; 20 at once from one network, then 2 a minute. An account is mailed 6 links in a day at most, then one in 3 hours, and the answer does not say so. 503 \`mail_off\` for everyone while this server sends no mail (\`passwordReset\` of the sign-in options says so).`,
         security: LANE_OPEN,
         params: laneSite,
         body: z.object({ email: z.string().min(3).max(200) }),

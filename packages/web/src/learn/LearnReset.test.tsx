@@ -165,6 +165,8 @@ describe("the link from the mail", () => {
     api.routes["POST /practice/demo/password-reset/confirm"] = () => ({ status: 410, body: { error: "dead_link" } });
     await userEvent.click(screen.getByRole("button", { name: en(R.save) }));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(en(R.dead)));
+    // The form is gone, and the focus with it unless it is moved.
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
     expect(resetToken()).toBeNull();
     expect(localStorage.getItem(SESSION)).toBeNull();
     // A newer link opened in this tab changes only the fragment.
@@ -175,6 +177,16 @@ describe("the link from the mail", () => {
     expect(await screen.findByLabelText(en(R.password))).toHaveValue("");
     expect(window.location.hash).toBe("");
     expect(resetToken()).toBe("e".repeat(64));
+  });
+
+  it("a link cut short by the mail program is a dead one, not a fault to try again", async () => {
+    api.routes["POST /practice/demo/password-reset/confirm"] = () => ({ status: 400, body: { error: "invalid_request" } });
+    at("/reset-password#token=ab12");
+    renderLearn();
+    await userEvent.type(await screen.findByLabelText(en(R.password)), "a brand new password");
+    await userEvent.click(screen.getByRole("button", { name: en(R.save) }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(en(R.dead));
+    expect(screen.getByRole("link", { name: en(R.again) })).toBeInTheDocument();
   });
 
   it("opened without a link, says to open it from the mail", async () => {
