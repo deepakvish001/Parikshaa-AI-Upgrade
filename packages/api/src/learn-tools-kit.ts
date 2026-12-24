@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { TEXT_LANGUAGES, TOOLS_LIMITS, topicTextProblems, type OrgId } from "@parikshaa/core";
-import { practiceStaff, type SetDraft, type TopicDraft } from "@parikshaa/store";
+import { RESERVED_TOPICS, TEXT_LANGUAGES, TOOLS_LIMITS, topicTextProblems, type OrgId, type TextLanguage } from "@parikshaa/core";
+import { practiceStaff, type SetDraft, type SetRow, type TopicDraft } from "@parikshaa/store";
 import type { LearnAptitude } from "./learn-aptitude.js";
 import type { Actor } from "./staff-auth.js";
 
@@ -57,9 +57,9 @@ export const practiceToolsKit = z.strictObject({
         slug,
         section: z.string().regex(/^[a-z0-9][a-z0-9-]{0,40}$/),
         textLanguage: z.enum(TEXT_LANGUAGES).default("en"),
-        videoUrl: z.union([z.literal(""), z.url({ protocol: /^https$/ }).max(500)]).default(""),
+        videoUrl: z.union([z.literal(""), z.url({ protocol: /^https$/ }).max(500)]).optional().describe("Left out: the video the topic has stays; \"\" takes it away."),
         text: topicText.describe("In the topic's own language."),
-        otherText: topicText.optional().describe("In the other language."),
+        otherText: topicText.optional().describe("In the other language. Left out: what the topic has in it stays."),
         sets: z.array(z.strictObject({ number: z.number().int().min(1).max(L.sets), minutes, ...kitPaper })).max(L.sets).default([]),
         mocks: z.array(z.strictObject({ number: z.number().int().min(1).max(L.mocks), minutes, ...kitPaper })).max(L.mocks).default([]),
       }),
@@ -87,6 +87,7 @@ export function readKit(value: unknown): { readonly kit: PracticeToolsKit | null
     for (const q of questions) if (typeof q !== "string" && q.negative > q.marks) problems.push(`${where}: ${q.slug} takes away more than its marks`);
   };
   for (const t of kit.topics) {
+    if (RESERVED_TOPICS.includes(t.slug)) problems.push(`${t.slug}: a page of its own under Aptitude has this address; choose another`);
     problems.push(...topicTextProblems(t.text, `${t.slug}: `), ...(t.otherText === undefined ? [] : topicTextProblems(t.otherText, `${t.slug}, other language: `)));
     for (const [kind, sets] of [["set", t.sets], ["mock", t.mocks]] as const) {
       problems.push(...twice(sets.map((s) => String(s.number))).map((n) => `${t.slug}: ${kind} ${n} is there twice`));
@@ -110,7 +111,10 @@ export interface KitReport {
   readonly written: boolean;
 }
 
-/** Check a kit against the site and, unless `dryRun`, write it. Sent twice, it changes the same rows again. */
+/**
+ * Check a kit against the site and, unless `dryRun`, write it: all of it or, when a step is refused, none. Sent twice, it
+ * changes the same rows again. A language the file does not have stays as it is on the site.
+ */
 export async function importKit(lane: LearnAptitude, actor: Actor, value: unknown, dryRun: boolean): Promise<KitReport> {
   const { kit, problems: own } = readKit(value);
   if (kit === null) return { problems: own, makes: [], changes: [], written: false };
@@ -132,35 +136,49 @@ export async function importKit(lane: LearnAptitude, actor: Actor, value: unknow
 
   const makes: string[] = [];
   const changes: string[] = [];
+  const refusal = lane.mayShow(actor);
+  const note = (name: string, there: { readonly published: boolean } | undefined) => {
+    (there === undefined ? makes : changes).push(name);
+    // Said now, with the rest of what is wrong, and not half-way through writing.
+    if (there?.published === true && refusal !== null) problems.push(`${name} is shown to learners. ${refusal.message}`);
+  };
   const topicOf = (s: string) => topics.find((t) => t.slug === s);
   const setOf = (topicId: string | undefined, kind: string, number: number) => sets.find((s) => topicId !== undefined && s.topicId === topicId && s.kind === kind && s.number === number);
   for (const t of kit.topics) {
     const there = topicOf(t.slug);
-    (there === undefined ? makes : changes).push(`topic ${t.slug}`);
-    for (const [kind, list] of [["set", t.sets], ["mock", t.mocks]] as const) for (const s of list) (setOf(there?.id, kind, s.number) === undefined ? makes : changes).push(`${t.slug} ${kind} ${s.number}`);
+    note(`topic ${t.slug}`, there);
+    for (const [kind, list] of [["set", t.sets], ["mock", t.mocks]] as const) for (const s of list) note(`${t.slug} ${kind} ${s.number}`, setOf(there?.id, kind, s.number));
   }
   const quizOf = (q: PracticeToolsKit["quizzes"][number]) => sets.find((s) => s.kind === q.kind && s.afterLesson === q.afterLesson);
-  for (const q of kit.quizzes) (quizOf(q) === undefined ? makes : changes).push(`${q.kind === "module_quiz" ? "module" : "topic"} quiz after ${q.afterLesson}`);
+  for (const q of kit.quizzes) note(`${q.kind === "module_quiz" ? "module" : "topic"} quiz after ${q.afterLesson}`, quizOf(q));
   if (dryRun || problems.length > 0) return { problems, makes, changes, written: false };
 
   const paperOf = (s: { questions: readonly z.infer<typeof kitQuestion>[] }) => s.questions.map((q) => ({ problemId: bySlug.get(slugOf(q))!.id, marks: typeof q === "string" ? 1 : q.marks, negative: typeof q === "string" ? 0 : q.negative }));
   type Paper = Omit<PracticeToolsKit["topics"][number]["sets"][number], "number" | "minutes"> & { readonly minutes: number | null };
-  const save = async (place: Pick<SetDraft, "kind" | "topicId" | "number" | "afterLesson" | "textLanguage">, s: Paper, there: { readonly id: string; readonly version: number; readonly published: boolean } | undefined, title: string) => {
-    const other = place.textLanguage === "en" ? "hi-Latn" : "en";
-    await lane.saveSet(
-      actor, there?.id ?? null,
-      { ...place, title: s.title ?? title, summary: s.summary, translations: s.hinglish === undefined ? {} : { [other]: s.hinglish }, minutes: s.minutes, passPercent: s.passPercent, shuffle: s.shuffle, instructions: s.instructions, published: there?.published ?? false, items: paperOf(s) },
-      there?.version ?? 0,
-    );
+  const other = (lang: TextLanguage): TextLanguage => (lang === "en" ? "hi-Latn" : "en");
+  /** A set's words in the other language: the file's over what is there, whichever of the two the set was first written in. */
+  const translated = (lang: TextLanguage, s: Paper, there: SetRow | undefined): SetDraft["translations"] => {
+    const kept = there === undefined ? undefined : there.textLanguage === lang ? there.translations[other(lang)] : { title: there.title, summary: there.summary };
+    const words = { ...kept, ...s.hinglish };
+    return Object.keys(words).length === 0 ? {} : { [other(lang)]: words };
   };
-  for (const t of kit.topics) {
-    const there = topicOf(t.slug);
-    const words: TopicDraft["words"] = { [t.textLanguage]: t.text, ...(t.otherText === undefined ? {} : { [t.textLanguage === "en" ? "hi-Latn" : "en"]: t.otherText }) };
-    const topic = await lane.saveTopic(actor, there?.id ?? null, { slug: t.slug, section: t.section, textLanguage: t.textLanguage, videoUrl: t.videoUrl, published: there?.published ?? false, words }, there?.version ?? 0);
-    for (const [kind, list] of [["set", t.sets], ["mock", t.mocks]] as const) {
-      for (const s of list) await save({ kind, topicId: topic.id, number: s.number, afterLesson: null, textLanguage: t.textLanguage }, s, setOf(there?.id, kind, s.number), kind === "set" ? `Set ${s.number}` : `Mock test ${s.number}`);
+  await lane.atOnce(orgId, async (all) => {
+    const save = (place: Pick<SetDraft, "kind" | "topicId" | "number" | "afterLesson" | "textLanguage">, s: Paper, there: SetRow | undefined, title: string) =>
+      all.saveSet(
+        actor, there?.id ?? null,
+        { ...place, title: s.title ?? title, summary: s.summary, translations: translated(place.textLanguage, s, there), minutes: s.minutes, passPercent: s.passPercent, shuffle: s.shuffle, instructions: s.instructions, published: there?.published ?? false, items: paperOf(s) },
+        there?.version ?? 0,
+      );
+    for (const t of kit.topics) {
+      const there = topicOf(t.slug);
+      const kept = there === undefined ? {} : (await all.staffTopic(orgId, there.id)).words;
+      const words: TopicDraft["words"] = { ...kept, [t.textLanguage]: t.text, ...(t.otherText === undefined ? {} : { [other(t.textLanguage)]: t.otherText }) };
+      const topic = await all.saveTopic(actor, there?.id ?? null, { slug: t.slug, section: t.section, textLanguage: t.textLanguage, videoUrl: t.videoUrl ?? there?.videoUrl ?? "", published: there?.published ?? false, words }, there?.version ?? 0);
+      for (const [kind, list] of [["set", t.sets], ["mock", t.mocks]] as const) {
+        for (const s of list) await save({ kind, topicId: topic.id, number: s.number, afterLesson: null, textLanguage: t.textLanguage }, s, setOf(there?.id, kind, s.number), kind === "set" ? `Set ${s.number}` : `Mock test ${s.number}`);
+      }
     }
-  }
-  for (const q of kit.quizzes) await save({ kind: q.kind, topicId: null, number: null, afterLesson: q.afterLesson, textLanguage: "en" }, q, quizOf(q), q.title);
+    for (const q of kit.quizzes) await save({ kind: q.kind, topicId: null, number: null, afterLesson: q.afterLesson, textLanguage: "en" }, q, quizOf(q), q.title);
+  });
   return { problems: [], makes, changes, written: true };
 }

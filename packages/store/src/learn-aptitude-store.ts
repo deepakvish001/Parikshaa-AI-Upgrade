@@ -105,7 +105,10 @@ export interface StandingRow {
   readonly setId: string;
   readonly open: boolean;
   readonly taken: number;
+  /** Percent. Null while `held`. */
   readonly best: number | null;
+  /** One handed in asks a question of a contest running now: how it went waits until the contest ends. */
+  readonly held: boolean;
 }
 
 /** A question as the console's builder lists it. */
@@ -170,6 +173,9 @@ const toAttempt = (r: AttemptSql): AttemptRow => ({
   submittedAt: isoOrNull(r.submitted_at), score: num(r.score), maxScore: num(r.max_score), marked: r.marked === null ? null : json(r.marked),
 });
 
+/** An attempt's paper asks one of the questions in `$3`. */
+const ASKS = `EXISTS (SELECT 1 FROM jsonb_array_elements(paper) p WHERE p->>'problemId' = ANY($3::text[]))`;
+
 const codeOf = (error: unknown): string | undefined => (error as { code?: string }).code;
 /** Postgres' own refusals in our words: a unique address or number, a row that something still names. */
 async function named<T>(run: () => Promise<T>, taken: string, inUse = "Learners have results in it: hide it instead"): Promise<T> {
@@ -199,7 +205,8 @@ export class LearnAptitudeStore {
   /* ---- settings ---- */
 
   async settings(orgId: OrgId): Promise<{ readonly config: unknown; readonly version: number; readonly updatedBy: string; readonly updatedAt: string } | null> {
-    const [row] = await learnScoped(this.sql, practiceLearner(orgId, null), (tx) =>
+    // The staff scope, so an import may read them inside its own transaction; every site's visitors read these anyway.
+    const [row] = await this.#staff(orgId, (tx) =>
       tx.query<{ config: unknown; version: number; updated_by: string; updated_at: string | Date }>(`SELECT config, version, updated_by, updated_at FROM learn_tool_settings WHERE org_id = $1`, [orgId]),
     );
     return row === undefined ? null : { config: json(row.config), version: row.version, updatedBy: row.updated_by, updatedAt: iso(row.updated_at) };
@@ -432,26 +439,28 @@ export class LearnAptitudeStore {
 
   /* ---- attempts, in the learner's own scope ---- */
 
-  /** Where a learner stands with each of these sets (every set when left out). `best`: percent. */
-  async standings(orgId: OrgId, learnerId: string, setIds?: readonly string[]): Promise<ReadonlyMap<string, StandingRow>> {
+  /** Where a learner stands with each of these sets (every set when left out). `live`: the questions of contests running now. */
+  async standings(orgId: OrgId, learnerId: string, setIds?: readonly string[], live: ReadonlySet<string> = new Set()): Promise<ReadonlyMap<string, StandingRow>> {
     const rows = await learnScoped(this.sql, practiceLearner(orgId, learnerId), (tx) =>
-      tx.query<{ set_id: string; open: boolean; taken: string; best: string | null }>(
-        `SELECT set_id, bool_or(submitted_at IS NULL) AS open, count(submitted_at) AS taken, floor(max(100 * score / nullif(max_score, 0))) AS best
-           FROM learn_set_attempts WHERE org_id = $1 AND learner_id = $2 ${setIds === undefined ? "" : "AND set_id = ANY($3::text[])"} GROUP BY set_id`,
-        [orgId, learnerId, ...(setIds === undefined ? [] : [[...setIds]])],
+      tx.query<{ set_id: string; open: boolean; taken: string; best: string | null; held: boolean }>(
+        `SELECT set_id, bool_or(submitted_at IS NULL) AS open, count(submitted_at) AS taken, floor(max(100 * score / nullif(max_score, 0))) AS best, bool_or(submitted_at IS NOT NULL AND ${ASKS}) AS held
+           FROM learn_set_attempts WHERE org_id = $1 AND learner_id = $2 ${setIds === undefined ? "" : "AND set_id = ANY($4::text[])"} GROUP BY set_id`,
+        [orgId, learnerId, [...live], ...(setIds === undefined ? [] : [[...setIds]])],
       ),
     );
-    return new Map(rows.map((r) => [r.set_id, { setId: r.set_id, open: r.open, taken: Number(r.taken), best: num(r.best) }]));
+    return new Map(rows.map((r) => [r.set_id, { setId: r.set_id, open: r.open, taken: Number(r.taken), best: r.held ? null : num(r.best), held: r.held }]));
   }
 
-  async attempts(orgId: OrgId, learnerId: string, setId: string, limit = 10) {
+  /** The last ones handed in; a score is null while a question of its paper is in `live`. */
+  async attempts(orgId: OrgId, learnerId: string, setId: string, live: ReadonlySet<string> = new Set(), limit = 10) {
     const rows = await learnScoped(this.sql, practiceLearner(orgId, learnerId), (tx) =>
-      tx.query<{ id: string; score: string; max_score: string; submitted_at: string | Date }>(
-        `SELECT id, score, max_score, submitted_at FROM learn_set_attempts WHERE org_id = $1 AND learner_id = $2 AND set_id = $3 AND submitted_at IS NOT NULL ORDER BY submitted_at DESC, id LIMIT $4`,
-        [orgId, learnerId, setId, limit],
+      tx.query<{ id: string; score: string | null; max_score: string; submitted_at: string | Date }>(
+        `SELECT id, CASE WHEN ${ASKS} THEN NULL ELSE score END AS score, max_score, submitted_at
+           FROM learn_set_attempts WHERE org_id = $1 AND learner_id = $2 AND set_id = $4 AND submitted_at IS NOT NULL ORDER BY learn_set_attempts.submitted_at DESC, id LIMIT $5`,
+        [orgId, learnerId, [...live], setId, limit],
       ),
     );
-    return rows.map((r) => ({ id: r.id, score: Number(r.score), maxScore: Number(r.max_score), submittedAt: iso(r.submitted_at) }));
+    return rows.map((r) => ({ id: r.id, score: num(r.score), maxScore: Number(r.max_score), submittedAt: iso(r.submitted_at) }));
   }
 
   async attempt(orgId: OrgId, learnerId: string, id: string): Promise<AttemptRow | null> {
@@ -502,18 +511,23 @@ export class LearnAptitudeStore {
     return rows.length > 0;
   }
 
-  /** Hand in, once: marked from the answers the row holds under its lock. Handed in already: as it was marked then. */
-  async submit(orgId: OrgId, learnerId: string, id: string, mark: (answers: Answers) => SetMark, at: Date): Promise<AttemptRow | null> {
+  /**
+   * Hand in, once: marked from the answers the row holds under its lock. Handed in already: as it was marked then.
+   * `last`: answers that came with it, kept if still in time; under the same lock, so a slower save cannot come between.
+   */
+  async submit(orgId: OrgId, learnerId: string, id: string, mark: (answers: Answers) => SetMark, at: Date, last: { readonly answers: Answers; readonly graceMs: number } = { answers: {}, graceMs: 0 }): Promise<AttemptRow | null> {
     return learnScoped(this.sql, practiceLearner(orgId, learnerId), async (tx) => {
       const [row] = await tx.query<AttemptSql>(`SELECT ${ATTEMPT} FROM learn_set_attempts WHERE org_id = $1 AND learner_id = $2 AND id = $3 FOR UPDATE`, [orgId, learnerId, id]);
       if (row === undefined) return null;
       const was = toAttempt(row);
       if (was.submittedAt !== null) return was;
-      const result = mark(was.answers);
+      const inTime = was.endsAt === null || at.getTime() <= Date.parse(was.endsAt) + last.graceMs;
+      const answers = inTime ? { ...was.answers, ...last.answers } : was.answers;
+      const result = mark(answers);
       const [saved] = await tx.query<AttemptSql>(
-        `UPDATE learn_set_attempts SET submitted_at = least($4::timestamptz, coalesce(ends_at, $4::timestamptz)), score = $5, max_score = $6, marked = $7::jsonb
+        `UPDATE learn_set_attempts SET submitted_at = least($4::timestamptz, coalesce(ends_at, $4::timestamptz)), score = $5, max_score = $6, marked = $7::jsonb, answers = $8::jsonb
           WHERE org_id = $1 AND learner_id = $2 AND id = $3 RETURNING ${ATTEMPT}`,
-        [orgId, learnerId, id, at, result.score, result.maxScore, JSON.stringify(result.items)],
+        [orgId, learnerId, id, at, result.score, result.maxScore, JSON.stringify(result.items), JSON.stringify(answers)],
       );
       return toAttempt(saved!);
     });
@@ -525,8 +539,12 @@ export const LEARN_APTITUDE_DATA: LearnerDataPart = {
   key: "aptitude",
   erase: (tx, orgId, learnerId) => tx.query(`DELETE FROM learn_set_attempts WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]),
   read: async (tx, orgId, learnerId) => {
+    // A score waits while a contest with one of the paper's questions runs, as on the page (contest-store.ts liveSourceProblems).
     const rows = await tx.query<{ title: string; kind: string; started_at: string | Date; submitted_at: string | Date | null; answers: unknown; score: string | null; max_score: string | null }>(
-      `SELECT s.title, s.kind, a.started_at, a.submitted_at, a.answers, a.score, a.max_score FROM learn_set_attempts a JOIN learn_sets s ON s.org_id = a.org_id AND s.id = a.set_id
+      `SELECT s.title, s.kind, a.started_at, a.submitted_at, a.answers, a.max_score,
+              CASE WHEN EXISTS (SELECT 1 FROM exam_contest_problems p JOIN exam_contests c ON c.org_id = p.org_id AND c.id = p.contest_id
+                                 WHERE p.org_id = a.org_id AND c.state = 'live' AND p.source_problem_id IN (SELECT q->>'problemId' FROM jsonb_array_elements(a.paper) q)) THEN NULL ELSE a.score END AS score
+         FROM learn_set_attempts a JOIN learn_sets s ON s.org_id = a.org_id AND s.id = a.set_id
         WHERE a.org_id = $1 AND a.learner_id = $2 ORDER BY a.started_at, a.id`,
       [orgId, learnerId],
     );

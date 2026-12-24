@@ -4,6 +4,7 @@ import { IDE_LANGUAGES, TOOLS_LIMITS } from "@parikshaa/core";
 import { SavedCodeFull, ToolsChanged, ToolsTaken, type FileDraft } from "@parikshaa/store";
 import { LearnIde } from "./learn-ide.js";
 import { LANE_LEARNER, LANE_OPEN, LANE_PRACTICE, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
+import { storable } from "./learn-tools-text.js";
 import * as S from "./schemas.js";
 
 /**
@@ -19,7 +20,7 @@ const folder = z.object({ id: z.string(), name: z.string(), files: z.number() })
 const file = z.object({ id: z.string(), folderId: z.string().nullable(), title: z.string(), language, bytes: z.number(), version: z.number(), updatedAt: z.string() });
 const draft = {
   folderId: id.nullable(),
-  title: z.string().trim().min(1).max(L.fileTitle),
+  title: storable(z.string().trim().min(1).max(L.fileTitle)),
   language,
   source: z.string().max(L.source),
   input: z.string().max(L.input),
@@ -141,7 +142,7 @@ export function registerLearnIdeRoutes(routes: LaneRoutes, deps: LaneRouteDeps, 
     },
   );
 
-  const name = z.object({ name: z.string().trim().min(1).max(L.folderName) });
+  const name = z.object({ name: storable(z.string().trim().min(1).max(L.folderName)) });
   const folderParams = laneSite.extend({ folder: id });
   routes.post(
     "/practice/:site/saved-code/folders",
@@ -150,7 +151,7 @@ export function registerLearnIdeRoutes(routes: LaneRoutes, deps: LaneRouteDeps, 
       const who = await guard.signedIn(request, reply);
       if (who === null || !(await guard.screen(who.site.orgId, "saved-code", reply))) return;
       lane.paced(who.learner);
-      return answering(reply, async () => reply.send(await lane.store.addFolder(who.site.orgId, who.learner.id, request.body.name.replaceAll("\u0000", ""))));
+      return answering(reply, async () => reply.send(await lane.store.addFolder(who.site.orgId, who.learner.id, request.body.name)));
     },
   );
   routes.patch(
@@ -161,7 +162,7 @@ export function registerLearnIdeRoutes(routes: LaneRoutes, deps: LaneRouteDeps, 
       if (who === null || !(await guard.screen(who.site.orgId, "saved-code", reply))) return;
       lane.paced(who.learner);
       return answering(reply, async () =>
-        (await lane.store.renameFolder(who.site.orgId, who.learner.id, request.params.folder, request.body.name.replaceAll("\u0000", "")))
+        (await lane.store.renameFolder(who.site.orgId, who.learner.id, request.params.folder, request.body.name))
           ? reply.code(204).send(null)
           : reply.code(404).send({ error: "not_found", message: "That folder is not there any more" }),
       );

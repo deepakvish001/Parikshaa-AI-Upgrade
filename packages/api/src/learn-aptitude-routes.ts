@@ -6,6 +6,7 @@ import { mediaListSchema, textLang } from "./content-view.js";
 import { ToolsRefused, type LearnAptitude } from "./learn-aptitude.js";
 import { LANE_ADMIN, LANE_LEARNER, LANE_OPEN, LANE_PRACTICE, LANE_STAFF, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
 import { cheatSection, importKit, topicText } from "./learn-tools-kit.js";
+import { storable } from "./learn-tools-text.js";
 import * as S from "./schemas.js";
 import { KEYS_UPLOAD_INSTEAD, type Actor, type Permission } from "./staff-auth.js";
 
@@ -34,7 +35,7 @@ const setCard = z.object({
   title: z.string(),
   questions: z.number(),
   minutes: z.number().nullable().describe("Null: no time limit."),
-  standing: z.object({ open: z.boolean().describe("One is under way."), taken: z.number(), best: z.number().nullable().describe("Percent.") }).nullable().describe("Signed out: null."),
+  standing: z.object({ open: z.boolean().describe("One is under way."), taken: z.number(), best: z.number().nullable().describe("Percent. Null: none yet, or it waits for a contest running now that asks one of the questions.") }).nullable().describe("Signed out: null."),
 });
 const topicCard = z.object({
   slug: z.string(), section: z.string(), title: z.string(), summary: z.string(), textLanguage: lang, theory: z.boolean(), cheat: z.boolean(),
@@ -45,7 +46,7 @@ const topicView = topicCard.extend({ text: z.object({ theory: z.string(), cheat:
 const introView = setCard.extend({
   summary: z.string(), instructions: z.array(z.string()).readonly(), maxScore: z.number(), negative: z.boolean().describe("A wrong answer takes marks away."), passPercent: z.number().nullable(), textLanguage: lang,
   topic: z.object({ slug: z.string(), title: z.string() }).nullable(),
-  attempts: z.array(z.object({ id: z.string(), score: z.number(), maxScore: z.number(), submittedAt: z.string() })).readonly().describe("The learner's last ten."),
+  attempts: z.array(z.object({ id: z.string(), score: z.number().nullable().describe("Null while a contest with one of its questions runs."), maxScore: z.number(), submittedAt: z.string() })).readonly().describe("The learner's last ten."),
 });
 const attemptView = z.object({
   id: z.string(),
@@ -60,13 +61,14 @@ const attemptView = z.object({
   questions: z.array(z.object({ title: z.string(), question: S.candidateQuestion, media: mediaListSchema, marks: z.number(), negative: z.number(), textLanguage: lang, textLanguages: z.array(lang).readonly() }).nullable()).readonly().describe("Null: taken off the site since; it counts for nobody."),
   result: z
     .object({
-      score: z.number(), maxScore: z.number(), percent: z.number(), passed: z.boolean().nullable(), right: z.number(), wrong: z.number(), skipped: z.number(), seconds: z.number(),
-      items: z.array(z.object({ outcome: z.enum(["right", "partly", "wrong", "skipped", "void"]), awarded: z.number(), key: z.string().nullable(), solution: z.string().nullable(), closed: z.boolean().describe("Its key and solution wait for a contest running now.") })).readonly(),
+      held: z.boolean().describe("A contest with one of the questions runs now: the score, percent, passed, right and wrong are null until it ends."),
+      score: z.number().nullable(), maxScore: z.number(), percent: z.number().nullable(), passed: z.boolean().nullable(), right: z.number().nullable(), wrong: z.number().nullable(), skipped: z.number(), seconds: z.number(),
+      items: z.array(z.object({ outcome: z.enum(["right", "partly", "wrong", "skipped", "void", "held"]).describe("held: answered; how it went waits for that contest."), awarded: z.number().nullable(), key: z.string().nullable(), solution: z.string().nullable(), closed: z.boolean().describe("Its key and solution wait for a contest running now.") })).readonly(),
     })
     .nullable()
     .describe("Once handed in."),
 });
-const answers = z.record(z.string().regex(/^\d{1,2}$/), z.string().max(120)).describe("By the question's place in the paper, from 0; an empty one clears it.");
+const answers = z.record(z.string().regex(/^\d{1,2}$/), storable(z.string().max(120))).describe("By the question's place in the paper, from 0; an empty one clears it.");
 
 /* ---- staff shapes ---- */
 

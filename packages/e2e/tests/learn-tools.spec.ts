@@ -64,9 +64,18 @@ test("aptitude: a topic's theory and cheat sheet, a set taken up again after a r
   await expect(page.getByRole("button", { name: "Question 1: answered" })).toBeVisible();
   await page.getByRole("button", { name: "Question 1: answered" }).click();
   await expect(page.getByRole("radio", { name: "4% decrease" })).toBeChecked();
+  // Handed in while the last answer is still on its way: it counts.
+  const slow = /\/answers$/;
+  await page.route(slow, async (route) => {
+    await new Promise((r) => setTimeout(r, 4000));
+    await route.continue().catch(() => undefined);
+  });
+  await page.getByRole("button", { name: "Clear my answer" }).click();
+  await page.getByRole("radio", { name: "4% decrease" }).check();
   page.once("dialog", (dialog) => void dialog.accept());
   await page.getByRole("button", { name: "Hand in" }).click();
   await expect(page.getByText("1 of 3", { exact: true }).first()).toBeVisible();
+  await page.unrouteAll({ behavior: "ignoreErrors" });
   await page.getByText("Solution", { exact: true }).first().click();
   await expect(page.getByText("Work with multipliers.", { exact: false }).first()).toBeVisible();
   await fits(page, "result");
@@ -122,7 +131,7 @@ test("the IDE runs code on the judge, saves it in a folder, and opens it again",
   await expect(page.getByRole("link", { name: "Doubler" })).toBeVisible();
   await fits(page, "saved-code");
   // On another device: nothing on it but the account.
-  await page.evaluate((site) => localStorage.removeItem(`parikshaa.learn.${site}.ide`), tools.site);
+  await page.evaluate((site) => localStorage.Object.keys(localStorage).filter((k) => k.startsWith(`parikshaa.learn.${site}.ide`)).forEach((k) => localStorage.removeItem(k)), tools.site);
   await page.getByRole("link", { name: "Doubler" }).click();
   await expect(page.getByRole("tab", { name: "Doubler" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".cm-content")).toContainText("print(int(input()) * 2)");
@@ -134,6 +143,22 @@ test("staff change a cheat sheet and build a mock in the console, and Learn foll
   await consoleSignIn(page, tools.owner, tools.recoveryCode);
   await page.getByRole("navigation", { name: "Account" }).getByRole("button", { name: "Content", exact: true }).click();
   await page.getByRole("tab", { name: "Aptitude and quizzes", exact: true }).click();
+  const narrow = async (name: string) => {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `console ${name} at ${width}`).toBe(true);
+      expect(await seriousOrCritical(page), `console ${name} at ${width}`).toEqual([]);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+  };
+  await expect(page.getByRole("region", { name: "Topics table" })).toBeVisible();
+  await narrow("topics");
+  await page.getByRole("button", { name: "Sets and mocks" }).click();
+  await expect(page.getByRole("region", { name: "Sets and mocks table" })).toBeVisible();
+  await narrow("sets");
+  await page.getByRole("button", { name: "Lesson quizzes" }).click();
+  await narrow("quizzes");
+  await page.getByRole("button", { name: "Topics", exact: true }).click();
   await page.getByRole("button", { name: "Open Percentages" }).click();
   const topic = page.getByRole("form", { name: "Change the topic" });
   await topic.getByRole("textbox", { name: "Title", exact: true }).fill("Percentages and change");

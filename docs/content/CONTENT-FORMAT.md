@@ -856,3 +856,9 @@ offline with `npm run build && node scripts/practice-tools-validate.mjs <file>`.
   quiz), `title`, `questions`; `minutes` may be left out for no limit.
 - What is new comes in hidden, for staff to look at and show. What is there already (a topic by `slug`, a set by its
   number, a quiz by its lesson and kind) is changed where it stands, and stays shown or hidden as it was.
+  Changing what learners see needs the right to publish; the check says so before anything is written.
+- **A language left out stays.** Without `otherText` (a set: without `hinglish`), what the site has in the other
+  language is kept, and so is the topic's video without `videoUrl` (`""` takes it away). Everything else of a topic, set
+  or quiz in the file becomes as the file says. To take a language away, use the console's editor.
+- **All or nothing.** A file is written whole; if one part is refused, nothing of it is.
+- `questions` and `misses` cannot be a topic's `slug`: Learn has pages at those addresses.

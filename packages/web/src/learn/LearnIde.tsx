@@ -6,10 +6,11 @@ import type { EditorView } from "@codemirror/view";
 import type { IdeLanguage } from "@parikshaa/core/browser";
 import { ApiError, type RunOutcome } from "../api.ts";
 import { memory } from "../components/code-meta.ts";
+import { deskKey } from "./ide-desk.ts";
 import { useIdeOffer, useSavedCode, useSavedFile, useTools, type IdeOffer } from "./api-tools.ts";
 import { lazyEditor, readsInput } from "./CodeRun.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, isNotFound, learnKey, Loading, Offline, useLearnData, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
+import { Failed, isNotFound, learnKey, Loading, Offline, useLearnData, useMe, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
 import { CopyButton, EditorSettingsButton, FullscreenButton, indentOf, ReindentButton, useEditorSettings } from "./editor-tools.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
 import { Placeholder } from "./placeholder.tsx";
@@ -116,7 +117,6 @@ interface Desk {
   readonly active: string;
 }
 
-const storeKey = (site: string) => `parikshaa.learn.${site}.ide`;
 const isLanguage = (x: unknown): x is IdeLanguage => typeof x === "string" && Object.hasOwn(LANGUAGE, x);
 
 /** The tabs this device kept; null when there are none, or what is there cannot be read. */
@@ -135,22 +135,63 @@ export function readDesk(raw: string | null): Desk | null {
   }
 }
 
+const kept = (key: string): Desk | null => {
+  try {
+    return readDesk(localStorage.getItem(key));
+  } catch {
+    return null;
+  }
+};
+const keep = (key: string, desk: Desk): void => {
+  try {
+    localStorage.setItem(key, JSON.stringify(desk));
+  } catch {
+    // A private window, or no room: the tabs last as long as the page.
+  }
+};
+
+/**
+ * The tabs to open with. What a visitor wrote before signing in comes along to the account's desk, as far as there is
+ * room, and leaves the visitor's: the next person here does not get it.
+ */
+export function openDesk(site: string, learner: string | null, untouched: (tab: Tab) => boolean): Desk | null {
+  const own = kept(deskKey(site, learner));
+  if (learner === null) return own;
+  const visitor = kept(deskKey(site, null));
+  const written = (visitor?.tabs ?? []).filter((t) => !untouched(t));
+  if (visitor === null || written.length === 0) return own;
+  const room = MAX_TABS - (own?.tabs.length ?? 0);
+  const coming = written.slice(0, room);
+  const left = written.slice(room);
+  const desk: Desk = { tabs: [...(own?.tabs ?? []), ...coming], active: coming.find((t) => t.id === visitor.active)?.id ?? coming[0]?.id ?? own!.active };
+  keep(deskKey(site, learner), desk);
+  if (left.length > 0) keep(deskKey(site, null), { tabs: left, active: left[0]!.id });
+  else localStorage.removeItem(deskKey(site, null));
+  return desk;
+}
+
 const newId = () => crypto.randomUUID();
 const editorChunk = lazyEditor(() => import("../components/CodeEditor.tsx"));
 
 export function Ide({ sub }: LanePageProps) {
   const offer = useIdeOffer();
+  const { signedIn } = useLearnData();
+  const me = useMe();
   // Forced on for a look (`?learn_full=1`) while the site has it off.
   if (offer.error instanceof ApiError && offer.error.code === "off") return <Placeholder id="ide" />;
-  if (offer.data === undefined) {
+  // Whose tabs these are comes first: a desk on this device may be another learner's.
+  const waits = offer.data === undefined ? offer : signedIn && (me.data === undefined || me.data === null) ? me : null;
+  if (offer.data === undefined || waits !== null) {
+    const read = waits ?? offer;
     return (
       <div className="lg-page">
         <h1 className="ln-page-h1">{ID.title}</h1>
-        {waitingForNetwork(offer) ? <Offline waiting /> : offer.isError ? <Failed error={offer.error} onRetry={() => void offer.refetch()} retrying={offer.isFetching} /> : <Loading shape="workspace" />}
+        {waitingForNetwork(read) ? <Offline waiting /> : read.isError ? <Failed error={read.error} onRetry={() => void read.refetch()} retrying={read.isFetching} /> : <Loading shape="workspace" />}
       </div>
     );
   }
-  return <Bench offer={offer.data} file={sub} />;
+  const learner = signedIn ? me.data!.id : null;
+  return <Bench key={learner ?? ""} offer={offer.data} file={sub} learner={learner} />;
 }
 
 function download(name: string, text: string): void {
@@ -163,7 +204,7 @@ function download(name: string, text: string): void {
 }
 const fileName = (tab: Tab) => `${tab.name.replace(/[^\p{L}\p{N}._ -]+/gu, "").trim() || "code"}.${LANGUAGE[tab.language].file}`;
 
-function Bench({ offer, file }: { readonly offer: IdeOffer; readonly file: string | null }) {
+function Bench({ offer, file, learner }: { readonly offer: IdeOffer; readonly file: string | null; readonly learner: string | null }) {
   const { site, theme, notify, go } = useLearn();
   const { signedIn } = useLearnData();
   const settings = useSettings();
@@ -180,18 +221,12 @@ function Bench({ offer, file }: { readonly offer: IdeOffer; readonly file: strin
     [offer, starter],
   );
   const [desk, setDesk] = useState<Desk>(() => {
-    const kept = readDesk(typeof localStorage === "undefined" ? null : localStorage.getItem(storeKey(site)));
-    if (kept !== null) return kept;
+    const before = openDesk(site, learner, (t) => t.input === "" && (t.source === starter(t.language) || t.source.trim() === ""));
+    if (before !== null) return before;
     const first = blank([]);
     return { tabs: [first], active: first.id };
   });
-  useEffect(() => {
-    try {
-      localStorage.setItem(storeKey(site), JSON.stringify(desk));
-    } catch {
-      // A private window, or no room: the tabs last as long as the page.
-    }
-  }, [desk, site]);
+  useEffect(() => keep(deskKey(site, learner), desk), [desk, site, learner]);
   const latest = useRef(desk);
   latest.current = desk;
   const tab = desk.tabs.find((t) => t.id === desk.active) ?? desk.tabs[0]!;

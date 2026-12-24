@@ -93,6 +93,9 @@ export function mathProblems(text: string): readonly string[] {
   return out;
 }
 
+/** Addresses under Learn's `aptitude` that are pages of their own, so no topic may take them. */
+export const RESERVED_TOPICS: readonly string[] = ["questions", "misses"];
+
 export function topicTextProblems(text: TopicText, at = ""): readonly string[] {
   const out: string[] = [];
   const maths = (value: string, where: string) => out.push(...mathProblems(value).map((p) => `${at}${where}: ${p}`));
@@ -281,10 +284,11 @@ export function readToolSettings(value: unknown): ToolSettings {
 
 /* ---------------- what a learner reads ---------------- */
 
-/** Where the learner stands with a set. `best`: percent. */
+/** Where the learner stands with a set. */
 export interface SetStanding {
   readonly open: boolean;
   readonly taken: number;
+  /** Percent. Null: none yet, or how one went waits for a contest that asks the same question. */
   readonly best: number | null;
 }
 
@@ -328,7 +332,8 @@ export interface TopicPage extends TopicCard {
 /** A finished attempt in a list. */
 export interface AttemptLine {
   readonly id: string;
-  readonly score: number;
+  /** Null while a contest with one of its questions runs. */
+  readonly score: number | null;
   readonly maxScore: number;
   readonly submittedAt: string;
 }

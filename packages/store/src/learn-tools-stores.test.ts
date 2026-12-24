@@ -136,11 +136,27 @@ describe("attempts", () => {
     expect(marks).toBe(1);
     expect(first).toEqual(again);
     expect(first).toMatchObject({ score: 2, maxScore: 3, submittedAt: after(600).toISOString(), flags: [1] });
-    expect((await store.standings(A, "l-1")).get(setId)).toEqual({ setId, open: false, taken: 1, best: 66 });
+    expect((await store.standings(A, "l-1")).get(setId)).toEqual({ setId, open: false, taken: 1, best: 66, held: false });
     expect(await store.attempts(A, "l-1", setId)).toHaveLength(1);
+    // While a contest asks one of its questions, what the learner scored is not told.
+    const live = new Set(["p-2"]);
+    expect((await store.standings(A, "l-1", [setId], live)).get(setId)).toMatchObject({ taken: 1, best: null, held: true });
+    expect(await store.attempts(A, "l-1", setId, live)).toMatchObject([{ id: a.id, score: null, maxScore: 3 }]);
+    expect((await store.standings(A, "l-1", undefined, new Set(["p-9"]))).get(setId)).toMatchObject({ best: 66, held: false });
     // A second go is a new attempt; a set with results is hidden, never deleted.
     expect((await start("l-1", after(800))).id).not.toBe(a.id);
     await expect(store.removeSet(A, setId)).rejects.toThrow(ToolsInUse);
+  });
+
+  it("marks the answers that came with the hand-in, if they came in time", async () => {
+    const seen: unknown[] = [];
+    const mark = (answers: unknown) => (seen.push(answers), marked);
+    const a = await start();
+    await store.saveAnswers(A, "l-1", a.id, { "0": "1" }, null, after(1), 0);
+    expect(await store.submit(A, "l-1", a.id, mark, after(604), { answers: { "0": "2", "1": "3" }, graceMs: 5000 })).toMatchObject({ answers: { "0": "2", "1": "3" } });
+    const b = await start("l-1", after(700));
+    expect(await store.submit(A, "l-1", b.id, mark, after(1306), { answers: { "0": "2" }, graceMs: 5000 })).toMatchObject({ answers: {} });
+    expect(seen).toEqual([{ "0": "2", "1": "3" }, {}]);
   });
 
   it("goes with the account, and is in the download", async () => {

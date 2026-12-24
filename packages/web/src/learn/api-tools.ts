@@ -21,19 +21,21 @@ export interface AttemptQuestion {
   readonly textLanguages: readonly TextLanguage[];
 }
 export interface QuestionResult {
-  readonly outcome: "right" | "partly" | "wrong" | "skipped" | "void";
-  readonly awarded: number;
+  readonly outcome: "right" | "partly" | "wrong" | "skipped" | "void" | "held";
+  readonly awarded: number | null;
   readonly key: string | null;
   readonly solution: string | null;
   readonly closed: boolean;
 }
 export interface AttemptResult {
-  readonly score: number;
+  /** A contest with one of the questions runs now: what would tell its answer is null until it ends. */
+  readonly held: boolean;
+  readonly score: number | null;
   readonly maxScore: number;
-  readonly percent: number;
+  readonly percent: number | null;
   readonly passed: boolean | null;
-  readonly right: number;
-  readonly wrong: number;
+  readonly right: number | null;
+  readonly wrong: number | null;
   readonly skipped: number;
   readonly seconds: number;
   readonly items: readonly QuestionResult[];

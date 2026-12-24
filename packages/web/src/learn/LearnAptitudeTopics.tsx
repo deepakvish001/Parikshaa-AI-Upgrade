@@ -56,6 +56,7 @@ export const AT = {
   stNew: "not taken",
   stOpen: "under way",
   stDone: "done, best {best}%",
+  stTaken: "done",
   stSignedOut: "open",
   none: "None yet",
   noCheats: "No cheat sheet in this section yet",
@@ -65,6 +66,7 @@ export const AT = {
   byQuestionBody: "Every choice and number question on the site, by tag, with no clock.",
   back: "Aptitude",
   menu: "In this topic",
+  free: "Free",
   practiceSet: "Practice sets",
   mockTest: "Mock tests",
   done: "{done} / {total} handed in",
@@ -240,7 +242,7 @@ const Doc = ({ to, name, icon }: { readonly to: string; readonly name: string; r
 
 const partOf = (s: SetCard) => `${s.kind === "mock" ? "mock" : "set"}-${s.number}`;
 const stateWord = (s: SetCard) =>
-  s.standing === null ? AT.stSignedOut : s.standing.open ? AT.stOpen : s.standing.taken > 0 ? fill(AT.stDone, { best: s.standing.best ?? 0 }) : AT.stNew;
+  s.standing === null ? AT.stSignedOut : s.standing.open ? AT.stOpen : s.standing.taken > 0 ? s.standing.best === null ? AT.stTaken : fill(AT.stDone, { best: s.standing.best }) : AT.stNew;
 const stateClass = (s: SetCard) => (s.standing?.open === true ? " lg-dot-open" : (s.standing?.taken ?? 0) > 0 ? " lg-dot-done" : "");
 
 function Dots({ topic, kind, label }: { readonly topic: TopicCard; readonly kind: "set" | "mock"; readonly label: string }) {
@@ -304,8 +306,8 @@ function TopicScreen({ topic, part }: { readonly topic: TopicCard; readonly part
       {paper ? null : (
         <nav className="lg-side" aria-label={AT.menu}>
           {back}
-          <p className="lg-side-name" lang={langOf(topic.textLanguage)}>
-            {topic.title}
+          <p className="lg-side-name">
+            <span lang={langOf(topic.textLanguage)}>{topic.title}</span> <span className="ln-badge ln-tone-tick">{AT.free}</span>
           </p>
           <div className="lg-side-in">
             <p className="ln-eyebrow">{AT.resources}</p>

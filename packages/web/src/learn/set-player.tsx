@@ -106,6 +106,9 @@ export const SP = {
   awarded: "{n} of {max} marks",
   solution: "Solution",
   noSolution: "This question has no written solution yet.",
+  held: "Waiting",
+  heldTitle: "Your score opens after the contest",
+  heldBody: "A contest running now asks one of these questions. Your answers are handed in and marked; the score opens once it ends.",
   closed: "Its answer opens once the contest with this question ends.",
   isRight: "The right answer",
   isYours: "Your choice",
@@ -256,7 +259,7 @@ function Intro({ id, eyebrow, level, back, onOpen }: { readonly id: string; read
           <ul>
             {s.attempts.map((a) => (
               <li key={a.id}>
-                <b className="lg-num">{fill(SP.score, { score: a.score, max: a.maxScore })}</b>
+                <b className="lg-num">{a.score === null ? SP.held : fill(SP.score, { score: a.score, max: a.maxScore })}</b>
                 <button type="button" className="ln-btn ln-btn-sm ln-dated" onClick={() => onOpen(a.id)}>
                   {fill(SP.open, { when: when.format(new Date(a.submittedAt)) })}
                 </button>
@@ -348,23 +351,24 @@ function useKept(attempt: Attempt, onOver: () => void) {
   const [flags, setFlags] = useState<readonly number[]>(attempt.flags);
   const [state, setState] = useState<"saved" | "saving" | "unsaved">("saved");
   const waiting = useRef<{ answers: Record<string, string>; flags: readonly number[] } | null>(null);
-  const busy = useRef(false);
+  /** On its way to the server: not known to be kept until it answers. */
+  const sending = useRef<Readonly<Record<string, string>> | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const over = useRef(onOver);
   over.current = onOver;
   const flush = useCallback(async () => {
     clearTimeout(timer.current);
-    if (busy.current || waiting.current === null) return;
+    if (sending.current !== null || waiting.current === null) return;
     const sent = waiting.current;
     waiting.current = null;
-    busy.current = true;
+    sending.current = sent.answers;
     try {
       await tools.saveAnswers(attempt.id, sent.answers, sent.flags);
-      busy.current = false;
+      sending.current = null;
       if (waiting.current === null) setState("saved");
       else void flush();
     } catch (error) {
-      busy.current = false;
+      sending.current = null;
       if (error instanceof ApiError && error.status === 409) return over.current();
       // What was sent waits again, under anything newer.
       const newer = waiting.current as { answers: Record<string, string>; flags: readonly number[] } | null;
@@ -402,10 +406,10 @@ function useKept(attempt: Attempt, onOver: () => void) {
       setFlags(next);
       keep({}, next, 0);
     },
-    /** What has not been kept, to go with the hand-in. */
+    /** What is not known to be kept, to go with the hand-in: what waits, over what is on its way. */
     rest: () => {
       clearTimeout(timer.current);
-      return waiting.current?.answers ?? {};
+      return { ...sending.current, ...waiting.current?.answers };
     },
   };
 }
@@ -604,26 +608,32 @@ function Result({ attempt, eyebrow, level, back, onAgain }: { readonly attempt: 
   const top = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>("all");
   useEffect(() => top.current?.focus({ preventScroll: true }), []);
+  const held = r.held || r.score === null || r.percent === null;
   const shown = r.items.map((item, i) => ({ item, i })).filter(({ item }) => view === "all" || (view === "wrong" ? item.outcome === "wrong" || item.outcome === "partly" : item.outcome === "skipped"));
   const facts: readonly (readonly [string, string, string])[] = [
-    [SP.right, String(r.right), "ok"],
-    [SP.wrong, String(r.wrong), "bad"],
+    [SP.right, String(r.right ?? SP.held), "ok"],
+    [SP.wrong, String(r.wrong ?? SP.held), "bad"],
     [SP.skipped, String(r.skipped), "none"],
     [SP.time, clock(r.seconds), "none"],
   ];
   return (
     <div className="lg-result" ref={top} tabIndex={-1}>
       <header className="ln-card lg-hero">
-        <Ring size={92} stroke={9} value={r.percent} label={SP.result} valueText={fill(SP.score, { score: r.score, max: r.maxScore })} tone={r.passed === false ? "coin" : "tick"}>
-          <b className="lg-num">{fill(SP.percent, { n: r.percent })}</b>
-        </Ring>
+        {held ? (
+          <SetArt />
+        ) : (
+          <Ring size={92} stroke={9} value={r.percent!} label={SP.result} valueText={fill(SP.score, { score: r.score!, max: r.maxScore })} tone={r.passed === false ? "coin" : "tick"}>
+            <b className="lg-num">{fill(SP.percent, { n: r.percent! })}</b>
+          </Ring>
+        )}
         <div className="lg-hero-text">
           <p className="ln-eyebrow">{eyebrow ?? SP.result}</p>
           <Title level={level}>{attempt.set.title}</Title>
           <p className="lg-hero-sub">
-            <b className="lg-num">{fill(SP.score, { score: r.score, max: r.maxScore })}</b>
+            <b className="lg-num">{held ? SP.heldTitle : fill(SP.score, { score: r.score!, max: r.maxScore })}</b>
             {r.passed === null ? null : <span className={`ln-badge ${r.passed ? "ln-tone-tick" : "lg-badge-try"}`}>{r.passed ? SP.passed : SP.notPassed}</span>}
           </p>
+          {held ? <p className="ln-faint">{SP.heldBody}</p> : null}
           <div className="lg-hero-act">
             <button type="button" className="ln-btn ln-btn-pri" onClick={onAgain}>
               {SP.again}
@@ -640,7 +650,7 @@ function Result({ attempt, eyebrow, level, back, onAgain }: { readonly attempt: 
           </div>
         ))}
       </dl>
-      <Seg<View> label={SP.showOnly} value={view} onChange={setView} items={[{ id: "all", label: SP.all }, { id: "wrong", label: SP.wrong }, { id: "skipped", label: SP.skipped }]} />
+      <Seg<View> label={SP.showOnly} value={view} onChange={setView} items={[{ id: "all", label: SP.all }, ...(held ? [] : [{ id: "wrong" as const, label: SP.wrong }]), { id: "skipped", label: SP.skipped }]} />
       {shown.length === 0 ? <p className="ln-faint">{SP.nothing}</p> : null}
       <ol className="lg-review">
         {shown.map(({ item, i }) => (
@@ -653,11 +663,12 @@ function Result({ attempt, eyebrow, level, back, onAgain }: { readonly attempt: 
   );
 }
 
-const WORD: Readonly<Record<QuestionResult["outcome"], string>> = { right: SP.right, partly: SP.partly, wrong: SP.wrong, skipped: SP.skipped, void: SP.removed };
+const WORD: Readonly<Record<QuestionResult["outcome"], string>> = { right: SP.right, partly: SP.partly, wrong: SP.wrong, skipped: SP.skipped, void: SP.removed, held: SP.held };
 
 function Reviewed({ n, item, q, answer, level }: { readonly n: number; readonly item: QuestionResult; readonly q: AttemptQuestion | null; readonly answer: string; readonly level: 1 | 2 }) {
   const H = level === 1 ? "h2" : "h3";
   const good = item.outcome === "right";
+  const plain = item.outcome === "skipped" || item.outcome === "held";
   if (q === null) return <p>{SP.removed}</p>;
   return (
     <>
@@ -665,9 +676,10 @@ function Reviewed({ n, item, q, answer, level }: { readonly n: number; readonly 
         <H className="ln-h3" lang={langOf(q.textLanguage)}>
           {n}. {q.title}
         </H>
-        <span className={`lg-outcome ${good ? "lg-ok" : item.outcome === "skipped" ? "" : "lg-bad"}`}>
-          {good ? <Tick aria-hidden="true" /> : item.outcome === "skipped" ? null : <Cross aria-hidden="true" />}
-          {WORD[item.outcome]} · {fill(SP.awarded, { n: item.awarded, max: q.marks })}
+        <span className={`lg-outcome ${good ? "lg-ok" : plain ? "" : "lg-bad"}`}>
+          {good ? <Tick aria-hidden="true" /> : plain ? null : <Cross aria-hidden="true" />}
+          {WORD[item.outcome]}
+          {item.awarded === null ? "" : ` · ${fill(SP.awarded, { n: item.awarded, max: q.marks })}`}
         </span>
       </div>
       <Asked q={q} solution={item.solution}>

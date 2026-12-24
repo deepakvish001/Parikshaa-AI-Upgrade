@@ -3,6 +3,7 @@ import {
   isTopicSet,
   markPaper,
   readToolSettings,
+  RESERVED_TOPICS,
   SET_GRACE_MS,
   shufflePaper,
   TOOLS_LIMITS,
@@ -24,6 +25,7 @@ import {
 } from "@parikshaa/core";
 import {
   LearnAptitudeStore,
+  learnScoped,
   practiceLearner,
   practiceStaff,
   PracticeStore,
@@ -52,7 +54,8 @@ import { refusalOf, type Actor, type Permission, type Refusal } from "./staff-au
  *
  * The clock is this server's: an attempt has an end from the moment it starts, an answer after it (and a few seconds'
  * grace for one on its way) is not kept, and the first read after it hands the attempt in as it stood. A question's key
- * and its solution leave the server only with a finished attempt, and never while a contest with the question runs.
+ * and its solution leave the server only with a finished attempt, and never while a contest with the question runs;
+ * nor, while it runs, does whether the learner had it right, in the result, the best score or the list of attempts.
  */
 
 /** A staff step this account may not take on something already shown to learners (or about to be). */
@@ -73,8 +76,9 @@ export interface AttemptQuestion {
   readonly textLanguages: readonly TextLanguage[];
 }
 export interface QuestionResult {
-  readonly outcome: "right" | "partly" | "wrong" | "skipped" | "void";
-  readonly awarded: number;
+  /** `held`: answered, and how it went waits for a contest with the question that runs now. */
+  readonly outcome: "right" | "partly" | "wrong" | "skipped" | "void" | "held";
+  readonly awarded: number | null;
   /** The right answer, as an answer is written; null while a contest with the question runs. */
   readonly key: string | null;
   /** Markdown; null: none, or not while a contest with it runs. */
@@ -95,12 +99,14 @@ export interface AttemptView {
   /** By place in the paper; null: the question was taken off the site. */
   readonly questions: readonly (AttemptQuestion | null)[];
   readonly result: {
-    readonly score: number;
+    /** A contest with one of the questions runs now: the score and the counts would tell its answer, so they are null. */
+    readonly held: boolean;
+    readonly score: number | null;
     readonly maxScore: number;
-    readonly percent: number;
+    readonly percent: number | null;
     readonly passed: boolean | null;
-    readonly right: number;
-    readonly wrong: number;
+    readonly right: number | null;
+    readonly wrong: number | null;
     readonly skipped: number;
     readonly seconds: number;
     readonly items: readonly QuestionResult[];
@@ -168,12 +174,17 @@ export class LearnAptitude implements LaneService {
     };
   }
 
+  /** Where the learner stands; null when nobody is signed in. */
+  async #standings(orgId: OrgId, learner: Learner | null, setIds?: readonly string[]): Promise<ReadonlyMap<string, StandingRow> | null> {
+    return learner === null ? null : this.store.standings(orgId, learner.id, setIds, await this.#live(orgId));
+  }
+
   async hub(site: PracticeSite, learner: Learner | null, lang?: TextLanguage): Promise<AptitudeHub> {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
     // Papers left behind with the page closed count from the moment their time ended, not from when they are opened again.
     if (learner !== null) for (const attempt of await this.store.overdue(site.orgId, learner.id, new Date(this.base.now() - SET_GRACE_MS))) await this.#settle(site, learner, attempt);
     const [{ aptitude }, topics, sets, standings] = await Promise.all([
-      this.settings(site.orgId), this.store.topics(scope), this.store.sets(scope, { topicSets: true }), learner === null ? null : this.store.standings(site.orgId, learner.id),
+      this.settings(site.orgId), this.store.topics(scope), this.store.sets(scope, { topicSets: true }), this.#standings(site.orgId, learner),
     ]);
     const sections = aptitude.sections.filter((s) => s.on);
     const shown = topics.filter((t) => sections.some((s) => s.id === t.section));
@@ -190,7 +201,7 @@ export class LearnAptitude implements LaneService {
     const [{ aptitude }, topic] = await Promise.all([this.settings(site.orgId), this.store.topic(scope, { slug }, lang === undefined ? [] : [lang])]);
     if (topic === null || !aptitude.sections.some((s) => s.on && s.id === topic.section)) throw new PracticeError("not_found", "There is no such topic here");
     const sets = await this.store.sets(scope, { topicId: topic.id });
-    const card = this.#topicCard(topic, sets, lang, learner === null ? null : await this.store.standings(site.orgId, learner.id, sets.map((s) => s.id)));
+    const card = this.#topicCard(topic, sets, lang, await this.#standings(site.orgId, learner, sets.map((s) => s.id)));
     const words = topic.words[card.textLanguage];
     return { ...card, text: { theory: words?.theory ?? "", cheat: words?.cheat ?? [] }, videoUrl: topic.videoUrl === "" ? null : topic.videoUrl, textLanguages: topic.texts.map((t) => t.lang) };
   }
@@ -206,6 +217,11 @@ export class LearnAptitude implements LaneService {
     const found = await this.store.set(practiceLearner(site.orgId, learner?.id ?? null), id);
     if (found === null || found.items.length === 0) throw new PracticeError("not_found", "There is no such set here");
     if (!(await this.kindOn(site.orgId, found.set.kind))) throw new PracticeError("not_found", "There is no such set here");
+    if (found.set.topicId !== null) {
+      // A section switched off closes its topics' papers too. One under way is read by its own address, so it can be finished.
+      const [{ aptitude }, topic] = await Promise.all([this.settings(site.orgId), this.store.topic(practiceLearner(site.orgId, learner?.id ?? null), { id: found.set.topicId }, [])]);
+      if (topic === null || !aptitude.sections.some((s) => s.on && s.id === topic.section)) throw new PracticeError("not_found", "There is no such set here");
+    }
     return found;
   }
 
@@ -221,8 +237,8 @@ export class LearnAptitude implements LaneService {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
     const [settings, standings, attempts, topics] = await Promise.all([
       this.settings(site.orgId),
-      learner === null ? null : this.store.standings(site.orgId, learner.id, [id]),
-      learner === null ? [] : this.store.attempts(site.orgId, learner.id, id),
+      this.#standings(site.orgId, learner, [id]),
+      learner === null ? [] : this.store.attempts(site.orgId, learner.id, id, await this.#live(site.orgId)),
       set.topicId === null ? [] : this.store.topics(scope),
     ]);
     const topic = topics.find((t) => t.id === set.topicId);
@@ -244,7 +260,7 @@ export class LearnAptitude implements LaneService {
   async lessonQuizzes(site: PracticeSite, learner: Learner | null, lesson: string, lang?: TextLanguage): Promise<readonly SetCard[]> {
     const sets = (await this.store.sets(practiceLearner(site.orgId, learner?.id ?? null), { afterLesson: lesson })).filter((s) => s.questions > 0);
     if (sets.length === 0) return [];
-    const standings = learner === null ? null : await this.store.standings(site.orgId, learner.id, sets.map((s) => s.id));
+    const standings = await this.#standings(site.orgId, learner, sets.map((s) => s.id));
     return sets.map((s) => this.#card(s, lang, standings === null ? null : standingOf(standings.get(s.id))));
   }
 
@@ -286,8 +302,7 @@ export class LearnAptitude implements LaneService {
     const found = await this.store.attempt(site.orgId, learner.id, id);
     if (found === null) throw new PracticeError("not_found", "There is no such attempt");
     this.#inPaper(found, answers, null);
-    if (found.submittedAt === null && Object.keys(answers).length > 0) await this.store.saveAnswers(site.orgId, learner.id, id, answers, null, new Date(this.base.now()), SET_GRACE_MS);
-    return this.#view(site, learner, (await this.#mark(site, learner, found))!, lang);
+    return this.#view(site, learner, (await this.#mark(site, learner, found, answers))!, lang);
   }
 
   #inPaper(attempt: AttemptRow, answers: Answers, flags: readonly number[] | null): void {
@@ -301,12 +316,12 @@ export class LearnAptitude implements LaneService {
     return this.#mark(site, learner, attempt);
   }
 
-  async #mark(site: PracticeSite, learner: Learner, attempt: AttemptRow): Promise<AttemptRow | null> {
+  async #mark(site: PracticeSite, learner: Learner, attempt: AttemptRow, answers: Answers = {}): Promise<AttemptRow | null> {
     if (attempt.submittedAt !== null) return attempt;
     // The keys, in the staff scope: a mock may ask questions learners do not see elsewhere.
     const problems = await this.#problems.problemsByIds(practiceStaff(site.orgId), attempt.paper.map((p) => p.problemId));
     const questions = new Map(problems.map((p) => [p.id, p.question]));
-    return this.store.submit(site.orgId, learner.id, attempt.id, (answers) => markPaper(attempt.paper, answers, questions), new Date(this.base.now()));
+    return this.store.submit(site.orgId, learner.id, attempt.id, (all) => markPaper(attempt.paper, all, questions), new Date(this.base.now()), { answers, graceMs: SET_GRACE_MS });
   }
 
   async #live(orgId: OrgId): Promise<ReadonlySet<string>> {
@@ -330,6 +345,8 @@ export class LearnAptitude implements LaneService {
     const set = found!.set;
     const marked = attempt.marked;
     const count = (outcome: string) => (marked ?? []).filter((m) => m.outcome === outcome).length;
+    const closed = attempt.paper.map((item) => live.has(item.problemId));
+    const held = closed.some((c) => c);
     const percent = attempt.maxScore === null || attempt.maxScore === 0 ? 0 : Math.floor((100 * attempt.score!) / attempt.maxScore);
     return {
       id: attempt.id,
@@ -346,10 +363,10 @@ export class LearnAptitude implements LaneService {
         marked === null
           ? null
           : {
-              score: attempt.score!, maxScore: attempt.maxScore!, percent, passed: set.passPercent === null ? null : percent >= set.passPercent,
-              right: count("right"), wrong: count("wrong") + count("partly"), skipped: count("skipped"),
+              held, score: held ? null : attempt.score!, maxScore: attempt.maxScore!, percent: held ? null : percent, passed: held || set.passPercent === null ? null : percent >= set.passPercent,
+              right: held ? null : count("right"), wrong: held ? null : count("wrong") + count("partly"), skipped: count("skipped"),
               seconds: Math.round((Date.parse(attempt.submittedAt!) - Date.parse(attempt.startedAt)) / 1000),
-              items: marked.map((m, i) => ({ outcome: m.outcome, awarded: m.awarded, key: pages[i]?.key ?? null, solution: pages[i]?.solution ?? null, closed: live.has(attempt.paper[i]!.problemId) })),
+              items: marked.map((m, i) => ({ ...(closed[i] && m.outcome !== "skipped" && m.outcome !== "void" ? { outcome: "held" as const, awarded: null } : { outcome: m.outcome, awarded: m.awarded }), key: pages[i]?.key ?? null, solution: pages[i]?.solution ?? null, closed: closed[i]! })),
             },
     };
   }
@@ -367,6 +384,16 @@ export class LearnAptitude implements LaneService {
   }
 
   /* ---- the console ---- */
+
+  /** This lane with every step of `fn` in one transaction, all of it or none. For staff steps: a learner's scope cannot run inside. */
+  atOnce<T>(orgId: OrgId, fn: (lane: LearnAptitude) => Promise<T>): Promise<T> {
+    return learnScoped(this.base.sql, practiceStaff(orgId), (tx) => fn(new LearnAptitude({ ...this.base, sql: tx })));
+  }
+
+  /** Why this account may not change something learners see; null when it may. */
+  mayShow(actor: Actor): Refusal | null {
+    return refusalOf(actor, "content:publish");
+  }
 
   #may(actor: Actor, shown: boolean): void {
     const refusal = refusalOf(actor, (shown ? "content:publish" : "content:edit") satisfies Permission);
@@ -400,6 +427,7 @@ export class LearnAptitude implements LaneService {
   async topicProblems(orgId: OrgId, draft: TopicDraft): Promise<readonly string[]> {
     const settings = await this.settings(orgId);
     return [
+      ...(RESERVED_TOPICS.includes(draft.slug) ? [`slug: "${draft.slug}" is a page of its own under Aptitude; choose another address`] : []),
       ...(settings.aptitude.sections.some((s) => s.id === draft.section) ? [] : [`section: one of ${settings.aptitude.sections.map((s) => s.id).join(", ")}`]),
       ...(draft.words[draft.textLanguage] === undefined ? [`words: the topic's own language (${draft.textLanguage}) is missing`] : []),
       ...Object.entries(draft.words).flatMap(([lang, text]) => topicTextProblems(text, `${lang}: `)),

@@ -158,55 +158,57 @@ function Topics({ api, can, data, onOpen, onSaid }: ToolsProps & { readonly onOp
           No topics yet. Until there is one, Learn's Aptitude shows the site's questions by tag.
         </EmptyState>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Topic</th>
-              <th scope="col">Section</th>
-              <th scope="col">Has</th>
-              <th scope="col">Learners</th>
-              <th scope="col">
-                <span className="visually-hidden">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.topics.map((t, i) => {
-              const name = nameOf(t);
-              const sets = data.sets.filter((s) => s.topicId === t.id);
-              const has = [
-                t.texts.some((x) => x.theory) ? "theory" : null, t.texts.some((x) => x.cheat > 0) ? "cheat sheet" : null, `${sets.filter((s) => s.kind === "set").length}/4 sets`, `${sets.filter((s) => s.kind === "mock").length}/2 mocks`,
-                t.texts.length > 1 ? "both languages" : null,
-              ].filter((x) => x !== null);
-              return (
-                <tr key={t.id}>
-                  <th scope="row">{name}</th>
-                  <td>{data.settings.aptitude.sections.find((s) => s.id === t.section)?.title ?? t.section}</td>
-                  <td>{has.join(", ")}</td>
-                  <td>
-                    <Shown on={t.published} />
-                  </td>
-                  <td>
-                    <span className="row lg-acts">
-                      <Gate allowed={mayChange(can, live)} needs={needs(live)} className="quiet icon" aria-label={`Move ${name} up`} disabled={i === 0 || order.isPending} onClick={() => move(i, -1)}>
-                        <ArrowUp aria-hidden="true" className="inline-icon" />
-                      </Gate>
-                      <Gate allowed={mayChange(can, live)} needs={needs(live)} className="quiet icon" aria-label={`Move ${name} down`} disabled={i === data.topics.length - 1 || order.isPending} onClick={() => move(i, 1)}>
-                        <ArrowDown aria-hidden="true" className="inline-icon" />
-                      </Gate>
-                      <button type="button" className="quiet icon" aria-label={`Open ${name}`} title="Open" onClick={() => onOpen(t.id)}>
-                        <Pencil aria-hidden="true" className="inline-icon" />
-                      </button>
-                      <Gate allowed={can.publish} needs={NEEDS.publish} className="quiet icon" aria-label={`Delete ${name}`} disabled={remove.isPending} onClick={() => window.confirm(`Delete “${name}” with its theory and cheat sheet?`) && remove.mutate(t)}>
-                        <Trash2 aria-hidden="true" className="inline-icon" />
-                      </Gate>
-                    </span>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <div className="scroll" tabIndex={0} role="region" aria-label="Topics table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Topic</th>
+                <th scope="col">Section</th>
+                <th scope="col">Has</th>
+                <th scope="col">Learners</th>
+                <th scope="col">
+                  <span className="visually-hidden">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.topics.map((t, i) => {
+                const name = nameOf(t);
+                const sets = data.sets.filter((s) => s.topicId === t.id);
+                const has = [
+                  t.texts.some((x) => x.theory) ? "theory" : null, t.texts.some((x) => x.cheat > 0) ? "cheat sheet" : null, `${sets.filter((s) => s.kind === "set").length}/4 sets`, `${sets.filter((s) => s.kind === "mock").length}/2 mocks`,
+                  t.texts.length > 1 ? "both languages" : null,
+                ].filter((x) => x !== null);
+                return (
+                  <tr key={t.id}>
+                    <th scope="row">{name}</th>
+                    <td>{data.settings.aptitude.sections.find((s) => s.id === t.section)?.title ?? t.section}</td>
+                    <td>{has.join(", ")}</td>
+                    <td>
+                      <Shown on={t.published} />
+                    </td>
+                    <td>
+                      <span className="row lg-acts">
+                        <Gate allowed={mayChange(can, live)} needs={needs(live)} className="quiet icon" aria-label={`Move ${name} up`} disabled={i === 0 || order.isPending} onClick={() => move(i, -1)}>
+                          <ArrowUp aria-hidden="true" className="inline-icon" />
+                        </Gate>
+                        <Gate allowed={mayChange(can, live)} needs={needs(live)} className="quiet icon" aria-label={`Move ${name} down`} disabled={i === data.topics.length - 1 || order.isPending} onClick={() => move(i, 1)}>
+                          <ArrowDown aria-hidden="true" className="inline-icon" />
+                        </Gate>
+                        <button type="button" className="quiet icon" aria-label={`Open ${name}`} title="Open" onClick={() => onOpen(t.id)}>
+                          <Pencil aria-hidden="true" className="inline-icon" />
+                        </button>
+                        <Gate allowed={can.publish} needs={NEEDS.publish} className="quiet icon" aria-label={`Delete ${name}`} disabled={remove.isPending} onClick={() => window.confirm(`Delete “${name}” with its theory and cheat sheet?`) && remove.mutate(t)}>
+                          <Trash2 aria-hidden="true" className="inline-icon" />
+                        </Gate>
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );
@@ -250,46 +252,48 @@ function Sets({ api, can, data, title, note, kinds, onOpen, onSaid }: ToolsProps
           {noTopic ? "Write a topic first: a set belongs to one." : "None yet."}
         </EmptyState>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Where</th>
-              <th scope="col">Paper</th>
-              <th scope="col">Learners</th>
-              <th scope="col">
-                <span className="visually-hidden">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {sets.map((s) => (
-              <tr key={s.id}>
-                <th scope="row">{s.title}</th>
-                <td>
-                  {place(s)} · {KIND[s.kind]}
-                  {s.number === null ? "" : ` ${s.number}`}
-                </td>
-                <td>
-                  {s.questions} {s.questions === 1 ? "question" : "questions"}, {s.minutes === null ? "no time limit" : `${s.minutes} min`}
-                </td>
-                <td>
-                  <Shown on={s.published} />
-                </td>
-                <td>
-                  <span className="row lg-acts">
-                    <button type="button" className="quiet icon" aria-label={`Open ${s.title}, ${place(s)}`} title="Open" onClick={() => onOpen(s.id, s.kind)}>
-                      <Pencil aria-hidden="true" className="inline-icon" />
-                    </button>
-                    <Gate allowed={can.publish} needs={NEEDS.publish} className="quiet icon" aria-label={`Delete ${s.title}, ${place(s)}`} disabled={remove.isPending} onClick={() => window.confirm(`Delete “${s.title}”? A set learners have taken can only be hidden.`) && remove.mutate(s)}>
-                      <Trash2 aria-hidden="true" className="inline-icon" />
-                    </Gate>
-                  </span>
-                </td>
+        <div className="scroll" tabIndex={0} role="region" aria-label={`${title} table`}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Where</th>
+                <th scope="col">Paper</th>
+                <th scope="col">Learners</th>
+                <th scope="col">
+                  <span className="visually-hidden">Actions</span>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {sets.map((s) => (
+                <tr key={s.id}>
+                  <th scope="row">{s.title}</th>
+                  <td>
+                    {place(s)} · {KIND[s.kind]}
+                    {s.number === null ? "" : ` ${s.number}`}
+                  </td>
+                  <td>
+                    {s.questions} {s.questions === 1 ? "question" : "questions"}, {s.minutes === null ? "no time limit" : `${s.minutes} min`}
+                  </td>
+                  <td>
+                    <Shown on={s.published} />
+                  </td>
+                  <td>
+                    <span className="row lg-acts">
+                      <button type="button" className="quiet icon" aria-label={`Open ${s.title}, ${place(s)}`} title="Open" onClick={() => onOpen(s.id, s.kind)}>
+                        <Pencil aria-hidden="true" className="inline-icon" />
+                      </button>
+                      <Gate allowed={can.publish} needs={NEEDS.publish} className="quiet icon" aria-label={`Delete ${s.title}, ${place(s)}`} disabled={remove.isPending} onClick={() => window.confirm(`Delete “${s.title}”? A set learners have taken can only be hidden.`) && remove.mutate(s)}>
+                        <Trash2 aria-hidden="true" className="inline-icon" />
+                      </Gate>
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );

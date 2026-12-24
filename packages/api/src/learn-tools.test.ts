@@ -177,10 +177,44 @@ describe("aptitude: a timed set", () => {
     const asha = await learner();
     const a = await ok("POST", asha, `${S}/sets/${setId}/attempts`);
     lanes.base.practice.liveContestProblems = async () => new Set([ids.get(PRICE)!]);
-    const done = await ok("POST", asha, `${S}/set-attempts/${a.id}/submit`, { answers: {} });
-    expect(done.result.items[0]).toMatchObject({ key: null, solution: null, closed: true });
-    expect(done.result.items[1]).toMatchObject({ key: "0", closed: false });
+    const done = await ok("POST", asha, `${S}/set-attempts/${a.id}/submit`, { answers: { "0": "0", "1": "0" } });
+    // Neither its answer, nor whether the learner had it right, nor a number that tells it.
+    expect(done.result.items[0]).toEqual({ outcome: "held", awarded: null, key: null, solution: null, closed: true });
+    expect(done.result.items[1]).toMatchObject({ outcome: "right", awarded: 2, key: "0", closed: false });
+    expect(done.result).toMatchObject({ held: true, score: null, percent: null, passed: null, right: null, wrong: null, maxScore: 4 });
     expect((await no("POST", asha, `${S}/sets/${setId}/attempts`, 403)).error).toBe("in_live_contest");
+    const standing = async () => (await ok("GET", asha, `${S}/aptitude`)).topics[0].sets[0].standing;
+    expect(await standing()).toEqual({ open: false, taken: 1, best: null });
+    expect((await ok("GET", asha, `${S}/aptitude/topics/percentages`)).sets[0].standing.best).toBeNull();
+    expect(await ok("GET", asha, `${S}/sets/${setId}`)).toMatchObject({ standing: { best: null }, attempts: [{ id: a.id, score: null }] });
+    // The contest ends: all of it opens.
+    lanes.base.practice.liveContestProblems = async () => new Set();
+    expect((await ok("GET", asha, `${S}/set-attempts/${a.id}`)).result).toMatchObject({ held: false, score: 4, percent: 100, items: [{ outcome: "right", key: "0" }, {}] });
+    expect((await standing()).best).toBe(100);
+  });
+
+  it("closes a section's sets with the section, and lets a paper under way be finished", async () => {
+    const { setId } = await ready();
+    const asha = await learner();
+    const a = await ok("POST", asha, `${S}/sets/${setId}/attempts`);
+    const { aptitude } = DEFAULT_TOOL_SETTINGS;
+    await ok("PUT", owner, "/practice-admin/practice-tools/settings", { version: 0, settings: { ...DEFAULT_TOOL_SETTINGS, aptitude: { ...aptitude, sections: aptitude.sections.map((s) => ({ ...s, on: s.id !== "quantitative" })) } } });
+    await no("GET", asha, `${S}/aptitude/topics/percentages`, 404);
+    await no("GET", asha, `${S}/sets/${setId}`, 404);
+    await no("POST", await learner(), `${S}/sets/${setId}/attempts`, 404);
+    await ok("PUT", asha, `${S}/set-attempts/${a.id}/answers`, { answers: { "0": "0" } });
+    expect((await ok("POST", asha, `${S}/set-attempts/${a.id}/submit`, { answers: {} })).result.score).toBe(2);
+  });
+
+  it("refuses an answer the database cannot keep, in words", async () => {
+    const { setId } = await ready();
+    const asha = await learner();
+    const a = await ok("POST", asha, `${S}/sets/${setId}/attempts`);
+    for (const bad of ["a\u0000", "a\ud800"]) {
+      await no("PUT", asha, `${S}/set-attempts/${a.id}/answers`, 400, { answers: { "0": bad } });
+      await no("POST", asha, `${S}/set-attempts/${a.id}/submit`, 400, { answers: { "0": bad } });
+    }
+    await ok("PUT", asha, `${S}/set-attempts/${a.id}/answers`, { answers: { "0": "−1,250.5 ½" } });
   });
 });
 
@@ -248,7 +282,52 @@ describe("the console", () => {
     const all = await ok("GET", author, "/practice-admin/practice-tools");
     expect(all.topics).toMatchObject([{ slug: "percentages", published: false, version: 2, texts: [{ theory: true, cheat: 3 }] }]);
     expect(all.sets).toMatchObject([{ kind: "set", questions: 3 }, { kind: "mock", questions: 2, maxScore: 4, shuffle: true, passPercent: 60 }]);
+    for (const slug of ["questions", "misses"]) expect((await no("POST", owner, "/practice-admin/aptitude-topics", 422, { ...topicBody, slug })).message).toContain("a page of its own");
     expect((await ok("POST", author, "/practice-admin/practice-tools/import", { kit: { schema: "x" }, dryRun: false })).problems.length).toBeGreaterThan(0);
+  });
+});
+
+describe("a file over what is there", () => {
+  const IMPORT = "/practice-admin/practice-tools/import";
+  const file = (topics: readonly object[], quizzes: readonly object[] = []) => ({ schema: "parikshaa.content/practice-tools@1", topics, quizzes });
+  const page = (slug: string, change: object = {}) => ({ slug, section: "quantitative", text: { title: slug }, ...change });
+
+  it("is written whole or not at all, and says first who may not change what learners see", async () => {
+    await questions();
+    await ok("POST", owner, "/practice-admin/aptitude-topics", topicBody);
+    const kit = file([page("ages"), page("percentages")]);
+    for (const dryRun of [true, false]) {
+      const report = await ok("POST", author, IMPORT, { kit, dryRun });
+      expect(report).toMatchObject({ written: false, makes: ["topic ages"], changes: ["topic percentages"] });
+      expect(report.problems).toEqual([expect.stringMatching(/^topic percentages is shown to learners.*content:publish/)]);
+    }
+    const slugs = async () => (await ok("GET", owner, "/practice-admin/practice-tools")).topics.map((t: { slug: string }) => t.slug);
+    expect(await slugs()).toEqual(["percentages"]);
+    // Refused half-way, after the first topic is written (someone else saved the second between): none of it stays.
+    const topics = lanes.aptitude.store.topics.bind(lanes.aptitude.store);
+    lanes.aptitude.store.topics = async (scope) => (await topics(scope)).map((t) => ({ ...t, version: t.version + 1 }));
+    expect((await no("POST", owner, IMPORT, 409, { kit, dryRun: false })).error).toBe("stale");
+    lanes.aptitude.store.topics = topics;
+    expect(await slugs()).toEqual(["percentages"]);
+    expect(await ok("POST", owner, IMPORT, { kit, dryRun: false })).toMatchObject({ problems: [], written: true });
+    expect(await slugs()).toEqual(["percentages", "ages"]);
+    expect(JSON.stringify(await ok("GET", owner, "/audit")).match(/learn\.tools_imported/g)).toHaveLength(1);
+  });
+
+  it("keeps the other language and the video when the file has none", async () => {
+    const ids = await questions();
+    const hinglish = { title: "Pratishat", summary: "", theory: "Sau me se", cheat: [] };
+    const topic = await ok("POST", owner, "/practice-admin/aptitude-topics", { ...topicBody, videoUrl: "https://video.example/1", words: { ...topicBody.words, "hi-Latn": hinglish } });
+    const set = await ok("POST", owner, "/practice-admin/sets", setBody(topic.id, [ids.get(PRICE)!], { translations: { "hi-Latn": { title: "Pehla set", summary: "Chhota" } } }));
+    const sets = (change: object = {}) => [{ number: 1, minutes: 5, title: "First", questions: [PRICE], ...change }];
+    await ok("POST", owner, IMPORT, { kit: file([page("percentages", { sets: sets() })]), dryRun: false });
+    expect(await ok("GET", owner, `/practice-admin/aptitude-topics/${topic.id}`)).toMatchObject({ published: true, videoUrl: "https://video.example/1", words: { en: { title: "percentages", theory: "" }, "hi-Latn": hinglish } });
+    const read = async () => (await ok("GET", owner, `/practice-admin/sets/${set.set.id}`)).set;
+    expect(await read()).toMatchObject({ title: "First", minutes: 5, published: true, translations: { "hi-Latn": { title: "Pehla set", summary: "Chhota" } } });
+    // Named in the file, they are the file's.
+    await ok("POST", owner, IMPORT, { kit: file([page("percentages", { videoUrl: "", otherText: { title: "Naya" }, sets: sets({ hinglish: { title: "Naya set" } }) })]), dryRun: false });
+    expect(await ok("GET", owner, `/practice-admin/aptitude-topics/${topic.id}`)).toMatchObject({ videoUrl: "", words: { "hi-Latn": { title: "Naya", theory: "" } } });
+    expect((await read()).translations).toEqual({ "hi-Latn": { title: "Naya set", summary: "Chhota" } });
   });
 });
 
@@ -259,6 +338,7 @@ describe("the kit's file", () => {
     const topic = { slug: "ages", section: "quantitative", text: { title: "Ages", theory: "costs $5" }, sets: [{ number: 1, minutes: 5, questions: ["a", "a"] }, { number: 1, minutes: 5, questions: [{ slug: "b", marks: 1, negative: 2 }] }] };
     const { problems } = readKit({ schema: "parikshaa.content/practice-tools@1", topics: [topic, topic] });
     expect(problems.join("\n")).toMatch(/ages is there twice[^]*a \$ is not closed[^]*set 1 is there twice[^]*a is asked twice[^]*b takes away more/);
+    expect(readKit({ schema: "parikshaa.content/practice-tools@1", topics: [{ slug: "questions", section: "logical", text: { title: "Q" } }] }).problems).toEqual([expect.stringContaining("a page of its own")]);
     expect(readKit({ schema: "parikshaa.content/practice-tools@1", topics: [{ ...topic, extra: 1 }] }).kit).toBeNull();
   });
 });
@@ -289,6 +369,12 @@ describe("the IDE and saved code", () => {
     expect(await ok("GET", asha, `${S}/saved-code`)).toMatchObject({ folders: [{ name: "Graphs", files: 1 }], files: [{ id: "f-1", version: 1, bytes: 12 }] });
     await ok("PATCH", asha, `${S}/saved-code/files/f-1`, { version: 1, source: "// two" });
     expect((await no("PATCH", asha, `${S}/saved-code/files/f-1`, 409, { version: 1, source: "// three" })).error).toBe("stale");
+    for (const bad of ["\u0000", "a\ud800"]) {
+      await no("POST", asha, `${S}/saved-code/folders`, 400, { name: bad });
+      await no("PATCH", asha, `${S}/saved-code/folders/${folder.id}`, 400, { name: bad });
+      await no("POST", asha, `${S}/saved-code/files`, 400, { ...body, id: "f-2", title: bad });
+      await no("PATCH", asha, `${S}/saved-code/files/f-1`, 400, { version: 2, title: bad });
+    }
     const other = await learner();
     await no("GET", other, `${S}/saved-code/files/f-1`, 404);
     expect(await ok("GET", other, `${S}/saved-code`)).toEqual({ folders: [], files: [] });

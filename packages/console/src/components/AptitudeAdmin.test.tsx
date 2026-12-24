@@ -86,6 +86,7 @@ describe("Aptitude and quizzes", () => {
     const row = (await screen.findByRole("rowheader", { name: "Percentages" })).closest("tr")!;
     expect(row).toHaveTextContent("theory, cheat sheet, 1/4 sets, 0/2 mocks");
     expect(row).toHaveTextContent("Hidden");
+    expect(screen.getByRole("region", { name: "Topics table" })).toHaveAttribute("tabindex", "0");
     expect(await serious(container)).toEqual([]);
     await userEvent.click(screen.getByRole("button", { name: "Open Percentages" }));
     const form = await screen.findByRole("form", { name: "Change the topic" });

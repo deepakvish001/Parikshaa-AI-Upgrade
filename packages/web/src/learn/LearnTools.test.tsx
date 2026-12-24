@@ -6,6 +6,7 @@ import type { SavedFile } from "@parikshaa/core/browser";
 import { fakeApi, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
 import { HUB } from "./fixtures-tp1.ts";
 import { attemptOf, doneAttempt, HUB_TOOLS, INTRO_TOOLS, TOPIC_TOOLS } from "./fixtures-tools.ts";
+import { leaveDesks } from "./ide-desk.ts";
 import { readDesk } from "./LearnIde.tsx";
 import { MathText, splitMaths } from "./maths.tsx";
 import { clock } from "./set-player.tsx";
@@ -91,6 +92,7 @@ describe("aptitude by topic", () => {
     expect(container.querySelectorAll("math")).toHaveLength(3);
     const steps = screen.getByRole("navigation", { name: "In this topic" });
     expect(within(steps).getByRole("link", { name: "Theory" })).toHaveAttribute("aria-current", "page");
+    expect(steps).toHaveTextContent("Percentages Free");
     expect(steps).toHaveTextContent("1 / 3 handed in");
     expect(screen.getByRole("link", { name: /Next: Set 2/ })).toHaveAttribute("href", R("/aptitude/percentages/set-2"));
     expect(await serious(container)).toEqual([]);
@@ -152,6 +154,42 @@ describe("aptitude by topic", () => {
     expect(screen.getAllByText("Solution")).toHaveLength(1);
     await userEvent.click(screen.getByRole("radio", { name: "Not answered" }));
     expect(screen.queryByText("Your choice")).toBeNull();
+    expect(await serious(container)).toEqual([]);
+  });
+
+  it.each([["the button", 600], ["the end of the time", 1]] as const)("sends an answer whose save is still on its way with the hand-in: by %s", async (_, seconds) => {
+    let attempt = attemptOf({}, seconds);
+    api.routes["POST /practice/demo/sets/s-1/attempts"] = () => ({ body: attempt });
+    api.routes["GET /practice/demo/set-attempts/a-1"] = () => ({ body: attempt });
+    api.routes["PUT /practice/demo/set-attempts/a-1/answers"] = () => new Promise<never>(() => undefined);
+    api.routes["POST /practice/demo/set-attempts/a-1/submit"] = () => {
+      attempt = doneAttempt();
+      return { body: attempt };
+    };
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    at("/aptitude/percentages/set-1");
+    renderLearn();
+    await userEvent.click(await screen.findByRole("button", { name: "Take it again" }));
+    fireEvent.click(await screen.findByRole("radio", { name: "4% decrease" }));
+    await waitFor(() => expect(api.calls.some((c) => c.method === "PUT")).toBe(true));
+    if (seconds === 600) fireEvent.click(screen.getByRole("button", { name: "Hand in" }));
+    expect(await screen.findByText("Not passed this time", {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(api.calls.find((c) => c.path.endsWith("/submit"))?.body).toEqual({ answers: { "0": "0" } });
+  });
+
+  it("says a score waits while a contest asks one of its questions", async () => {
+    const done = doneAttempt();
+    const held = { ...done, result: { ...done.result!, held: true, score: null, percent: null, passed: null, right: null, wrong: null, items: [{ outcome: "held", awarded: null, key: null, solution: null, closed: true }, done.result!.items[1]!] } } as const;
+    api.routes["GET /practice/demo/sets/s-1"] = () => ({ body: { ...INTRO_TOOLS, standing: { open: false, taken: 1, best: null }, attempts: [{ id: "a-1", score: null, maxScore: 4, submittedAt: "2026-12-20T10:00:00Z" }] } });
+    api.routes["GET /practice/demo/set-attempts/a-1"] = () => ({ body: held });
+    at("/aptitude/percentages/set-1");
+    const { container } = renderLearn();
+    expect(within(await screen.findByRole("region", { name: "Your results" })).getByText("Waiting")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^See / }));
+    expect(await screen.findByText("Your score opens after the contest")).toBeInTheDocument();
+    expect(screen.getByText("Its answer opens once the contest with this question ends.")).toBeInTheDocument();
+    expect(screen.queryByText("0%")).toBeNull();
+    expect(screen.queryByRole("radio", { name: "Wrong" })).toBeNull();
     expect(await serious(container)).toEqual([]);
   });
 
@@ -258,6 +296,41 @@ describe("the IDE", () => {
     await userEvent.click(screen.getByRole("button", { name: "Close Code 1" }));
     expect(ask).toHaveBeenCalled();
     expect(screen.getAllByRole("tab")).toHaveLength(2);
+  });
+
+  it("keeps a learner's tabs from the next one on the same device, and takes a visitor's along on signing in", async () => {
+    const code = async () => (await screen.findByRole<HTMLTextAreaElement>("textbox", { name: "Your code" })).value;
+    const write = async (value: string) => fireEvent.change(await screen.findByRole("textbox", { name: "Your code" }), { target: { value } });
+    at("/ide");
+    const asha = renderLearn();
+    await write("// asha private code");
+    asha.unmount();
+    // Another account, then nobody, on the same browser.
+    api.routes["GET /practice/demo/me"] = () => ({ body: { id: "l2", name: "Ravi", email: "ravi@example.com", emailVerified: true } });
+    const ravi = renderLearn();
+    expect(await code()).toBe("int main() {}\n");
+    ravi.unmount();
+    localStorage.removeItem(SESSION);
+    const visitor = renderLearn();
+    expect(await code()).toBe("int main() {}\n");
+    await write("// before signing in");
+    visitor.unmount();
+    localStorage.setItem(SESSION, "learner-token");
+    const back = renderLearn();
+    expect(await code()).toBe("// before signing in");
+    expect(screen.getAllByRole("tab")).toHaveLength(2);
+    expect(localStorage.getItem("parikshaa.learn.demo.ide")).toBeNull();
+    back.unmount();
+  });
+
+  it("takes copies of saved files off the device on signing out, and keeps what is not saved for its learner", () => {
+    const tab = (id: string, source: string, saved: string | null) => ({ id, name: id, language: "c", source, input: "", file: saved === null ? null : { id, version: 1, folderId: null, source: saved } });
+    const key = "parikshaa.learn.demo.ide.l1";
+    localStorage.setItem(key, JSON.stringify({ tabs: [tab("a", "x", "x"), tab("b", "x2", "x"), tab("c", "own", null)], active: "a" }));
+    localStorage.setItem("parikshaa.learn.demo.ide.l2", JSON.stringify({ tabs: [tab("a", "x", "x")], active: "a" }));
+    leaveDesks("demo");
+    expect(readDesk(localStorage.getItem(key))).toMatchObject({ tabs: [{ id: "b" }, { id: "c" }], active: "b" });
+    expect(localStorage.getItem("parikshaa.learn.demo.ide.l2")).toBeNull();
   });
 
   it("lets a visitor write but not run, and says why a run was turned away", async () => {

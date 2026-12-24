@@ -62,7 +62,7 @@ export const doneAttempt = (): Attempt =>
   attemptOf({
     state: "done", submittedAt: new Date().toISOString(), answers: { "0": "1" },
     result: {
-      score: 0, maxScore: 4, percent: 0, passed: false, right: 0, wrong: 1, skipped: 1, seconds: 75,
+      held: false, score: 0, maxScore: 4, percent: 0, passed: false, right: 0, wrong: 1, skipped: 1, seconds: 75,
       items: [{ outcome: "wrong", awarded: -0.5, key: "0", solution: "Work with **multipliers**.", closed: false }, { outcome: "skipped", awarded: 0, key: "13.5", solution: null, closed: false }],
     },
   });
