@@ -1,0 +1,566 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "contact-search-most-called-first",
+  "version": 1,
+  "title": "The contact your phone suggests",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "trie",
+      "design"
+    ],
+    "patterns": [
+      "trie-with-best-per-node",
+      "incremental-ranking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own design-round story of a phone dialler that suggests one contact for the typed letters, with our own ranking rule and tests; storing an answer at every trie node is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Mocks and final preparation",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `q`. Each of the next `q` lines is `C name` or `F prefix`.",
+  "output_format": "Print one line: the suggestions of all `F` events, separated by spaces.",
+  "constraints": "- `1 ≤ q ≤ 50000`\n- names and prefixes are `1` to `10` small letters\n- there is at least one `F`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no contact starts with the prefix, report -.",
+    "ties": "Among contacts with equal calls, the one first in dictionary order wins."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-best-keeps-ties.py"
+      },
+      "expect": "WA",
+      "why": "Replaces the best only on a strictly larger count, so a tie never passes to the name that comes first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-all-contacts.py"
+      },
+      "expect": "TLE",
+      "why": "Checks every contact at every search, which is hundreds of millions of comparisons."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nC ravi\nC rani\nF ra\nC ravi\nF ra\nF s\n",
+          "expected": "rani ravi -\n",
+          "explanation": "At the first search both have 1 call, and rani comes first. Then ravi has 2 calls. No name starts with s."
+        },
+        {
+          "input": "4\nF a\nC amit\nF amit\nF amitabh\n",
+          "expected": "- amit -\n",
+          "explanation": "Nothing is saved at first. amit matches itself, but not the longer word amitabh."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nF z\n",
+          "note": "search with no contacts"
+        },
+        {
+          "input": "2\nC a\nF a\n",
+          "note": "one contact"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nC abcdefghij\nF abcdefghij\n",
+          "note": "ten letter name"
+        },
+        {
+          "input": "2\nC om\nF omm\n",
+          "note": "prefix longer than the name"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nC bina\nC bina\nC bela\nC bela\nF b\n",
+          "note": "tie after catching up"
+        },
+        {
+          "input": "5\nC anu\nC anuj\nF anu\nC anuj\nF an\n",
+          "note": "a name that is a prefix of another"
+        },
+        {
+          "input": "3\nC zoya\nC zara\nF z\n",
+          "note": "the earlier name joins the tie later"
+        },
+        {
+          "input": "8\nC ka\nC kb\nF k\nC kb\nF k\nC ka\nF k\nF ka\n",
+          "note": "the leader changes back and forth"
+        },
+        {
+          "input": "4\nC raj\nC sam\nF r\nF s\n",
+          "note": "different first letters"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nC abc\nF b\nF abd\nF abcd\n",
+          "note": "every search fails"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          12,
+          4,
+          0
+        ],
+        [
+          102,
+          12,
+          4,
+          0
+        ],
+        [
+          103,
+          12,
+          4,
+          0
+        ],
+        [
+          104,
+          12,
+          4,
+          0
+        ],
+        [
+          105,
+          12,
+          4,
+          0
+        ],
+        [
+          106,
+          12,
+          4,
+          0
+        ],
+        [
+          107,
+          25,
+          6,
+          0
+        ],
+        [
+          108,
+          25,
+          6,
+          0
+        ],
+        [
+          109,
+          25,
+          6,
+          0
+        ],
+        [
+          110,
+          25,
+          6,
+          0
+        ],
+        [
+          111,
+          25,
+          6,
+          0
+        ],
+        [
+          112,
+          50,
+          10,
+          0
+        ],
+        [
+          113,
+          50,
+          10,
+          0
+        ],
+        [
+          114,
+          50,
+          10,
+          0
+        ],
+        [
+          115,
+          50,
+          10,
+          0
+        ],
+        [
+          116,
+          50,
+          10,
+          0
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50000,
+          500,
+          0
+        ],
+        [
+          22,
+          50000,
+          20000,
+          0
+        ],
+        [
+          23,
+          50000,
+          30,
+          0
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          0,
+          1
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Looking through all contacts at every keystroke is too slow. What could you keep ready for each prefix?",
+    "A trie has one node per prefix. Store the best contact in each node.",
+    "Call counts only go up. So after a call, only the called name can become the new best, and only on the nodes along its letters."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q²)",
+      "space": "O(q)",
+      "summary": "Keep a dictionary of call counts and, for each F, check every contact."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q · L), L = 10",
+      "space": "O(q · L)",
+      "summary": "Keep the best name for every prefix. A call raises one count and updates the prefixes of that name; a search is one lookup."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "contact-search-most-called-fir-run",
+      "kind": "dry-run",
+      "alt": "The first sample. rani wins the first tie, ravi leads after a second call, and nothing starts with s.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "kind",
+          "word",
+          "calls",
+          "answers"
+        ],
+        "steps": {
+          "event": {
+            "caption": "Event {kind} {word}: the call counts are {calls} and the suggestions so far are {answers}.",
+            "focus": {
+              "layer": "calls",
+              "at": "word"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: ravi overtook rani with its second call."
+        },
+        "view": [
+          {
+            "id": "calls",
+            "layer": "map",
+            "label": "calls so far",
+            "value": "calls"
+          },
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "suggestions",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "kind",
+              "word"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Suggest the most used name for a typed prefix, with counts that only rise?",
+    "back": "Store the best name at every trie node (or prefix key). After a use, compare that one name along its own prefixes. Search is O(L)."
+  },
+  "related": [
+    "lab-queue-urgent-joins-middle",
+    "window-distinct-anti-hash"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Phone kaunsa contact suggest karega",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `q` hai. Agli `q` lines me har ek `C name` ya `F prefix` hai.",
+      "output_format": "Ek line print karo: saare `F` events ke suggestions, space se alag.",
+      "constraints": "- `1 ≤ q ≤ 50000`\n- names and prefixes are `1` to `10` small letters\n- there is at least one `F`",
+      "statement_rules": {
+        "output_when_empty": "Koi contact prefix se shuru na ho to - batao.",
+        "ties": "Barabar calls wale contacts me dictionary order me pehla jeetta hai."
+      },
+      "hints": [
+        "Har keystroke par saare contacts dekhna bahut slow hai. Har prefix ke liye kya taiyaar rakh sakte ho?",
+        "Trie me har prefix ka ek node hota hai. Har node me best contact rakho.",
+        "Calls sirf badhti hain. To call ke baad sirf wahi naam naya best ban sakta hai, aur sirf uske letters wale nodes par."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Call counts ki dictionary rakho aur har F par har contact jaancho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har prefix ka best naam rakho. Call ek count badhati hai aur us naam ke prefixes update karti hai; search ek lookup hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli search par dono ki 1 call hai, aur rani pehle aata hai. Phir ravi ki 2 calls hain. s se koi naam shuru nahi hota."
+            },
+            {
+              "explanation": "Shuru me kuch saved nahi. amit khud se match hota hai, par lambe word amitabh se nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "contact-search-most-called-fir-run",
+          "alt": "Pehla sample. Pehli barabari rani jeetti hai, doosri call ke baad ravi aage hai, aur s se koi shuru nahi.",
+          "data": {
+            "steps": {
+              "event": {
+                "caption": "Event {kind} {word}: call counts {calls} hain aur ab tak ke suggestions {answers}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: ravi apni doosri call se rani se aage nikal gaya."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Type kiye prefix ke liye sabse zyada use hua naam, jab counts sirf badhte hain?",
+        "back": "Har trie node (ya prefix key) par best naam rakho. Use ke baad usi naam ko uske prefixes par compare karo. Search O(L)."
+      }
+    }
+  }
+}
