@@ -1,7 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_LEARN_CONFIG, type LearnConfig, type LearnScreenId } from "@parikshaa/core";
 import { pgliteExecutor } from "@parikshaa/store";
 import { LearnSearch, servedTitle } from "./learn-search.js";
@@ -57,6 +57,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  vi.restoreAllMocks();
   await app.close();
   await db.close();
 });
@@ -121,6 +122,8 @@ describe("learn search", () => {
   });
 
   it("takes at most 60 searches a minute from one address", async () => {
+    // The limiter's clock stands still: it gives one back each second, and 60 searches take longer than that on a busy machine.
+    vi.spyOn(Date, "now").mockReturnValue(Date.now());
     for (let i = 0; i < SEARCH_LIMIT.burst; i++) expect((await call("GET", null, `${S}/search?q=zz${i}`)).statusCode).toBe(200);
     const refused = await call("GET", null, `${S}/search?q=zz`);
     expect(refused.statusCode).toBe(429);

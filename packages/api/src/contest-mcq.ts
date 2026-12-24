@@ -173,7 +173,7 @@ export class ContestMcqService {
   /** Practice MCQs that may be copied in (content:read): private ones first, a rated contest's published ones marked. */
   async bank(actor: Actor): Promise<readonly { readonly id: string; readonly slug: string; readonly title: string; readonly published: boolean; readonly stem: string; readonly options: number; readonly points: number }[]> {
     this.#require(actor, "content:read");
-    const problems = await this.#o.practiceStore.problems(practiceStaff(actor.orgId));
+    const problems = await this.#o.practiceStore.problems(practiceStaff(actor.orgId), { kind: "mcq" });
     return problems
       .filter((p) => p.question.kind === "mcq")
       .map((p) => ({ id: p.id, slug: p.slug, title: p.title, published: p.published, stem: p.question.stem.slice(0, 280), options: (p.question as McqQuestion).options.length, points: p.question.maxScore }))

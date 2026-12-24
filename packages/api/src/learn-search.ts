@@ -154,13 +154,14 @@ export class LearnSearch {
           .sort((a, b) => rankOf(b.name, needle) - rankOf(a.name, needle))
           .slice(0, limit);
         const [counted, tags] = await Promise.all([
-          Promise.all(patterns.map(async (p) => ({ name: p.name, problems: await this.#store.patternProblems(orgId, p.words), path: `practice?pattern=${encodeURIComponent(p.name)}` }))),
+          this.#store.patternsProblems(orgId, patterns.map((p) => p.words)),
           this.#store.tags(orgId, words, limit),
         ]);
         const seen = new Set<string>();
         const items: SearchTopicHit[] = [];
         // Staff's patterns first (an idea, over many tags), then the tags themselves; each name once, none empty.
-        for (const hit of [...counted, ...tags.map((t) => ({ name: t.tag, problems: t.problems, path: `practice?topic=${encodeURIComponent(t.tag)}` }))]) {
+        const ideas = patterns.map((p, i) => ({ name: p.name, problems: counted[i]!, path: `practice?pattern=${encodeURIComponent(p.name)}` }));
+        for (const hit of [...ideas, ...tags.map((t) => ({ name: t.tag, problems: t.problems, path: `practice?topic=${encodeURIComponent(t.tag)}` }))]) {
           const key = hit.name.toLowerCase();
           if (hit.problems === 0 || seen.has(key)) continue;
           seen.add(key);

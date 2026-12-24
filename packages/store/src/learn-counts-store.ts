@@ -53,10 +53,15 @@ export class LearnCountsStore {
   async topicCounts(orgId: OrgId, since: Date): Promise<readonly TopicCount[]> {
     return learnScoped(this.#sql, { orgId, actor: "staff" }, (tx) =>
       tx.query<TopicCount>(
-        `WITH tagged AS (
-           SELECT DISTINCT p.id, trim(both '-' from regexp_replace(lower(trim(t.tag)), '[^a-z0-9]+', '-', 'g')) AS tag
-             FROM practice_problems p CROSS JOIN LATERAL unnest(p.tags) AS t(tag)
-            WHERE p.org_id = $1 AND p.published
+        // Each distinct tag is turned into its slug once, not once a problem it is on (MATERIALIZED keeps it so: inlined,
+        // the expression would be worked out again for every row and every filter).
+        `WITH raw AS (
+           SELECT p.id, t.tag FROM practice_problems p CROSS JOIN LATERAL unnest(p.tags) AS t(tag) WHERE p.org_id = $1 AND p.published
+         ), slugs AS MATERIALIZED (
+           SELECT every_tag.tag, trim(both '-' from regexp_replace(lower(trim(every_tag.tag)), '[^a-z0-9]+', '-', 'g')) AS slug
+             FROM (SELECT DISTINCT tag FROM raw) every_tag
+         ), tagged AS (
+           SELECT DISTINCT raw.id, slugs.slug AS tag FROM raw JOIN slugs ON slugs.tag = raw.tag
          ), solved AS (
            SELECT problem_id, count(DISTINCT learner_id)::int AS n
              FROM practice_submissions

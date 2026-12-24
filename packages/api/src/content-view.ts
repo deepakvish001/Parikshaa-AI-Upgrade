@@ -161,42 +161,6 @@ export const titleIn = (row: TextTitles | undefined, own: string, want: TextLang
 export const titleLanguages = (row: TextTitles | undefined, fallback: TextLanguage = "en"): readonly TextLanguage[] =>
   row === undefined ? [fallback] : TEXT_LANGUAGES.filter((lang) => lang === row.textLanguage || row.titles[lang] !== undefined);
 
-/** Organisations whose titles are kept at once: a practice site each. */
-const KEPT_ORGS = 64;
-
-/**
- * Every published row's titles in every language, by id, for the lists and tracks (a problem list names nearly the
- * whole catalogue). Reading a title out of `translations` reads the whole column (the Hinglish editorial with it:
- * tens of megabytes for the S0-S5 catalogue), so the titles are read once and kept while the rows are as they were:
- * each call reads only `stamp` (the published rows' count and their `updated_at`, not their texts), and the titles
- * again when it moves.
- */
-export class TitleCache {
-  readonly #stamp: (orgId: OrgId) => Promise<string>;
-  readonly #read: (orgId: OrgId) => Promise<ReadonlyMap<string, TextTitles>>;
-  readonly #kept = new Map<OrgId, { readonly stamp: string; readonly titles: Promise<ReadonlyMap<string, TextTitles>> }>();
-
-  constructor(read: { readonly stamp: (orgId: OrgId) => Promise<string>; readonly titles: (orgId: OrgId) => Promise<ReadonlyMap<string, TextTitles>> }) {
-    this.#stamp = read.stamp;
-    this.#read = read.titles;
-  }
-
-  async of(orgId: OrgId): Promise<ReadonlyMap<string, TextTitles>> {
-    const stamp = await this.#stamp(orgId);
-    const kept = this.#kept.get(orgId);
-    if (kept !== undefined && kept.stamp === stamp) return kept.titles;
-    const titles = this.#read(orgId);
-    this.#kept.delete(orgId);
-    this.#kept.set(orgId, { stamp, titles });
-    if (this.#kept.size > KEPT_ORGS) this.#kept.delete(this.#kept.keys().next().value!);
-    // A failed read is not kept: the next call reads again.
-    titles.catch(() => {
-      if (this.#kept.get(orgId)?.titles === titles) this.#kept.delete(orgId);
-    });
-    return titles;
-  }
-}
-
 // --- a page's search fields (lane 2C; tracker 142w) -------------------------------------------------------------------
 
 /** A problem's or a lesson's search fields, as its page is served them: null for none. */
