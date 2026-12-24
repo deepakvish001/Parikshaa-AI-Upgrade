@@ -706,7 +706,7 @@ function Console({
             ) : null}
           </nav>
           <span className="spacer" />
-          <button type="button" className="search-trigger" data-tour="search" aria-label="Search" onClick={() => setSearching(true)} aria-keyshortcuts="Control+K">
+          <button type="button" className="search-trigger" data-tour="search" onClick={() => setSearching(true)} aria-keyshortcuts="Control+K">
             <Search aria-hidden="true" />
             <span>Search</span>
             <kbd>Ctrl K</kbd>

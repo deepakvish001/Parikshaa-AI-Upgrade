@@ -149,6 +149,8 @@ test("staff change a cheat sheet and build a mock in the console, and Learn foll
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 800 });
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), { message: `console ${name} at ${width}`, timeout: 3000 }).toBeLessThanOrEqual(0);
+      // The top bar's search is an icon alone at this width, and still says what it is.
+      await expect(page.locator(".search-trigger")).toHaveAccessibleName(/^Search/);
       // The page's own part: the console's frame around it has checks of its own.
       expect(await seriousOrCritical(page, ".lg-admin"), `console ${name} at ${width}`).toEqual([]);
     }
