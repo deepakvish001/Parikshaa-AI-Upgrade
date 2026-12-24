@@ -1,7 +1,7 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, RawReplyDefaultExpression, RawRequestDefaultExpression, RawServerDefault } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { PROBLEM_LEVELS } from "@parikshaa/core";
+import { CONTEST_KINDS, PROBLEM_LEVELS } from "@parikshaa/core";
 import type { Learner, PracticeSite } from "@parikshaa/store";
 import { embedsQuery, mediaListSchema, pageSeo, sendVisual, servedText, textLang, VISUAL_DOC_LIMIT, visualDocSchema, visualListSchema, wantsEmbeds } from "./content-view.js";
 import type { PracticeService } from "./practice.js";
@@ -104,6 +104,11 @@ const problemView = z.object({
   similar: z.array(z.object({ slug: z.string(), title: z.string(), difficulty, status })).readonly().describe("Published problems like it."),
   reactions: z.object({ up: z.number().nullable().describe("Likes; null below the site's floor."), mine: z.union([z.literal(-1), z.literal(0), z.literal(1)]) }),
   isPotd: z.boolean().describe("Today's problem of the day."),
+  run: z
+    .object({ id: z.string(), kind: z.enum(CONTEST_KINDS), slug: z.string(), title: z.string(), letter: z.string(), endsAt: z.string(), now: z.string().describe("The server's clock when it answered: count by it.") })
+    .nullable()
+    .optional()
+    .describe("My run of a past contest that has this problem in it, while its clock runs; null for none. Left out when it could not be read."),
   ...servedText,
 });
 

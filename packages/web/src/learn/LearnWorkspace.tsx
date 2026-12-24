@@ -489,7 +489,7 @@ function Loaded({
           <ProblemCenter slug={problem.slug} />
         </Suspense>,
       )}
-      <WorkTopSlot kind="problem" slug={problem.slug} />
+      <WorkTopSlot kind="problem" slug={problem.slug} run={problem.run} />
       <Panes<Pane>
         className="lw-panes"
         open={open}

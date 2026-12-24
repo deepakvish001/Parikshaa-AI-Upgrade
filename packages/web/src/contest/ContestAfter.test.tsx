@@ -8,7 +8,10 @@ import { screenOfRoute } from "../learn/screens.ts";
 import { ContestApp } from "./ContestApp.tsx";
 import { contestRouteOf, inShell, shell } from "./routes.ts";
 import { at, brief, fakeApi, renderApp, result, SESSION_KEY, setWidth, SITE, SLUG, violations, type Handler } from "./testing.tsx";
+import { DRY_RUN_FIXTURES } from "@parikshaa/brand/dryrun-fixtures";
+import { visualDoc, visualOf } from "../learn/fake-api.tsx";
 import { hideTags } from "../learn/hidden-tags.ts";
+import { chooseTextLang, TEXT_KEY } from "../learn/text-lang.ts";
 
 /** A contest once it is over (TP6): its problems and editorials, a run against its clock, its states; and a contest's page in Learn's shell. */
 
@@ -95,6 +98,38 @@ describe("a contest that is over", () => {
     expect(await screen.findByText("Floors gino.")).toBeInTheDocument();
     expect(api.calls.every((c) => !c.path.includes("board"))).toBe(true);
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("draws a released editorial's dry runs and pictures as Learn does, each read from the contest", async () => {
+    const pair = visualOf("walk", DRY_RUN_FIXTURES.pair);
+    const picture = { key: "lifts", url: "/api/learn-media/s/abc.webp?u=1&e=2&s=3", width: 400, height: 300, small: null, alt: "Three lifts side by side", caption: null };
+    const { container, api } = show(view(), {
+      [`GET ${AFTER}/editorials/A`]: () => ({ body: { letter: "A", slug: "lift", title: "The lift", editorial: "Count the floors.\n\n[[visual:walk]]\n\n[[img:lifts]]", visuals: [pair], media: [picture], textLanguage: "en", textLanguages: ["en"] } }),
+      [`GET ${AFTER}/editorials/A/visuals/walk`]: visualDoc(pair, DRY_RUN_FIXTURES.pair),
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Editorial of A" }));
+    expect(await screen.findByRole("img", { name: "Three lifts side by side" })).toHaveAttribute("src", picture.url);
+    expect(await screen.findByRole("group", { name: /Two pointers on a = / })).toBeInTheDocument();
+    expect(container.textContent).not.toContain("[[");
+    expect(api.calls.filter((c) => c.path.includes("editorials")).map((c) => c.path)).toEqual([`${AFTER}/editorials/A`, `${AFTER}/editorials/A/visuals/walk`]);
+    // The problem's own page may still have it shut: nothing is asked of it.
+    expect(api.calls.some((c) => c.path.includes("/problems/"))).toBe(false);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("reads an editorial in the language chosen in Learn", async () => {
+    chooseTextLang("hi-Latn");
+    show(view(), {
+      [`GET ${AFTER}/editorials/A`]: (url) => ({ body: { letter: "A", slug: "lift", title: "The lift", editorial: url.searchParams.get("textLang") === "hi-Latn" ? "Floors gino." : "Count the floors.", textLanguage: url.searchParams.get("textLang") ?? "en", textLanguages: ["en", "hi-Latn"] } }),
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Editorial of A" }));
+    expect(await screen.findByText("Floors gino.")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Hinglish" })).toBeChecked();
+    // The switch stays in its place while the other language comes, and the choice is Learn's from now on.
+    await userEvent.click(screen.getByRole("radio", { name: "English" }));
+    expect(screen.getByRole("radio", { name: "English" })).toHaveFocus();
+    expect(await screen.findByText("Count the floors.")).toBeInTheDocument();
+    expect(localStorage.getItem(TEXT_KEY)).toBe("en");
   });
 
   it("starts a run, keeps its clock in sight, closes the editorials, and ends it only when asked twice", async () => {

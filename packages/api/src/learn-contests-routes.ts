@@ -2,7 +2,9 @@ import type { FastifyReply } from "fastify";
 import { z } from "zod";
 import { CONTEST_KINDS, RANK_COINS_MAX, RANK_COINS_MAX_PLACES } from "@parikshaa/core";
 import { ContestSettingsChanged } from "@parikshaa/store";
+import { embedsQuery, mediaListSchema, sendVisual, VISUAL_DOC_LIMIT, visualDocSchema, visualListSchema, wantsEmbeds } from "./content-view.js";
 import type { LearnContests } from "./learn-contests.js";
+import { RateLimiter } from "./rate-limit.js";
 import { errorResponse } from "./schemas.js";
 import { LANE_ADMIN, LANE_LEARNER, LANE_OPEN, LANE_PRACTICE, LANE_STAFF, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
 import { LoginThrottle } from "./staff-auth.js";
@@ -14,6 +16,7 @@ const when = z.enum(["upcoming", "live", "past"]);
 const textLang = z.enum(["en", "hi-Latn"]);
 const at = z.string();
 const contestAt = laneSite.extend({ kind, slug });
+const editorialAt = contestAt.extend({ letter: z.string().regex(/^[A-Z]$/) });
 
 const ratingPoint = z.object({ kind, slug: z.string(), title: z.string(), rank: z.number(), field: z.number().describe("How many were rated in it."), before: z.number(), after: z.number(), at });
 const band = z.object({ from: z.number(), name: z.string() });
@@ -130,6 +133,7 @@ export function registerLearnContestsRoutes(routes: LaneRoutes, deps: LaneRouteD
   const { base, staff } = deps;
   /** Starting and ending runs: 20 in ten minutes for one learner. */
   const starts = new LoginThrottle({ limit: 20, windowMs: 10 * 60_000, now: base.now });
+  const visualDocs = new RateLimiter(VISUAL_DOC_LIMIT);
   const mine = (reply: FastifyReply) => reply.header("cache-control", "private, no-store");
   const limited = async (reply: FastifyReply, learnerId: string): Promise<boolean> => {
     if (!starts.blocked("contest-run", learnerId)) {
@@ -180,16 +184,50 @@ export function registerLearnContestsRoutes(routes: LaneRoutes, deps: LaneRouteD
         summary: "A released problem's editorial",
         description: "Open to everyone once staff released the contest's problems; 409 `run_open` during my own run of it.",
         security: LANE_OPEN,
-        params: contestAt.extend({ letter: z.string().regex(/^[A-Z]$/) }),
-        querystring: z.object({ textLang: textLang.optional() }),
-        response: { 200: z.object({ letter: z.string(), slug: z.string(), title: z.string(), editorial: z.string().describe("Markdown."), textLanguage: z.string(), textLanguages: z.array(z.string()).readonly() }), ...laneRefusals },
+        params: editorialAt,
+        querystring: z.object({ textLang: textLang.optional(), embeds: embedsQuery }),
+        response: {
+          200: z.object({
+            letter: z.string(),
+            slug: z.string(),
+            title: z.string(),
+            editorial: z.string().describe("Markdown. Its markers as `embeds` says."),
+            visuals: visualListSchema.describe("With `embeds=1`: its dry runs and other visuals, each a doc at …/visuals/<key>."),
+            media: mediaListSchema.describe("With `embeds=1`: its pictures. One staff hid is not listed: its marker is its alt text."),
+            textLanguage: textLang,
+            textLanguages: z.array(textLang).readonly(),
+          }),
+          ...laneRefusals,
+        },
       },
     },
     async (request, reply) => {
       const site = await guards.site(request);
       if (!(await guards.feature(site.orgId, "contestVirtual", reply))) return;
       const { kind: k, slug: s, letter } = request.params;
-      return mine(reply).send(await lane.editorial(site, await guards.visitor(site, request), k, s, letter, request.query.textLang));
+      return mine(reply).send(await lane.editorial(site, await guards.visitor(site, request), k, s, letter, request.query.textLang, wantsEmbeds(request.query.embeds)));
+    },
+  );
+
+  routes.get(
+    "/practice/:site/contest-after/:kind/:slug/editorials/:letter/visuals/:visual",
+    {
+      schema: {
+        tags: LANE_PRACTICE,
+        summary: "A dry run of a released editorial: the player's doc",
+        description: "Behind the editorial's own rules. 404 for a visual staff took down. `ETag` is the doc's hash (`If-None-Match` → 304). 120 a minute from one address.",
+        security: LANE_OPEN,
+        params: editorialAt.extend({ visual: z.string().regex(/^[a-z0-9-]{1,40}$/) }),
+        response: { 200: visualDocSchema, 304: z.null().describe("Not modified: the copy whose ETag was sent is this one."), ...laneRefusals },
+      },
+    },
+    async (request, reply) => {
+      const allowed = visualDocs.take(request.ip);
+      if (!allowed.ok) return reply.code(429).header("retry-after", String(allowed.retryAfterSeconds)).send({ error: "rate_limited", message: `Too many requests; try again in ${allowed.retryAfterSeconds}s` });
+      const site = await guards.site(request);
+      if (!(await guards.feature(site.orgId, "contestVirtual", reply))) return;
+      const { kind: k, slug: s, letter, visual } = request.params;
+      return sendVisual(reply, await lane.editorialVisual(site, await guards.visitor(site, request), k, s, letter, visual, request.headers["if-none-match"]));
     },
   );
 

@@ -1,7 +1,7 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { ContestKind, RunCell } from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
-import type { PracticeClient } from "../practice/client.ts";
+import type { LearnMedia, PracticeClient, TextLanguage, VisualDoc, VisualSummary } from "../practice/client.ts";
 import { contestKey, useContest } from "./context.tsx";
 
 /**
@@ -49,15 +49,20 @@ export interface AfterEditorial {
   readonly letter: string;
   readonly slug: string;
   readonly title: string;
+  /** With its markers kept (`embeds=1`), as Learn's reader draws them (ContestEditorial.tsx). */
   readonly editorial: string;
-  readonly textLanguage: string;
-  readonly textLanguages: readonly string[];
+  /** Left out by a server from before them, whose text has no marker either. */
+  readonly visuals?: readonly VisualSummary[];
+  readonly media?: readonly LearnMedia[];
+  readonly textLanguage: TextLanguage;
+  readonly textLanguages: readonly TextLanguage[];
 }
 
 const at = (kind: ContestKind, slug: string) => `/contest-after/${kind}/${encodeURIComponent(slug)}`;
 export const readAfter = (client: PracticeClient, kind: ContestKind, slug: string): Promise<ContestAfterView> => client.request(at(kind, slug));
 export const readEditorial = (client: PracticeClient, kind: ContestKind, slug: string, letter: string, textLang: string | null): Promise<AfterEditorial> =>
-  client.request(`${at(kind, slug)}/editorials/${letter}${textLang === null ? "" : `?textLang=${encodeURIComponent(textLang)}`}`);
+  client.request(`${at(kind, slug)}/editorials/${letter}?embeds=1${textLang === null ? "" : `&textLang=${encodeURIComponent(textLang)}`}`);
+export const readEditorialVisual = (client: PracticeClient, kind: ContestKind, slug: string, letter: string, key: string): Promise<VisualDoc> => client.request(`${at(kind, slug)}/editorials/${letter}/visuals/${encodeURIComponent(key)}`);
 export const startRun = (client: PracticeClient, kind: ContestKind, slug: string): Promise<ContestAfterView> => client.request(`${at(kind, slug)}/runs`, { method: "POST" });
 /** The run under way that a 409 `run_open` names; null for any other failure. */
 export function openRunOf(error: unknown): { readonly kind: ContestKind; readonly slug: string; readonly title: string; readonly endsAt: string } | null {

@@ -24313,6 +24313,55 @@
                       "type": "boolean",
                       "description": "Today's problem of the day."
                     },
+                    "run": {
+                      "description": "My run of a past contest that has this problem in it, while its clock runs; null for none. Left out when it could not be read.",
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "proctored",
+                                "practice"
+                              ]
+                            },
+                            "slug": {
+                              "type": "string"
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "letter": {
+                              "type": "string"
+                            },
+                            "endsAt": {
+                              "type": "string"
+                            },
+                            "now": {
+                              "type": "string",
+                              "description": "The server's clock when it answered: count by it."
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "kind",
+                            "slug",
+                            "title",
+                            "letter",
+                            "endsAt",
+                            "now"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "textLanguage": {
                       "description": "With `textLang` only: the language served, the one asked for or, when it has not got that one, its own.",
                       "type": "string",
@@ -127894,6 +127943,19 @@
           {
             "schema": {
               "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ]
+            },
+            "in": "query",
+            "name": "embeds",
+            "required": false,
+            "description": "1: the Markdown keeps a [[visual:<key>]] or [[img:<key>]] marker for each visual and picture listed, for a reader that draws them. Left out (or 0): every marker comes as its alt text."
+          },
+          {
+            "schema": {
+              "type": "string",
               "minLength": 1,
               "maxLength": 40
             },
@@ -127952,16 +128014,181 @@
                     },
                     "editorial": {
                       "type": "string",
-                      "description": "Markdown."
+                      "description": "Markdown. Its markers as `embeds` says."
+                    },
+                    "visuals": {
+                      "readOnly": true,
+                      "description": "With `embeds=1`: its dry runs and other visuals, each a doc at …/visuals/<key>.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "description": "Its id in the Markdown: [[visual:<key>]]."
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "dry-run",
+                              "array",
+                              "grid",
+                              "tree",
+                              "graph",
+                              "table"
+                            ]
+                          },
+                          "source": {
+                            "type": "string",
+                            "enum": [
+                              "trace",
+                              "authored"
+                            ],
+                            "description": "trace: from the reference solution's run. authored: written by hand."
+                          },
+                          "alt": {
+                            "type": "object",
+                            "properties": {
+                              "en": {
+                                "type": "string"
+                              },
+                              "hi-Latn": {
+                                "type": "string"
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "The alt text in each language it has: shown in its place until the doc comes, and wherever it cannot be drawn."
+                          },
+                          "size": {
+                            "type": "object",
+                            "properties": {
+                              "w": {
+                                "type": "number"
+                              },
+                              "h": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "w",
+                              "h"
+                            ],
+                            "additionalProperties": false,
+                            "description": "The stage's size, in its own units: the room to keep for it."
+                          },
+                          "frames": {
+                            "type": "number"
+                          },
+                          "hash": {
+                            "type": "string",
+                            "description": "The doc's SHA-256: its ETag. A new hash is a new doc."
+                          },
+                          "takenDown": {
+                            "type": "boolean",
+                            "description": "Staff took it down: show the alt text only; its doc route answers 404."
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "kind",
+                          "source",
+                          "alt",
+                          "size",
+                          "frames",
+                          "hash",
+                          "takenDown"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "media": {
+                      "readOnly": true,
+                      "description": "With `embeds=1`: its pictures. One staff hid is not listed: its marker is its alt text.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "description": "Its key in the Markdown: [[img:<key>]]."
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "The picture, at most 1600 px a side: /api/learn-media/<sha>.webp for one anyone may see, else a signed /api/learn-media/s/… address for this reader, good for 6 to 12 hours (read the page again for a new one)."
+                          },
+                          "width": {
+                            "type": "number"
+                          },
+                          "height": {
+                            "type": "number"
+                          },
+                          "small": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string"
+                                  },
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "url",
+                                  "width",
+                                  "height"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The 800 px copy, for srcset; null when the picture is 800 px or less."
+                          },
+                          "alt": {
+                            "type": "string",
+                            "description": "In the language served."
+                          },
+                          "caption": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "url",
+                          "width",
+                          "height",
+                          "small",
+                          "alt",
+                          "caption"
+                        ],
+                        "additionalProperties": false
+                      }
                     },
                     "textLanguage": {
-                      "type": "string"
+                      "type": "string",
+                      "enum": [
+                        "en",
+                        "hi-Latn"
+                      ]
                     },
                     "textLanguages": {
                       "readOnly": true,
                       "type": "array",
                       "items": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                          "en",
+                          "hi-Latn"
+                        ]
                       }
                     }
                   },
@@ -127970,6 +128197,8 @@
                     "slug",
                     "title",
                     "editorial",
+                    "visuals",
+                    "media",
                     "textLanguage",
                     "textLanguages"
                   ],
@@ -127977,6 +128206,281 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/practice/{site}/contest-after/{kind}/{slug}/editorials/{letter}/visuals/{visual}": {
+      "get": {
+        "summary": "A dry run of a released editorial: the player's doc",
+        "tags": [
+          "Practice"
+        ],
+        "description": "Behind the editorial's own rules. 404 for a visual staff took down. `ETag` is the doc's hash (`If-None-Match` → 304). 120 a minute from one address.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "in": "path",
+            "name": "site",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "proctored",
+                "practice"
+              ]
+            },
+            "in": "path",
+            "name": "kind",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+            },
+            "in": "path",
+            "name": "slug",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]$"
+            },
+            "in": "path",
+            "name": "letter",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]{1,40}$"
+            },
+            "in": "path",
+            "name": "visual",
+            "required": true
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "dry-run",
+                        "array",
+                        "grid",
+                        "tree",
+                        "graph",
+                        "table"
+                      ]
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "trace",
+                        "authored"
+                      ],
+                      "description": "trace: from the reference solution's run. authored: written by hand."
+                    },
+                    "hash": {
+                      "type": "string"
+                    },
+                    "doc": {
+                      "description": "The player's doc: parikshaa.visual/frames@1."
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "kind",
+                    "source",
+                    "hash",
+                    "doc"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified: the copy whose ETag was sent is this one."
           },
           "400": {
             "description": "A failed request. `error` is a stable code; `message` is for people.",

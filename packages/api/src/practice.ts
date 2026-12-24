@@ -22,6 +22,7 @@ import {
   type ProblemExtras,
   type CandidateQuestion,
   type CodeAnswer,
+  type ContestKind,
   type ProblemApproach,
   type ProblemFollowUp,
   type ProblemLevel,
@@ -62,6 +63,7 @@ import {
   VisualDocs,
   type LearnMedia,
   type MediaView,
+  type PageEmbeds,
   type PageMedia,
   type VisualAnswer,
   type VisualView,
@@ -314,10 +316,24 @@ export interface ProblemView {
   readonly reactions: { readonly up: number | null; readonly mine: -1 | 0 | 1 };
   /** Today's problem of the day. */
   readonly isPotd: boolean;
+  /** The learner's own run of a past contest with this problem in it, while its clock runs; null for none. Left out when it could not be read. */
+  readonly run?: ProblemRun | null;
   /** Asked with a reading language (`textLang`) only: the one served (the problem's own when it lacks the one asked for). */
   readonly textLanguage?: TextLanguage;
   /** Asked with a reading language only: the languages the problem has. */
   readonly textLanguages?: readonly TextLanguage[];
+}
+
+/** A run of a past contest under way, as one of its problems' pages shows its clock (learn-contests.ts). */
+export interface ProblemRun {
+  readonly id: string;
+  readonly kind: ContestKind;
+  readonly slug: string;
+  readonly title: string;
+  readonly letter: string;
+  readonly endsAt: string;
+  /** The server's clock when it answered: the page counts by it, not by the device's. */
+  readonly now: string;
 }
 
 /** A learner's own program, run outside any problem: a lesson's code as they have it (`POST …/lessons/:lesson/run`). */
@@ -669,6 +685,9 @@ export class PracticeService {
    */
   liveContestProblems: ((orgId: OrgId) => Promise<ReadonlySet<string>>) | null = null;
 
+  /** The learner's run under way that has this problem in it, set by learn-contests.ts. Null: no such runs. */
+  problemRun: ((site: PracticeSite, learner: Learner, problemId: string) => Promise<ProblemRun | null>) | null = null;
+
   async #refuseInLiveContest(orgId: OrgId, problemId: string): Promise<void> {
     if (this.liveContestProblems === null) return;
     if ((await this.liveContestProblems(orgId)).has(problemId)) {
@@ -805,11 +824,13 @@ export class PracticeService {
     const lang = localized?.served ?? problem.textLanguage ?? "en";
     // The editorial's dry runs and pictures open with it (F2-A1, F3 §3.5): none listed while it is shut. The
     // statement's pictures come with the problem.
-    const [visuals, media, similar, reactions] = await Promise.all([
+    const [visuals, media, similar, reactions, run] = await Promise.all([
       editorialOpen ? this.#visuals.list(site.orgId, { kind: "problem", id: problem.id }) : [],
       this.#pictures(site, problem, [...questionTexts(question), editorial], questionFigures(question), problemMediaAccess(problem, editorialOpen), learner, lang),
       closed ? [] : this.#similar(site, learner, problem, opened.extras, reading.textLang, config),
       this.#reactionsOf(site, learner, "problem", problem.id, config),
+      // The page opens without it, and says nothing of a run it could not read.
+      learner === null || !config.features.contestVirtual || this.problemRun === null ? null : this.problemRun(site, learner, problem.id).catch(() => undefined),
     ]);
     const extras = publicExtras(opened.extras, { editorialOpen, contestRunning: closed });
     // Last, after every lock (D9): the markers of what is listed for a reader that draws them, else each one's alt.
@@ -842,6 +863,7 @@ export class PracticeService {
       similar,
       reactions,
       isPotd: !closed && potd === problem.id,
+      ...(run === undefined ? {} : { run }),
       ...(localized === null ? {} : { textLanguage: localized.served, textLanguages: localized.available }),
     };
   }
@@ -1107,6 +1129,25 @@ export class PracticeService {
     const closed = this.#running(contest) || (await this.contestLocked(site.orgId, problem.id));
     if (!this.#editorialOpen(problem, closed, await this.#mine(site, learner, problem))) return { kind: "locked" };
     const answer = await this.#visuals.answer(site.orgId, { kind: "problem", id: problem.id }, key, options.ifNoneMatch);
+    if (answer === null) throw new PracticeError("not_found", "No such visual");
+    return answer;
+  }
+
+  /**
+   * An editorial's dry runs and pictures for a page that opens it by a rule of its own (a contest's released ones,
+   * learn-contests.ts): the caller has checked that rule, and serves `text` with them.
+   */
+  async editorialEmbeds(site: PracticeSite, problem: PracticeProblem, text: string, learner: Learner | null, lang: TextLanguage): Promise<PageEmbeds> {
+    const [visuals, media] = await Promise.all([
+      this.#visuals.list(site.orgId, { kind: "problem", id: problem.id }),
+      this.#pictures(site, problem, [text], [], problemMediaAccess(problem, true), learner, lang),
+    ]);
+    return { visuals, media };
+  }
+
+  /** One of its dry runs, for the same caller after the same check. */
+  async editorialVisual(orgId: OrgId, problemId: string, key: string, ifNoneMatch?: string): Promise<VisualAnswer> {
+    const answer = await this.#visuals.answer(orgId, { kind: "problem", id: problemId }, key, ifNoneMatch);
     if (answer === null) throw new PracticeError("not_found", "No such visual");
     return answer;
   }
