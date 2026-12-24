@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ok, seedPlanner } from "../tests/learn-planner-seed.js";
+import { setupOnce } from "./setup-once.js";
 
 /**
  * The planner (TP3) held to its images: the landing signed out, the wizard's subjects, the dashboard and the whole
@@ -9,17 +10,18 @@ import { ok, seedPlanner } from "../tests/learn-planner-seed.js";
 const SITE = "visual-learn-planner";
 let token = "";
 
-test.describe.configure({ mode: "serial" });
-
-test.beforeAll(async ({ request }) => {
-  await seedPlanner(request, SITE);
-  token = (await ok(request, "post", `/practice/${SITE}/signup`, { name: "Meera Iyer", email: `meera@${SITE}.test`, password: "Practice-pass-1" }))["token"] as string;
-  const deadline = new Date(Date.now() + 90 * 86_400_000).toISOString().slice(0, 10);
-  const draft = { answers: { aim: "first-job", experience: "student", companies: "campus", region: "india" }, template: "campus", codeLang: "cpp", deadline, subjects: [{ subject: "dsa", level: "basics" }], dailyMinutes: 120, weekendMinutes: null, offDays: [], removed: [], onlyFits: false };
-  const { id } = await ok(request, "put", `/practice/${SITE}/planner/draft`, { step: "subjects", draft }, token);
-  await ok(request, "post", `/practice/${SITE}/planner`, { draft: id }, token);
-  // Another draft, for the wizard's page.
-  await ok(request, "put", `/practice/${SITE}/planner/draft`, { step: "subjects", draft }, token);
+test.beforeAll(async ({ request }, info) => {
+  token = await setupOnce(info, async () => {
+    await seedPlanner(request, SITE);
+    const token = (await ok(request, "post", `/practice/${SITE}/signup`, { name: "Meera Iyer", email: `meera@${SITE}.test`, password: "Practice-pass-1" }))["token"] as string;
+    const deadline = new Date(Date.now() + 90 * 86_400_000).toISOString().slice(0, 10);
+    const draft = { answers: { aim: "first-job", experience: "student", companies: "campus", region: "india" }, template: "campus", codeLang: "cpp", deadline, subjects: [{ subject: "dsa", level: "basics" }], dailyMinutes: 120, weekendMinutes: null, offDays: [], removed: [], onlyFits: false };
+    const { id } = await ok(request, "put", `/practice/${SITE}/planner/draft`, { step: "subjects", draft }, token);
+    await ok(request, "post", `/practice/${SITE}/planner`, { draft: id }, token);
+    // Another draft, for the wizard's page.
+    await ok(request, "put", `/practice/${SITE}/planner/draft`, { step: "subjects", draft }, token);
+    return token;
+  });
 });
 
 const dated = (page: Page) => [page.locator(".lc-sub"), page.locator(".lc-day-name .ln-faint"), page.locator(".lc-foot-date"), page.locator(".lc-sprint-main .lc-task-meta"), page.locator(".lc-dayrow .ln-faint")];

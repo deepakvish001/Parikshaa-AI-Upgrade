@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { hashPassword } from "@parikshaa/api/passwords";
 import { seedPrepOrganisation } from "../src/database.js";
 import { consoleSignIn, turnOnTwoStep } from "../tests/support.js";
+import { setupOnce } from "./setup-once.js";
 
 /**
  * TP2 lane A's screens (docs/learn/launch/tp2/TP2-PLAN.md §17): Achievements' badges and rewards, the streak's panel and the What's new
@@ -16,31 +17,34 @@ let site = "";
 let token = "";
 let owner = { email: "", password: "", code: "" };
 
-test.beforeAll(async ({ request }) => {
+test.beforeAll(async ({ request }, info) => {
   fixtures = (await import(FIXTURES)) as typeof fixtures;
-  const made = await seedPrepOrganisation(hashPassword);
-  const json = async (answer: ReturnType<typeof request.get>) => {
-    const res = await answer;
-    expect(res.status(), await res.text()).toBeLessThan(300);
-    return (await res.json()) as Record<string, unknown>;
-  };
-  const signedIn = await json(request.post("/api/auth/login", { data: { email: made.email, password: made.password } }));
-  const { recoveryCodes } = await turnOnTwoStep(request, String(signedIn["token"]), made.password);
-  owner = { email: made.email, password: made.password, code: recoveryCodes[0]! };
-  const headers = { authorization: `Bearer ${String(signedIn["token"])}` };
-  site = "visual-achievements";
-  await json(request.put("/api/practice-admin/site", { headers, data: { slug: site, title: "Nalanda Practice", welcome: "", open: true } }));
-  const { config, version } = (await json(request.get("/api/practice-admin/learn-config", { headers }))) as unknown as { config: { screens: { id: string }[]; features: object }; version: number };
-  await json(
-    request.put("/api/practice-admin/learn-config", {
-      headers,
-      data: { config: { ...config, screens: config.screens.map((s) => (s.id === "achievements" ? { ...s, state: "on" } : s)), features: { ...config.features, streakPanel: true, rewards: true, whatsNew: true } }, version },
-    }),
-  );
-  for (const [title, priceCoins, translations] of [["Sticker", 100, { "hi-Latn": { title: "Sticker", line: "Laptop ke liye" } }], ["A long poster for the wall", 900, undefined]] as const) {
-    await json(request.post("/api/practice-admin/store/items", { headers, data: { title, kind: "digital", priceCoins, ...(translations === undefined ? {} : { translations }) } }));
-  }
-  token = String((await json(request.post(`/api/practice/${site}/signup`, { data: { name: "Asha Verma", email: "asha@students.achievements-visual.test", password: "a learner's password, long enough" } })))["token"]);
+  ({ site, token, owner } = await setupOnce(info, async () => {
+    const made = await seedPrepOrganisation(hashPassword);
+    const json = async (answer: ReturnType<typeof request.get>) => {
+      const res = await answer;
+      expect(res.status(), await res.text()).toBeLessThan(300);
+      return (await res.json()) as Record<string, unknown>;
+    };
+    const signedIn = await json(request.post("/api/auth/login", { data: { email: made.email, password: made.password } }));
+    const { recoveryCodes } = await turnOnTwoStep(request, String(signedIn["token"]), made.password);
+    const owner = { email: made.email, password: made.password, code: recoveryCodes[0]! };
+    const headers = { authorization: `Bearer ${String(signedIn["token"])}` };
+    const site = "visual-achievements";
+    await json(request.put("/api/practice-admin/site", { headers, data: { slug: site, title: "Nalanda Practice", welcome: "", open: true } }));
+    const { config, version } = (await json(request.get("/api/practice-admin/learn-config", { headers }))) as unknown as { config: { screens: { id: string }[]; features: object }; version: number };
+    await json(
+      request.put("/api/practice-admin/learn-config", {
+        headers,
+        data: { config: { ...config, screens: config.screens.map((s) => (s.id === "achievements" ? { ...s, state: "on" } : s)), features: { ...config.features, streakPanel: true, rewards: true, whatsNew: true } }, version },
+      }),
+    );
+    for (const [title, priceCoins, translations] of [["Sticker", 100, { "hi-Latn": { title: "Sticker", line: "Laptop ke liye" } }], ["A long poster for the wall", 900, undefined]] as const) {
+      await json(request.post("/api/practice-admin/store/items", { headers, data: { title, kind: "digital", priceCoins, ...(translations === undefined ? {} : { translations }) } }));
+    }
+    const token = String((await json(request.post(`/api/practice/${site}/signup`, { data: { name: "Asha Verma", email: "asha@students.achievements-visual.test", password: "a learner's password, long enough" } })))["token"]);
+    return { site, token, owner };
+  }));
 });
 
 async function open(page: Page, path: string, theme: "dark" | "light", window = false) {

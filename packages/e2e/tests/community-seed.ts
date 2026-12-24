@@ -72,7 +72,7 @@ export async function seed(request: APIRequestContext): Promise<Seeded> {
 }
 
 /** The page as one learner, in Learn. */
-export async function as(page: Page, s: Seeded, token: string, path: string) {
+export async function as(page: Page, s: Pick<Seeded, "site">, token: string, path: string) {
   await page.goto(`/practice/${s.site}/signin?learn_v2=1`);
   await page.evaluate(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${s.site}.session`, token]);
   await page.goto(`/practice/${s.site}/${path}`);

@@ -3,6 +3,7 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 import { hashPassword } from "@parikshaa/api/passwords";
 import { seedOrganisation } from "../src/database.js";
 import { MCQ, seedSitting, type Sitting } from "../tests/support.js";
+import { setupOnce } from "./setup-once.js";
 
 /**
  * The console, page by page, held to its committed images: at 1440 in light
@@ -22,8 +23,6 @@ const PEOPLE = ["Aarav Sharma", "Diya Patel", "Ishaan Reddy", "Ananya Iyer"];
 let owner: { email: string; password: string };
 let drive: Sitting;
 
-test.describe.configure({ mode: "serial" });
-
 /** Sit one candidate's paper through the API; graded unless told otherwise. */
 async function sit(request: APIRequestContext, sitting: Sitting, ref: string, answers: Record<string, string>, finish: boolean) {
   const code = decodeURIComponent(new URL(sitting.links[ref]!).searchParams.get("invite")!);
@@ -37,24 +36,27 @@ async function sit(request: APIRequestContext, sitting: Sitting, ref: string, an
   expect((await request.post(`/api/attempts/${attemptId}/grade`, { headers: { authorization: `Bearer ${sitting.token}` } })).status()).toBe(200);
 }
 
-test.beforeAll(async ({ request }) => {
-  owner = await seedOrganisation(hashPassword, "e2e-visual", "Nalanda Institute of Technology");
-  drive = await seedSitting(request, { owner, title: DRIVE, questions: [MCQ, NUMERIC], refs: ["CS001", "CS002", "CS003", "CS004"], names: PEOPLE, cutoff: { percent: 50 } });
-  await sit(request, drive, "CS001", { q1: "1", q2: "72" }, true);
-  await sit(request, drive, "CS002", { q1: "1", q2: "70" }, true);
-  await sit(request, drive, "CS003", { q1: "0", q2: "65" }, true);
-  await sit(request, drive, "CS004", { q1: "1" }, false); // still answering
-  await seedSitting(request, { owner, title: MIDTERM, questions: [MCQ], refs: ["DS101", "DS102"], names: ["Vikram Joshi", "Pooja Bansal"] });
-  const headers = { authorization: `Bearer ${drive.token}` };
-  for (const [stem, topic, difficulty] of [
-    ["Which sorting algorithm is stable?", "Sorting", "easy"],
-    ["What is the time complexity of binary search?", "Searching", "medium"],
-  ] as const) {
-    await request.post("/api/bank", {
-      headers,
-      data: { question: { kind: "mcq", stem, maxScore: 2, rubric: [], options: ["One", "Two"], correctIndex: 1 }, topic, difficulty, tags: [] },
-    });
-  }
+test.beforeAll(async ({ request }, info) => {
+  ({ owner, drive } = await setupOnce(info, async () => {
+    const owner = await seedOrganisation(hashPassword, "e2e-visual", "Nalanda Institute of Technology");
+    const drive = await seedSitting(request, { owner, title: DRIVE, questions: [MCQ, NUMERIC], refs: ["CS001", "CS002", "CS003", "CS004"], names: PEOPLE, cutoff: { percent: 50 } });
+    await sit(request, drive, "CS001", { q1: "1", q2: "72" }, true);
+    await sit(request, drive, "CS002", { q1: "1", q2: "70" }, true);
+    await sit(request, drive, "CS003", { q1: "0", q2: "65" }, true);
+    await sit(request, drive, "CS004", { q1: "1" }, false); // still answering
+    await seedSitting(request, { owner, title: MIDTERM, questions: [MCQ], refs: ["DS101", "DS102"], names: ["Vikram Joshi", "Pooja Bansal"] });
+    const headers = { authorization: `Bearer ${drive.token}` };
+    for (const [stem, topic, difficulty] of [
+      ["Which sorting algorithm is stable?", "Sorting", "easy"],
+      ["What is the time complexity of binary search?", "Searching", "medium"],
+    ] as const) {
+      await request.post("/api/bank", {
+        headers,
+        data: { question: { kind: "mcq", stem, maxScore: 2, rubric: [], options: ["One", "Two"], correctIndex: 1 }, topic, difficulty, tags: [] },
+      });
+    }
+    return { owner, drive };
+  }));
 });
 
 async function signIn(page: Page) {

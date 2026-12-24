@@ -3,6 +3,7 @@ import { hashPassword } from "@parikshaa/api/passwords";
 import { seedPrepOrganisation } from "../src/database.js";
 import { hallStories } from "../src/hall-stories.js";
 import { turnOnTwoStep } from "../tests/support.js";
+import { setupOnce } from "./setup-once.js";
 
 /**
  * Lane H's pages held to their images: the outside landing page and blog (the server's own HTML, light and dark by the
@@ -13,21 +14,24 @@ import { turnOnTwoStep } from "../tests/support.js";
 const SITE = "visual-public";
 let token = "";
 
-test.beforeAll(async ({ request }) => {
-  const owner = await seedPrepOrganisation(hashPassword);
-  const login = (await (await request.post("/api/auth/login", { data: { email: owner.email, password: owner.password } })).json()) as { token: string };
-  const headers = { authorization: `Bearer ${login.token}` };
-  await turnOnTwoStep(request, login.token, owner.password);
-  expect((await request.put("/api/practice-admin/site", { headers, data: { slug: SITE, title: "Open College", welcome: "", open: true } })).status()).toBe(200);
-  const read = (await (await request.get("/api/practice-admin/learn-config", { headers })).json()) as { config: { screens: { id: string; state: string }[]; features: Record<string, boolean> }; version: number };
-  const config = { ...read.config, screens: read.config.screens.map((s) => (["blog", "pricing", "hall-of-fame", "referral"].includes(s.id) ? { ...s, state: "on" } : s)), features: { ...read.config.features, landing: true } };
-  expect((await request.put("/api/practice-admin/learn-config", { headers, data: { config, version: read.version } })).status()).toBe(200);
-  const { draft } = (await (await request.get("/api/practice-admin/public/pages/landing", { headers })).json()) as { draft: object };
-  expect((await request.put("/api/practice-admin/public/pages/landing", { headers, data: { draft, version: 0 } })).status()).toBe(200);
-  expect((await request.post("/api/practice-admin/public/pages/landing/live", { headers, data: { live: true, version: 1 } })).status()).toBe(200);
-  const up = await request.post(`/api/practice/${SITE}/signup`, { data: { name: "Asha Verma", email: "asha.public@visual.test", password: "a long enough password" } });
-  ({ token } = (await up.json()) as { token: string });
-  await hallStories(request, SITE, headers);
+test.beforeAll(async ({ request }, info) => {
+  token = await setupOnce(info, async () => {
+    const owner = await seedPrepOrganisation(hashPassword);
+    const login = (await (await request.post("/api/auth/login", { data: { email: owner.email, password: owner.password } })).json()) as { token: string };
+    const headers = { authorization: `Bearer ${login.token}` };
+    await turnOnTwoStep(request, login.token, owner.password);
+    expect((await request.put("/api/practice-admin/site", { headers, data: { slug: SITE, title: "Open College", welcome: "", open: true } })).status()).toBe(200);
+    const read = (await (await request.get("/api/practice-admin/learn-config", { headers })).json()) as { config: { screens: { id: string; state: string }[]; features: Record<string, boolean> }; version: number };
+    const config = { ...read.config, screens: read.config.screens.map((s) => (["blog", "pricing", "hall-of-fame", "referral"].includes(s.id) ? { ...s, state: "on" } : s)), features: { ...read.config.features, landing: true } };
+    expect((await request.put("/api/practice-admin/learn-config", { headers, data: { config, version: read.version } })).status()).toBe(200);
+    const { draft } = (await (await request.get("/api/practice-admin/public/pages/landing", { headers })).json()) as { draft: object };
+    expect((await request.put("/api/practice-admin/public/pages/landing", { headers, data: { draft, version: 0 } })).status()).toBe(200);
+    expect((await request.post("/api/practice-admin/public/pages/landing/live", { headers, data: { live: true, version: 1 } })).status()).toBe(200);
+    const up = await request.post(`/api/practice/${SITE}/signup`, { data: { name: "Asha Verma", email: "asha.public@visual.test", password: "a long enough password" } });
+    const { token } = (await up.json()) as { token: string };
+    await hallStories(request, SITE, headers);
+    return token;
+  });
 });
 
 const shot = (page: Page, name: string) => expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true });

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { DRY_RUN_KEY, DRY_RUN_SUMMARY, dryRunDoc } from "../tests/dry-run-doc.js";
 import { BIG_COUNTRIES, istDay, seedLearnAptitude, seedLearnDay, seedLearnLaunch, seedLearnSql } from "../tests/learn-day.js";
+import { setupOnce } from "./setup-once.js";
 
 /**
  * Learn v2 with the flag `learn_v2` on, held to its committed images (K1-4;
@@ -52,20 +53,15 @@ const APT_SET = "/aptitude/aptitude-quant-percentages";
 const LAUNCH = "visual-learn-launch";
 let launchSession = "";
 
-test.describe.configure({ mode: "serial" });
-
-test.beforeAll(async ({ request }) => {
-  ({ session: launchSession } = await seedLearnLaunch(request, { org: "e2e-learn-visual-launch", site: LAUNCH, learner: { name: "Asha Verma", email: "asha.launch@visual.test" } }));
-});
-
-test.beforeAll(async ({ request }) => {
-  ({ token } = await seedLearnDay(request, { org: "e2e-learn-visual", site: SITE, learner: { name: "Asha Verma", email: "asha@students.learn-visual.test" } }));
-  ({ token: sqlToken } = await seedLearnSql(request, { org: "e2e-learn-visual-sql", site: SQL, learner: { name: "Asha Verma", email: "asha@students.learn-sql-visual.test" } }));
-  ({ token: aptToken } = await seedLearnAptitude(request, { org: "e2e-learn-visual-apt", site: APT, learner: { name: "Asha Verma", email: "asha@students.learn-apt-visual.test" } }));
-  const mine = await seedLearnDay(request, { org: "e2e-learn-visual-mine", site: MINE, learner: { name: "Asha Verma", email: "asha@students.learn-mine-visual.test" }, mine: true, code: true });
-  mineToken = mine.token;
-  lesson = mine.lessons[1]!.slug;
-  code = mine.code!.slug;
+test.beforeAll(async ({ request }, info) => {
+  ({ launchSession, token, sqlToken, aptToken, mineToken, lesson, code } = await setupOnce(info, async () => {
+    const { session: launchSession } = await seedLearnLaunch(request, { org: "e2e-learn-visual-launch", site: LAUNCH, learner: { name: "Asha Verma", email: "asha.launch@visual.test" } });
+    const { token } = await seedLearnDay(request, { org: "e2e-learn-visual", site: SITE, learner: { name: "Asha Verma", email: "asha@students.learn-visual.test" } });
+    const { token: sqlToken } = await seedLearnSql(request, { org: "e2e-learn-visual-sql", site: SQL, learner: { name: "Asha Verma", email: "asha@students.learn-sql-visual.test" } });
+    const { token: aptToken } = await seedLearnAptitude(request, { org: "e2e-learn-visual-apt", site: APT, learner: { name: "Asha Verma", email: "asha@students.learn-apt-visual.test" } });
+    const mine = await seedLearnDay(request, { org: "e2e-learn-visual-mine", site: MINE, learner: { name: "Asha Verma", email: "asha@students.learn-mine-visual.test" }, mine: true, code: true });
+    return { launchSession, token, sqlToken, aptToken, mineToken: mine.token, lesson: mine.lessons[1]!.slug, code: mine.code!.slug };
+  }));
 });
 
 /** The launch (tracker row 142t): the site's overview says AI is "soon", so Sahayak is "Coming soon in paid plan". */

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { seedLearnTools, type LearnTools } from "../tests/learn-tools-seed.js";
+import { setupOnce } from "./setup-once.js";
 
 /**
  * TP7's screens (lane G) on a site of their own: aptitude's hub, a topic's cheat sheet, a set before it starts and
@@ -7,10 +8,12 @@ import { seedLearnTools, type LearnTools } from "../tests/learn-tools-seed.js";
  * and the account's day are masked.
  */
 
-test.describe.configure({ mode: "serial" });
-let tools: LearnTools;
-test.beforeAll(async ({ request }) => {
-  tools = await seedLearnTools(request, "visual");
+let tools: Pick<LearnTools, "site" | "token">;
+test.beforeAll(async ({ request }, info) => {
+  tools = await setupOnce(info, async () => {
+    const { site, token } = await seedLearnTools(request, "visual");
+    return { site, token };
+  });
 });
 
 async function open(page: Page, path: string, theme: "light" | "dark", heading: string) {

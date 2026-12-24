@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { seedLearnSpace, type LearnSpaceSeed } from "../tests/learn-space-seed.js";
+import { setupOnce } from "./setup-once.js";
 
 /**
  * Lane D's screens (TP4) held to their committed images, once the coordinator makes them on CI's machine
@@ -9,8 +10,8 @@ import { seedLearnSpace, type LearnSpaceSeed } from "../tests/learn-space-seed.j
 const SITE = "visual-learn-space";
 let day: LearnSpaceSeed;
 
-test.beforeAll(async ({ request }) => {
-  day = await seedLearnSpace(request, { org: "e2e-learn-visual-space", site: SITE, learner: { name: "Asha Verma", email: "asha@students.learn-space-visual.test" } });
+test.beforeAll(async ({ request }, info) => {
+  day = await setupOnce(info, () => seedLearnSpace(request, { org: "e2e-learn-visual-space", site: SITE, learner: { name: "Asha Verma", email: "asha@students.learn-space-visual.test" } }));
 });
 
 const PAGES = [
