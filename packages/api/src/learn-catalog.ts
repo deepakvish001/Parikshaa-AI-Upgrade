@@ -278,6 +278,15 @@ export class LearnCatalog {
     return { hubs, courses, sheets, default: courses.find((c) => c.default)?.slug ?? null };
   }
 
+  /** What each published course and sheet asks of a visitor, item by item (`problem:<slug>`, `lesson:<slug>`): lessons Plus locks and quizzes left out, and one with nothing to do. */
+  async contents(site: PracticeSite): Promise<readonly ReadonlySet<string>[]> {
+    const tree = await this.#tree(site);
+    const track = this.#tracks(site, null, {});
+    const nodes = tree.nodes.filter((n) => n.published && n.parentId === null && (n.kind === "course" || n.kind === "sheet"));
+    const all = await Promise.all(nodes.map((n) => this.#filled(n, tree, track, {}, site, null)));
+    return all.map(({ modules }) => new Set(modules.flatMap((m) => m.items.filter((i) => countsToward(i) && !i.locked).map((i) => `${i.kind}:${i.slug}`)))).filter((items) => items.size > 0);
+  }
+
   #roadmaps(tree: Tree, hub: Node, reading: Reading) {
     return tree.nodes
       .filter((n) => n.published && n.kind === "roadmap" && n.parentId === hub.id)

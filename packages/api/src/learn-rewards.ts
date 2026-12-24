@@ -20,6 +20,9 @@ export interface ClaimView {
   readonly needsAddress: boolean;
 }
 
+/** A cursor's time, as `queue` writes it. */
+const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+
 /**
  * Milestones and what they give (TP2-PLAN §7). Coins, a day off and a badge come by themselves when the streak reaches the day
  * (learn-streak.ts); an item is claimed, checked by staff, given an address if it is posted, and sent, on the coin store's own
@@ -130,8 +133,8 @@ export class LearnRewards {
     let after: { at: string; id: string } | null = null;
     if (cursor !== undefined) {
       const [at, id] = cursor.split("~");
-      if (at === undefined || id === undefined || Number.isNaN(Date.parse(at))) throw new PracticeError("invalid", "Not a page of this list");
-      after = { at, id };
+      if (at === undefined || id === undefined || !ISO.test(at) || Number.isNaN(Date.parse(at))) throw new PracticeError("invalid", "Not a page of this list");
+      after = { at: new Date(at).toISOString(), id };
     }
     return this.#store.run(actor.orgId, async (t) => {
       const rows = await t.queue(view, source, after, PAGE + 1);
@@ -179,6 +182,7 @@ export class LearnRewards {
     const after = await this.#store.run(actor.orgId, async (t) => {
       const order = await this.#order(t, id);
       const learner = await t.lock(order.learnerId);
+      if (learner === null && action !== "learn.order_refused") throw new PracticeError("limit_reached", "This account was deleted, so nothing more is sent to it");
       // Nobody decides on an order of their own learner account.
       const own = actor.kind === "user" ? actor.email : null;
       if (own !== null && learner !== null && learner.email.toLowerCase() === own.toLowerCase()) throw new PracticeError("limit_reached", "This order is from your own account: someone else must decide on it");

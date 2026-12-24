@@ -1779,16 +1779,14 @@ export class ConsoleClient {
     return (await this.#request<{ items: StoreItem[] }>("/practice-admin/store/items")).items;
   }
 
-  saveStoreItem(id: string | null, draft: Omit<StoreItem, "id">): Promise<StoreItem> {
+  /** With the `version` it was opened at, a save over someone else's is refused. */
+  saveStoreItem(id: string | null, draft: StoreItemDraft): Promise<StoreItem> {
     return this.#request(id === null ? "/practice-admin/store/items" : `/practice-admin/store/items/${encodeURIComponent(id)}`, { method: id === null ? "POST" : "PUT", body: JSON.stringify(draft) });
   }
 
-  async storeOrders(): Promise<readonly StoreOrder[]> {
-    return (await this.#request<{ orders: StoreOrder[] }>("/practice-admin/store/orders")).orders;
-  }
-
-  async closeStoreOrder(id: string, status: "fulfilled" | "cancelled", note: string): Promise<void> {
-    await this.#request(`/practice-admin/store/orders/${encodeURIComponent(id)}/close`, { method: "POST", body: JSON.stringify({ status, note }) });
+  /** What coins buy, in the order learners see it. */
+  async orderStoreItems(ids: readonly string[]): Promise<void> {
+    await this.#request("/practice-admin/store/item-order", { method: "PUT", body: JSON.stringify({ ids }) });
   }
 
   async practiceLearners(): Promise<readonly PracticeLearner[]> {
@@ -3030,22 +3028,11 @@ export interface StoreItem {
   readonly stock: number | null;
   readonly perLearner: number;
   readonly active: boolean;
+  /** Its words in Hinglish; `line` is the description. */
+  readonly translations: { readonly "hi-Latn"?: { readonly title: string; readonly line: string } | undefined };
+  readonly version: number;
 }
-
-export interface StoreOrder {
-  readonly id: string;
-  readonly itemId: string;
-  readonly title: string;
-  readonly priceCoins: number;
-  readonly address: string;
-  readonly status: "placed" | "fulfilled" | "cancelled";
-  readonly note: string;
-  readonly createdAt: string;
-  readonly closedAt: string | null;
-  readonly learnerId: string;
-  readonly learnerName: string;
-  readonly learnerEmail: string;
-}
+export type StoreItemDraft = Omit<StoreItem, "id" | "version"> & { readonly version?: number };
 
 // --- campus licences (Prep blueprint F16) ------------------------------------------------
 

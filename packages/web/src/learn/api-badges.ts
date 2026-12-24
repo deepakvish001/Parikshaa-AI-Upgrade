@@ -35,6 +35,8 @@ export interface LearnerBadge {
   readonly reason: string | null;
   readonly isNew: boolean;
 }
+/** The badge the learner is nearest to (home). */
+export type NearestBadge = Pick<LearnerBadge, "id" | "title" | "line" | "art" | "tone" | "have" | "need" | "unit">;
 export interface BadgeGroup {
   readonly id: BadgeCategory;
   readonly earned: number;
@@ -105,6 +107,7 @@ export class BadgesApi {
   streak = (): Promise<StreakPanel> => this.client.request("/streak");
   dayOff = (day: "today" | "yesterday"): Promise<{ readonly day: string; readonly freezesLeft: number; readonly moved: number }> => this.client.request("/streak/freeze", { method: "POST", ...body({ day }) });
   achievements = (textLang?: TextLanguage): Promise<AchievementsView> => this.client.request(`/achievements${lang(textLang)}`);
+  nearest = (textLang?: TextLanguage): Promise<NearestBadge | null> => this.client.request<{ badge: NearestBadge | null }>(`/achievements/next${lang(textLang)}`).then((r) => r.badge);
   seen = (ids: readonly string[]): Promise<void> => this.client.request("/achievements/seen", { method: "POST", ...body({ ids }) });
   rewards = (textLang?: TextLanguage): Promise<RewardsView> => this.client.request(`/rewards${lang(textLang)}`);
   claim = (milestone: string): Promise<Claim> => this.client.request(`/rewards/${encodeURIComponent(milestone)}/claim`, { method: "POST" });
@@ -116,6 +119,7 @@ export class BadgesApi {
 
 export const useStreak = (enabled = true): UseQueryResult<StreakPanel> => useLearnQuery(["streak"], (c) => new BadgesApi(c).streak(), { enabled });
 export const useAchievements = (textLang?: TextLanguage, enabled = true): UseQueryResult<AchievementsView> => useLearnQuery(["achievements", textLang ?? "en"], (c) => new BadgesApi(c).achievements(textLang), { enabled, keepAt: 1 });
+export const useNearestBadge = (textLang: TextLanguage, enabled: boolean): UseQueryResult<NearestBadge | null> => useLearnQuery(["achievements", "next", textLang], (c) => new BadgesApi(c).nearest(textLang), { enabled });
 export const useRewards = (textLang?: TextLanguage): UseQueryResult<RewardsView> => useLearnQuery(["rewards", textLang ?? "en"], (c) => new BadgesApi(c).rewards(textLang), { keepAt: 1 });
 
 /** A refusal's own words (the server's are written for the learner), or ours when the network failed. */
@@ -123,6 +127,20 @@ export function whyNot(error: unknown): string {
   const said = (error as { detail?: { message?: unknown } } | null)?.detail?.message;
   return typeof said === "string" ? said : "That did not go through. Check your connection and try again.";
 }
+
+const UNITS: Readonly<Record<BadgeUnit, readonly [string, string]>> = {
+  days: ["day", "days"],
+  problems: ["problem", "problems"],
+  patterns: ["pattern", "patterns"],
+  lessons: ["lesson", "lessons"],
+  steps: ["step", "steps"],
+  courses: ["course", "courses"],
+  contests: ["contest", "contests"],
+  rating: ["point", "points"],
+  experiences: ["experience", "experiences"],
+};
+/** "4 of 15 problems"; null for a badge given by hand. */
+export const progressText = (b: Pick<LearnerBadge, "have" | "need" | "unit">) => (b.unit === null ? null : `${b.have} of ${b.need} ${UNITS[b.unit][b.need === 1 ? 0 : 1]}`);
 
 export const daysWord = (n: number): string => (n === 1 ? "1 day" : `${n} days`);
 /** "12 Dec", in India's calendar as every streak day is. */

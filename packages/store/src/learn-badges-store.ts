@@ -87,10 +87,7 @@ export interface RewardItemDraft {
   readonly stock: number | null;
   readonly translations: { readonly "hi-Latn"?: { readonly title: string; readonly line: string } | undefined };
 }
-export interface RewardItem extends StoreItem {
-  readonly translations: RewardItemDraft["translations"];
-  readonly version: number;
-}
+export type RewardItem = StoreItem;
 
 /** Someone else saved since the version that was read: the route's 409 `stale`. */
 export class EngageChanged extends Error {
@@ -521,12 +518,12 @@ export class BadgesTx {
     return (await this.tx.query<{ at: string | Date }>(`SELECT done_at AS at FROM prep_lessons_done WHERE org_id = $1 AND learner_id = $2 ORDER BY done_at`, [this.orgId, learnerId])).map((r) => iso(r.at));
   }
 
-  /** The days whose problem the learner first solved on the day itself. */
+  /** The days whose problem the learner first solved on the day itself; not a past day staff filled afterwards. */
   async potdTimes(learnerId: string): Promise<readonly string[]> {
     const rows = await this.tx.query<{ at: string | Date }>(
       `SELECT f.at FROM (SELECT problem_id, min(created_at) AS at FROM practice_submissions WHERE org_id = $1 AND learner_id = $2 AND status = 'passed'
                             AND problem_id IN (SELECT problem_id FROM prep_potd WHERE org_id = $1) GROUP BY problem_id) f
-         JOIN prep_potd d ON d.org_id = $1 AND d.problem_id = f.problem_id AND to_char(d.day, 'YYYY-MM-DD') = ${IST_DAY("f.at")}
+         JOIN prep_potd d ON d.org_id = $1 AND d.problem_id = f.problem_id AND to_char(d.day, 'YYYY-MM-DD') = ${IST_DAY("f.at")} AND (d.set_at IS NULL OR d.set_at <= f.at)
         ORDER BY f.at`,
       [this.orgId, learnerId],
     );
@@ -548,10 +545,14 @@ export class BadgesTx {
     ).map((r) => iso(r.at));
   }
 
-  /** Whether a module or a track was paid for since `at`: a course may just have been finished. */
-  async moduleSince(learnerId: string, at: Date): Promise<boolean> {
-    const rows = await this.tx.query(`SELECT 1 FROM prep_coins WHERE org_id = $1 AND learner_id = $2 AND rule IN ('module', 'track') AND created_at >= $3 LIMIT 1`, [this.orgId, learnerId, at]);
-    return rows.length > 0;
+  /** Every problem solved and lesson finished, each as `problem:<slug>` or `lesson:<slug>` with its id. */
+  async done(learnerId: string): Promise<ReadonlyMap<string, string>> {
+    const rows = await this.tx.query<{ id: string; name: string }>(
+      `SELECT id, 'problem:' || slug AS name FROM practice_problems WHERE org_id = $1 AND id IN (SELECT problem_id FROM practice_submissions WHERE org_id = $1 AND learner_id = $2 AND status = 'passed')
+       UNION ALL SELECT l.id, 'lesson:' || l.slug FROM prep_lessons l JOIN prep_lessons_done d ON d.org_id = l.org_id AND d.lesson_id = l.id WHERE d.org_id = $1 AND d.learner_id = $2`,
+      [this.orgId, learnerId],
+    );
+    return new Map(rows.map((r) => [r.name, r.id]));
   }
 
   // --- milestones -----------------------------------------------------------------------------------------------------
@@ -619,8 +620,8 @@ export class BadgesTx {
   // --- items ------------------------------------------------------------------------------------------------------------
 
   async items(): Promise<readonly RewardItem[]> {
-    const rows = await this.tx.query<ItemRow & { translations: unknown; version: number }>(`SELECT ${ITEM_COLUMNS}, translations, version FROM prep_store_items WHERE org_id = $1 ORDER BY created_at, id`, [this.orgId]);
-    return rows.map((r) => ({ ...toItem(r), translations: json(r.translations) as RewardItem["translations"], version: Number(r.version) }));
+    const rows = await this.tx.query<ItemRow>(`SELECT ${ITEM_COLUMNS} FROM prep_store_items WHERE org_id = $1 ORDER BY created_at, id`, [this.orgId]);
+    return rows.map(toItem);
   }
 
   /** A new milestone-only item (no price, never on sale), or a change to one. Null when there is no such item of that kind of sale. */
@@ -631,16 +632,16 @@ export class BadgesTx {
       if (was === undefined) return null;
       if (Number(was.version) !== version) throw new EngageChanged(Number(was.version));
     }
-    const rows = await this.tx.query<ItemRow & { translations: unknown; version: number }>(
+    const rows = await this.tx.query<ItemRow>(
       id === null
         ? `INSERT INTO prep_store_items (org_id, id, title, description, kind, plus_days, coupon_percent, stock, translations, price_coins, active)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, 0, false) RETURNING ${ITEM_COLUMNS}, translations, version`
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, 0, false) RETURNING ${ITEM_COLUMNS}`
         : `UPDATE prep_store_items SET title = $3, description = $4, kind = $5, plus_days = $6, coupon_percent = $7, stock = $8, translations = $9::jsonb, version = version + 1
-            WHERE org_id = $1 AND id = $2 RETURNING ${ITEM_COLUMNS}, translations, version`,
+            WHERE org_id = $1 AND id = $2 RETURNING ${ITEM_COLUMNS}`,
       params,
     );
     const r = rows[0]!;
-    return { ...toItem(r), translations: json(r.translations) as RewardItem["translations"], version: Number(r.version) };
+    return toItem(r);
   }
 
   // --- orders ------------------------------------------------------------------------------------------------------------
@@ -858,6 +859,20 @@ export class BadgesTx {
       [this.orgId, dayStart(from), limit],
     );
     return rows.map((r) => ({ learnerId: r.learner_id, day: r.day }));
+  }
+
+  /** Days off taken since `from` that the ledger has no row for: an older server writes one and not the other. */
+  async missedDaysOff(from: string, limit = 2000): Promise<readonly { readonly learnerId: string; readonly day: string }[]> {
+    const rows = await this.tx.query<{ learner_id: string; day: string }>(
+      `SELECT f.learner_id, to_char(f.day, 'YYYY-MM-DD') AS day FROM prep_freezes f JOIN learners l ON l.org_id = $1 AND l.id = f.learner_id AND l.erased_at IS NULL
+        WHERE f.org_id = $1 AND f.day >= $2::date AND NOT EXISTS (SELECT 1 FROM learn_streak_days d WHERE d.org_id = $1 AND d.learner_id = f.learner_id AND d.day = f.day) ORDER BY 1, 2 LIMIT $3`,
+      [this.orgId, from, limit],
+    );
+    return rows.map((r) => ({ learnerId: r.learner_id, day: r.day }));
+  }
+
+  async tookDayOff(learnerId: string, day: string): Promise<boolean> {
+    return (await this.tx.query(`SELECT 1 FROM prep_freezes WHERE org_id = $1 AND learner_id = $2 AND day = $3::date`, [this.orgId, learnerId, day])).length > 0;
   }
 
   async learnersAfter(cursor: string, limit: number): Promise<readonly string[]> {

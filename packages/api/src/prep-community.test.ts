@@ -307,14 +307,40 @@ describe("the coin store", () => {
     expect(shirt.order.status).toBe("placed");
     expect((await call("POST", asha, `${S}/store/${plus.id}/redeem`, {})).statusCode).toBe(402);
 
-    const orders = (await ok("GET", owner, "/practice-admin/store/orders")).orders;
-    expect(orders.find((o: { id: string }) => o.id === shirt.order.id)).toMatchObject({ learnerName: "Asha", address: "12 MG Road, Pune 411001" });
+    // The list says that there is an address, never which, nor the learner's email.
+    expect((await call("GET", viewer, "/practice-admin/store/orders")).statusCode).toBe(403);
+    const res = await call("GET", owner, "/practice-admin/store/orders");
+    expect(res.payload).not.toMatch(/MG Road|asha@example/);
+    expect(res.json().orders.find((o: { id: string }) => o.id === shirt.order.id)).toMatchObject({ learnerName: "Asha", hasAddress: true });
     await ok("POST", owner, `/practice-admin/store/orders/${shirt.order.id}/close`, { status: "cancelled", note: "Size ran out" }, 200);
     expect((await call("POST", owner, `/practice-admin/store/orders/${shirt.order.id}/close`, { status: "fulfilled" })).statusCode).toBe(404);
     const after = await ok("GET", asha, `${S}/store`);
     expect(after.balance).toBe(40);
     expect(after.items.find((i: { id: string }) => i.id === tee.id)).toMatchObject({ soldOut: false, left: 1, bought: 0 });
     expect(after.orders.map((o: { status: string }) => o.status).sort()).toEqual(["cancelled", "fulfilled"]);
+  });
+
+  it("lets staff change an item, its Hinglish and the order, and refuses a save over someone else's", async () => {
+    const add = (title: string, priceCoins: number) => ok("POST", owner, "/practice-admin/store/items", { title, kind: "digital", priceCoins });
+    const [cheap, dear] = [await add("Sticker", 10), await add("Poster", 50)];
+    const shop = async (lang = "en") => (await ok("GET", null, `${S}/store?textLang=${lang}`)) as { items: { id: string; title: string; description: string }[]; textLanguages: string[] };
+    expect((await shop()).items.map((i) => i.title)).toEqual(["Sticker", "Poster"]);
+    expect((await shop()).textLanguages).toEqual(["en"]);
+    await ok("PUT", owner, "/practice-admin/store/item-order", { ids: [dear.id, cheap.id] }, 204);
+    expect((await shop()).items.map((i) => i.title)).toEqual(["Poster", "Sticker"]);
+    expect((await call("PUT", owner, "/practice-admin/store/item-order", { ids: [dear.id] })).statusCode).toBe(409);
+    expect((await call("PUT", viewer, "/practice-admin/store/item-order", { ids: [dear.id, cheap.id] })).statusCode).toBe(403);
+
+    const words = { title: "Poster", description: "For your wall", kind: "digital", priceCoins: 40, translations: { "hi-Latn": { title: "Poster", line: "Deewar ke liye" } } };
+    const saved = await ok("PUT", owner, `/practice-admin/store/items/${dear.id}`, { ...words, version: 1 }, 200);
+    expect(saved).toMatchObject({ priceCoins: 40, version: 2 });
+    expect((await call("PUT", owner, `/practice-admin/store/items/${dear.id}`, { ...words, version: 1 })).statusCode).toBe(409);
+    // A page opened before knows neither: its save goes through and keeps the Hinglish.
+    const { translations: _, ...old } = words;
+    expect(await ok("PUT", owner, `/practice-admin/store/items/${dear.id}`, old, 200)).toMatchObject({ translations: words.translations });
+    expect((await shop("hi-Latn")).items[0]).toMatchObject({ title: "Poster", description: "Deewar ke liye" });
+    expect((await shop("hi-Latn")).textLanguages).toEqual(["en", "hi-Latn"]);
+    expect((await shop()).items[0]!.description).toBe("For your wall");
   });
 
   it("sells what is in stock, and no more than each learner may have", async () => {

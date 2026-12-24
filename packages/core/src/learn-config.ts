@@ -128,6 +128,8 @@ export interface CoinRules {
   readonly solveEasy: number;
   readonly solveMedium: number;
   readonly solveHard: number;
+  /** A question with one answer, right the first time it is answered. */
+  readonly mcq: number;
   readonly potd: number;
   readonly lesson: number;
   /** A sprint's quiz passed. */
@@ -203,6 +205,7 @@ export const DEFAULT_COINS: CoinRules = {
   solveEasy: 10,
   solveMedium: 15,
   solveHard: 20,
+  mcq: 2,
   potd: 5,
   lesson: 5,
   quiz: 20,
@@ -497,7 +500,8 @@ export function learnConfigProblems(input: unknown): readonly string[] {
   if (whole(input["freezesPerMonth"], f.min, f.max) === null) problems.push(`freezesPerMonth: a whole number from ${f.min} to ${f.max}`);
   const coins = input["coins"];
   if (!isRecord(coins)) problems.push("coins: the coin rules");
-  else for (const key of COIN_KEYS) if (whole(coins[key], LEARN_CONFIG_LIMITS.coin.min, LEARN_CONFIG_LIMITS.coin.max) === null) problems.push(`coins.${key}: a whole number from 0 to ${LEARN_CONFIG_LIMITS.coin.max}`);
+  // `mcq` came later (TP2): a setting saved by a page opened before reads as the default.
+  else for (const key of COIN_KEYS) if (!(key === "mcq" && coins[key] === undefined) && whole(coins[key], LEARN_CONFIG_LIMITS.coin.min, LEARN_CONFIG_LIMITS.coin.max) === null) problems.push(`coins.${key}: a whole number from 0 to ${LEARN_CONFIG_LIMITS.coin.max}`);
   const p = LEARN_CONFIG_LIMITS.socialProofFloor;
   if (whole(input["socialProofFloor"], p.min, p.max) === null) problems.push(`socialProofFloor: a whole number from ${p.min} to ${p.max}`);
   readTP1(input, problems);

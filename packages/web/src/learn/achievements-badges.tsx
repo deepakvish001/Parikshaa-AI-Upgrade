@@ -3,8 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { BadgeMark, EngageGlyph } from "@parikshaa/brand/engage";
 import { Meter } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
-import type { BadgeCategory, BadgeUnit } from "@parikshaa/core/browser";
-import { BadgesApi, shortDay, useAchievements, type BadgeGroup, type LearnerBadge } from "./api-badges.ts";
+import type { BadgeCategory } from "@parikshaa/core/browser";
+import { BadgesApi, shortDay, useAchievements, type BadgeGroup, type LearnerBadge, progressText } from "./api-badges.ts";
 import { ScreenLink } from "./context.tsx";
 import { Failed, Loading, Offline, SignedOut, useLearnData, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
 import { screenOn } from "./screen-on.ts";
@@ -17,19 +17,7 @@ const GROUPS: Readonly<Record<BadgeCategory, readonly [string, string]>> = {
   courses: ["Courses", "For the lessons and courses you finish."],
   "taking-part": ["Taking part", "For the problem of the day, contests and what you share."],
 };
-const UNITS: Readonly<Record<BadgeUnit, readonly [string, string]>> = {
-  days: ["day", "days"],
-  problems: ["problem", "problems"],
-  patterns: ["pattern", "patterns"],
-  lessons: ["lesson", "lessons"],
-  steps: ["step", "steps"],
-  courses: ["course", "courses"],
-  contests: ["contest", "contests"],
-  rating: ["point", "points"],
-  experiences: ["experience", "experiences"],
-};
 const count = (n: number) => `${n} ${n === 1 ? "badge" : "badges"} earned`;
-const progressText = (b: LearnerBadge) => (b.unit === null ? null : `${b.have} of ${b.need} ${UNITS[b.unit][b.need === 1 ? 0 : 1]}`);
 const numberOf = (b: LearnerBadge) => (b.need > 1 && b.unit !== "steps" ? b.need : undefined);
 
 /** Achievements, first tab: four long cards, one for each group of badges, each opening to all of its badges. */

@@ -368,6 +368,9 @@ export interface WhatsNewDraft {
   readonly enabled: boolean;
 }
 
+/** A moment with its offset, as `toISOString` writes it: `Date.parse` also takes "1", which no database does. */
+const MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,6})?)?(Z|[+-]\d{2}:\d{2})$/;
+
 export function whatsNewProblems(input: unknown): readonly string[] {
   if (!isRecord(input)) return ["The window is not an object"];
   const out: string[] = [];
@@ -383,7 +386,7 @@ export function whatsNewProblems(input: unknown): readonly string[] {
   if (input["audience"] !== "all" && input["audience"] !== "signed_in") out.push("audience: everyone, or signed-in learners");
   const time = (key: "startsAt" | "endsAt") => {
     const v = input[key];
-    if (v !== null && !(typeof v === "string" && !Number.isNaN(Date.parse(v)))) out.push(`${key}: a time, or none`);
+    if (v !== null && !(typeof v === "string" && MOMENT.test(v) && !Number.isNaN(Date.parse(v)))) out.push(`${key}: a time, or none`);
     return typeof v === "string" ? Date.parse(v) : null;
   };
   const from = time("startsAt");

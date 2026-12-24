@@ -67,7 +67,7 @@ describe("Learn's settings (0097)", () => {
     expect(res.json().screens.filter((s: { state: string }) => s.state === "on").map((s: { id: string }) => s.id)).toEqual(["aaj", "courses", "contests"]);
     // The defaults are prep.ts's own numbers.
     expect(DEFAULT_LEARN_CONFIG.freezesPerMonth).toBe(FREEZES_PER_MONTH);
-    expect(DEFAULT_COINS).toEqual({ checkin: COINS.checkin, solveEasy: COINS.solve.easy, solveMedium: COINS.solve.medium, solveHard: COINS.solve.hard, potd: COINS.potd, lesson: COINS.lesson, quiz: COINS.quiz, module: COINS.module, track: COINS.track, dailyCap: DAILY_COIN_CAP });
+    expect(DEFAULT_COINS).toEqual({ checkin: COINS.checkin, solveEasy: COINS.solve.easy, solveMedium: COINS.solve.medium, solveHard: COINS.solve.hard, mcq: COINS.mcq, potd: COINS.potd, lesson: COINS.lesson, quiz: COINS.quiz, module: COINS.module, track: COINS.track, dailyCap: DAILY_COIN_CAP });
     expect(await ok("GET", viewer, "/practice-admin/learn-config")).toEqual({ config: DEFAULT_LEARN_CONFIG, version: 0, updatedAt: null, updatedBy: null });
     // No such site.
     expect((await call("GET", null, "/practice/nope/learn-config")).statusCode).toBe(404);

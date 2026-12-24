@@ -566,15 +566,16 @@ export class PrepStore {
     );
   }
 
-  async setPotd(orgId: OrgId, day: string, problemId: string | null): Promise<void> {
+  /** `at`: from when the day has it (a badge counts only who solved it after; 0101). */
+  async setPotd(orgId: OrgId, day: string, problemId: string | null, at: Date = new Date()): Promise<void> {
     await scoped(this.#sql, practiceStaff(orgId), async (tx) => {
       if (problemId === null) await tx.query(`DELETE FROM prep_potd WHERE org_id = $1 AND day = $2`, [orgId, day]);
       else
-        await tx.query(`INSERT INTO prep_potd (org_id, day, problem_id) VALUES ($1, $2, $3) ON CONFLICT (org_id, day) DO UPDATE SET problem_id = $3`, [
-          orgId,
-          day,
-          problemId,
-        ]);
+        await tx.query(
+          `INSERT INTO prep_potd AS p (org_id, day, problem_id, set_at) VALUES ($1, $2, $3, $4)
+           ON CONFLICT (org_id, day) DO UPDATE SET problem_id = $3, set_at = CASE WHEN p.problem_id = $3 THEN p.set_at ELSE $4 END`,
+          [orgId, day, problemId, at],
+        );
     });
   }
 
@@ -877,14 +878,63 @@ export class PrepStore {
     });
   }
 
-  /** Coins earned since a moment, not counting the rules named: the daily cap's measure. */
-  async earnedSince(orgId: OrgId, learnerId: string, since: Date, except: readonly string[]): Promise<number> {
+  /**
+   * Pay a reward up to a day's cap: what was paid (0: that key was paid already, or the cap is reached). The day's sum
+   * and the payment are one step under the learner's lock, so two at once cannot both take the last of it.
+   */
+  async awardCapped(orgId: OrgId, learnerId: string, reward: { rule: string; amount: number; key: string }, at: Date, cap: { readonly since: Date; readonly max: number; readonly except: readonly string[] }): Promise<number> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
+      // Most calls are a visit paid already today: no lock for those.
+      const paid = await tx.query(`SELECT 1 FROM prep_coins WHERE org_id = $1 AND learner_id = $2 AND key = $3`, [orgId, learnerId, reward.key]);
+      if (paid.length > 0) return 0;
+      await tx.query(`SELECT 1 FROM learners WHERE org_id = $1 AND id = $2 FOR NO KEY UPDATE`, [orgId, learnerId]);
       const rows = await tx.query<{ total: string | null }>(
         `SELECT sum(amount) AS total FROM prep_coins WHERE org_id = $1 AND learner_id = $2 AND created_at >= $3 AND amount > 0 AND NOT (rule = ANY($4))`,
-        [orgId, learnerId, since, [...except]],
+        [orgId, learnerId, cap.since, [...cap.except]],
       );
-      return Number(rows[0]?.total ?? 0);
+      const amount = Math.min(reward.amount, cap.max - Number(rows[0]?.total ?? 0));
+      if (amount <= 0) return 0;
+      const made = await tx.query(
+        `INSERT INTO prep_coins (org_id, id, learner_id, rule, amount, key, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)
+         ON CONFLICT (org_id, learner_id, key) DO NOTHING RETURNING id`,
+        [orgId, this.#newId(), learnerId, reward.rule, amount, reward.key, at],
+      );
+      return made.length > 0 ? amount : 0;
+    });
+  }
+
+  /** Which of these keys were paid already. */
+  async paidKeys(orgId: OrgId, learnerId: string, keys: readonly string[]): Promise<ReadonlySet<string>> {
+    if (keys.length === 0) return new Set();
+    return scoped(this.#sql, practiceStaff(orgId), async (tx) =>
+      new Set((await tx.query<{ key: string }>(`SELECT key FROM prep_coins WHERE org_id = $1 AND learner_id = $2 AND key = ANY($3::text[])`, [orgId, learnerId, [...keys]])).map((r) => r.key)),
+    );
+  }
+
+  /** When the first of these was done (a problem solved, a lesson finished), and on how many days since then (in India) the learner did something for the first time. */
+  async begun(orgId: OrgId, learnerId: string, items: { readonly problems: readonly string[]; readonly lessons: readonly string[] }): Promise<{ readonly at: string; readonly days: number } | null> {
+    return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
+      const [r] = await tx.query<{ at: string | Date | null; days: string }>(
+        `WITH done AS (
+           SELECT problem_id AS id, min(created_at) AS at, problem_id = ANY($3::text[]) AS mine FROM practice_submissions WHERE org_id = $1 AND learner_id = $2 AND status = 'passed' GROUP BY problem_id
+           UNION ALL SELECT lesson_id, done_at, lesson_id = ANY($4::text[]) FROM prep_lessons_done WHERE org_id = $1 AND learner_id = $2),
+         first AS (SELECT min(at) AS at FROM done WHERE mine)
+         SELECT first.at, count(DISTINCT (done.at AT TIME ZONE 'Asia/Kolkata')::date) AS days FROM first JOIN done ON done.at >= first.at GROUP BY first.at`,
+        [orgId, learnerId, [...items.problems], [...items.lessons]],
+      );
+      return r === undefined || r.at === null ? null : { at: iso(r.at), days: Number(r.days) };
+    });
+  }
+
+  /** What a learner sent for a problem: how many times, how many of them were wrong, and whether the accepted one counted in a contest. */
+  async tries(orgId: OrgId, learnerId: string, problemId: string): Promise<{ readonly sent: number; readonly wrong: number; readonly inContest: boolean }> {
+    return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
+      const [r] = await tx.query<{ sent: string; wrong: string; in_contest: boolean | null }>(
+        `SELECT count(*) AS sent, count(*) FILTER (WHERE status <> 'passed') AS wrong, bool_or(contest_id IS NOT NULL) FILTER (WHERE status = 'passed') AS in_contest
+           FROM practice_submissions WHERE org_id = $1 AND learner_id = $2 AND problem_id = $3`,
+        [orgId, learnerId, problemId],
+      );
+      return { sent: Number(r!.sent), wrong: Number(r!.wrong), inContest: r!.in_contest === true };
     });
   }
 

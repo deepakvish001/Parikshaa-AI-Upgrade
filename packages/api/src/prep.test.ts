@@ -223,7 +223,7 @@ describe("a learner's day", () => {
     // Solving the day's problem does its task, pays for it and makes a revision card.
     await ok("PUT", owner, `/practice-admin/potd/2026-10-05`, { problemId: problems.arrays!.id }, 200);
     const verdict = await ok("POST", asha, `${S}/problems/${problems.arrays!.slug}/submit`, { answer: "1" }, 200);
-    expect(verdict).toMatchObject({ status: "passed", firstSolve: true, reward: { coins: 15, reasons: ["solve", "potd"] } });
+    expect(verdict).toMatchObject({ status: "passed", firstSolve: true, reward: { coins: 7, reasons: ["mcq", "potd"] } });
     const again = await ok("POST", asha, `${S}/problems/${problems.arrays!.slug}/submit`, { answer: "1" }, 200);
     expect(again.reward).toEqual({ coins: 0, reasons: [] });
     const wrong = await ok("POST", asha, `${S}/problems/${problems.search!.slug}/submit`, { answer: "0" }, 200);
@@ -316,12 +316,18 @@ describe("a learner's day", () => {
 
     await ok("POST", asha, `${S}/lessons/what-an-array-is/done`, undefined, 200);
     const solved = await ok("POST", asha, `${S}/problems/${problems.arrays!.slug}/submit`, { answer: "1" }, 200);
-    expect(solved.reward).toEqual({ coins: 110, reasons: ["solve", "module"] });
+    // Marked done at once, a module does not pay at once: from 30 minutes after its first item, at the next visit.
+    expect(solved.reward).toEqual({ coins: 2, reasons: ["mcq"] });
+    clock += 29 * 60_000;
+    expect(await ok("GET", asha, `${S}/home`)).toMatchObject({ coins: 5 + 2 + 1, checkin: 1 });
+    clock += 60_000;
+    expect(await ok("GET", asha, `${S}/home`)).toMatchObject({ coins: 108, checkin: 0 });
+    expect(await ok("GET", asha, `${S}/home`)).toMatchObject({ coins: 108 });
     const coins = await ok("GET", asha, `${S}/coins`);
-    expect(coins.balance).toBe(115);
-    expect(coins.history.map((h: { rule: string }) => h.rule)).toEqual(expect.arrayContaining(["lesson", "solve", "module"]));
+    expect(coins.balance).toBe(108);
+    expect(coins.history.map((h: { rule: string }) => h.rule)).toEqual(expect.arrayContaining(["lesson", "mcq", "module"]));
     const leaders = await ok("GET", null, `${S}/coins/leaders`);
-    expect(leaders.leaders).toEqual([{ rank: 1, name: "Asha", title: null, username: null, coins: 115, you: false }]);
+    expect(leaders.leaders).toEqual([{ rank: 1, name: "Asha", title: null, username: null, coins: 108, you: false }]);
   });
 });
 

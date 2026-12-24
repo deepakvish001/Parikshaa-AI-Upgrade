@@ -56,6 +56,11 @@ CREATE INDEX learn_streaks_alive_idx ON learn_streaks (org_id, last_kept_on, cur
 -- A day off taken from the ones a milestone gave, not from the month's own.
 ALTER TABLE prep_freezes ADD COLUMN extra boolean NOT NULL DEFAULT false;
 
+-- When a day got the problem it has: one set after a learner solved it was not that day's problem then, so it earns no
+-- badge. Null: set before this migration, taken as it stands.
+ALTER TABLE prep_potd ADD COLUMN set_at timestamptz;
+ALTER TABLE prep_potd ALTER COLUMN set_at SET DEFAULT now();
+
 -- What keeps a day and how rewards are claimed: one row per site, written in the console; none: the defaults (core
 -- learn-badges.ts, DEFAULT_ENGAGE_RULES).
 CREATE TABLE learn_engage_rules (
@@ -128,6 +133,8 @@ ALTER TABLE prep_store_items
          THEN (translations - 'hi-Latn') = '{}'::jsonb AND length(translations::text) <= 8000
          ELSE false END),
   ADD COLUMN version      integer NOT NULL DEFAULT 1 CHECK (version >= 1),
+  -- Staff's order in the coin store; the same for all until they set one, and then by price.
+  ADD COLUMN position     integer NOT NULL DEFAULT 0 CHECK (position >= 0),
   ADD CONSTRAINT prep_store_items_price_coins_check CHECK (price_coins BETWEEN 0 AND 10000000 AND (price_coins > 0 OR NOT active));
 
 -- --- milestones ----------------------------------------------------------------------------------------------------

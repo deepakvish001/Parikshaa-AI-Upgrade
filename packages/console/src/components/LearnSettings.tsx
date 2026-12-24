@@ -68,11 +68,12 @@ const COIN_FIELDS: readonly (readonly [keyof CoinRules, string])[] = [
   ["solveEasy", "Easy problem solved"],
   ["solveMedium", "Medium problem solved"],
   ["solveHard", "Hard problem solved"],
+  ["mcq", "Quiz question right the first time"],
   ["potd", "Problem of the day, extra"],
   ["lesson", "Lesson finished"],
   ["quiz", "Sprint quiz passed"],
-  ["module", "Module finished (milestone)"],
-  ["track", "Track finished (milestone)"],
+  ["module", "Module finished (milestone, from 30 minutes after its first item)"],
+  ["track", "Track finished (milestone, over 7 days or more)"],
   ["dailyCap", "Most in a day (milestones aside)"],
 ];
 

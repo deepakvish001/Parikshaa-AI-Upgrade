@@ -73,6 +73,7 @@ export const BADGES_ROUTES: Readonly<Record<string, Handler>> = {
   "GET /practice/demo/streak": () => ({ body: STREAK }),
   "POST /practice/demo/streak/freeze": () => ({ body: { day: "2026-10-08", freezesLeft: 1, moved: 0 } }),
   "GET /practice/demo/achievements": () => ({ body: ACHIEVEMENTS }),
+  "GET /practice/demo/achievements/next": () => ({ body: { badge: { id: "fifteen-down", title: "Fifteen down", line: "Solve 15 problems", art: "tick", tone: "pen", have: 9, need: 15, unit: "problems" } } }),
   "POST /practice/demo/achievements/seen": () => ({ status: 204, body: null }),
   "GET /practice/demo/rewards": () => ({ body: REWARDS }),
   "GET /practice/demo/whats-new": () => ({ body: { window: null } }),

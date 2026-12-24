@@ -171,6 +171,7 @@ const homeView = z.object({
     .nullable(),
   solved: z.number(),
   frozenToday: z.boolean().describe("Today was taken off: the streak neither grows nor breaks."),
+  todayKept: z.boolean().describe("Today counts already, or is a day off: another day off is refused."),
   freezesLeft: z.number().describe("Days off left this month."),
 });
 

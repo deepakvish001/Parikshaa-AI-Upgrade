@@ -248,10 +248,13 @@ describe("What's new", () => {
 });
 
 describe("home", () => {
-  it("shows the next milestone while Achievements is on", async () => {
+  it("shows the next milestone and the nearest badge while Achievements is on", async () => {
     renderLearn();
-    const card = await screen.findByRole("region", { name: "Next milestone" });
-    expect(card).toHaveTextContent("21 days in a row");
+    const card = await screen.findByRole("region", { name: "Next goals" });
+    expect(await within(card).findByText("21 days in a row")).toBeInTheDocument();
+    expect(await within(card).findByText("9 of 15 problems")).toBeInTheDocument();
+    expect(within(card).getByRole("meter", { name: "Toward the badge Fifteen down" })).toBeInTheDocument();
+    expect((await axe.run(card)).violations).toEqual([]);
     expect(within(card).getByRole("link", { name: "See badges" })).toHaveAttribute("href", "/practice/demo/achievements");
   });
 });

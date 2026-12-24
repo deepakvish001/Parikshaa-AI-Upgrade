@@ -25,6 +25,8 @@ import { istDay, PracticeError } from "./practice.js";
 
 /** How long a server keeps a site's badges and rules before reading them again. */
 const CACHE_MS = 30_000;
+/** The courses' items: read whole, so kept longer. One published since is looked at when the learner opens Achievements. */
+const COURSES_MS = 5 * 60_000;
 const SWEEP_BATCH = 200;
 const SWEEP_MS = 5 * 60_000;
 
@@ -59,6 +61,7 @@ export class StreakEngine {
   readonly #practice: PracticeStore;
   readonly #catalog: LearnCatalog;
   readonly #seeded = new Set<string>();
+  readonly #courses = new Map<string, { readonly at: number; readonly value: Promise<readonly ReadonlySet<string>[]> }>();
   readonly #cache = new Map<string, { readonly at: number; readonly value: Promise<{ readonly badges: readonly BadgeRow[]; readonly rules: EngageRules }> }>();
 
   constructor(base: LaneBase, store: LearnBadgesStore) {
@@ -105,14 +108,15 @@ export class StreakEngine {
   }
 
   /** The streak as every page shows it. */
-  async shown(orgId: OrgId, learnerId: string): Promise<{ readonly current: number; readonly longest: number }> {
+  async shown(orgId: OrgId, learnerId: string): Promise<{ readonly current: number; readonly longest: number; readonly keptToday: boolean }> {
     const s = await this.summary(orgId, learnerId);
-    return { current: aliveStreak(s, this.today()), longest: s.longest };
+    return { current: aliveStreak(s, this.today()), longest: s.longest, keptToday: s.lastKeptOn === this.today() };
   }
 
-  async daysOffLeft(orgId: OrgId, learnerId: string): Promise<DaysOffLeft> {
+  /** The days off that can be taken for a day (today when none is named): its own month's, then the extra ones. */
+  async daysOffLeft(orgId: OrgId, learnerId: string, day = this.today()): Promise<DaysOffLeft> {
     const { freezesPerMonth } = await this.#base.settings(orgId);
-    return this.#store.run(orgId, (t) => this.#left(t, learnerId, this.today(), freezesPerMonth));
+    return this.#store.run(orgId, (t) => this.#left(t, learnerId, day, freezesPerMonth));
   }
 
   async #left(t: BadgesTx, learnerId: string, day: string, perMonth: number): Promise<DaysOffLeft> {
@@ -171,9 +175,8 @@ export class StreakEngine {
       return { summary: await this.#settle(t, learnerId, today), fresh: true };
     });
     if (made.fresh) {
-      // Reading every course is dear: only for someone who has ever finished a module.
-      const modules = await this.#store.run(orgId, (t) => t.moduleSince(learnerId, new Date(0)));
-      await this.checkBadges(orgId, learnerId, modules ? TYPES_ALL : TYPES_ALL.filter((type) => !TYPES_COURSE.includes(type)), { ensured: true });
+      const course = await this.#finishedCourse(orgId, learnerId, null);
+      await this.checkBadges(orgId, learnerId, course ? TYPES_ALL : TYPES_ALL.filter((type) => !TYPES_COURSE.includes(type)), { ensured: true });
     }
     return made.summary;
   }
@@ -217,6 +220,42 @@ export class StreakEngine {
     });
   }
 
+  /** Writes a day off an older server took without the ledger; true when the day was missing. */
+  async #keepDayOff(orgId: OrgId, learnerId: string, day: string): Promise<boolean> {
+    if ((await this.#store.run(orgId, (t) => t.streak(learnerId))) === null) {
+      await this.ensure(orgId, learnerId);
+      return true;
+    }
+    return this.#store.run(orgId, async (t) => {
+      if ((await t.lock(learnerId)) === null || (await t.days(learnerId, day)).some((d) => d.day === day) || !(await t.tookDayOff(learnerId, day))) return false;
+      await t.putDay(learnerId, { day, kind: "day_off", way: null, note: null, setBy: null }, this.#at());
+      await this.#settle(t, learnerId, this.today());
+      return true;
+    });
+  }
+
+  /**
+   * Whether the learner has finished everything a visitor sees in some course or sheet (one with `itemId` in it, when
+   * given): only then is their own progress in every course, which is dear, worth reading.
+   */
+  async #finishedCourse(orgId: OrgId, learnerId: string, itemId: string | null): Promise<boolean> {
+    if (!(await this.badges(orgId)).some((b) => b.enabled && TYPES_COURSE.includes(b.rule.type))) return false;
+    const done = await this.#store.run(orgId, (t) => t.done(learnerId));
+    if (done.size === 0) return false;
+    const item = itemId === null ? null : [...done].find(([, id]) => id === itemId)?.[0];
+    if (item === undefined) return false;
+    return (await this.#courseItems(orgId)).some((items) => items.size <= done.size && (item === null || items.has(item)) && [...items].every((x) => done.has(x)));
+  }
+
+  #courseItems(orgId: OrgId): Promise<readonly ReadonlySet<string>[]> {
+    const hit = this.#courses.get(orgId);
+    if (hit !== undefined && this.#base.now() - hit.at < COURSES_MS) return hit.value;
+    const value = this.#practice.siteOf(orgId).then((site) => (site === null ? [] : this.#catalog.contents(site)));
+    this.#courses.set(orgId, { at: this.#base.now(), value });
+    value.catch(() => this.#courses.delete(orgId));
+    return value;
+  }
+
   /** What a learner finished (the seam's hook): the day it was stored on, then what it may have earned. */
   async onStep(step: LearnerStep): Promise<void> {
     const { orgId } = step.site;
@@ -230,8 +269,7 @@ export class StreakEngine {
       types.add("solved").add("patterns");
       if (step.potd === true) types.add("potd");
     }
-    // Reading every course is dear: only when this step just finished a module.
-    if (step.first && (await this.#store.run(orgId, (t) => t.moduleSince(learnerId, new Date(this.#base.now() - 60_000))))) for (const type of TYPES_COURSE) types.add(type);
+    if (step.first && (step.kind === "lesson" || step.question === "code") && (await this.#finishedCourse(orgId, learnerId, step.refId))) for (const type of TYPES_COURSE) types.add(type);
     if (types.size > 0) await this.checkBadges(orgId, learnerId, [...types], { site: step.site, learner: step.learner });
   }
 
@@ -251,7 +289,7 @@ export class StreakEngine {
       if (held?.kind === "day_off") return { day, left: had.month + had.extra };
       if (held !== undefined && held.kind !== "removed") throw new PracticeError("limit_reached", which === "today" ? "Today already counts, so it needs no day off" : "Yesterday is already kept");
       if (which === "yesterday" && (!rules.lateDayOff || held !== undefined || !days.some((d) => d.day === dayAfter(day, -1) && d.kind !== "removed"))) throw new PracticeError("limit_reached", "There is no streak to save with a day off for yesterday");
-      if (had.month + had.extra <= 0) throw new PracticeError("limit_reached", freezesPerMonth === 0 ? "This site gives no days off" : `A month has ${freezesPerMonth} days off; this month's are taken`);
+      if (had.month + had.extra <= 0) throw new PracticeError("limit_reached", freezesPerMonth === 0 ? "This site gives no days off" : `A month has ${freezesPerMonth} days off; ${day.slice(0, 7) === today.slice(0, 7) ? "this" : "last"} month's are taken`);
       if (held !== undefined) throw new PracticeError("limit_reached", "Our team took this day out of your streak");
       await t.takeDayOff(learnerId, day, had.month <= 0);
       await t.putDay(learnerId, { day, kind: "day_off", way: null, note: null, setBy: null }, this.#at());
@@ -380,6 +418,10 @@ export class StreakEngine {
       if (!inTime()) return;
       if (await this.keep(orgId, m.learnerId, m.day)) await this.checkBadges(orgId, m.learnerId, ["streak", ...TYPES_SOLVE, "lessons"]);
     }
+    for (const m of await this.#store.run(orgId, (t) => t.missedDaysOff(dayAfter(this.today(), -2)))) {
+      if (!inTime()) return;
+      if (await this.#keepDayOff(orgId, m.learnerId, m.day)) await this.checkBadges(orgId, m.learnerId, ["streak"]);
+    }
     for (const id of await this.#store.run(orgId, (t) => t.recentOthers(new Date(this.#base.now() - 3 * 86_400_000)))) if (inTime()) await this.checkBadges(orgId, id, TYPES_OTHER);
     this.forget(orgId);
     const changed = (await this.badges(orgId)).filter((b) => b.sweptVersion < b.version);
@@ -400,10 +442,11 @@ export class StreakEngine {
     if (changed.length > 0) await this.#store.run(orgId, async (t) => { for (const b of changed) await t.badgeSwept(b.id, b.version); });
   }
 
-  /** `learn-streak-cli repair`: every day since `from` worked out again; a day staff set is kept. */
+  /** `learn-streak-cli repair`: every day since `from` worked out again, days off taken included; a day staff set is kept. */
   async repair(orgId: OrgId, from: string): Promise<number> {
     let n = 0;
     for (const m of await this.#store.run(orgId, (t) => t.missedDays(from, 1_000_000))) if (await this.keep(orgId, m.learnerId, m.day)) n += 1;
+    for (const m of await this.#store.run(orgId, (t) => t.missedDaysOff(from, 1_000_000))) if (await this.#keepDayOff(orgId, m.learnerId, m.day)) n += 1;
     return n;
   }
 }

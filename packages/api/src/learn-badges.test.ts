@@ -207,6 +207,137 @@ describe("the streak", () => {
   });
 });
 
+describe("the streak at the edges", () => {
+  it("repairs what an older server wrote without the ledger: a day solved, and a day off", async () => {
+    const asha = await signUp();
+    for (let i = 0; i < 4; i += 1) {
+      await solve(asha, await problem());
+      clock += DAY;
+    }
+    // 9 Oct: the older server takes the day off, and writes nothing in the ledger.
+    await admin(`INSERT INTO prep_freezes (org_id, learner_id, day) VALUES ($1, $2, '2026-10-09')`, [org, asha.id]);
+    clock += DAY;
+    await solve(asha, await problem());
+    expect((await ok("GET", asha.token, `${S}/home`)).streak).toBe(1);
+    expect(await lanes.badges.streak.repair(org, "2026-10-05")).toBe(1);
+    expect(await kinds(asha.id)).toEqual(["10-05 solve", "10-06 solve", "10-07 solve", "10-08 solve", "10-09 day_off", "10-10 solve"]);
+    expect((await ok("GET", asha.token, `${S}/home`)).streak).toBe(5);
+    expect(await lanes.badges.streak.repair(org, "2026-10-05")).toBe(0);
+    // The hourly sweep does the same for the last two days, and a day staff took out stays out.
+    clock += DAY;
+    await admin(`INSERT INTO prep_freezes (org_id, learner_id, day) VALUES ($1, $2, '2026-10-11')`, [org, asha.id]);
+    clock += DAY;
+    await lanes.badges.sweep();
+    expect((await kinds(asha.id)).at(-1)).toBe("10-11 day_off");
+    await ok("POST", owner, `${E}/learners/${asha.id}/streak-day`, { day: "2026-10-11", to: "remove", reason: "Taken by mistake, asked by mail" });
+    expect(await lanes.badges.streak.repair(org, "2026-10-05")).toBe(0);
+    expect((await kinds(asha.id)).at(-1)).toBe("10-11 removed");
+  });
+
+  it("leaves the ledger alone with ENGAGE_WORKER=off", async () => {
+    const asha = await signUp();
+    process.env["ENGAGE_WORKER"] = "off";
+    try {
+      await lanes.badges.sweep();
+      expect(await admin(`SELECT 1 FROM learn_streaks WHERE learner_id = $1`, [asha.id])).toEqual([]);
+    } finally {
+      delete process.env["ENGAGE_WORKER"];
+    }
+    await lanes.badges.sweep();
+    expect(await admin(`SELECT 1 FROM learn_streaks WHERE learner_id = $1`, [asha.id])).toHaveLength(1);
+  });
+
+  it("tells home whether today counts already, so no page offers a day off it would refuse", async () => {
+    const asha = await signUp();
+    expect(await ok("GET", asha.token, `${S}/home`)).toMatchObject({ todayKept: false, frozenToday: false });
+    await solve(asha, await problem());
+    expect(await ok("GET", asha.token, `${S}/home`)).toMatchObject({ todayKept: true, frozenToday: false });
+    clock += DAY;
+    expect(await ok("GET", asha.token, `${S}/home`)).toMatchObject({ todayKept: false });
+    await ok("POST", asha.token, `${S}/streak/freeze`);
+    expect(await ok("GET", asha.token, `${S}/home`)).toMatchObject({ todayKept: true, frozenToday: true });
+  });
+
+  it("offers a day off for yesterday from yesterday's month", async () => {
+    await turnOn("streakPanel");
+    clock = Date.parse("2026-10-27T04:00:00Z");
+    const [asha, ravi] = [await signUp(), await signUp("ravi@example.com", "Ravi")];
+    await solve(ravi, await problem());
+    for (const day of [28, 29]) {
+      clock = Date.parse(`2026-10-${day}T04:00:00Z`);
+      await ok("POST", asha.token, `${S}/streak/freeze`);
+    }
+    clock = Date.parse("2026-10-30T04:00:00Z");
+    for (const who of [asha, ravi]) await solve(who, await problem());
+    // 31 October missed. Asha took October's two days off; Ravi took none.
+    clock = Date.parse("2026-11-01T04:00:00Z");
+    expect((await streak(asha.token)).dayOff).toMatchObject({ left: 2, yesterday: null });
+    await refused(409, "limit_reached", "POST", asha.token, `${S}/streak/freeze`, { day: "yesterday" });
+    expect((await streak(ravi.token)).dayOff).toMatchObject({ left: 2, yesterday: { saves: 1 } });
+    // November's own used up: October's still saves October's day.
+    await admin(`INSERT INTO prep_freezes (org_id, learner_id, day) VALUES ($1, $2, '2026-11-28'), ($1, $2, '2026-11-29')`, [org, ravi.id]);
+    expect((await streak(ravi.token)).dayOff).toMatchObject({ left: 0, yesterday: { saves: 1 } });
+    await ok("POST", ravi.token, `${S}/streak/freeze`, { day: "yesterday" });
+  });
+
+  it("starts on the day of joining in India, not in London", async () => {
+    await turnOn("streakPanel");
+    const asha = await signUp();
+    await admin(`UPDATE learners SET created_at = '2026-10-07T19:00:00Z' WHERE id = $1`, [asha.id]);
+    clock = Date.parse("2026-10-07T19:30:00Z"); // Thursday 8 October, 01:00 in India
+    expect((await streak(asha.token)).week.slice(0, 5).map((d: { state: string }) => d.state)).toEqual(["before", "before", "before", "open", "ahead"]);
+  });
+});
+
+describe("coins", () => {
+  const lessons = async (n: number) => {
+    const made = [];
+    for (let i = 0; i < n; i += 1) made.push(await ok("POST", owner, "/practice-admin/lessons", { title: `Lesson ${i}`, body: "Read me.", estMinutes: 5, published: true }));
+    return made as { id: string; slug: string }[];
+  };
+  const track = (title: string, items: { id: string }[]) => ok("POST", owner, "/practice-admin/tracks", { title, description: "", published: true, modules: [{ title: "One", items: items.map((l) => ({ lessonId: l.id, estMinutes: 5 })) }] });
+  const paid = async (id: string) => Object.fromEntries((await admin(`SELECT rule, sum(amount)::int AS n FROM prep_coins WHERE learner_id = $1 GROUP BY rule`, [id])).map((r) => [r["rule"], r["n"]]));
+  const done = (token: string, slug: string) => ok("POST", token, `${S}/lessons/${slug}/done`);
+
+  it("stop at the day's cap, whatever comes at once", async () => {
+    const { version } = await ok("GET", owner, "/practice-admin/learn-config");
+    await ok("PUT", owner, "/practice-admin/learn-config", { config: { ...DEFAULT_LEARN_CONFIG, coins: { ...DEFAULT_LEARN_CONFIG.coins, dailyCap: 12 } }, version });
+    const all = await lessons(5);
+    const asha = await signUp();
+    await Promise.all(all.map((l) => done(asha.token, l.slug)));
+    expect(await paid(asha.id)).toEqual({ lesson: 12 });
+  });
+
+  it("for a module wait 30 minutes from its first item, and for a track 7 days of something new", async () => {
+    const all = await lessons(9);
+    await track("Basics", all.slice(0, 8));
+    const asha = await signUp();
+    for (const l of all.slice(0, 8)) await done(asha.token, l.slug);
+    expect(await paid(asha.id)).toEqual({ lesson: 40 });
+    clock += 30 * 60_000;
+    await done(asha.token, all[8]!.slug);
+    expect(await paid(asha.id)).toEqual({ lesson: 45, module: 100 });
+    for (let i = 0; i < 6; i += 1) {
+      expect((await paid(asha.id))["track"]).toBeUndefined();
+      clock += DAY;
+      await solve(asha, await problem());
+      await ok("GET", asha.token, `${S}/home`);
+    }
+    expect(await paid(asha.id)).toMatchObject({ module: 100, track: 1000 });
+    await ok("GET", asha.token, `${S}/home`);
+    expect(await paid(asha.id)).toMatchObject({ module: 100, track: 1000 });
+  });
+
+  it("for a short track wait only for as many days as it has items", async () => {
+    const [one] = await lessons(1);
+    await track("Short", [one!]);
+    const asha = await signUp();
+    await done(asha.token, one!.slug);
+    clock += 30 * 60_000;
+    expect((await ok("GET", asha.token, `${S}/home`)).coins).toBe(5 + 1 + 100 + 1000);
+  });
+});
+
 describe("milestones", () => {
   it("pay once, at once, and never again; a day off they give is used after the month's own", async () => {
     await turnOn("streakPanel");
@@ -287,6 +418,38 @@ describe("badges", () => {
     await ok("PUT", owner, `${E}/badge-order`, { category: "solving", ids: [...ids].reverse() });
     expect((await ok("GET", asha.token, `${S}/achievements`)).groups[1].badges[0].id).toBe("graph-2");
     await refused(409, "limit_reached", "PUT", owner, `${E}/badge-order`, { category: "solving", ids: ids.slice(1) });
+  });
+
+  it("for the day's problem need it to have been the day's when it was solved, not put there afterwards", async () => {
+    await turnOn("streakPanel");
+    const asha = await signUp();
+    const [first, second] = [await problem(), await problem()];
+    await solve(asha, first);
+    clock += DAY;
+    await ok("PUT", owner, "/practice-admin/potd/2026-10-05", { problemId: first });
+    await ok("PUT", owner, "/practice-admin/potd/2026-10-06", { problemId: second });
+    const potd = async () => (await ok("GET", asha.token, `${S}/achievements`)).groups.flatMap((g: { badges: { id: string }[] }) => g.badges).find((b: { id: string }) => b.id === "on-the-day");
+    expect(await potd()).toMatchObject({ state: "open", have: 0 });
+    clock += 60_000;
+    await solve(asha, second);
+    expect(await potd()).toMatchObject({ state: "earned" });
+  });
+
+  it("for a course come with its last item, though a module pays nothing; home names the nearest one", async () => {
+    await turnOn("streakPanel");
+    const { version, config } = await ok("GET", owner, "/practice-admin/learn-config");
+    await ok("PUT", owner, "/practice-admin/learn-config", { config: { ...config, coins: { ...DEFAULT_LEARN_CONFIG.coins, module: 0, track: 0 } }, version });
+    const lesson = await ok("POST", owner, "/practice-admin/lessons", { title: "Queues", body: "First in, first out.", estMinutes: 5, published: true });
+    const p = await problem();
+    await ok("POST", owner, "/practice-admin/tracks", { title: "Basics", description: "", published: true, modules: [{ title: "One", items: [{ lessonId: lesson.id, estMinutes: 5 }, { problemId: p }] }] });
+    await admin(`INSERT INTO learn_catalog_nodes (org_id, id, kind, slug, title, source, position, published, updated_by) VALUES ($1, 'n-basics', 'course', 'basics-course', 'Basics', '{"type": "track", "track": "basics", "from": null, "to": null}', 99, true, 'Test')`, [org]);
+    const asha = await signUp();
+    const news = async () => (await streak(asha.token)).newBadges.map((b: { id: string }) => b.id);
+    await ok("POST", asha.token, `${S}/lessons/${lesson.slug}/done`);
+    expect(await news()).not.toContain("course-closed");
+    await solve(asha, p);
+    expect(await news()).toContain("course-closed");
+    expect((await ok("GET", asha.token, `${S}/achievements/next?textLang=hi-Latn`)).badge).toMatchObject({ have: 1, unit: expect.any(String) });
   });
 
   it("staff give one and take it back, with a reason, on the audit log; a rule does not give back what they took", async () => {
@@ -434,6 +597,19 @@ describe("a claim", () => {
     expect(await stock()).toBe(0);
     expect((await path(winner.token, m)).claim.state).toBe("checking");
     expect(await admin(`SELECT count(*)::int AS n FROM prep_coins WHERE rule = 'store_refund'`)).toEqual([{ n: 0 }]);
+    // Refused again, and then the account is deleted: nothing is opened for someone who is not there.
+    await ok("POST", finance, `${O}/${refusedId}/refuse`, { reason: "The streak was kept by a script" });
+    await ok("DELETE", winner.token, `${S}/me`, { password: PASSWORD });
+    await refused(409, "limit_reached", "POST", finance, `${O}/${refusedId}/reopen`);
+    expect(await stock()).toBe(1);
+  });
+
+  it("a day or a time the calendar does not have is refused, not a fault", async () => {
+    const asha = await signUp();
+    for (const day of ["2026-11-31", "2026-13-01"]) expect((await call("POST", owner, `${E}/learners/${asha.id}/streak-day`, { day, to: "count", reason: "A day that is not there" })).statusCode).toBe(400);
+    for (const cursor of ["1~x", "2026-10-05~x", "x"]) await refused(422, "invalid", "GET", finance, `${O}?view=check&cursor=${encodeURIComponent(cursor)}`);
+    const window = { name: "Streaks", slides: [{ title: "Your streak", body: "See it at the top.", art: "flame" }], audience: "signed_in", startsAt: "1", endsAt: null, enabled: true };
+    await refused(422, "invalid", "POST", owner, "/practice-admin/whats-new", { window });
   });
 
   it("is over after its days, and an item that gives itself is given at once", async () => {

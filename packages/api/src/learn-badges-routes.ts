@@ -7,6 +7,8 @@ import { LANE_ADMIN, LANE_LEARNER, LANE_OPEN, LANE_PRACTICE, LANE_STAFF, laneGua
 import { LoginThrottle } from "./staff-auth.js";
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+/** A day the calendar has: 31 November is refused here, not by the database. */
+const realDay = day.refine((d) => !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) && new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d, "Not a day of the calendar");
 const id = z.string().min(1).max(80);
 const reason = z.string().trim().min(10).max(300);
 const textLang = z.object({ textLang: z.enum(["en", "hi-Latn"]).optional().describe("Words in this language where the item has them.") });
@@ -227,6 +229,26 @@ export function registerLearnBadgesRoutes(routes: LaneRoutes, deps: LaneRouteDep
     },
   );
 
+  routes.get(
+    "/practice/:site/achievements/next",
+    {
+      schema: {
+        tags: LANE_PRACTICE,
+        summary: "The badge I am nearest to",
+        description: "Of those begun; none of the streak's or the courses'.",
+        security: LANE_LEARNER,
+        params: laneSite,
+        querystring: textLang,
+        response: { 200: z.object({ badge: learnerBadge.pick({ id: true, title: true, line: true, art: true, tone: true, have: true, need: true, unit: true }).nullable() }), ...laneRefusals },
+      },
+    },
+    async (request, reply) => {
+      const who = await guards.signedIn(request, reply);
+      if (who === null || !(await guards.screen(who.site.orgId, "achievements", reply))) return;
+      return mine(reply).send({ badge: await lane.nearest(who.site, who.learner, request.query.textLang) });
+    },
+  );
+
   routes.post(
     "/practice/:site/achievements/seen",
     { schema: { tags: LANE_PRACTICE, summary: "Badges I have seen: no longer new", security: LANE_LEARNER, params: laneSite, body: z.object({ ids: z.array(id).max(200) }), response: { 204: z.null(), ...laneRefusals } } },
@@ -444,7 +466,7 @@ export function registerLearnBadgesRoutes(routes: LaneRoutes, deps: LaneRouteDep
         description: "`engage:manage`. count: the day counts. keep: it neither counts nor breaks. remove: as if missed. restore: what the learner did themselves. A day before today, in the last 400. The reason is shown to the learner. May reach a milestone, which pays; never takes one back. Audit logged.",
         security: LANE_STAFF,
         params: learnerParams,
-        body: z.object({ day, to: z.enum(["count", "keep", "remove", "restore"]), reason }),
+        body: z.object({ day: realDay, to: z.enum(["count", "keep", "remove", "restore"]), reason }),
         response: { 204: z.null(), ...laneRefusals },
       },
     },

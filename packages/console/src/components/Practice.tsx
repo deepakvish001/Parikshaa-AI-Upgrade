@@ -226,7 +226,7 @@ export function PracticePanel({
       {tab === "stories" ? <Stories client={client} canWrite={can.write} /> : null}
       {tab === "store" ? <CoinStore client={client} canManage={can.manage} /> : null}
       {tab === "contests" ? <Contests client={client} can={can.content} {...(onProctoredContests === undefined ? {} : { onProctoredContests })} /> : null}
-      {tab === "learners" ? <Learners client={client} /> : null}
+      {tab === "learners" ? <Learners client={client} can={can} /> : null}
       {tab === "discussion" ? <Discussion client={client} canWrite={can.write} /> : null}
       {isLaneTab(tab) ? <LanePage tab={tab} client={client} can={can} /> : null}
     </>
@@ -974,9 +974,18 @@ function ContestForm({
 
 // --- learners ----------------------------------------------------------------------------
 
-function Learners({ client }: { client: ConsoleClient }) {
+const LearnerEngagement = lazy(() => import("./BadgesAdmin.tsx").then((m) => ({ default: m.LearnerEngagement })));
+
+function Learners({ client, can }: { client: ConsoleClient; can: PracticeCan }) {
+  const [open, setOpen] = useState<{ readonly id: string; readonly name: string; readonly email: string } | null>(null);
   const learners = useQuery({ queryKey: ["practice", "learners"], queryFn: () => client.practiceLearners() });
   const list = learners.data ?? [];
+  if (open !== null)
+    return (
+      <Suspense fallback={<p className="notice">Loading…</p>}>
+        <LearnerEngagement client={client} can={can} who={open} onBack={() => setOpen(null)} />
+      </Suspense>
+    );
   return (
     <section className="card" aria-label="Learners">
       <div className="bar">
@@ -1003,6 +1012,7 @@ function Learners({ client }: { client: ConsoleClient }) {
                 Submissions
               </th>
               <th scope="col">Last active</th>
+              {can.manage ? <th scope="col">Streak and badges</th> : null}
             </tr>
           </thead>
           <tbody>
@@ -1014,6 +1024,13 @@ function Learners({ client }: { client: ConsoleClient }) {
                 <td className="num">{l.solved}</td>
                 <td className="num">{l.submissions}</td>
                 <td>{l.lastActiveAt === null ? "—" : when(l.lastActiveAt)}</td>
+                {can.manage ? (
+                  <td>
+                    <button type="button" className="secondary" aria-label={`Open ${l.name}'s streak and badges, ${l.email}`} onClick={() => setOpen({ id: l.id, name: l.name, email: l.email })}>
+                      Open
+                    </button>
+                  </td>
+                ) : null}
               </tr>
             ))}
           </tbody>

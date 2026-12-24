@@ -43,7 +43,7 @@ import {
 } from "./content-view.js";
 import { editorialPrograms } from "./editorial-code.js";
 import type { LearnerStep } from "./learn-lane-base.js";
-import { PracticeError, istDay, slugOf, streaks, type People, type ReadingOptions } from "./practice.js";
+import { EDITORIAL_AFTER_FAILURES, PracticeError, istDay, slugOf, streaks, type People, type ReadingOptions } from "./practice.js";
 import { addDays, countStudyDays, daysBetween, generatePlan, reschedule, review, studyDays, type PlanItem } from "./prep-plan.js";
 import type { PrepPlus } from "./prep-plus.js";
 
@@ -67,12 +67,21 @@ export const COINS = {
   solve: { easy: 10, medium: 15, hard: 20 } as Record<Difficulty, number>,
   potd: 5,
   lesson: 5,
+  /** A question with one answer (multiple choice, or a number), right the first time it is answered. */
+  mcq: 2,
   /** A sprint's quiz passed. */
   quiz: 20,
   module: 100,
   track: 1000,
 } as const;
 export const DAILY_COIN_CAP = 300;
+/**
+ * A module pays once this long has passed since its first item was done, and a track once the learner has finished
+ * something new on this many days since its first (or as many as it has items): marked done by a script, neither pays at
+ * once. Both are looked at again on every new solve or lesson, and on the dashboard, so nobody loses them.
+ */
+export const MODULE_WAIT_MS = 30 * 60_000;
+export const TRACK_DAYS = 7;
 /** Days off a learner may take in a calendar month without breaking their streak, by default (Learn's settings, 0097). */
 export const FREEZES_PER_MONTH = 2;
 /** A sprint's quiz is passed at this share right, in percent; below it, what was missed comes back as revision. */
@@ -123,7 +132,8 @@ const NONE: Reward = { coins: 0, reasons: [] };
 
 /** Who keeps the streak (learn-streak.ts). */
 export interface StreakSource {
-  shown(orgId: OrgId, learnerId: string): Promise<{ readonly current: number; readonly longest: number }>;
+  /** `keptToday`: today counts already, or was taken off. */
+  shown(orgId: OrgId, learnerId: string): Promise<{ readonly current: number; readonly longest: number; readonly keptToday: boolean }>;
   daysOffLeft(orgId: OrgId, learnerId: string): Promise<{ readonly month: number; readonly extra: number }>;
   /** Refuses (PracticeError) a day that needs none, or with none left. */
   takeDayOff(orgId: OrgId, learnerId: string, which: "today" | "yesterday"): Promise<{ readonly day: string; readonly left: number }>;
@@ -645,28 +655,35 @@ export class PrepService {
   async #pay(site: PracticeSite, learner: Learner, rule: string, amount: number, key: string): Promise<Reward> {
     // A step staff set to pay nothing: the ledger takes no row of 0.
     if (amount <= 0) return NONE;
-    let pay = amount;
-    if (!MILESTONES.includes(rule)) {
-      const start = Date.parse(`${this.#today()}T00:00:00+05:30`);
-      const earned = await this.#store.earnedSince(site.orgId, learner.id, new Date(start), MILESTONES);
-      pay = Math.min(amount, Math.max(0, (await this.#rules(site)).coins.dailyCap - earned));
-      if (pay === 0) return NONE;
-    }
-    return (await this.#store.award(site.orgId, learner.id, { rule, amount: pay, key }, new Date(this.#now()))) ? { coins: pay, reasons: [rule] } : NONE;
+    const at = new Date(this.#now());
+    if (MILESTONES.includes(rule)) return (await this.#store.award(site.orgId, learner.id, { rule, amount, key }, at)) ? { coins: amount, reasons: [rule] } : NONE;
+    const cap = { since: new Date(Date.parse(`${this.#today()}T00:00:00+05:30`)), max: (await this.#rules(site)).coins.dailyCap, except: MILESTONES };
+    const paid = await this.#store.awardCapped(site.orgId, learner.id, { rule, amount, key }, at, cap);
+    return paid > 0 ? { coins: paid, reasons: [rule] } : NONE;
   }
 
-  /** Modules and tracks finished, each paid once. */
-  async #milestones(site: PracticeSite, learner: Learner): Promise<Reward[]> {
-    const state = await this.#state(site, learner);
+  /** Modules and tracks finished, each paid once, when its wait is over (MODULE_WAIT_MS, TRACK_DAYS). */
+  async #milestones(site: PracticeSite, learner: Learner, read?: State): Promise<Reward[]> {
+    const state = read ?? (await this.#state(site, learner));
     const { coins } = await this.#rules(site);
-    const rewards: Reward[] = [];
+    const done: { readonly rule: "module" | "track"; readonly key: string; readonly items: readonly (ItemView & { readonly id: string })[] }[] = [];
     for (const track of state.tracks) {
       const modules = this.#items(track, state);
       for (const [i, m] of modules.entries()) {
-        if (m.items.length > 0 && m.items.every((x) => x.status === "done")) rewards.push(await this.#pay(site, learner, "module", coins.module, `module:${track.modules[i]!.id}`));
+        if (m.items.length > 0 && m.items.every((x) => x.status === "done")) done.push({ rule: "module", key: `module:${track.modules[i]!.id}`, items: m.items });
       }
       const all = modules.flatMap((m) => m.items);
-      if (all.length > 0 && all.every((x) => x.status === "done")) rewards.push(await this.#pay(site, learner, "track", coins.track, `track:${track.id}`));
+      if (all.length > 0 && all.every((x) => x.status === "done")) done.push({ rule: "track", key: `track:${track.id}`, items: all });
+    }
+    const owed = done.filter((d) => coins[d.rule] > 0);
+    const paid = await this.#store.paidKeys(site.orgId, learner.id, owed.map((d) => d.key));
+    const rewards: Reward[] = [];
+    for (const { rule, key, items } of owed) {
+      if (paid.has(key)) continue;
+      const ids = (kind: ItemView["kind"]) => items.filter((x) => x.kind === kind).map((x) => x.id);
+      const begun = await this.#store.begun(site.orgId, learner.id, { problems: ids("problem"), lessons: ids("lesson") });
+      if (begun === null || (rule === "module" ? Date.parse(begun.at) + MODULE_WAIT_MS > this.#now() : begun.days < Math.min(TRACK_DAYS, items.length))) continue;
+      rewards.push(await this.#pay(site, learner, rule, coins[rule], key));
     }
     return rewards;
   }
@@ -675,13 +692,15 @@ export class PrepService {
   async #streak(site: PracticeSite, learner: Learner, state: State) {
     if (this.#streaks !== undefined) return this.#streaks.shown(site.orgId, learner.id);
     const days = [...state.progress.days, ...state.doneDays.map((day) => ({ day, accepted: 1 }))];
-    return streaks(days, this.#today(), state.frozen);
+    const today = this.#today();
+    return { ...streaks(days, today, state.frozen), keptToday: state.frozen.has(today) || days.some((d) => d.day === today && d.accepted > 0) };
   }
 
   /**
    * After a submission is judged: a first solve pays coins (and the day's
    * problem a bonus), completes its plan task and becomes a revision card.
-   * A solve that came after the tutor's worked solution pays half.
+   * A solve that came once the solution was open pays half: the tutor's worked one, or the editorial after enough
+   * wrong tries. A question with one answer pays a little, and only when its first answer is right.
    */
   async afterSubmit(site: PracticeSite, learner: Learner, problemSlug: string, verdict: { readonly status: string; readonly firstSolve: boolean }): Promise<Reward> {
     if (verdict.status !== "passed") return NONE;
@@ -696,12 +715,15 @@ export class PrepService {
     }
     const today = this.#today();
     await this.#store.addCard(scope, problem.id, addDays(today, 1));
-    // Solved after the tutor gave the worked solution: half the coins.
-    const shown = this.#plus !== null && (await this.#plus.store.tutorHistory(scope, { problemId: problem.id })).some((e) => e.mode === "hint" && (e.hintLevel ?? 0) >= 4);
+    const quiz = problem.question.kind !== "code";
+    const tries = await this.#store.tries(site.orgId, learner.id, problem.id);
+    // The editorial's own lock (practice.ts #editorialOpen): shut while a contest runs.
+    const read = !quiz && problem.editorial.trim() !== "" && tries.wrong >= EDITORIAL_AFTER_FAILURES && !tries.inContest;
+    const shown = read || (this.#plus !== null && (await this.#plus.store.tutorHistory(scope, { problemId: problem.id })).some((e) => e.mode === "hint" && (e.hintLevel ?? 0) >= 4));
     const { coins } = await this.#rules(site);
     const full = { easy: coins.solveEasy, medium: coins.solveMedium, hard: coins.solveHard }[problem.difficulty];
     const solve = shown ? Math.floor(full / 2) : full;
-    const rewards = [await this.#pay(site, learner, shown ? "solve_after_solution" : "solve", solve, `solve:${problem.id}`)];
+    const rewards = [quiz ? (tries.wrong > 0 ? NONE : await this.#pay(site, learner, "mcq", coins.mcq, `solve:${problem.id}`)) : await this.#pay(site, learner, shown ? "solve_after_solution" : "solve", solve, `solve:${problem.id}`)];
     const [potd] = await this.#store.potd(scope, today, today);
     if (potd?.problemId === problem.id) rewards.push(await this.#pay(site, learner, "potd", coins.potd, `potd:${today}`));
     rewards.push(...(await this.#milestones(site, learner)));
@@ -723,7 +745,9 @@ export class PrepService {
       this.potd(site, learner),
       this.#store.focusByDay(scope, today),
     ]);
-    const { current, longest } = await this.#streak(site, learner, state);
+    const { current, longest, keptToday } = await this.#streak(site, learner, state);
+    // A module or a track whose wait has passed since its last item.
+    const waited = merge(await this.#milestones(site, learner, state));
     const plan = await this.plan(site, learner);
     const continuing = state.tracks
       .map((t) => {
@@ -738,7 +762,7 @@ export class PrepService {
       today,
       streak: current,
       longestStreak: longest,
-      coins: coins.balance,
+      coins: coins.balance + waited.coins,
       checkin: checkin.coins,
       dueCards: Math.min(REVISE_PER_DAY, cards.filter((c) => c.dueOn <= today).length),
       focusMinutesToday: Math.round((focus[0]?.seconds ?? 0) / 60),
@@ -747,6 +771,7 @@ export class PrepService {
       continue: active ?? continuing[0] ?? null,
       solved: state.solved.size,
       frozenToday: state.frozen.has(today),
+      todayKept: keptToday,
       freezesLeft: this.#streaks !== undefined ? await this.#streaks.daysOffLeft(site.orgId, learner.id).then((l) => l.month + l.extra) : Math.max(0, rules.freezesPerMonth - [...state.frozen].filter((d) => d.slice(0, 7) === today.slice(0, 7)).length),
     };
   }
@@ -1629,7 +1654,7 @@ export class PrepService {
       if (p === undefined) throw new PracticeError("invalid", "The problem must be one of the site's");
       if (!p.published) throw new PracticeError("invalid", "The problem of the day must be published");
     }
-    await this.#store.setPotd(orgId, day, problemId);
+    await this.#store.setPotd(orgId, day, problemId, new Date(this.#now()));
   }
 
   /**
@@ -1664,7 +1689,7 @@ export class PrepService {
         continue;
       }
       const problemId = wanted[next++]!;
-      await this.#store.setPotd(orgId, day, problemId);
+      await this.#store.setPotd(orgId, day, problemId, new Date(this.#now()));
       set.push({ day, problemId });
     }
     return { set, skipped };

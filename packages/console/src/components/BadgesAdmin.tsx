@@ -48,6 +48,29 @@ export function BadgesAdmin({ client, can }: LaneTabProps) {
   );
 }
 
+/** One learner's streak and badges, from their row in Learners (Practice.tsx). */
+export function LearnerEngagement({ client, can, who, onBack }: LaneTabProps & { readonly who: FoundLearner; readonly onBack: () => void }) {
+  const may = engageOf(can);
+  const api = new LearnBadgesApi(client);
+  const badges = useQuery({ queryKey: ["engage", "badges"], queryFn: api.badges, enabled: may === "yes" });
+  return (
+    <section className="card la-admin" aria-label={`${who.name}: streak and badges`}>
+      {may === "yes" ? (
+        <LearnerPanel api={api} who={who} badges={badges.data?.badges ?? []} onBack={onBack} back="← All learners" />
+      ) : (
+        <div className="row">
+          <Gate allowed={may} needs={OWNER} className="la-fit">
+            Open streak and badges
+          </Gate>
+          <button type="button" className="secondary" onClick={onBack}>
+            Back
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
 // --- the catalogue -------------------------------------------------------------------------------------------------------
 
 const GROUPS: readonly (readonly [BadgeCategory, string])[] = [
@@ -408,7 +431,7 @@ const dayWords = (d: LearnerEngagement["days"][number]) => KIND[d.kind === "prac
 const ORDER_WORDS = { checking: "being checked", approved: "to send", sent: "sent", taken_back: "taken back", refused: "refused" } as const;
 const SOURCE = { rule: "earned", history: "earned earlier", milestone: "from a milestone", staff: "given" } as const;
 
-function LearnerPanel({ api, who, badges, onBack }: { readonly api: LearnBadgesApi; readonly who: FoundLearner; readonly badges: readonly StaffBadge[]; readonly onBack: () => void }) {
+function LearnerPanel({ api, who, badges, onBack, back = "← Results" }: { readonly back?: string; readonly api: LearnBadgesApi; readonly who: FoundLearner; readonly badges: readonly StaffBadge[]; readonly onBack: () => void }) {
   const query = useQuery({ queryKey: ["engage", "learner", who.id], queryFn: () => api.learner(who.id) });
   type Step = { readonly kind: "day"; readonly day: string } | { readonly kind: "give" } | { readonly kind: "take"; readonly badge: string; readonly title: string };
   const [step, setStep] = useState<Step | null>(null);
@@ -431,7 +454,7 @@ function LearnerPanel({ api, who, badges, onBack }: { readonly api: LearnBadgesA
     <div className="la-stack">
       <div className="bar">
         <button type="button" className="quiet" onClick={onBack}>
-          ← Results
+          {back}
         </button>
         <strong>{who.name}</strong>
         <span className="notice">{who.email}</span>

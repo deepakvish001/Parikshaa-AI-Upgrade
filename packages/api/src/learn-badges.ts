@@ -3,7 +3,7 @@ import { LearnBadgesStore, type BadgeRow, type BadgesTx, type Learner, type Prac
 import type { LaneBase, LaneService, LearnerStep } from "./learn-lane-base.js";
 import { LearnRewards } from "./learn-rewards.js";
 import { StreakEngine, TYPES_ALL } from "./learn-streak.js";
-import { PracticeError } from "./practice.js";
+import { istDay, PracticeError } from "./practice.js";
 import type { Actor } from "./staff-auth.js";
 
 export type WeekState = "practised" | "day_off" | "missed" | "open" | "ahead" | "before";
@@ -52,7 +52,8 @@ export class LearnBadges implements LaneService {
         await this.store.run(orgId, async (t) => {
           for (const id of await t.erasedWithRows()) await t.forget(id);
         });
-        await this.streak.sweep(orgId);
+        // Off: only what privacy needs above is done (docs/OPERATIONS.md).
+        if (process.env["ENGAGE_WORKER"] !== "off") await this.streak.sweep(orgId);
       } catch (error) {
         this.base.warn(`Learn badges: a site's sweep failed (${error instanceof Error ? error.name : typeof error})`);
       }
@@ -80,12 +81,12 @@ export class LearnBadges implements LaneService {
       if (day > today) return "ahead";
       if (d !== undefined && (d.kind === "practice" || d.kind === "staff_counted")) return "practised";
       if (d !== undefined && d.kind !== "removed") return "day_off";
-      return day === today ? "open" : day < learner.createdAt.slice(0, 10) ? "before" : "missed";
+      return day === today ? "open" : day < istDay(Date.parse(learner.createdAt)) ? "before" : "missed";
     };
     const yesterday = dayAfter(today, -1);
     const held = days.get(yesterday);
     const beforeThat = days.get(dayAfter(yesterday, -1));
-    const canSave = rules.lateDayOff && held === undefined && beforeThat !== undefined && beforeThat.kind !== "removed" && left.month + left.extra > 0;
+    const canSave = rules.lateDayOff && held === undefined && beforeThat !== undefined && beforeThat.kind !== "removed" && (await this.streak.daysOffLeft(orgId, learner.id, yesterday).then((l) => l.month + l.extra > 0)); // of yesterday's month, as takeDayOff counts
     const saves = canSave ? streakOf((await this.store.run(orgId, (t) => t.days(learner.id))).filter((d) => d.day < yesterday)).current : 0;
     const passed = new Set(reached.map((r) => r.milestoneId));
     const next = milestones.find((m) => m.enabled && !passed.has(m.id) && m.days > shown.current);
@@ -156,6 +157,23 @@ export class LearnBadges implements LaneService {
     };
   }
 
+  /**
+   * The badge the learner is nearest to, of those they have begun, for home. Without the streak's (the next milestone
+   * says that) and the courses' (reading every course is dear, and home shows them already).
+   */
+  async nearest(site: PracticeSite, learner: Learner, textLang?: string) {
+    const { orgId } = site;
+    const held = new Set((await this.store.run(orgId, (t) => t.awards(learner.id))).map((a) => a.badgeId));
+    const open = (await this.streak.badges(orgId)).filter((b) => b.enabled && !held.has(b.id) && !["streak", "course", "courses", "hand"].includes(b.rule.type));
+    if (open.length === 0) return null;
+    const [{ patterns }, facts] = await Promise.all([this.base.settings(orgId), this.streak.facts(orgId, learner.id, new Set(open.map((b) => b.rule.type)))]);
+    const [first] = open
+      .map((b) => ({ b, p: badgeProgress(b.rule, facts, patterns) }))
+      .filter(({ p }) => !p.earned && p.have > 0)
+      .sort((x, y) => y.p.have / y.p.need - x.p.have / x.p.need || x.p.need - y.p.need);
+    return first === undefined ? null : { id: first.b.id, ...engageText(first.b, textLang), art: first.b.art, tone: first.b.tone, have: first.p.have, need: first.p.need, unit: first.p.unit };
+  }
+
   /** The badges a learner holds, newest first: for another page of theirs (the profile). Whether anyone else may see them is that page's to check. */
   async earned(orgId: OrgId, learnerId: string, textLang?: string) {
     const [badges, awards] = [new Map((await this.streak.badges(orgId)).map((b) => [b.id, b])), await this.store.run(orgId, (t) => t.awards(learnerId))];
@@ -201,7 +219,7 @@ export class LearnBadges implements LaneService {
   async saveWindow(actor: Actor, id: string | null, input: unknown, version: number): Promise<WhatsNewRow> {
     checked(whatsNewProblems(input));
     const { name, slides, audience, startsAt, endsAt, enabled } = input as WhatsNewDraft;
-    const draft: WhatsNewDraft = { name, slides: slides.map(({ title, body, art }) => ({ title, body, art })), audience, startsAt, endsAt, enabled };
+    const draft: WhatsNewDraft = { name, slides: slides.map(({ title, body, art }) => ({ title, body, art })), audience, startsAt: moment(startsAt), endsAt: moment(endsAt), enabled };
     const saved = await this.store.run(actor.orgId, async (t) => {
       if (id !== null) return t.saveWindow(id, draft, actor.name, version);
       if ((await t.windows()).length >= 30) throw new PracticeError("limit_reached", "At most 30 windows; delete an old one first");
@@ -335,6 +353,8 @@ export class LearnBadges implements LaneService {
     await this.base.service.recordAudit(actor, "learn.badge_taken_back", learnerId, { badge: badgeId, reason });
   }
 }
+
+const moment = (at: string | null) => (at === null ? null : new Date(at).toISOString());
 
 function checked(problems: readonly string[]): void {
   if (problems.length > 0) throw new PracticeError("invalid", problems.join("; "));

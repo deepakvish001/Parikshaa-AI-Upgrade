@@ -115,6 +115,7 @@ describe("what staff write", () => {
     const window = { name: "Streaks", slides: [{ title: "A", body: "B", art: "flame" }], audience: "all", startsAt: null, endsAt: null, enabled: true };
     expect(whatsNewProblems(window)).toEqual([]);
     expect(whatsNewProblems({ ...window, slides: [] })).toHaveLength(1);
-    expect(whatsNewProblems({ ...window, slides: [{ title: "A", body: "B", art: "nope" }], startsAt: "2026-01-02", endsAt: "2026-01-01" })).toHaveLength(2);
+    expect(whatsNewProblems({ ...window, slides: [{ title: "A", body: "B", art: "nope" }], startsAt: "2026-01-02T00:00:00Z", endsAt: "2026-01-01T00:00:00.000Z" })).toHaveLength(2);
+    expect(whatsNewProblems({ ...window, startsAt: "1" })).toEqual(["startsAt: a time, or none"]);
   });
 });
