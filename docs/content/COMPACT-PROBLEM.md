@@ -17,7 +17,10 @@ only what is about the problem. The long editorial is a later version of the ite
 ## What makes a good problem here
 
 - **Ours.** Our own story (Indian everyday life: school, hostel, mess, cricket, bus, shop, festival, village, office),
-  names, numbers, tests. Never the text or the story of a known problem, no other site named. A classic idea is fine.
+  names, numbers, tests. Never the text or the story of a known problem, no other site named. A classic idea is fine,
+  a famous problem in new clothes is not: from the second third of a chapter on, change a rule, a limit or what is asked,
+  so that a pasted solution of the famous one fails; never keep its constants (1-26, 1/7/30 days, `/2` and `/3`) or its
+  examples.
 - **One idea per problem, no two alike.** Follow the card: the count per level, the rating band (easiest first), its
   objectives. Within a level: a warm-up, the same idea in a new setting, a twist, a stretch. Do not repeat a story or an
   answer rule inside the chapter, nor a related problem the card lists.
@@ -64,7 +67,8 @@ A line `=== name` starts a part. Order does not matter; all are needed unless ma
 | `editorial.en`, `editorial.hg` | `task:` the question in one sentence · `sample:` why sample 1's output is that · `points:` 2–4 `- ` bullets on what the input and output mean · `note:` · `example:` a name · `walk:` a small hand walk, other numbers than sample 1 · `why:` why this example · `brute:` the plain idea and its cost at the real limits · `optimal:` the key observation and the steps · `mistake:` · `last:` one sentence to remember. The headings, sample 1, the code tabs and the complexity line are added |
 
 **`dry`.** Mark one line of the loop (or two, three) with a trailing `# viz: <id>` in Python and the same `// viz: <id>` in
-C++ and Java; sample 1 should pass it 4 to 11 times in all. Then: `watch:` the Python names used here (12 at most) ·
+C++ and Java; sample 1 should pass it 4 to 11 times in all. The mark sits on a line the program needs: never add a
+line that does nothing (`x += 0`) for it. A caption says what changed and why, with its values. Then: `watch:` the Python names used here (12 at most) ·
 `vars:` names shown as chips · one line a layer, `<array, stack, queue, map, grid, tree, graph or list>: <expression> |
 <label> | <JSON adapters, optional>` (a `tree` needs `{"from": "heap"}`, `"nodes"`, `"parents"` or `"trie"`; a `graph`
 takes an adjacency list) · one line a marker, `step: <id> | <layer> @ <index expression> | <English caption> | <Hinglish
