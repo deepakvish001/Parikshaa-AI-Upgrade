@@ -159,6 +159,20 @@ describe("attempts", () => {
     expect(seen).toEqual([{ "0": "2", "1": "3" }, {}]);
   });
 
+  it("leaves a score out of the download while a contest asks one of its questions", async () => {
+    const a = await start();
+    await store.submit(A, "l-1", a.id, () => marked, after(5));
+    await db.exec(`RESET ROLE; SET session_replication_role = replica;
+      INSERT INTO exam_contests (org_id, id, exam_id, slug, title, state, starts_at, ends_at, preset, created_by)
+        VALUES ('org-a', 'ct-1', 'exam-1', 'cup', 'Cup', 'live', '2026-12-24T09:00:00Z', '2026-12-24T12:00:00Z', 'strict', 'u-1');
+      INSERT INTO exam_contest_problems (org_id, contest_id, letter, question_id, source_problem_id, points, position) VALUES ('org-a', 'ct-1', 'A', 'q_${"A".repeat(22)}', 'p-2', 100, 0);
+      SET session_replication_role = DEFAULT; SET ROLE parikshaa_app;`);
+    const read = () => learnScoped(sql, practiceStaff(A), (tx) => LEARN_APTITUDE_DATA.read(tx, A, "l-1"));
+    expect(await read()).toMatchObject({ attempts: [{ set: "Set 1", score: null, maxScore: 3 }] });
+    await db.exec(`RESET ROLE; SET session_replication_role = replica; UPDATE exam_contests SET state = 'reviewing'; SET session_replication_role = DEFAULT; SET ROLE parikshaa_app;`);
+    expect(await read()).toMatchObject({ attempts: [{ score: 2 }] });
+  });
+
   it("goes with the account, and is in the download", async () => {
     const a = await start();
     await store.submit(A, "l-1", a.id, () => marked, after(5));

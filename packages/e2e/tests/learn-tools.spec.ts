@@ -12,9 +12,10 @@ import { seedLearnTools, type LearnTools } from "./learn-tools-seed.js";
 
 const unique = () => Math.random().toString(36).slice(2, 8);
 
-async function seriousOrCritical(page: Page): Promise<string[]> {
+async function seriousOrCritical(page: Page, within?: string): Promise<string[]> {
   await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
-  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
+  const axe = new AxeBuilder({ page });
+  const result = await (within === undefined ? axe : axe.include(within)).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
   return result.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} ${n.failureSummary ?? ""}`).join(", ")}`);
 }
 
@@ -22,7 +23,8 @@ async function seriousOrCritical(page: Page): Promise<string[]> {
 async function fits(page: Page, name: string) {
   for (const [width, height] of [[320, 640], [390, 844], [1440, 900]] as const) {
     await page.setViewportSize({ width, height });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name} at ${width}`).toBe(true);
+    // Polled: the shell changes to its phone form just after the window does.
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), { message: `${name} at ${width}`, timeout: 3000 }).toBeLessThanOrEqual(0);
     expect(await seriousOrCritical(page), `${name} at ${width}`).toEqual([]);
     if (process.env["LG_SHOTS"] !== undefined) await page.screenshot({ path: `${process.env["LG_SHOTS"]}/${name}-${width}.png`, fullPage: true });
   }
@@ -131,7 +133,7 @@ test("the IDE runs code on the judge, saves it in a folder, and opens it again",
   await expect(page.getByRole("link", { name: "Doubler" })).toBeVisible();
   await fits(page, "saved-code");
   // On another device: nothing on it but the account.
-  await page.evaluate((site) => localStorage.Object.keys(localStorage).filter((k) => k.startsWith(`parikshaa.learn.${site}.ide`)).forEach((k) => localStorage.removeItem(k)), tools.site);
+  await page.evaluate((site) => Object.keys(localStorage).filter((k) => k.startsWith(`parikshaa.learn.${site}.ide`)).forEach((k) => localStorage.removeItem(k)), tools.site);
   await page.getByRole("link", { name: "Doubler" }).click();
   await expect(page.getByRole("tab", { name: "Doubler" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".cm-content")).toContainText("print(int(input()) * 2)");
@@ -146,8 +148,9 @@ test("staff change a cheat sheet and build a mock in the console, and Learn foll
   const narrow = async (name: string) => {
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 800 });
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `console ${name} at ${width}`).toBe(true);
-      expect(await seriousOrCritical(page), `console ${name} at ${width}`).toEqual([]);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), { message: `console ${name} at ${width}`, timeout: 3000 }).toBeLessThanOrEqual(0);
+      // The page's own part: the console's frame around it has checks of its own.
+      expect(await seriousOrCritical(page, ".lg-admin"), `console ${name} at ${width}`).toEqual([]);
     }
     await page.setViewportSize({ width: 1440, height: 900 });
   };
