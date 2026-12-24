@@ -193,6 +193,15 @@ describe("aptitude: a timed set", () => {
     expect((await standing()).best).toBe(100);
   });
 
+  it("does not start a set with a question of a practice contest running now", async () => {
+    const { ids, setId } = await ready();
+    const asha = await learner();
+    await db.exec(`RESET ROLE`);
+    await db.query(`INSERT INTO contests (org_id, id, slug, title, description, starts_at, ends_at, problem_ids) SELECT org_id, 'ct-1', 'now', 'Now', '', now() - interval '1 hour', now() + interval '1 hour', ARRAY[id] FROM practice_problems WHERE id = $1`, [ids.get(PRICE)]);
+    await db.exec(`SET ROLE parikshaa_app`);
+    expect((await no("POST", asha, `${S}/sets/${setId}/attempts`, 403)).error).toBe("in_live_contest");
+  });
+
   it("closes a section's sets with the section, and lets a paper under way be finished", async () => {
     const { setId } = await ready();
     const asha = await learner();

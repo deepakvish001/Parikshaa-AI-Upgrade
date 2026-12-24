@@ -191,6 +191,17 @@ describe("signing up", () => {
     expect(screen.getByText(/We sent a link to asha@example.com/)).toBeInTheDocument();
   });
 
+  it("still says that an email was sent when the planner takes the learner on to their plan", async () => {
+    at("/signup");
+    renderLearn(SITE, { features: ["planWizard"] });
+    await userEvent.type(await screen.findByLabelText(en(W.name)), "Asha Verma");
+    await userEvent.type(screen.getByLabelText(en(W.email)), "asha@example.com");
+    await userEvent.type(screen.getByLabelText(en(W.password)), "practice every single day");
+    await userEvent.click(screen.getByRole("button", { name: en(W.signUp) }));
+    await waitFor(() => expect(window.location.pathname).toMatch(/\/plan(\/|$)/));
+    expect(screen.getByText(/We sent a link to asha@example.com/)).toBeInTheDocument();
+  });
+
   it("says when the address has an account already", async () => {
     api.routes["POST /practice/demo/signup"] = () => ({ status: 409, body: { error: "email_taken" } });
     at("/signup");

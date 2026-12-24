@@ -283,8 +283,25 @@ export class LearnDiscussionStore {
   }
 
   /**
+   * The usernames others may be shown, of these learners: the older pages' profile is open, or Learn's is (`learnOpen`:
+   * the site lets profiles open there). Never of one who told a contest that they are under 18, or whom a moderator hid.
+   */
+  usernames(orgId: OrgId, learnerIds: readonly string[], learnOpen: boolean): Promise<ReadonlyMap<string, string>> {
+    if (learnerIds.length === 0) return Promise.resolve(new Map());
+    return this.#staff(orgId, async (tx) => {
+      const rows = await tx.query<{ learner_id: string; username: string }>(
+        `SELECT u.learner_id, u.username FROM prep_profiles u LEFT JOIN learn_profiles p ON p.org_id = u.org_id AND p.learner_id = u.learner_id
+          WHERE u.org_id = $1 AND u.learner_id = ANY($2::text[]) AND (u.public OR ($3 AND coalesce(p.public, false))) AND p.hidden_at IS NULL
+            AND NOT EXISTS (SELECT 1 FROM contest_registrations c WHERE c.org_id = u.org_id AND c.learner_id = u.learner_id AND NOT c.adult_declared)`,
+        [orgId, [...new Set(learnerIds)], learnOpen],
+      );
+      return new Map(rows.map((r) => [r.learner_id, r.username]));
+    });
+  }
+
+  /**
    * Adds a learner's post, one at a time for each learner, so two at once cannot pass a limit together. The same
-   * `clientKey` again gives the first post back. `asProfile` is kept only while their profile is public.
+   * `clientKey` again gives the first post back. `asProfile` is the caller's to allow (`usernames`); each reading asks again.
    */
   add(orgId: OrgId, learnerId: string, post: NewPost, limits: { readonly now: Date; readonly aDay: number; readonly replies: number }): Promise<{ readonly kind: "posted"; readonly id: string } | PostRefusal> {
     const now = limits.now;
@@ -309,7 +326,7 @@ export class LearnDiscussionStore {
       }
       await tx.query(
         `INSERT INTO practice_comments (org_id, id, ${column}, parent_id, learner_id, author_name, body, spoiler, as_profile, client_key, created_at)
-         VALUES ($1, $2, $3, $4, $5, 'Learner', $6, $7, $8 AND EXISTS (SELECT 1 FROM prep_profiles WHERE org_id = $1 AND learner_id = $5 AND public), $9, $10)`,
+         VALUES ($1, $2, $3, $4, $5, 'Learner', $6, $7, $8, $9, $10)`,
         [orgId, post.id, post.target.id, post.parentId, learnerId, post.body, post.spoiler, post.asProfile, post.clientKey, now.toISOString()],
       );
       if (post.parentId !== null) await recountReplies(tx, orgId, [post.parentId]);

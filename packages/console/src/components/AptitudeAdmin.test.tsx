@@ -1,5 +1,5 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -168,6 +168,25 @@ describe("Aptitude and quizzes", () => {
     // A second save names the version the first one made.
     await userEvent.click(within(form).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(last("PUT")!.body.version).toBe(1));
+  });
+
+  it("saves the screens at the version they were read at, though the page has read a newer one since", async () => {
+    answers["PUT /practice-admin/practice-tools/settings"] = () => {
+      throw new ConsoleError(409, "stale");
+    };
+    show();
+    await userEvent.click(await screen.findByRole("button", { name: "Screens" }));
+    const form = await screen.findByRole("form", { name: "Screens" });
+    answers["GET /practice-admin/practice-tools"] = () => ({ ...overview, settingsVersion: 4 });
+    const reads = sent.length;
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+    await waitFor(() => expect(sent.length).toBeGreaterThan(reads));
+    await userEvent.click(within(form).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(last("PUT")!.body.version).toBe(0));
+    focusManager.setFocused(undefined);
   });
 
   it("checks a file before it brings it in", async () => {

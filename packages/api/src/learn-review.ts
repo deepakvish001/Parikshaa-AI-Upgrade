@@ -1,6 +1,6 @@
 import type { LearnConfig, LearnFeatureId, LearnScreenId, OrgId, ScreenState } from "@parikshaa/core";
 import { ContestSettingsChanged, LearnSettingsChanged, staffScope, type LearnContestsStore, type LedgerStore, type PracticeStore } from "@parikshaa/store";
-import type { LearnSettings } from "./learn-settings.js";
+import { LEARN_CONFIG_CACHE_MS, type LearnSettings } from "./learn-settings.js";
 
 /**
  * Open every new Learn page of a staging site for the owner to look at, and put the switches back afterwards
@@ -54,6 +54,8 @@ export interface ReviewDeps {
   readonly settings: Pick<LearnSettings, "view" | "save">;
   readonly contests: Pick<LearnContestsStore, "settings" | "saveSettings">;
   readonly ledger: Pick<LedgerStore, "appendAudit" | "listAudit">;
+  /** Waits; the tests' own does not. */
+  readonly wait?: (ms: number) => Promise<unknown>;
 }
 
 /** Whether an address is staging's or this machine's. Anything else counts as production, one nobody thought of too. */
@@ -120,25 +122,40 @@ export async function setReview(deps: ReviewDeps, input: { readonly site: string
       // Off before the rating opens, and on again only once it is closed.
       if (input.open) await setAutoRate();
       if (changed.some((key) => key !== AUTO_RATE)) await deps.settings.save(orgId, withSwitches(config, wanted), version, BY);
-      if (!input.open) await setAutoRate();
+      if (!input.open && typeof autoRate === "boolean") {
+        // The server keeps the settings for a while and still sees the rating as open: on again now, it would rate the past contests it held back.
+        if (changed.length > 1) await (deps.wait ?? ((ms: number) => new Promise((done) => setTimeout(done, ms))))(LEARN_CONFIG_CACHE_MS + 5_000);
+        await setAutoRate();
+      }
     } catch (error) {
       // Someone saved the settings meanwhile: read theirs and work it out again.
       if ((error instanceof LearnSettingsChanged || error instanceof ContestSettingsChanged) && i < TRIES) continue;
       throw error;
     }
+    // Says that the entry before it was carried out (wasBefore).
+    if (input.open && changed.length > 0) await audit("learn.review_open_done", {});
     // Closed even when there was nothing left to change: what was before is not to be given back twice.
     if (!input.open && Object.keys(before!).length > 0) await audit("learn.review_closed", { kept });
     return outcome;
   }
 }
 
-/** What each switch was when it was first opened, since the last closing. */
+/**
+ * What each switch was when it was first opened, since the last closing. An opening that was refused and worked out again
+ * (or never finished) changed no switch, so what it wrote down is not what stood when a later one did; only
+ * `contests.autoRate`, which is saved first, may have been changed by it.
+ */
 async function wasBefore(deps: ReviewDeps, orgId: OrgId): Promise<Was> {
-  const was: Record<string, ScreenState | boolean> = {};
+  const since = [];
   for (const entry of await deps.ledger.listAudit(staffScope(orgId), 200, TARGET)) {
     if (entry.action === "learn.review_closed") break;
-    // Newest first, so an earlier opening's word replaces a later one's.
-    if (entry.action === "learn.review_opened") Object.assign(was, entry.detail["was"]);
+    since.unshift(entry);
+  }
+  const was: Record<string, ScreenState | boolean> = {};
+  for (const [i, entry] of since.entries()) {
+    if (entry.action !== "learn.review_opened") continue;
+    const superseded = since[i + 1]?.action === "learn.review_opened";
+    for (const [key, value] of Object.entries(entry.detail["was"] as Was)) if (!(key in was) && (!superseded || key === AUTO_RATE)) was[key] = value;
   }
   return was;
 }

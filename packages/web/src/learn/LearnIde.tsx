@@ -325,7 +325,7 @@ function Bench({ offer, file, learner }: { readonly offer: IdeOffer; readonly fi
             {run.isPending ? ID.running : ID.run}
           </button>
         </div>
-        <div id={`${ids}-panel`} role="tabpanel" aria-labelledby={`${ids}-t-${tab.id}`} className="lg-editor" data-content onKeyUp={where} onPointerUp={where} onFocus={where}>
+        <div id={`${ids}-panel`} role="tabpanel" aria-labelledby={`${ids}-t-${tab.id}`} className={`lg-editor${view.font === "system" ? " lg-own-font" : ""}`} {...(view.colours === "dark" ? { "data-theme": "dark" } : {})} data-content onKeyUp={where} onPointerUp={where} onFocus={where}>
           <Suspense fallback={<Loading shape="doc" />}>
             <CodeEditor
               key={`${tab.id}-${tab.language}`}
@@ -337,7 +337,7 @@ function Bench({ offer, file, learner }: { readonly offer: IdeOffer; readonly fi
                 change({ source });
                 where();
               }}
-              dark={theme === "dark"}
+              dark={theme === "dark" || view.colours === "dark"}
               fontSize={view.fontSize}
               tabSize={indent}
               completion

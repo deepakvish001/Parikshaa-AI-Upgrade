@@ -147,6 +147,8 @@ export interface Post {
   readonly status: string;
   readonly at: string;
   readonly problem: string | null;
+  /** The lesson a comment is on, when it is not on a problem. */
+  readonly lesson?: string | null;
   readonly anonymous: boolean;
 }
 export interface PostsPage {

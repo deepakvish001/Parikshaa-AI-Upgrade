@@ -22,6 +22,7 @@ import {
   ListNameTaken,
   practiceLearner,
   PracticeStore,
+  recipesMark,
   type ExperienceFilter,
   type Learner,
   type PostKind,
@@ -550,14 +551,14 @@ export class LearnSpace implements LaneService {
 
   async staffSettings(orgId: OrgId) {
     const stored = await this.store.settings(orgId);
-    return { config: normalizeSpaceSettings(stored?.config), version: stored?.version ?? 0, updatedBy: stored?.updatedBy ?? null, updatedAt: stored?.updatedAt ?? null, recipes: await this.recipes(orgId) };
+    return { config: normalizeSpaceSettings(stored?.config), version: stored?.version ?? 0, updatedBy: stored?.updatedBy ?? null, updatedAt: stored?.updatedAt ?? null, recipes: await this.recipes(orgId), recipesMark: recipesMark(await this.store.recipes(orgId, true)) };
   }
   async saveSettings(orgId: OrgId, config: unknown, version: number, by: string) {
     await this.store.saveSettings(orgId, normalizeSpaceSettings(config), by, version);
     this.#settings.forget(orgId);
     return this.staffSettings(orgId);
   }
-  async saveRecipes(orgId: OrgId, recipes: readonly { readonly id?: string | undefined; readonly title: string; readonly what: string; readonly rule: unknown; readonly shown: boolean }[]) {
+  async saveRecipes(orgId: OrgId, recipes: readonly { readonly id?: string | undefined; readonly title: string; readonly what: string; readonly rule: unknown; readonly shown: boolean }[], expected: string) {
     const ids = new Set<string>();
     await this.store.saveRecipes(
       orgId,
@@ -566,7 +567,8 @@ export class LearnSpace implements LaneService {
         ids.add(id);
         return { id, title: r.title.trim(), what: r.what.trim(), rule: normalizeSmartRule(r.rule), shown: r.shown };
       }),
+      expected,
     );
-    return this.recipes(orgId);
+    return { recipes: await this.recipes(orgId), recipesMark: recipesMark(await this.store.recipes(orgId, true)) };
   }
 }

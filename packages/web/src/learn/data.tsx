@@ -53,7 +53,7 @@ import {
   type VisualDoc,
 } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { leaveDesks } from "./ide-desk.ts";
+import { leaveDevice } from "./ide-desk.ts";
 import { LANE_ROUTE, screenById } from "./screens.ts";
 import { chooseTextLang, primeReadingOn, readingOn, setReadingOn, TEXT_MISSED, textChoice, useTextLang, type TextLang } from "./text-lang.ts";
 import { AI, D } from "./text.ts";
@@ -93,8 +93,9 @@ export interface LearnData {
   readonly forget: () => void;
 }
 
-/** The signed-in learner's id, if this page has read who they are; asks nothing. */
-export const knownLearner = (queryClient: QueryClient, site: string): string | null => queryClient.getQueriesData<Learner | null>({ queryKey: ["practice", site, "me"] }).find(([, me]) => me !== undefined && me !== null)?.[1]?.id ?? null;
+/** The id of the learner this session is, if this page has read who they are; asks nothing. By the session: an earlier learner's answer may still be kept. */
+export const knownLearner = (queryClient: QueryClient, site: string, token: string | null): string | null =>
+  token === null ? null : (queryClient.getQueryData<Learner | null>(["practice", site, "me", token])?.id ?? null);
 
 const DataContext = createContext<LearnData | null>(null);
 
@@ -197,13 +198,13 @@ export function LearnDataProvider({ site, baseUrl = "/api", children }: { readon
     [site],
   );
   const signOut = useCallback(async () => {
-    const learner = knownLearner(queryClient, site);
+    const learner = knownLearner(queryClient, site, token);
     await client.signOut().catch(() => undefined);
     forget();
-    leaveDesks(site, learner);
+    leaveDevice(site, learner);
     // Everything the learner read goes, but not the site's Learn settings, which are the same for everyone.
     queryClient.removeQueries({ queryKey: ["practice", site], predicate: (query) => query.queryKey[2] !== "learn-config" });
-  }, [client, forget, queryClient, site]);
+  }, [client, forget, queryClient, site, token]);
   const value = useMemo<LearnData>(() => ({ site, client, token, signedIn: token !== null, arrived, signIn, signOut, forget }), [site, client, token, arrived, signIn, signOut, forget]);
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

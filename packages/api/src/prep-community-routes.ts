@@ -923,27 +923,4 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
       return reply.send({ orders: await community.storeOrders(actor.orgId) });
     },
   );
-
-  routes.post(
-    "/practice-admin/store/orders/:id/close",
-    {
-      schema: {
-        tags: ADMIN,
-        summary: "Mark an order sent, or cancel it",
-        description: "Cancelling gives the coins and the stock back.",
-        security: STAFF,
-        params: z.object({ id: z.string().min(1) }),
-        body: z.object({ status: z.enum(["fulfilled", "cancelled"]), note: z.string().max(1000).default("") }),
-        response: { 200: storeOrder, ...refusals },
-      },
-    },
-    async (request, reply) => {
-      const actor = await staff(request, reply, "rewards:fulfil");
-      if (actor === null) return;
-      const closed = await community.closeOrder(actor.orgId, request.params.id, request.body.status, request.body.note);
-      await service.recordAudit(actor, `prep.store_order_${request.body.status}`, closed.id, {});
-      const { id, title, priceCoins, status, note, createdAt, closedAt } = closed;
-      return reply.send({ id, title, priceCoins, status, note, createdAt, closedAt });
-    },
-  );
 }

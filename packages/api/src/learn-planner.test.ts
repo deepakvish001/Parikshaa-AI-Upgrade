@@ -108,6 +108,7 @@ beforeEach(async () => {
   await addStaff(wired.identity, org, "owner@nit.test", "owner");
   await addStaff(wired.identity, org, "viewer@nit.test", "viewer");
   await addStaff(wired.identity, org, "author@nit.test", "author");
+  for (const role of ["content_editor", "content_reviewer"] as const) await addStaff(wired.identity, org, `${role}@nit.test`, role);
   await db.exec(`SET ROLE parikshaa_app`);
   owner = await signIn(app, "owner@nit.test");
   await enrolTotp(app, owner, clock);
@@ -384,6 +385,14 @@ describe("the plan", () => {
 });
 
 describe("a day that did not go to plan", () => {
+  it("is not moved by a day off: what was missed waits for the learner to adjust", async () => {
+    await makePlan(asha);
+    clock += DAY;
+    const before = await ok<SprintDetail>("GET", asha, `${S}/planner/sprints/1`);
+    expect(await ok("POST", asha, `${S}/streak/freeze`, { day: "today" })).toMatchObject({ moved: 0 });
+    expect((await ok<SprintDetail>("GET", asha, `${S}/planner/sprints/1`)).days.map((d) => d.tasks.map((t) => t.id))).toEqual(before.days.map((d) => d.tasks.map((t) => t.id)));
+  });
+
   it("is adjusted: missed tasks first, the finish date shown before", async () => {
     const plan = await makePlan(asha);
     clock += 2 * DAY; // Monday and Tuesday missed
@@ -583,8 +592,13 @@ describe("the task bar and its clock", () => {
 });
 
 describe("the console's setting", () => {
-  it("is staff's: read by any, saved by a person who may publish, checked whole, against the version read, and logged", async () => {
-    expect(await ok("GET", viewer, "/practice-admin/planner")).toMatchObject({ version: 1, config: { subjects: [{ id: "dsa" }, { id: "sql" }] } });
+  it("is the content team's: read by those who read content, saved by a person who may publish, checked whole, against the version read, and logged", async () => {
+    await refused("GET", viewer, "/practice-admin/planner", 403);
+    expect(await ok("GET", author, "/practice-admin/planner")).toMatchObject({ version: 1, config: { subjects: [{ id: "dsa" }, { id: "sql" }] } });
+    for (const role of ["content_editor", "content_reviewer"] as const) {
+      const who = await signIn(app, `${role}@nit.test`);
+      for (const path of ["/practice-admin/planner", "/practice-admin/planner/sources"]) expect((await call("GET", who, path)).statusCode, `${role} ${path}`).toBe(200);
+    }
     await refused("PUT", viewer, "/practice-admin/planner", 403, { config: CONFIG, version: 1 });
     await refused("PUT", author, "/practice-admin/planner", 403, { config: CONFIG, version: 1 });
     expect((await call("GET", asha, "/practice-admin/planner")).statusCode).toBe(401);
@@ -600,7 +614,7 @@ describe("the console's setting", () => {
   });
 
   it("shows what each subject's content comes to, and which has none", async () => {
-    const { subjects } = await ok("GET", viewer, "/practice-admin/planner/sources");
+    const { subjects } = await ok("GET", author, "/practice-admin/planner/sources");
     expect(subjects).toEqual([
       { subject: "dsa", found: true, sections: ["Arrays", "Trees"], levels: [{ id: "full", tasks: 8, minutes: 245 }, { id: "revise", tasks: 0, minutes: 0 }] },
       { subject: "sql", found: false, sections: [], levels: [{ id: "full", tasks: 0, minutes: 0 }, { id: "interview", tasks: 0, minutes: 0 }] },

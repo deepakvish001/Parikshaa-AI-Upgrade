@@ -538,11 +538,13 @@ export const LEARN_APTITUDE_DATA: LearnerDataPart = {
   key: "aptitude",
   erase: (tx, orgId, learnerId) => tx.query(`DELETE FROM learn_set_attempts WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]),
   read: async (tx, orgId, learnerId) => {
-    // A score waits while a contest with one of the paper's questions runs, as on the page (contest-store.ts liveSourceProblems).
+    // A score waits while a contest of either kind with one of the paper's questions runs, as on the page (api practice.ts lockedProblems).
     const rows = await tx.query<{ title: string; kind: string; started_at: string | Date; submitted_at: string | Date | null; answers: unknown; score: string | null; max_score: string | null }>(
       `SELECT s.title, s.kind, a.started_at, a.submitted_at, a.answers, a.max_score,
-              CASE WHEN EXISTS (SELECT 1 FROM exam_contest_problems p JOIN exam_contests c ON c.org_id = p.org_id AND c.id = p.contest_id
-                                 WHERE p.org_id = a.org_id AND c.state = 'live' AND p.source_problem_id IN (SELECT q->>'problemId' FROM jsonb_array_elements(a.paper) q)) THEN NULL ELSE a.score END AS score
+              CASE WHEN EXISTS (SELECT 1 FROM jsonb_array_elements(a.paper) q WHERE q->>'problemId' IN (
+                     SELECT p.source_problem_id FROM exam_contest_problems p JOIN exam_contests c ON c.org_id = p.org_id AND c.id = p.contest_id WHERE p.org_id = a.org_id AND c.state = 'live'
+                     UNION SELECT m.problem_id FROM learn_contest_mcq_sources m JOIN exam_contests c ON c.org_id = m.org_id AND c.id = m.contest_id WHERE m.org_id = a.org_id AND c.state = 'live'
+                     UNION SELECT unnest(w.problem_ids) FROM contests w WHERE w.org_id = a.org_id AND now() BETWEEN w.starts_at AND w.ends_at)) THEN NULL ELSE a.score END AS score
          FROM learn_set_attempts a JOIN learn_sets s ON s.org_id = a.org_id AND s.id = a.set_id
         WHERE a.org_id = $1 AND a.learner_id = $2 ORDER BY a.started_at, a.id`,
       [orgId, learnerId],

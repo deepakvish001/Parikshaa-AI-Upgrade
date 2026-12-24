@@ -1,7 +1,7 @@
 import { lazy, memo, Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { LEARN_CONFIG_LIMITS, learnConfigProblems, type CoinRules, type LearnConfig, type LearnFeatureId, type LearnScreenId, type LearnScreenSetting, type LevelNames, type PeerSolutionState, type ScreenState } from "@parikshaa/core/browser";
+import { LEARN_CONFIG_LIMITS, learnConfigProblems, normalizeLearnConfig, type CoinRules, type LearnConfig, type LearnFeatureId, type LearnScreenId, type LearnScreenSetting, type LevelNames, type PeerSolutionState, type ScreenState } from "@parikshaa/core/browser";
 import { ConsoleError, type ConsoleClient } from "../api.ts";
 import { SkeletonRows } from "./kit.tsx";
 
@@ -135,8 +135,10 @@ export function LearnSettings({ client, canManage }: { readonly client: ConsoleC
   const [hosts, setHosts] = useState("");
   useEffect(() => {
     if (current.data === undefined) return;
-    setDraft(current.data.config);
-    setHosts(hostsText(current.data.config));
+    // Whole, whatever the server left out: during a deploy an older one does not know the newest settings.
+    const config = normalizeLearnConfig(current.data.config);
+    setDraft(config);
+    setHosts(hostsText(config));
   }, [current.data]);
   const save = useMutation({
     mutationFn: (config: LearnConfig) => client.saveLearnSettings(config, current.data?.version ?? 0),

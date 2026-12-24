@@ -325,7 +325,8 @@ export class LearnAptitude implements LaneService {
   }
 
   async #live(orgId: OrgId): Promise<ReadonlySet<string>> {
-    return (await this.base.practice.liveContestProblems?.(orgId)) ?? new Set();
+    // Of either kind, proctored or practice: the same rule as a problem's own page (contestLocked).
+    return this.base.practice.lockedProblems(orgId);
   }
 
   async #view(site: PracticeSite, learner: Learner, attempt: AttemptRow, lang?: TextLanguage): Promise<AttemptView> {

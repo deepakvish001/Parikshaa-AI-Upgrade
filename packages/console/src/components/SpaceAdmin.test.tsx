@@ -23,6 +23,7 @@ const VIEW: SpaceView = {
     experiences: { title: "Interviews", intro: "", card: true, cardCount: 3, rounds: ["Coding", "HR"], guide: ["Say what was asked."] },
   },
   recipes: [{ id: "finish", title: "Left over", what: "", rule, shown: true }],
+  recipesMark: "mark-1",
 };
 const OPENED = { learnerId: "l-1", username: "asha", name: "Asha", openedAt: "2026-12-01T00:00:00Z", views: 4, hiddenAt: null, hiddenReason: "" };
 const MAY: PracticeCan = { manage: true, write: true, read: true, readLearners: true, bank: true, content: { read: true, edit: "yes", publish: "yes" }, desk: { moderate: "yes", fulfil: "yes", support: "yes" } };
@@ -40,7 +41,7 @@ function show(can: PracticeCan = MAY, answers: Readonly<Record<string, unknown>>
     if (key === "GET /practice-admin/space") return VIEW;
     if (key === "GET /practice-admin/space/profiles") return { profiles: [OPENED] };
     if (path === "/practice-admin/space") return { ...VIEW, version: 4, config: (sent.at(-1)!.body as { config: SpaceView["config"] }).config };
-    if (path === "/practice-admin/space/recipes") return { recipes: (sent.at(-1)!.body as { recipes: readonly Recipe[] }).recipes.map((r, i) => ({ id: `r-${i}`, ...r })) };
+    if (path === "/practice-admin/space/recipes") return { recipes: (sent.at(-1)!.body as { recipes: readonly Recipe[] }).recipes.map((r, i) => ({ id: `r-${i}`, ...r })), recipesMark: "mark-2" };
     return { ok: true };
   });
   const client = { request, companies: vi.fn(async () => [{ slug: "acme", name: "Acme" }]) } as unknown as ConsoleClient;
@@ -100,7 +101,7 @@ describe("Lists and profiles", () => {
     await userEvent.click(screen.getByRole("button", { name: "Move Hard Acme up" }));
     await userEvent.click(save);
     await waitFor(() => expect(sent).toHaveLength(1));
-    expect(sent[0]).toMatchObject({ path: "/practice-admin/space/recipes", body: { recipes: [{ title: "Hard Acme", shown: false, rule: { levels: ["hard"], company: "acme" } }, { id: "finish", rule }] } });
+    expect(sent[0]).toMatchObject({ path: "/practice-admin/space/recipes", body: { recipesMark: "mark-1", recipes: [{ title: "Hard Acme", shown: false, rule: { levels: ["hard"], company: "acme" } }, { id: "finish", rule }] } });
   });
 
   it("hides an open profile with a reason; one without the moderator's step is told who may", async () => {

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { ActivityDay, CompanyWindow, OrgId } from "@parikshaa/core";
 import { learnScoped } from "./learn-catalog-store.js";
 import type { LearnerDataPart } from "./learner-data.js";
@@ -151,6 +152,8 @@ export interface PostRow {
   readonly at: string;
   /** The problem it is on (a comment, a solution), else null. */
   readonly problem: string | null;
+  /** The lesson a comment is on, when it is not on a problem. */
+  readonly lesson: string | null;
   /** Shown without the learner's name. */
   readonly anonymous: boolean;
 }
@@ -169,7 +172,9 @@ interface ExperienceRow {
   votes: string | number;
   at: string | Date;
 }
-const EXPERIENCE_CARD = `e.id, e.learner_id, c.slug, c.name, e.role, e.interviewed, e.verdict, e.round_kinds, e.excerpt, e.author_name, coalesce(e.published_at, e.created_at) AS at,
+/** The name a write-up shows: none of a learner who told a contest, before or since, that they are under 18. */
+const SHOWN_NAME = "CASE WHEN EXISTS (SELECT 1 FROM contest_registrations g WHERE g.org_id = e.org_id AND g.learner_id = e.learner_id AND NOT g.adult_declared) THEN 'Anonymous' ELSE e.author_name END";
+const EXPERIENCE_CARD = `e.id, e.learner_id, c.slug, c.name, e.role, e.interviewed, e.verdict, e.round_kinds, e.excerpt, ${SHOWN_NAME} AS author_name, coalesce(e.published_at, e.created_at) AS at,
   (SELECT count(*) FROM prep_experience_votes v WHERE v.org_id = e.org_id AND v.experience_id = e.id) AS votes`;
 const toCard = (r: ExperienceRow, learnerId: string | null): ExperienceCard => ({
   id: r.id,
@@ -218,6 +223,14 @@ const isUnique = (error: unknown): boolean => typeof error === "object" && error
 /** What a learner typed, as a LIKE pattern of its own. */
 const like = (q: string): string => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
+/** Someone else saved the smart lists since the editor read them. */
+export class RecipesChanged extends Error {}
+/** A list's own mark: the same for the same lists in the same order, whatever order a rule's keys come back in. */
+export const recipesMark = (recipes: readonly StoredRecipe[]): string => {
+  const plain = (v: unknown): unknown => (Array.isArray(v) ? v.map(plain) : typeof v === "object" && v !== null ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => [k, plain(x)])) : v);
+  return createHash("sha256").update(JSON.stringify(recipes.map((r) => [r.id, r.title, r.what, plain(r.rule), r.shown]))).digest("hex").slice(0, 16);
+};
+
 export class LearnSpaceStore {
   /** Read through `learnScoped`, never bare. */
   readonly sql: SqlExecutor;
@@ -262,11 +275,13 @@ export class LearnSpaceStore {
     );
   }
 
-  /** The whole list as staff left it: what is not in it goes. */
-  async saveRecipes(orgId: OrgId, recipes: readonly StoredRecipe[]): Promise<void> {
+  /** The whole list as staff left it: what is not in it goes. `expected`: the mark (`recipesMark`) of the list the editor read; `RecipesChanged` when it is another now. */
+  async saveRecipes(orgId: OrgId, recipes: readonly StoredRecipe[], expected: string): Promise<void> {
     await learnScoped(this.sql, staff(orgId), async (tx) => {
       // One saver at a time: two whole lists written together would mix.
       await tx.query(`SELECT pg_advisory_xact_lock(hashtext('learn_smart_recipes'), hashtext($1))`, [orgId]);
+      const now = (await tx.query<StoredRecipe>(`SELECT id, title, what, rule, shown FROM learn_smart_recipes WHERE org_id = $1 ORDER BY position, id`, [orgId])).map((r) => ({ ...r, rule: json(r.rule) }));
+      if (recipesMark(now) !== expected) throw new RecipesChanged();
       await tx.query(`DELETE FROM learn_smart_recipes WHERE org_id = $1`, [orgId]);
       for (const [i, r] of recipes.entries()) {
         await tx.query(`INSERT INTO learn_smart_recipes (org_id, id, title, what, rule, position, shown) VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7)`, [orgId, r.id, r.title, r.what, JSON.stringify(r.rule), i, r.shown]);
@@ -483,15 +498,17 @@ export class LearnSpaceStore {
     await learnScoped(this.sql, staff(orgId), (tx) => tx.query(`UPDATE learn_profiles SET views = views + 1 WHERE org_id = $1 AND learner_id = $2 AND public`, [orgId, learnerId]));
   }
 
-  /** The profiles others can open, and those staff hid, newest first. */
+  /** The profiles others can open, in Learn or on the older pages, and those staff hid, newest first. */
   async openProfiles(orgId: OrgId, limit: number): Promise<readonly OpenProfileRow[]> {
     return learnScoped(this.sql, staff(orgId), async (tx) =>
       (
         await tx.query<{ learner_id: string; username: string; name: string; opened_at: string | Date | null; views: number; hidden_at: string | Date | null; hidden_reason: string }>(
-          `SELECT p.learner_id, u.username, l.name, p.opened_at, p.views, p.hidden_at, p.hidden_reason FROM learn_profiles p
-             JOIN prep_profiles u ON u.org_id = p.org_id AND u.learner_id = p.learner_id
-             JOIN learners l ON l.org_id = p.org_id AND l.id = p.learner_id
-            WHERE p.org_id = $1 AND ((p.public AND ${NOT_UNDER_18}) OR p.hidden_at IS NOT NULL) AND l.erased_at IS NULL ORDER BY p.opened_at DESC NULLS LAST LIMIT $2`,
+          `SELECT u.learner_id, u.username, l.name, p.opened_at, coalesce(p.views, 0) AS views, p.hidden_at, coalesce(p.hidden_reason, '') AS hidden_reason FROM prep_profiles u
+             LEFT JOIN learn_profiles p ON p.org_id = u.org_id AND p.learner_id = u.learner_id
+             JOIN learners l ON l.org_id = u.org_id AND l.id = u.learner_id
+            WHERE u.org_id = $1 AND l.erased_at IS NULL
+              AND (p.hidden_at IS NOT NULL OR ((u.public OR p.public) AND NOT EXISTS (SELECT 1 FROM contest_registrations c WHERE c.org_id = u.org_id AND c.learner_id = u.learner_id AND NOT c.adult_declared)))
+            ORDER BY p.opened_at DESC NULLS LAST, u.username LIMIT $2`,
           [orgId, limit],
         )
       ).map((r) => ({ learnerId: r.learner_id, username: r.username, name: r.name, openedAt: isoOrNull(r.opened_at), views: r.views, hiddenAt: isoOrNull(r.hidden_at), hiddenReason: r.hidden_reason })),
@@ -501,8 +518,10 @@ export class LearnSpaceStore {
   /** A moderator hides a profile from others, or shows it again. */
   async hideProfile(orgId: OrgId, learnerId: string, hide: { readonly by: string; readonly reason: string } | null, at: Date): Promise<boolean> {
     return learnScoped(this.sql, staff(orgId), async (tx) => {
+      // One with only the older pages' profile has no row here yet; hiding makes it.
+      if (hide !== null) await tx.query(`INSERT INTO learn_profiles (org_id, learner_id) SELECT org_id, learner_id FROM prep_profiles WHERE org_id = $1 AND learner_id = $2 ON CONFLICT DO NOTHING`, [orgId, learnerId]);
       const rows = await tx.query(`UPDATE learn_profiles SET hidden_at = $3, hidden_by = $4, hidden_reason = $5 WHERE org_id = $1 AND learner_id = $2 RETURNING learner_id`, [orgId, learnerId, hide === null ? null : at, hide?.by ?? null, hide?.reason ?? ""]);
-      // The older pages' profile of the same learner closes with it; its owner may open that again.
+      // The older pages' profile of the same learner closes with it, and stays closed while this one is hidden (prep-community-store.ts PROFILE_OPEN).
       if (hide !== null && rows.length > 0) await tx.query(`UPDATE prep_profiles SET public = false WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       return rows.length > 0;
     });
@@ -613,18 +632,20 @@ export class LearnSpaceStore {
   /** What the learner wrote for others, newest first: write-ups, listed solutions, comments and stories. */
   async posts(orgId: OrgId, learnerId: string, kind: PostKind | null, limit: number, offset: number): Promise<{ readonly counts: Readonly<Record<PostKind, number>>; readonly posts: readonly PostRow[] }> {
     // The staff scope: a learner's does not read a comment of theirs that was hidden. Every line names the learner.
-    const all = `SELECT 'experience' AS kind, e.id, c.name || ', ' || e.role AS title, coalesce(e.excerpt, '') AS body, e.status, e.created_at AS at, NULL AS problem, e.author_name = 'Anonymous' AS anonymous
+    const all = `SELECT 'experience' AS kind, e.id, c.name || ', ' || e.role AS title, coalesce(e.excerpt, '') AS body, e.status, e.created_at AS at, NULL AS problem, NULL AS lesson, e.author_name = 'Anonymous' AS anonymous
          FROM prep_experiences e JOIN prep_companies c ON c.org_id = e.org_id AND c.id = e.company_id WHERE e.org_id = $1 AND e.learner_id = $2
-       UNION ALL SELECT 'solution', s.id, p.title, s.language, CASE WHEN s.hidden_at IS NULL THEN 'published' ELSE 'hidden' END, s.created_at, p.slug, false
+       UNION ALL SELECT 'solution', s.id, p.title, s.language, CASE WHEN s.hidden_at IS NULL THEN 'published' ELSE 'hidden' END, s.created_at, p.slug, NULL, false
          FROM prep_code_shares s JOIN practice_problems p ON p.org_id = s.org_id AND p.id = s.problem_id WHERE s.org_id = $1 AND s.learner_id = $2 AND s.listed
-       UNION ALL SELECT 'comment', m.id, p.title, left(m.body, 240), CASE WHEN m.hidden_at IS NULL THEN 'published' ELSE 'hidden' END, m.created_at, p.slug, false
-         FROM practice_comments m JOIN practice_problems p ON p.org_id = m.org_id AND p.id = m.problem_id WHERE m.org_id = $1 AND m.learner_id = $2
-       UNION ALL SELECT 'story', t.id, t.company || ', ' || t.role, left(t.story, 240), t.status, t.created_at, NULL, t.author_name = 'Anonymous'
+       UNION ALL SELECT 'comment', m.id, coalesce(p.title, l.title, ''), left(m.body, 240),
+              CASE WHEN m.hidden_at IS NOT NULL THEN 'hidden' WHEN m.held_at IS NOT NULL THEN 'held' ELSE 'published' END, m.created_at, p.slug, l.slug, false
+         FROM practice_comments m LEFT JOIN practice_problems p ON p.org_id = m.org_id AND p.id = m.problem_id LEFT JOIN prep_lessons l ON l.org_id = m.org_id AND l.id = m.lesson_id
+        WHERE m.org_id = $1 AND m.learner_id = $2 AND m.deleted_at IS NULL
+       UNION ALL SELECT 'story', t.id, t.company || ', ' || t.role, left(t.story, 240), t.status, t.created_at, NULL, NULL, t.author_name = 'Anonymous'
          FROM prep_stories t WHERE t.org_id = $1 AND t.learner_id = $2`;
     return learnScoped(this.sql, staff(orgId), async (tx) => {
       const counts: Record<PostKind, number> = { experience: 0, solution: 0, comment: 0, story: 0 };
       for (const r of await tx.query<{ kind: PostKind; n: string }>(`SELECT kind, count(*) AS n FROM (${all}) x GROUP BY kind`, [orgId, learnerId])) counts[r.kind] = Number(r.n);
-      const rows = await tx.query<{ kind: PostKind; id: string; title: string; body: string; status: string; at: string | Date; problem: string | null; anonymous: boolean }>(
+      const rows = await tx.query<{ kind: PostKind; id: string; title: string; body: string; status: string; at: string | Date; problem: string | null; lesson: string | null; anonymous: boolean }>(
         `SELECT * FROM (${all}) x WHERE $3::text IS NULL OR kind = $3 ORDER BY at DESC, id LIMIT $4 OFFSET $5`,
         [orgId, learnerId, kind, limit, offset],
       );

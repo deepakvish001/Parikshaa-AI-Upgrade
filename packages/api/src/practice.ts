@@ -682,6 +682,15 @@ export class PracticeService {
    * are (contest-wiring.ts). When either cannot be read, it is locked.
    */
   async contestLocked(orgId: OrgId, problemId: string): Promise<boolean> {
+    try {
+      return (await this.lockedProblems(orgId)).has(problemId);
+    } catch {
+      return true;
+    }
+  }
+
+  /** Every problem `contestLocked` says yes to now. Throws when the contests cannot be read. */
+  async lockedProblems(orgId: OrgId): Promise<ReadonlySet<string>> {
     const now = this.#now();
     let kept = this.#contestTimes.get(orgId);
     if (kept === undefined || Math.abs(now - kept.at) >= BOARD_KEEP_MS) {
@@ -693,12 +702,8 @@ export class PracticeService {
         if (this.#contestTimes.get(orgId) === mine) this.#contestTimes.delete(orgId);
       });
     }
-    try {
-      const [contests, live] = await Promise.all([kept.contests, this.liveContestProblems?.(orgId) ?? null]);
-      return (live?.has(problemId) ?? false) || contests.some((c) => c.problemIds.includes(problemId) && stateOf(c, now) === "running");
-    } catch {
-      return true;
-    }
+    const [contests, live] = await Promise.all([kept.contests, this.liveContestProblems?.(orgId) ?? null]);
+    return new Set([...(live ?? []), ...contests.filter((c) => stateOf(c, now) === "running").flatMap((c) => c.problemIds)]);
   }
 
   async deleteAccount(learner: Learner): Promise<void> {

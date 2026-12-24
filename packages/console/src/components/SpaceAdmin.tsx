@@ -287,7 +287,7 @@ function Recipes({ view, api, canManage, client }: { readonly view: SpaceView; r
   const companies = useQuery({ queryKey: ["practice", "companies"], queryFn: () => client.companies() });
   const [rows, setRows] = useState<readonly Recipe[]>(view.recipes);
   useEffect(() => setRows(view.recipes), [view.recipes]);
-  const save = useMutation({ mutationFn: () => api.saveRecipes(rows), onSuccess: ({ recipes }) => queryClient.setQueryData(["practice", "space"], (old: SpaceView | undefined) => (old === undefined ? old : { ...old, recipes })) });
+  const save = useMutation({ mutationFn: () => api.saveRecipes(rows, view.recipesMark), onSuccess: (saved) => queryClient.setQueryData(["practice", "space"], (old: SpaceView | undefined) => (old === undefined ? old : { ...old, ...saved })) });
   const set = (i: number, to: Partial<Recipe>) => setRows(rows.map((r, at) => (at === i ? { ...r, ...to } : r)));
   const setRule = (i: number, to: Partial<SmartRule>) => set(i, { rule: { ...rows[i]!.rule, ...to } });
   const number = (value: string, min: number, max: number) => Math.min(max, Math.max(min, Math.round(Number(value) || min)));

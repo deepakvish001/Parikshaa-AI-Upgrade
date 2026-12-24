@@ -98,7 +98,7 @@ function Mine() {
 
 function Row({ post: p, online, onAsk }: { readonly post: Post; readonly online: boolean; readonly onAsk: (to: "delete" | "unname") => void }) {
   const config = useSettings();
-  const to = p.kind === "experience" ? (screenOn(config, "experiences") ? `experiences/${p.id}` : null) : p.problem === null ? null : `problems/${encodeURIComponent(p.problem)}`;
+  const to = p.kind === "experience" ? (screenOn(config, "experiences") ? `experiences/${p.id}` : null) : p.problem !== null ? `problems/${encodeURIComponent(p.problem)}` : (p.lesson ?? null) === null ? null : `lessons/${encodeURIComponent(p.lesson!)}`;
   return (
     <div className="lds-post">
       <span className="lds-post-body">

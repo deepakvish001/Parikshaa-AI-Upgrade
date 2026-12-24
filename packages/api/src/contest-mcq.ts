@@ -128,6 +128,9 @@ export class ContestMcqService {
     const before = new Map(mcqsOf(exam).map((q) => [q.id as string, q]));
     const wanted = items.flatMap((i) => (i.problemId === undefined ? [] : [i.problemId]));
     const sources = new Map((await this.#o.practiceStore.problemsByIds(practiceStaff(actor.orgId), wanted)).map((p) => [p.id, p]));
+    // Private in the bank, and still seen with its answer: an aptitude set or a quiz has asked it.
+    const asked = contest.rated ? await this.#o.practiceStore.askedInSets(practiceStaff(actor.orgId), wanted) : new Set<string>();
+    const copies: { questionId: string; problemId: string }[] = [];
     const next: McqQuestion[] = [];
     const seen = new Set<string>();
     for (const [n, item] of items.entries()) {
@@ -141,9 +144,13 @@ export class ContestMcqService {
         if (contest.rated && source.published) {
           throw new ContestError(409, "problem_public", `${at}: ${source.title} is published on Learn: learners could have seen it. Use a private question, or make the contest unrated.`, { problemId: source.id });
         }
+        if (asked.has(source.id)) {
+          throw new ContestError(409, "problem_public", `${at}: ${source.title} is in an aptitude set or a quiz on Learn: learners could have seen it. Use another question, or make the contest unrated.`, { problemId: source.id });
+        }
         const copied = mcqDraftOf(source.question);
         draft = { ...copied, points: item.points ?? copied.points, negativeMarks: item.negativeMarks ?? copied.negativeMarks ?? 0 };
         qid = newMcqId();
+        copies.push({ questionId: qid, problemId: source.id });
       } else if (item.id !== undefined) {
         const kept = before.get(item.id);
         if (kept === undefined) throw new ContestError(404, "not_found", `${at}: no mcq ${item.id} in this contest`);
@@ -160,12 +167,15 @@ export class ContestMcqService {
       next.push(mcqQuestionOf(toQuestionId(qid), draft));
     }
     const questions = [...exam.questions.filter((q) => q.kind !== "mcq"), ...next];
+    // Before the questions are in the contest, so none is ever in it without its source known.
+    await this.#o.contests.keepMcqSources(staffScope(actor.orgId), contest.id, copies);
     try {
       await this.#o.exams.saveContestExam(actor.orgId, { ...exam, questions }, { draft: contest.state === "draft" });
     } catch (error) {
       if (error instanceof ExamFrozen) throw new ContestError(409, "problems_locked", "Someone has entered the lobby: the questions no longer change");
       throw error;
     }
+    await this.#o.contests.keepMcqSources(staffScope(actor.orgId), contest.id, [], next.map((q) => q.id));
     await this.#o.exams.recordAudit(actor, "contest.mcqs_changed", id, { count: next.length, copied: wanted.length, marks: next.reduce((s, q) => s + q.maxScore, 0) });
     return this.list(actor, id);
   }
@@ -174,9 +184,11 @@ export class ContestMcqService {
   async bank(actor: Actor): Promise<readonly { readonly id: string; readonly slug: string; readonly title: string; readonly published: boolean; readonly stem: string; readonly options: number; readonly points: number }[]> {
     this.#require(actor, "content:read");
     const problems = await this.#o.practiceStore.problems(practiceStaff(actor.orgId), { kind: "mcq" });
+    const asked = await this.#o.practiceStore.askedInSets(practiceStaff(actor.orgId), problems.map((p) => p.id));
     return problems
       .filter((p) => p.question.kind === "mcq")
-      .map((p) => ({ id: p.id, slug: p.slug, title: p.title, published: p.published, stem: p.question.stem.slice(0, 280), options: (p.question as McqQuestion).options.length, points: p.question.maxScore }))
+      // Asked in a set or a quiz: as good as published, for whether learners could have seen it.
+      .map((p) => ({ id: p.id, slug: p.slug, title: p.title, published: p.published || asked.has(p.id), stem: p.question.stem.slice(0, 280), options: (p.question as McqQuestion).options.length, points: p.question.maxScore }))
       .sort((a, b) => Number(a.published) - Number(b.published));
   }
 

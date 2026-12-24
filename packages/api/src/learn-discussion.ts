@@ -118,13 +118,17 @@ export class LearnDiscussion {
     if (!learner.emailVerified) throw new SocialError("email_not_verified", "Confirm your email address to post: open the link we sent you.");
   }
 
+  async #usernames(orgId: OrgId, learnerIds: readonly string[]): Promise<ReadonlyMap<string, string>> {
+    return learnerIds.length === 0 ? new Map() : this.#store.usernames(orgId, learnerIds, (await this.#base.settings(orgId)).features.publicProfile);
+  }
+
   // --- what a reader sees ----------------------------------------------------------------------------------------------
 
   /** The posts of some threads as `me` may read them. `solutions`: whether spoilers are open to them here. */
   async #views(orgId: OrgId, me: string, posts: readonly StoredPost[], authors: ReadonlyMap<string, readonly string[]>, target: Pick<TalkTarget, "kind" | "id">, team: string): Promise<ReadonlyMap<string, Post>> {
     const named = posts.flatMap((p) => (p.asProfile && p.learnerId !== null ? [p.learnerId] : []));
     const [people, solutions] = await Promise.all([
-      named.length === 0 ? new Map<string, { readonly username: string | null }>() : this.#base.community.people(orgId, named),
+      this.#usernames(orgId, named),
       target.kind === "lesson" || !posts.some((p) => p.spoiler) ? true : this.#store.tries(orgId, me, target.id).then((t) => t.solved || t.failed >= EDITORIAL_AFTER_FAILURES),
     ]);
     const numbers = new Map([...authors].map(([thread, ids]) => [thread, threadNumbers(ids)]));
@@ -133,7 +137,7 @@ export class LearnDiscussion {
         const mine = p.learnerId === me;
         const shown = p.state === "up" || (mine && p.state !== "deleted");
         const locked = shown && p.spoiler && !solutions && !mine;
-        const username = p.asProfile && p.learnerId !== null ? (people.get(p.learnerId)?.username ?? null) : null;
+        const username = p.asProfile && p.learnerId !== null ? (people.get(p.learnerId) ?? null) : null;
         const number = p.learnerId === null ? undefined : numbers.get(p.parentId ?? p.id)?.get(p.learnerId);
         const post: Post = {
           id: p.id,
@@ -159,9 +163,9 @@ export class LearnDiscussion {
     this.#limit(this.#reads, learner);
     const after = readCursor(options.cursor);
     const target = await this.#target(site, learner, kind, slug);
-    const [settings, profile, mute, page] = await Promise.all([
+    const [settings, usernames, mute, page] = await Promise.all([
       this.#settings(site.orgId),
-      this.#base.community.myProfile(site, learner),
+      this.#usernames(site.orgId, [learner.id]),
       this.#store.mute(site.orgId, learner.id, new Date(this.#base.now())),
       this.#store.threads(site.orgId, target, learner.id, { sort: options.sort, after, limit: POST_LIMITS.threads, preview: POST_LIMITS.preview }),
     ]);
@@ -170,7 +174,7 @@ export class LearnDiscussion {
     const last = page.threads.at(-1);
     return {
       houseRules: settings.houseRules,
-      username: profile.public ? profile.username : null,
+      username: usernames.get(learner.id) ?? null,
       cannotPost,
       total: page.total,
       threads: page.threads.map((t) => {
@@ -218,7 +222,9 @@ export class LearnDiscussion {
     await this.#mayWrite(site, learner);
     const body = this.#body(learner, input.body);
     this.#limit(this.#writes, learner);
-    const added = await this.#store.add(site.orgId, learner.id, { ...input, id: newId(), target, body }, { now: new Date(this.#base.now()), aDay: this.#isNew(learner) ? POST_LIMITS.aDayNew : POST_LIMITS.aDay, replies: POST_LIMITS.replies });
+    // Named only while there is a public profile to name: a wish made without one is not kept for a later one.
+    const asProfile = input.asProfile && (await this.#usernames(site.orgId, [learner.id])).has(learner.id);
+    const added = await this.#store.add(site.orgId, learner.id, { ...input, asProfile, id: newId(), target, body }, { now: new Date(this.#base.now()), aDay: this.#isNew(learner) ? POST_LIMITS.aDayNew : POST_LIMITS.aDay, replies: POST_LIMITS.replies });
     switch (added.kind) {
       case "posted":
         return this.#one(site, learner, added.id);

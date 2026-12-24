@@ -10,7 +10,7 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, knownLearner, learnKey, Loading, Offline, SignedOut, useAiSoon, useCredits, useLearnData, useLearnQuery, useOnline, usePlus, useSettings, waitingForNetwork } from "./data.tsx";
 import { applyPreferences, deviceSettings } from "./device-prefs.ts";
 import { FONT_SIZES, TAB_SIZES } from "./editor-sizes.ts";
-import { leaveDesks } from "./ide-desk.ts";
+import { leaveDevice } from "./ide-desk.ts";
 import { Lock, type LearnIcon } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
 import { screenOn } from "./screen-on.ts";
@@ -349,16 +349,16 @@ function Overview() {
 
 function DeleteAccount({ email, onClose }: { readonly email: string; readonly onClose: () => void }) {
   const { site, go, notify } = useLearn();
-  const { client, forget } = useLearnData();
+  const { client, token, forget } = useLearnData();
   const queryClient = useQueryClient();
   const online = useOnline();
   const [typed, setTyped] = useState("");
   const remove = useMutation({
     mutationFn: () => client.deleteAccount(),
     onSuccess: () => {
-      const learner = knownLearner(queryClient, site);
+      const learner = knownLearner(queryClient, site, token);
       forget();
-      leaveDesks(site, learner);
+      leaveDevice(site, learner);
       go("aaj");
       notify({ tone: "ok", text: W.delGone });
     },

@@ -241,6 +241,22 @@ describe("a problem's discussion", () => {
     expect(await screen.findByLabelText("Ask or share something")).toHaveValue("Call 98765 43210");
   });
 
+  it("shows a draft to nobody else on the device, and takes it away on signing out", async () => {
+    const asha = await open();
+    await userEvent.type(await screen.findByLabelText("Ask or share something"), "My own words");
+    asha.unmount();
+    api.routes["GET /practice/demo/me"] = () => ({ body: { id: "l2", name: "Ravi", email: "ravi@example.com", emailVerified: true } });
+    const ravi = await open();
+    await waitFor(() => expect(Object.keys(localStorage).some((k) => k.includes(".l1."))).toBe(true));
+    expect(await screen.findByLabelText("Ask or share something")).toHaveValue("");
+    api.routes["POST /practice/demo/signout"] = () => ({ body: { ok: true } });
+    await userEvent.click(screen.getByRole("button", { name: "More options" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
+    await waitFor(() => expect(localStorage.getItem(SESSION)).toBeNull());
+    await waitFor(() => expect(JSON.stringify(localStorage)).not.toContain("My own words"));
+    ravi.unmount();
+  });
+
   it("names a learner by their public username only when they tick it", async () => {
     talk({ username: "asha-k" });
     await open();

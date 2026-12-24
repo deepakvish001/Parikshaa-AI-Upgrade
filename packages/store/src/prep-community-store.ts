@@ -328,8 +328,9 @@ const toStory = (r: StoryRow): Story => ({
   publishedAt: r.published_at === null ? null : iso(r.published_at),
 });
 
-/** `p` is open to others: its owner said so, and has told no contest that they are under 18 (the same rule as Learn's profile, learn-space-store.ts). */
-const PROFILE_OPEN = "(p.public AND NOT EXISTS (SELECT 1 FROM contest_registrations c WHERE c.org_id = p.org_id AND c.learner_id = p.learner_id AND NOT c.adult_declared))";
+/** `p` is open to others: its owner said so, has told no contest that they are under 18, and no moderator hid it (the same rules as Learn's profile, learn-space-store.ts). */
+const PROFILE_OPEN = `(p.public AND NOT EXISTS (SELECT 1 FROM contest_registrations c WHERE c.org_id = p.org_id AND c.learner_id = p.learner_id AND NOT c.adult_declared)
+  AND NOT EXISTS (SELECT 1 FROM learn_profiles h WHERE h.org_id = p.org_id AND h.learner_id = p.learner_id AND h.hidden_at IS NOT NULL))`;
 
 export class PrepCommunityStore {
   readonly #sql: SqlExecutor;
@@ -357,6 +358,19 @@ export class PrepCommunityStore {
   /** The learner told a contest, in its registration, that they are under 18. */
   async saidUnder18(orgId: OrgId, learnerId: string): Promise<boolean> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => (await tx.query(`SELECT 1 FROM contest_registrations WHERE org_id = $1 AND learner_id = $2 AND NOT adult_declared LIMIT 1`, [orgId, learnerId])).length > 0);
+  }
+
+  /** Which of these learners told a contest that they are under 18: their name is not shown to others. */
+  async under18(orgId: OrgId, learnerIds: readonly string[]): Promise<ReadonlySet<string>> {
+    if (learnerIds.length === 0) return new Set();
+    return scoped(this.#sql, practiceStaff(orgId), async (tx) =>
+      new Set((await tx.query<{ learner_id: string }>(`SELECT DISTINCT learner_id FROM contest_registrations WHERE org_id = $1 AND learner_id = ANY($2::text[]) AND NOT adult_declared`, [orgId, [...new Set(learnerIds)]])).map((r) => r.learner_id)),
+    );
+  }
+
+  /** A moderator hid the learner's profile (0110). */
+  async profileHidden(orgId: OrgId, learnerId: string): Promise<boolean> {
+    return scoped(this.#sql, practiceStaff(orgId), async (tx) => (await tx.query(`SELECT 1 FROM learn_profiles WHERE org_id = $1 AND learner_id = $2 AND hidden_at IS NOT NULL`, [orgId, learnerId])).length > 0);
   }
 
   /** Make or change a learner's profile. */
@@ -764,7 +778,7 @@ export class PrepCommunityStore {
         `store:${orderId}`,
         at,
       ]);
-      if (item.stock !== null) await tx.query(`UPDATE prep_store_items SET stock = stock - 1 WHERE org_id = $1 AND id = $2`, [orgId, item.id]);
+      if (item.stock !== null) await tx.query(`UPDATE prep_store_items SET stock = stock - 1, version = version + 1 WHERE org_id = $1 AND id = $2`, [orgId, item.id]);
       if (item.kind !== "plus" && item.kind !== "coupon") return toOrder(rows[0]!);
       await giveItem(tx, this.#newId, orgId, learnerId, orderId, item, at);
       return toOrder((await tx.query<OrderRow>(`SELECT ${ORDER_COLUMNS} FROM prep_store_orders WHERE org_id = $1 AND id = $2`, [orgId, orderId]))[0]!);
@@ -800,7 +814,7 @@ export class PrepCommunityStore {
           `store-refund:${order.id}`,
           at,
         ]);
-        await tx.query(`UPDATE prep_store_items SET stock = stock + 1 WHERE org_id = $1 AND id = $2 AND stock IS NOT NULL`, [orgId, order.itemId]);
+        await tx.query(`UPDATE prep_store_items SET stock = stock + 1, version = version + 1 WHERE org_id = $1 AND id = $2 AND stock IS NOT NULL`, [orgId, order.itemId]);
       }
       return order;
     });

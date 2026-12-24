@@ -351,6 +351,21 @@ describe("a discussion", () => {
     for (const secret of ["Asha", "Rao", "asha-k", asha.id]) expect(all.payload).not.toContain(secret);
   });
 
+  it("names one whose Learn profile is open and the older one is not, and keeps no wish made before either", async () => {
+    await features("discussion", "publicProfile");
+    await db.exec(`RESET ROLE; UPDATE learn_settings SET config = jsonb_set(config, '{screens}', (SELECT jsonb_agg(CASE WHEN s->>'id' = 'profile' THEN s || '{"state":"on"}' ELSE s END) FROM jsonb_array_elements(config->'screens') s)); SET ROLE parikshaa_app`);
+    later(1);
+    await say(asha.token, "Named too soon.", { asProfile: true });
+    later(1);
+    await ok("PUT", asha.token, `${S}/space/profile/open`, { on: true, username: "asha-k", adult: true });
+    expect((await ok("GET", asha.token, D())).username).toBe("asha-k");
+    expect((await say(asha.token, "Named.", { asProfile: true })).author.username).toBe("asha-k");
+    expect((await threads(ravi.token)).map((t: { author: { username: string | null } }) => t.author.username)).toEqual(["asha-k", null]);
+    // The feature off again: the profile is not open, so neither is its name.
+    await features("discussion");
+    expect((await threads(ravi.token)).map((t: { author: { username: string | null } }) => t.author.username)).toEqual([null, null]);
+  });
+
   it("takes a username off a post for its author, and never puts one on by a change", async () => {
     await ok("PUT", asha.token, `${S}/profile`, { username: "asha-k", public: true });
     const post = await say(asha.token, "My way", { asProfile: true });

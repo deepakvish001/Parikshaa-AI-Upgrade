@@ -321,6 +321,8 @@ export class LearnContests implements LaneService {
     const { contest } = await this.#over(site, learner, kind, slug);
     const problem = (await this.#problems(site.orgId, contest)).find((p) => p.letter === letter);
     if (problem === undefined || problem.id === null || !problem.editorial) throw new ContestError(404, "not_found", "No editorial is out for this problem yet");
+    // Released once, a problem may be used again: while a contest with it runs, its editorial is shut here as everywhere.
+    if (await this.base.practice.contestLocked(site.orgId, problem.id)) throw new ContestError(409, "contest_running", "This editorial opens again when a contest with the problem ends");
     if (learner !== null) {
       const open = await this.store.runs(site.orgId, learner.id, { kind, contestId: contest.id }, new Date(this.base.now()));
       if (open.some((r) => this.#underWay(r))) throw new ContestError(409, "run_open", "Editorials open again when your run ends");

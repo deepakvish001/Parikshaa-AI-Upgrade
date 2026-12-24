@@ -111,6 +111,13 @@ describe("Learn settings", () => {
     expect(screen.getByRole("button", { name: "Save Learn settings" })).toBeDisabled();
   });
 
+  it("opens for a server of the last release, which does not know the newest settings", async () => {
+    const { features: _, ...older } = DEFAULT_LEARN_CONFIG;
+    show(stub({ config: older as LearnConfig, version: 2, updatedAt: null, updatedBy: null }));
+    expect(await screen.findByText("3 shown")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save Learn settings" })).toBeInTheDocument();
+  });
+
   it("says so when someone else saved in between", async () => {
     const client = stub();
     client.saveLearnSettings.mockRejectedValueOnce(new ConsoleError(409, "stale", [], "changed"));

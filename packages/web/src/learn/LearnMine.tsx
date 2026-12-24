@@ -6,8 +6,9 @@ import { Markdown } from "@parikshaa/brand/markdown";
 import { Dialog } from "@parikshaa/brand/ui";
 import type { Difficulty, Note, NoteKind, ProblemList } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, Loading, Offline, SignedOut, useLearnData, useLists, useNoteBook, useNotes, useOnline, useTracks, waitingForNetwork } from "./data.tsx";
+import { Failed, Loading, Offline, SignedOut, useLearnData, useLists, useNoteBook, useNotes, useOnline, useSettings, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Bookmark, icon, Search } from "./icons.tsx";
+import { screenOn } from "./screen-on.ts";
 import { screenById, type Tri } from "./screens.ts";
 import { A, fill } from "./text.ts";
 import "./learn-mine.css";
@@ -573,6 +574,7 @@ function Linked({ note }: { readonly note: Draft }) {
   const { t } = useLearn();
   if (note.kind === "topic") return null;
   const to = `${note.kind === "lesson" ? "lessons" : "problems"}/${encodeURIComponent(note.ref)}`;
+  const config = useSettings();
   return (
     <div className="lm-links">
       <span className="ln-eyebrow">{t(M.linked)}</span>
@@ -580,7 +582,7 @@ function Linked({ note }: { readonly note: Draft }) {
         {t(note.kind === "lesson" ? M.openLesson : M.openProblem)}
         <ArrowRight aria-hidden="true" />
       </ScreenLink>
-      {note.kind === "problem" ? (
+      {note.kind === "problem" && screenOn(config, "revision") ? (
         <ScreenLink to="revision" className="lm-chip">
           {t(M.revisionCard)}
           <ArrowRight aria-hidden="true" />

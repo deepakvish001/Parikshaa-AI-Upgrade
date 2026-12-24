@@ -441,7 +441,7 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
     "/practice-admin/planner",
     { schema: { tags: LANE_ADMIN, summary: "The planner's questions, goals, subjects and rules, with their version", security: LANE_STAFF, response: { 200: settingsView, ...refusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:read");
+      const actor = await staff(request, reply, "content:read");
       if (actor === null) return;
       return reply.send(await planner.settings(actor.orgId));
     },
@@ -463,7 +463,7 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:read");
+      const actor = await staff(request, reply, "content:read");
       if (actor === null) return;
       const site = await base.practice.siteFor(actor.orgId);
       return reply.send({ subjects: site === null ? [] : await planner.sources(site) });

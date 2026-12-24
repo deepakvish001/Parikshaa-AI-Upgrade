@@ -75,17 +75,31 @@ CREATE TABLE learn_contest_runs (
 CREATE UNIQUE INDEX learn_contest_runs_open_idx ON learn_contest_runs (org_id, learner_id) WHERE finished_at IS NULL;
 CREATE INDEX learn_contest_runs_mine_idx ON learn_contest_runs (org_id, learner_id, kind, contest_id, started_at DESC);
 
+-- Which practice question each of a proctored contest's multiple-choice questions was copied from. Its code problems say
+-- it in exam_contest_problems; these stand inside the exam alone. While the contest runs, practice, the aptitude sets and
+-- the quizzes keep the answer to themselves (contest-store.ts liveSourceProblems).
+CREATE TABLE learn_contest_mcq_sources (
+  org_id      text NOT NULL,
+  contest_id  text NOT NULL,
+  question_id text NOT NULL CHECK (length(question_id) BETWEEN 1 AND 120),
+  problem_id  text NOT NULL CHECK (length(problem_id) BETWEEN 1 AND 120),
+  PRIMARY KEY (org_id, contest_id, question_id),
+  FOREIGN KEY (org_id, contest_id) REFERENCES exam_contests (org_id, id)
+);
+
 GRANT SELECT, INSERT, UPDATE ON learn_contest_settings, learn_contest_after TO parikshaa_app;
+GRANT SELECT, INSERT, DELETE ON learn_contest_mcq_sources TO parikshaa_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON learn_contest_runs TO parikshaa_app;
 
 ALTER TABLE learn_contest_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE learn_contest_after ENABLE ROW LEVEL SECURITY;
 ALTER TABLE learn_contest_runs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE learn_contest_mcq_sources ENABLE ROW LEVEL SECURITY;
 
 DO $$
 DECLARE t text;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['learn_contest_settings', 'learn_contest_after', 'learn_contest_runs'] LOOP
+  FOREACH t IN ARRAY ARRAY['learn_contest_settings', 'learn_contest_after', 'learn_contest_runs', 'learn_contest_mcq_sources'] LOOP
     EXECUTE format($p$CREATE POLICY tenant_isolation ON %I AS RESTRICTIVE
       USING (org_id = current_setting('parikshaa.org_id', true))
       WITH CHECK (org_id = current_setting('parikshaa.org_id', true))$p$, t);

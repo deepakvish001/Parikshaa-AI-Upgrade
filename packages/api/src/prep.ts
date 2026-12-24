@@ -816,7 +816,8 @@ export class PrepService {
     const { day, left } = await this.#dayOff(site, learner, which);
     let moved = 0;
     const plan = await this.#store.activePlan(scope);
-    if (plan !== null && which === "today") {
+    // The planner's own plan is left alone while the planner is on, as `plan` does: it shows what was missed, and the learner adjusts.
+    if (plan !== null && which === "today" && !(plan.mode === "sprints" && plannerOn(await this.#rules(site)))) {
       // As if today were already over.
       const { moves } = reschedule(await this.#store.tasks(scope, plan.id), addDays(today, 1), plan.dailyMinutes, plan.offDays, plan.weekendMinutes);
       await this.#store.moveTasks(scope, moves);

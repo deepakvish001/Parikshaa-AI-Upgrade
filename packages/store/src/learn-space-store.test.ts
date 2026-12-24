@@ -1,7 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import type { OrgId } from "@parikshaa/core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { askedIn, LearnSpaceStore, ListNameTaken, SpaceSettingsChanged } from "./learn-space-store.js";
+import { askedIn, LearnSpaceStore, ListNameTaken, RecipesChanged, recipesMark, SpaceSettingsChanged } from "./learn-space-store.js";
 import { learnScoped } from "./learn-catalog-store.js";
 import { readLearnerData } from "./learner-data.js";
 import { migrate } from "./migrate.js";
@@ -107,7 +107,9 @@ describe("what staff set", () => {
     await store.saveRecipes(A, [
       { id: "y", title: "Y", what: "", rule: {}, shown: false },
       { id: "x", title: "X", what: "", rule: { status: "tried" }, shown: true },
-    ]);
+    ], recipesMark([]));
+    // Another person's save, made from the list as it was before: refused, and nothing of the first is lost.
+    await expect(store.saveRecipes(A, [], recipesMark([]))).rejects.toBeInstanceOf(RecipesChanged);
     expect((await store.recipes(A)).map((r) => r.id)).toEqual(["x"]);
     expect((await store.recipes(A, true)).map((r) => r.id)).toEqual(["y", "x"]);
     expect(await store.recipes(B, true)).toEqual([]);

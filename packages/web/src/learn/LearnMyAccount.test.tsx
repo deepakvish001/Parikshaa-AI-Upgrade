@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
@@ -211,6 +213,9 @@ describe("hidden tags on the pages themselves", () => {
     expect(tags.length).toBeGreaterThan(0);
     // hidden-tags.css: the two names a level's tag has.
     for (const el of tags) expect(el.className).toMatch(/-lvl?-(easy|medium|hard)/);
+    // The planner's and the lists' own tags are drawn on other pages; the rule names both.
+    const css = readFileSync(resolve(import.meta.dirname, "hidden-tags.css"), "utf8");
+    for (const name of [".lc-level", ".lds-level"]) expect(css).toContain(name);
     unmount();
     // Kept from the last visit, before the account answers.
     hideTags({ hideDifficulty: true, hideCompanies: false });

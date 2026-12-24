@@ -260,6 +260,13 @@ describe("contests, the rest", () => {
     const editorial = await ok("GET", `${AFTER}/editorials/A`, null);
     expect(editorial.editorial).toContain("Count the floors.");
     expect(editorial.editorial).not.toContain("[[");
+    // Used again in a contest that runs now: shut, to one who took the cup and to a visitor.
+    const again = await ok("POST", "/practice-admin/contests", owner, { title: "Uses the lift", description: "", startsAt: new Date(now + MIN).toISOString(), endsAt: new Date(now + 10 * MIN).toISOString(), problemIds: [problem["A"]] });
+    now += 2 * MIN;
+    for (const who of [null, token["Asha"]!]) await refused(409, "contest_running", "GET", `${AFTER}/editorials/A`, who);
+    await asOwner(`DELETE FROM contests WHERE id = $1`, [again.id]);
+    now += 10 * MIN;
+    await ok("GET", `${AFTER}/editorials/A`, null);
     expect((await ok("GET", `${CUP}/result`, token["Asha"]!)).problems.map((p: { editorial: unknown }) => p.editorial)).toEqual(["lift", "queue"]);
     const view = await ok("GET", "/practice-admin/contest-learn", owner);
     expect(view.contests).toEqual([expect.objectContaining({ kind: "proctored", id: cup, ratedField: 2, problems: { total: 2, inBank: 2, shown: 2, withEditorial: 1, noEditorial: ["The queue"] } })]);

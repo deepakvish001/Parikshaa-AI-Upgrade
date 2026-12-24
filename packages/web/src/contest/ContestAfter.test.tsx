@@ -8,6 +8,7 @@ import { screenOfRoute } from "../learn/screens.ts";
 import { ContestApp } from "./ContestApp.tsx";
 import { contestRouteOf, inShell, shell } from "./routes.ts";
 import { at, brief, fakeApi, renderApp, result, SESSION_KEY, setWidth, SITE, SLUG, violations, type Handler } from "./testing.tsx";
+import { hideTags } from "../learn/hidden-tags.ts";
 
 /** A contest once it is over (TP6): its problems and editorials, a run against its clock, its states; and a contest's page in Learn's shell. */
 
@@ -70,6 +71,16 @@ afterEach(() => {
 });
 
 describe("a contest that is over", () => {
+  it("does not say how hard a problem is to one who hides that", async () => {
+    const seen = show(view());
+    expect((await screen.findByText("A · The lift")).parentElement).toHaveTextContent("Easy");
+    seen.unmount();
+    hideTags({ hideDifficulty: true, hideCompanies: false });
+    show(view());
+    expect((await screen.findByText("A · The lift")).parentElement).not.toHaveTextContent("Easy");
+    hideTags({ hideDifficulty: false, hideCompanies: false });
+  });
+
   it("lists its problems with where to solve each, and opens a released editorial in either language", async () => {
     const { container, api } = show(view(), {
       [`GET ${AFTER}/editorials/A`]: (url) => ({ body: { letter: "A", slug: "lift", title: "The lift", editorial: url.searchParams.get("textLang") === "hi-Latn" ? "Floors gino." : "Count the floors.", textLanguage: url.searchParams.get("textLang") ?? "en", textLanguages: ["en", "hi-Latn"] } }),

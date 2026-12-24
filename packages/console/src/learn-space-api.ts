@@ -19,6 +19,8 @@ export interface SpaceView {
   readonly updatedBy: string | null;
   readonly updatedAt: string | null;
   readonly recipes: readonly Recipe[];
+  /** Which lists these are, sent back with a save. */
+  readonly recipesMark: string;
 }
 export interface OpenedProfile {
   readonly learnerId: string;
@@ -40,7 +42,7 @@ export class LearnSpaceApi {
 
   view = () => this.client.request<SpaceView>("/practice-admin/space");
   save = (config: SpaceSettings, version: number) => this.client.request<SpaceView>("/practice-admin/space", send("PUT", { config, version }));
-  saveRecipes = (recipes: readonly Recipe[]) => this.client.request<{ readonly recipes: readonly Recipe[] }>("/practice-admin/space/recipes", send("PUT", { recipes }));
+  saveRecipes = (recipes: readonly Recipe[], recipesMark: string) => this.client.request<Pick<SpaceView, "recipes" | "recipesMark">>("/practice-admin/space/recipes", send("PUT", { recipes, recipesMark }));
   profiles = () => this.client.request<{ readonly profiles: readonly OpenedProfile[] }>("/practice-admin/space/profiles");
   hide = (learnerId: string, hidden: boolean, reason: string) => this.client.request<{ readonly ok: boolean }>(`/practice-admin/space/profiles/${encodeURIComponent(learnerId)}/hide`, send("POST", { hidden, reason }));
 }

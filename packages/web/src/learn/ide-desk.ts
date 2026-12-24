@@ -45,3 +45,16 @@ export function leaveDesks(site: string, learner: string | null): void {
     // No storage, or a desk that cannot be read: the IDE does not read it either.
   }
 }
+
+/** What a learner typed for a discussion and has not posted (discussion.tsx), under their own id. */
+export const POST_DRAFT = "parikshaa.learn.post";
+
+/** All of a learner's own words and code go from this device: on signing out, and with the account. */
+export function leaveDevice(site: string, learner: string | null): void {
+  leaveDesks(site, learner);
+  try {
+    for (const key of Object.keys(localStorage).filter((k) => k.startsWith(`${POST_DRAFT}.${site}.`))) localStorage.removeItem(key);
+  } catch {
+    // No storage: nothing was kept.
+  }
+}

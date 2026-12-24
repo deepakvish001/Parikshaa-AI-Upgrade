@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { DEFAULT_LEARN_CONFIG, LEARN_FEATURE_IDS, orgId, type LearnConfig, type OrgId } from "@parikshaa/core";
 import { IdentityStore, LearnContestsStore, LearnSettingsStore, LedgerStore, pgliteExecutor, PracticeStore, staffScope } from "@parikshaa/store";
 import { isReviewPlace, REVIEW_FEATURES, REVIEW_LEFT_OUT, REVIEW_SCREENS, setReview, type ReviewDeps } from "./learn-review.js";
-import { LearnSettings } from "./learn-settings.js";
+import { LEARN_CONFIG_CACHE_MS, LearnSettings } from "./learn-settings.js";
 import { freshDatabase } from "./testing/harness.js";
 
 /** Opening staging's new pages for the owner and putting the switches back (learn-review.ts). Runs as `parikshaa_app`. */
@@ -14,6 +14,7 @@ let settings: LearnSettings;
 let ledger: LedgerStore;
 let deps: ReviewDeps;
 let contests: LearnContestsStore;
+let waited: number[];
 
 beforeEach(async () => {
   db = await freshDatabase();
@@ -24,8 +25,9 @@ beforeEach(async () => {
   await db.exec("SET ROLE parikshaa_app");
   settings = new LearnSettings({ store: new LearnSettingsStore(sql) });
   ledger = new LedgerStore(sql);
+  waited = [];
   contests = new LearnContestsStore(sql);
-  deps = { publicUrl: "https://staging.example.test", practice, settings, contests, ledger };
+  deps = { publicUrl: "https://staging.example.test", practice, settings, contests, ledger, wait: async (ms) => void waited.push(ms) };
 });
 afterEach(() => db.close());
 
@@ -67,7 +69,10 @@ describe("opening for review", () => {
     for (const id of ["pricing", "referral", "hall-of-fame"]) expect(state(open, id), id).toBe("off");
     expect(open.features.oneDevice).toBe(false);
     expect({ ...open, screens: [], features: {} }).toEqual({ ...DEFAULT_LEARN_CONFIG, screens: [], features: {} });
-    expect((await ledger.listAudit(staffScope(A)))[0]).toMatchObject({ actorKind: "system", action: "learn.review_opened", target: "learn_review", detail: { via: "learn-review-cli", site: "demo" } });
+    const audit = await ledger.listAudit(staffScope(A));
+    // What it is about to change, then that it did.
+    expect(audit.map((a) => a.action).filter((a) => a.startsWith("learn.review")).sort()).toEqual(["learn.review_open_done", "learn.review_opened"]);
+    expect(audit.find((a) => a.action === "learn.review_opened")).toMatchObject({ actorKind: "system", action: "learn.review_opened", target: "learn_review", detail: { via: "learn-review-cli", site: "demo" } });
 
     expect((await run(true)).changes).toEqual([]);
     expect((await settings.view(A)).version).toBe(1);
@@ -110,6 +115,8 @@ describe("opening for review", () => {
     await run(false, false, seen);
     expect(await contests.settings(A)).toMatchObject({ title: "Cups", autoRate: true });
     expect(order).toEqual(["autoRate false", "rating true", "rating false", "autoRate true"]);
+    // Not before every server has seen that the rating is closed.
+    expect(waited).toEqual([LEARN_CONFIG_CACHE_MS + 5_000]);
     expect(title).not.toBe("Cups");
   });
 
@@ -120,7 +127,8 @@ describe("opening for review", () => {
       save: async (...args) => {
         if (!raced) {
           raced = true;
-          await edit((c) => ({ ...c, freezesPerMonth: 7 }));
+          // Staff touch a switch the command is about to open, too.
+          await edit((c) => ({ ...c, freezesPerMonth: 7, screens: c.screens.map((s) => (s.id === "plan" ? { ...s, state: "soon" } : s)) }));
         }
         return settings.save(...args);
       },
@@ -129,6 +137,7 @@ describe("opening for review", () => {
     const open = await config();
     expect([open.freezesPerMonth, state(open, "plan")]).toEqual([7, "on"]);
     await run(false);
-    expect(await config()).toEqual({ ...DEFAULT_LEARN_CONFIG, freezesPerMonth: 7 });
+    // What stood when it did open: My plan as staff had just set it, not as the refused try had read it.
+    expect(await config()).toEqual({ ...DEFAULT_LEARN_CONFIG, freezesPerMonth: 7, screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (s.id === "plan" ? { ...s, state: "soon" } : s)) });
   });
 });

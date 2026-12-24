@@ -5,6 +5,7 @@ import { Empty, Seg } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
 import type { ContestKind } from "@parikshaa/core/browser";
 import { finishRun, openRunOf, readEditorial, startRun, useAfter, type AfterProblem, type ContestAfterView, type Run } from "./after-api.ts";
+import { useDifficultyHidden } from "../learn/hidden-tags.ts";
 import { contestKey, useContest } from "./context.tsx";
 import { Badge, codeOf, count, Failed, Frame, Loading, plural } from "./parts.tsx";
 import { clockOf, lengthOf, rangeOf, useServerNow, whenOf } from "./time.ts";
@@ -134,6 +135,7 @@ function Body({ view }: { readonly view: ContestAfterView }) {
 
 function Problem({ problem: p, running, reading, onRead }: { readonly problem: AfterProblem; readonly running: boolean; readonly reading: boolean; readonly onRead: () => void }) {
   const { href } = useContest();
+  const noLevel = useDifficultyHidden();
   return (
     <li>
       {p.status === "solved" ? <CircleCheck className="ct-t-tick" role="img" aria-label="Solved" /> : <Circle className="ct-muted" role="img" aria-label={p.status === "attempted" ? "Tried, not solved" : "Not solved"} />}
@@ -142,7 +144,7 @@ function Problem({ problem: p, running, reading, onRead }: { readonly problem: A
           {p.letter} · {p.title ?? "Problem"}
         </b>
         <span className="ct-small ct-muted">
-          {[p.difficulty === null ? null : p.difficulty.charAt(0).toUpperCase() + p.difficulty.slice(1), plural(p.points, "point"), p.inContest ? "solved in the contest" : null].filter(Boolean).join(" · ")}
+          {[p.difficulty === null || noLevel ? null : p.difficulty.charAt(0).toUpperCase() + p.difficulty.slice(1), plural(p.points, "point"), p.inContest ? "solved in the contest" : null].filter(Boolean).join(" · ")}
         </span>
       </span>
       {p.slug === null ? (

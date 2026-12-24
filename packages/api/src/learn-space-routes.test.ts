@@ -398,11 +398,66 @@ describe("staff", () => {
     const { token } = await learner("Asha");
     for (const path of ["/practice-admin/space", "/practice-admin/space/profiles"]) expect((await call("GET", token, path)).status).toBe(401);
     const rule = normalizeSmartRule({ status: "tried" });
-    const { recipes } = await ok("PUT", owner, "/practice-admin/space/recipes", { recipes: [{ title: " Left ", what: "", rule, shown: true }, { title: "Later", what: "", rule, shown: false }] });
+    const { recipesMark } = await ok("GET", owner, "/practice-admin/space");
+    const { recipes } = await ok("PUT", owner, "/practice-admin/space/recipes", { recipesMark, recipes: [{ title: " Left ", what: "", rule, shown: true }, { title: "Later", what: "", rule, shown: false }] });
+    await refused("stale", "PUT", owner, "/practice-admin/space/recipes", { recipesMark, recipes: [] });
     expect(recipes).toMatchObject([{ title: "Left", rule }, { title: "Later", shown: false }]);
     await open(ALL, ["smartLists"]);
     expect((await ok("GET", token, `${S}/space/lists`)).recipes.map((r: { title: string }) => r.title)).toEqual(["Left"]);
     const log = await ok("GET", owner, "/audit");
     expect(JSON.stringify(log)).toContain("learn.space_recipes_saved");
+  });
+});
+
+describe("between the older pages and these", () => {
+  const under18 = (id: string) =>
+    rows(`
+      INSERT INTO exams (org_id, id, title, definition) VALUES ('${org}', 'x-9', 'Exam', '{}');
+      INSERT INTO exam_contests (org_id, id, exam_id, slug, title, starts_at, ends_at, preset, created_by) VALUES ('${org}', 'ct-9', 'x-9', 'cup-9', 'Cup', '2026-12-30T10:00:00Z', '2026-12-30T12:00:00Z', 'strict', 'u-1');
+      INSERT INTO contest_registrations (org_id, id, contest_id, learner_id, display_name, adult_declared, birth_year, rules_version, eligibility_basis) VALUES ('${org}', 'g-9', 'ct-9', '${id}', 'Young', false, 2010, '${"a".repeat(64)}', 'open');`);
+
+  it("a profile a moderator hid does not open again on the older page, and one only there can be hidden", async () => {
+    await open(ALL, ["publicProfile"]);
+    const { token, id } = await learner("Asha");
+    await ok("PUT", token, `${S}/profile`, { username: "asha", public: true });
+    await ok("GET", null, `${S}/u/asha`);
+    // Never opened in Learn, and still in the moderator's list.
+    expect((await ok("GET", owner, "/practice-admin/space/profiles")).profiles).toMatchObject([{ learnerId: id, username: "asha", hiddenAt: null }]);
+    await ok("POST", owner, `/practice-admin/space/profiles/${id}/hide`, { hidden: true, reason: "Someone else's name" });
+    await refused("not_found", "GET", null, `${S}/u/asha`);
+    await refused("invalid", "PUT", token, `${S}/profile`, { username: "asha", public: true });
+    expect(await ok("GET", token, `${S}/profile`)).toMatchObject({ public: false });
+  });
+
+  it("a write-up and a story lose the name of one who says later that they are under 18", async () => {
+    await open(ALL);
+    const { id } = await learner("Asha");
+    await rows(`
+      INSERT INTO prep_experiences (org_id, id, learner_id, company_id, role, interviewed, verdict, rounds, tips, author_name, status, published_at) VALUES ('${org}', 'e-9', '${id}', 'c-1', 'SDE', '2026-11', 'offer', '[]', '', 'Asha', 'published', now());
+      INSERT INTO prep_stories (org_id, id, learner_id, company, role, story, author_name, status) VALUES ('${org}', 's-9', '${id}', 'Acme', 'SDE', 'I got in after a year of steady practice, one problem a day.', 'Asha', 'published');`);
+    const names = async () => [
+      (await ok("GET", null, `${S}/space/experiences`)).items[0].author,
+      (await ok("GET", null, `${S}/experiences?company=acme`)).experiences[0].author,
+      (await ok("GET", null, `${S}/stories`)).stories[0].author,
+    ];
+    expect(await names()).toEqual(["Asha", "Asha", "Asha"]);
+    await under18(id);
+    expect(await names()).toEqual(["Anonymous", "Anonymous", "Anonymous"]);
+  });
+
+  it("a learner's posts have those on lessons, say which are held, and none they deleted", async () => {
+    await open(ALL);
+    const { token, id } = await learner("Asha");
+    await rows(`
+      INSERT INTO prep_lessons (org_id, id, slug, title, body, published) VALUES ('${org}', 'l-1', 'queues', 'Queues', 'Text', true);
+      INSERT INTO practice_comments (org_id, id, problem_id, lesson_id, learner_id, author_name, body, held_at, deleted_at, created_at) VALUES
+        ('${org}', 'm-1', NULL, 'l-1', '${id}', 'Learner', 'On a lesson', NULL, NULL, '2026-12-01'), ('${org}', 'm-2', 'p-1', NULL, '${id}', 'Learner', 'Held', now(), NULL, '2026-12-02'),
+        ('${org}', 'm-3', 'p-1', NULL, '${id}', 'Learner', 'Gone', NULL, now(), '2026-12-03');`);
+    const { posts, counts } = await ok("GET", token, `${S}/space/posts`);
+    expect(counts.comment).toBe(2);
+    expect(posts).toMatchObject([
+      { id: "m-2", status: "held", problem: "two-sum", lesson: null },
+      { id: "m-1", status: "published", title: "Queues", problem: null, lesson: "queues" },
+    ]);
   });
 });

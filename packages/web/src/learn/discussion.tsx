@@ -7,7 +7,8 @@ import type { CannotPost, Post, PostSort, PostTarget, ReportReason, Thread } fro
 import { ApiError } from "../api.ts";
 import { saidWhy, SocialApi, useDiscussion, useDiscussionChanged, usePatchPost, useThread } from "./api-social.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, Loading, Offline, useLearnData, useOnline, waitingForNetwork } from "./data.tsx";
+import { Failed, Loading, Offline, useLearnData, useMe, useOnline, waitingForNetwork } from "./data.tsx";
+import { POST_DRAFT } from "./ide-desk.ts";
 import { icon, Lock } from "./icons.tsx";
 import "./learn-social.css";
 
@@ -83,6 +84,7 @@ function Talk({ kind, slug, level }: { readonly kind: PostTarget; readonly slug:
   // A link to one post opens its thread first, above the rest.
   const [linked] = useState(() => new URLSearchParams(window.location.search).get("post"));
   const [said, setSaid] = useState("");
+  const learner = useMe().data?.id ?? "";
   const talk = useDiscussion(kind, slug, sort);
   const screen = `${kind === "problem" ? "problems" : "lessons"}/${slug}`;
   if (!signedIn) {
@@ -110,7 +112,7 @@ function Talk({ kind, slug, level }: { readonly kind: PostTarget; readonly slug:
   const pages = talk.data!.pages;
   const first = pages[0]!;
   const threads = pages.flatMap((p) => p.threads);
-  const about: About = { kind, slug, site, username: first.username, cannotPost: first.cannotPost, online, say: setSaid };
+  const about: About = { kind, slug, site, learner, username: first.username, cannotPost: first.cannotPost, online, say: setSaid };
   return (
     <div className="lb-talk">
       <p className="ln-sr" role="status">
@@ -123,7 +125,7 @@ function Talk({ kind, slug, level }: { readonly kind: PostTarget; readonly slug:
           <p>{first.houseRules}</p>
         </details>
       )}
-      {first.cannotPost === null ? <Composer about={about} parentId={null} label="Ask or share something" button="Post" /> : <CannotPostNote why={first.cannotPost} />}
+      {first.cannotPost === null ? <Composer key={learner} about={about} parentId={null} label="Ask or share something" button="Post" /> : <CannotPostNote why={first.cannotPost} />}
       {linked === null ? null : <Linked id={linked} about={about} />}
       {threads.length === 0 ? (
         <Empty title="No questions yet" body={first.cannotPost === null ? "Ask the first one." : undefined} headingLevel={3} />
@@ -164,6 +166,8 @@ interface About {
   readonly kind: PostTarget;
   readonly slug: string;
   readonly site: string;
+  /** Whose words are typed here; empty until this page has read it. */
+  readonly learner: string;
   readonly username: string | null;
   readonly cannotPost: CannotPost | null;
   readonly online: boolean;
@@ -498,8 +502,8 @@ function Report({ post, say, onClose }: { readonly post: Post; readonly say: (te
   );
 }
 
-/** What is typed for a page and not posted yet stays on this device. */
-const draftKey = (about: About, parentId: string | null) => `parikshaa.learn.post.${about.site}.${about.kind}.${about.slug}.${parentId ?? ""}`;
+/** What is typed for a page and not posted yet stays on this device, for its learner alone; signing out takes it away (ide-desk.ts). */
+const draftKey = (about: About, parentId: string | null) => `${POST_DRAFT}.${about.site}.${about.learner}.${about.kind}.${about.slug}.${parentId ?? ""}`;
 const readDraft = (key: string) => {
   try {
     return localStorage.getItem(key) ?? "";

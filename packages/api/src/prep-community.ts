@@ -414,10 +414,12 @@ export class PrepCommunity {
       this.#titles(site.orgId),
     ]);
     const names = new Map(companies.map((c) => [c.id, c]));
+    // No name of one who told a contest that they are under 18.
+    const young = await this.#store.under18(site.orgId, list.map((e) => e.learnerId));
     // Published ones, and the learner's own whatever their state.
     return list
       .filter((e) => e.status === "published" || (learner !== null && e.learnerId === learner.id))
-      .map((e) => ({ ...this.#view(e, names.get(e.companyId), learner, voted.has(e.id), titles), flagged: flagged.has(e.id) }));
+      .map((e) => ({ ...this.#view(e, names.get(e.companyId), learner, voted.has(e.id), titles), ...(young.has(e.learnerId) ? { author: "Anonymous" } : {}), flagged: flagged.has(e.id) }));
   }
 
   /** Each published problem's title by its address, so a round names its problems in words. */
@@ -485,6 +487,7 @@ export class PrepCommunity {
 
   async stories(site: PracticeSite, learner: Learner | null) {
     const list = await this.#store.stories(practiceLearner(site.orgId, learner?.id ?? null));
+    const young = await this.#store.under18(site.orgId, list.map((s) => s.learnerId));
     return list
       .filter((s) => s.status === "published" || (learner !== null && s.learnerId === learner.id))
       .map(({ id, company, role, story, authorName, status, createdAt, publishedAt, learnerId }) => ({
@@ -492,7 +495,7 @@ export class PrepCommunity {
         company,
         role,
         story,
-        author: authorName,
+        author: young.has(learnerId) ? "Anonymous" : authorName,
         status,
         mine: learner !== null && learnerId === learner.id,
         at: publishedAt ?? createdAt,
@@ -659,6 +662,7 @@ export class PrepCommunity {
     const bio = (input.bio ?? "").trim();
     if (bio.length > 200) throw new PracticeError("invalid", "A bio is at most 200 characters");
     if (input.public && (await this.#store.saidUnder18(site.orgId, learner.id))) throw new PracticeError("invalid", "You told a contest that you are under 18, so your profile stays private");
+    if (input.public && (await this.#store.profileHidden(site.orgId, learner.id))) throw new PracticeError("invalid", "Our team hid your profile, so it cannot be opened. Write to us if you think that is wrong");
     try {
       await this.#store.saveProfile(site.orgId, { learnerId: learner.id, username, public: input.public, bio });
     } catch (error) {
@@ -887,11 +891,5 @@ export class PrepCommunity {
     const [orders, learners] = await Promise.all([this.#store.storeOrders(practiceStaff(orgId)), this.#practice.learners(orgId)]);
     const who = new Map(learners.map((l) => [l.id, l]));
     return orders.map(({ address, ...o }) => ({ ...o, hasAddress: address !== "", learnerName: who.get(o.learnerId)?.name ?? "" }));
-  }
-
-  async closeOrder(orgId: OrgId, id: string, status: "fulfilled" | "cancelled", note: string) {
-    const closed = await this.#store.closeOrder(orgId, id, status, note, new Date(this.#now()));
-    if (closed === null) throw new PracticeError("not_found", "No open order by that id");
-    return closed;
   }
 }

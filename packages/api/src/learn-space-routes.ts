@@ -1,7 +1,7 @@
 import type { FastifyReply } from "fastify";
 import { z } from "zod";
 import { BADGE_ARTS, BADGE_TONES, COMPANY_WINDOWS, PROFILE_COVERS, PROFILE_LIMITS, PROFILE_SECTION_IDS, SMART_LIMIT, SMART_ORDERS, SMART_STATUS } from "@parikshaa/core";
-import { SpaceSettingsChanged } from "@parikshaa/store";
+import { RecipesChanged, SpaceSettingsChanged } from "@parikshaa/store";
 import type { LearnSpace } from "./learn-space.js";
 import { LANE_ADMIN, LANE_LEARNER, LANE_OPEN, LANE_PRACTICE, LANE_STAFF, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
 import { RateLimiter } from "./rate-limit.js";
@@ -96,7 +96,7 @@ const settings = z.object({
   }),
 });
 const recipe = z.object({ id: z.string(), title: z.string(), what: z.string(), rule, shown: z.boolean() });
-const staffView = z.object({ config: settings, version: z.number(), updatedBy: z.string().nullable(), updatedAt: z.string().nullable(), recipes: z.array(recipe).readonly() });
+const staffView = z.object({ config: settings, version: z.number(), updatedBy: z.string().nullable(), updatedAt: z.string().nullable(), recipes: z.array(recipe).readonly(), recipesMark: z.string().describe("Send it back with a save of the smart lists.") });
 
 export function registerLearnSpaceRoutes(routes: LaneRoutes, deps: LaneRouteDeps, lane: LearnSpace): void {
   const { staff, base } = deps;
@@ -444,7 +444,7 @@ export function registerLearnSpaceRoutes(routes: LaneRoutes, deps: LaneRouteDeps
             intro: z.string(),
             counts: z.object({ experience: z.number(), solution: z.number(), comment: z.number(), story: z.number() }),
             posts: z
-              .array(z.object({ kind, id: z.string(), title: z.string(), text: z.string(), status: z.string().describe("published, pending, rejected, held or hidden."), at: z.string(), problem: z.string().nullable(), anonymous: z.boolean() }))
+              .array(z.object({ kind, id: z.string(), title: z.string(), text: z.string(), status: z.string().describe("published, pending, rejected, held or hidden."), at: z.string(), problem: z.string().nullable(), lesson: z.string().nullable(), anonymous: z.boolean() }))
               .readonly(),
           }),
           ...laneRefusals,
@@ -586,16 +586,21 @@ export function registerLearnSpaceRoutes(routes: LaneRoutes, deps: LaneRouteDeps
         summary: "Save the smart lists learners may start from, all of them in order",
         description: "What is left out is deleted. Lists learners already made keep their own rule.",
         security: LANE_STAFF,
-        body: z.object({ recipes: z.array(z.object({ id: z.string().min(1).max(64).optional(), title: z.string().trim().min(1).max(60), what: z.string().max(200), rule, shown: z.boolean() })).max(20) }),
-        response: { 200: z.object({ recipes: z.array(recipe).readonly() }), ...laneRefusals },
+        body: z.object({ recipesMark: z.string().max(64).describe("As read with the lists being changed: 409 `stale` when someone saved since."), recipes: z.array(z.object({ id: z.string().min(1).max(64).optional(), title: z.string().trim().min(1).max(60), what: z.string().max(200), rule, shown: z.boolean() })).max(20) }),
+        response: { 200: z.object({ recipes: z.array(recipe).readonly(), recipesMark: z.string() }), ...laneRefusals },
       },
     },
     async (request, reply) => {
       const actor = await staff(request, reply, "org:manage");
       if (actor === null) return;
-      const recipes = await lane.saveRecipes(actor.orgId, request.body.recipes);
-      await base.service.recordAudit(actor, "learn.space_recipes_saved", actor.orgId, { recipes: recipes.length });
-      return reply.send({ recipes });
+      try {
+        const saved = await lane.saveRecipes(actor.orgId, request.body.recipes, request.body.recipesMark);
+        await base.service.recordAudit(actor, "learn.space_recipes_saved", actor.orgId, { recipes: saved.recipes.length });
+        return reply.send(saved);
+      } catch (error) {
+        if (error instanceof RecipesChanged) return reply.code(409).send({ error: "stale", message: "Someone else saved the smart lists since you read them; read them again" });
+        throw error;
+      }
     },
   );
   routes.get(

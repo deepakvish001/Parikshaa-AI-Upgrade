@@ -690,12 +690,12 @@ export class BadgesTx {
     const [r] = await this.tx.query<ItemRow>(`SELECT ${ITEM_COLUMNS} FROM prep_store_items WHERE org_id = $1 AND id = $2 FOR UPDATE`, [this.orgId, itemId]);
     const item = r === undefined ? null : toItem(r);
     if (item === null || (item.stock !== null && item.stock <= 0)) return null;
-    if (item.stock !== null) await this.tx.query(`UPDATE prep_store_items SET stock = stock - 1 WHERE org_id = $1 AND id = $2`, [this.orgId, itemId]);
+    if (item.stock !== null) await this.tx.query(`UPDATE prep_store_items SET stock = stock - 1, version = version + 1 WHERE org_id = $1 AND id = $2`, [this.orgId, itemId]);
     return item;
   }
 
   async #returnStock(itemId: string): Promise<void> {
-    await this.tx.query(`UPDATE prep_store_items SET stock = stock + 1 WHERE org_id = $1 AND id = $2 AND stock IS NOT NULL`, [this.orgId, itemId]);
+    await this.tx.query(`UPDATE prep_store_items SET stock = stock + 1, version = version + 1 WHERE org_id = $1 AND id = $2 AND stock IS NOT NULL`, [this.orgId, itemId]);
   }
 
   /** Claims a milestone's item, under the learner's lock. An item that gives itself (Plus, a coupon) is given at once. */
@@ -928,7 +928,7 @@ export const LEARN_BADGES_DATA: LearnerDataPart = {
       `UPDATE prep_store_orders SET status = 'cancelled', closed_at = now(), closed_by = 'account deleted' WHERE org_id = $1 AND learner_id = $2 AND status = 'placed' RETURNING item_id`,
       [orgId, learnerId],
     );
-    for (const { item_id } of open) await tx.query(`UPDATE prep_store_items SET stock = stock + 1 WHERE org_id = $1 AND id = $2 AND stock IS NOT NULL`, [orgId, item_id]);
+    for (const { item_id } of open) await tx.query(`UPDATE prep_store_items SET stock = stock + 1, version = version + 1 WHERE org_id = $1 AND id = $2 AND stock IS NOT NULL`, [orgId, item_id]);
     await tx.query(`UPDATE prep_store_orders SET address = '', note = '', courier = NULL, tracking = NULL WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
   },
   read: async (tx, orgId, learnerId) => {

@@ -378,6 +378,26 @@ describe("the IDE", () => {
     expect(api.calls.filter((c) => c.path.endsWith("/saved-code/files"))).toHaveLength(before);
   });
 
+  it("asks about unsaved code when signing out from a problem's page, which never read who the learner is", async () => {
+    localStorage.setItem("parikshaa.learn.demo.ide.l1", JSON.stringify({ tabs: [{ id: "a", name: "Code 1", language: "cpp", source: "// not saved", input: "", file: null }], active: "a" }));
+    at("/problems/pair-sum");
+    renderLearn();
+    await userEvent.click(await screen.findByRole("button", { name: "More options" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
+    expect(await screen.findByRole("dialog", { name: "Save your code before you sign out?" })).toHaveTextContent("Code 1");
+    expect(localStorage.getItem(SESSION)).toBe("learner-token");
+  });
+
+  it("has the colours and the code font the learner chose for problems", async () => {
+    localStorage.setItem("parikshaa.learn.editor", JSON.stringify({ fontSize: 15, font: "system", colours: "dark" }));
+    at("/ide");
+    const { container } = renderLearn();
+    await screen.findByRole("textbox", { name: "Your code" });
+    const editor = container.querySelector(".lg-editor")!;
+    expect(editor).toHaveAttribute("data-theme", "dark");
+    expect(editor).toHaveClass("lg-own-font");
+  });
+
   it("lets a visitor write but not run, and says why a run was turned away", async () => {
     localStorage.clear();
     at("/ide");

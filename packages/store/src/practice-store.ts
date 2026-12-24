@@ -1312,6 +1312,19 @@ export class PracticeStore {
     return this.#stats(orgId, null);
   }
 
+  /** Which of these problems an aptitude set or a quiz asks learners now, or has asked one of them (0108). */
+  async askedInSets(scope: PracticeScope, problemIds: readonly string[]): Promise<ReadonlySet<string>> {
+    if (problemIds.length === 0) return new Set();
+    const rows = await scoped(this.#sql, scope, (tx) =>
+      tx.query<{ id: string }>(
+        `SELECT i.problem_id AS id FROM learn_set_items i JOIN learn_sets s ON s.org_id = i.org_id AND s.id = i.set_id WHERE i.org_id = $1 AND s.published AND i.problem_id = ANY($2::text[])
+         UNION SELECT q->>'problemId' FROM learn_set_attempts a, jsonb_array_elements(a.paper) q WHERE a.org_id = $1 AND q->>'problemId' = ANY($2::text[])`,
+        [scope.orgId, [...problemIds]],
+      ),
+    );
+    return new Set(rows.map((r) => r.id));
+  }
+
   /** One problem's, by its address, without reading the rest of the site's submissions; null when nobody has tried it. */
   async problemStatsOf(orgId: OrgId, slug: string): Promise<ProblemStats | null> {
     return (await this.#stats(orgId, slug))[0] ?? null;

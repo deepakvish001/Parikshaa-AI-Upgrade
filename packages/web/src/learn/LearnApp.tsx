@@ -283,7 +283,8 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
       moved.current = true;
       setAbout(null);
       setMore(false);
-      setNotice(null);
+      // A redirect says nothing of its own: what was just said (an email was sent) stays for the page it leads to.
+      if (!replace) setNotice(null);
       setPath(window.location.pathname);
       window.scrollTo(0, 0);
     },

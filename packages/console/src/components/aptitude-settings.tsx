@@ -15,11 +15,16 @@ export function ToolsSettings({ api, can, data }: ToolsProps) {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<ToolSettings>(data.settings);
   const [lines, setLines] = useState(data.settings.aptitude.instructions.join("\n"));
+  // The version the draft was read at, not the newest one: a save after someone else's is refused, not laid over it.
+  const [version, setVersion] = useState(data.settingsVersion);
   const { aptitude, ide, coreCs } = draft;
   const sections = (next: ToolSettings["aptitude"]["sections"]) => setDraft({ ...draft, aptitude: { ...aptitude, sections: next } });
   const save = useMutation({
-    mutationFn: () => api.saveSettings({ ...draft, aptitude: { ...aptitude, instructions: lines.split("\n").map((l) => l.trim()).filter((l) => l !== "") } }, data.settingsVersion),
-    onSuccess: (saved) => queryClient.setQueryData<ToolsOverview>(TOOLS_KEY, (was) => (was === undefined ? was : { ...was, ...saved })),
+    mutationFn: () => api.saveSettings({ ...draft, aptitude: { ...aptitude, instructions: lines.split("\n").map((l) => l.trim()).filter((l) => l !== "") } }, version),
+    onSuccess: (saved) => {
+      setVersion(saved.settingsVersion);
+      queryClient.setQueryData<ToolsOverview>(TOOLS_KEY, (was) => (was === undefined ? was : { ...was, ...saved }));
+    },
   });
   const swap = <T,>(list: readonly T[], i: number, by: -1 | 1): T[] => {
     const next = [...list];
