@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { seedLearnTools, type LearnTools } from "../tests/learn-tools-seed.js";
 import { setupOnce } from "./setup-once.js";
+import { expectWhole } from "./whole.js";
 
 /**
  * TP7's screens (lane G) on a site of their own: aptitude's hub, a topic's cheat sheet, a set before it starts and
@@ -32,7 +33,7 @@ for (const theme of ["dark", "light"] as const) {
     test.describe(`learn tools · ${width} · ${theme}`, () => {
       test.use({ viewport: { width, height }, colorScheme: theme });
       const shot = async (page: Page, name: string) =>
-        expect(page).toHaveScreenshot(`learn-tools-${name}-${width}-${theme}.png`, { fullPage: true, mask: [page.locator(".ln-dated"), page.getByRole("timer")] });
+        expectWhole(page, `learn-tools-${name}-${width}-${theme}.png`, { mask: [page.locator(".ln-dated"), page.getByRole("timer")] });
 
       test("aptitude by topic", async ({ page }) => {
         await open(page, "aptitude", theme, "Aptitude, topic by topic");

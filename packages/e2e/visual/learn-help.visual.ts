@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { LEARNER_PASSWORD, openHelpSite } from "../tests/learn-help-seed.js";
 import { ownAddress } from "../tests/support.js";
 import { setupOnce } from "./setup-once.js";
+import { expectWhole } from "./whole.js";
 
 /**
  * The account area, My reports and the help centre (TP5, lane E), held to their committed images: a learner with one
@@ -64,7 +65,7 @@ for (const [size, viewport, themes] of [
       ] as const) {
         test(name, async ({ page }) => {
           await open(page, path, theme);
-          await expect(page).toHaveScreenshot(`learn-${name}-${size}-${theme}.png`, { fullPage: true, mask: [page.locator(".ln-dated")] });
+          await expectWhole(page, `learn-${name}-${size}-${theme}.png`, { mask: [page.locator(".ln-dated")] });
         });
       }
     });

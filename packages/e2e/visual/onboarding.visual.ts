@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { setupOnce } from "./setup-once.js";
+import { expectWhole } from "./whole.js";
 
 /**
  * A new institution's first day, held to its committed images: the form that
@@ -85,7 +86,7 @@ for (const [label, viewport, schemes] of [
 
       test("welcome", async ({ page }) => {
         await home(page);
-        await expect(page).toHaveScreenshot(`console-welcome-${label}-${scheme}.png`, { fullPage: true, mask: masks(page) });
+        await expectWhole(page, `console-welcome-${label}-${scheme}.png`, { mask: masks(page) });
       });
     });
   }
@@ -107,6 +108,6 @@ test.describe("the tour and the sample", () => {
     expect((await request.post("/api/onboarding/sample", { headers: { authorization: `Bearer ${token}` } })).status()).toBe(200);
     await home(page);
     await expect(page.getByRole("button", { name: "Try it as a candidate" })).toBeVisible();
-    await expect(page).toHaveScreenshot("console-welcome-sample-1440-light.png", { fullPage: true, mask: masks(page) });
+    await expectWhole(page, "console-welcome-sample-1440-light.png", { mask: masks(page) });
   });
 });

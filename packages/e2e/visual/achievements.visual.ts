@@ -4,6 +4,7 @@ import { hashPassword } from "@parikshaa/api/passwords";
 import { seedPrepOrganisation } from "../src/database.js";
 import { consoleSignIn, turnOnTwoStep } from "../tests/support.js";
 import { setupOnce } from "./setup-once.js";
+import { expectWhole } from "./whole.js";
 
 /**
  * TP2 lane A's screens (docs/learn/launch/tp2/TP2-PLAN.md §17): Achievements' badges and rewards, the streak's panel and the What's new
@@ -65,14 +66,14 @@ for (const [width, height] of [[1440, 1000], [390, 844]] as const) {
       await page.setViewportSize({ width, height });
       await open(page, "achievements", theme);
       await expect(page.getByRole("heading", { name: "Your badges" })).toBeVisible();
-      await expect(page).toHaveScreenshot(`learn-badges-${width}-${theme}.png`, { fullPage: true });
+      await expectWhole(page, `learn-badges-${width}-${theme}.png`);
       await page.getByRole("button", { name: /^Streak: 12 days/ }).click();
       await expect(page.getByRole("dialog", { name: "Your streak" })).toBeVisible();
       await expect(page).toHaveScreenshot(`learn-streak-panel-${width}-${theme}.png`);
       await page.keyboard.press("Escape");
       await page.getByRole("tab", { name: "Rewards" }).click();
       await expect(page.getByRole("heading", { name: "Streak milestones" })).toBeVisible();
-      await expect(page).toHaveScreenshot(`learn-rewards-${width}-${theme}.png`, { fullPage: true });
+      await expectWhole(page, `learn-rewards-${width}-${theme}.png`);
     });
   }
   test(`home's next goals at ${width}`, async ({ page }) => {
@@ -80,7 +81,7 @@ for (const [width, height] of [[1440, 1000], [390, 844]] as const) {
     await open(page, "", "dark");
     const card = page.getByRole("region", { name: "Next goals" });
     await expect(card.getByText("9 of 15 problems")).toBeVisible();
-    await expect(card).toHaveScreenshot(`learn-next-goals-${width}.png`);
+    await expectWhole(card, `learn-next-goals-${width}.png`);
   });
   test(`the What's new window at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -100,17 +101,17 @@ test("the console's badges, a badge's editor and milestones", async ({ page }) =
   await page.getByRole("tab", { name: "Badges and streaks", exact: true }).click();
   await expect(page.getByRole("button", { name: "Edit Warm start" })).toBeVisible();
   const main = page.getByRole("region", { name: "Badges and streaks" });
-  await expect(main).toHaveScreenshot("console-badges-1440.png");
+  await expectWhole(main, "console-badges-1440.png");
   await page.getByRole("button", { name: "Edit Warm start" }).click();
-  await expect(main).toHaveScreenshot("console-badge-editor-1440.png");
+  await expectWhole(main, "console-badge-editor-1440.png");
   await nav.getByRole("button", { name: "Commerce", exact: true }).click();
   await page.getByRole("tab", { name: "Rewards", exact: true }).click();
   const rewards = page.getByRole("region", { name: "Rewards" });
   await rewards.getByRole("tab", { name: "Milestones" }).click();
   await expect(rewards.getByText("300 days", { exact: true })).toBeVisible();
-  await expect(rewards).toHaveScreenshot("console-milestones-1440.png");
+  await expectWhole(rewards, "console-milestones-1440.png");
   await page.getByRole("tab", { name: "Coin store", exact: true }).click();
   const store = page.getByRole("region", { name: "Coin store" });
   await expect(store.getByRole("form", { name: "New item" })).toBeVisible();
-  await expect(store).toHaveScreenshot("console-coin-store-1440.png");
+  await expectWhole(store, "console-coin-store-1440.png");
 });
