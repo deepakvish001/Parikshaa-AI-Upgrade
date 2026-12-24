@@ -160,6 +160,23 @@ describe("the problems bank", () => {
     expect(by("hash-map")).toEqual(["hm-1"]);
   });
 
+  it("lists and counts code problems only, their topics and companies too; a quiz-only site keeps its list", async () => {
+    const quiz = [problem("stable-quiz", "Which sort is stable?", { kind: "mcq", tags: ["arrays", "graphs"], companies: [{ slug: "tcs", name: "TCS" }] }), problem("discount", "What is the discount?", { kind: "numeric", tags: ["arrays"] })];
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [...quiz, ...PROBLEMS] } });
+    at("/practice");
+    const { unmount } = renderLearn();
+    expect(await screen.findByText(`${PROBLEMS.length} of ${PROBLEMS.length} problems`)).toBeInTheDocument();
+    expect(screen.queryByText("Which sort is stable?")).toBeNull();
+    expect(screen.getByRole("button", { name: /^Arrays/ })).toHaveTextContent("Arrays61");
+    expect(within(screen.getByRole("combobox", { name: en(PB.company) })).queryByRole("option", { name: "TCS" })).toBeNull();
+    unmount();
+
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: quiz } });
+    renderLearn();
+    expect(await screen.findByText("2 of 2 problems")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Which sort is stable?" })).toBeInTheDocument();
+  });
+
   it("signed out: no standing filter, a way to sign in; empty, failed and offline", async () => {
     localStorage.removeItem(SESSION);
     at("/practice");
