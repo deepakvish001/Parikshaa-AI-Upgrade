@@ -6,6 +6,7 @@ import type { LearnNotices, NoticeChoice } from "./learn-notices.js";
 import { isPushEndpoint, type PushSender } from "./push.js";
 import { PracticeError, istDay, type PracticeService } from "./practice.js";
 import type { PrepService } from "./prep.js";
+import { digest } from "./staff-auth.js";
 
 /**
  * Bringing learners back (Prep blueprint F2), and the numbers that show
@@ -82,29 +83,41 @@ export class PrepEngage {
     return this.#push?.publicKey ?? null;
   }
 
-  /** Take the reminder on this browser too. */
-  async subscribe(site: PracticeSite, learner: Learner, sub: PushSubscriptionRecord): Promise<void> {
+  /** Take the reminder on this browser too, while the session it was asked in (`token`) is not ended. */
+  async subscribe(site: PracticeSite, learner: Learner, sub: PushSubscriptionRecord, token: string | null): Promise<void> {
     if (this.#push === null) throw new PracticeError("unavailable", "This site does not send notifications");
     if (!isPushEndpoint(sub.endpoint) || sub.endpoint.length > 1000) throw new PracticeError("invalid", "That is not a browser's push address");
     if (!/^[A-Za-z0-9_-]{20,200}={0,2}$/.test(sub.p256dh) || !/^[A-Za-z0-9_-]{8,100}={0,2}$/.test(sub.auth)) throw new PracticeError("invalid", "Those are not a browser's push keys");
     const mine = await this.#store.pushes(practiceLearner(site.orgId, learner.id), learner.id);
     if (!mine.some((m) => m.endpoint === sub.endpoint) && mine.length >= PUSH_DEVICES) throw new PracticeError("invalid", `Notifications go to ${PUSH_DEVICES} browsers at most: turn one off first`);
     // Staff scope: the same browser may have been another learner's, whose subscription ends here.
-    await this.#store.addPush(practiceStaff(site.orgId), learner.id, sub);
+    await this.#store.addPush(practiceStaff(site.orgId), learner.id, sub, token === null ? null : digest(token));
   }
 
   async unsubscribe(site: PracticeSite, learner: Learner, endpoint: string): Promise<void> {
     await this.#store.removePush(practiceLearner(site.orgId, learner.id), learner.id, endpoint);
   }
 
-  /** Send to each of a learner's browsers; one the push service has forgotten is forgotten here too. */
+  /**
+   * Send to each of a learner's browsers; one the push service has forgotten is forgotten here too. One that fails for now
+   * goes without, once another has it: an error means that none has, so a caller that tries again sends nothing twice.
+   */
   async notify(learner: Learner, message: Parameters<PushSender["send"]>[1]): Promise<number> {
     if (this.#push === null) return 0;
     let sent = 0;
+    const failed: unknown[] = [];
     for (const sub of await this.#store.pushes(practiceStaff(learner.orgId), learner.id)) {
-      if ((await this.#push.send(sub, message)) === "gone") await this.#store.removePush(practiceStaff(learner.orgId), learner.id, sub.endpoint);
+      let took: "sent" | "gone";
+      try {
+        took = await this.#push.send(sub, message);
+      } catch (error) {
+        failed.push(error);
+        continue;
+      }
+      if (took === "gone") await this.#store.removePush(practiceStaff(learner.orgId), learner.id, sub.endpoint);
       else sent++;
     }
+    if (sent === 0 && failed.length > 0) throw failed[0];
     return sent;
   }
 

@@ -184,7 +184,7 @@ export function registerPrepEngageRoutes(routes: Routes, deps: PrepEngageRouteDe
     async (request, reply) => {
       const who = await signedIn(request, reply);
       if (who === null) return;
-      await engage.subscribe(who.site, who.learner, { endpoint: request.body.endpoint, p256dh: request.body.keys.p256dh, auth: request.body.keys.auth });
+      await engage.subscribe(who.site, who.learner, { endpoint: request.body.endpoint, p256dh: request.body.keys.p256dh, auth: request.body.keys.auth }, bearer(request));
       return reply.code(201).send({ devices: (await engage.reminder(who.site, who.learner)).devices });
     },
   );

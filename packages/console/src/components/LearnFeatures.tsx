@@ -1,9 +1,17 @@
 import { memo, useState } from "react";
 import { Dialog } from "@parikshaa/brand/ui";
 import { LEARN_FEATURE_IDS, type LearnFeatureId, type LearnFeatures as Switches } from "@parikshaa/core/browser";
+import { LearnNotices } from "./LearnNotices.tsx";
 
-/** In this chunk, which the settings page loads anyway. */
-export { LearnNotices } from "./LearnNotices.tsx";
+/** Both cards of switches the settings page loads after itself: one part, asked for once. */
+export function LearnSwitches({ draft, setDraft, onSet }: Parameters<typeof LearnNotices>[0] & { readonly onSet: (id: LearnFeatureId, on: boolean) => void }) {
+  return (
+    <>
+      <LearnFeatures features={draft.features} onSet={onSet} />
+      <LearnNotices draft={draft} setDraft={setDraft} />
+    </>
+  );
+}
 
 /**
  * Learn's features (core learn-config.ts `features`): the parts of Learn that are not a screen of their own, each with a

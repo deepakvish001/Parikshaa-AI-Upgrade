@@ -57,6 +57,7 @@ import { leaveDevice } from "./ide-desk.ts";
 import { LANE_ROUTE, screenById } from "./screens.ts";
 import { chooseTextLang, primeReadingOn, readingOn, setReadingOn, TEXT_MISSED, textChoice, useTextLang, type TextLang } from "./text-lang.ts";
 import { AI, D } from "./text.ts";
+import { endPush } from "../practice/push.ts";
 import { takeResetToken } from "./reset-link.ts";
 
 /**
@@ -189,6 +190,7 @@ export function LearnDataProvider({ site, baseUrl = "/api", children }: { readon
   const [token, setToken] = useState<string | null>(() => arrived.session ?? loadToken(site));
   const client = useMemo(() => new PracticeClient(site, token, baseUrl), [site, token, baseUrl]);
   const forget = useCallback(() => {
+    void endPush();
     saveToken(site, null);
     setToken(null);
   }, [site]);

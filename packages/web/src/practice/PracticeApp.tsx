@@ -34,6 +34,7 @@ import { approachesOf } from "./editorial.ts";
 import { isLearnPage, isPracticeContestPage } from "./contest-path.ts";
 import { DifficultyPill, Link, messageOf, SignInNeeded, useWhen, Who, type Context, type Nav } from "./parts.tsx";
 import { navWord } from "./prep-nav.ts";
+import { endPush } from "./push.ts";
 import { FORGOT, resetOffer } from "../learn/reset-link.ts";
 
 // The prep pages come in a chunk of their own, when one is first opened.
@@ -295,6 +296,7 @@ function Shell({ site, baseUrl, learn }: { readonly site: string; readonly baseU
   // A session that ended elsewhere is forgotten here too.
   useEffect(() => {
     if (token !== null && me.isSuccess && me.data === null) {
+      void endPush();
       saveToken(site, null);
       setToken(null);
     }
@@ -311,6 +313,7 @@ function Shell({ site, baseUrl, learn }: { readonly site: string; readonly baseU
   );
   const signOut = async () => {
     await client.signOut().catch(() => undefined);
+    void endPush();
     saveToken(site, null);
     setToken(null);
     await queryClient.invalidateQueries({ queryKey: ["practice", site] });
