@@ -108,6 +108,23 @@ export interface StandingRow {
   readonly best: number | null;
 }
 
+/** A question as the console's builder lists it. */
+export interface QuestionPick {
+  readonly id: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly difficulty: "easy" | "medium" | "hard";
+  readonly tags: readonly string[];
+  readonly published: boolean;
+  readonly kind: string;
+}
+export interface LessonPick {
+  readonly slug: string;
+  readonly title: string;
+  /** "Track: Module" for each module it ends. */
+  readonly modules: readonly string[];
+}
+
 const iso = (v: string | Date) => new Date(v).toISOString();
 const isoOrNull = (v: string | Date | null) => (v === null ? null : iso(v));
 const json = <T>(v: unknown): T => (typeof v === "string" ? JSON.parse(v) : v) as T;
@@ -353,6 +370,52 @@ export class LearnAptitudeStore {
 
   async removeSet(orgId: OrgId, id: string): Promise<boolean> {
     return named(() => this.#staff(orgId, async (tx) => (await tx.query(`DELETE FROM learn_sets WHERE org_id = $1 AND id = $2 RETURNING id`, [orgId, id])).length > 0), "");
+  }
+
+  /* ---- what the console's builders pick from ---- */
+
+  /** Choice and number questions by title, address or tag (`ids`: these), at most 50; the text narrows before any question is opened, for its kind alone. */
+  async questions(orgId: OrgId, by: { readonly q: string } | { readonly ids: readonly string[] } | { readonly slugs: readonly string[] }): Promise<readonly QuestionPick[]> {
+    const like = `%${("q" in by ? by.q : "").replace(/[\\%_]/g, "\\$&")}%`;
+    const [where, param, many] =
+      "ids" in by ? ["id = ANY($2::text[])", [...by.ids], true] as const
+      : "slugs" in by ? ["slug = ANY($2::text[])", [...by.slugs], true] as const
+      : ["(title ILIKE $2 OR slug ILIKE $2 OR EXISTS (SELECT 1 FROM unnest(tags) t WHERE t ILIKE $2))", like, false] as const;
+    return this.#staff(orgId, (tx) =>
+      tx.query<QuestionPick>(
+        `SELECT p.id, p.slug, p.title, p.difficulty, p.tags, p.published, q.kind
+           FROM (SELECT id, slug, title, difficulty, tags, published, position, question FROM practice_problems WHERE org_id = $1 AND ${where} ORDER BY position, id ${many ? "" : "LIMIT 400"}) p
+          CROSS JOIN LATERAL jsonb_to_record(p.question) AS q(kind text) ${many ? "" : "WHERE q.kind IN ('mcq', 'numeric')"} ORDER BY p.position, p.id ${many ? "" : "LIMIT 50"}`,
+        [orgId, param],
+      ),
+    );
+  }
+
+  /** Lessons a quiz may follow: by title or address, at most 50; `module`: the last lesson of which modules. */
+  async lessons(orgId: OrgId, q: string): Promise<readonly LessonPick[]> {
+    const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+    return this.#staff(orgId, async (tx) =>
+      (
+        await tx.query<{ slug: string; title: string; modules: unknown }>(
+          `WITH ends AS (
+             SELECT DISTINCT ON (i.module_id) i.lesson_id, m.title AS module, t.title AS track FROM prep_items i
+               JOIN prep_modules m ON m.org_id = i.org_id AND m.id = i.module_id JOIN prep_tracks t ON t.org_id = m.org_id AND t.id = m.track_id
+              WHERE i.org_id = $1 AND i.lesson_id IS NOT NULL ORDER BY i.module_id, i.position DESC)
+           SELECT l.slug, l.title, coalesce((SELECT jsonb_agg(e.track || ': ' || e.module ORDER BY e.track, e.module) FROM ends e WHERE e.lesson_id = l.id), '[]') AS modules
+             FROM prep_lessons l
+            WHERE l.org_id = $1 AND (l.title ILIKE $2 OR l.slug ILIKE $2 OR EXISTS (SELECT 1 FROM ends e WHERE e.lesson_id = l.id AND e.module ILIKE $2))
+            ORDER BY l.title, l.id LIMIT 50`,
+          [orgId, like],
+        )
+      ).map((r) => ({ slug: r.slug, title: r.title, modules: json<string[]>(r.modules) })),
+    );
+  }
+
+  /** Of these addresses, the ones that are lessons (a title each). */
+  async lessonTitles(orgId: OrgId, slugs: readonly string[]): Promise<ReadonlyMap<string, string>> {
+    if (slugs.length === 0) return new Map();
+    const rows = await this.#staff(orgId, (tx) => tx.query<{ slug: string; title: string }>(`SELECT slug, title FROM prep_lessons WHERE org_id = $1 AND slug = ANY($2::text[])`, [orgId, [...slugs]]));
+    return new Map(rows.map((r) => [r.slug, r.title]));
   }
 
   /* ---- attempts, in the learner's own scope ---- */

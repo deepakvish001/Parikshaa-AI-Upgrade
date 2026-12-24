@@ -81,6 +81,21 @@ describe("topics and sets", () => {
     expect(await store.removeTopic(A, other.id)).toBe(true);
   });
 
+  it("finds questions and lessons to pick from", async () => {
+    expect((await store.questions(A, { q: "TAIL" })).map((q) => [q.slug, q.kind, q.published])).toEqual([["tailors", "mcq", false]]);
+    expect(await store.questions(A, { q: "%" })).toEqual([]);
+    expect((await store.questions(A, { slugs: ["rise-fall", "nope"] })).map((q) => q.id)).toEqual(["p-1"]);
+    await learnScoped(sql, practiceStaff(A), async (tx) => {
+      await tx.query(`INSERT INTO prep_lessons (org_id, id, slug, title) VALUES ('org-a', 'l-1', 'arrays', 'Arrays'), ('org-a', 'l-2', 'queues', 'Queues')`);
+      await tx.query(`INSERT INTO prep_tracks (org_id, id, slug, title) VALUES ('org-a', 't-1', 'dsa', 'DSA')`);
+      await tx.query(`INSERT INTO prep_modules (org_id, id, track_id, title, position) VALUES ('org-a', 'm-1', 't-1', 'Lines', 0)`);
+      await tx.query(`INSERT INTO prep_items (org_id, id, module_id, position, lesson_id) VALUES ('org-a', 'i-1', 'm-1', 0, 'l-1'), ('org-a', 'i-2', 'm-1', 1, 'l-2')`);
+    });
+    expect(await store.lessons(A, "lines")).toEqual([{ slug: "queues", title: "Queues", modules: ["DSA: Lines"] }]);
+    expect(await store.lessons(A, "arr")).toEqual([{ slug: "arrays", title: "Arrays", modules: [] }]);
+    expect([...(await store.lessonTitles(A, ["queues", "x"]))]).toEqual([["queues", "Queues"]]);
+  });
+
   it("keeps settings by version", async () => {
     expect(await store.settings(A)).toBeNull();
     expect(await store.saveSettings(A, { a: 1 }, 0, "Asha")).toBe(1);
