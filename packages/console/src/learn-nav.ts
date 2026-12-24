@@ -64,9 +64,9 @@ export const LANE_TABS = {
   // ---- Lane G ----
   "aptitude-sets": { needs: "content", built: false },
   // ---- Lane H ----
-  pages: { needs: "content", built: false },
-  referral: { needs: "manage", built: false },
-  "hall-of-fame": { needs: "read", built: false },
+  pages: { needs: "content", built: true },
+  referral: { needs: "manage", built: true },
+  "hall-of-fame": { needs: "read", built: true },
   // ---- end lanes ----
 } as const satisfies Readonly<Record<string, { readonly needs: LaneNeed; readonly built: boolean }>>;
 export type LaneTab = keyof typeof LANE_TABS;

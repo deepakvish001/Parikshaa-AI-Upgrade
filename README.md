@@ -132,6 +132,8 @@ export PUBLIC_URL=https://exam.example.ac.in   # where candidates open their lin
 #   EMAIL_FROM="Acme Hiring <hiring@acme.in>"  MSG91_AUTH_KEY=...  MSG91_TEMPLATE_ID=...
 # Optional practice notifications: VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:...
 #   (npx web-push generate-vapid-keys; docs/OPERATIONS.md)
+# Optional outside pages: ROOT_SITE=<a practice site's slug> puts its landing page and blog at PUBLIC_URL itself
+#   (docs/STAGING.md); unset, they are at PUBLIC_URL/site/<slug>/ and the address opens the exam app.
 docker compose up --build         # needs gVisor on the host for the runner: https://gvisor.dev
 
 # Once, per organisation: its first owner. Everyone after is added from the console.

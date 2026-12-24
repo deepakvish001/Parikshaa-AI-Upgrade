@@ -81,6 +81,7 @@ Do naam chahiye, jaise `staging.example.in` (pages, Vercel) aur `api.staging.exa
 | secret | `VERCEL_TOKEN` | 1.4.4 |
 | variable | `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | Vercel project → Settings → General |
 | variable | `API_ORIGIN` | `https://api.staging.<domain>` |
+| variable, optional | `ROOT_SITE` | the practice site (its slug) whose landing page, blog, pricing and hall of fame open at the address itself; set the same `ROOT_SITE` in the API's settings (`put-secrets.sh`). Unset: `/` opens the exam app, and each site's pages are at `/site/<slug>/`. Even when set, `/` stays the exam app until that site's landing page is published and switched on in Learn settings |
 | variable | `APP_URL` | `https://staging.<domain>` |
 | secret | `MIGRATE_DATABASE_URL` | 1.2.2 |
 | secret | `VM_SSH_KEY` | deploy ke liye ek naya SSH key (private half) |

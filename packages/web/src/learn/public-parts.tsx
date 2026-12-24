@@ -1,0 +1,255 @@
+import { useId, useState, type ReactNode } from "react";
+import type { UseQueryResult } from "@tanstack/react-query";
+import { Empty } from "@parikshaa/brand/kit";
+import { Markdown } from "@parikshaa/brand/markdown";
+import type { LearnConfig, LearnScreenId, PublicButton, PublicItem, PublicPage, PublicSection, PublicSectionId, PublicText } from "@parikshaa/core/browser";
+import { ApiError } from "../api.ts";
+import { ScreenLink, useLearn } from "./context.tsx";
+import { Failed, Loading, Offline, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
+import { icon } from "./icons.tsx";
+import { screenOn } from "./screen-on.ts";
+import { screenById } from "./screens.ts";
+import { langOf, type TextLang } from "./text-lang.ts";
+import "./learn-public.css";
+
+/**
+ * What lane H's pages share (docs/learn/launch/tp-all/SEAM.md): the words staff wrote (core learn-public.ts), their
+ * buttons, the free-and-Plus table, the questions, and a page's five states.
+ */
+
+const Check = icon("check", <path d="M20 6 9 17l-5-5" />);
+const Minus = icon("minus", <path d="M5 12h14" />);
+
+/** Learn's own pages are in English (the platform's language); a post is read in the learner's reading language. */
+export const inWords = (text: PublicText, lang: TextLang = "en"): string => (lang === "hi-Latn" && text.hg !== "" ? text.hg : text.en);
+export const servedLang = (text: PublicText, lang: TextLang): TextLang => (lang === "hi-Latn" && text.hg !== "" ? "hi-Latn" : "en");
+export const langAttr = langOf;
+
+export const rupees = (paise: number): string => `₹${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(paise / 100)}`;
+export const dayOf = (iso: string): string => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+
+/** A page's section by its id, while staff have it on. */
+export const sectionOf = (page: PublicPage, id: PublicSectionId): PublicSection | null => page.sections.find((s) => s.id === id && s.on) ?? null;
+
+/** Where staff send the reader: one of Learn's screens in place, any other address as a page of its own. */
+export function PublicLink({ button, className }: { readonly button: PublicButton; readonly className: string }) {
+  const label = inWords(button.label);
+  return button.to.startsWith("/") || button.to.startsWith("https://") ? (
+    <a className={className} href={button.to}>
+      {label}
+    </a>
+  ) : (
+    <ScreenLink to={button.to} className={className}>
+      {label}
+    </ScreenLink>
+  );
+}
+
+/** Whether an address of Learn's opens: its screen is on, or it is no screen of its own (a problem, a lesson). As the server's `opens` (learn-public.ts). */
+function addressOn(config: LearnConfig, to: string): boolean {
+  const head = to.split(/[/?#]/, 1)[0]!;
+  const id = head === "course" ? "courses" : head;
+  return screenById(id) === undefined || screenOn(config, id as LearnScreenId);
+}
+
+/** Those that lead somewhere open: a button to a screen that is off is not drawn, as on the open web (public-html.ts). */
+export function Buttons({ buttons }: { readonly buttons: readonly PublicButton[] }) {
+  const config = useSettings();
+  const open = buttons.filter((b) => b.to.startsWith("/") || b.to.startsWith("https://") || addressOn(config, b.to));
+  return open.length === 0 ? null : (
+    <div className="lh-acts">
+      {open.map((b, i) => (
+        <PublicLink key={`${b.to}-${i}`} button={b} className={`ln-btn${i === 0 ? " ln-btn-pri" : ""}`} />
+      ))}
+    </div>
+  );
+}
+
+/** Where "start" leads: the problems while they are open, else the courses. */
+export function useStart(): string {
+  return addressOn(useSettings(), "practice") ? "practice" : "courses";
+}
+
+/** A section's heading and words. The page's first is its `h1`. */
+export function SectionHead({ section, first = false, id }: { readonly section: PublicSection; readonly first?: boolean; readonly id?: string }) {
+  const body = inWords(section.body);
+  const eyebrow = inWords(section.eyebrow);
+  return (
+    <div className="lh-head">
+      {eyebrow === "" ? null : <p className="ln-eyebrow">{eyebrow}</p>}
+      {first ? (
+        <h1 className="ln-page-h1" id={id}>
+          {inWords(section.title)}
+        </h1>
+      ) : (
+        <h2 className="lh-h2" id={id}>
+          {inWords(section.title)}
+        </h2>
+      )}
+      {body === "" ? null : <Markdown source={body} className="lh-lead" />}
+    </div>
+  );
+}
+
+/** The level `#` takes in a post, so that its highest heading comes right below the title. A `#` inside a code block is not one. */
+export function headingBaseOf(source: string): number {
+  const levels = [...source.replace(/^(```|~~~)[\s\S]*?^\1/gm, "").matchAll(/^(#{1,6})\s/gm)].map((m) => m[1]!.length);
+  return levels.length === 0 ? 2 : 3 - Math.min(...levels);
+}
+
+/** Items under what they are listed by, in the order staff wrote them. */
+export function grouped(items: readonly PublicItem[]): readonly (readonly [string, readonly PublicItem[]])[] {
+  const out = new Map<string, PublicItem[]>();
+  for (const item of items) {
+    const tag = inWords(item.tag);
+    out.set(tag, [...(out.get(tag) ?? []), item]);
+  }
+  return [...out];
+}
+
+function Cell({ value }: { readonly value: string }) {
+  if (value === "yes")
+    return (
+      <>
+        <Check className="lh-yes" />
+        <span className="ln-sr">Yes</span>
+      </>
+    );
+  if (value === "no" || value === "")
+    return (
+      <>
+        <Minus className="lh-no" />
+        <span className="ln-sr">No</span>
+      </>
+    );
+  return <>{value}</>;
+}
+
+/**
+ * Free beside Plus: categories down the side, each with how many features it holds, and the chosen one's rows; "All"
+ * first. The categories are filters of one table, so the table stays one for a screen reader.
+ */
+export function CompareTable({ items }: { readonly items: readonly PublicItem[] }) {
+  const groups = grouped(items);
+  const named = groups.filter(([tag]) => tag !== "");
+  const [chosen, setChosen] = useState<string | null>(null);
+  const shown = chosen === null ? groups : groups.filter(([tag]) => tag === chosen);
+  const pick = (tag: string | null, label: string, n: number) => (
+    <button key={label} type="button" className="lh-cat" aria-pressed={chosen === tag} onClick={() => setChosen(tag)}>
+      <span>{label}</span>
+      <span className="ln-faint">{n === 1 ? "1 feature" : `${n} features`}</span>
+    </button>
+  );
+  return (
+    <div className="lh-compare">
+      {named.length < 2 ? null : (
+        <div className="lh-cats" role="group" aria-label="Kind of feature">
+          {pick(null, "All", items.length)}
+          {named.map(([tag, list]) => pick(tag, tag, list.length))}
+        </div>
+      )}
+      <div className="lh-scroll" tabIndex={0} role="region" aria-label="Free and Plus compared">
+        <table className="lh-table">
+          <thead>
+            <tr>
+              <th scope="col">Feature</th>
+              <th scope="col">Free</th>
+              <th scope="col" className="lh-plus">
+                Plus
+              </th>
+            </tr>
+          </thead>
+          {shown.map(([tag, list]) => (
+            <tbody key={tag}>
+              {tag === "" ? null : (
+                <tr>
+                  <th scope="rowgroup" colSpan={3} className="lh-group">
+                    {tag}
+                  </th>
+                </tr>
+              )}
+              {list.map((item, i) => (
+                <tr key={`${item.title.en}-${i}`}>
+                  <th scope="row">{inWords(item.title)}</th>
+                  <td>
+                    <Cell value={item.free} />
+                  </td>
+                  <td className="lh-plus">
+                    <Cell value={item.plus} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/** Questions, each opening its answer. */
+export function Questions({ items }: { readonly items: readonly PublicItem[] }) {
+  return (
+    <div className="lh-faq">
+      {grouped(items).map(([tag, list]) => (
+        <div key={tag}>
+          {tag === "" ? null : <h3 className="ln-h3">{tag}</h3>}
+          {list.map((item, i) => (
+            <details key={`${item.title.en}-${i}`}>
+              <summary>{inWords(item.title)}</summary>
+              <Markdown source={inWords(item.body)} headingBase={4} />
+            </details>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A read's states before there is anything to show: waiting for the network, loading, off for this site, failed. */
+export function Waiting({ title, query, shape = "cards" }: { readonly title: string; readonly query: UseQueryResult<unknown>; readonly shape?: "cards" | "list" | "doc" }) {
+  const off = query.error instanceof ApiError && query.error.code === "off";
+  return (
+    <div className="lh-page">
+      <h1 className="ln-page-h1">{title}</h1>
+      {waitingForNetwork(query) ? (
+        <Offline waiting />
+      ) : off ? (
+        <Empty title="This page is closed for now" body="It may open again later." action={<ScreenLink to="aaj" className="ln-btn ln-btn-pri">Go home</ScreenLink>} />
+      ) : query.isError ? (
+        <Failed error={query.error} onRetry={() => void query.refetch()} retrying={query.isFetching} />
+      ) : (
+        <Loading shape={shape} />
+      )}
+    </div>
+  );
+}
+
+/** A page with something on it; offline, a line above says so. */
+export function PublicFrame({ children }: { readonly children: ReactNode }) {
+  const online = useOnline();
+  return (
+    <div className="lh-page">
+      {online ? null : <Offline />}
+      {children}
+    </div>
+  );
+}
+
+/** A card with its own heading. */
+export function Panel({ title, children, className }: { readonly title: string; readonly children: ReactNode; readonly className?: string }) {
+  const id = useId();
+  return (
+    <section className={`ln-card ln-card-pad${className === undefined ? "" : ` ${className}`}`} aria-labelledby={id}>
+      <h2 className="ln-h3" id={id}>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/** The current site's Plus page, which has the plans, the coupon and the checkout. */
+export function usePlusHref(): string {
+  return `/practice/${encodeURIComponent(useLearn().site)}/plus?learn_v2=0`;
+}

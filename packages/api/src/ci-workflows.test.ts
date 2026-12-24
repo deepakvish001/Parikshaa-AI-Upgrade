@@ -321,6 +321,8 @@ describe("deploy-web.yml: Learn v2 on staging (the launch preview)", () => {
       VITE_LEARN_V2: "${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'on' || vars.VITE_LEARN_V2 }}",
       GIT_SHA: "${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}",
       ROBOTS: "${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'noindex' || '' }}",
+      // The site at the address itself (vercel-output.ts `rootSite`): unset, the pages deploy as before.
+      ROOT_SITE: "${{ vars.ROOT_SITE }}",
     });
     expect(build?.run).toContain("npm run vercel-output -w @parikshaa/api");
     const answers = deploy.steps.find((s) => s.name === "It answers");
