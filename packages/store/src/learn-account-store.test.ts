@@ -78,7 +78,7 @@ describe("sessions and sign-ins", () => {
     await session("h-2", "l-1", NOW, until);
     await session("h-3", "l-1", NOW, until);
     await session("h-other", "l-2", days(3), until);
-    expect((await store.endOlderSessions("l-1", "h-3")).toSorted()).toEqual(["h-1", "h-2"]);
+    expect([...(await store.endOlderSessions("l-1", "h-3"))].sort()).toEqual(["h-1", "h-2"]);
     expect(await store.endOlderSessions("l-1", "h-2")).toEqual([]);
     expect(await store.endOlderSessions("l-1", "h-other")).toEqual([]);
   });
