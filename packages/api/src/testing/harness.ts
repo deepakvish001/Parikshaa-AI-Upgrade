@@ -229,8 +229,8 @@ export async function wire(
     readonly atsBases?: AtsBaseUrls;
     /** Stands in for Google in a test of signing in with it. */
     readonly googleIssuer?: string;
-    /** An ask's own clock and wait (learner-reset.ts). */
-    readonly learnerReset?: { readonly clock?: () => number; readonly pause?: (ms: number) => Promise<unknown> };
+    /** An ask's own wait (learner-reset.ts). */
+    readonly learnerReset?: { readonly pause?: (ms: number) => Promise<unknown> };
     /** Institutions may sign themselves up, on these terms. */
     readonly signup?: SignupPolicy;
     /** A bucket for proctoring photos, as when Supabase Storage is configured. */

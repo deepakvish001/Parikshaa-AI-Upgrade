@@ -41,14 +41,16 @@ export class LearnerResetStore {
 
   /**
    * Ask for a link by address: its row and its mail in one transaction, the learner's earlier links ended. False when
-   * there is no such account, or it asked `most` times since `since`. The caller says neither.
+   * there is no such account, or it asked `most` times since `since` (and, when `spaced` is given, once since then: past
+   * `most`, links go that far apart). The open link then stays. The caller says neither.
    */
-  async request(orgId: OrgId, email: string, at: Date, since: Date, most: number): Promise<boolean> {
+  async request(orgId: OrgId, email: string, at: Date, since: Date, most: number, spaced?: Date): Promise<boolean> {
     return learnScoped(this.#sql, practiceStaff(orgId), async (tx) => {
       const [learner] = await tx.query<{ id: string }>(`SELECT id FROM learners WHERE org_id = $1 AND lower(email) = lower($2) AND erased_at IS NULL FOR UPDATE`, [orgId, email.trim()]);
       if (learner === undefined) return false;
-      const [asked] = await tx.query<{ n: number | string }>(`SELECT count(*) AS n FROM learn_password_resets WHERE org_id = $1 AND learner_id = $2 AND requested_at > $3`, [orgId, learner.id, since]);
-      if (Number(asked?.n ?? 0) >= most) return false;
+      const [asked] = await tx.query<{ n: number | string; last: string | Date | null }>(`SELECT count(*) AS n, max(requested_at) AS last FROM learn_password_resets WHERE org_id = $1 AND learner_id = $2 AND requested_at > $3`, [orgId, learner.id, since]);
+      const last = asked?.last ?? null;
+      if (Number(asked?.n ?? 0) >= most && (spaced === undefined || (last !== null && new Date(last) > spaced))) return false;
       await endLearnerResets(tx, orgId, learner.id, "newer", at);
       const id = this.#newId();
       await tx.query(`INSERT INTO learn_password_resets (org_id, id, learner_id, requested_at) VALUES ($1, $2, $3, $4)`, [orgId, id, learner.id, at]);
@@ -102,6 +104,8 @@ export class LearnerResetStore {
       if (used === undefined) return null;
       await tx.query(`UPDATE learners SET password_hash = $3, email_verified_at = coalesce(email_verified_at, $4) WHERE org_id = $1 AND id = $2`, [orgId, learner.id, passwordHash, at]);
       const ended = await tx.query<{ token_hash: string }>(`UPDATE learner_sessions SET revoked_at = now() WHERE learner_id = $1 AND revoked_at IS NULL RETURNING token_hash`, [learner.id]);
+      // Until now the address was nobody's: a browser that asked for this account's notices may be someone else's.
+      if (learner.email_verified_at === null) await tx.query(`DELETE FROM prep_push_subscriptions WHERE org_id = $1 AND learner_id = $2`, [orgId, learner.id]);
       await enqueue(tx, orgId, [{ kind: "learner_email", subject: { learnerId: learner.id }, purpose: "password_changed", id: `learner-reset-done:${used.id}`, sendAfter: at }], this.#newId);
       return {
         learner: { id: learner.id, orgId, email: learner.email, name: learner.name, createdAt: iso(learner.created_at), erased: false, emailVerified: true },

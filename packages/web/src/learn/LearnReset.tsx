@@ -59,6 +59,9 @@ const failed = (error: unknown): Tri => {
   return A.failed;
 };
 
+/** The link opens nothing: used, replaced or run out (410), or cut short on its way here (400: no link's token at all). */
+const isDead = (error: unknown): boolean => error instanceof ApiError && (error.status === 410 || error.status === 400);
+
 /** The heading, given the focus when it takes a form's place, so a screen reader hears what happened. */
 function Heading({ text, moved = false }: { readonly text: string; readonly moved?: boolean }) {
   const at = useRef<HTMLHeadingElement>(null);
@@ -196,7 +199,7 @@ export function ResetPage() {
       signIn(session.token);
     },
     onError: (error) => {
-      if (error instanceof ApiError && error.status === 410) dropResetToken();
+      if (isDead(error)) dropResetToken();
     },
   });
   const { reset } = send;
@@ -239,12 +242,11 @@ export function ResetPage() {
       </Page>
     );
   }
-  const dead = send.error instanceof ApiError && send.error.status === 410;
   const weak = send.error instanceof ApiError && send.error.code === "weak_password";
-  if (dead) {
+  if (isDead(send.error)) {
     return (
       <Page>
-        <Heading text={t(R.newTitle)} />
+        <Heading text={t(R.newTitle)} moved />
         <p className="la-error" role="alert">
           {t(R.dead)}
         </p>

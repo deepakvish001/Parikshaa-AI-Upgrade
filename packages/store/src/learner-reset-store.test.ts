@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { LearnerResetStore } from "./learner-reset-store.js";
 import { migrate } from "./migrate.js";
 import { PracticeStore } from "./practice-store.js";
+import { PrepEngageStore } from "./prep-engage-store.js";
 import { pgliteExecutor, type SqlExecutor } from "./sql.js";
 
 /** Migration 0113 as the app's role: who may see a row, what ends a link, and that a reset leaves no sign-in behind. */
@@ -56,6 +57,13 @@ describe("learn_password_resets", () => {
     expect(await store.issue(A, "r-2", HASH, at(60))).toBe(true);
   });
 
+  it("past the most, lets one go once the last is far enough back", async () => {
+    expect(await store.request(B, "one@example.com", T0, at(-60), 1, at(-30))).toBe(true);
+    expect(await store.request(B, "one@example.com", at(29), at(-31), 1, at(-1))).toBe(false);
+    expect(await store.request(B, "one@example.com", at(30), at(-30), 1, at(0))).toBe(true);
+    expect((await seen("org-b", "staff")).map((r) => r.ended_by)).toEqual(["newer", null]);
+  });
+
   it("opens in its own organisation, before its time, once", async () => {
     expect(await store.usable(B, HASH, at(3))).toBe(false);
     expect(await store.complete(B, HASH, "new", at(3))).toBeNull();
@@ -63,8 +71,14 @@ describe("learn_password_resets", () => {
     expect(await store.complete(A, HASH, "new", at(60))).toBeNull();
     const learners = new PracticeStore(sql);
     await learners.createSession("l-1", "s-1", at(10_000));
+    const push = (org: OrgId, learner: string) => new PrepEngageStore(sql).addPush({ orgId: org, actor: "staff" }, learner, { endpoint: `https://push.test/${learner}`, p256dh: "k", auth: "a" });
+    const pushes = (org: OrgId, learner: string) => new PrepEngageStore(sql).pushes({ orgId: org, actor: "staff" }, learner);
+    await push(A, "l-1");
+    await push(B, "l-2");
     expect(await store.complete(A, HASH, "new", at(3))).toMatchObject({ learner: { id: "l-1", emailVerified: true }, newlyVerified: true, ended: ["s-1"] });
     expect(await store.complete(A, HASH, "newer", at(4))).toBeNull();
+    // The address was never confirmed: the browser that got this account's notices may be another person's.
+    expect([(await pushes(A, "l-1")).length, (await pushes(B, "l-2")).length]).toEqual([0, 1]);
     // A sign-in that checked the old password just before the reset leaves no session.
     expect(await learners.createSession("l-1", "s-2", at(10_000), "old")).toBe(false);
     expect(await learners.learnerForSession("s-2", T0)).toBeNull();

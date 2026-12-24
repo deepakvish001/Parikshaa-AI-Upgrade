@@ -25,17 +25,23 @@ import { digest, hashPassword, WeakPassword } from "./staff-auth.js";
  * An erased account, or a closed site's, gets no mail. A learner account cannot be blocked by staff; were one, `request`
  * in learner-reset-store.ts is where it would be left out.
  *
- * Nobody learns which addresses have accounts: every address gets one answer, after the same time (`#even`).
+ * Nobody learns which addresses have accounts: every address gets one answer, after the same time (`request`).
  * The token is made when the mail is sent and kept as a hash only; it is in the mail and the learner's browser, in the
  * address's fragment, which browsers send to no server and put in no Referer.
  */
 
 export const LEARNER_RESET_MINUTES = 60;
 const MINUTE_MS = 60_000;
-/** Links an account may be sent in an hour, however many servers ask: above the routes' own limit, which says so when it stops one. */
-const RESETS_PER_HOUR = 6;
-/** Every ask answers at a multiple of this from when it came: longer than the few reads and writes it may take. */
-const EVEN_MS = 400;
+/**
+ * Links an account may be sent, however many servers and networks ask: this many in a day, then one in `SPACED_MS`, so
+ * that nobody fills a learner's mailbox by asking all day, and nobody shuts the learner out by asking first. Unsaid: an
+ * answer that said so would say that there is an account. The routes' own limit, for any address, says so.
+ */
+const RESETS_PER_DAY = 6;
+const SPACED_MS = 3 * 60 * MINUTE_MS;
+const DAY_MS = 24 * 60 * MINUTE_MS;
+/** Every ask is answered this long after it came. */
+const ANSWER_MS = 400;
 
 /** The page a mailed link opens, below the site's address (web learn/LearnReset.tsx). */
 export const RESET_PAGE = "reset-password";
@@ -51,7 +57,6 @@ export class LearnerReset {
   readonly #mailer: Mailer | null;
   readonly #onVerified: (orgId: OrgId, learner: { readonly id: string; readonly email: string }) => Promise<unknown>;
   readonly #now: () => number;
-  readonly #clock: () => number;
   readonly #pause: (ms: number) => Promise<unknown>;
   readonly #warn: (line: string) => void;
 
@@ -64,8 +69,7 @@ export class LearnerReset {
     /** Told when using a link confirmed an address, as following a confirmation link is. */
     readonly onVerified?: (orgId: OrgId, learner: { readonly id: string; readonly email: string }) => Promise<unknown>;
     readonly now?: () => number;
-    /** What an ask's time is measured with and waited out by; a test's own. */
-    readonly clock?: () => number;
+    /** How an ask's time is waited out; a test's own. */
     readonly pause?: (ms: number) => Promise<unknown>;
     /** A line in the server's log. Never a name, an address or a token. */
     readonly warn?: (line: string) => void;
@@ -79,7 +83,6 @@ export class LearnerReset {
     this.#mailer = options.mailer ?? null;
     this.#onVerified = options.onVerified ?? (async () => undefined);
     this.#now = options.now ?? (() => Date.now());
-    this.#clock = options.clock ?? (() => performance.now());
     this.#pause = options.pause ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
     this.#warn = options.warn ?? (() => undefined);
   }
@@ -94,22 +97,23 @@ export class LearnerReset {
     return { passwordReset: this.on, helpEmail: (await this.#settings(site.orgId)).supportEmail };
   }
 
-  /** Ask for a link. Says nothing, by its answer or its time, of whether the address has an account. */
+  /**
+   * Ask for a link. Says nothing, by its answer or its time, of whether the address has an account: an account takes
+   * more writes, so the answer waits for the clock and not for them. On a slow database they end after it.
+   */
   async request(site: PracticeSite, email: string): Promise<void> {
-    if (!isEmailAddress(email.trim())) throw new PracticeError("invalid", "That is not an email address");
-    const started = this.#clock();
+    if (!isEmailAddress(email.trim()) || email.includes("\0")) throw new PracticeError("invalid", "That is not an email address");
     const now = this.#now();
-    try {
-      await this.#store.request(site.orgId, email, new Date(now), new Date(now - 60 * MINUTE_MS), RESETS_PER_HOUR);
-    } finally {
-      await this.#even(started);
-    }
-  }
-
-  /** Wait until a whole number of `EVEN_MS` has passed, at least one: a slow database moves to the next, not to a time of its own. */
-  async #even(started: number): Promise<void> {
-    const taken = this.#clock() - started;
-    await this.#pause(Math.max(1, Math.ceil(taken / EVEN_MS)) * EVEN_MS - taken);
+    let failed: { readonly error: unknown } | null = null;
+    let answered = false;
+    void this.#store.request(site.orgId, email, new Date(now), new Date(now - DAY_MS), RESETS_PER_DAY, new Date(now - SPACED_MS)).catch((error: unknown) => {
+      failed = { error };
+      if (answered) this.#missed("a link asked for", error);
+    });
+    await this.#pause(ANSWER_MS);
+    answered = true;
+    // Known in time (the database is down): said, so that nobody waits for a mail that is not coming.
+    if (failed !== null) throw (failed as { readonly error: unknown }).error;
   }
 
   /**
