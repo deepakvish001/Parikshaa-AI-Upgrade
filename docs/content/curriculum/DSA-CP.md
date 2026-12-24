@@ -1282,6 +1282,24 @@ Module ke naam ke saath bracket me uska band (chapters ke `cf_rating` se nikla).
 
 **Checkpoint S12:** Final: (1) 3 rated contests me 2000+ performance (learner ka apna account); (2) 3 poore ICPC team mocks (5 ghante, 10-12 sawaal, ek computer), 2 me medal-zone ke barabar (7+/12); (3) 25-page team notebook taiyaar, snippet → chapter nakshe ke saath, har snippet tested; (4) solo 2200-band set: 5 sawaal, 3 ghante, 3+. Pool: 41 + 21 (rolling reserve).
 
+### S13. CP 4: Candidate Master se Master (CF 2200-2500) (tay, abhi JSON me nahi)
+
+Owner (25 Dec 2026): plan me jodo, banana baad me. **Kyun:** S11-S12 ka sabse upar ka rating 2,400 hai aur L4 ke sirf 26 sawaal
+hain; 2200-2500 ke liye volume chahiye. **Kitna:** ~300 sawaal, L3 ~120 aur L4 ~180, CF 2200-2600. **Kram:** S12 ke baad;
+prereq S11 ka core aur `ladder-1900-2200`. Pehle S6-S8 (job raasta), phir S9-S12, phir ye.
+
+| Module (kaccha naksha) | Sawaal | Kya |
+|---|---|---|
+| Hard ad-hoc aur constructive | ~70 | Invariant dhoondhna, extremal construction, interactive |
+| Hard DP | ~65 | Slope trick, aliens, DP of DP, profile, state ghatana |
+| Data structures milakar | ~55 | HLD + segment tree, persistent, offline divide and conquer, sqrt |
+| Graphs, flows aur strings | ~50 | Min cut ka modelling, block-cut tree, suffix structures |
+| Ginti aur number theory | ~35 | Generating functions, Mobius, linear recurrences |
+| Timed mixed sets (topic chhupa) | ~25 | 5 x 5, 2200-2500 |
+
+**Ho gaya kab:** har sawaal validator PASS, aur ek 2200+ rating wala insaan har L4 ko hal karke dekhe (is level par AI ki
+apni jaanch kaafi nahi). Banate waqt `dsa-cp.json`, totals aur chapter cards isi ke saath badlenge.
+
 ## 15. Launch v1: kya pehle, aur kyun
 
 **Proposal (JSON `launch_v1`):** S0, S1, S2, S3 poore. **68 chapters, 920 sawaal** (L0 597 · L1 297 · L2 26 · L3 0 · L4 0), 121,850
