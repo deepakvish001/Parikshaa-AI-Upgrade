@@ -1264,6 +1264,7 @@ Naya sabse upar.
 
 | Tareekh | PR | Kya bana |
 |---|---|---|
+| 24 Dec 2026 | [#164](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/164) | Purane khule leaderboard, coins aur rating boards band (asli naam bina haan ke dikhte the); comments, contest scoreboard aur solutions me public username ya "Learner"; contest chalte waqt us problem ka editorial, dry run, hints aur discussion uske apne page se bhi band |
 | 17 Dec 2026 | [#156](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/156) | Owner ka faisla: "problems" sirf code problems, MCQ sirf quiz. Practice ring phir sirf DSA (sirf-MCQ site par ring nahi); public counts, hub headline, course/sheet stats aur done-of-total (course ring, lesson contents, sheet page) MCQ nahi ginte; bina `?course=` lesson ki contents followed course ki (ring se milti) |
 | 17 Dec 2026 | [#155](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/155) | Content import me `extras-dry-run` / `extras-only`; staging par 1,672 problems ke level + extras |
 | 17 Dec 2026 | [#154](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/154) | TP1 core learning loop: UI sirf English, catalog (0099) + console builder, hub/roadmap/courses, 2-level sheet + Focus mode, 3-pane lesson, problem extras (0100) + editor tools, dashboard bits, practice views + global search, console content manager + Form editor; contest simple (reference shart hati) + Custom/Classroom proctoring + MCQ (0106); console sidebar collapsible |
