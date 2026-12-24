@@ -17,7 +17,7 @@ export interface LearnTools {
   readonly off: (screens: readonly string[]) => Promise<void>;
 }
 
-const SAMPLE = JSON.parse(readFileSync(new URL("../../../content/samples/practice-tools/percentages.json", import.meta.url), "utf8")) as object;
+const SAMPLE = JSON.parse(readFileSync(new URL("../../../content/practice-tools/percentages.json", import.meta.url), "utf8")) as object;
 
 async function ok(res: Promise<APIResponse>, status = 200) {
   const got = await res;

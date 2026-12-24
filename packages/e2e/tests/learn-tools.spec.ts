@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { consoleSignIn } from "./support.js";
 import { seedLearnTools, type LearnTools } from "./learn-tools-seed.js";
 
 /**
@@ -125,4 +126,41 @@ test("the IDE runs code on the judge, saves it in a folder, and opens it again",
   await page.getByRole("link", { name: "Doubler" }).click();
   await expect(page.getByRole("tab", { name: "Doubler" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".cm-content")).toContainText("print(int(input()) * 2)");
+});
+
+test("staff change a cheat sheet and build a mock in the console, and Learn follows", async ({ page, request }) => {
+  const tools = await seedLearnTools(request, unique());
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await consoleSignIn(page, tools.owner, tools.recoveryCode);
+  await page.getByRole("navigation", { name: "Account" }).getByRole("button", { name: "Content", exact: true }).click();
+  await page.getByRole("tab", { name: "Aptitude and quizzes", exact: true }).click();
+  await page.getByRole("button", { name: "Open Percentages" }).click();
+  const topic = page.getByRole("form", { name: "Change the topic" });
+  await topic.getByRole("textbox", { name: "Title", exact: true }).fill("Percentages and change");
+  await topic.getByRole("textbox", { name: "Title of part 2" }).fill("Quick ways");
+  expect(await seriousOrCritical(page)).toEqual([]);
+  if (process.env["LG_SHOTS"] !== undefined) await page.screenshot({ path: `${process.env["LG_SHOTS"]}/console-topic.png`, fullPage: true });
+  await topic.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Saved. Learners see it now.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Sets and mocks" }).click();
+  await page.getByRole("button", { name: "Mock test", exact: true }).click();
+  const mock = page.getByRole("form", { name: "New mock test" });
+  await expect(mock.getByRole("combobox", { name: "Number" })).toHaveValue("2");
+  await mock.getByRole("searchbox").fill("train");
+  await mock.getByRole("button", { name: /^Add A train/ }).click();
+  await mock.getByRole("checkbox", { name: "Shown to learners" }).check();
+  expect(await seriousOrCritical(page)).toEqual([]);
+  if (process.env["LG_SHOTS"] !== undefined) await page.screenshot({ path: `${process.env["LG_SHOTS"]}/console-set.png`, fullPage: true });
+  await mock.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("rowheader", { name: "Mock test 2" })).toBeVisible();
+  await page.getByRole("button", { name: "Screens", exact: true }).click();
+  await expect(page.getByRole("form", { name: "Screens" })).toBeVisible();
+  expect(await seriousOrCritical(page)).toEqual([]);
+  if (process.env["LG_SHOTS"] !== undefined) await page.screenshot({ path: `${process.env["LG_SHOTS"]}/console-screens.png`, fullPage: true });
+
+  await open(page, tools, "aptitude");
+  await expect(page.getByRole("link", { name: "Percentages and change, mock 2: not taken" })).toBeVisible();
+  await page.getByRole("link", { name: "Percentages and change: cheat sheet" }).click();
+  await expect(page.getByRole("heading", { name: "Quick ways" })).toBeVisible();
 });

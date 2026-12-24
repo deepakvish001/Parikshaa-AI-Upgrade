@@ -476,7 +476,7 @@ export function registerLearnAptitudeRoutes(routes: LaneRoutes, deps: LaneRouteD
     {
       schema: {
         tags: LANE_ADMIN, summary: "Bring in a file of topics, cheat sheets, sets, mocks and quizzes",
-        description: "`content:edit` (docs/content/schema/practice-tools.schema.json). With `dryRun`, only says what is wrong and what it would do. What is new comes in hidden; changing what learners see needs `content:publish`. Its questions must be on the site already. Audit logged.",
+        description: "`content:edit` (docs/content/practice-tools/practice-tools.schema.json). With `dryRun`, only says what is wrong and what it would do. What is new comes in hidden; changing what learners see needs `content:publish`. Its questions must be on the site already. Audit logged.",
         security: LANE_STAFF, body: z.object({ kit: z.unknown(), dryRun: z.boolean() }),
         response: { 200: z.object({ problems: z.array(z.string()).readonly(), makes: z.array(z.string()).readonly(), changes: z.array(z.string()).readonly(), written: z.boolean() }), ...refusals },
       },

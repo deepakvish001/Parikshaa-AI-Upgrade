@@ -92,7 +92,7 @@ function Form({ api, can, data, was, kind, onClose }: EditorProps & { readonly w
         <strong>{heading}</strong>
         <span className="grow" />
         <span className="pill">
-          {rows.length} questions, {rows.reduce((sum, r) => sum + r.marks, 0)} marks
+          Questions: {rows.length} · Marks: {rows.reduce((sum, r) => sum + r.marks, 0)}
         </span>
       </div>
       <fieldset disabled={save.isPending} className="lg-fields">

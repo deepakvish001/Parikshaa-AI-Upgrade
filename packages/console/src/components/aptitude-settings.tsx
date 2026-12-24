@@ -191,7 +191,7 @@ export function KitImport({ api, can }: ToolsProps) {
         <strong>Bring in a file</strong>
       </div>
       <p className="notice">
-        Topics with theory and cheat sheets, sets, mocks and quizzes in one JSON file (docs/content/schema/practice-tools.schema.json). Its questions must be on the site already, through Bulk upload. What is new comes in hidden; what is there already is changed where it stands.
+        Topics with theory and cheat sheets, sets, mocks and quizzes in one JSON file (docs/content/practice-tools/practice-tools.schema.json). Its questions must be on the site already, through Bulk upload. What is new comes in hidden; what is there already is changed where it stands.
       </p>
       <DropZone label="Choose the file" name="Aptitude file (JSON)" accept=".json,application/json" onFile={(file) => void read(file)} />
       {unread === null ? null : (

@@ -8,7 +8,7 @@ import { pgliteExecutor } from "@parikshaa/store";
 import type { RunRequest } from "@parikshaa/runner";
 import { APTITUDE_STARTER } from "./content/aptitude-starter.js";
 import type { LearnLanes } from "./learn-lanes.js";
-import { readKit } from "./learn-tools-kit.js";
+import { kitSchema, readKit } from "./learn-tools-kit.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
@@ -18,7 +18,7 @@ import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wi
 
 const S = "/practice/nit-practice";
 const PASSWORD = "a long enough password";
-const SAMPLE = JSON.parse(readFileSync(new URL("../../../content/samples/practice-tools/percentages.json", import.meta.url), "utf8")) as object;
+const SAMPLE = JSON.parse(readFileSync(new URL("../../../content/practice-tools/percentages.json", import.meta.url), "utf8")) as object;
 
 let db: PGlite;
 let app: FastifyInstance;
@@ -245,6 +245,17 @@ describe("the console", () => {
     expect(all.topics).toMatchObject([{ slug: "percentages", published: false, version: 2, texts: [{ theory: true, cheat: 3 }] }]);
     expect(all.sets).toMatchObject([{ kind: "set", questions: 3 }, { kind: "mock", questions: 2, maxScore: 4, shuffle: true, passPercent: 60 }]);
     expect((await ok("POST", author, "/practice-admin/practice-tools/import", { kit: { schema: "x" }, dryRun: false })).problems.length).toBeGreaterThan(0);
+  });
+});
+
+describe("the kit's file", () => {
+  it("has its schema written down, and names what is wrong before a site is asked", () => {
+    // Out of date? npm run build && node scripts/practice-tools-validate.mjs --schema
+    expect(readFileSync(new URL("../../../docs/content/practice-tools/practice-tools.schema.json", import.meta.url), "utf8")).toBe(kitSchema());
+    const topic = { slug: "ages", section: "quantitative", text: { title: "Ages", theory: "costs $5" }, sets: [{ number: 1, minutes: 5, questions: ["a", "a"] }, { number: 1, minutes: 5, questions: [{ slug: "b", marks: 1, negative: 2 }] }] };
+    const { problems } = readKit({ schema: "parikshaa.content/practice-tools@1", topics: [topic, topic] });
+    expect(problems.join("\n")).toMatch(/ages is there twice[^]*a \$ is not closed[^]*set 1 is there twice[^]*a is asked twice[^]*b takes away more/);
+    expect(readKit({ schema: "parikshaa.content/practice-tools@1", topics: [{ ...topic, extra: 1 }] }).kit).toBeNull();
   });
 });
 

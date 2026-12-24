@@ -6,7 +6,7 @@ import type { Actor } from "./staff-auth.js";
 
 /**
  * The content kit's file for aptitude topics, their cheat sheets, sets and mocks, and module and topic quizzes (TP7;
- * docs/content/schema/practice-tools.schema.json, docs/content/CONTENT-FORMAT.md): what a writer hands over in one
+ * docs/content/practice-tools/practice-tools.schema.json, docs/content/CONTENT-FORMAT.md): what a writer hands over in one
  * piece. Its questions are the site's own, by address: they come in first, as a content bundle's mcq items.
  *
  * `kitProblems` reads the file alone (scripts/practice-tools-validate.mjs, offline); `importKit` also checks it against
@@ -96,6 +96,9 @@ export function readKit(value: unknown): { readonly kit: PracticeToolsKit | null
   for (const q of kit.quizzes) paper(`quiz after ${q.afterLesson}`, q.questions);
   return { kit, problems };
 }
+
+/** The file's JSON Schema, for writers and their editors (docs/content/practice-tools/practice-tools.schema.json holds this, checked by learn-tools.test.ts). */
+export const kitSchema = (): string => `${JSON.stringify({ $id: "practice-tools.schema.json", title: "Parikshaa content: aptitude topics, sets, mocks and lesson quizzes", ...z.toJSONSchema(practiceToolsKit, { io: "input" }) }, null, 2)}\n`;
 
 export const kitProblems = (value: unknown): readonly string[] => readKit(value).problems;
 
