@@ -47,6 +47,15 @@ describe("the pure parts", () => {
     expect(continueAt(courseProblems([p(1, "solved")]))).toBeNull();
     expect(continueAt([])).toBeNull();
   });
+  it("go on where the learner was, not after the one problem solved far ahead", () => {
+    const all = (...solved: number[]) => courseProblems(Array.from({ length: 1000 }, (_, i) => p(i + 1, solved.includes(i + 1) ? "solved" : null)));
+    // The problem of the day, before anything else and after the first three.
+    expect(continueAt(all(900))!.no).toBe(1);
+    expect(continueAt(all(1, 2, 3, 900))!.no).toBe(4);
+    // One who began in the middle goes on there.
+    expect(continueAt(all(500, 501, 502))!.no).toBe(503);
+    expect(continueAt(all(1, 2, 7))!.no).toBe(8);
+  });
   it("name a stage once, above its first module on the page", () => {
     expect(sectionsOf([p(1, null, 0, "A"), p(2, null, 1, "A"), p(3, null, 1, "A"), p(4, null, 2, "B")]).map((s) => [s.stage, s.part.title, s.problems.length])).toEqual([["A", "M0", 1], [null, "M1", 2], ["B", "M2", 1]]);
   });

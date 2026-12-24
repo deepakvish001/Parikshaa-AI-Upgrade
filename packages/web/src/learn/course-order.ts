@@ -15,9 +15,21 @@ export const coursePath = (slug: string): string => `problems/${encodeURICompone
 /** The numbered problems, 1 first; empty on a site without the course. */
 export const courseProblems = (all: readonly ProblemSummary[]): readonly CourseProblem[] => all.filter((p): p is CourseProblem => p.no !== undefined).sort((a, b) => a.no - b.no);
 
-/** Where to go on: the first unsolved one after the last solved, else the first unsolved of all; null when every one is solved. */
+/** A problem solved this far past every other one solved, and past the start, was met elsewhere. */
+const APART = 10;
+
+/**
+ * Where to go on: the first unsolved one after the last solved, else the first unsolved of all; null when every one is
+ * solved. One solved on its own far ahead (the problem of the day, a company's) is not where the learner was.
+ */
 export function continueAt(course: readonly CourseProblem[]): CourseProblem | null {
-  const last = course.reduce((at, p, i) => (p.status === "solved" ? i : at), -1);
+  let last = -1;
+  let before = -1;
+  course.forEach((p, i) => {
+    if (p.status !== "solved") return;
+    if (i - before <= APART) last = i;
+    before = i;
+  });
   return course.slice(last + 1).find((p) => p.status !== "solved") ?? course.find((p) => p.status !== "solved") ?? null;
 }
 
