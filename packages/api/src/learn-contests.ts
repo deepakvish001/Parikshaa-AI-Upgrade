@@ -30,7 +30,7 @@ import {
 import { ContestError } from "./contest-errors.js";
 import { localizeProblem, NO_EMBEDS, servedMarkdown } from "./content-view.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
-import { PENALTY_MINUTES } from "./practice.js";
+import { PENALTY_MINUTES, scoreboard, type ScoreboardRow } from "./practice.js";
 import { rateContest, START_RATING, titleOf } from "./prep-community.js";
 
 /**
@@ -64,6 +64,7 @@ export class LearnContests implements LaneService {
   readonly #practice: PracticeStore;
   readonly #prep: PrepStore;
   readonly #fields = new Map<string, { readonly at: number; readonly rows: Promise<readonly FieldRow[]> }>();
+  readonly #boards = new Map<string, { readonly at: number; readonly rows: Promise<readonly ScoreboardRow[]> }>();
   readonly #looked = new Map<string, number>();
 
   constructor(base: LaneBase) {
@@ -233,9 +234,9 @@ export class LearnContests implements LaneService {
     if (contest === null || contest.state === "draft" || contest.state === "cancelled") throw notFound();
     if (kind === "practice") {
       if (Date.parse(contest.endsAt) > this.base.now()) throw new ContestError(409, "not_over", "This contest is not over yet");
-      const view = await this.base.practice.contest(site, slug, learner);
-      const mine = view.scoreboard.find((r) => r.you);
-      return { contest, mine: mine === undefined ? null : mine.problems.map((p) => ({ solved: p.minutes !== null })), field: view.scoreboard.length };
+      const board = await this.#practiceBoard(site.orgId, slug);
+      const mine = learner === null ? undefined : board.find((r) => r.learnerId === learner.id);
+      return { contest, mine: mine === undefined ? null : mine.problems.map((p) => ({ solved: p.minutes !== null })), field: board.length };
     }
     const service = this.base.contests?.contest;
     if (service === undefined) throw notFound();
@@ -243,6 +244,18 @@ export class LearnContests implements LaneService {
     const board = await service.learnerBoard({ site, learner }, slug);
     if (contest.state === "scheduled" || contest.state === "live") throw new ContestError(409, "not_over", "This contest is not over yet");
     return { contest, mine: board.mine === null ? null : board.mine.cells.map((c) => ({ solved: c.solved })), field: board.total };
+  }
+
+  /** A practice contest's board once it is over, kept a minute: from its submissions alone, never its problems' tests. */
+  #practiceBoard(orgId: OrgId, slug: string): Promise<readonly ScoreboardRow[]> {
+    const key = `${orgId}:${slug}`;
+    const kept = this.#boards.get(key);
+    if (kept !== undefined && this.base.now() - kept.at < FIELD_KEEP_MS) return kept.rows;
+    const rows = this.#practice.contestBySlug(practiceStaff(orgId), slug).then(async (contest) => (contest === null ? [] : scoreboard(contest, await this.#practice.contestSubmissions(orgId, contest.id))));
+    if (this.#boards.size > 100) this.#boards.clear();
+    this.#boards.set(key, { at: this.base.now(), rows });
+    rows.catch(() => this.#boards.delete(key));
+    return rows;
   }
 
   async #letters(orgId: OrgId, contest: StaffContestAfter) {
@@ -325,7 +338,7 @@ export class LearnContests implements LaneService {
     if (kept !== undefined && this.base.now() - kept.at < FIELD_KEEP_MS) return kept.rows;
     const rows =
       contest.kind === "practice"
-        ? this.base.practice.contest(site, contest.slug, null).then((v) => v.scoreboard.map((r) => ({ solved: r.solved, penalty: r.penalty, score: null })))
+        ? this.#practiceBoard(site.orgId, contest.slug).then((board) => board.map((r) => ({ solved: r.solved, penalty: r.penalty, score: null })))
         : this.base.contests!.contest!.exportBoard(site.orgId, contest.id).then((b) => b.rows.filter((r) => r.setAside === null).map((r) => ({ solved: r.solved, penalty: r.penalty, score: r.score })));
     if (this.#fields.size > 100) this.#fields.clear();
     this.#fields.set(key, { at: this.base.now(), rows });
