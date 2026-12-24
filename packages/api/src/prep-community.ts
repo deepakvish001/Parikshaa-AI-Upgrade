@@ -573,7 +573,7 @@ export class PrepCommunity {
     };
   }
 
-  async redeem(site: PracticeSite, learner: Learner, itemId: string, address: string, key: string | null = null) {
+  async redeem(site: PracticeSite, learner: Learner, itemId: string, address: string, asked: { readonly key: string | null; readonly price: number | null } = { key: null, price: null }) {
     const from = this.#mayShopFrom(learner);
     if (Date.parse(from) > this.#now()) throw new PracticeError("too_new", `The store opens to new accounts after ${STORE_MIN_AGE_DAYS} days: from ${from.slice(0, 10)}`);
     const item = (await this.#store.items(practiceLearner(site.orgId, learner.id))).find((i) => i.id === itemId);
@@ -581,7 +581,8 @@ export class PrepCommunity {
     if (item.kind === "physical" && address.trim().length < 10) throw new PracticeError("invalid", "Where should it go? Give a full postal address.");
     const taken = this.#buys.take(learner.id);
     if (!taken.ok) throw new PracticeError("busy", `Too many at once: try again in ${taken.retryAfterSeconds}s`);
-    const result = await this.#store.redeem(site.orgId, learner.id, itemId, item.kind === "physical" ? address.trim() : "", new Date(this.#now()), key);
+    const result = await this.#store.redeem(site.orgId, learner.id, itemId, item.kind === "physical" ? address.trim() : "", new Date(this.#now()), asked);
+    if (result === "price") throw new PracticeError("price_changed", "The price changed since you opened this. Nothing was spent");
     if (result === "no_item") throw new PracticeError("not_found", "No such item");
     if (result === "sold_out") throw new PracticeError("sold_out", "That is all gone");
     if (result === "limit") throw new PracticeError("limit_reached", "You have bought as many of these as one learner may");

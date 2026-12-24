@@ -311,6 +311,22 @@ describe("spending coins", () => {
     expect(one!.key).toMatch(/^[A-Za-z0-9-]{8,64}$/);
   });
 
+  it("spends nothing at a price staff changed: it says so, shows the new one, and buys at that", async () => {
+    let price = 300;
+    api.routes["GET /practice/demo/store"] = () => ({ body: { ...COIN_STORE, items: [coinItem({ id: "plus", title: "Plus for a week", kind: "plus", plusDays: 7, priceCoins: price })] } });
+    api.routes["POST /practice/demo/store/plus/redeem"] = () => (sent("POST", "/store/plus/redeem").length === 1 ? { status: 409, body: { error: "price_changed", message: "The price changed since you opened this. Nothing was spent" } } : { status: 201, body: { order: coinOrder({ id: "o-9", status: "fulfilled" }), balance: 140 } });
+    await open();
+    await userEvent.click(within(item("Plus for a week")).getByRole("button", { name: "Buy" }));
+    const dialog = await screen.findByRole("dialog", { name: "Buy this with coins?" });
+    price = 500;
+    await userEvent.click(within(dialog).getByRole("button", { name: "Buy" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("The price changed since you opened this. Nothing was spent");
+    await waitFor(() => expect(dialog).toHaveTextContent("500 coins. You will have 140 coins left."));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Buy" }));
+    expect(await screen.findByText("It is yours. 140 coins left.")).toBeInTheDocument();
+    expect(sent("POST", "/store/plus/redeem").map((c) => (c.body as { price: number }).price)).toEqual([300, 500]);
+  });
+
   it("asks where to post an item before it takes the coins", async () => {
     api.routes["POST /practice/demo/store/tee/redeem"] = () => ({ status: 201, body: { order: coinOrder({ id: "o-9" }), balance: 140 } });
     const { container } = await open();

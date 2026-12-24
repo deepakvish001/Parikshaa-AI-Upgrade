@@ -117,6 +117,21 @@ describe("a question's coins", () => {
   });
 });
 
+describe("a past practice contest's released editorial", () => {
+  it("tells a question's answer: read first, the question pays nothing", async () => {
+    const [asha, ravi] = [await learner(), await learner("Ravi")];
+    const asked = await question("BFS uses");
+    await admin(`UPDATE practice_problems SET editorial = 'A queue: the first found is the first left.' WHERE id = $1`, [asked.id]);
+    await admin(`INSERT INTO contests (org_id, id, slug, title, description, starts_at, ends_at, problem_ids) VALUES ($1, 'old', 'old-one', 'Old One', '', now() - interval '3 hours', now() - interval '2 hours', ARRAY[$2])`, [org, asked.id]);
+    const { config, version } = await ok("GET", owner, `${A}/learn-config`);
+    await ok("PUT", owner, `${A}/learn-config`, { version, config: { ...config, features: { ...config.features, contestVirtual: true } } });
+    await ok("POST", owner, `${A}/contest-learn/practice/old/release`);
+    expect((await ok("GET", asha.token, `${S}/contest-after/practice/old-one/editorials/A`)).editorial).toContain("A queue");
+    expect(await send(asha, asked.slug, "1")).toMatchObject({ status: "passed", reward: { coins: 0, reasons: [] } });
+    expect((await send(ravi, asked.slug, "1")).reward).toEqual({ coins: 2, reasons: ["mcq"] });
+  });
+});
+
 describe("an order bought with coins", () => {
   async function shop() {
     const item = await ok("POST", owner, `${A}/store/items`, { title: "Arena T-shirt", kind: "physical", priceCoins: 300, stock: 1, perLearner: 2 });
@@ -135,6 +150,21 @@ describe("an order bought with coins", () => {
     expect(two!.json()).toEqual(one!.json());
     expect(await view()).toMatchObject({ balance: 700, orders: [{ title: "Arena T-shirt", status: "placed", courier: null, tracking: null }], items: [{ left: 0, bought: 1 }] });
     expect((await buy("a tap")).statusCode).toBe(400);
+  });
+
+  it("costs what the page showed, or nothing is spent", async () => {
+    const { item, asha, view } = await shop();
+    const redeem = (body: object) => call("POST", asha.token, `${S}/store/${item.id}/redeem`, { address: "Asha Verma\n12 MG Road\nPune, Maharashtra 411001", ...body });
+    await admin(`UPDATE prep_store_items SET price_coins = 900`);
+    const refused = await redeem({ key: "tap-00001", price: 300 });
+    expect([refused.statusCode, refused.json().error]).toEqual([409, "price_changed"]);
+    expect(await view()).toMatchObject({ balance: 1000, orders: [], items: [{ left: 1, priceCoins: 900 }] });
+    // Read again and bought at the new price, by the same tap; sent again after another change, it is the order already made.
+    const bought = await redeem({ key: "tap-00001", price: 900 });
+    expect(bought.statusCode).toBe(201);
+    await admin(`UPDATE prep_store_items SET price_coins = 100`);
+    expect((await redeem({ key: "tap-00001", price: 900 })).json()).toEqual(bought.json());
+    expect(await view()).toMatchObject({ balance: 100, orders: [{ priceCoins: 900 }] });
   });
 
   it("goes back before it is sent, once, with its coins and the stock; not after, and not another's", async () => {

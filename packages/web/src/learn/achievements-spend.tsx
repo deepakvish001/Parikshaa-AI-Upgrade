@@ -51,6 +51,8 @@ export function Spend() {
   const store = query.data;
   // Rewards switched off while an order is under way: the order can be followed, and nothing more is bought.
   const items = features.rewards ? store.items : [];
+  // The dialog says what the item costs now: a price staff changed is read again, not kept from when it opened.
+  const buying = asked?.kind === "buy" ? (store.items.find((i) => i.id === asked.item.id) ?? asked.item) : null;
   const done = (words: string) => {
     setAsked(null);
     setSaid(words);
@@ -83,7 +85,7 @@ export function Spend() {
       <Orders orders={store.orders} online={online} onBack={(order) => setAsked({ kind: "back", order })} />
       <History />
       {asked === null ? null : asked.kind === "buy" ? (
-        <Buy item={asked.item} balance={store.balance} send={(address) => buy(client, asked.item.id, address, asked.key)} onClose={() => setAsked(null)} onDone={(r) => done(`${r.order.status === "fulfilled" ? "It is yours." : "Ordered. You can follow it here."} ${coins(r.balance)} left.`)} />
+        <Buy item={buying ?? asked.item} balance={store.balance} send={(address) => buy(client, buying ?? asked.item, address, asked.key)} onRefused={() => void query.refetch()} onClose={() => setAsked(null)} onDone={(r) => done(`${r.order.status === "fulfilled" ? "It is yours." : "Ordered. You can follow it here."} ${coins(r.balance)} left.`)} />
       ) : (
         <TakeBack order={asked.order} send={() => takeOrderBack(client, asked.order.id)} onClose={() => setAsked(null)} onDone={() => done(`Order taken back. ${coins(asked.order.priceCoins)} returned.`)} />
       )}
@@ -151,12 +153,12 @@ function Item({ item, store, online, onBuy }: { readonly item: CoinItem; readonl
   );
 }
 
-function Buy({ item, balance, send, onClose, onDone }: { readonly item: CoinItem; readonly balance: number; readonly send: (address: string) => Promise<{ readonly order: CoinOrder; readonly balance: number }>; readonly onClose: () => void; readonly onDone: (result: { readonly order: CoinOrder; readonly balance: number }) => void }) {
-  const go = useMutation({ mutationFn: send, onSuccess: onDone });
+function Buy({ item, balance, send, onRefused, onClose, onDone }: { readonly item: CoinItem; readonly balance: number; /** What is on show may be out of date: another price, or none left. */ readonly onRefused: () => void; readonly send: (address: string) => Promise<{ readonly order: CoinOrder; readonly balance: number }>; readonly onClose: () => void; readonly onDone: (result: { readonly order: CoinOrder; readonly balance: number }) => void }) {
+  const go = useMutation({ mutationFn: send, onSuccess: onDone, onError: onRefused });
   const problem = go.isError ? whyNot(go.error) : null;
   const cost = (
     <p>
-      {coins(item.priceCoins)}. You will have {coins(balance - item.priceCoins)} left.
+      {coins(item.priceCoins)}. {balance < item.priceCoins ? `You need ${coins(item.priceCoins - balance)} more.` : `You will have ${coins(balance - item.priceCoins)} left.`}
     </p>
   );
   if (item.kind === "physical")

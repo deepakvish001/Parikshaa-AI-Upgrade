@@ -121,6 +121,8 @@ export class PracticeError extends Error {
       | "not_configured"
       | "no_coins"
       | "sold_out"
+      /** Staff changed an item's price after the page read it: nothing is spent until the learner sees the new one. */
+      | "price_changed"
       | "limit_reached"
       | "too_new"
       | "coupon_invalid"

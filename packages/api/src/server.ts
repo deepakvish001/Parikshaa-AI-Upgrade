@@ -708,6 +708,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         not_configured: 409,
         no_coins: 402,
         sold_out: 409,
+        price_changed: 409,
         limit_reached: 409,
         too_new: 403,
         coupon_invalid: 422,

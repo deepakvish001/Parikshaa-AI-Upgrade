@@ -44,9 +44,12 @@ export interface CoinHistory {
   readonly history: readonly { readonly rule: string; readonly amount: number; readonly at: string }[];
 }
 
-/** `key`: this purchase's own name, the same for each try, so one that went through without its answer is not made twice. */
-export const buy = (client: PracticeClient, item: string, address: string, key: string): Promise<{ readonly order: CoinOrder; readonly balance: number }> =>
-  client.request(`/store/${encodeURIComponent(item)}/redeem`, { method: "POST", body: JSON.stringify({ address, key }) });
+/**
+ * `key`: this purchase's own name, the same for each try, so one that went through without its answer is not made twice.
+ * The price is the one the learner read: when staff have changed it since, nothing is spent (409 `price_changed`).
+ */
+export const buy = (client: PracticeClient, item: Pick<CoinItem, "id" | "priceCoins">, address: string, key: string): Promise<{ readonly order: CoinOrder; readonly balance: number }> =>
+  client.request(`/store/${encodeURIComponent(item.id)}/redeem`, { method: "POST", body: JSON.stringify({ address, key, price: item.priceCoins }) });
 export const takeOrderBack = (client: PracticeClient, order: string): Promise<void> => client.request(`/rewards/claims/${encodeURIComponent(order)}`, { method: "DELETE" });
 
 /** Read anew each time it is opened: the balance and an order's state change elsewhere. Another reading language keeps the page until it comes. */

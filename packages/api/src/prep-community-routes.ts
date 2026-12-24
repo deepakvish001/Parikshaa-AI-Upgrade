@@ -496,6 +496,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
             .regex(/^[A-Za-z0-9-]{8,64}$/)
             .optional()
             .describe("The page's own name for this purchase: sent again with the same one, it answers with the order already made and spends nothing."),
+          price: z.number().int().min(0).max(10_000_000).optional().describe("The price the page showed. 409 `price_changed` when it is another now, and nothing is spent."),
         }),
         response: { 201: z.object({ order: storeOrder, balance: z.number() }), ...refusals },
       },
@@ -503,7 +504,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
     async (request, reply) => {
       const who = await signedIn(request, reply);
       if (who === null) return;
-      return reply.code(201).send(await community.redeem(who.site, who.learner, request.params.item, request.body.address, request.body.key ?? null));
+      return reply.code(201).send(await community.redeem(who.site, who.learner, request.params.item, request.body.address, { key: request.body.key ?? null, price: request.body.price ?? null }));
     },
   );
 
