@@ -473,8 +473,8 @@ export function AajRail() {
               icon={<Trophy aria-hidden="true" />}
               title={contest.title}
               sub={contest.state === "running" ? t(A.live) : <span className="ln-dated">{when(contest.startsAt)}</span>}
-              // A practice contest's page is the practice site's (the contests screen lists the proctored ones).
-              href={`/practice/${site}/contests/${encodeURIComponent(contest.slug)}?learn_v2=0`}
+              // A practice contest's page is the older site's: PracticeRoot opens it with Learn on too, so the device's choice stays.
+              href={`/practice/${site}/contests/${encodeURIComponent(contest.slug)}`}
               action={t(A.openContest)}
             />
           )}

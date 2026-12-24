@@ -4,6 +4,7 @@ import { Ellipsis, House, LayoutGrid, Library, LogOut, MailWarning, Menu as Menu
 import { LogoMark } from "@parikshaa/brand/react";
 import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
+import { isPracticeContestPage } from "../practice/contest-path.ts";
 import { LearnProvider, ScreenLink, useLearn, type LearnState, type Notice, type SahayakAbout } from "./context.tsx";
 import { DEFAULT_LEARN_CONFIG, type LearnConfig, type LearnFeatureId } from "@parikshaa/core/browser";
 import { ForcedConfig, LearnDataProvider, learnKey, Loading, SignedOut, SoonTag, useAiSoon, useLearnConfig, useLearnData, useMe, useReadingGate, useSettings, useSignInOptions } from "./data.tsx";
@@ -902,7 +903,7 @@ function VerifyBanner() {
 }
 
 function Page({ route, path, config }: { readonly route: string | null; readonly path: string; readonly config: LearnConfig }) {
-  const { t } = useLearn();
+  const { t, site } = useLearn();
   const { signedIn } = useLearnData();
   const launch = config.launch;
   // Learn's settings: a screen marked "Soon" says it is coming; one that needs a learner asks a visitor to sign in.
@@ -952,14 +953,16 @@ function Page({ route, path, config }: { readonly route: string | null; readonly
   if (screen === undefined) {
     // The address's query goes along: an unsubscribe link's token (`?off=`) is what that page needs.
     const query = new URLSearchParams(window.location.search);
-    query.set("learn_v2", "0");
+    // A practice contest's page opens on the older site by itself (PracticeRoot); any other needs the device to change shell.
+    if (!isPracticeContestPage(site, path, "")) query.set("learn_v2", "0");
+    const asked = query.toString();
     return (
       <div className="ln-placeholder">
         <h1 className="ln-page-h1">{t(T.notHereTitle)}</h1>
         <Empty
           title={t(T.notHereBody)}
           action={
-            <a className="ln-btn ln-btn-pri" href={`${path}?${query.toString()}`}>
+            <a className="ln-btn ln-btn-pri" href={asked === "" ? path : `${path}?${asked}`}>
               {t(T.openOld)}
             </a>
           }

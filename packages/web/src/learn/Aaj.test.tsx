@@ -167,7 +167,7 @@ describe("Today, signed in", () => {
     expect(within(ahead).getByText(/3 of 12 tasks done/)).toBeInTheDocument();
     expect(await within(ahead).findByText("Weekly Round 13")).toBeInTheDocument();
     // A practice contest's page is the practice site's: the contests screen lists the proctored ones.
-    expect(within(ahead).getByRole("link", { name: "Open: Weekly Round 13" })).toHaveAttribute("href", "/practice/demo/contests/weekly-13?learn_v2=0");
+    expect(within(ahead).getByRole("link", { name: "Open: Weekly Round 13" })).toHaveAttribute("href", "/practice/demo/contests/weekly-13");
     expect(within(ahead).queryByText("Weekly Round 14")).not.toBeInTheDocument();
     expect(within(ahead).queryByText("Weekly Round 12")).not.toBeInTheDocument();
     // What has no backend yet is not shown as if it were real (Kadam 3).

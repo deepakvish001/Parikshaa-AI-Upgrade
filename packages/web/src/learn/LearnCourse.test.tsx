@@ -690,7 +690,7 @@ describe("the shell in launch mode", () => {
     for (const [path, old] of [
       ["/reminders?off=tok_123", `/practice/${SITE}/reminders?off=tok_123&learn_v2=0`],
       ["/u/asha", `/practice/${SITE}/u/asha?learn_v2=0`],
-      ["/contests/weekly-12", `/practice/${SITE}/contests/weekly-12?learn_v2=0`],
+      ["/contests/weekly-12", `/practice/${SITE}/contests/weekly-12`],
     ] as const) {
       at(path);
       const view = renderLearn(SITE, { launch: true });
