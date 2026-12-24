@@ -1,12 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 import { hashPassword } from "@parikshaa/api/passwords";
 import { seedPrepOrganisation } from "../src/database.js";
+import { hallStories } from "../src/hall-stories.js";
 import { turnOnTwoStep } from "../tests/support.js";
 
 /**
  * Lane H's pages held to their images: the outside landing page and blog (the server's own HTML, light and dark by the
  * browser's scheme) and Learn's blog, pricing, referral and hall of fame, at 1440 and 390, on a site with their first
- * words. No date and no count is on them.
+ * words and three stories whose captions differ in length. No date and no count is on them.
  */
 
 const SITE = "visual-public";
@@ -26,6 +27,7 @@ test.beforeAll(async ({ request }) => {
   expect((await request.post("/api/practice-admin/public/pages/landing/live", { headers, data: { live: true, version: 1 } })).status()).toBe(200);
   const up = await request.post(`/api/practice/${SITE}/signup`, { data: { name: "Asha Verma", email: "asha.public@visual.test", password: "a long enough password" } });
   ({ token } = (await up.json()) as { token: string });
+  await hallStories(request, SITE, headers);
 });
 
 const shot = (page: Page, name: string) => expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true });

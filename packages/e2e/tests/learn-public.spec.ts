@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { hashPassword } from "@parikshaa/api/passwords";
 import { seedPrepOrganisation } from "../src/database.js";
+import { hallStories } from "../src/hall-stories.js";
 import { consoleSignIn, turnOnTwoStep } from "./support.js";
 
 /**
@@ -18,9 +19,11 @@ const unique = () => Math.random().toString(36).slice(2, 8);
 async function clean(page: Page, name: string): Promise<void> {
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
-  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
+  const result = await new AxeBuilder({ page })
+    .options({ runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"] }, rules: { "heading-order": { enabled: true } } })
+    .analyze();
   expect(
-    result.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
+    result.violations.filter((v) => v.impact === "serious" || v.impact === "critical" || v.id === "heading-order").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
     name,
   ).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${name}: sideways`).toBeLessThanOrEqual(0);
@@ -83,6 +86,11 @@ test("the landing page and a post: drafted, previewed and published in the conso
     await expect(visitor.getByRole("heading", { level: 1 })).toHaveText("Learn it here");
     await visitor.getByText("Do I need to know programming first?").click();
     await expect(visitor.getByText("The first lessons start at printing a line", { exact: false })).toBeVisible();
+    // The questions' groups, from the keyboard: the other group's questions take the place of these.
+    await visitor.getByRole("radio", { name: "Getting started" }).focus();
+    await visitor.keyboard.press("ArrowDown");
+    await expect(visitor.getByText("Can I delete my account?")).toBeVisible();
+    await expect(visitor.getByText("Do I need to know programming first?")).toBeHidden();
     await visitor.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Blog" }).click();
     await visitor.getByRole("link", { name: "Two pointers" }).click();
     await expect(visitor.getByRole("cell", { name: "10" }).first()).toBeVisible();
@@ -112,6 +120,8 @@ test("Learn's blog, prices, invite link and hall of fame at each width", async (
   const { token } = (await up.json()) as { token: string };
   await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${site.slug}.session`, token]);
 
+  // Names and companies of different lengths, for the cards' sizes.
+  await hallStories(request, site.slug, site.headers);
   for (const [path, heading] of [
     ["blog", "Blog"],
     ["pricing", "Upgrade your plan"],
@@ -123,8 +133,26 @@ test("Learn's blog, prices, invite link and hall of fame at each width", async (
     for (const width of [320, 390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await clean(page, `${path}, ${width}`);
+      if (path !== "hall-of-fame") continue;
+      // Every company's tile fills its card, and all are one size, whatever the words below.
+      const sizes = await page.locator(".lh-hall > li").evaluateAll((cards) =>
+        cards.map((c) => {
+          const [card, tile] = [c.getBoundingClientRect(), c.querySelector(".lh-ini")!.getBoundingClientRect()];
+          return { full: card.width - tile.width < 4, width: Math.round(tile.width), height: Math.round(tile.height) };
+        }),
+      );
+      expect(sizes).toHaveLength(3);
+      for (const size of sizes) expect(size).toEqual({ full: true, width: sizes[0]!.width, height: sizes[0]!.height });
     }
   }
+  // The free-and-Plus table on the open web shows one kind of feature at a time.
+  await page.goto(`/site/${site.slug}/pricing`);
+  await page.getByText("Learn with clarity", { exact: true }).first().click();
+  await expect(page.getByRole("rowheader", { name: "Dry runs, line by line" })).toBeVisible();
+  await expect(page.getByRole("rowheader", { name: "Problem of the day and streak" })).toBeHidden();
+  await page.goto(`/site/${site.slug}/hall-of-fame`);
+  await clean(page, "the outside hall of fame, with stories");
+
   // An address that is not confirmed is told so, and gets no link.
   await page.goto(`/practice/${site.slug}/referral?learn_v2=1`);
   await page.getByRole("button", { name: "Make my link" }).click();
