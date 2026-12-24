@@ -668,8 +668,22 @@ export class PracticeStore {
     return rows[0] === undefined ? null : toLearner(rows[0]);
   }
 
-  async createSession(learnerId: string, tokenHash: string, expiresAt: Date): Promise<void> {
-    await this.#sql.query(`INSERT INTO learner_sessions (token_hash, learner_id, expires_at) VALUES ($1, $2, $3)`, [tokenHash, learnerId, expiresAt]);
+  /**
+   * `passwordHash`: the one the sign-in was checked against. False, and no session, when it is no longer the account's:
+   * a password changed or reset while the sign-in was checked ends every session, so it must not leave this one behind
+   * (the share lock waits for that change, then reads what it left).
+   */
+  async createSession(learnerId: string, tokenHash: string, expiresAt: Date, passwordHash?: string): Promise<boolean> {
+    if (passwordHash === undefined) {
+      await this.#sql.query(`INSERT INTO learner_sessions (token_hash, learner_id, expires_at) VALUES ($1, $2, $3)`, [tokenHash, learnerId, expiresAt]);
+      return true;
+    }
+    const rows = await this.#sql.query<{ token_hash: string }>(
+      `WITH still AS (SELECT id FROM learners WHERE id = $2 AND password_hash = $4 AND erased_at IS NULL FOR SHARE)
+       INSERT INTO learner_sessions (token_hash, learner_id, expires_at) SELECT $1, id, $3 FROM still RETURNING token_hash`,
+      [tokenHash, learnerId, expiresAt, passwordHash],
+    );
+    return rows.length > 0;
   }
 
   async learnerForSession(tokenHash: string, now: Date): Promise<Learner | null> {

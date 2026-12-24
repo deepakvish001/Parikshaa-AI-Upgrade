@@ -2,6 +2,7 @@ import { normalizePreferences, type LearnerPreferences, type OrgId, type SignInM
 import { learnScoped } from "./learn-catalog-store.js";
 import type { LearnerDataPart } from "./learner-data.js";
 import { practiceLearner, practiceStaff } from "./practice-store.js";
+import { endLearnerResets } from "./learner-reset-store.js";
 import type { SqlExecutor } from "./sql.js";
 
 /**
@@ -120,11 +121,13 @@ export class LearnAccountStore {
    * password was changed in between; else the hashes of the sessions that ended.
    */
   async changePassword(orgId: OrgId, learnerId: string, from: string, to: string, keep: string): Promise<readonly string[] | null> {
-    return this.sql.transaction(async (tx) => {
+    return learnScoped(this.sql, practiceStaff(orgId), async (tx) => {
       const changed = await tx.query<{ id: string }>(`UPDATE learners SET password_hash = $4 WHERE org_id = $1 AND id = $2 AND password_hash = $3 AND erased_at IS NULL RETURNING id`, [orgId, learnerId, from, to]);
       if (changed.length === 0) return null;
+      // A reset link asked for before no longer opens the account (0113).
+      await endLearnerResets(tx, orgId, learnerId, "password_changed", new Date());
       return (await tx.query<{ token_hash: string }>(`UPDATE learner_sessions SET revoked_at = now() WHERE learner_id = $1 AND token_hash <> $2 AND revoked_at IS NULL RETURNING token_hash`, [learnerId, keep])).map((r) => r.token_hash);
-    }, {});
+    });
   }
 
   /* ---------------- sign-ins (only while the site's `loginHistory` is on) ---------------- */

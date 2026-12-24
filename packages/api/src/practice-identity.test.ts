@@ -266,10 +266,10 @@ describe("signing in with Google", () => {
   }
 
   it("is offered only once the site sets it up", async () => {
-    expect((await call("GET", null, "/practice/nit-practice/sign-in-options")).json()).toEqual({ google: false, requireVerified: false });
+    expect((await call("GET", null, "/practice/nit-practice/sign-in-options")).json()).toEqual({ google: false, requireVerified: false, passwordReset: true, helpEmail: null });
     expect((await call("GET", null, "/practice/nit-practice/auth/google")).headers.location).toBe("/practice/nit-practice?signin_error=not_found");
     await enableGoogle();
-    expect((await call("GET", null, "/practice/nit-practice/sign-in-options")).json()).toEqual({ google: true, requireVerified: false });
+    expect((await call("GET", null, "/practice/nit-practice/sign-in-options")).json()).toEqual({ google: true, requireVerified: false, passwordReset: true, helpEmail: null });
   });
 
   it("makes a verified account the first time, and signs the same one in after", async () => {

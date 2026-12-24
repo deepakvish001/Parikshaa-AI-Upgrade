@@ -68,6 +68,7 @@ import { PrepCommunity } from "./prep-community.js";
 import { StarterPacks } from "./starter-packs.js";
 import { Sahayak } from "./sahayak.js";
 import { PracticeIdentity } from "./practice-identity.js";
+import { LearnerReset } from "./learner-reset.js";
 import { buildServer, type ServerOptions } from "./server.js";
 import { ExamService } from "./service.js";
 import { StaffAuth } from "./staff-auth.js";
@@ -445,6 +446,10 @@ export function assemble(o: AssembleOptions): {
     publicUrl: o.publicUrl,
     warn: (line) => app.log.warn(line),
   });
+  const learnerReset = new LearnerReset({
+    sql: o.sql, practice, settings: (orgId) => learnSettings.config(orgId), publicUrl: o.publicUrl, mailer: o.mailer ?? null,
+    onVerified: (orgId, learner) => prepCampus.claim(orgId, learner), warn: (line) => app.log.warn(line),
+  });
   // TP2 to TP8's services (docs/learn/launch/tp-all/SEAM.md).
   const learnLanes = createLearnLanes({
     sql: o.sql, practice, prep: prepService, plus: prepPlus, community: prepCommunity, service, identity, contests,
@@ -493,6 +498,7 @@ export function assemble(o: AssembleOptions): {
     media: new QuestionMedia(o.sql),
     practice,
     practiceIdentity,
+    learnerReset,
     prep: prepService,
     starterPacks: new StarterPacks({ practice: practiceStore, prep: prepStore, service: prepService }),
     contentUploads,
@@ -549,7 +555,7 @@ export function assemble(o: AssembleOptions): {
           : item.purpose === "pilot_report"
             ? (dailyReport?.mail(item) ?? Promise.resolve({ skip: "No pilot report address" }))
             : onboarding.mail(item),
-      learner_email: (item) => (item.purpose === "reminder" ? prepEngage.reminderMail(item) : item.purpose === "plan_late" ? prepEngage.lateMail(item) : practiceIdentity.verificationMail(item)),
+      learner_email: (item) => LearnerReset.owns(item) ? learnerReset.mail(item) : (item.purpose === "reminder" ? prepEngage.reminderMail(item) : item.purpose === "plan_late" ? prepEngage.lateMail(item) : practiceIdentity.verificationMail(item)),
       student: (item) => studentMessages.deliver(item), interview: (item) => (item.purpose.startsWith("ai_") ? aiInterviews.deliver(item) : interviews.deliver(item)),
       hire: (item) => hireMessages.deliver(item) },
   });

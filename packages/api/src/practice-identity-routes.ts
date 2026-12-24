@@ -3,6 +3,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { PracticeError, type PracticeService } from "./practice.js";
 import type { PracticeIdentity } from "./practice-identity.js";
+import type { LearnerReset } from "./learner-reset.js";
 import { RateLimiter } from "./rate-limit.js";
 import * as S from "./schemas.js";
 import type { ExamService } from "./service.js";
@@ -22,6 +23,7 @@ const settingsView = z.object({
   requireVerified: z.boolean(),
   google: z.object({ enabled: z.boolean(), clientId: z.string().nullable(), secretSet: z.boolean() }),
   redirectUri: z.string().nullable().describe("Register this with Google as an authorised redirect URI."),
+  mail: z.boolean().describe("This server sends mail. False: no confirmation links, and learners cannot reset a password."),
 });
 const settingsBody = z.object({
   requireVerified: z.boolean().describe("Learners must verify their email before they submit or comment."),
@@ -48,6 +50,8 @@ const similarity = z.object({
 export interface PracticeIdentityRouteDeps {
   readonly practice: PracticeService;
   readonly identity: PracticeIdentity;
+  /** Forgotten passwords (learner-reset.ts). Absent: none, and the options say so. */
+  readonly reset?: LearnerReset;
   readonly service: ExamService;
   readonly bearer: (request: FastifyRequest) => string | null;
   readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | null) => Promise<Actor | null>;
@@ -79,10 +83,22 @@ export function registerPracticeIdentityRoutes(routes: Routes, deps: PracticeIde
         summary: "How learners may sign in here",
         security: OPEN,
         params: siteParams,
-        response: { 200: z.object({ google: z.boolean(), requireVerified: z.boolean() }), ...refusals },
+        response: {
+          200: z.object({
+            google: z.boolean(),
+            requireVerified: z.boolean(),
+            passwordReset: z.boolean().describe("A forgotten password can be reset by email: only while this server sends mail."),
+            helpEmail: z.string().nullable().describe("The site's help address (Learn settings), for when it cannot."),
+          }),
+          ...refusals,
+        },
       },
     },
-    async (request, reply) => reply.send(await identity.options(await siteOf(request))),
+    async (request, reply) => {
+      const site = await siteOf(request);
+      const [options, reset] = await Promise.all([identity.options(site), deps.reset?.options(site) ?? { passwordReset: false, helpEmail: null }]);
+      return reply.send({ ...options, ...reset });
+    },
   );
 
   routes.post(
