@@ -112,7 +112,7 @@ function List() {
     return (
       <PublicFrame>
         {head}
-        <NothingYet title="The first post is being written" body="Until then, there is plenty to learn." action="Open the lessons" />
+        <NothingYet title="The first post is being written" body="Until then, there is plenty to learn." />
       </PublicFrame>
     );
   return (

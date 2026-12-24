@@ -166,7 +166,7 @@ test("Learn's blog, prices, invite link and hall of fame at each width", async (
   await sellPlan(request, site.headers);
   for (const [path, heading] of [
     ["blog", "Blog"],
-    ["pricing", "Pick how long you want"],
+    ["pricing", "Choose a plan"],
     ["referral", "Bring a friend to Learn"],
     ["hall-of-fame", "Found a job? Tell others what helped"],
   ] as const) {

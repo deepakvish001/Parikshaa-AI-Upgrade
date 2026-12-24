@@ -20,13 +20,13 @@ const TOKENS = `
 /** Widths of text are in `em`: a `ch` is the font's own, and would change as ours arrives. */
 const BASE = `
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.6 ${TEXT_FAMILY};overflow-wrap:break-word}
+body{display:flex;flex-direction:column;min-height:100vh;margin:0;background:var(--page);color:var(--ink);font:400 16px/1.6 ${TEXT_FAMILY};overflow-wrap:break-word}
 a{color:var(--link)}:is(a,button,summary,input,select,pre,.tbl):focus-visible{outline:2px solid var(--pen);outline-offset:2px;border-radius:6px}
 .ic{flex:none;width:20px;height:20px}.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--panel);padding:10px 14px;z-index:2}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .w{max-width:1160px;margin:0 auto;padding:0 20px}.narrow{max-width:760px}
 h1,h2,h3{line-height:1.2;margin:0;text-wrap:balance}h1{font-size:clamp(32px,4.6vw,54px);line-height:1.1;font-weight:700}h2{font-size:clamp(25px,3vw,34px);font-weight:700}h3,.card h2,.card h3{font-size:17px;line-height:1.35;font-weight:600}
-main section{padding:72px 0}main section.band{background:var(--band);border-block:1px solid var(--line);--card:var(--page)}
+main{flex:1 0 auto;min-width:0}main section{padding:72px 0}main section.band{background:var(--band);border-block:1px solid var(--line);--card:var(--page)}
 @media (prefers-color-scheme:dark){main section.band{--card:var(--panel)}}
 .eye{color:var(--ink3);font-weight:600;margin:0 0 12px}.lead{color:var(--ink2);max-width:37em;font-size:18px}.lead p{margin:14px 0 0}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 20px;border-radius:8px;border:1px solid var(--line2);color:var(--ink);background:var(--panel);font:inherit;font-weight:600;line-height:1.3;text-align:center;text-decoration:none;cursor:pointer}.btn:hover{border-color:var(--ink3)}.btn.main{background:var(--pen);border-color:var(--pen);color:var(--on)}.btn.main:hover{background:var(--penh);border-color:var(--penh)}.btn.sm{min-height:40px;padding:6px 14px}

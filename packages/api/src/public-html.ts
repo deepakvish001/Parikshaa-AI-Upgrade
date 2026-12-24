@@ -89,6 +89,8 @@ function shell(f: PublicFrame, head: Head, main: string): string {
 
 /** Where "Start learning" leads on every page: the courses, else the problems, else Learn's own first page. */
 const startHref = (f: PublicFrame): string => (f.opens("courses") ? learnHref(f.slug, "courses") : f.opens("practice") ? learnHref(f.slug, "practice") : `/practice/${f.slug}`);
+/** The same place by its own name, for a page that has only that to offer. */
+const openLearn = (f: PublicFrame): string => `<a class="btn main" href="${e(startHref(f))}">${f.opens("courses") ? "Open the lessons" : f.opens("practice") ? "Open the problems" : "Open Learn"}</a>`;
 
 /** The items whose screen is open, and those that name none: what a landing page says of a screen goes with it. */
 const openItems = (f: PublicFrame, items: readonly PublicItem[]) => items.filter((it) => it.to === "" || f.opens(it.to));
@@ -184,6 +186,11 @@ function faqHtml(f: PublicFrame, s: PublicSection, level: number): string {
     .join("");
   return tabs ? `<div class="tabs side">${cats("about", "What the questions are about", groups.map(([tag]) => ({ label: name(tag) })))}<div class="panels">${panels}</div></div>` : panels;
 }
+/** Its heading and its questions. Groups have their own column of choices; one list stands beside its heading. */
+const faqBlock = (f: PublicFrame, s: PublicSection, level: 1 | 2): string => {
+  const list = faqHtml(f, s, level + 1);
+  return grouped(openItems(f, s.items)).length > 1 ? headOf(s, level) + list : `<div class="pair"><div>${headOf(s, level)}</div><div>${list}</div></div>`;
+};
 const faqLd = (f: PublicFrame, sections: readonly PublicSection[]): object[] => {
   const items = sections.filter((s) => s.on && s.id === "faq").flatMap((s) => openItems(f, s.items));
   return items.length === 0
@@ -328,13 +335,7 @@ export function landingHtml(f: PublicFrame, page: PublicPage, live: LandingLive)
     compare: (s, level) => (s.items.length === 0 ? null : headOf(s, level) + compareHtml(s) + buttons(f, s.buttons)),
     stories: (s, level) => (live.stories.length === 0 ? null : `${headOf(s, level)}<ul class="grid">${live.stories.slice(0, 6).map((x) => storyCard(x, 200, level + 1)).join("")}</ul>`),
     note: (s, level) => (s.body.en === "" ? null : `<div class="pair"><h${level}>${e(s.title.en)}</h${level}><div class="note">${markdownHtml(s.body.en, level + 1)}</div></div>`),
-    faq: (s, level) => {
-      const items = openItems(f, s.items);
-      if (items.length === 0) return null;
-      const list = faqHtml(f, s, level + 1);
-      // Groups have their own column of choices; one list of questions stands beside its heading.
-      return grouped(items).length > 1 ? headOf(s, level) + list : `<div class="pair"><div>${headOf(s, level)}</div><div>${list}</div></div>`;
-    },
+    faq: (s, level) => (openItems(f, s.items).length === 0 ? null : faqBlock(f, s, level)),
     cta: (s, level) => `<div>${headOf(s, level)}${buttons(f, s.buttons)}</div>${TICK}`,
   };
   const main = page.sections
@@ -403,7 +404,7 @@ export function blogHtml(f: PublicFrame, page: PublicPage, view: BlogListView): 
   // Nothing published yet: nothing to search or pick from, and one thing to do.
   const none = !asked && view.page === 1 && view.posts.length === 0;
   const main = none
-    ? `${head}<div class="empty"><h2>The first post is being written</h2><p>Until then, there is plenty to learn.</p><div class="btns"><a class="btn main" href="${e(startHref(f))}">Open the lessons</a></div></div>`
+    ? `${head}<div class="empty"><h2>The first post is being written</h2><p>Until then, there is plenty to learn.</p><div class="btns">${openLearn(f)}</div></div>`
     : `${head}
 <form class="find" action="${e(f.path)}" role="search"><label class="vh" for="q">Search the blog</label><input id="q" name="q" type="search" value="${e(view.q)}" maxlength="80" placeholder="Search posts and topics"><button class="btn" type="submit">Search</button></form>
 ${view.tags.length === 0 ? "" : `<nav aria-label="Topics"><ul class="chips filter">${chip("All", null)}${view.tags.map((x) => chip(tagName(x), x)).join("")}</ul></nav>`}
@@ -481,6 +482,8 @@ const FREE_NOW = { title: "Everything open here is free", words: "There is no pl
 export function pricingHtml(f: PublicFrame, page: PublicPage, plans: readonly PlanCard[], onSale: boolean): string {
   const sells = onSale && plans.length > 0;
   let first = sells;
+  // Every second section stands on the other ground, as on the landing page; the words that all is free are the first.
+  let band = !sells;
   const main = page.sections
     .filter((s) => s.on && (sells || s.id === "callback"))
     .map((s) => {
@@ -495,20 +498,20 @@ export function pricingHtml(f: PublicFrame, page: PublicPage, plans: readonly Pl
               ? null
               : headOf(s, level) + compareHtml(s)
             : s.id === "faq"
-              ? s.items.length === 0
+              ? openItems(f, s.items).length === 0
                 ? null
-                : headOf(s, level) + faqHtml(f, s, level + 1)
+                : faqBlock(f, s, level)
               : s.id === "callback"
                 ? // The number is typed inside Learn, by someone signed in: this page keeps nothing.
                   `${headOf(s, level)}<div class="btns"><a class="btn" href="/practice/${e(f.slug)}/pricing">Ask for a call</a></div>`
                 : headOf(s, level) + buttons(f, s.buttons);
       if (inner === null) return "";
       first = false;
-      return wrap(s.id, inner);
+      return wrap(s.id, inner, "", (band = !band) ? "" : "band");
     })
     .join("");
   if (sells) return shell(f, { ...seoOf(page, "Plans"), jsonLd: faqLd(f, page.sections) }, main);
-  const free = wrap("free", `<h1>${FREE_NOW.title}</h1><p class="lead">${FREE_NOW.words}</p><div class="btns"><a class="btn main" href="${e(startHref(f))}">Open the lessons</a></div>`);
+  const free = wrap("free", `<h1>${FREE_NOW.title}</h1><p class="lead">${FREE_NOW.words}</p><div class="btns">${openLearn(f)}</div>`);
   return shell(f, { title: "Plans", description: FREE_NOW.words }, free + main);
 }
 

@@ -133,7 +133,7 @@ export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
     seo: { title: t("Plans"), description: t("What is free, and what a plan adds.") },
     referral: null,
     sections: [
-      section("plans", "Pick how long you want", { body: t("Prices include GST. A plan starts the moment it is paid for and ends by itself: nothing renews.") }),
+      section("plans", "Choose a plan", { body: t("Prices include GST. A plan starts the moment it is paid for and ends by itself: nothing renews.") }),
       section("compare", "What free covers, and what Plus adds", { items: COMPARE }),
       section("faq", "Before you pay", {
         items: [

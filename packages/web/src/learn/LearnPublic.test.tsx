@@ -144,7 +144,7 @@ describe("plans and pricing", () => {
     });
     at("/pricing");
     const { container } = renderLearn();
-    await h1("Pick how long you want");
+    await h1("Choose a plan");
     expect(screen.getByRole("region", { name: "Your plan" })).toHaveTextContent("Until 1 Mar 2027");
     expect(screen.getByText("₹1,999")).toBeInTheDocument();
     expect(screen.queryByText("₹99")).toBeNull();

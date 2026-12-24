@@ -246,6 +246,19 @@ Dhaancha TUF-STUDY-DEC §5, §8 aur §13 jaisa; shabd, rang aur drawing hamare. 
 - **Console Moderation:** upar char tab (Discussion, Interview write-ups, Success stories, Peer solutions), Discussion ke andar Reported / Held / All /
   Muted. Home par report ho to `Banner` (warning) aur "Open Moderation". Learn settings me leaderboard ya discussion chalu karte waqt pehle poochta hai; band karte waqt nahi.
 
+### 8d. Bahar ke pages (landing, blog, pricing, hall of fame, legal; 24 Dec 2026)
+
+Server ka HTML (`api/src/public-html.ts`), bina script. Rang `public-style.ts` me, yahin ke tokens se (test pakadta hai); font wahi
+woff2 files (`public-fonts.ts`, `/site/-/fonts/…`), saath me same chaudai ka stand-in, isliye kuch khisakta nahi.
+
+- **Hero:** 900 px se do column; daayein asli dry run (`public-scene.ts`): program ke apne kadam se bana, ek baar chalta (5 s se kam),
+  aakhri kadam par rukta. Reduced motion par seedha aakhri kadam. Lit line `--marker-soft` + 3 px `--marker`.
+- **Cards:** 12 column me har row poori bharti (`widths`), icon side bar wala, poora card ek link, heading par underline nahi.
+- **Sections:** ek chhod kar ek alag zameen; ant ka hissa logo ke neele par, sunehra tick. Landing ke header/footer me plans, referral,
+  hall of fame kabhi nahi; staff chahe to button de.
+- **Bikri na ho:** Plans par sirf "sab khula free hai" + ek button; referral par koi vaada nahi. Khaali blog par sirf ek button.
+- Lambai `em` me, `ch` nahi (`ch` font ke saath badalta hai).
+
 ### 8a. Learn launch ke components (29 Nov 2026, PLAN P01; owner ki haan O23 baaki)
 
 Mock me `#problem`, `#editorial`, `#lesson`, `#apt-set`, `#checkpoint`, `#adm-content`, `#adm-content-item`; shots
