@@ -154,6 +154,9 @@ describe("what was understood", () => {
     await userEvent.click(within(days).getByRole("checkbox", { name: "Sunday" }));
     expect(days).not.toHaveTextContent("Not said");
 
+    // The company it read joins those the learner aims for: the plan takes its company problems from there.
+    expect(screen.getByRole("checkbox", { name: "Infosys" })).toBeChecked();
+    api.routes[`PUT ${S}/companies/infosys/target`] = () => ({ body: { ok: true } });
     let made = false;
     api.routes[`PUT ${S}/planner/draft`] = () => ({ body: { id: "d1", savedAt: "2026-10-27T06:30:00Z", best: null } });
     api.routes[`POST ${S}/planner`] = () => ((made = true), { status: 201, body: { plan: DASHBOARD } });
@@ -162,6 +165,20 @@ describe("what was understood", () => {
     expect(await screen.findByRole("heading", { level: 2, name: "Overall progress" })).toBeInTheDocument();
     expect(sent("PUT", "/planner/draft")).toEqual([{ step: "review", draft: { ...DRAFT, offDays: [0] } }]);
     expect(sent("POST", "/planner")).toEqual([{ draft: "d1" }]);
+    expect(sent("PUT", "/companies/infosys/target")).toEqual([{ on: true }]);
+  });
+
+  it("leaves out a company unticked, and says so when one could not be added", async () => {
+    api.routes[`POST ${S}/planner/ask`] = () => ({ body: { ...GOT, companies: [...GOT.companies, { slug: "wipro", name: "Wipro" }] } });
+    await understood();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Infosys" }));
+    api.routes[`PUT ${S}/companies/wipro/target`] = () => ({ status: 400, body: { error: "invalid", message: "Ten at most" } });
+    api.routes[`PUT ${S}/planner/draft`] = () => ({ body: { id: "d1", savedAt: "2026-10-27T06:30:00Z", best: null } });
+    api.routes[`POST ${S}/planner`] = () => ({ status: 201, body: { plan: DASHBOARD } });
+    await userEvent.click(screen.getByRole("button", { name: "Create my plan" }));
+    expect(await screen.findByText(/Wipro could not be added to the companies you aim for/)).toBeInTheDocument();
+    await waitFor(() => expect(sent("POST", "/planner")).toEqual([{ draft: "d1" }]));
+    expect(sent("PUT", "/companies/infosys/target")).toEqual([]);
   });
 
   it("is honest when the time is too short, with the ways out", async () => {

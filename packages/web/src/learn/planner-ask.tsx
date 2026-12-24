@@ -444,25 +444,52 @@ function Check({ setup, text, picks, start, back }: { readonly setup: PlannerSet
     set({ subjects: setup.subjects.flatMap((s) => next.filter((p) => p.subject === s.id)) }, "subjects", "level");
   };
 
+  const [leftOut, setLeftOut] = useState<readonly string[]>([]);
   const save = async () => {
     const answer = await new PlannerApi(client).saveDraft("review", draft);
     queryClient.setQueryData<DraftState>(learnKey(site, "planner", "draft", token), { allowed: true, best: answer.best, draft: { id: answer.id, step: "review", draft, savedAt: answer.savedAt } });
     return answer.id;
+  };
+  /** The companies ticked join those the learner aims for: a plan takes its company problems from there. Returns what to say of those that could not be added. */
+  const aim = async () => {
+    const missed: string[] = [];
+    for (const c of setup.companies ? got.companies.filter((x) => !leftOut.includes(x.slug)) : []) {
+      try {
+        await client.setTarget(c.slug, true);
+      } catch {
+        missed.push(c.name);
+      }
+    }
+    return missed.length === 0 ? "" : `${missed.join(", ")} could not be added to the companies you aim for. You can add them in Companies.`;
   };
   const wait = () => {
     writeKept(site, { text, picks, got, draft, open });
     go(`signin?next=${encodeURIComponent("plan/ask")}`);
   };
   const create = useMutation({
-    mutationFn: async () => new PlannerApi(client).create(await save()),
-    onSuccess: async () => {
+    mutationFn: async () => {
+      const missed = await aim();
+      await new PlannerApi(client).create(await save());
+      return missed;
+    },
+    onSuccess: async (missed) => {
       queryClient.setQueryData<DraftState>(learnKey(site, "planner", "draft", token), { allowed: true, best: null, draft: null });
       await refresh();
       go("plan");
-      notify({ tone: "ok", text: "Your plan is made. Day 1 is today." });
+      notify(missed === "" ? { tone: "ok", text: "Your plan is made. Day 1 is today." } : { tone: "info", text: `Your plan is made. ${missed}` });
     },
   });
-  const steps = useMutation({ mutationFn: save, onSuccess: () => go("plan/new") });
+  const steps = useMutation({
+    mutationFn: async () => {
+      const missed = await aim();
+      await save();
+      return missed;
+    },
+    onSuccess: (missed) => {
+      go("plan/new");
+      if (missed !== "") notify({ tone: "info", text: missed });
+    },
+  });
 
   const ready = dateOk(draft.deadline, now) && draft.subjects.length > 0;
   const busy = create.isPending || steps.isPending;
@@ -582,8 +609,22 @@ function Check({ setup, text, picks, start, back }: { readonly setup: PlannerSet
           )}
           {got.companies.length === 0 ? null : (
             <Row label="Companies" ask={null}>
-              <span>{got.companies.map((c) => c.name).join(", ")}</span>
-              <span className="ln-faint">The plan does not choose problems by company. Practice lists the problems each one asks.</span>
+              {setup.companies ? (
+                <>
+                  {got.companies.map((c) => (
+                    <label key={c.slug} className="pa-subject">
+                      <input type="checkbox" checked={!leftOut.includes(c.slug)} onChange={(e) => setLeftOut(e.target.checked ? leftOut.filter((x) => x !== c.slug) : [...leftOut, c.slug])} />
+                      {c.name}
+                    </label>
+                  ))}
+                  <span className="ln-faint">The last part of your plan takes in problems asked there, where the time allows. The preview does not count them.</span>
+                </>
+              ) : (
+                <>
+                  <span>{got.companies.map((c) => c.name).join(", ")}</span>
+                  <span className="ln-faint">The plan does not choose problems by company. Practice lists the problems each one asks.</span>
+                </>
+              )}
             </Row>
           )}
           {setup.note === "" ? null : <p className="ln-faint pa-note">{setup.note}</p>}

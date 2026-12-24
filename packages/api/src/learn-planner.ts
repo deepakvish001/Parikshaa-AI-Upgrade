@@ -443,9 +443,9 @@ export class LearnPlanner implements LaneService {
 
   /** The plan page's preview, open to a visitor too: when the draft would end, and the sections it covers without what is taken out. */
   async preview(site: PracticeSite, learner: Learner | null, draft: PlanDraft, textLang?: TextLanguage): Promise<PlanPreview> {
-    const subjects = await this.#subjects(site, learner, draft, textLang);
+    const [config, subjects] = await Promise.all([this.config(site.orgId), this.#subjects(site, learner, draft, textLang)]);
     return {
-      estimate: this.#planOf(draft, subjects).estimate,
+      estimate: this.#planOf(draft, config, subjects, []).estimate,
       subjects: subjects.map(({ view: v }) => ({ id: v.id, name: v.name, level: v.level, minutes: v.minutes, done: v.done, sections: v.sections.map((s) => ({ title: s.title, minutes: s.minutes })) })),
     };
   }
