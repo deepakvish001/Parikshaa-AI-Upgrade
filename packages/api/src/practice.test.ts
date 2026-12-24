@@ -217,16 +217,14 @@ describe("learner accounts", () => {
     expect((await call("GET", owner, "/practice/nit-practice/me")).statusCode).toBe(401);
   });
 
-  it("can delete their account: sign-in ends, and they leave the leaderboard", async () => {
+  it("can delete their account: sign-in ends, and what they solved still counts", async () => {
     const mcq = await publish("mcq");
     const token = await signUp();
     await submit(token, mcq.slug, "1");
-    expect((await call("GET", null, "/practice/nit-practice/leaderboard")).json().leaders).toHaveLength(1);
 
     expect((await call("DELETE", token, "/practice/nit-practice/me")).statusCode).toBe(200);
     expect((await call("GET", token, "/practice/nit-practice/me")).statusCode).toBe(401);
     expect((await call("POST", null, "/practice/nit-practice/signin", { email: "asha@example.com", password: LEARNER_PASSWORD })).statusCode).toBe(401);
-    expect((await call("GET", null, "/practice/nit-practice/leaderboard")).json().leaders).toEqual([]);
     // Their submission still counts toward the problem's numbers.
     expect((await call("GET", null, "/practice/nit-practice/problems")).json().problems[0]).toMatchObject({ solvedBy: 1, acceptance: 1 });
     // The address is free again.
@@ -314,7 +312,7 @@ describe("solving", () => {
     expect((await call("GET", token, `/practice/nit-practice/problems/${sum.slug}`)).json().editorial).toBe("Python integers do not overflow.");
   });
 
-  it("adds up to progress, a streak and a rank", async () => {
+  it("adds up to progress and a streak, and names nobody on a board", async () => {
     const ravi = await signUp("ravi@example.com", "Ravi");
     // One quiz question right keeps a day here (five by default: learn-badges.test.ts).
     expect((await call("PUT", owner, "/practice-admin/engagement/rules", { rules: { lesson: true, revision: true, quizRight: 1, lateDayOff: true, minAccountDays: 14, addressKeepDays: 30, rewardsNote: "" }, version: 0 })).statusCode).toBe(200);
@@ -328,7 +326,7 @@ describe("solving", () => {
       available: { easy: 1, medium: 1, hard: 0, total: 2 },
       streak: 1,
       activeDays: 1,
-      rank: 2,
+      rank: null,
       recent: [{ slug: mcq.slug }],
     });
     // By subject (TP1 #27): the multiple choice apart from the code.
@@ -341,13 +339,11 @@ describe("solving", () => {
     expect((await call("GET", null, "/practice/nit-practice/problems")).json().problems[0]).toMatchObject({ solvedBy: 2, acceptance: 1, status: null });
     expect((await call("GET", token, "/practice/nit-practice/problems")).json().problems.map((p: { status: string }) => p.status)).toEqual(["solved", null]);
 
-    const board = (await call("GET", token, "/practice/nit-practice/leaderboard")).json().leaders;
-    expect(board).toEqual([
-      // No title until a rated contest; no username until a public profile.
-      { rank: 1, name: "Ravi", title: null, username: null, solved: 2, you: false },
-      { rank: 2, name: "Asha", title: null, username: null, solved: 1, you: true },
-    ]);
-    expect(JSON.stringify(board)).not.toContain("@example.com");
+    // The boards that listed everyone's name are closed: signed in or not (TP2-PLAN.md §8.4).
+    for (const who of [null, token]) {
+      for (const board of ["leaderboard", "coins/leaders"]) expect((await call("GET", who, `/practice/nit-practice/${board}`)).json()).toEqual({ leaders: [], closed: true });
+      expect((await call("GET", who, "/practice/nit-practice/rating")).json()).toMatchObject({ board: [], closed: true });
+    }
   });
 });
 
@@ -411,12 +407,28 @@ describe("contests", () => {
       ["B", sum.slug, "solved"],
     ]);
     expect(view.scoreboard.map((r: { rank: number; name: string; solved: number; you: boolean }) => [r.rank, r.name, r.solved, r.you])).toEqual([
-      [1, "Asha", 2, true],
-      [2, "Ravi", 1, false],
+      [1, "You", 2, true],
+      [2, "Learner", 1, false],
     ]);
     expect(view.scoreboard[0].problems[0].wrong).toBe(4);
     // 4 wrong tries on A at 20 minutes each, plus about ten minutes to each solve.
     expect(view.scoreboard[0].penalty).toBeGreaterThanOrEqual(80 + 20);
+    // A name is on the board only for a public profile, and then it is the username.
+    expect((await call("PUT", ravi, "/practice/nit-practice/profile", { username: "ravi-k", public: true })).statusCode).toBe(200);
+    await submit(ravi, mcq.slug, "1", { contest: weekly.slug });
+    expect((await call("GET", null, `/practice/nit-practice/contests/${weekly.slug}`)).json().scoreboard.map((r: { name: string; username: string | null }) => [r.name, r.username])).toEqual([
+      ["Learner", null],
+      ["ravi-k", "ravi-k"],
+    ]);
+
+    // The published problem, opened from the list while the contest runs: no way round its editorial, nor its discussion.
+    const meena = await signUp("meena@example.com", "Meena");
+    for (let i = 0; i < 3; i++) await submit(meena, mcq.slug, "2");
+    expect((await call("GET", meena, `/practice/nit-practice/problems/${mcq.slug}`)).json()).toMatchObject({ editorial: null, editorialLocked: true });
+    for (const [method, body] of [["GET", undefined], ["POST", { body: "It is the second one." }]] as const) {
+      const talk = await call(method, meena, `/practice/nit-practice/problems/${mcq.slug}/comments`, body);
+      expect([talk.statusCode, talk.json().error]).toEqual([403, "in_live_contest"]);
+    }
     const mine = (await call("GET", asha, `/practice/nit-practice/problems/${mcq.slug}/submissions?contest=${weekly.slug}`)).json().submissions;
     expect(mine.every((s: { inContest: boolean }) => s.inContest)).toBe(true);
   });
@@ -546,7 +558,7 @@ describe("a site past 2000 problems (staging, 3 Dec 2026: 2,839 problems)", () =
     expect((await submit(token, late.slug, "1")).json().status).toBe("passed");
     const progress = (await call("GET", token, "/practice/nit-practice/progress")).json();
     expect(progress).toMatchObject({ solved: { easy: 1, total: 1 }, available: { easy: 2100, medium: 1, total: 2101 }, recent: [{ slug: late.slug }] });
-    expect((await call("POST", token, `/practice/nit-practice/problems/${late.slug}/comments`, { body: "Why that?" })).statusCode).toBe(201);
+    expect((await call("POST", owner, "/practice-admin/comments", { problemSlug: late.slug, body: "Look at the last line." })).statusCode).toBe(201);
     expect((await call("GET", owner, "/practice-admin/comments")).json().comments).toEqual([expect.objectContaining({ problemSlug: late.slug, problemTitle: "The last question" })]);
     const similar = await call("GET", owner, `/practice-admin/problems/${sum.id}/similarity`);
     expect(similar.statusCode, similar.payload).toBe(200);
@@ -574,15 +586,15 @@ describe("discussion", () => {
 
     const read = async () => (await call("GET", null, `/practice/nit-practice/problems/${mcq.slug}/comments`)).json().comments;
     expect((await read()).map((c: { authorName: string; fromStaff: boolean }) => [c.authorName, c.fromStaff])).toEqual([
-      ["Asha", false],
-      ["Ravi Kumar", true],
+      ["Learner", false],
+      ["NIT Practice team", true],
     ]);
 
     expect((await call("PUT", viewer, `/practice-admin/comments/${mine.json().id}`, { hidden: true })).statusCode).toBe(403);
     expect((await call("PUT", owner, `/practice-admin/comments/${mine.json().id}`, { hidden: true })).statusCode).toBe(200);
-    expect((await read()).map((c: { authorName: string }) => c.authorName)).toEqual(["Ravi Kumar"]);
+    expect((await read()).map((c: { authorName: string }) => c.authorName)).toEqual(["NIT Practice team"]);
     const staffView = (await call("GET", owner, "/practice-admin/comments")).json().comments;
-    expect(staffView.find((c: { id: string }) => c.id === mine.json().id)).toMatchObject({ hidden: true, problemSlug: mcq.slug });
+    expect(staffView.find((c: { id: string }) => c.id === mine.json().id)).toMatchObject({ hidden: true, problemSlug: mcq.slug, authorName: "Asha" });
     // Another organisation sees none of it.
     expect((await call("GET", otherOwner, "/practice-admin/comments")).json().comments).toEqual([]);
   });

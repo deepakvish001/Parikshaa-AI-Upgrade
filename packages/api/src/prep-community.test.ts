@@ -412,17 +412,17 @@ describe("ratings", () => {
     expect((await ok("GET", asha, `${S}/rating`)).board).toEqual([]);
     clock = start + 2 * 3_600_000;
     const rated = await ok("GET", asha, `${S}/rating`);
-    expect(rated.board.map((r: { name: string }) => r.name)).toEqual(["Asha", "Ravi", "Meena"]);
-    expect(rated.board[0].rating).toBeGreaterThan(1500);
-    expect(rated.board[2].rating).toBeLessThan(1500);
+    // Each learner's own rating; the table of everyone's is closed.
+    expect(rated).toMatchObject({ board: [], closed: true });
+    expect(rated.me.rating).toBeGreaterThan(1500);
+    expect((await ok("GET", meena, `${S}/rating`)).me.rating).toBeLessThan(1500);
     expect(rated.me).toMatchObject({ contests: 1, history: [{ contest: "Weekly 1", rank: 1, field: 3, before: 1500 }] });
     const earned = rated.me.achievements.filter((a: { earned: boolean }) => a.earned).map((a: { id: string }) => a.id);
     expect(earned).toEqual(expect.arrayContaining(["first_solve", "first_contest", "podium"]));
     expect(earned).not.toContain("solved_10");
 
     const again = await ok("GET", null, `${S}/rating`);
-    expect(again.board).toEqual(rated.board.map((r: object) => ({ ...r, you: false })));
-    expect(again.me).toBeNull();
+    expect(again).toEqual({ board: [], closed: true, me: null });
 
     // The top ten who solved something get coins for their rank, once.
     const rankCoins = async (token: string) =>
@@ -433,17 +433,17 @@ describe("ratings", () => {
     await ok("GET", ravi, `${S}/rating`);
     expect(await rankCoins(asha)).toEqual([100]);
 
-    // The title goes with the name: on the scoreboard, the leaderboard, the coin board and in discussion.
-    const titleOfAsha = rated.board[0].title as string;
+    // Nobody else reads a name or a title, until its learner makes their profile public: then the username, with the title.
+    const titleOfAsha = rated.me.title as string;
     expect(titleOfAsha).not.toBe("Unrated");
-    const board = (await ok("GET", null, `${S}/contests/${contest.slug}`)).scoreboard as { name: string; title: string | null; username: string | null }[];
-    expect(board.find((r) => r.name === "Asha")).toMatchObject({ title: titleOfAsha, username: null });
-    expect(((await ok("GET", null, `${S}/leaderboard`)).leaders as { name: string; title: string | null }[]).find((r) => r.name === "Asha")!.title).toBe(titleOfAsha);
-    expect(((await ok("GET", null, `${S}/coins/leaders`)).leaders as { name: string; title: string | null }[]).find((r) => r.name === "Asha")!.title).toBe(titleOfAsha);
+    const board = async () => (await ok("GET", null, `${S}/contests/${contest.slug}`)).scoreboard as { name: string; title: string | null; username: string | null }[];
+    expect((await board()).map((r) => [r.name, r.title, r.username])).toEqual([["Learner", null, null], ["Learner", null, null], ["Learner", null, null]]);
     await ok("PUT", asha, `${S}/profile`, { username: "asha", public: true }, 200);
-    const posted = await ok("POST", asha, `${S}/problems/${problems[0]!.slug}/comments`, { body: "Merge sort keeps ties in order." });
-    expect(posted).toMatchObject({ title: titleOfAsha, username: "asha" });
-    expect((await ok("GET", null, `${S}/problems/${problems[0]!.slug}/comments`)).comments[0]).toMatchObject({ authorName: "Asha", title: titleOfAsha, username: "asha" });
+    clock += 6_000;
+    expect((await board())[0]).toMatchObject({ name: "asha", title: titleOfAsha, username: "asha" });
+    // Not on what they write in a discussion: nobody asked them there.
+    expect(await ok("POST", asha, `${S}/problems/${problems[0]!.slug}/comments`, { body: "Merge sort keeps ties in order." })).toMatchObject({ authorName: "Learner", title: null, username: null });
+    expect((await ok("GET", null, `${S}/problems/${problems[0]!.slug}/comments`)).comments[0]).toMatchObject({ authorName: "Learner", title: null, username: null });
   });
 
   it("moves ratings by rank against expectation, summing to about nothing", () => {

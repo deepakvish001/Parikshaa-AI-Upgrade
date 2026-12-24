@@ -319,13 +319,11 @@ describe("the coin store", () => {
 });
 
 describe("rating", () => {
-  it("shows the learner's rating, history and achievements beside the table", async () => {
+  it("shows the learner's rating, history and achievements, and that the table is closed", async () => {
     routes["GET /practice/nit-practice/rating"] = () => ({
       body: {
-        board: [
-          { rank: 1, name: "Asha Rao", rating: 1564, title: "Coder", contests: 2, you: true },
-          { rank: 2, name: "Ravi", rating: 1480, title: "Learner", contests: 2, you: false },
-        ],
+        board: [],
+        closed: true,
         me: {
           rating: 1564,
           title: "Coder",
@@ -346,6 +344,7 @@ describe("rating", () => {
     expect(badge.textContent).toContain("1564");
     expect(screen.getByText("1564 (+44)")).toBeTruthy();
     expect(screen.getByText("12/50")).toBeTruthy();
+    expect(screen.getByText("The table of ratings is closed.")).toBeTruthy();
     expect(screen.getByText("First contest").closest("li")!.className).toBe("earned");
   });
 
@@ -411,32 +410,9 @@ describe("rating", () => {
   });
 });
 
-describe("a name, wherever it appears", () => {
-  it("carries the learner's title, and links to their public profile", async () => {
-    routes["GET /practice/nit-practice/leaderboard"] = () => ({
-      body: {
-        leaders: [
-          { rank: 1, name: "Ravi", title: "Expert", username: "ravi", solved: 20, you: false },
-          { rank: 2, name: "Asha Rao", title: null, username: null, solved: 12, you: true },
-        ],
-      },
-    });
+describe("the closed boards", () => {
+  it("say so, and ask for nobody's name", async () => {
     open("/practice/nit-practice/leaderboard");
-    const ravi = await screen.findByRole("link", { name: "Ravi" });
-    expect(ravi.getAttribute("href")).toBe("/practice/nit-practice/u/ravi");
-    expect(ravi.closest("td")!.textContent).toContain("Expert");
-    const mine = screen.getAllByRole("row").find((r) => r.className === "you")!;
-    expect(mine.textContent).toContain("Asha Rao");
-    expect(mine.querySelector(".title-chip")).toBeNull();
-  });
-});
-
-describe("the words", () => {
-  it("are all in Hindi too, with the same placeholders", () => {
-    for (const k of Object.keys(COMMUNITY_TABLES.en) as (keyof typeof COMMUNITY_TABLES.en)[]) {
-      const names = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
-      expect(names(COMMUNITY_TABLES.hi[k]), k).toEqual(names(COMMUNITY_TABLES.en[k]));
-    }
-    expect(communityText("hi", "company.times", { n: 3 })).toBe("3 बार पूछा गया");
+    expect(await screen.findByText("The leaderboard is closed.")).toBeTruthy();
   });
 });

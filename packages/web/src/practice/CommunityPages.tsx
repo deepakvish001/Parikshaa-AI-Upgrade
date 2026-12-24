@@ -642,7 +642,7 @@ export function RatingPage({ client, nav, learner, site }: Context) {
   const rating = useQuery({ queryKey: key(site, "rating", learner?.id ?? null), queryFn: () => client.rating() });
   if (rating.isPending) return <Loading />;
   if (rating.isError) return <Failed error={rating.error} />;
-  const { board, me } = rating.data;
+  const { me } = rating.data;
   return (
     <div className="prep-page">
       <header className="prep-head">
@@ -709,22 +709,7 @@ export function RatingPage({ client, nav, learner, site }: Context) {
         </div>
         <section className="card">
           <h2>{c("rating.board")}</h2>
-          {board.length === 0 ? (
-            <p className="notice">{c("rating.none")}</p>
-          ) : (
-            <ol className="coin-leaders">
-              {board.map((r) => (
-                <li key={r.rank} className={r.you ? "you" : undefined}>
-                  <span className="rank">{r.rank}</span>
-                  <span>{r.name}</span>
-                  <span className="notice">
-                    {r.title} · {c("rating.contests", { n: r.contests })}
-                  </span>
-                  <strong>{r.rating}</strong>
-                </li>
-              ))}
-            </ol>
-          )}
+          <p className="notice">The table of ratings is closed.</p>
         </section>
       </div>
     </div>

@@ -137,7 +137,8 @@ const storeView = z.object({
 });
 const achievement = z.object({ id: z.string(), have: z.number(), need: z.number(), earned: z.boolean() });
 const ratingView = z.object({
-  board: z.array(z.object({ rank: z.number(), name: z.string(), rating: z.number(), title: z.string(), contests: z.number(), you: z.boolean() })).readonly(),
+  board: z.array(z.object({ rank: z.number(), name: z.string(), rating: z.number(), title: z.string(), contests: z.number(), you: z.boolean() })).readonly().describe("Closed: always empty."),
+  closed: z.boolean(),
   me: z
     .object({
       rating: z.number().nullable().describe("Null until a first rated contest."),
@@ -503,8 +504,8 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
     {
       schema: {
         tags: PREP,
-        summary: "Contest ratings, and mine: history, title, achievements",
-        description: "Elo from contests, from 1500. A contest is rated once, when it has ended.",
+        summary: "My contest rating: history, title, achievements",
+        description: "Elo from contests, from 1500. A contest is rated once, when it has ended. The table of every learner's rating is closed (`board` is empty).",
         security: OPEN,
         params: siteParams,
         response: { 200: ratingView, ...refusals },

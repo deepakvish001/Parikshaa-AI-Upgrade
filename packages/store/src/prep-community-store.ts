@@ -807,6 +807,19 @@ export class PrepCommunityStore {
     );
   }
 
+  /** The rating each of these learners stands at now, for those who have one. */
+  async latestRatings(orgId: OrgId, learnerIds: readonly string[]): Promise<ReadonlyMap<string, number>> {
+    if (learnerIds.length === 0) return new Map();
+    return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
+      const rows = await tx.query<{ learner_id: string; after: number }>(
+        `SELECT DISTINCT ON (learner_id) learner_id, after FROM prep_ratings
+          WHERE org_id = $1 AND learner_id = ANY($2::text[]) ORDER BY learner_id, rated_at DESC, contest_id`,
+        [orgId, [...learnerIds]],
+      );
+      return new Map(rows.map((r) => [r.learner_id, Number(r.after)]));
+    });
+  }
+
   /** Record a contest's rating changes, once: a second call finds it rated and changes nothing. */
   async rate(orgId: OrgId, contestId: string, changes: readonly Omit<Rating, "contestId" | "ratedAt">[], at: Date): Promise<boolean> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {

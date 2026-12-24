@@ -1486,12 +1486,6 @@ export class PrepService {
     this.#people = people;
   }
 
-  async coinLeaders(site: PracticeSite, learner: Learner | null) {
-    const rows = await this.#store.coinLeaders(site.orgId, 100);
-    const people = await this.#people(site.orgId, rows.map((r) => r.learnerId));
-    return rows.map((r, i) => ({ rank: i + 1, name: r.name, title: people.get(r.learnerId)?.title ?? null, username: people.get(r.learnerId)?.username ?? null, coins: r.coins, you: learner !== null && r.learnerId === learner.id }));
-  }
-
   // --- staff: content ---------------------------------------------------------------------------------------
 
   async staffTracks(orgId: OrgId) {
@@ -1598,13 +1592,14 @@ export class PrepService {
     if (share === null) throw new PracticeError("not_found", "No such shared solution");
     const [[problem], author, people] = await Promise.all([
       this.#practice.problemsByIds(practiceStaff(site.orgId), [share.problemId]),
-      this.#practice.learnerById(site.orgId, share.learnerId),
+      share.listed ? null : this.#practice.learnerById(site.orgId, share.learnerId),
       share.listed ? this.#people(site.orgId, [share.learnerId]) : null,
     ]);
     return {
       problem: problem === undefined || !problem.published ? null : { slug: problem.slug, title: problem.title },
-      // A listed (peer) solution names its author as the peer list does: the public username, else the name (TP1 L4a).
-      author: people?.get(share.learnerId)?.username ?? author?.name ?? "A learner",
+      // A listed (peer) solution names its author as the peer list does: the public username, else "Learner". One that is only
+      // a link has the name of the learner who sent it.
+      author: people === null ? (author?.name ?? "A learner") : (people.get(share.learnerId)?.username ?? "Learner"),
       language: share.language,
       source: share.source,
       createdAt: share.createdAt,

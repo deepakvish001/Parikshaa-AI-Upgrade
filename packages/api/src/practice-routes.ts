@@ -571,15 +571,15 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
     {
       schema: {
         tags: PRACTICE,
-        summary: "Learners by problems solved",
+        summary: "Learners by problems solved: closed, always empty",
         security: OPEN,
         params: siteParams,
-        response: { 200: z.object({ leaders: z.array(z.object({ rank: z.number(), name: z.string(), ...person, solved: z.number(), you: z.boolean() })).readonly() }), ...refusals },
+        response: { 200: z.object({ leaders: z.array(z.object({ rank: z.number(), name: z.string(), ...person, solved: z.number(), you: z.boolean() })).readonly(), closed: z.boolean() }), ...refusals },
       },
     },
     async (request, reply) => {
-      const site = await siteOf(request);
-      return reply.send({ leaders: await practice.leaderboard(site, await maybeLearner(site, request)) });
+      await siteOf(request);
+      return reply.send({ leaders: [], closed: true });
     },
   );
 

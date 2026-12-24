@@ -479,7 +479,8 @@ export function scoreboard(contest: Contest, submissions: readonly (Submission &
       problems: cells,
     };
   });
-  rows.sort((a, b) => b.solved - a.solved || a.penalty - b.penalty || a.name.localeCompare(b.name));
+  // Equal results are listed by id, not by name: most rows show no name (`#board`), and their place would tell its first letters.
+  rows.sort((a, b) => b.solved - a.solved || a.penalty - b.penalty || (a.learnerId < b.learnerId ? -1 : 1));
   let rank = 0;
   return rows.map((row, i) => {
     const previous = rows[i - 1];
@@ -488,7 +489,7 @@ export function scoreboard(contest: Contest, submissions: readonly (Submission &
   });
 }
 
-/** Shown beside a learner's name wherever it appears: their title, and their public profile's username. */
+/** What another learner may see of one: their public profile's username and title. Both null unless they made it public. Never the account's name. */
 export interface Person {
   readonly title: string | null;
   readonly username: string | null;
@@ -510,6 +511,8 @@ export class PracticeService {
   /** Whether learners' code can run: the queue has a runner for contest and practice, not only content's. */
   readonly #judging: boolean;
   readonly #boards = new Map<string, { readonly key: string; readonly at: number; readonly board: (ScoreboardRow & Person)[] }>();
+  /** Every contest of a site, kept for a few seconds (`contestLocked`). */
+  readonly #contestTimes = new Map<OrgId, { readonly at: number; readonly contests: Promise<readonly Contest[]> }>();
   #people: People = async () => new Map();
   #streaks: ((orgId: OrgId, learnerId: string) => Promise<{ readonly current: number; readonly longest: number }>) | undefined;
   #companies: ProblemCompanies = async () => new Map();
@@ -661,6 +664,32 @@ export class PracticeService {
     }
   }
 
+  /**
+   * Whether a contest that includes the problem is running now, a practice one or a proctored one made from it: the one
+   * rule for what would help in it (hints, doubts, similar problems, other learners' solutions, the editorial, the
+   * discussion), whichever page the problem was opened from. The practice contests are kept 5 s, as the proctored ones
+   * are (contest-wiring.ts). When either cannot be read, it is locked.
+   */
+  async contestLocked(orgId: OrgId, problemId: string): Promise<boolean> {
+    const now = this.#now();
+    let kept = this.#contestTimes.get(orgId);
+    if (kept === undefined || Math.abs(now - kept.at) >= BOARD_KEEP_MS) {
+      kept = { at: now, contests: this.#store.contests(practiceStaff(orgId)) };
+      const mine = kept;
+      if (this.#contestTimes.size > 100) this.#contestTimes.clear();
+      this.#contestTimes.set(orgId, mine);
+      mine.contests.catch(() => {
+        if (this.#contestTimes.get(orgId) === mine) this.#contestTimes.delete(orgId);
+      });
+    }
+    try {
+      const [contests, live] = await Promise.all([kept.contests, this.liveContestProblems?.(orgId) ?? null]);
+      return (live?.has(problemId) ?? false) || contests.some((c) => c.problemIds.includes(problemId) && stateOf(c, now) === "running");
+    } catch {
+      return true;
+    }
+  }
+
   async deleteAccount(learner: Learner): Promise<void> {
     await this.#store.eraseLearner(learner.orgId, learner.id);
     await this.erasedLearner?.(learner.orgId, learner.id).catch(() => undefined);
@@ -803,7 +832,7 @@ export class PracticeService {
   /**
    * A problem as a learner opened it, with what its locks need: found as `#find` finds it (with its extras), in the
    * reading language asked for; the contest it was opened from and whether that runs; `closed` while ANY contest that
-   * includes it runs, opened from it or not (the tutor's rule, sahayak.ts `#problem`, so the problem page is no way
+   * includes it runs (`contestLocked`), opened from it or not (the tutor's rule, sahayak.ts `#problem`, so the problem page is no way
    * round it); the editorial's lock; and its extras in that language, their hints as the site serves them (its tutor
    * switch; a problem published before 0100 has its one authored hint).
    */
@@ -812,10 +841,10 @@ export class PracticeService {
     const localized = want === undefined ? null : localizeProblem(found.problem, want);
     const problem = localized?.value ?? found.problem;
     const contest = found.contest;
-    const [mine, inContest, hintsOn] = await Promise.all([this.#mine(site, learner, problem), this.#inRunningContest(site, problem), this.#hintsOn(site)]);
+    const [mine, inContest, hintsOn] = await Promise.all([this.#mine(site, learner, problem), this.contestLocked(site.orgId, problem.id), this.#hintsOn(site)]);
     const running = this.#running(contest);
     const closed = running || inContest;
-    const editorialOpen = this.#editorialOpen(problem, contest, mine);
+    const editorialOpen = this.#editorialOpen(problem, closed, mine);
     const own = problem.extras ?? EMPTY_PROBLEM_EXTRAS;
     // The author's hints are served only where tutor/hint would give them: the site's tutor switch on (`hintsOn`).
     const authored = own.hints.length > 0 ? own.hints : problem.hint.trim() !== "" ? [problem.hint] : [];
@@ -916,7 +945,7 @@ export class PracticeService {
    * Other learners' listed solutions of a problem, newest first (20 a page; `before`: the last one's `createdAt`): only
    * once the viewer's editorial is open (solved, or tried enough), never while a contest that includes it runs
    * (`editorial_locked`); a visitor who has not signed in has no editorial open. Shown under their public username,
-   * else their name; never their id. The site's switch (`peerSolutions`) is the routes'.
+   * else as "Learner"; never their account's name or id. The site's switch (`peerSolutions`) is the routes'.
    */
   async peerSolutions(
     site: PracticeSite,
@@ -988,13 +1017,13 @@ export class PracticeService {
     return view!;
   }
 
-  /** Listed solutions as learners see them: the author's public username, else their name. */
+  /** Listed solutions as learners see them: the author's public username, else "Learner". */
   async #peerViews(orgId: OrgId, rows: readonly PeerSolution[]): Promise<readonly PeerSolutionView[]> {
     const ids = [...new Set(rows.map((r) => r.learnerId))];
-    const [people, names] = await Promise.all([this.#people(orgId, ids), this.#store.learnerNames(orgId, ids)]);
+    const people = await this.#people(orgId, ids);
     return rows.map((r) => ({
       id: r.id,
-      author: people.get(r.learnerId)?.username ?? names.get(r.learnerId) ?? "A learner",
+      author: people.get(r.learnerId)?.username ?? "Learner",
       language: r.language,
       source: r.source,
       createdAt: r.createdAt,
@@ -1044,12 +1073,6 @@ export class PracticeService {
     return this.#store.submissions(practiceLearner(site.orgId, learner?.id ?? null), { problemId: problem.id, limit: 500 });
   }
 
-  /** Whether any contest that includes the problem is running now, whichever page it was opened from. */
-  async #inRunningContest(site: PracticeSite, problem: PracticeProblem): Promise<boolean> {
-    const now = this.#now();
-    return (await this.#store.contests(practiceStaff(site.orgId))).some((c) => c.problemIds.includes(problem.id) && stateOf(c, now) === "running");
-  }
-
   /** Whether the problem was opened from a contest that is running now. */
   #running(contest: Contest | null): boolean {
     return contest !== null && stateOf(contest, this.#now()) === "running";
@@ -1057,13 +1080,13 @@ export class PracticeService {
 
   /**
    * The editorial's lock, the one rule for its text and its dry runs (F2 §3.6, F2-A1): open once the learner has
-   * solved the problem, or failed it EDITORIAL_AFTER_FAILURES times, and never while a contest it was opened from
-   * runs (shut for everyone then). A problem with no editorial has nothing to open.
+   * solved the problem, or failed it EDITORIAL_AFTER_FAILURES times, and never while a contest that includes it runs
+   * (`closed`: shut for everyone then, wherever they opened it). A problem with no editorial has nothing to open.
    */
-  #editorialOpen(problem: PracticeProblem, contest: Contest | null, mine: readonly Submission[]): boolean {
+  #editorialOpen(problem: PracticeProblem, closed: boolean, mine: readonly Submission[]): boolean {
     const solved = mine.some((m) => m.status === "passed");
     const failures = mine.filter((m) => m.status !== "passed").length;
-    return !this.#running(contest) && problem.editorial.trim() !== "" && (solved || failures >= EDITORIAL_AFTER_FAILURES);
+    return !closed && problem.editorial.trim() !== "" && (solved || failures >= EDITORIAL_AFTER_FAILURES);
   }
 
   /**
@@ -1073,7 +1096,8 @@ export class PracticeService {
    */
   async visual(site: PracticeSite, slug: string, key: string, learner: Learner | null, options: { readonly contest?: string; readonly ifNoneMatch?: string } = {}): Promise<VisualAnswer> {
     const { problem, contest } = await this.#find(site, slug, options.contest);
-    if (!this.#editorialOpen(problem, contest, await this.#mine(site, learner, problem))) return { kind: "locked" };
+    const closed = this.#running(contest) || (await this.contestLocked(site.orgId, problem.id));
+    if (!this.#editorialOpen(problem, closed, await this.#mine(site, learner, problem))) return { kind: "locked" };
     const answer = await this.#visuals.answer(site.orgId, { kind: "problem", id: problem.id }, key, options.ifNoneMatch);
     if (answer === null) throw new PracticeError("not_found", "No such visual");
     return answer;
@@ -1348,7 +1372,7 @@ export class PracticeService {
 
   async progress(site: PracticeSite, learner: Learner): Promise<ProgressView> {
     const scope = practiceLearner(site.orgId, learner.id);
-    const [problems, progress, board] = await Promise.all([this.#store.problemBriefs(scope), this.#store.progress(scope), this.#store.leaderboard(site.orgId, 5000)]);
+    const [problems, progress] = await Promise.all([this.#store.problemBriefs(scope), this.#store.progress(scope)]);
     const bySlug = new Map(problems.map((p) => [p.id, p]));
     const count = (list: readonly ProblemBrief[]) => ({
       easy: list.filter((p) => p.difficulty === "easy").length,
@@ -1358,7 +1382,6 @@ export class PracticeService {
     });
     const solvedProblems = progress.solved.map((s) => bySlug.get(s.problemId)).filter((p): p is ProblemBrief => p !== undefined);
     const { current, longest } = (await this.#streaks?.(site.orgId, learner.id)) ?? streaks(progress.days, istDay(this.#now()));
-    const rank = board.findIndex((r) => r.learnerId === learner.id);
     const bySubject = Object.fromEntries(
       PROGRESS_SUBJECTS.map((subject) => [subject, { solved: count(solvedProblems.filter((p) => subjectOf(p) === subject)), available: count(problems.filter((p) => subjectOf(p) === subject)) }]),
     ) as unknown as ProgressView["bySubject"];
@@ -1377,14 +1400,9 @@ export class PracticeService {
           const p = bySlug.get(s.problemId);
           return p === undefined ? [] : [{ slug: p.slug, title: p.title, at: s.at }];
         }),
-      rank: rank < 0 ? null : rank + 1,
+      // Closed with the board it came from: kept in the answer for the older pages.
+      rank: null,
     };
-  }
-
-  async leaderboard(site: PracticeSite, learner: Learner | null) {
-    const rows = await this.#store.leaderboard(site.orgId, 100);
-    const people = await this.#people(site.orgId, rows.map((r) => r.learnerId));
-    return rows.map((r, i) => ({ rank: i + 1, name: r.name, ...(people.get(r.learnerId) ?? NOBODY), solved: r.solved, you: learner !== null && r.learnerId === learner.id }));
   }
 
   // --- contests ------------------------------------------------------------------------------------
@@ -1412,7 +1430,10 @@ export class PracticeService {
     if (kept !== undefined && kept.key === key && this.#now() - kept.at < BOARD_KEEP_MS) return kept.board;
     const rows = scoreboard(contest, await this.#store.contestSubmissions(site.orgId, contest.id));
     const people = await this.#people(site.orgId, rows.map((r) => r.learnerId));
-    const board = rows.map((r) => ({ ...r, ...(people.get(r.learnerId) ?? NOBODY) }));
+    const board = rows.map((r) => {
+      const person = people.get(r.learnerId) ?? NOBODY;
+      return { ...r, ...person, name: person.username ?? "Learner" };
+    });
     if (this.#boards.size > 100) this.#boards.clear();
     this.#boards.set(contest.id, { key, at: this.#now(), board });
     return board;
@@ -1448,22 +1469,31 @@ export class PracticeService {
           },
         ];
       }),
-      scoreboard: board.map(({ learnerId, ...row }) => ({ ...row, you: learner !== null && learnerId === learner.id })),
+      scoreboard: board.map(({ learnerId, ...row }) => {
+        const you = learner !== null && learnerId === learner.id;
+        return { ...row, name: you ? "You" : row.name, you };
+      }),
     };
   }
 
   // --- discussion ------------------------------------------------------------------------------------
 
+  /** Refuses while a contest that includes the problem runs: a thread would tell its answer. */
+  async #openToTalk(site: PracticeSite, problem: PracticeProblem): Promise<void> {
+    if (await this.contestLocked(site.orgId, problem.id)) throw new PracticeError("in_live_contest", "Discussion opens again when the contest ends.");
+  }
+
   async comments(site: PracticeSite, slug: string) {
     const { problem } = await this.#find(site, slug, undefined).catch(() => {
       throw new PracticeError("not_found", "No such problem");
     });
+    await this.#openToTalk(site, problem);
     const comments = await this.#store.comments(practiceLearner(site.orgId, null), problem.id);
-    const people = await this.#people(site.orgId, comments.flatMap((c) => (c.learnerId === null ? [] : [c.learnerId])));
-    return comments.map(({ id, authorName, learnerId, fromStaff, body, createdAt }) => ({
+    // A learner's name is never shown: nobody was asked when they wrote (docs/learn/launch/tp2/TP2-PLAN.md §8.4).
+    return comments.map(({ id, fromStaff, body, createdAt }) => ({
       id,
-      authorName,
-      ...((learnerId === null ? undefined : people.get(learnerId)) ?? NOBODY),
+      authorName: fromStaff ? `${site.title} team` : "Learner",
+      ...NOBODY,
       fromStaff,
       body,
       createdAt,
@@ -1474,10 +1504,10 @@ export class PracticeService {
     const text = body.trim();
     if (text.length < 1 || text.length > 4000) throw new PracticeError("invalid", "A comment is 1 to 4000 characters");
     const { problem } = await this.#find(site, slug, undefined);
+    await this.#openToTalk(site, problem);
     this.#limit(this.#comments, learner.id);
-    const c = await this.#store.addComment(practiceLearner(site.orgId, learner.id), { problemId: problem.id, authorName: learner.name, body: text });
-    const person = (await this.#people(site.orgId, [learner.id])).get(learner.id) ?? NOBODY;
-    return { id: c.id, authorName: c.authorName, ...person, fromStaff: false, body: c.body, createdAt: c.createdAt };
+    const c = await this.#store.addComment(practiceLearner(site.orgId, learner.id), { problemId: problem.id, authorName: "Learner", body: text });
+    return { id: c.id, authorName: c.authorName, ...NOBODY, fromStaff: false, body: c.body, createdAt: c.createdAt };
   }
 
   // --- staff -----------------------------------------------------------------------------------------
@@ -1684,6 +1714,7 @@ export class PracticeService {
         problemIds: input.problemIds,
       });
       if (saved === null) throw new PracticeError("not_found", "No such contest");
+      this.#contestTimes.delete(orgId);
       return saved;
     } catch (error) {
       if ((error as Error).name === "SlugTaken") throw new PracticeError("slug_taken", "Another contest uses that address");
@@ -1706,7 +1737,8 @@ export class PracticeService {
   async staffComments(orgId: OrgId) {
     const comments = await this.#store.comments(practiceStaff(orgId), null);
     const titles = new Map((await this.#store.problemsByIds(practiceStaff(orgId), comments.map((c) => c.problemId))).map((p) => [p.id, p]));
-    return comments.map((c) => ({ ...c, problemTitle: titles.get(c.problemId)?.title ?? "", problemSlug: titles.get(c.problemId)?.slug ?? "" }));
+    const names = await this.#store.learnerNames(orgId, [...new Set(comments.flatMap((c) => c.learnerId ?? []))]);
+    return comments.map((c) => ({ ...c, authorName: names.get(c.learnerId ?? "") ?? c.authorName, problemTitle: titles.get(c.problemId)?.title ?? "", problemSlug: titles.get(c.problemId)?.slug ?? "" }));
   }
 
   async replyAsStaff(orgId: OrgId, staff: { id: string; name: string }, problemSlug: string, body: string) {

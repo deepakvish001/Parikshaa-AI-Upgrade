@@ -1914,7 +1914,6 @@ export function CoinsPage({ client, nav, learner, site }: Signed) {
   const p = usePrepText();
   const when = useWhen();
   const coins = useQuery({ queryKey: key(site, "coins", learner.id), queryFn: () => client.coins() });
-  const leaders = useQuery({ queryKey: key(site, "coin-leaders", learner.id), queryFn: () => client.coinLeaders() });
   const ruleName = (rule: string) => (["checkin", "solve", "solve_after_solution", "mcq", "potd", "lesson", "module", "track", "streak", "milestone", "experience", "contest_rank", "store", "store_refund", "grant"].includes(rule) ? p(`coins.rule.${rule}` as PrepKey) : rule);
   return (
     <div className="prep-page">
@@ -1956,21 +1955,6 @@ export function CoinsPage({ client, nav, learner, site }: Signed) {
               ))}
             </ul>
           )}
-        </section>
-        <section className="card">
-          <h2>{p("coins.leaders")}</h2>
-          <ol className="coin-leaders">
-            {(leaders.data ?? []).map((l) => (
-              <li key={l.rank} className={l.you ? "you" : ""}>
-                <span className="rank">{l.rank}</span>
-                <span>
-                  <Who nav={nav} name={l.name} title={l.title} username={l.username} />
-                  {l.you ? ` (${p("common.you")})` : ""}
-                </span>
-                <strong>{l.coins.toLocaleString("en-IN")}</strong>
-              </li>
-            ))}
-          </ol>
         </section>
       </div>
     </div>
