@@ -8,6 +8,7 @@ import { POTD_FILL_MAX_DAYS, type PrepService } from "./prep.js";
 import { drawPlacement, markPlacement } from "./level-quiz.js";
 import { RateLimiter } from "./rate-limit.js";
 import * as S from "./schemas.js";
+import { notModified, sendTagged } from "./tagged-reply.js";
 import type { ExamService } from "./service.js";
 import { KEYS_UPLOAD_INSTEAD, refusalOf, type Actor, type Permission } from "./staff-auth.js";
 
@@ -362,12 +363,12 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
         security: OPEN,
         params: siteParams,
         querystring: readingQuery,
-        response: { 200: z.object({ tracks: z.array(trackSummary).readonly() }), ...refusals },
+        response: { 200: z.object({ tracks: z.array(trackSummary).readonly() }), 304: notModified, ...refusals },
       },
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send({ tracks: await prep.tracks(site, await maybeLearner(site, request), { textLang: request.query.textLang }) });
+      return sendTagged(request, reply, { tracks: await prep.tracks(site, await maybeLearner(site, request), { textLang: request.query.textLang }) });
     },
   );
 
@@ -381,12 +382,12 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
         security: OPEN,
         params: slugParam("track"),
         querystring: readingQuery,
-        response: { 200: trackView, ...refusals },
+        response: { 200: trackView, 304: notModified, ...refusals },
       },
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send(await prep.track(site, (request.params as { track: string }).track, await maybeLearner(site, request), { textLang: request.query.textLang }));
+      return sendTagged(request, reply, await prep.track(site, (request.params as { track: string }).track, await maybeLearner(site, request), { textLang: request.query.textLang }));
     },
   );
 

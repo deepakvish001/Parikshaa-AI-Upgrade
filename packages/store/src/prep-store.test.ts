@@ -206,10 +206,10 @@ describe("content in another language", () => {
         [plain.id, { textLanguage: "en", titles: {} }],
       ]),
     );
-    const stamp = await store.lessonTitleStamp(visitor);
-    expect(await store.lessonTitleStamp(visitor)).toBe(stamp);
+    const stamp = await store.publishedStamp(visitor);
+    expect(await store.publishedStamp(visitor)).toBe(stamp);
     expect(await store.setLessonTranslations(A, plain.id, await seenOf(plain.id), { "hi-Latn": { title: "Saada", body: "# Saada" } })).toBe(true);
-    expect(await store.lessonTitleStamp(visitor)).not.toBe(stamp);
+    expect(await store.publishedStamp(visitor)).not.toBe(stamp);
     expect((await store.lessonTitles(visitor)).get(plain.id)).toEqual({ textLanguage: "en", titles: { "hi-Latn": "Saada" } });
   });
 

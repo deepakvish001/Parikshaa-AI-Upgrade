@@ -344,7 +344,7 @@ describe("the screens' chunks", () => {
     const load = vi.spyOn(chunkOf("help/first-steps")!, "load");
     await openLearn("lane");
     expect(load).not.toHaveBeenCalled();
-    localStorage.setItem("parikshaa.learn.config.lane", JSON.stringify(ALL_ON));
+    localStorage.setItem("parikshaa.learn.config.lane", JSON.stringify(withScreens(["help"])));
     await openLearn("lane");
     expect(load).toHaveBeenCalledOnce();
     load.mockRestore();

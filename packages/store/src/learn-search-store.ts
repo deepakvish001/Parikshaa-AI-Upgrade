@@ -5,10 +5,13 @@ import { practiceLearner, practiceStaff, type PracticeScope } from "./practice-s
 import type { SqlExecutor } from "./sql.js";
 
 /**
- * Learn's global search (migration 0100's title indexes; TUF-PARITY-PLAN §2 item 3; docs/learn/launch/tp1/map-problem.md
- * §3.2): per type one query over titles in English and Hinglish (`to_tsvector('simple', title || ' ' ||
- * translations->'hi-Latn'->>'title')`, no extension), ranked exact > prefix > words, in the learner's scope so only
- * what is published is found.
+ * Learn's global search (TUF-PARITY-PLAN §2 item 3; docs/learn/launch/tp1/map-problem.md §3.2): per type one query over
+ * titles in English and Hinglish (`to_tsvector('simple', title || ' ' || translations->'hi-Latn'->>'title')`, no
+ * extension), ranked exact > prefix > words, in the learner's scope so only what is published is found.
+ *
+ * A problem's and a lesson's titles, words and kind are the row's own columns (migration 0107), so a search reads the
+ * rows and none of their large JSON: `translations -> ... ->> 'title'` read and decompressed every row's whole
+ * translations, up to six times each (2.6 s a search on staging, 23 Dec 2026).
  *
  * Every query takes the words twice: as typed (`text`, for equality and the word match) and escaped for LIKE
  * (`like`, `%`, `_` and `\` escaped; @parikshaa/core `escapeLike`), matched with `ESCAPE '\'`. A row whose title is
@@ -71,28 +74,52 @@ const json = (value: unknown): Record<string, unknown> => {
   return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {};
 };
 
-/** A row's titles by language: its own, and each translation's `title`. */
+/** A row's titles by language: its own, and each translation's (a catalog node's, out of its `translations`). */
 function titlesOf(title: string, language: string, translations: unknown): SearchTitles {
+  const of = (lang: string) => json(json(translations)[lang])["title"];
+  return titlesFrom(title, language, of("en"), of("hi-Latn"));
+}
+
+/** A row's titles by language: its own, and its translations' where they are text. */
+function titlesFrom(title: string, language: string, en: unknown, hinglish: unknown): SearchTitles {
   const out: Partial<Record<"en" | "hi-Latn", string>> = {};
-  for (const lang of ["en", "hi-Latn"] as const) {
-    const t = json(json(translations)[lang])["title"];
-    if (typeof t === "string" && t.length > 0) out[lang] = t;
-  }
+  if (typeof en === "string" && en.length > 0) out.en = en;
+  if (typeof hinglish === "string" && hinglish.length > 0) out["hi-Latn"] = hinglish;
   if (language === "en" || language === "hi-Latn") out[language] = title;
   return out;
 }
 
+/** Where a table keeps what a search reads: SQL for a row's title in Hinglish and in English ('' for none) and its words. */
+interface Searched {
+  readonly hinglish: string;
+  readonly en: string;
+  readonly words: string;
+}
+/** A problem or a lesson (`t` the row's alias): its own columns, which Postgres keeps from its translations (0107). */
+const CONTENT = (t: string): Searched => ({ hinglish: `coalesce(${t}.title_hinglish, '')`, en: `coalesce(${t}.title_en, '')`, words: `${t}.title_words` });
+/** A catalog node: its translations are its few texts alone, read as they are. */
+const NODE = (t: string): Searched => {
+  const hinglish = `coalesce(${t}.translations -> 'hi-Latn' ->> 'title', '')`;
+  return { hinglish, en: `coalesce(${t}.translations -> 'en' ->> 'title', '')`, words: `to_tsvector('simple'::regconfig, ${t}.title || ' ' || ${hinglish})` };
+};
+
 /** A title column and its translations' titles, matched and ranked (exact 4, prefix 2, words by ts_rank). */
-const HG = (t: string) => `coalesce(${t}.translations -> 'hi-Latn' ->> 'title', '')`;
-const EN = (t: string) => `coalesce(${t}.translations -> 'en' ->> 'title', '')`;
-const VECTOR = (t: string) => `to_tsvector('simple'::regconfig, ${t}.title || ' ' || ${HG(t)})`;
-const MATCH = (t: string, text: string, like: string) =>
-  `(${t}.title ILIKE '%' || ${like} || '%' ESCAPE '\\' OR ${HG(t)} ILIKE '%' || ${like} || '%' ESCAPE '\\' OR ${EN(t)} ILIKE '%' || ${like} || '%' ESCAPE '\\'
-    OR ${VECTOR(t)} @@ websearch_to_tsquery('simple'::regconfig, ${text}))`;
-const RANK = (t: string, text: string, like: string) =>
-  `((CASE WHEN lower(${text}) IN (lower(${t}.title), lower(${HG(t)}), lower(${EN(t)})) THEN 4 ELSE 0 END)
-    + (CASE WHEN lower(${t}.title) LIKE lower(${like}) || '%' ESCAPE '\\' OR lower(${HG(t)}) LIKE lower(${like}) || '%' ESCAPE '\\' OR lower(${EN(t)}) LIKE lower(${like}) || '%' ESCAPE '\\' THEN 2 ELSE 0 END)
-    + ts_rank(${VECTOR(t)}, websearch_to_tsquery('simple'::regconfig, ${text})))`;
+const MATCH = (t: string, s: Searched, text: string, like: string) =>
+  `(${t}.title ILIKE '%' || ${like} || '%' ESCAPE '\\' OR ${s.hinglish} ILIKE '%' || ${like} || '%' ESCAPE '\\' OR ${s.en} ILIKE '%' || ${like} || '%' ESCAPE '\\'
+    OR ${s.words} @@ websearch_to_tsquery('simple'::regconfig, ${text}))`;
+const RANK = (t: string, s: Searched, text: string, like: string) =>
+  `((CASE WHEN lower(${text}) IN (lower(${t}.title), lower(${s.hinglish}), lower(${s.en})) THEN 4 ELSE 0 END)
+    + (CASE WHEN lower(${t}.title) LIKE lower(${like}) || '%' ESCAPE '\\' OR lower(${s.hinglish}) LIKE lower(${like}) || '%' ESCAPE '\\' OR lower(${s.en}) LIKE lower(${like}) || '%' ESCAPE '\\' THEN 2 ELSE 0 END)
+    + ts_rank(${s.words}, websearch_to_tsquery('simple'::regconfig, ${text})))`;
+
+/**
+ * The titles a found row answers with, for the few rows a search keeps (its LIMIT is inside): a translation's title
+ * is one only when it is text, as every write of ours makes it; a number written by hand is matched, as `->>` reads
+ * it, and not shown. Only a row with such a title has its translations read, for that check.
+ */
+const SHOWN = (t: string) =>
+  `CASE WHEN ${t}.title_en IS NOT NULL AND jsonb_typeof(${t}.translations -> 'en' -> 'title') = 'string' THEN ${t}.title_en END AS title_en,
+                CASE WHEN ${t}.title_hinglish IS NOT NULL AND jsonb_typeof(${t}.translations -> 'hi-Latn' -> 'title') = 'string' THEN ${t}.title_hinglish END AS title_hinglish`;
 
 /** A tag as the pattern words name it (@parikshaa/core patternsOfTags): lower case, runs of other characters one hyphen. */
 const TAG_SLUG = `trim(both '-' from regexp_replace(lower(trim(t)), '[^a-z0-9]+', '-', 'g'))`;
@@ -124,32 +151,36 @@ export class LearnSearchStore {
         slug: string;
         title: string;
         text_language: string;
-        translations: unknown;
+        title_en: string | null;
+        title_hinglish: string | null;
         difficulty: "easy" | "medium" | "hard";
         kind: string | null;
         language: string | null;
         languages: unknown;
         status: "solved" | "attempted" | null;
       }>(
-        `SELECT slug, title, text_language, translations, difficulty, kind, language, languages, status FROM (
-           SELECT p.slug, p.title, p.text_language, p.translations, p.difficulty, x.kind, x.language, x.languages, p.position, p.created_at,
-                  ${RANK("p", "$2", "$3")} AS rank,
-                  CASE WHEN $5::text = '' THEN NULL
-                       WHEN EXISTS (SELECT 1 FROM practice_submissions s WHERE s.org_id = p.org_id AND s.learner_id = $5 AND s.problem_id = p.id AND s.status = 'passed') THEN 'solved'
-                       WHEN EXISTS (SELECT 1 FROM practice_submissions s WHERE s.org_id = p.org_id AND s.learner_id = $5 AND s.problem_id = p.id) THEN 'attempted'
-                  END AS status
-             FROM practice_problems p CROSS JOIN LATERAL jsonb_to_record(p.question) AS x(kind text, language text, languages jsonb)
-            WHERE p.org_id = $1 AND p.published
-              AND (${MATCH("p", "$2", "$3")} OR lower($2) = ANY (SELECT lower(t) FROM unnest(p.tags) AS t))
-         ) found
-         ORDER BY rank DESC, position, created_at
-         LIMIT $4`,
+        // The rows kept are chosen first; the learner's standing and the titles' check are worked out for those alone.
+        `SELECT f.slug, f.title, f.text_language, f.difficulty, f.question_kind AS kind, f.question_language AS language, f.question_languages AS languages,
+                ${SHOWN("f")},
+                CASE WHEN $5::text = '' THEN NULL
+                     WHEN EXISTS (SELECT 1 FROM practice_submissions s WHERE s.org_id = $1 AND s.learner_id = $5 AND s.problem_id = f.id AND s.status = 'passed') THEN 'solved'
+                     WHEN EXISTS (SELECT 1 FROM practice_submissions s WHERE s.org_id = $1 AND s.learner_id = $5 AND s.problem_id = f.id) THEN 'attempted'
+                END AS status
+           FROM (SELECT p.id, p.slug, p.title, p.text_language, p.translations, p.title_en, p.title_hinglish, p.difficulty,
+                        p.question_kind, p.question_language, p.question_languages, p.position, p.created_at,
+                        ${RANK("p", CONTENT("p"), "$2", "$3")} AS rank
+                   FROM practice_problems p
+                  WHERE p.org_id = $1 AND p.published
+                    AND (${MATCH("p", CONTENT("p"), "$2", "$3")} OR lower($2) = ANY (SELECT lower(t) FROM unnest(p.tags) AS t))
+                  ORDER BY rank DESC, p.position, p.created_at
+                  LIMIT $4) f
+          ORDER BY f.rank DESC, f.position, f.created_at`,
         [orgId, words.text, words.like, limit, learnerId ?? ""],
       );
       return rows.map((r) => {
         const listed = Array.isArray(r.languages) ? (r.languages as string[]) : typeof r.languages === "string" ? (JSON.parse(r.languages) as string[]) : [];
         const languages = r.kind !== "code" ? [] : listed.length > 0 ? listed : r.language === null ? [] : [r.language];
-        return { slug: r.slug, title: r.title, titles: titlesOf(r.title, r.text_language, r.translations), difficulty: r.difficulty, kind: r.kind ?? "code", languages, status: r.status };
+        return { slug: r.slug, title: r.title, titles: titlesFrom(r.title, r.text_language, r.title_en, r.title_hinglish), difficulty: r.difficulty, kind: r.kind ?? "code", languages, status: r.status };
       });
     });
   }
@@ -157,17 +188,19 @@ export class LearnSearchStore {
   /** Published lessons by title (either language), best first. A premium lesson's title is found; its body stays behind its lock. */
   async lessons(orgId: OrgId, words: SearchWords, limit: number): Promise<readonly SearchLessonRow[]> {
     return learnScoped(this.#sql, practiceLearner(orgId, null), async (tx) => {
-      const rows = await tx.query<{ slug: string; title: string; text_language: string; translations: unknown; est_minutes: number }>(
-        `SELECT slug, title, text_language, translations, est_minutes FROM (
-           SELECT l.slug, l.title, l.text_language, l.translations, l.est_minutes, ${RANK("l", "$2", "$3")} AS rank
-             FROM prep_lessons l
-            WHERE l.org_id = $1 AND l.published AND ${MATCH("l", "$2", "$3")}
-         ) found
-         ORDER BY rank DESC, title, slug
-         LIMIT $4`,
+      const rows = await tx.query<{ slug: string; title: string; text_language: string; title_en: string | null; title_hinglish: string | null; est_minutes: number }>(
+        `SELECT f.slug, f.title, f.text_language, f.est_minutes,
+                ${SHOWN("f")}
+           FROM (SELECT l.slug, l.title, l.text_language, l.translations, l.title_en, l.title_hinglish, l.est_minutes,
+                        ${RANK("l", CONTENT("l"), "$2", "$3")} AS rank
+                   FROM prep_lessons l
+                  WHERE l.org_id = $1 AND l.published AND ${MATCH("l", CONTENT("l"), "$2", "$3")}
+                  ORDER BY rank DESC, l.title, l.slug
+                  LIMIT $4) f
+          ORDER BY f.rank DESC, f.title, f.slug`,
         [orgId, words.text, words.like, limit],
       );
-      return rows.map((r) => ({ slug: r.slug, title: r.title, titles: titlesOf(r.title, r.text_language, r.translations), estMinutes: Number(r.est_minutes) }));
+      return rows.map((r) => ({ slug: r.slug, title: r.title, titles: titlesFrom(r.title, r.text_language, r.title_en, r.title_hinglish), estMinutes: Number(r.est_minutes) }));
     });
   }
 
@@ -187,17 +220,31 @@ export class LearnSearchStore {
     });
   }
 
+  /**
+   * For each list of pattern words (lower case, hyphenated), how many published problems have a tag one of its words
+   * names, in the lists' order: every list in one query. Each distinct tag is turned into its slug once, not once a
+   * problem it is on.
+   */
+  async patternsProblems(orgId: OrgId, lists: readonly (readonly string[])[]): Promise<readonly number[]> {
+    if (lists.every((words) => words.length === 0)) return lists.map(() => 0);
+    return learnScoped(this.#sql, practiceLearner(orgId, null), async (tx) => {
+      const rows = await tx.query<{ i: string | number; n: string | number }>(
+        `WITH tags AS MATERIALIZED (SELECT t AS tag, ${TAG_SLUG} AS slug
+                         FROM (SELECT DISTINCT unnest(p.tags) AS t FROM practice_problems p WHERE p.org_id = $1 AND p.published) every_tag),
+              lists AS (SELECT l.i, array_agg(tags.tag) AS tags
+                          FROM jsonb_array_elements($2::jsonb) WITH ORDINALITY AS l(words, i) JOIN tags ON l.words ? tags.slug
+                         GROUP BY l.i)
+         SELECT lists.i, (SELECT count(*) FROM practice_problems p WHERE p.org_id = $1 AND p.published AND p.tags && lists.tags) AS n FROM lists`,
+        [orgId, JSON.stringify(lists)],
+      );
+      const of = new Map(rows.map((r) => [Number(r.i), Number(r.n)]));
+      return lists.map((_, i) => of.get(i + 1) ?? 0);
+    });
+  }
+
   /** How many published problems have a tag one of these pattern words name (lower case, hyphenated). */
   async patternProblems(orgId: OrgId, words: readonly string[]): Promise<number> {
-    if (words.length === 0) return 0;
-    return learnScoped(this.#sql, practiceLearner(orgId, null), async (tx) => {
-      const rows = await tx.query<{ n: string | number }>(
-        `SELECT count(*) AS n FROM practice_problems p
-          WHERE p.org_id = $1 AND p.published AND EXISTS (SELECT 1 FROM unnest(p.tags) AS t WHERE ${TAG_SLUG} = ANY ($2::text[]))`,
-        [orgId, [...words]],
-      );
-      return Number(rows[0]?.n ?? 0);
-    });
+    return (await this.patternsProblems(orgId, [words]))[0]!;
   }
 
   /** Companies by name or address, with the published problems they were reported asking since `since` (an IST day). */
@@ -226,16 +273,25 @@ export class LearnSearchStore {
    * no catalog rows at all (it is served the built-in one, which the caller searches).
    */
   async catalog(orgId: OrgId, words: SearchWords, limit: number): Promise<readonly SearchCatalogRow[] | null> {
-    const any = await learnScoped(this.#sql, practiceStaff(orgId), (tx) =>
+    // Whether the site has rows at all (a draft counts, which only staff's scope sees) is asked at the same time, not before.
+    const [any, found] = await Promise.all([this.#hasCatalog(orgId), this.#catalogRows(orgId, words, limit)]);
+    return any ? found : null;
+  }
+
+  async #hasCatalog(orgId: OrgId): Promise<boolean> {
+    const rows = await learnScoped(this.#sql, practiceStaff(orgId), (tx) =>
       tx.query<{ any: boolean }>(`SELECT EXISTS (SELECT 1 FROM learn_catalog_nodes WHERE org_id = $1) AS any`, [orgId]),
     );
-    if (any[0]?.any !== true) return null;
+    return rows[0]?.any === true;
+  }
+
+  async #catalogRows(orgId: OrgId, words: SearchWords, limit: number): Promise<readonly SearchCatalogRow[]> {
     return learnScoped(this.#sql, practiceLearner(orgId, null), async (tx) => {
       const rows = await tx.query<{ slug: string; kind: "course" | "sheet" | "roadmap"; title: string; text_language: string; translations: unknown }>(
         `SELECT slug, kind, title, text_language, translations FROM (
-           SELECT n.slug, n.kind, n.title, n.text_language, n.translations, n.position, ${RANK("n", "$2", "$3")} AS rank
+           SELECT n.slug, n.kind, n.title, n.text_language, n.translations, n.position, ${RANK("n", NODE("n"), "$2", "$3")} AS rank
              FROM learn_catalog_nodes n
-            WHERE n.org_id = $1 AND n.published AND n.slug IS NOT NULL AND n.kind IN ('course', 'sheet', 'roadmap') AND ${MATCH("n", "$2", "$3")}
+            WHERE n.org_id = $1 AND n.published AND n.slug IS NOT NULL AND n.kind IN ('course', 'sheet', 'roadmap') AND ${MATCH("n", NODE("n"), "$2", "$3")}
          ) found
          ORDER BY rank DESC, position, slug
          LIMIT $4`,

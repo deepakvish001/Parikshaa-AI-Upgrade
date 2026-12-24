@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_LEARN_CONFIG, LAUNCH_CATALOG, type OrgId } from "@parikshaa/core";
 import type { CatalogItemBrief, LearnCatalogStore, PracticeSite, StoredCatalog, StoredCatalogNode } from "@parikshaa/store";
 import { LearnCatalog, ONLINE_MS } from "./learn-catalog.js";
-import { PracticeError } from "./practice.js";
 import type { PrepService } from "./prep.js";
 
 /**
@@ -69,10 +68,8 @@ function catalog(tree: StoredCatalog, options: { readonly rows?: boolean; readon
     headline: async () => ({ learners: options.learners ?? 0, problems: 400, lessons: 12 }),
   } as unknown as LearnCatalogStore;
   const prep = {
-    tracks: async () => [],
-    track: async () => {
-      throw new PracticeError("not_found", "No such track");
-    },
+    // No track published.
+    trackReader: async () => ({ slugs: [], track: () => null }),
   } as unknown as PrepService;
   return { service: new LearnCatalog({ prep, store }), asked };
 }

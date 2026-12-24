@@ -372,6 +372,16 @@ Migrate kadam "canceling statement due to lock timeout" se ruke to poori file ro
 Rollback: `content_items.languages` trigger se hamesha sahi; par H3 ke baad API ko H2 se peeche le jaane par naye publish ke
 overlays purane reh jaate, re-project tak.
 
+**Migration 0107 (Learn speed, 23 Dec 2026):** `practice_problems` aur `prep_lessons` me STORED generated columns (kind,
+languages, titles, title ke words), isliye dono tables ek baar **rewrite** hote hain: itni der (staging ke aakaar par local
+0.9 s, wahan shayad 5-10 s) learners ke problem aur lesson reads rukte hain. `lock_timeout = 5s`, ek statement 60 s se
+zyada nahi: ruke to poori file rollback, thodi der baad deploy dobara. Naap: `scripts/learn-speed-bench.mjs` (sirf local
+Postgres). Rollback: purani API in columns ke saath bhi chalti hai (0100 ke do title index gaye, unhe koi query nahi leti thi).
+
+**Haath se SQL (0107 ke baad):** API published problems, lessons aur tracks apne paas rakhta hai aur `updated_at` dekh kar dobara
+padhta hai. Problems, lessons ya tracks ko SQL se badlein to usi waqt `updated_at = now()` bhi set karein; modules ya items badlein to
+unke track ki row par. Warna badlav dikhne me 10 minute tak lag sakte hain.
+
 **Purane rows ek baar (operator, VM par), deploy ke baad:**
 
 1. Dry run, kuch nahi badalta, storage nahi chahiye; rows 4-4 karke, har page ke tests Postgres hi naapta hai aur sirf

@@ -257,7 +257,7 @@ export class StarterPacks {
       (await this.#practice.addProblem(orgId, { ...p, slug: free(p.slug), fromBank: null, position: position++, published: true })).id;
 
     if (name === "cs-fundamentals") {
-      const lessonIds = new Map((await this.#prep.lessons(scope)).map((l) => [l.slug, l.id]));
+      const lessonIds = new Map((await this.#prep.lessonBriefs(scope)).map((l) => [l.slug, l.id]));
       const modules: { title: string; items: { lessonId?: string; problemId?: string }[] }[] = [];
       let lessons = 0;
       let problems = 0;

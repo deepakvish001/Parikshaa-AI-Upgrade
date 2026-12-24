@@ -7,6 +7,7 @@ import { CatalogNodeChanged } from "@parikshaa/store";
 import { CatalogRefused, type LearnCatalog } from "./learn-catalog.js";
 import type { PracticeService } from "./practice.js";
 import * as S from "./schemas.js";
+import { notModified, sendTagged } from "./tagged-reply.js";
 import { can, KEYS_UPLOAD_INSTEAD, type Actor, type Permission } from "./staff-auth.js";
 
 type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, RawReplyDefaultExpression, FastifyBaseLogger, ZodTypeProvider>;
@@ -237,12 +238,12 @@ export function registerLearnCatalogRoutes(routes: Routes, deps: LearnCatalogRou
         security: OPEN,
         params: siteParams,
         querystring: readingQuery.extend({ lang: sheetLang }),
-        response: { 200: catalogIndex, ...refusals },
+        response: { 200: catalogIndex, 304: notModified, ...refusals },
       },
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send(await catalog.index(site, await maybeLearner(site, request), { textLang: request.query.textLang, codeLang: request.query.lang }));
+      return sendTagged(request, reply, await catalog.index(site, await maybeLearner(site, request), { textLang: request.query.textLang, codeLang: request.query.lang }));
     },
   );
 
@@ -256,12 +257,12 @@ export function registerLearnCatalogRoutes(routes: Routes, deps: LearnCatalogRou
         security: OPEN,
         params: slugParams,
         querystring: readingQuery.extend({ roadmap: z.string().min(1).max(41).optional(), lang: sheetLang }),
-        response: { 200: hubView, ...refusals },
+        response: { 200: hubView, 304: notModified, ...refusals },
       },
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send(await catalog.hub(site, request.params.slug, request.query.roadmap, await maybeLearner(site, request), { textLang: request.query.textLang, codeLang: request.query.lang }));
+      return sendTagged(request, reply, await catalog.hub(site, request.params.slug, request.query.roadmap, await maybeLearner(site, request), { textLang: request.query.textLang, codeLang: request.query.lang }));
     },
   );
 
@@ -275,12 +276,12 @@ export function registerLearnCatalogRoutes(routes: Routes, deps: LearnCatalogRou
         security: OPEN,
         params: slugParams,
         querystring: readingQuery,
-        response: { 200: courseDetail, ...refusals },
+        response: { 200: courseDetail, 304: notModified, ...refusals },
       },
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send(await catalog.course(site, request.params.slug, await maybeLearner(site, request), { textLang: request.query.textLang }));
+      return sendTagged(request, reply, await catalog.course(site, request.params.slug, await maybeLearner(site, request), { textLang: request.query.textLang }));
     },
   );
 
@@ -295,12 +296,12 @@ export function registerLearnCatalogRoutes(routes: Routes, deps: LearnCatalogRou
         security: OPEN,
         params: slugParams,
         querystring: readingQuery.extend({ lang: sheetLang }),
-        response: { 200: sheetView, ...refusals },
+        response: { 200: sheetView, 304: notModified, ...refusals },
       },
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send(await catalog.sheet(site, request.params.slug, await maybeLearner(site, request), { textLang: request.query.textLang, codeLang: request.query.lang }));
+      return sendTagged(request, reply, await catalog.sheet(site, request.params.slug, await maybeLearner(site, request), { textLang: request.query.textLang, codeLang: request.query.lang }));
     },
   );
 

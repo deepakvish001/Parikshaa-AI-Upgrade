@@ -393,7 +393,7 @@ export class LearnAptitudeStore {
 
   /* ---- what the console's builders pick from ---- */
 
-  /** Choice and number questions by title, address or tag (`ids`: these), at most 50; the text narrows before any question is opened, for its kind alone. */
+  /** Choice and number questions by title, address or tag (`ids`: these), at most 50. Their kind is a column of its own (0107), so no question is opened. */
   async questions(orgId: OrgId, by: { readonly q: string } | { readonly ids: readonly string[] } | { readonly slugs: readonly string[] }): Promise<readonly QuestionPick[]> {
     const like = `%${("q" in by ? by.q : "").replace(/[\\%_]/g, "\\$&")}%`;
     const [where, param, many] =
@@ -402,9 +402,8 @@ export class LearnAptitudeStore {
       : ["(title ILIKE $2 OR slug ILIKE $2 OR EXISTS (SELECT 1 FROM unnest(tags) t WHERE t ILIKE $2))", like, false] as const;
     return this.#staff(orgId, (tx) =>
       tx.query<QuestionPick>(
-        `SELECT p.id, p.slug, p.title, p.difficulty, p.tags, p.published, q.kind
-           FROM (SELECT id, slug, title, difficulty, tags, published, position, question FROM practice_problems WHERE org_id = $1 AND ${where} ORDER BY position, id ${many ? "" : "LIMIT 400"}) p
-          CROSS JOIN LATERAL jsonb_to_record(p.question) AS q(kind text) ${many ? "" : "WHERE q.kind IN ('mcq', 'numeric')"} ORDER BY p.position, p.id ${many ? "" : "LIMIT 50"}`,
+        `SELECT id, slug, title, difficulty, tags, published, question_kind AS kind FROM practice_problems
+          WHERE org_id = $1 AND ${where} ${many ? "" : "AND question_kind IN ('mcq', 'numeric')"} ORDER BY position, id ${many ? "" : "LIMIT 50"}`,
         [orgId, param],
       ),
     );

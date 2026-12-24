@@ -359,6 +359,9 @@ describe("submissions", () => {
     ]);
     const stats = Object.fromEntries((await store.problemStats(A)).map((s) => [s.problemId, s]));
     expect(stats[p1.id]).toMatchObject({ submissions: 3, accepted: 2, solvedBy: 2 });
+    // One problem's alone says the same as the site's list.
+    expect(await store.problemStatsOf(A, p1.slug)).toEqual(stats[p1.id]);
+    expect([await store.problemStatsOf(A, "no-such-problem"), await store.problemStatsOf(B, p1.slug)]).toEqual([null, null]);
     expect(await store.leaderboard(B)).toEqual([]);
   });
 });
