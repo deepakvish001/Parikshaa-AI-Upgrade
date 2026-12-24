@@ -10,10 +10,10 @@ import { useLearnData } from "./data.tsx";
  * browser's notifications, which the daily reminder uses too. Under Account, Preferences, Reminders.
  */
 const KIND: Readonly<Record<NoticeKind, readonly [label: string, hint: string]>> = {
-  help: ["Our answers to your reports", "A reply, or a new status."],
-  replies: ["Replies in discussions", "When someone replies in a discussion you wrote in."],
-  decisions: ["Decisions on what you posted", "A post hidden or shown again, a write-up published or not."],
-  editorials: ["Contest editorials", "When the problems of a contest you took are out."],
+  help: ["Our answers to your reports", "An email when we reply, or its status changes."],
+  replies: ["Replies in discussions", "An email when someone replies in a discussion you wrote in."],
+  decisions: ["Decisions on what you posted", "An email when a post is hidden or shown again, or a write-up is decided."],
+  editorials: ["Contest editorials", "An email when the problems of a contest you took are out."],
 };
 
 export interface Choice {
