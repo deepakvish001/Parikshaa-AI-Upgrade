@@ -1,0 +1,615 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "gym-gate-crowd-last-minutes",
+  "version": 1,
+  "title": "How busy was the gym just now?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "design",
+      "queue"
+    ],
+    "patterns": [
+      "sliding-window",
+      "queue",
+      "running-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a gym entry gate that reports recent arrivals, with our own numbers and tests; counting events in a recent time window is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The data structure design round",
+      "position": 301
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `window` and `q`. Each of the next `q` lines is one call: `E t people` (enter) or `R t` (recent). There is at least one `R` line.",
+  "output_format": "For every `R` call, print the answer on its own line.",
+  "constraints": "- `1 ≤ window ≤ 10^9`\n- `1 ≤ q ≤ 5·10^4`\n- `1 ≤ t ≤ 10^9`, never going down\n- `1 ≤ people ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "window",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "people",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A recent call with no group inside the window prints 0.",
+    "ties": "A group that entered exactly window seconds ago (s = t - window) is not counted."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sum-in-a-small-box.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the running sum in an int, which overflows when many large groups are inside the window."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-edge-group.py"
+      },
+      "expect": "WA",
+      "why": "Removes a group only when it is older than the window, so a group exactly window seconds old is still counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-add-all-each-time.py"
+      },
+      "expect": "TLE",
+      "why": "Adds up every group again at each recent call."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10 6\nE 1 3\nE 4 2\nR 10\nR 11\nE 14 5\nR 14\n",
+          "expected": "5\n2\n5\n",
+          "explanation": "At second 10 both groups are inside, so 5. At second 11 the group of second 1 is exactly 10 seconds old, so only 2 remain. At second 14 the group of second 4 is also too old, and only the new 5 are counted."
+        },
+        {
+          "input": "5 4\nR 2\nE 3 7\nE 3 1\nR 3\n",
+          "expected": "0\n8\n",
+          "explanation": "The first call happens before anyone came. The two groups of second 3 are both counted."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nR 1\n",
+          "note": "one question on an empty gate"
+        },
+        {
+          "input": "1 2\nE 5 4\nR 5\n",
+          "note": "one group, one question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\nE 1 2\nR 1\nR 2\nR 3\n",
+          "note": "window of one second"
+        },
+        {
+          "input": "1000000000 4\nE 1 1000000\nR 1000000000\nE 1000000000 3\nR 1000000000\n",
+          "note": "largest times and window"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 5\nE 2 9\nR 4\nR 5\nE 5 1\nR 5\n",
+          "note": "a group leaves exactly at the edge"
+        },
+        {
+          "input": "4 5\nE 7 1\nE 7 2\nE 7 3\nR 7\nR 11\n",
+          "note": "many groups at one second"
+        },
+        {
+          "input": "2 6\nE 1 5\nE 2 5\nR 100\nE 100 1\nR 101\nR 102\n",
+          "note": "all groups expire at once and new ones come"
+        },
+        {
+          "input": "5 4\nE 3 8\nR 6\nR 6\nR 8\n",
+          "note": "the same question twice"
+        },
+        {
+          "input": "5 3\nR 4\nE 4 6\nR 4\n",
+          "note": "a question before the group of the same second"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 4\nR 1\nR 50\nR 500\nR 5000\n",
+          "note": "every answer is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          3,
+          5,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          5,
+          9,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          2,
+          100,
+          1,
+          "mix"
+        ],
+        [
+          4,
+          15,
+          10,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          5,
+          20,
+          6,
+          50,
+          2,
+          "mix"
+        ],
+        [
+          6,
+          25,
+          1,
+          3,
+          1,
+          "mix"
+        ],
+        [
+          7,
+          30,
+          20,
+          1000000,
+          4,
+          "mix"
+        ],
+        [
+          8,
+          40,
+          7,
+          10,
+          2,
+          "mix"
+        ],
+        [
+          9,
+          40,
+          15,
+          8,
+          0,
+          "mix"
+        ],
+        [
+          10,
+          14,
+          4,
+          6,
+          5,
+          "half"
+        ],
+        [
+          11,
+          18,
+          9,
+          7,
+          3,
+          "half"
+        ],
+        [
+          12,
+          35,
+          12,
+          100,
+          1,
+          "mix"
+        ],
+        [
+          13,
+          50,
+          8,
+          9,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50000,
+          1000,
+          1000000,
+          3,
+          "mix"
+        ],
+        [
+          22,
+          50000,
+          1000000000,
+          1000000,
+          100,
+          "mix"
+        ],
+        [
+          23,
+          50000,
+          5,
+          100,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          1000000000,
+          1000000,
+          1,
+          "half"
+        ],
+        [
+          32,
+          49999,
+          1000000000,
+          1000000,
+          2,
+          "half"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Times never go down. Once a group is too old, can it ever be counted again?",
+    "The oldest group always leaves first. Keep the groups in the order they came.",
+    "Keep the sum of the groups still inside. Before answering, throw out groups from the old end and subtract them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q²)",
+      "space": "O(q)",
+      "summary": "Keep every group and, at each recent call, add up all groups whose second is inside the window."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) amortised per call",
+      "space": "O(q)",
+      "summary": "Keep the groups in a queue with their running sum. Remove groups from the front while they are too old; each group is removed only once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "gym-gate-crowd-last-minutes-run",
+      "kind": "dry-run",
+      "alt": "The first sample with a window of 10 seconds. The group of second 1 is counted at second 10 and dropped at second 11.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "times",
+          "total",
+          "t"
+        ],
+        "steps": {
+          "enter": {
+            "caption": "A group walks in at second {t}. The sum inside becomes {total}.",
+            "focus": {
+              "layer": "times",
+              "at": "t"
+            }
+          },
+          "recent": {
+            "caption": "At second {t}, groups that are too old have left the front. Answer: {total}.",
+            "focus": {
+              "layer": "times",
+              "at": "t"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, one number for every R call."
+        },
+        "view": [
+          {
+            "id": "times",
+            "layer": "queue",
+            "label": "seconds of the groups still inside",
+            "value": "times"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Times only go up. How do you sum the events of the last W seconds?",
+    "back": "Queue of (time, amount) plus a running sum. Before answering, pop from the front while time <= t - W and subtract. O(1) amortised. Mind the size of the sum."
+  },
+  "related": [
+    "mess-line-about-turn",
+    "washing-machine-turns",
+    "quiz-hint-button-limit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gym me abhi abhi kitni bheed aayi?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `window` aur `q` hain. Agli `q` lines me har line ek call hai: `E t people` (enter) ya `R t` (recent). Kam se kam ek `R` line hoti hai.",
+      "output_format": "Har `R` call ka jawab alag line me print karo.",
+      "constraints": "- `1 ≤ window ≤ 10^9`\n- `1 ≤ q ≤ 5·10^4`\n- `1 ≤ t ≤ 10^9`, never going down\n- `1 ≤ people ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Window me koi group na ho to recent call 0 print karta hai.",
+        "ties": "Theek window seconds pehle aaya group (s = t - window) nahi gina jaata."
+      },
+      "hints": [
+        "Times kabhi ghatte nahi. Jo group ek baar purana ho gaya, kya wo dobara gina ja sakta hai?",
+        "Sabse purana group hamesha pehle bahar hota hai. Groups ko aane ke kram me rakho.",
+        "Andar wale groups ka sum rakho. Jawab se pehle purane sire se groups nikalo aur unhe sum se ghatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har group rakho aur har recent call par un sab groups ko jodo jinka second window ke andar hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Groups ko queue me rakho aur unka running sum bhi. Jab tak aage wala group purana hai use nikalo; har group sirf ek baar nikalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Second 10 par dono groups andar hain, to 5. Second 11 par second 1 wala group theek 10 seconds purana hai, to sirf 2 bachte hain. Second 14 par second 4 wala group bhi purana hai, sirf naye 5 gine jaate hain."
+            },
+            {
+              "explanation": "Pehla call kisi ke aane se pehle hai. Second 3 ke dono groups gine jaate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "gym-gate-crowd-last-minutes-run",
+          "alt": "Pehla sample, window 10 seconds. Second 1 wala group second 10 par gina jaata hai aur second 11 par hat jaata hai.",
+          "data": {
+            "steps": {
+              "enter": {
+                "caption": "Second {t} par ek group aata hai. Andar ka sum {total} ho jaata hai."
+              },
+              "recent": {
+                "caption": "Second {t} par purane groups aage se hat chuke hain. Jawab: {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, har R call ka ek number."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Times sirf badhte hain. Pichhle W seconds ke events ka sum kaise rakhoge?",
+        "back": "(time, amount) ki queue aur running sum. Jawab se pehle jab tak front ka time <= t - W hai, pop karke ghatao. O(1) amortised. Sum ke size ka dhyan rakho."
+      }
+    }
+  }
+}
