@@ -9,6 +9,7 @@ import type { PracticeIdentity } from "./practice-identity.js";
 import type { PrepService } from "./prep.js";
 import { reward } from "./prep-routes.js";
 import * as S from "./schemas.js";
+import { notModified, sendTagged } from "./tagged-reply.js";
 import type { ExamService } from "./service.js";
 import { RateLimiter } from "./rate-limit.js";
 import { KEYS_UPLOAD_INSTEAD, refusalOf, type Actor, type LoginThrottle, type Permission } from "./staff-auth.js";
@@ -405,12 +406,12 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
         security: OPEN,
         params: siteParams,
         querystring: readingQuery,
-        response: { 200: z.object({ problems: z.array(problemListItem).readonly() }), ...refusals },
+        response: { 200: z.object({ problems: z.array(problemListItem).readonly() }), 304: notModified, ...refusals },
       },
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send({ problems: await practice.problems(site, await maybeLearner(site, request), { textLang: request.query.textLang }) });
+      return sendTagged(request, reply, { problems: await practice.problems(site, await maybeLearner(site, request), { textLang: request.query.textLang }) });
     },
   );
 

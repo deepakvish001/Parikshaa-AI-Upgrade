@@ -90,6 +90,8 @@ export interface Lesson {
   readonly seo?: PageSeo | null;
 }
 export type LessonDraft = Omit<Lesson, "id" | "updatedAt" | "seo">;
+/** A lesson as a list, a track or a plan shows it, without its body (lessonBriefs). */
+export type LessonBrief = Pick<Lesson, "id" | "slug" | "title" | "estMinutes" | "published">;
 
 export interface TrackItem {
   readonly id: string;
@@ -306,6 +308,44 @@ export class PrepStore {
   }
 
   /**
+   * Every lesson the scope may read, in lessons()' order, without its body: what a track, a plan, a notes list or a
+   * check of ids needs. lessons() reads every body (staging: 7.5 MB for 156 lessons, some 50 ms, on every page that
+   * shows a track, until 23 Dec 2026).
+   */
+  async lessonBriefs(scope: PracticeScope): Promise<readonly LessonBrief[]> {
+    return scoped(this.#sql, scope, async (tx) =>
+      (await tx.query<Omit<LessonRow, "body" | "video_url" | "updated_at">>(`SELECT id, slug, title, est_minutes, published FROM prep_lessons WHERE org_id = $1 ORDER BY title LIMIT 5000`, [scope.orgId])).map(
+        (r) => ({ id: r.id, slug: r.slug, title: r.title, estMinutes: Number(r.est_minutes), published: r.published }),
+      ),
+    );
+  }
+
+  /** Whether a lesson is published; null when the scope may read none with this id. */
+  async lessonPublished(scope: PracticeScope, id: string): Promise<boolean | null> {
+    return scoped(this.#sql, scope, async (tx) => (await tx.query<{ published: boolean }>(`SELECT published FROM prep_lessons WHERE org_id = $1 AND id = $2`, [scope.orgId, id]))[0]?.published ?? null);
+  }
+
+  /**
+   * Where everything a track is made of stands, for the scope: its tracks (with their modules and items), problems,
+   * lessons and lesson quizzes. One small query, so what is read of them may be kept while it stays the same
+   * (packages/api published-content.ts). Each part is the count and the exact sum of `updated_at` of the rows the scope
+   * may read, which every write moves (`readTitleStamp`): a module or an item is only ever written with its track, whose
+   * `updated_at` moves with it (saveTrack, setTrackContentPublished, content-store.ts). A quiz has no date of its own:
+   * its part is a hash of its rows.
+   */
+  async publishedStamp(scope: PracticeScope): Promise<string> {
+    const at = (table: string) => `(SELECT count(*) || ':' || coalesce(sum(extract(epoch FROM updated_at)::numeric), 0) FROM ${table} WHERE org_id = $1)`;
+    const rows = await scoped(this.#sql, scope, (tx) =>
+      tx.query<{ stamp: string }>(
+        `SELECT concat_ws('|', ${at("prep_tracks")}, ${at("practice_problems")}, ${at("prep_lessons")},
+                (SELECT count(*) || ':' || coalesce(sum(hashtextextended(lesson_id || ' ' || position || ' ' || problem_id, 0)::numeric), 0) FROM prep_lesson_quiz WHERE org_id = $1)) AS stamp`,
+        [scope.orgId],
+      ),
+    );
+    return rows[0]!.stamp;
+  }
+
+  /**
    * A lesson; with `withTranslations`, its language and its texts in other languages too (plan P09); with `withSeo`,
    * its page's search fields (`seo`: null for none, and on a database before migration 0090).
    */
@@ -326,8 +366,8 @@ export class PrepStore {
 
   /**
    * The titles (TextTitles) of every lesson the scope may read (a learner's: the published ones), by id: a track's
-   * lesson titles in another language (plan P21). Reads every row's `translations` whole, bodies and all, so a caller
-   * keeps them while `lessonTitleStamp` stays the same (packages/api content-view.ts `TitleCache`).
+   * lesson titles in another language (plan P21). A caller keeps them while `publishedStamp` stays the same
+   * (packages/api published-content.ts).
    */
   async lessonTitles(scope: PracticeScope): Promise<ReadonlyMap<string, TextTitles>> {
     return scoped(this.#sql, scope, (tx) => readTextTitles(tx, "prep_lessons", scope.orgId));
@@ -765,7 +805,7 @@ export class PrepStore {
         `SELECT q.lesson_id, count(*)::int AS n
            FROM prep_lesson_quiz q
            JOIN practice_problems p ON p.org_id = q.org_id AND p.id = q.problem_id
-          WHERE q.org_id = $1 AND p.published AND p.question->>'kind' IN ('mcq', 'numeric')
+          WHERE q.org_id = $1 AND p.published AND p.question_kind IN ('mcq', 'numeric')
           GROUP BY q.lesson_id`,
         [scope.orgId],
       ),

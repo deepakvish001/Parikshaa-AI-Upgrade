@@ -107,9 +107,10 @@ const toNode = (r: NodeRow): StoredCatalogNode => ({
 
 /**
  * SQL: a practice problem (`p` the row's alias) Learn counts as a problem: a code problem. An MCQ or a numeric
- * question is a quiz, never a problem (owner, 17 Dec 2026), wherever Learn says how many problems there are.
+ * question is a quiz, never a problem (owner, 17 Dec 2026), wherever Learn says how many problems there are. The
+ * kind is the row's own column (migration 0107): the question, with its tests, is not read for it.
  */
-export const CODE_PROBLEM_SQL = (p: string): string => `${p}.question->>'kind' = 'code'`;
+export const CODE_PROBLEM_SQL = (p: string): string => `${p}.question_kind = 'code'`;
 
 /** In the scope's transaction, as every practice store. */
 export function learnScoped<T>(sql: SqlExecutor, scope: PracticeScope, fn: (tx: SqlExecutor) => Promise<T>): Promise<T> {
@@ -460,10 +461,10 @@ export class LearnCatalogStore {
     const learner = scope.actor === "learner" ? (scope.learnerId ?? null) : null;
     return learnScoped(this.#sql, scope, async (tx) => {
       const problems = await tx.query<{ id: string; slug: string; title: string; difficulty: "easy" | "medium" | "hard"; kind: string; language: string | null; languages: unknown; solved: boolean; attempted: boolean }>(
-        `SELECT p.id, p.slug, p.title, p.difficulty, q.kind, q.language, q.languages,
+        `SELECT p.id, p.slug, p.title, p.difficulty, p.question_kind AS kind, p.question_language AS language, p.question_languages AS languages,
                 EXISTS (SELECT 1 FROM practice_submissions s WHERE s.org_id = p.org_id AND s.problem_id = p.id AND s.learner_id = $3 AND s.status = 'passed') AS solved,
                 EXISTS (SELECT 1 FROM practice_submissions s WHERE s.org_id = p.org_id AND s.problem_id = p.id AND s.learner_id = $3) AS attempted
-           FROM practice_problems p CROSS JOIN LATERAL jsonb_to_record(p.question) AS q(kind text, language text, languages jsonb)
+           FROM practice_problems p
           WHERE p.org_id = $1 AND p.id = ANY($2::text[]) AND p.published`,
         [scope.orgId, [...new Set(ids.problems)], learner],
       );
@@ -471,7 +472,7 @@ export class LearnCatalogStore {
         `SELECT l.id, l.slug, l.title, l.est_minutes,
                 EXISTS (SELECT 1 FROM prep_lessons_done d WHERE d.org_id = l.org_id AND d.lesson_id = l.id AND d.learner_id = $3) AS done,
                 (SELECT count(*)::int FROM prep_lesson_quiz q JOIN practice_problems p ON p.org_id = q.org_id AND p.id = q.problem_id
-                  WHERE q.org_id = l.org_id AND q.lesson_id = l.id AND p.published AND p.question->>'kind' IN ('mcq', 'numeric')) AS quiz
+                  WHERE q.org_id = l.org_id AND q.lesson_id = l.id AND p.published AND p.question_kind IN ('mcq', 'numeric')) AS quiz
            FROM prep_lessons l WHERE l.org_id = $1 AND l.id = ANY($2::text[]) AND l.published`,
         [scope.orgId, [...new Set(ids.lessons)], learner],
       );

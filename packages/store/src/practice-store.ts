@@ -428,7 +428,7 @@ function extrasParams(draft: ProblemDraft): { readonly given: boolean; readonly 
 /**
  * A row's title in each language it has one in: its own (`textLanguage`, the title column) and each of its
  * `translations`. What a list or a track needs of a row's texts in other languages (plan P21; packages/api
- * content-view.ts `TitleCache`), without the rest of them.
+ * published-content.ts), without the rest of them.
  */
 export interface TextTitles {
   readonly textLanguage: TextLanguage;
@@ -439,17 +439,15 @@ export interface TextTitles {
 /** The tables whose rows have titles in other languages (migration 0079). */
 type TitledTable = "practice_problems" | "prep_lessons";
 
+/** The column that holds a row's title in each language it is translated to (migration 0107), so `translations` is not read for it. */
+const TITLE_COLUMNS: Readonly<Record<TextLanguage, string>> = { en: "title_en", "hi-Latn": "title_hinglish" };
+
 /**
- * Every row's titles (TextTitles) of a table the scope may read, by id. Reads each row's `translations` whole
- * (Postgres cannot read one key of a stored jsonb without it): a caller keeps what it reads while `readTitleStamp` stays the same.
- * A title the strict overlay would refuse (empty, or longer than a title may be) reads as missing.
+ * Every row's titles (TextTitles) of a table the scope may read, by id. A title the strict overlay would refuse (empty, or longer than a title may be) reads as missing.
  */
 export async function readTextTitles(tx: SqlExecutor, table: TitledTable, orgId: OrgId): Promise<ReadonlyMap<string, TextTitles>> {
-  const columns = TEXT_LANGUAGES.map((_, i) => `translations->$${i + 2}->>'title' AS t${i}`).join(", ");
-  const rows = await tx.query<Record<string, string | null> & { id: string; text_language: TextLanguage }>(`SELECT id, text_language, ${columns} FROM ${table} WHERE org_id = $1`, [
-    orgId,
-    ...TEXT_LANGUAGES,
-  ]);
+  const columns = TEXT_LANGUAGES.map((lang, i) => `${TITLE_COLUMNS[lang]} AS t${i}`).join(", ");
+  const rows = await tx.query<Record<string, string | null> & { id: string; text_language: TextLanguage }>(`SELECT id, text_language, ${columns} FROM ${table} WHERE org_id = $1`, [orgId]);
   return new Map(
     rows.map((r) => {
       const titles: Partial<Record<TextLanguage, string>> = {};
@@ -505,13 +503,13 @@ const toBrief = (r: BriefRow): ProblemBrief => {
   };
 };
 /**
- * A brief's columns. The three fields of the question come out of one
- * jsonb_to_record, so each row's question is read from its TOAST once, not
- * once a field (3,600 problems, 109 MB of questions, local Postgres 16:
- * 36 ms, against 86 ms for three `->>`); nothing else of it leaves Postgres.
+ * A brief's columns. The three fields of the question are the row's own
+ * columns, which Postgres keeps from it (migration 0107): no question is read,
+ * and the largest list costs the rows alone.
  */
-const BRIEF_FROM = `SELECT p.id, p.slug, p.title, p.difficulty, p.tags, p.position, p.published, q.kind, q.language, q.languages
-  FROM practice_problems p CROSS JOIN LATERAL jsonb_to_record(p.question) AS q(kind text, language text, languages jsonb)`;
+const BRIEF_FROM = `SELECT p.id, p.slug, p.title, p.difficulty, p.tags, p.position, p.published,
+         p.question_kind AS kind, p.question_language AS language, p.question_languages AS languages
+  FROM practice_problems p`;
 
 interface ContestRow {
   id: string;
@@ -814,11 +812,18 @@ export class PracticeStore {
    * caller that knows which problems it wants reads them by id
    * (`problemsByIds`); one that shows them in a list or a track,
    * `problemBriefs` or `problemBriefsByIds`; one that wants addresses or
-   * texts alone, `problemKeys` or `problemTexts`.
+   * texts alone, `problemKeys` or `problemTexts`. With `kind`, only the
+   * questions of that kind: the others are not read.
    */
-  async problems(scope: PracticeScope): Promise<readonly PracticeProblem[]> {
+  async problems(scope: PracticeScope, options: { readonly kind?: Question["kind"] } = {}): Promise<readonly PracticeProblem[]> {
+    const { kind } = options;
     return scoped(this.#sql, scope, async (tx) =>
-      (await tx.query<ProblemRow>(`SELECT ${PROBLEM_COLUMNS} FROM practice_problems WHERE org_id = $1 ORDER BY position, created_at`, [scope.orgId])).map(toProblem),
+      (
+        await tx.query<ProblemRow>(
+          `SELECT ${PROBLEM_COLUMNS} FROM practice_problems WHERE org_id = $1${kind === undefined ? "" : " AND question_kind = $2"} ORDER BY position, created_at`,
+          kind === undefined ? [scope.orgId] : [scope.orgId, kind],
+        )
+      ).map(toProblem),
     );
   }
 
@@ -949,8 +954,8 @@ export class PracticeStore {
 
   /**
    * The titles (TextTitles) of every problem the scope may read (a learner's: the published ones), by id: a list's or
-   * a track's titles in another language (plan P21). Reads every row's `translations` whole, so a caller keeps them
-   * while `problemTitleStamp` stays the same (packages/api content-view.ts `TitleCache`).
+   * a track's titles in another language (plan P21). Nearly the whole catalogue's, so a caller keeps them while
+   * `problemTitleStamp` stays the same (packages/api published-content.ts).
    */
   async problemTitles(scope: PracticeScope): Promise<ReadonlyMap<string, TextTitles>> {
     return scoped(this.#sql, scope, (tx) => readTextTitles(tx, "practice_problems", scope.orgId));
