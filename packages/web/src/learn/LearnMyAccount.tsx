@@ -15,7 +15,7 @@ import { Lock, type LearnIcon } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
 import { screenOn } from "./screen-on.ts";
 import { useSignOut } from "./sign-out.tsx";
-import { fill } from "./text.ts";
+import { D, fill, pick } from "./text.ts";
 import "./learn-help.css";
 
 /**
@@ -34,7 +34,7 @@ const W = {
   menu: "Account pages",
   pages: { "": "Overview", preferences: "Preferences", devices: "Devices", privacy: "Privacy and data", credits: "AI credits" },
   subs: {
-    "": "Your plan, your purchases and the account itself.",
+    "": "Your plan and the account itself.",
     preferences: "Saved as you change them, and the same on every device you sign in on.",
     devices: "Where you are signed in, and your password.",
     privacy: "Who sees what, and a copy of your data.",
@@ -245,6 +245,28 @@ const money = (paise: number) => new Intl.NumberFormat("en-IN", { style: "curren
 
 /* ---------------- overview ---------------- */
 
+/** The confirmation link again, as the shell's banner sends it (LearnApp.tsx). */
+function ConfirmEmail() {
+  const { client } = useLearnData();
+  const online = useOnline();
+  const resend = useMutation({ mutationFn: () => client.resendVerification() });
+  return (
+    <div className="le-confirm">
+      {resend.isSuccess ? null : (
+        <button type="button" className="ln-btn ln-btn-sm" disabled={!online || resend.isPending} onClick={() => resend.mutate()}>
+          {pick(D.resend)}
+        </button>
+      )}
+      <span role="status">{resend.isSuccess ? pick(D.resent) : ""}</span>
+      {resend.isError ? (
+        <span className="le-bad" role="alert">
+          {trouble(resend.error)}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 function Overview() {
   const { site } = useLearn();
   const me = useOverview();
@@ -270,6 +292,7 @@ function Overview() {
             <p className="ln-faint">
               {me.data.emailVerified ? W.verified : W.unverified} · {W.joined} <Dated at={me.data.createdAt} />
             </p>
+            {me.data.emailVerified ? null : <ConfirmEmail />}
           </div>
           <dl className="le-facts">
             <div>
@@ -448,7 +471,7 @@ function PreferencesForm({ at, start }: { readonly at: string | null; readonly s
   return (
     <>
       <p className="le-status" role="status">
-        {save.isPending ? W.saving : save.isSuccess ? W.saved : ""}
+        {!online ? "" : save.isPending ? W.saving : save.isSuccess ? W.saved : ""}
       </p>
       {online ? null : <Offline />}
       {save.isError ? (

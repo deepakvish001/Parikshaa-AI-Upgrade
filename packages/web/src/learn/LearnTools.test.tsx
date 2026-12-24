@@ -98,6 +98,11 @@ describe("aptitude by topic", () => {
     expect(await serious(container)).toEqual([]);
     await userEvent.click(within(steps).getByRole("link", { name: "Cheat sheet" }));
     expect(await screen.findByRole("columnheader", { name: "Situation" })).toBeInTheDocument();
+    // On a phone a row is a block: the roles are said outright, and each cell carries its column's name to show.
+    for (const cell of screen.getAllByRole("cell")) {
+      expect(cell).toHaveAttribute("role", "cell");
+      expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toContain(cell.dataset["label"]);
+    }
     expect(screen.getByText("Why not zero?")).toBeInTheDocument();
     expect(await serious(container)).toEqual([]);
   });

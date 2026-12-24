@@ -29,7 +29,7 @@ export async function seedPlanner(request: APIRequestContext, site: string): Pro
   }
   await ok(request, "post", "/practice-admin/tracks", { title: "Placement DSA", description: "", published: true, modules }, staff);
   const dsa = DEFAULT_PLANNER_CONFIG.subjects[0]!;
-  await ok(request, "put", "/practice-admin/planner", { version: 0, config: { ...DEFAULT_PLANNER_CONFIG, subjects: [{ ...dsa, name: "Placement DSA", source: { type: "track", slug: "placement-dsa" }, levels: [{ ...dsa.levels[0]!, id: "basics", label: "All of it", from: 1, to: null }] }, ...DEFAULT_PLANNER_CONFIG.subjects.slice(1)], templates: DEFAULT_PLANNER_CONFIG.templates.filter((t) => t.id === "campus") } }, staff);
+  await ok(request, "put", "/practice-admin/planner", { version: 0, config: { ...DEFAULT_PLANNER_CONFIG, subjects: [{ ...dsa, name: "Placement DSA", source: { type: "track", slug: "placement-dsa" }, levels: [{ ...dsa.levels[0]!, id: "basics", label: "Start from the beginning", from: 1, to: null }] }, ...DEFAULT_PLANNER_CONFIG.subjects.slice(1)], templates: DEFAULT_PLANNER_CONFIG.templates.filter((t) => t.id === "campus") } }, staff);
   await ok(
     request,
     "put",

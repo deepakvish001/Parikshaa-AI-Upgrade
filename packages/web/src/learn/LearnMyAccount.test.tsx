@@ -42,12 +42,31 @@ describe("Overview", () => {
     expect(await screen.findByText("aarav@example.com")).toBeInTheDocument();
     expect(screen.getByText("Free")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Purchase history" })).toBeNull();
+    expect(screen.getByText("Your plan and the account itself.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Send the link again" })).toBeNull(); // the address is confirmed
     expect(screen.queryByRole("link", { name: "See plans" })).toBeNull();
     const nav = screen.getByRole("navigation", { name: "Account pages" });
     // AI is on in this site's answer (PLUS), so its page is in the menu.
     expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual(["Overview", "Preferences", "Devices", "Privacy and data", "AI credits"]);
     expect(within(nav).getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
     expect(await serious(container)).toEqual([]);
+  });
+
+  it("sends the confirmation link again, and says when it could not", async () => {
+    at("/account");
+    api.routes["GET /practice/demo/account"] = () => ({ body: { ...OVERVIEW, emailVerified: false } });
+    api.routes["POST /practice/demo/verify/resend"] = () => ({ status: 429, body: { error: "too_many_attempts", message: "" } });
+    renderLearn();
+    const send = await screen.findByRole("button", { name: "Send the link again" });
+    expect(screen.getByText(/Email not confirmed yet/)).toBeInTheDocument();
+    await userEvent.click(send);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Too many tries. Wait a few minutes, then try again.");
+    api.routes["POST /practice/demo/verify/resend"] = () => ({ status: 202, body: { ok: true } });
+    await userEvent.click(send);
+    expect(await screen.findByText("Sent. Check your inbox and spam.")).toHaveAttribute("role", "status");
+    expect(screen.queryByRole("button", { name: "Send the link again" })).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(calls("POST", "/verify/resend")).toHaveLength(2);
   });
 
   it("lists purchases with their invoices, and leaves AI credits out while AI is soon", async () => {

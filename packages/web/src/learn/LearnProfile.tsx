@@ -17,7 +17,7 @@ const Editor = lazy(() => import("./profile-edit.tsx").then((m) => ({ default: m
 
 /**
  * The learner's profile (lane D; TUF-PARITY-PLAN §2 items 74 to 77): a cover, who they are, a year of activity with its
- * contests, badges, projects, and beside them what they solved by level and topic, skills, work, studies and
+ * contests, badges, projects, work and studies, and beside them what they solved by level and topic, skills and
  * links. Their own shows it all, with a way to fill each part; `profile/<username>` is another learner's, only while the
  * site lets profiles open and its owner opened it, and holds only what they show. Numbers are the site's own; what
  * the learner wrote about themselves is marked as theirs.
@@ -156,7 +156,7 @@ const TITLES: Readonly<Record<ProfileSectionId, string>> = {
   social: "Social links",
   other: "Other links",
 };
-const MAIN: readonly ProfileSectionId[] = ["consistency", "badges", "projects"];
+const MAIN: readonly ProfileSectionId[] = ["consistency", "badges", "projects", "work", "education"];
 
 function Sections({ p, edit }: { readonly p: ProfileView; readonly edit: ((what: Editing) => void) | null }) {
   const draw = (id: ProfileSectionId) => <Section key={id} id={id} p={p} edit={edit} />;
@@ -175,7 +175,7 @@ const FILL: Readonly<Record<Written, string>> = {
   skills: "Add your skills",
   work: "Add an internship or a job",
   education: "Add where you study",
-  coding: "Add your profile on another coding site",
+  coding: "Add a coding profile",
   social: "Add a social link",
   other: "Add a link",
 };

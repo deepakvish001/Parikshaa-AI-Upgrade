@@ -353,20 +353,21 @@ function Bench({ offer, file, learner }: { readonly offer: IdeOffer; readonly fi
           <span>{fill(ID.spaces, { n: indent })}</span>
           <span>{fill(ID.position, cursor)}</span>
           <span>{lines === 1 ? ID.line : fill(ID.lines, { n: lines })}</span>
-          <span className="ln-grow" />
-          <button type="button" className="ln-icon-btn ln-sm" aria-label={ID.downloadCode} title={ID.downloadCode} onClick={() => download(fileName(tab), tab.source)}>
-            <DownloadIcon aria-hidden="true" />
-          </button>
-          {canSave ? (
-            <>
-              <ScreenLink to="saved-code" className="ln-icon-btn ln-sm" label={ID.openSaved} title={ID.openSaved}>
-                <FolderIcon aria-hidden="true" />
-              </ScreenLink>
-              <button type="button" className="ln-icon-btn ln-sm" aria-label={ID.save} title={ID.save} disabled={!signedIn || !online} onClick={() => setSaving(true)}>
-                <SaveIcon aria-hidden="true" />
-              </button>
-            </>
-          ) : null}
+          <span className="lg-status-acts">
+            <button type="button" className="ln-icon-btn ln-sm" aria-label={ID.downloadCode} title={ID.downloadCode} onClick={() => download(fileName(tab), tab.source)}>
+              <DownloadIcon aria-hidden="true" />
+            </button>
+            {canSave ? (
+              <>
+                <ScreenLink to="saved-code" className="ln-icon-btn ln-sm" label={ID.openSaved} title={ID.openSaved}>
+                  <FolderIcon aria-hidden="true" />
+                </ScreenLink>
+                <button type="button" className="ln-icon-btn ln-sm" aria-label={ID.save} title={ID.save} disabled={!signedIn || !online} onClick={() => setSaving(true)}>
+                  <SaveIcon aria-hidden="true" />
+                </button>
+              </>
+            ) : null}
+          </span>
         </div>
       </section>
       <div className="lg-io">

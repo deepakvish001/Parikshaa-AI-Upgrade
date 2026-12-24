@@ -66,6 +66,8 @@ describe("My reports", () => {
     at("/reports");
     const { container } = renderLearn();
     expect(await screen.findByRole("link", { name: /Pair with target sum.*New reply.*Being looked at/ })).toHaveAttribute("href", "/practice/demo/reports/rep-1");
+    // Both tags in one part, so they stay together on a phone.
+    expect(screen.getByText("New reply").parentElement).toBe(within(screen.getByRole("link", { name: /Pair with target sum/ })).getByText("Being looked at").parentElement);
     expect(await serious(container)).toEqual([]);
     await userEvent.click(screen.getByRole("radio", { name: "Done" }));
     expect(screen.queryByRole("link", { name: /Pair with target sum/ })).toBeNull();

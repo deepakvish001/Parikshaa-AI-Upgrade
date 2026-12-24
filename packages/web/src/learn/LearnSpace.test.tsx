@@ -51,6 +51,25 @@ describe("My lists", () => {
     await clean(container);
   });
 
+  it("counts no solved problems where a list has none", async () => {
+    const quiz = { ...SPACE_LISTS.lists[0]!, id: "q1", name: "Theory", problems: 0, solved: 0, quizzes: 2 };
+    api.routes[`GET ${S}/lists`] = () => ({ body: { ...SPACE_LISTS, lists: [quiz, { ...quiz, id: "e1", name: "Later", quizzes: 0 }] } });
+    at("/lists");
+    const { unmount } = renderLearn();
+    const card = await screen.findByRole("link", { name: /Theory/ }, wait);
+    expect(card).toHaveTextContent("2 quiz questions");
+    expect(card).not.toHaveTextContent("solved");
+    expect(card.querySelector(".lds-bar")).toBeNull();
+    expect(screen.getByRole("link", { name: /Later/ })).toHaveTextContent("Empty");
+    unmount();
+    api.routes[`GET ${S}/lists/b1`] = () => ({ body: { ...SPACE_LIST, problems: [] } });
+    at("/lists/b1");
+    renderLearn();
+    expect(await screen.findByRole("table", { name: "Quiz questions in Bookmarks" }, wait)).toBeVisible();
+    expect(screen.queryByText(/ solved$/)).toBeNull();
+    expect(screen.queryByText("Nothing in this list yet")).toBeNull();
+  });
+
   it("starts with a picture, why it is empty and what to do; smart lists only while they are on", async () => {
     api.routes[`GET ${S}/lists`] = () => ({ body: { ...SPACE_LISTS, recipes: null, lists: [{ ...SPACE_LISTS.lists[0], problems: 0, solved: 0, at: null }] } });
     at("/lists");
@@ -402,6 +421,10 @@ describe("the profile", () => {
     expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
     expect(screen.getByText(/Only you can see this page/)).toBeVisible();
     expect(screen.getByRole("button", { name: "Add a project" })).toBeVisible();
+    // Work and studies are in the wide column, under the projects.
+    const wide = screen.getByRole("region", { name: "Projects" }).parentElement;
+    for (const name of ["Work", "Studies"]) expect(screen.getByRole("region", { name }).parentElement).toBe(wide);
+    expect(screen.getByRole("region", { name: "Skills" }).parentElement).not.toBe(wide);
     await userEvent.click(screen.getByRole("button", { name: "Show all 7" }));
     expect(screen.getByText("greedy")).toBeVisible();
     await clean(container);

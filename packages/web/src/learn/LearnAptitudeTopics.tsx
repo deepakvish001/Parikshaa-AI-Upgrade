@@ -427,21 +427,22 @@ function Cheat({ section }: { readonly section: CheatSection }) {
       <div className="lg-fold-in">
         {section.type === "table" ? (
           <div className="lg-scroll" tabIndex={0} role="group" aria-label={section.title}>
-            <table>
-              <thead>
-                <tr>
+            {/* The roles are written out: on a phone each row is a block, and a browser may then drop them. */}
+            <table role="table">
+              <thead role="rowgroup">
+                <tr role="row">
                   {section.columns.map((c) => (
-                    <th key={c} scope="col">
+                    <th key={c} scope="col" role="columnheader">
                       {c}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {section.rows.map((row, i) => (
-                  <tr key={i}>
+                  <tr key={i} role="row">
                     {row.map((cell, j) => (
-                      <td key={j}>
+                      <td key={j} role="cell" data-label={section.columns[j]}>
                         <MathLine text={cell} />
                       </td>
                     ))}

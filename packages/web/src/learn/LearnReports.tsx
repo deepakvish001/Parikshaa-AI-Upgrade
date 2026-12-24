@@ -113,8 +113,10 @@ function List() {
                     {TOPIC[r.topic]} · <Dated at={r.createdAt} />
                   </span>
                 </span>
-                {r.unread ? <span className="le-tag le-tag-red">{W.news}</span> : null}
-                <span className={`le-tag${tone(r)}`}>{STATUS[r.status]}</span>
+                <span className="le-tags">
+                  {r.unread ? <span className="le-tag le-tag-red">{W.news}</span> : null}
+                  <span className={`le-tag${tone(r)}`}>{STATUS[r.status]}</span>
+                </span>
                 <Chevron className="le-row-ic" aria-hidden="true" />
               </ScreenLink>
             </li>

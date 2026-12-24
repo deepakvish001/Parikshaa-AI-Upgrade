@@ -6,7 +6,7 @@ import { javascript } from "@codemirror/lang-javascript";
 import { python } from "@codemirror/lang-python";
 import { SQLite, sql } from "@codemirror/lang-sql";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
-import { HighlightStyle, bracketMatching, defaultHighlightStyle, indentOnInput, indentRange, indentUnit, syntaxHighlighting } from "@codemirror/language";
+import { HighlightStyle, bracketMatching, indentOnInput, indentRange, indentUnit, syntaxHighlighting } from "@codemirror/language";
 import { Compartment, EditorState, Prec, type Extension } from "@codemirror/state";
 import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
@@ -78,8 +78,22 @@ const darkHighlight = HighlightStyle.define([
   { tag: [tags.operator, tags.punctuation], color: "#b8c0de" },
 ]);
 
+/**
+ * Colours for the light editor: Learn's code tokens, and where a page has none (the exam) the brand's own text colours,
+ * as base.css gives a code block, so they follow the page's theme. On light, each is 4.5:1 on the background and on the
+ * active line.
+ */
+const lightHighlight = HighlightStyle.define([
+  { tag: [tags.keyword, tags.controlKeyword, tags.moduleKeyword, tags.operatorKeyword, tags.processingInstruction, tags.meta], color: "var(--code-kw, var(--primary))" },
+  { tag: [tags.string, tags.special(tags.string)], color: "var(--code-str, var(--success))" },
+  { tag: [tags.number, tags.bool, tags.null], color: "var(--code-num, var(--warning))" },
+  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: "var(--code-com, var(--text-muted))", fontStyle: "italic" },
+  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName), tags.function(tags.definition(tags.variableName))], color: "var(--code-fn, var(--review))" },
+  { tag: [tags.typeName, tags.className], color: "var(--code-ty, var(--info))" },
+]);
+
 const light: Extension = [
-  syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+  syntaxHighlighting(lightHighlight),
   EditorView.theme({ "&": { backgroundColor: "var(--surface, #fff)" } }, { dark: false }),
 ];
 
