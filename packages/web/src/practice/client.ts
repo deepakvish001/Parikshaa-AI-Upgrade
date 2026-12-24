@@ -1051,8 +1051,8 @@ export class PracticeClient {
     await this.#request(`/experiences/${encodeURIComponent(id)}/vote`, { method: on ? "PUT" : "DELETE" });
   }
 
-  coinStore(): Promise<CoinStore> {
-    return this.#request("/store");
+  coinStore(options: ReadingOptions = {}): Promise<CoinStore> {
+    return this.#request(`/store${query({ textLang: options.textLang })}`);
   }
 
   redeem(itemId: string, address: string): Promise<{ readonly order: StoreOrder; readonly balance: number }> {
@@ -1344,6 +1344,8 @@ export interface Home {
   readonly solved: number;
   /** Today was taken off. */
   readonly frozenToday: boolean;
+  /** Today counts already, or is a day off, so none can be taken; absent from an older server. */
+  readonly todayKept?: boolean;
   /** Days off left this month. */
   readonly freezesLeft: number;
 }
@@ -1668,6 +1670,8 @@ export interface StoreOrder {
 export interface CoinStore {
   readonly balance: number;
   readonly opensAt: string | null;
+  /** The reading languages some item has; absent from an older server. */
+  readonly textLanguages?: readonly TextLanguage[];
   readonly items: readonly {
     readonly id: string;
     readonly title: string;

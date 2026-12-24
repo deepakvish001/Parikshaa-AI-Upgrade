@@ -195,6 +195,7 @@ export const P = {
   lOffSub: ["The streak stays; today's open tasks move on. {n} days off left this month."],
   lOffNone: ["No days off left this month."],
   lOffTaken: ["Today is already off."],
+  lOffKept: ["Today counts already, so it needs no day off."],
   lLess: ["Fewer minutes a day from now"],
   lLessSub: ["The finish date moves later; you see it once saved."],
   keepAsIs: ["Keep as is"],
@@ -1236,7 +1237,9 @@ function LighterDialog({ plan, onClose }: { readonly plan: Plan; readonly onClos
   const home = useHome();
   const frozen = home.data?.frozenToday === true;
   const left = home.data?.freezesLeft ?? 0;
-  const canRest = home.data !== undefined && !frozen && left > 0;
+  // A day that counts already needs no day off, and the server refuses one.
+  const kept = home.data?.todayKept === true;
+  const canRest = home.data !== undefined && !frozen && !kept && left > 0;
   const [picked, setPick] = useState<"off" | "less" | null>(null);
   // A day off unless none is left: decided once the day's numbers are in.
   const pick = picked ?? (canRest || home.data === undefined ? "off" : "less");
@@ -1264,7 +1267,7 @@ function LighterDialog({ plan, onClose }: { readonly plan: Plan; readonly onClos
           onPick={() => setPick("off")}
           icon={<BedDouble />}
           title={t(P.lOff)}
-          sub={frozen ? t(P.lOffTaken) : left === 0 ? t(P.lOffNone) : fill(t(P.lOffSub), { n: left })}
+          sub={frozen ? t(P.lOffTaken) : kept ? t(P.lOffKept) : left === 0 ? t(P.lOffNone) : fill(t(P.lOffSub), { n: left })}
         />
         <Option on={pick === "less"} onPick={() => setPick("less")} icon={<Clock />} title={t(P.lLess)} sub={t(P.lLessSub)} />
       </div>
@@ -1274,7 +1277,16 @@ function LighterDialog({ plan, onClose }: { readonly plan: Plan; readonly onClos
           <input className="ln-input" type="number" min={15} max={plan.dailyMinutes - 1} step={15} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
         </label>
       ) : null}
-      {update.isError ? <Failed error={update.error} onRetry={() => update.mutate()} headingLevel={3} /> : null}
+      {update.isError ? (
+        // A refusal says why, and trying again would not change it; anything else may be tried again.
+        update.error instanceof ApiError && update.error.status === 409 && typeof update.error.detail["message"] === "string" ? (
+          <p className="ln-faint" role="alert">
+            {update.error.detail["message"]}
+          </p>
+        ) : (
+          <Failed error={update.error} onRetry={() => update.mutate()} headingLevel={3} />
+        )
+      ) : null}
       <div className="lp-row lp-end">
         <button type="button" className="ln-btn ln-btn-ghost" onClick={onClose}>
           {t(P.keepAsIs)}

@@ -41,6 +41,7 @@ export * from "./visual.js";
 export * from "./visual-layout.js";
 // ---- Lane A ----
 export * from "./learn-badges.js";
+export * from "./learn-badges-defaults.js";
 // ---- Lane B ----
 export * from "./learn-social.js";
 // ---- Lane C ----
@@ -56,3 +57,4 @@ export * from "./learn-practice-tools.js";
 // ---- Lane H ----
 export * from "./learn-public.js";
 // ---- end lanes ----
+export * from "./learn-revision.js";

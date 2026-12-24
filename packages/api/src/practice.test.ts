@@ -316,6 +316,8 @@ describe("solving", () => {
 
   it("adds up to progress, a streak and a rank", async () => {
     const ravi = await signUp("ravi@example.com", "Ravi");
+    // One quiz question right keeps a day here (five by default: learn-badges.test.ts).
+    expect((await call("PUT", owner, "/practice-admin/engagement/rules", { rules: { lesson: true, revision: true, quizRight: 1, lateDayOff: true, minAccountDays: 14, addressKeepDays: 30, rewardsNote: "" }, version: 0 })).statusCode).toBe(200);
     await submit(token, mcq.slug, "1");
     await submit(ravi, mcq.slug, "1");
     await submit(ravi, sum.slug, PYTHON_SUM, { language: "python" });

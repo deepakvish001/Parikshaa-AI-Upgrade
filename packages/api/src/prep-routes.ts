@@ -172,6 +172,7 @@ const homeView = z.object({
     .nullable(),
   solved: z.number(),
   frozenToday: z.boolean().describe("Today was taken off: the streak neither grows nor breaks."),
+  todayKept: z.boolean().describe("Today counts already, or is a day off: another day off is refused."),
   freezesLeft: z.number().describe("Days off left this month."),
 });
 
@@ -792,17 +793,19 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
     {
       schema: {
         tags: PREP,
-        summary: "Take today off",
-        description: "Two days a calendar month. The streak neither grows nor breaks, no reminder goes, and the day's open tasks move on.",
+        summary: "Take a day off",
+        description:
+          "Today, or yesterday until midnight (IST) when that saves a streak. Learn's settings say how many a calendar month has; milestones may give more. The streak neither grows nor breaks; for today, no reminder goes and the day's open tasks move on. A day that already counts needs none (409).",
         security: LEARNER,
         params: siteParams,
+        body: z.object({ day: z.enum(["today", "yesterday"]).default("today") }).nullish(),
         response: { 200: z.object({ day, freezesLeft: z.number(), moved: z.number() }), ...refusals },
       },
     },
     async (request, reply) => {
       const who = await signedIn(request, reply);
       if (who === null) return;
-      return reply.send(await prep.freeze(who.site, who.learner));
+      return reply.send(await prep.freeze(who.site, who.learner, request.body?.day ?? "today"));
     },
   );
 

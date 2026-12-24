@@ -349,6 +349,27 @@ Mock me `#problem`, `#editorial`, `#lesson`, `#apt-set`, `#checkpoint`, `#adm-co
   course dikhta jisme kuch publish hua ho. Course page har course ke liye launch ka Course screen hi hai (uske stage,
   "Jald aa raha"); tab aur crumb me course ka apna naam.
 
+### 8b. Engagement: streak, badges, inaam (TP2 lane A, 23 Dec 2026)
+
+Dhaancha TUF-STUDY-DEC §2 aur §13 jaisa; drawing, shabd aur rang hamare. Kit: `brand/src/engage.tsx` + `engage.css` (alag entry, sirf
+lazy pages load karte). Learn ke hisse `.la-…` (`learn-badges.css`), console ke `console/…/learn-badges.css`.
+
+- **`BadgeMark` (mohar):** gol chhalla (2 px syaahi) + andar patla chhalla + 24-grid ki line drawing, ginti ho to mono number.
+  Syaahi `pen` / `tick` / `coin` / `ink`. Nahi mila: dashed chhalla, `--ink-4`, aur haalat **shabdon me** saath. Drawing sirf naam se
+  (`ENGAGE_ARTS` = core `BADGE_ARTS`, 22); upload nahi. Koi dhaal, medal ya ribbon nahi. Naap 40–112.
+- **`Popover`:** jis button ne khola uske neeche, 320 px, `--raised` + `--line-2` + `--shadow-lg`; modal nahi, Escape focus wapas deta,
+  bahar dabane ya focus jaane par band. 720 px se kam par page ki chaudai, dono taraf 16 px.
+- **`WeekStrip`:** Som–Ravi, 32 px gol: raha `--coin-soft` + aag, chhutti `--pen-soft` + barf, chhoota dashed, aaj ke chaaron taraf
+  chhalla; har din ka naam aur haalat screen reader ke liye.
+- **`MilestonePath`:** `<ol>`; 960 px se upar 4 ek qataar me, agli qataar ulti (raasta mudta), neeche ek seedhi line baayen. Pahunche
+  padaav `--coin-line` + theek line, aage wale dashed + taala; gift ka nishaan sirf tab jab staff ne cheez jodi ho.
+- **Streak button:** `.ln-top-streak` ka hi dabba; aaj rakha to aag bhari hui, nahi to khaali; naya badge ya bachne layak kal = 8 px `--pen` bindu.
+- **Shabd:** streak, day off, badges, milestones, rewards. Naya badge **notice line** se bataya jaata, 7va Moment nahi; confetti nahi.
+- **Achievements ke tab:** Leaderboard, Badges, Rewards (§13 ka kram); bina tab ka pata hamesha Badges kholta. Band feature ka tab hota hi nahi.
+- **Home ka "Next goals" card:** agla milestone aur sabse paas ka badge (dashed mohar, 44 px), har ek `Meter` ke saath; jo na mile woh hissa nahi.
+- **"What's new":** beech ka Dialog (32 rem), blur nahi; upar `--pen` line wala label, drawing, 1–3 page, bindu + "Page n of m"; phone par
+  neeche. Ek learner ko ek baar, kisi doosre dialog ke upar kabhi nahi.
+
 ## 9. Niyam jo har screen par lagte hain
 
 - **Verified vs khud bataya** hamesha alag; har bahar ke number ke saath "kaise jaancha" (judge, official API, OAuth,

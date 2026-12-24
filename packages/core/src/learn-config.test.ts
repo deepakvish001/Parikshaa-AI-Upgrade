@@ -10,8 +10,12 @@ describe("Learn's settings (0097)", () => {
     expect(DEFAULT_LEARN_CONFIG.screens.filter((s) => s.state === "soon")).toEqual([]);
     expect(DEFAULT_LEARN_CONFIG.screens.some((s) => s.signIn)).toBe(false);
     expect(DEFAULT_LEARN_CONFIG.freezesPerMonth).toBe(2);
-    expect(DEFAULT_COINS).toEqual({ checkin: 1, solveEasy: 10, solveMedium: 15, solveHard: 20, potd: 5, lesson: 5, quiz: 20, module: 100, track: 1000, dailyCap: 300 });
+    expect(DEFAULT_COINS).toEqual({ checkin: 1, solveEasy: 10, solveMedium: 15, solveHard: 20, mcq: 2, potd: 5, lesson: 5, quiz: 20, module: 100, track: 1000, dailyCap: 300 });
     expect(learnConfigProblems(DEFAULT_LEARN_CONFIG)).toEqual([]);
+    // Saved by a page opened before quiz questions had coins of their own: the default, not a refusal.
+    const { mcq: _, ...before } = DEFAULT_COINS;
+    expect(learnConfigProblems({ ...DEFAULT_LEARN_CONFIG, coins: before })).toEqual([]);
+    expect(normalizeLearnConfig({ ...DEFAULT_LEARN_CONFIG, coins: before }).coins.mcq).toBe(2);
     expect(browser.DEFAULT_LEARN_CONFIG).toBe(DEFAULT_LEARN_CONFIG);
   });
 

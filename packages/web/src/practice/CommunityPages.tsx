@@ -4,6 +4,7 @@ import { Award, Building2, CircleCheck, Coins, Crown, Download, Flag, Lock, Mess
 import { Markdown } from "@parikshaa/brand/markdown";
 import { usePreferences } from "../i18n.tsx";
 import type { CompanyWindow, FlagReason, InterviewExperience, InterviewRound, PracticeClient } from "./client.ts";
+import { useTextLang } from "../learn/text-lang.ts";
 import { useCommunityText, type CommunityKey } from "./community-text.ts";
 import { DifficultyPill, Link, messageOf, SignInNeeded, useWhen, Who, type Context } from "./parts.tsx";
 import "./prep.css";
@@ -530,7 +531,9 @@ export function StorePage({ client, nav, learner, site }: Context) {
   const c = useCommunityText();
   const when = useWhen();
   const queryClient = useQueryClient();
-  const store = useQuery({ queryKey: key(site, "store", learner?.id ?? null), queryFn: () => client.coinStore() });
+  // The learner's one reading language, as Learn keeps it.
+  const { textLang, setTextLang } = useTextLang();
+  const store = useQuery({ queryKey: key(site, "store", learner?.id ?? null, textLang), queryFn: () => client.coinStore({ textLang }), placeholderData: (last) => last });
   const [choosing, setChoosing] = useState<string | null>(null);
   const [address, setAddress] = useState("");
   const buy = useMutation({
@@ -557,6 +560,11 @@ export function StorePage({ client, nav, learner, site }: Context) {
           </span>
         )}
       </header>
+      {data.textLanguages?.includes("hi-Latn") === true ? (
+        <button type="button" className="link-button" onClick={() => setTextLang(textLang === "hi-Latn" ? "en" : "hi-Latn")}>
+          {textLang === "hi-Latn" ? "Read in English" : "Read in Hinglish"}
+        </button>
+      ) : null}
       {learner === null ? <SignInNeeded nav={nav} next="/store" /> : null}
       {data.opensAt === null ? null : <p className="alert store-opens">{c("store.opens", { day: when(data.opensAt, false) })}</p>}
       {buy.isSuccess ? <p role="status">{c("store.done", { balance: buy.data.balance })}</p> : null}

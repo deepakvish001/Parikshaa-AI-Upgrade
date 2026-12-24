@@ -15,6 +15,7 @@ import {
   type PrepCommunityStore,
   type PrepStore,
   type FlagReason,
+  StoreItemChanged,
   type StoreItemDraft,
 } from "@parikshaa/store";
 import { achievementCard, type CardFormat, type CardLanguage } from "./achievement-card.js";
@@ -141,6 +142,8 @@ export class PrepCommunity {
   readonly #plus: PrepPlus | null;
   readonly #now: () => number;
   readonly #publicUrl: string;
+  #streakOf = async (orgId: OrgId, learnerId: string): Promise<{ readonly current: number; readonly longest: number }> =>
+    streaks((await this.#practice.progress(practiceLearner(orgId, learnerId))).days, this.#today());
 
   constructor(options: { practice: PracticeStore; prep: PrepStore; store: PrepCommunityStore; plus?: PrepPlus | null; now?: () => number; publicUrl?: string }) {
     this.#practice = options.practice;
@@ -520,17 +523,18 @@ export class PrepCommunity {
     return new Date(Date.parse(learner.createdAt) + STORE_MIN_AGE_DAYS * 86_400_000).toISOString();
   }
 
-  async store(site: PracticeSite, learner: Learner | null) {
+  /** `textLang`: the items' words in that reading language where they have them. */
+  async store(site: PracticeSite, learner: Learner | null, textLang?: string) {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
     const [items, coins, orders] = await Promise.all([this.#store.items(scope), this.#prep.coins(scope, 0), this.#store.storeOrders(scope)]);
     const from = learner === null ? null : this.#mayShopFrom(learner);
     return {
       balance: coins.balance,
       opensAt: from !== null && Date.parse(from) > this.#now() ? from : null,
-      items: items.map(({ id, title, description, kind, plusDays, couponPercent, perMonth, priceCoins, stock, perLearner }) => ({
+      items: items.map(({ id, title, description, kind, plusDays, couponPercent, perMonth, priceCoins, stock, perLearner, translations }) => ({
         id,
-        title,
-        description,
+        title: (textLang === "hi-Latn" && translations["hi-Latn"]?.title) || title,
+        description: (textLang === "hi-Latn" && translations["hi-Latn"]?.line) || description,
         kind,
         plusDays,
         couponPercent,
@@ -541,6 +545,7 @@ export class PrepCommunity {
         bought: orders.filter((o) => o.itemId === id && o.status !== "cancelled").length,
         perLearner,
       })),
+      textLanguages: ["en" as const, ...(items.some((i) => i.active && i.translations["hi-Latn"] !== undefined) ? ["hi-Latn" as const] : [])],
       orders: orders.map(({ id, title, priceCoins, status, note, createdAt, closedAt }) => ({ id, title, priceCoins, status, note, createdAt, closedAt })),
     };
   }
@@ -660,6 +665,11 @@ export class PrepCommunity {
     return { username, public: input.public, bio };
   }
 
+  /** Where every page's streak comes from (TP2's ledger, learn-streak.ts); without it, the last 400 days' answers. */
+  useStreaks(shown: (orgId: OrgId, learnerId: string) => Promise<{ readonly current: number; readonly longest: number }>): void {
+    this.#streakOf = shown;
+  }
+
   /** Where a public profile is, for a card or a link. */
   #profileUrl(site: PracticeSite, username: string): string {
     return `${this.#publicUrl}/practice/${site.slug}/u/${username}`;
@@ -686,7 +696,7 @@ export class PrepCommunity {
       const d = difficulty.get(s.problemId);
       if (d !== undefined) solved[d] += 1;
     }
-    const streak = streaks(progress.days, this.#today());
+    const streak = await this.#streakOf(site.orgId, learner.id);
     return {
       username: profile.username,
       name: learner.name,
@@ -732,7 +742,7 @@ export class PrepCommunity {
     const problems = await this.#practice.problemsByIds(practiceLearner(site.orgId, null), progress.solved.map((s) => s.problemId));
     const solved = progress.solved.length;
     const hard = new Set(problems.filter((p) => p.difficulty === "hard").map((p) => p.id));
-    const longest = streaks(progress.days, this.#today()).longest;
+    const { longest } = await this.#streakOf(site.orgId, learnerId);
     const best = Math.max(0, ...history.map((h) => h.after));
     const podium = history.some((h) => h.rank <= 3 && h.field >= 3) ? 1 : 0;
     const wrote = experiences.filter((e) => e.learnerId === learnerId).length;
@@ -850,22 +860,29 @@ export class PrepCommunity {
     return this.#store.items(practiceStaff(orgId));
   }
 
-  async saveItem(orgId: OrgId, id: string | null, draft: StoreItemDraft) {
+  async saveItem(orgId: OrgId, id: string | null, draft: StoreItemDraft, version: number | null = null) {
     if (draft.kind === "plus" && draft.plusDays <= 0) throw new PracticeError("invalid", "A Plus item gives at least a day of Plus");
     if (draft.kind === "coupon" && (draft.couponPercent < 1 || draft.couponPercent > 90)) throw new PracticeError("invalid", "A coupon item takes 1% to 90% off");
     const saved = await this.#store.saveItem(orgId, id, {
       ...draft,
       plusDays: draft.kind === "plus" ? draft.plusDays : 0,
       couponPercent: draft.kind === "coupon" ? draft.couponPercent : 0,
+    }, version).catch((error: unknown) => {
+      throw error instanceof StoreItemChanged ? new PracticeError("limit_reached", "Someone else saved this item since you opened it. Reload to see their changes") : error;
     });
     if (saved === null) throw new PracticeError("not_found", "No such item");
     return saved;
   }
 
+  async orderItems(orgId: OrgId, ids: readonly string[]): Promise<void> {
+    if (!(await this.#store.orderItems(orgId, ids))) throw new PracticeError("limit_reached", "The items changed since you opened them. Reload and order them again");
+  }
+
+  /** What was bought, never where it goes: an address is read one at a time, and recorded (learn-rewards.ts `address`). */
   async storeOrders(orgId: OrgId) {
     const [orders, learners] = await Promise.all([this.#store.storeOrders(practiceStaff(orgId)), this.#practice.learners(orgId)]);
     const who = new Map(learners.map((l) => [l.id, l]));
-    return orders.map((o) => ({ ...o, learnerName: who.get(o.learnerId)?.name ?? "", learnerEmail: who.get(o.learnerId)?.email ?? "" }));
+    return orders.map(({ address, ...o }) => ({ ...o, hasAddress: address !== "", learnerName: who.get(o.learnerId)?.name ?? "" }));
   }
 
   async closeOrder(orgId: OrgId, id: string, status: "fulfilled" | "cancelled", note: string) {

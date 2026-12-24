@@ -86,7 +86,7 @@ function ClassesCard({ client, nav, learner, site }: Signed) {
 }
 
 /** "Aaj chhutti": today off, the streak kept. */
-function DayOff({ client, site, frozen, left }: { readonly client: Context["client"]; readonly site: string; readonly frozen: boolean; readonly left: number }) {
+function DayOff({ client, site, frozen, kept, left }: { readonly client: Context["client"]; readonly site: string; readonly frozen: boolean; readonly kept: boolean; readonly left: number }) {
   const p = usePrepText();
   const queryClient = useQueryClient();
   const [asking, setAsking] = useState(false);
@@ -98,7 +98,8 @@ function DayOff({ client, site, frozen, left }: { readonly client: Context["clie
     },
   });
   if (frozen) return <span className="stat-chip">{p("freeze.today")}</span>;
-  if (left === 0) return null;
+  // A day that counts already needs no day off, and the server refuses one.
+  if (left === 0 || kept) return null;
   return asking ? (
     <span className="stat-chip">
       {p("freeze.confirm", { n: left })}{" "}
@@ -108,6 +109,7 @@ function DayOff({ client, site, frozen, left }: { readonly client: Context["clie
       <button type="button" className="link-button" onClick={() => setAsking(false)}>
         ✕
       </button>
+      {off.isError ? <span role="alert"> {off.error instanceof ApiError && typeof off.error.detail["message"] === "string" ? off.error.detail["message"] : p("common.failed")}</span> : null}
     </span>
   ) : (
     <button type="button" className="stat-chip link-button" onClick={() => setAsking(true)} aria-label={p("freeze.ask", { n: left })}>
@@ -144,7 +146,7 @@ export function HomePage({ client, nav, learner, site }: Signed) {
           <span className="stat-chip streak-chip">
             <Flame aria-hidden="true" /> {p("home.streak", { n: h.streak })}
           </span>
-          <DayOff client={client} site={site} frozen={h.frozenToday} left={h.freezesLeft} />
+          <DayOff client={client} site={site} frozen={h.frozenToday} kept={h.todayKept === true} left={h.freezesLeft} />
           <Link nav={nav} to="/coins" className="stat-chip">
             <Coins aria-hidden="true" /> {p("home.coins", { n: h.coins.toLocaleString("en-IN") })}
           </Link>
@@ -1913,7 +1915,7 @@ export function CoinsPage({ client, nav, learner, site }: Signed) {
   const when = useWhen();
   const coins = useQuery({ queryKey: key(site, "coins", learner.id), queryFn: () => client.coins() });
   const leaders = useQuery({ queryKey: key(site, "coin-leaders", learner.id), queryFn: () => client.coinLeaders() });
-  const ruleName = (rule: string) => (["checkin", "solve", "solve_after_solution", "potd", "lesson", "module", "track", "streak", "experience", "store", "store_refund", "grant"].includes(rule) ? p(`coins.rule.${rule}` as PrepKey) : rule);
+  const ruleName = (rule: string) => (["checkin", "solve", "solve_after_solution", "mcq", "potd", "lesson", "module", "track", "streak", "milestone", "experience", "contest_rank", "store", "store_refund", "grant"].includes(rule) ? p(`coins.rule.${rule}` as PrepKey) : rule);
   return (
     <div className="prep-page">
       <header className="prep-head">

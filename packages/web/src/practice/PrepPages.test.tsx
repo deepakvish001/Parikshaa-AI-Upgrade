@@ -443,6 +443,21 @@ describe("the end of a sprint, and a day off", () => {
     expect(await screen.findByText("Today off")).toBeTruthy();
   });
 
+  it("offers no day off on a day that counts already, and says why when the server refuses one", async () => {
+    routes["GET /practice/nit-practice/home"] = () => ({ body: { ...home, todayKept: true, freezesLeft: 2 } });
+    const { unmount } = open("/practice/nit-practice/home");
+    await screen.findByRole("link", { name: /coins/ });
+    expect(screen.queryByRole("button", { name: /Take today off/ })).toBeNull();
+    unmount();
+    // Kept a moment ago, in another tab.
+    routes["GET /practice/nit-practice/home"] = () => ({ body: { ...home, todayKept: false, freezesLeft: 2 } });
+    routes["POST /practice/nit-practice/streak/freeze"] = () => ({ status: 409, body: { error: "limit_reached", message: "Today already counts, so it needs no day off" } });
+    open("/practice/nit-practice/home");
+    await userEvent.click(await screen.findByRole("button", { name: /Take today off/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Yes" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Today already counts, so it needs no day off");
+  });
+
   it("hands in a sprint's quiz and says what comes back to revise", async () => {
     routes["GET /practice/nit-practice/plan/sprints/1/quiz"] = () => ({
       body: {

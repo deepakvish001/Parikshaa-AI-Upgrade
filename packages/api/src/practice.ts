@@ -511,6 +511,7 @@ export class PracticeService {
   readonly #judging: boolean;
   readonly #boards = new Map<string, { readonly key: string; readonly at: number; readonly board: (ScoreboardRow & Person)[] }>();
   #people: People = async () => new Map();
+  #streaks: ((orgId: OrgId, learnerId: string) => Promise<{ readonly current: number; readonly longest: number }>) | undefined;
   #companies: ProblemCompanies = async () => new Map();
   /** Today's problem of the day's id (Prep's), or null. */
   #potdToday: (site: PracticeSite) => Promise<string | null> = async () => null;
@@ -1340,6 +1341,11 @@ export class PracticeService {
 
   // --- progress and ranking ---------------------------------------------------------------------
 
+  /** Where every page's streak comes from (TP2's ledger, learn-streak.ts); without it, the last 400 days' answers. */
+  useStreaks(shown: (orgId: OrgId, learnerId: string) => Promise<{ readonly current: number; readonly longest: number }>): void {
+    this.#streaks = shown;
+  }
+
   async progress(site: PracticeSite, learner: Learner): Promise<ProgressView> {
     const scope = practiceLearner(site.orgId, learner.id);
     const [problems, progress, board] = await Promise.all([this.#store.problemBriefs(scope), this.#store.progress(scope), this.#store.leaderboard(site.orgId, 5000)]);
@@ -1351,7 +1357,7 @@ export class PracticeService {
       total: list.length,
     });
     const solvedProblems = progress.solved.map((s) => bySlug.get(s.problemId)).filter((p): p is ProblemBrief => p !== undefined);
-    const { current, longest } = streaks(progress.days, istDay(this.#now()));
+    const { current, longest } = (await this.#streaks?.(site.orgId, learner.id)) ?? streaks(progress.days, istDay(this.#now()));
     const rank = board.findIndex((r) => r.learnerId === learner.id);
     const bySubject = Object.fromEntries(
       PROGRESS_SUBJECTS.map((subject) => [subject, { solved: count(solvedProblems.filter((p) => subjectOf(p) === subject)), available: count(problems.filter((p) => subjectOf(p) === subject)) }]),

@@ -270,6 +270,18 @@ describe("interview experiences", () => {
 });
 
 describe("the coin store", () => {
+  it("reads in Hinglish when an item has it, and not before the learner asks", async () => {
+    const shop = { balance: 40, opensAt: null, textLanguages: ["en", "hi-Latn"], orders: [] };
+    const item = { id: "i1", title: "Poster", kind: "digital", plusDays: 0, couponPercent: 0, perMonth: null, priceCoins: 40, soldOut: false, left: null, bought: 0, perLearner: 1 };
+    routes["GET /practice/nit-practice/store"] = () => ({ body: { ...shop, items: [{ ...item, description: "For your wall" }] } });
+    open("/practice/nit-practice/store");
+    expect(await screen.findByText("For your wall")).toBeInTheDocument();
+    routes["GET /practice/nit-practice/store"] = () => ({ body: { ...shop, items: [{ ...item, description: "Deewar ke liye" }] } });
+    await userEvent.click(screen.getByRole("button", { name: "Read in Hinglish" }));
+    expect(await screen.findByText("Deewar ke liye")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Read in English" }));
+  });
+
   it("spends coins on an item, asking where to send a posted one", async () => {
     let balance = 500;
     routes["GET /practice/nit-practice/store"] = () => ({
