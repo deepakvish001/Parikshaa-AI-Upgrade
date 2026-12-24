@@ -6,7 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PotdView } from "../practice/client.ts";
 import { minutesToIstMidnight } from "./dash.ts";
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
-import { dayKind, istMonth, monthGrid, PD, shiftMonth } from "./LearnPotd.tsx";
+import { istMonth } from "./early.ts";
+import { dayKind, monthGrid, PD, shiftMonth } from "./LearnPotd.tsx";
 import { leftText } from "./potd-card.tsx";
 
 /**

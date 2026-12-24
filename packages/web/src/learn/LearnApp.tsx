@@ -11,7 +11,7 @@ import { deviceStore } from "./flag.ts";
 import { Search, Sparkles, Target } from "./icons.tsx";
 import { useCourseIdValid } from "./catalog-id.ts";
 import { courseFromAddress, FULL_CONFIG, homeOf, LAUNCH_HOME, launchRoute, launchShows, learnFullOn, placeQuery, screenSetting } from "./launch.ts";
-import { dropEarly } from "./early.ts";
+import { dropScreenEarly } from "./early.ts";
 import { CHUNKS, fromChunk } from "./screen-chunks.tsx";
 import { EDITORIAL_ROUTE, LEARN_GROUPS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen, type Tri } from "./screens.ts";
 import { A, AI, D, fill, T, useLearnLang } from "./text.ts";
@@ -246,7 +246,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
   useEffect(() => {
     if (!settled || route === asked || route === null) return;
     // What the hidden screen would have read was asked for with the settings (early.ts): nobody will take it.
-    dropEarly();
+    dropScreenEarly();
     window.history.replaceState(null, "", `/practice/${site}/${route}${window.location.search}`);
     setPath(window.location.pathname);
   }, [route, asked, site, settled]);

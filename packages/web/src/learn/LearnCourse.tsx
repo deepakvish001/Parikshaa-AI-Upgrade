@@ -253,7 +253,14 @@ function CoursesPage({ courses }: { readonly courses: readonly CourseCard[] }) {
         <p className="ln-eyebrow">{t(CS.eyebrow)}</p>
         <h1 className="ln-page-h1">{t(CS.title)}</h1>
         <p className="lc-courses-sub">{t(CS.sub)}</p>
-        <CountsLine counts={counts.data} />
+        {/* The line's room is kept while its numbers are on their way, so the courses do not move when they come. */}
+        {counts.isPending && counts.fetchStatus === "fetching" ? (
+          <div className="lc-counts" aria-hidden="true">
+            &nbsp;
+          </div>
+        ) : (
+          <CountsLine counts={counts.data} />
+        )}
       </header>
       {signedIn ? null : <SignedOutLine next="courses" text={CS.signedOut} />}
       {live.length === 0 ? (

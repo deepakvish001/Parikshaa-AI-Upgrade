@@ -6,6 +6,7 @@ import { Failed, Loading, Offline, useHome, useLearnData, useOnline, usePotd, wa
 import { ArrowRight, Flame, icon, Snowflake } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
 import { useShownConfig } from "./dash.ts";
+import { istMonth } from "./early.ts";
 import { PotdCountdown } from "./potd-card.tsx";
 import { fill } from "./text.ts";
 import "./learn-potd.css";
@@ -74,9 +75,6 @@ const X = icon(
 );
 const ChevronLeft = icon("chevron-left", <path d="m15 18-6-6 6-6" />);
 const ChevronRight = icon("chevron-right", <path d="m9 18 6-6-6-6" />);
-
-/** Today's month in India, from this device's clock: the first month to ask for. */
-export const istMonth = (now = Date.now()): string => new Date(now + 5.5 * 3_600_000).toISOString().slice(0, 7);
 
 /** A month moved by some months: "2026-01" back one is "2025-12". */
 export function shiftMonth(month: string, by: number): string {

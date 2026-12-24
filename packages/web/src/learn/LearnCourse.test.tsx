@@ -181,6 +181,18 @@ describe("the Courses page", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("keeps the counts line's room while its numbers are on their way, and none when there are none", async () => {
+    at("/courses");
+    let answer: (body: object) => void = () => undefined;
+    api.routes["GET /practice/demo/counts"] = () => new Promise((resolve) => (answer = (body) => resolve({ body })));
+    const { container } = renderLearn(SITE, { launch: true });
+    await screen.findByRole("heading", { level: 1, name: en(CS.title) });
+    expect(container.querySelector("div.lc-counts")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.queryByRole("list", { name: en(C.countsLabel) })).not.toBeInTheDocument();
+    act(() => answer({ learners: null, problems: null, lessons: null }));
+    await waitFor(() => expect(container.querySelector(".lc-counts")).toBeNull());
+  });
+
   it("shows a course by itself once its stages have something: S4 brings both DSA courses", async () => {
     at("/courses");
     api.routes["GET /practice/demo/tracks/dsa-cp"] = () => ({ body: { ...TRACK, modules: [...TRACK.modules, S4] } });
