@@ -1,0 +1,584 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "substations-switch-on-last-minute",
+  "version": 1,
+  "title": "When is the whole grid back on?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "graphs",
+      "topological-sort",
+      "dp"
+    ],
+    "patterns": [
+      "topological-order",
+      "longest-path-in-dag"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of restarting substations after a blackout, with our own numbers and tests; longest path in a directed acyclic graph is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Shortest paths, DSU and MST",
+      "position": 503
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. The second line has `n` integers `t_1 ... t_n`. Each of the next `m` lines has two integers `u v`.",
+  "output_format": "Print one integer: the minute, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 3·10^4`, `0 ≤ m ≤ 3·10^4`\n- `1 ≤ t_i ≤ 10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v`, no rule is listed twice",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no rules, every substation starts at minute 0, so print the largest t_i.",
+    "no_answer": "If the rules contain a circle, print -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ignores-the-circle.cpp"
+      },
+      "expect": "WA",
+      "why": "Never checks whether every substation was reached, so a circle of rules still gets a number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-feeder-wins.py"
+      },
+      "expect": "WA",
+      "why": "Takes the start minute from the feeder handled last, not the slowest of all feeders."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeat-all-rules.py"
+      },
+      "expect": "TLE",
+      "why": "Repeats all rules until nothing changes, which needs one round per level on a long chain."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 4\n3 2 6 4 5\n1 2\n1 3\n2 4\n3 4\n",
+          "expected": "13\n",
+          "explanation": "Substation 1 is on at 3, then 2 at 5 and 3 at 9. Substation 4 begins at 9 and is on at 13. Substation 5 is on at 5."
+        },
+        {
+          "input": "3 3\n1 1 1\n1 2\n2 3\n3 1\n",
+          "expected": "-1\n",
+          "explanation": "Each of the three waits for another one, so none can ever begin."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n7\n",
+          "note": "one substation"
+        },
+        {
+          "input": "2 0\n4 9\n",
+          "note": "two without rules"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n5 6\n2 1\n",
+          "note": "a chain of two"
+        },
+        {
+          "input": "2 2\n5 6\n1 2\n2 1\n",
+          "note": "two that wait for each other"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n100 1 1 1\n2 3\n3 4\n4 2\n",
+          "note": "a circle beside a free substation"
+        },
+        {
+          "input": "3 2\n50 2 3\n1 3\n2 3\n",
+          "note": "the slow feeder is listed first"
+        },
+        {
+          "input": "6 4\n1 1 1 1 1 90\n1 2\n1 3\n1 4\n1 5\n",
+          "note": "a long single branch beats a wide one"
+        },
+        {
+          "input": "4 4\n2 2 2 2\n1 2\n2 3\n3 4\n4 2\n",
+          "note": "a circle behind a good start"
+        },
+        {
+          "input": "4 3\n4 3 2 1\n4 3\n3 2\n2 1\n",
+          "note": "numbers out of order"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4\n10000 10000 10000 10000 10000\n1 2\n2 3\n3 4\n4 5\n",
+          "note": "every substation in one chain with the longest times"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          3,
+          "dag"
+        ],
+        [
+          2,
+          5,
+          6,
+          "dag"
+        ],
+        [
+          3,
+          6,
+          8,
+          "dag"
+        ],
+        [
+          4,
+          7,
+          6,
+          "cycle"
+        ],
+        [
+          5,
+          8,
+          12,
+          "dag"
+        ],
+        [
+          6,
+          8,
+          10,
+          "cycle"
+        ],
+        [
+          7,
+          9,
+          9,
+          "dag"
+        ],
+        [
+          8,
+          10,
+          20,
+          "dag"
+        ],
+        [
+          9,
+          12,
+          8,
+          "dag"
+        ],
+        [
+          10,
+          12,
+          18,
+          "cycle"
+        ],
+        [
+          11,
+          15,
+          25,
+          "dag"
+        ],
+        [
+          12,
+          20,
+          15,
+          "dag"
+        ],
+        [
+          13,
+          3,
+          3,
+          "cycle"
+        ],
+        [
+          14,
+          6,
+          2,
+          "dag"
+        ],
+        [
+          15,
+          30,
+          60,
+          "dag"
+        ],
+        [
+          16,
+          30,
+          40,
+          "cycle"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          30000,
+          30000,
+          "dag"
+        ],
+        [
+          22,
+          30000,
+          29999,
+          "cycle"
+        ],
+        [
+          23,
+          2000,
+          30000,
+          "dag"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          0,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When can one substation begin, if you know when the others it waits for are done?",
+    "Handle a substation only after everything it waits for is handled.",
+    "Keep a count of unfinished waits for each one. When it reaches 0, add it to a queue, and pass its finish minute to those after it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n + m)",
+      "summary": "Keep improving every substation's earliest finish from all rules until nothing changes; if it still changes after n rounds there is a circle."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "Take substations in topological order with a queue of the ready ones; each passes its finish minute forward, and a circle leaves some never ready."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "substations-switch-on-last-min-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Substation 4 waits for both 2 and 3, so it begins at the later of their finish minutes.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "done",
+          "start",
+          "queue",
+          "last"
+        ],
+        "steps": {
+          "finish": {
+            "caption": "Substation {u+1} begins at minute {start[u]} and is on at minute {done}.",
+            "focus": {
+              "layer": "start",
+              "at": "u"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the latest finish minute."
+        },
+        "view": [
+          {
+            "id": "start",
+            "layer": "array",
+            "label": "earliest minute each substation can begin (index 0 is substation 1)",
+            "value": "start"
+          },
+          {
+            "id": "queue",
+            "layer": "queue",
+            "label": "substations whose waits are over",
+            "value": "queue"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "done",
+              "last"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Tasks have times and must wait for others. When is everything done?",
+    "back": "Take tasks in topological order. start[v] = max finish of its feeders, finish = start + time. If some task is never ready, there is a circle. O(n + m)."
+  },
+  "related": [
+    "people-two-friendships-away",
+    "fest-jobs-fewest-hall-walks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Poora grid kab chalu hoga?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Doosri line me `n` integers `t_1 ... t_n` hain. Agli `m` lines me do integers `u v` hain.",
+      "output_format": "Ek integer print karo: wo minute, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 3·10^4`, `0 ≤ m ≤ 3·10^4`\n- `1 ≤ t_i ≤ 10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v`, koi rule do baar nahi likha",
+      "statement_rules": {
+        "output_when_empty": "Koi rule na ho to sab minute 0 par shuru hote hain, to sabse bada t_i print karo.",
+        "no_answer": "Rules me circle ho to -1 print karo."
+      },
+      "hints": [
+        "Agar pata ho ki baaki kab khatam hote hain, to ek substation kab shuru hoga?",
+        "Kisi substation ko tabhi lo jab uske saare intezaar wale sambhal liye gaye hon.",
+        "Har ek ke bache hue intezaar gino. Count 0 ho to queue me daalo, aur uska finish minute aage walon ko do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare rules se har substation ka finish minute tab tak sudharo jab tak badlaav ruke na; n rounds ke baad bhi badle to circle hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ready substations ki queue se topological order me chalo; har ek apna finish minute aage deta hai, aur circle me kuch kabhi ready nahi hote."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Substation 1 minute 3 par on, phir 2 minute 5 par aur 3 minute 9 par. Substation 4 minute 9 par shuru hokar 13 par on. Substation 5 minute 5 par on."
+            },
+            {
+              "explanation": "Teeno ek doosre ka intezaar karte hain, to koi kabhi shuru nahi ho sakta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "substations-switch-on-last-min-run",
+          "alt": "Pehla sample. Substation 4, 2 aur 3 dono ka intezaar karta hai, to wo unme se baad wale minute par shuru hota hai.",
+          "data": {
+            "steps": {
+              "finish": {
+                "caption": "Substation {u+1} minute {start[u]} par shuru hokar minute {done} par on hota hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse der wala finish minute."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kaam ka time hai aur kuch ko doosron ka intezaar karna hai. Sab kab khatam?",
+        "back": "Topological order me chalo. start[v] = feeders ka sabse bada finish, finish = start + time. Koi kabhi ready na ho to circle hai. O(n + m)."
+      }
+    }
+  }
+}
