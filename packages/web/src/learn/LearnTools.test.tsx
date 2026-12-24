@@ -4,7 +4,7 @@ import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SavedFile } from "@parikshaa/core/browser";
 import { fakeApi, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
-import { HUB } from "./fixtures-tp1.ts";
+import { CATALOG, HUB } from "./fixtures-tp1.ts";
 import { attemptOf, doneAttempt, HUB_TOOLS, INTRO_TOOLS, TOPIC_TOOLS } from "./fixtures-tools.ts";
 import { leaveDesks } from "./ide-desk.ts";
 import { readDesk } from "./ide-tabs.ts";
@@ -279,7 +279,11 @@ describe("a lesson's quiz", () => {
 });
 
 describe("core CS", () => {
+  const listed = () => {
+    api.routes["GET /practice/demo/catalog"] = () => ({ body: { ...CATALOG, hubs: [...CATALOG.hubs, { slug: "core-cs", title: "Core CS", subtitle: "", roadmaps: [] }] } });
+  };
   it("draws the catalog's hub as a timeline, with the topics to practise and a search", async () => {
+    listed();
     api.routes["GET /practice/demo/catalog/hubs/core-cs"] = () => ({ body: { ...HUB, hub: { ...HUB.hub, slug: "core-cs", title: "Core CS, in depth" } } });
     at("/core-cs");
     const { container } = renderLearn();
@@ -297,7 +301,10 @@ describe("core CS", () => {
     at("/core-cs");
     const { unmount } = renderLearn();
     expect(await screen.findByText("The core CS courses are on their way")).toBeInTheDocument();
+    // The catalog says so: the hub that is not there is not asked for, a 404 in every visitor's console.
+    expect(api.calls.some((c) => c.path.includes("/hubs/"))).toBe(false);
     unmount();
+    listed();
     api.routes["GET /practice/demo/catalog/hubs/core-cs"] = () => ({ status: 500, body: { error: "internal" } });
     renderLearn();
     expect(await screen.findByRole("button", { name: "Try again" })).toBeInTheDocument();

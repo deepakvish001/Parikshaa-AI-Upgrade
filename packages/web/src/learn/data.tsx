@@ -211,6 +211,9 @@ export function LearnDataProvider({ site, baseUrl = "/api", children }: { readon
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }
 
+/** Learn's data for one of its parts drawn on another app's page (contest/ContestEditorial.tsx), which has the session itself. */
+export const LearnDataScope = DataContext.Provider;
+
 export function useLearnData(): LearnData {
   const data = useContext(DataContext);
   if (data === null) throw new Error("useLearnData outside LearnDataProvider");
@@ -445,6 +448,8 @@ export const useProblem = (slug: string): UseQueryResult<Problem> => useReading(
 export interface VisualOwner {
   readonly kind: "problem" | "lesson";
   readonly slug: string;
+  /** How its docs are read, on a page that opens the text by a rule of its own (a past contest's editorials). Left out: its own address. */
+  readonly read?: (client: PracticeClient, key: string) => Promise<VisualDoc>;
 }
 
 /**
@@ -453,7 +458,7 @@ export interface VisualOwner {
  * by the same lock as the text that names it (the editorial's, or the lesson's).
  */
 export const useVisual = (owner: VisualOwner, key: string, hash: string, enabled: boolean): UseQueryResult<VisualDoc> =>
-  useLearnQuery(["visual", owner.kind, owner.slug, key, hash], (client) => (owner.kind === "problem" ? client.problemVisual(owner.slug, key) : client.lessonVisual(owner.slug, key)), { session: false, enabled, staleTime: Infinity });
+  useLearnQuery(["visual", owner.kind, owner.slug, key, hash], (client) => (owner.read !== undefined ? owner.read(client, key) : owner.kind === "problem" ? client.problemVisual(owner.slug, key) : client.lessonVisual(owner.slug, key)), { session: false, enabled, staleTime: Infinity });
 
 /** What Sahayak has said to the learner about a problem, and the next hint with its cost (K2-5's hints); signed in only. */
 export const useTutor = (slug: string, enabled = true): UseQueryResult<TutorHistory> => useLearnQuery(["prep", "tutor", slug], (client) => client.tutor(slug), { enabled });

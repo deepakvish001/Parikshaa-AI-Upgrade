@@ -284,6 +284,14 @@ describe("contests, the rest", () => {
     expect((await ok("GET", `${S}/contest-runs`, token["Asha"]!)).runs).toEqual([]);
     await refused(401, "sign_in_required", "GET", `${S}/contest-runs`, null);
     await refused(409, "run_open", "GET", `${AFTER}/editorials/A`, dev);
+    // Each of its problems' pages carries the run and the server's clock, for this learner alone.
+    const page = async (slug: string, who: string | null) => (await ok("GET", `${S}/problems/${slug}`, who)).run;
+    const clock = { id: started.runs.mine[0].id, kind: "proctored", slug: "december-cup", title: "December Cup", endsAt: started.runs.mine[0].endsAt, now: new Date(now).toISOString() };
+    expect(await page("lift", dev)).toEqual({ ...clock, letter: "A" });
+    expect(await page("queue", dev)).toEqual({ ...clock, letter: "B" });
+    await asOwner(`UPDATE practice_problems SET published = true WHERE slug = 'chai'`);
+    expect([await page("chai", dev), await page("lift", token["Asha"]!), await page("lift", null)]).toEqual([null, null, null]);
+    await asOwner(`UPDATE practice_problems SET published = false WHERE slug = 'chai'`);
     const from = now;
     // Outside a contest a submission is stamped by the database: set to the test's clock.
     const send = async (minute: number, slug: string, answer: string) => {
@@ -301,6 +309,7 @@ describe("contests, the rest", () => {
     expect((await ok("GET", `${S}/contest-list`, dev)).runs).toMatchObject([{ id, slug: "december-cup", kind: "proctored" }]);
     await ok("POST", `${S}/contest-runs/${id}/finish`, dev);
     await ok("POST", `${S}/contest-runs/${id}/finish`, dev);
+    expect(await page("lift", dev)).toBeNull();
     await send(8, "queue", "print(1)");
     const done = await ok("GET", AFTER, dev);
     // Asha: 1 solved, 10 minutes. Dev: 1 solved, 6 + 20. Bala: 1 solved, 12 + 20. What came after the end does not count.
@@ -311,7 +320,11 @@ describe("contests, the rest", () => {
     const both = await Promise.all([call("POST", `${AFTER}/runs`, dev), call("POST", `${AFTER}/runs`, dev)]);
     expect(both.map((r) => r.statusCode).sort()).toEqual([201, 409]);
     // A clock that ran out is over by itself, and the next run can start.
-    now += 61 * MIN;
+    now = Date.parse(both.find((r) => r.statusCode === 201)!.json().runs.mine[0].endsAt) - 1;
+    expect(await page("lift", dev)).not.toBeNull();
+    now += 2;
+    expect(await page("lift", dev)).toBeNull();
+    now += 1 * MIN;
     expect((await ok("GET", AFTER, dev)).runs.mine[0].finishedAt).not.toBeNull();
     await ok("PUT", `/practice-admin/contest-learn/proctored/${cup}/runs`, owner, { open: false });
     await refused(409, "runs_closed", "POST", `${AFTER}/runs`, dev);

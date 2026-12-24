@@ -4,9 +4,9 @@ name: Staging acceptance
 # STAGING-FINISH §9): the deployed site, from outside, as a learner's browser
 # sees it. packages/e2e/playwright.staging.config.ts, one project per tier:
 #
-#   t0 infra · t1 catalogue · t2 render · t3 signed-in + judge · t4 negative
+#   t0 infra · t1 catalogue · t2 render · t3 signed-in + judge · t4 negative · t5 Learn's pages, signed in
 #
-#   after a deploy of main  → t0 t1 t2 t4, once both deploys of that commit are done,
+#   after a deploy of main  → t0 t1 t2 t4 t5, once both deploys of that commit are done,
 #                             with /api/health's sha and the pages' build meta held to it
 #   run by hand             → the tiers asked for; T3 (writes: a new learner and ~70 judged
 #                             submissions) only when its box is ticked, at night IST
@@ -26,9 +26,9 @@ on:
   workflow_dispatch:
     inputs:
       tiers:
-        description: Tiers to run (t0 t1 t2 t3 t4), separated by spaces
+        description: Tiers to run (t0 t1 t2 t3 t4 t5), separated by spaces
         required: false
-        default: "t0 t1 t2 t4"
+        default: "t0 t1 t2 t4 t5"
       t3:
         description: "Allow T3: signs up a learner and submits ~70 programs (at night IST)"
         type: boolean
@@ -125,14 +125,14 @@ jobs:
           STAGING_XFF_PROBE: "1"
           STAGING_LEARNER_EMAIL: ${{ secrets.STAGING_LEARNER_EMAIL }}
           STAGING_LEARNER_PASSWORD: ${{ secrets.STAGING_LEARNER_PASSWORD }}
-          TIERS: ${{ inputs.tiers || 't0 t1 t2 t4' }}
+          TIERS: ${{ inputs.tiers || 't0 t1 t2 t4 t5' }}
         run: |
           set -euo pipefail
           args=()
           for tier in $TIERS; do
             case "$tier" in
-              t0 | t1 | t2 | t3 | t4) args+=(--project "$tier") ;;
-              *) echo "::error::Unknown tier '$tier' (t0 t1 t2 t3 t4)"; exit 2 ;;
+              t0 | t1 | t2 | t3 | t4 | t5) args+=(--project "$tier") ;;
+              *) echo "::error::Unknown tier '$tier' (t0 t1 t2 t3 t4 t5)"; exit 2 ;;
             esac
           done
           npx playwright test -c playwright.staging.config.ts "${args[@]}"

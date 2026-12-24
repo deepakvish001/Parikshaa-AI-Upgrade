@@ -135,6 +135,8 @@ export interface Problem {
   readonly reactions?: ReactionView;
   /** Today's problem of the day. */
   readonly isPotd?: boolean;
+  /** My run of a past contest that has this problem in it; null for none. Absent when the server could not read it, or predates it. */
+  readonly run?: ProblemRun | null;
 }
 
 /** A like count through the site's floor (null below it), and the learner's own: 1 like, -1 dislike, 0 none. */
@@ -195,6 +197,24 @@ export interface PageSeo {
   readonly description: string;
   readonly keywords: readonly string[];
 }
+
+/** My run of a past contest that a problem is part of, while its clock runs (`run` of a problem). */
+export interface ProblemRun {
+  readonly id: string;
+  readonly kind: "proctored" | "practice";
+  readonly slug: string;
+  readonly title: string;
+  readonly letter: string;
+  readonly endsAt: string;
+  /** The server's clock when it answered. */
+  readonly now: string;
+  /** How far that clock was ahead of this device's as the answer came, in milliseconds: kept with it (`runClock`), so a page drawn later counts right. */
+  readonly ahead?: number;
+}
+
+/** A copy the device kept has an old `now`: offline, its own clock is the better one. */
+const runClock = (problem: Problem): Problem =>
+  problem.run == null ? problem : { ...problem, run: { ...problem.run, ahead: navigator.onLine === false ? 0 : Date.parse(problem.run.now) - Date.now() } };
 
 /** What a visual was made as: `table` is a one-frame doc made from a table's data, drawn as a grid. */
 export type VisualKind = "dry-run" | "array" | "grid" | "tree" | "graph" | "table";
@@ -540,7 +560,7 @@ export class PracticeClient {
   }
 
   problem(slug: string, contest?: string, options: ReadingOptions = {}): Promise<Problem> {
-    return this.#request(`/problems/${encodeURIComponent(slug)}${query({ contest, textLang: options.textLang, embeds: embedsQuery(options) })}`);
+    return this.#request<Problem>(`/problems/${encodeURIComponent(slug)}${query({ contest, textLang: options.textLang, embeds: embedsQuery(options) })}`).then(runClock);
   }
 
   run(slug: string, language: string, source: string, input?: string, contest?: string): Promise<RunOutcome> {

@@ -67,6 +67,14 @@ function fitting(draft: PlanDraft, setup: PlannerSetup): PlanDraft {
   return { ...draft, answers, subjects: offered, codeLang: draft.codeLang !== null && setup.codeLangs.includes(draft.codeLang) ? draft.codeLang : firstDraft(setup).codeLang };
 }
 
+/** No plan can be made: why, under the page's own heading. */
+const none = (why: ReactNode) => (
+  <div className="ln-stack">
+    <h1 className="ln-page-h1">Make a plan</h1>
+    {why}
+  </div>
+);
+
 export function PlanWizard({ step }: { readonly step: string }) {
   const { signedIn } = useLearnData();
   const setup = usePlannerSetup();
@@ -76,10 +84,10 @@ export function PlanWizard({ step }: { readonly step: string }) {
   if (setup.isError) return <Failed error={setup.error} onRetry={() => void setup.refetch()} retrying={setup.isFetching} />;
   if (kept.isError) return <Failed error={kept.error} onRetry={() => void kept.refetch()} retrying={kept.isFetching} />;
   if (!kept.data.allowed) {
-    return <Empty title="A study plan comes with Plus" body="Everything you have finished stays yours." action={<ScreenLink to="courses" className="ln-btn">Browse the courses</ScreenLink>} />;
+    return none(<Empty title="A study plan comes with Plus" body="Everything you have finished stays yours." action={<ScreenLink to="courses" className="ln-btn">Browse the courses</ScreenLink>} />);
   }
   if (setup.data.subjects.length === 0) {
-    return <Empty title="Plans are on their way" body="A plan needs published content, and this site has none for it yet." action={<ScreenLink to="courses" className="ln-btn">Browse the courses</ScreenLink>} />;
+    return none(<Empty title="Plans are on their way" body="A plan needs published content, and this site has none for it yet." action={<ScreenLink to="courses" className="ln-btn">Browse the courses</ScreenLink>} />);
   }
   return <Steps setup={setup.data} from={kept.data.draft} firstBest={kept.data.best} step={step} />;
 }
