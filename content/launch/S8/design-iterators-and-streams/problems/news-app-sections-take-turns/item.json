@@ -1,0 +1,612 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "news-app-sections-take-turns",
+  "version": 1,
+  "title": "Sections take turns on the home page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1420,
+  "tags": {
+    "topics": [
+      "design",
+      "iterators",
+      "queue"
+    ],
+    "patterns": [
+      "round-robin-iterator",
+      "lazy-deletion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a news app that mixes its sections into one feed, with our own operations and tests; a zigzag iterator over many lists is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The data structure design round",
+      "position": 203
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `k` and `q`. Each of the next `k` lines has a number `m` and then `m` story ids, for sections `1` to `k`. Then `q` lines follow, each `next` or `mute s`.",
+  "output_format": "Print `q` lines, one answer for each operation.",
+  "constraints": "- `1 ≤ k ≤ 5·10^4`\n- `0 ≤ m`, and all lists together hold at most `5·10^4` stories\n- `1 ≤ story id ≤ 10^6`\n- `1 ≤ s ≤ k`\n- `1 ≤ q ≤ 10^5`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 50000,
+      "note": "sum at most 5e4"
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no unmuted section has a story left, next prints -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-the-shown-too.cpp"
+      },
+      "expect": "WA",
+      "why": "mute returns the full length of the section, including stories already shown."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-a-muted-one.py"
+      },
+      "expect": "WA",
+      "why": "When the front section is muted, next answers -1 instead of going on to the following section."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-every-section.py"
+      },
+      "expect": "TLE",
+      "why": "Walks over the sections one by one, which is billions of steps when almost all of them are empty."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 6\n3 11 12 13\n0\n2 31 32\nnext\nnext\nnext\nmute 1\nnext\nnext\n",
+          "expected": "11\n31\n12\n1\n32\n-1\n",
+          "explanation": "Section 2 is empty, so the turns go 1, 3, 1. Muting section 1 drops its one unshown story, 13. Then section 3 shows 32 and nothing is left."
+        },
+        {
+          "input": "2 5\n1 5\n2 8 9\nmute 1\nmute 1\nnext\nnext\nnext\n",
+          "expected": "1\n0\n8\n9\n-1\n",
+          "explanation": "The first mute drops one story and the second drops none. Only section 2 is left."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n0\nnext\nmute 1\n",
+          "note": "one empty section"
+        },
+        {
+          "input": "1 2\n1 4\nnext\nnext\n",
+          "note": "one story"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 1000000\nnext\n",
+          "note": "largest story id"
+        },
+        {
+          "input": "3 3\n0\n0\n0\nnext\nmute 2\nnext\n",
+          "note": "all sections empty"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n0\n0\n0\n3 1 2 3\nnext\nnext\nnext\nnext\n",
+          "note": "only the last section has stories"
+        },
+        {
+          "input": "3 4\n2 1 2\n2 3 4\n2 5 6\nnext\nmute 2\nnext\nnext\n",
+          "note": "mute the section whose turn is next"
+        },
+        {
+          "input": "2 4\n1 7\n2 8 9\nnext\nmute 1\nnext\nnext\n",
+          "note": "mute after all its stories are shown"
+        },
+        {
+          "input": "2 4\n2 1 2\n1 3\nmute 1\nmute 2\nnext\nnext\n",
+          "note": "mute everything"
+        },
+        {
+          "input": "2 4\n2 5 5\n2 5 5\nnext\nnext\nnext\nnext\n",
+          "note": "repeated story ids"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n0\n0\nnext\nnext\nmute 1\nnext\n",
+          "note": "every answer is -1 or 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          3,
+          "random"
+        ],
+        [
+          2,
+          2,
+          8,
+          5,
+          "random"
+        ],
+        [
+          3,
+          3,
+          10,
+          6,
+          "random"
+        ],
+        [
+          4,
+          4,
+          12,
+          9,
+          "random"
+        ],
+        [
+          5,
+          5,
+          15,
+          8,
+          "last"
+        ],
+        [
+          6,
+          6,
+          12,
+          4,
+          "random"
+        ],
+        [
+          7,
+          3,
+          20,
+          12,
+          "random"
+        ],
+        [
+          8,
+          2,
+          15,
+          15,
+          "random"
+        ],
+        [
+          9,
+          8,
+          25,
+          14,
+          "random"
+        ],
+        [
+          10,
+          10,
+          30,
+          20,
+          "random"
+        ],
+        [
+          11,
+          4,
+          30,
+          25,
+          "random"
+        ],
+        [
+          12,
+          5,
+          8,
+          20,
+          "random"
+        ],
+        [
+          13,
+          7,
+          40,
+          30,
+          "random"
+        ],
+        [
+          14,
+          12,
+          30,
+          10,
+          "random"
+        ],
+        [
+          15,
+          9,
+          35,
+          30,
+          "last"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          100000,
+          50000,
+          "random"
+        ],
+        [
+          22,
+          50000,
+          100000,
+          50000,
+          "random"
+        ],
+        [
+          23,
+          5000,
+          60000,
+          50000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          50000,
+          50000,
+          "last"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Walking over all sections to find the next non-empty one wastes time when most are empty.",
+    "Keep only the sections that still have stories, in a queue, in turn order.",
+    "Take the front section, give its story, and put it at the back if it has more. Mark a muted section and drop it when it reaches the front."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · k)",
+      "space": "O(k + total)",
+      "summary": "Keep a turn pointer and walk over the sections one by one until a section with a story is found."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) amortized per operation",
+      "space": "O(k + total)",
+      "summary": "Queue the sections that still have stories. next takes the front one and returns it to the back; muted ones are thrown away when met."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "news-app-sections-take-turns-run",
+      "kind": "dry-run",
+      "alt": "The first sample with three sections, one of them empty. Sections 1 and 3 take turns until section 1 is muted.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "turns",
+          "section",
+          "story",
+          "left",
+          "s"
+        ],
+        "steps": {
+          "show": {
+            "caption": "Section {section} was at the front and showed story {story}. The line now holds {len(turns)} sections.",
+            "focus": {
+              "layer": "queue1",
+              "at": "0"
+            }
+          },
+          "hush": {
+            "caption": "Muted section {s} with {left} stories unshown. It stays in the line and will be thrown away at the front.",
+            "focus": {
+              "layer": "queue1",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "No story is left, so the last answer is -1."
+        },
+        "view": [
+          {
+            "id": "queue1",
+            "layer": "queue",
+            "label": "sections waiting for their turn (0 means section 1)",
+            "value": "list(turns)"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "section",
+              "story",
+              "s"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "An iterator takes one item from each of k lists in turn. Many lists are empty. How?",
+    "back": "Queue only the lists that still have items. Pop, give one item, push back if more remain. Remove muted lists lazily at the front. O(1) amortized."
+  },
+  "related": [
+    "carrom-circle-knockout",
+    "annual-day-act-blocks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Home page par sections ki baari",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `k` aur `q` hain. Agli `k` lines me section `1` se `k` ke liye pehle ek number `m`, phir `m` story ids hain. Phir `q` lines hain, har ek `next` ya `mute s`.",
+      "output_format": "`q` lines print karo, har operation ka ek jawab.",
+      "constraints": "- `1 ≤ k ≤ 5·10^4`\n- `0 ≤ m`, and all lists together hold at most `5·10^4` stories\n- `1 ≤ story id ≤ 10^6`\n- `1 ≤ s ≤ k`\n- `1 ≤ q ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Kisi bina-mute section me story na bachi ho to next -1 print karta hai."
+      },
+      "hints": [
+        "Agla bhara section dhoondhne ke liye saare sections par chalna, jab zyada khali hon, waqt barbaad karta hai.",
+        "Sirf un sections ko queue me, baari ke order me, rakho jinme stories bachi hain.",
+        "Aage wala section lo, story do, aur bachi ho to peeche daalo. Muted section ko mark karo aur aage aane par hata do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek turn pointer rakho aur sections par ek-ek karke chalo jab tak story wala section na mile."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jin sections me stories bachi hain unki queue rakho. next aage wala leta hai aur peeche daalta hai; muted wale milte hi phenk diye jaate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Section 2 khali hai, to baari 1, 3, 1 chalti hai. Section 1 mute karne se uski ek baaki story 13 hat jaati hai. Phir section 3 32 dikhata hai aur kuch nahi bachta."
+            },
+            {
+              "explanation": "Pehla mute ek story hatata hai aur doosra kuch nahi. Sirf section 2 bachta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "news-app-sections-take-turns-run",
+          "alt": "Pehla sample, teen sections jinme ek khali hai. Section 1 aur 3 baari lete hain jab tak section 1 mute na ho.",
+          "data": {
+            "steps": {
+              "show": {
+                "caption": "Section {section} aage tha aur story {story} dikhayi. Ab baari ki line me {len(turns)} sections hain."
+              },
+              "hush": {
+                "caption": "Section {s} mute hua, {left} stories baaki thi. Wo line me hi hai aur aage aane par hata diya jaayega."
+              }
+            },
+            "end": {
+              "caption": "Koi story nahi bachi, isliye aakhri jawab -1 hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Iterator k lists se baari-baari ek item leta hai. Bahut lists khali hain. Kaise?",
+        "back": "Sirf un lists ki queue rakho jinme items bache hain. Pop karo, ek item do, bacha ho to wapas push. Muted ko aage aane par hatao. Amortized O(1)."
+      }
+    }
+  }
+}
