@@ -1,7 +1,7 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, RawReplyDefaultExpression, RawRequestDefaultExpression, RawServerDefault } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { PROBLEM_LEVELS } from "@parikshaa/core";
+import { PROBLEM_LEVELS, TEXT_LANGUAGES } from "@parikshaa/core";
 import type { Learner, PracticeSite } from "@parikshaa/store";
 import { embedsQuery, mediaListSchema, pageSeo, sendVisual, servedText, textLang, VISUAL_DOC_LIMIT, visualDocSchema, visualListSchema, wantsEmbeds } from "./content-view.js";
 import type { PracticeService } from "./practice.js";
@@ -70,7 +70,18 @@ const problemListItem = z.object({
   solvedBy: z.number(),
   status,
   textLanguages: servedText.textLanguages,
+  no: z.number().int().optional().describe("Its number in the course's order, from 1; absent for a problem outside the course."),
+  module: z.number().int().optional().describe("Its module's place in `course.modules`, from 0."),
 });
+
+const courseHeadings = z
+  .object({
+    track: z.string(),
+    total: z.number().int().describe("How many problems have a number."),
+    modules: z.array(z.object({ title: z.string(), stage: z.string().nullable(), lang: z.enum(TEXT_LANGUAGES) })).readonly().describe("In the course's order, each with its stage's title; `lang` is the language of the module's title."),
+  })
+  .optional()
+  .describe("The main course's order, so that Practice can go from 1 to the last. Absent without that course, and while staff keep the order off.");
 
 const problemView = z.object({
   slug: z.string(),
@@ -407,12 +418,12 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
         security: OPEN,
         params: siteParams,
         querystring: readingQuery,
-        response: { 200: z.object({ problems: z.array(problemListItem).readonly() }), 304: notModified, ...refusals },
+        response: { 200: z.object({ problems: z.array(problemListItem).readonly(), course: courseHeadings }), 304: notModified, ...refusals },
       },
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return sendTagged(request, reply, { problems: await practice.problems(site, await maybeLearner(site, request), { textLang: request.query.textLang }) });
+      return sendTagged(request, reply, await practice.problems(site, await maybeLearner(site, request), { textLang: request.query.textLang }));
     },
   );
 

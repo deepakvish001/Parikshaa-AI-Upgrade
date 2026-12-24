@@ -425,7 +425,7 @@ export const useTrack = (slug: string | null): UseQueryResult<TrackView> =>
 export const useLesson = (slug: string): UseQueryResult<Lesson> => useReading(["lesson", slug], (client, reading) => client.lesson(slug, { ...reading, embeds: true }), { session: false });
 
 /** The site's problems, each with the learner's standing (K2-4), titled in the reading language. The API gives them all at once. Open to anyone. */
-export const useProblems = (): UseQueryResult<readonly ProblemSummary[]> => useReading(["problems"], (client, reading) => client.problems(reading), { session: false });
+export const useProblems = (enabled = true): UseQueryResult<readonly ProblemSummary[]> => useReading(["problems"], (client, reading) => client.problems(reading), { session: false, enabled });
 
 /**
  * One problem (K2-5) in the reading language: its statement, samples and starters, the editorial once it opens, and the

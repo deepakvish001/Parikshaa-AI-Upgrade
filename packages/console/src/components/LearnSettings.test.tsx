@@ -39,7 +39,7 @@ describe("Learn settings", () => {
     const client = stub();
     show(client);
     const box = await screen.findByLabelText("Leaderboard");
-    expect(screen.getByText("0 on")).toBeInTheDocument();
+    expect(screen.getByText("2 on")).toBeInTheDocument();
     expect(box).not.toBeChecked();
     expect(box).toHaveAccessibleDescription(/have the privacy review done first/);
     await userEvent.click(box);
