@@ -5,6 +5,7 @@ import { BlogSlugTaken, HallEntryChanged, PublicChanged, type PracticeSite } fro
 import { POSTS_PER_PAGE, type HtmlAnswer, type LearnPublic } from "./learn-public.js";
 import { LANE_ADMIN, LANE_LEARNER, LANE_OPEN, LANE_PRACTICE, LANE_STAFF, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
 import { etagOf } from "./public-html.js";
+import { publicFont } from "./public-fonts.js";
 import { RateLimiter } from "./rate-limit.js";
 import { can } from "./staff-auth.js";
 
@@ -794,6 +795,14 @@ function registerPublicHtml(routes: LaneRoutes, deps: LaneRouteDeps, lane: Learn
       return reply.header("cache-control", "public, max-age=0, s-maxage=600").type("application/xml; charset=utf-8").send(await lane.sitemap(await siteFrom(request)));
     });
   };
+
+  // The pages' typefaces (public-fonts.ts). `-` is no site's address, and a file's own hash is in its name, so it may be
+  // kept for good; any origin may read one, since the console's preview is a sandboxed frame with none.
+  routes.get("/site/-/fonts/:file", { schema: HIDDEN }, async (request, reply) => {
+    const bytes = publicFont((request.params as { file: string }).file);
+    if (bytes === null) return reply.code(404).header("cache-control", "no-store").send({ error: "not_found" });
+    return reply.header("cache-control", "public, max-age=31536000, immutable").header("access-control-allow-origin", "*").type("font/woff2").send(bytes);
+  });
 
   register("/site/:site");
   routes.get("/site/:site", { schema: HIDDEN }, async (request, reply) => {

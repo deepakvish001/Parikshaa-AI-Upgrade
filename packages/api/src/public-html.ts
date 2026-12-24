@@ -1,6 +1,12 @@
 import { createHash } from "node:crypto";
 import type { BlogCard, PublicButton, PublicItem, PublicPage, PublicSection, PublicSectionId, PublicText } from "@parikshaa/core";
+import { DEMO_SAMPLES } from "./learn-public-defaults.js";
+import { languageOf, numbered } from "./public-code.js";
+import { CODE_FONT, TEXT_FONT } from "./public-fonts.js";
+import { icon, type IconName } from "./public-icons.js";
 import { escapeHtml as e, markdownHtml, plainText, topLevel } from "./public-markdown.js";
+import { sceneHtml } from "./public-scene.js";
+import { PERIODS, PUBLIC_CSS, TABS } from "./public-style.js";
 
 /**
  * The outside pages as whole HTML documents (TP8, TUF-PARITY-PLAN §2 rows 84, 86-88): the landing page, the blog, the
@@ -9,7 +15,9 @@ import { escapeHtml as e, markdownHtml, plainText, topLevel } from "./public-mar
  * alone: a candidate who reloads an exam at the site's address goes back to it), so the pages' policy stays
  * `script-src 'self'`.
  *
- * Tabs are radio buttons and questions are `<details>`: both work from the keyboard and without a script.
+ * Tabs are radio buttons and questions are `<details>`: both work from the keyboard and without a script. The typefaces
+ * are Learn's own files (public-fonts.ts), the stylesheet is in the page (public-style.ts), and the pictures are HTML,
+ * CSS and inline SVG: a page asks for nothing else.
  */
 
 export interface PublicNavLink {
@@ -46,58 +54,12 @@ interface Head {
   readonly jsonLd?: readonly object[];
   readonly times?: { readonly published: string; readonly modified: string };
   readonly script?: string;
+  /** Code is among the first things seen: its face is asked for with the words'. */
+  readonly code?: boolean;
 }
 
 const LOGO =
   '<svg viewBox="0 0 40 40" width="28" height="28" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2349e6"/><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4"><path d="M16 30.5V9.5h6.2a6.1 6.1 0 0 1 0 12.2H16" stroke="#ffffff"/><path d="M10.2 25.2 16 30.5" stroke="#ffd84d"/></g></svg>';
-
-/** The most tabs a set has: what the stylesheet has a rule for. More groups than this are drawn one under another. */
-const TABS = 12;
-const nth = (rule: (i: number) => string) => Array.from({ length: TABS }, (_, i) => rule(i + 1)).join(",");
-const PERIODS = [30, 60, 90] as const;
-
-/** The brand's own values (brand tokens.css and learn.css): these pages have no stylesheet to fetch. public-html.test.ts holds them to it. */
-export const PUBLIC_CSS = `
-:root{color-scheme:light dark;--page:#f6f6f4;--panel:#ffffff;--sunk:#ececea;--line:#e2e2de;--line2:#c9c9c3;--ink:#0a0a0b;--ink2:#43444c;--ink3:#5c5e66;--pen:#2349e6;--on:#ffffff;--link:#1b3bc4;--soft:#ebefff;--gold:#ffd84d;--ok:#0f6f33}
-@media (prefers-color-scheme:dark){:root{--page:#000000;--panel:#101013;--sunk:#1f1f24;--line:#2a2a2f;--line2:#3f3f46;--ink:#fafafa;--ink2:#c4c4cc;--ink3:#a3a3ad;--pen:#3b62f5;--link:#94a9ff;--soft:#16161a;--ok:#2ccf78}}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.6 "IBM Plex Sans","IBM Plex Sans Devanagari",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:var(--link)}a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,pre:focus-visible,.tbl:focus-visible{outline:2px solid var(--pen);outline-offset:2px;border-radius:6px}
-.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--panel);padding:10px 14px;z-index:2}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.w{max-width:1120px;margin:0 auto;padding:0 20px}.narrow{max-width:760px}
-header.top{border-bottom:1px solid var(--line);background:var(--panel)}header.top .w{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding-top:10px;padding-bottom:10px}
-.brand{display:inline-flex;align-items:center;gap:9px;font-weight:650;color:var(--ink);text-decoration:none;min-height:40px;margin-right:auto}
-nav a{display:inline-flex;align-items:center;min-height:40px;color:var(--ink2);text-decoration:none;padding:0 6px}nav a:hover{color:var(--ink);text-decoration:underline}nav a[aria-current]{color:var(--ink);font-weight:600}
-nav{display:flex;flex-wrap:wrap;gap:0 10px}
-h1,h2,h3{line-height:1.2;margin:0;text-wrap:balance}h1{font-size:clamp(32px,6vw,56px);font-weight:700}h2{font-size:clamp(24px,3.6vw,34px);font-weight:700}h3,.card h2,.card h3{font-size:17px;font-weight:600}
-main section{padding:56px 0}main section+section{border-top:1px solid var(--line)}
-.eye{color:var(--ink3);font-weight:600;margin:0 0 12px}.lead{color:var(--ink2);max-width:62ch;font-size:18px}.lead p{margin:14px 0 0}
-.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:8px;border:1px solid var(--line2);color:var(--ink);background:var(--panel);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}.btn:hover{border-color:var(--ink3)}.btn.main{background:var(--pen);border-color:var(--pen);color:var(--on)}.btn.sm{min-height:40px;padding:0 14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}.card p{margin:8px 0 0;color:var(--ink2)}
-.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));margin:28px 0 0;padding:0;list-style:none}
-.fan{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;margin:52px 0 10px;padding:0;list-style:none}.fan li{min-height:120px;margin:0 -7px}.fan li:nth-child(odd){transform:rotate(-3deg)}.fan li:nth-child(even){transform:rotate(2.5deg) translateY(14px)}
-.proof{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:baseline}.proof strong{display:block;font-size:34px;font-variant-numeric:tabular-nums}
-.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px;margin:28px 0 0;padding:0;list-style:none}.rows li{display:flex;align-items:center;gap:14px}.rows .grow{flex:1;min-width:0}.rows p{margin:2px 0 0;font-size:14.5px}
-.demo{display:grid;grid-template-columns:1fr 1.25fr;margin-top:28px;padding:0;overflow:hidden}.demo>div{padding:20px;min-width:0}.demo>div+div{border-left:1px solid var(--line);background:var(--page)}.demo .t{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0;padding:0;list-style:none}.demo .t li{border:1px solid var(--line2);border-radius:6px;padding:3px 10px;font-size:14px}.demo .t b{color:var(--ok)}
-pre,code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:14px}pre{background:var(--sunk);border-radius:8px;padding:14px;overflow:auto;margin:16px 0}code{background:var(--sunk);border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}pre code{background:none;padding:0;overflow-wrap:normal}
-fieldset{border:0;margin:0;padding:0;min-width:0}.cats>label{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;margin:0 8px 8px 0;border:1px solid var(--line2);border-radius:8px;cursor:pointer;font-weight:600}.cats>input{position:absolute;opacity:0}.cats>input:checked+label,.cats>input:checked+label .meta{color:var(--page)}.cats>input:checked+label{background:var(--ink);border-color:var(--ink)}.cats>input:focus-visible+label{outline:2px solid var(--pen);outline-offset:2px}
-.tabs{margin-top:26px}.tabs .panel>.tag{margin-top:18px}.days,.none{display:none}
-.side .cats>label{display:flex;flex-wrap:wrap;gap:0 10px;justify-content:space-between;margin:0 0 8px;padding:8px 14px}.side{display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px 32px;align-items:start}.side .tbl,.side .faq{margin-top:0}
-@supports selector(:has(*)){${nth((i) => `.tabs:has(>.cats:first-child>input:nth-of-type(${i}):checked)>.panels>.panel:not(:nth-of-type(${i}))`)},${nth((i) => `.cmp:has(>.cats>input:nth-of-type(${i + 1}):checked) tbody:not(:nth-of-type(${i}))`)}{display:none}.tabs .panel>.tag{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.days{display:block}${PERIODS.map((d) => `.asks:has(#d${d}:checked) .rows>li:not(.d${d}){display:none}.asks:has(#d${d}:checked) .n${d}{display:block}`).join("")}}
-.tbl{overflow-x:auto;margin-top:22px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}thead th{font-size:14px;color:var(--ink3)}tbody th{font-weight:500}tbody th[scope=rowgroup]{font-weight:700;padding-top:24px}.num{text-align:right;font-variant-numeric:tabular-nums}.md-c{text-align:center}.plus{background:var(--soft)}
-.faq details{border-bottom:1px solid var(--line)}.faq summary{cursor:pointer;padding:15px 4px;font-weight:600;min-height:44px}.faq details>div{padding:0 4px 16px;color:var(--ink2);max-width:68ch}.faq details p{margin:0 0 8px}.faq .tag{margin:26px 0 6px;color:var(--ink3);font-size:15px}
-.note{border-left:3px solid var(--gold);padding-left:22px;max-width:68ch;margin-top:20px;color:var(--ink2)}
-.ini{display:grid;place-items:center;aspect-ratio:4/3;border-radius:8px;background:var(--soft);color:var(--link);font-size:44px;font-weight:700;margin-bottom:14px}
-.meta{color:var(--ink3);font-size:14.5px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}.chips a,.chips span{display:inline-flex;align-items:center;min-height:32px;padding:0 11px;border:1px solid var(--line2);border-radius:6px;color:var(--ink2);text-decoration:none;font-size:14px}.chips a[aria-current]{background:var(--ink);color:var(--page);border-color:var(--ink)}.filter a{min-height:40px}
-.find{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 18px}.find input,.find select{flex:1 1 220px;min-width:0;min-height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:36px;align-items:start}.posts{list-style:none;margin:16px 0 0;padding:0}.posts li{padding:20px 0;border-bottom:1px solid var(--line)}.posts h3{font-size:20px;margin:8px 0 6px}.posts h3 a{color:var(--ink);text-decoration:none}.posts h3 a:hover{text-decoration:underline}.posts p{margin:0 0 8px;color:var(--ink2)}
-.text{max-width:70ch}.text h2{font-size:26px;margin:38px 0 10px}.text h3{font-size:20px;margin:28px 0 8px}.text h4,.text h5{margin:22px 0 6px}.text p,.text li{overflow-wrap:anywhere}.text p{margin:0 0 16px}.text hr{border:0;border-top:1px solid var(--line);margin:28px 0}blockquote,.call{margin:20px 0;padding:14px 18px;border-left:3px solid var(--line2);background:var(--panel)}.call{border-left-color:var(--pen)}.call-warning{border-left-color:var(--gold)}.call-t{font-weight:700;margin:0 0 4px!important}blockquote p:last-child,.call p:last-child{margin-bottom:0}
-.price{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)!important}
-footer{border-top:1px solid var(--line);background:var(--panel);overflow:hidden}footer .w{padding-top:34px}footer nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px 30px}footer h2{font-size:15px;margin:0 0 4px}footer ul{list-style:none;margin:0;padding:0}footer li a{padding:0;display:inline-flex;align-items:center;min-height:40px;color:var(--ink2)}.big{font-size:clamp(56px,17vw,210px);line-height:.95;font-weight:700;color:var(--sunk);margin:26px 0 -.14em;white-space:nowrap;user-select:none}.big:before{content:"parikshaa"}
-@media (max-width:760px){.fan{grid-auto-flow:row;grid-template-columns:1fr 1fr;gap:12px}.fan li{margin:0}.demo,.cols,.side{grid-template-columns:minmax(0,1fr)}.side .cats>label{display:inline-flex;margin-right:8px}.demo>div+div{border-left:0;border-top:1px solid var(--line)}main section{padding:40px 0}}
-@media (max-width:360px){.w{padding:0 14px}}
-`.replace(/\n/g, "");
 
 const ld = (data: object) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
 /** Where a button staff wrote goes: one of Learn's screens, or the address as it is (publicLinkOk checked it). */
@@ -113,17 +75,20 @@ function shell(f: PublicFrame, head: Head, main: string): string {
 <meta property="og:type" content="${head.type ?? "website"}"><meta property="og:site_name" content="${e(f.siteTitle)}"><meta property="og:title" content="${e(head.title)}"><meta property="og:description" content="${e(head.description)}"><meta property="og:url" content="${e(url)}"><meta property="og:image" content="${e(f.origin)}/icons/icon-512.png"><meta property="og:locale" content="en_IN"><meta name="twitter:card" content="summary">${
     head.times === undefined ? "" : `<meta property="article:published_time" content="${e(head.times.published)}"><meta property="article:modified_time" content="${e(head.times.modified)}">`
   }
-<link rel="icon" href="/icons/icon-192.png"><style>${PUBLIC_CSS}</style>${(head.jsonLd ?? []).map(ld).join("")}</head>
+<link rel="icon" href="/icons/icon-192.png">${[TEXT_FONT, ...(head.code === true ? [CODE_FONT] : [])].map((href) => `<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin>`).join("")}<style>${PUBLIC_CSS}</style>${(head.jsonLd ?? []).map(ld).join("")}</head>
 <body><a class="skip" href="#main">Skip to the content</a>
 <header class="top"><div class="w"><a class="brand" href="${e(f.home)}">${LOGO}<span>${e(f.siteTitle)}</span></a><nav aria-label="Main">${f.nav
     .map((n) => `<a href="${e(n.href)}"${n.href === f.path ? ' aria-current="page"' : ""}>${e(n.label)}</a>`)
-    .join("")}<a href="/practice/${e(f.slug)}/signin">Sign in</a></nav></div></header>
+    .join("")}</nav><div class="acts"><a class="in" href="/practice/${e(f.slug)}/signin">Sign in</a><a class="btn main sm" href="${e(startHref(f))}">Start learning</a></div></div></header>
 <main id="main">${main}</main>
 <footer><div class="w"><nav aria-label="Footer">${f.foot
     .filter((c) => c.links.length > 0)
     .map((c) => `<div><h2>${e(c.title)}</h2><ul>${c.links.map((n) => `<li><a href="${e(n.href)}">${e(n.label)}</a></li>`).join("")}</ul></div>`)
-    .join("")}</nav><div class="big" aria-hidden="true"></div></div></footer></body></html>`;
+    .join("")}</nav><div class="end"><a class="brand" href="${e(f.home)}">${LOGO}<span>${e(f.siteTitle)}</span></a></div></div></footer></body></html>`;
 }
+
+/** Where "Start learning" leads on every page: the courses, else the problems, else Learn's own first page. */
+const startHref = (f: PublicFrame): string => (f.opens("courses") ? learnHref(f.slug, "courses") : f.opens("practice") ? learnHref(f.slug, "practice") : `/practice/${f.slug}`);
 
 /** The items whose screen is open, and those that name none: what a landing page says of a screen goes with it. */
 const openItems = (f: PublicFrame, items: readonly PublicItem[]) => items.filter((it) => it.to === "" || f.opens(it.to));
@@ -133,7 +98,43 @@ const buttons = (f: PublicFrame, all: readonly PublicButton[]) => {
 };
 const headOf = (s: PublicSection, level: 1 | 2) =>
   `${s.eyebrow.en === "" ? "" : `<p class="eye">${e(s.eyebrow.en)}</p>`}<h${level}>${e(s.title.en)}</h${level}>${s.body.en === "" ? "" : `<div class="lead">${markdownHtml(s.body.en, level + 1)}</div>`}`;
-const wrap = (id: string, inner: string, cls = "") => `<section id="${id}"><div class="w${cls}">${inner}</div></section>`;
+const wrap = (id: string, inner: string, cls = "", ground = "") => `<section id="${id}"${ground === "" ? "" : ` class="${ground}"`}><div class="w${cls}">${inner}</div></section>`;
+
+/**
+ * How wide each of `n` cards is, out of twelve, so that every row is full: rows of three, then the last two halves or the
+ * last four quarters. (Narrower than that the stylesheet has two in a row, or one.)
+ */
+export function widths(n: number): readonly (3 | 4 | 6 | 12)[] {
+  if (n === 1) return [12];
+  const tail = n % 3 === 0 ? 0 : n % 3 === 2 ? 2 : 4;
+  return Array.from({ length: n }, (_, i) => (i < n - tail ? 4 : tail === 2 ? 6 : 3));
+}
+
+/** The icon Learn's side bar has for a screen (web learn/screens.ts). */
+const SCREEN_ICONS: Readonly<Record<string, IconName>> = {
+  achievements: "award",
+  aptitude: "brain",
+  blog: "newspaper",
+  contests: "trophy",
+  "core-cs": "cpu",
+  course: "book-open",
+  courses: "book-open",
+  ide: "square-terminal",
+  interview: "mic",
+  plan: "calendar-range",
+  practice: "target",
+  revision: "rotate-ccw",
+  roadmap: "route",
+  sheet: "list-checks",
+  sql: "database",
+};
+/** A card's icon: its screen's. The courses hold three things, told apart by the card's own words. */
+function iconOf(it: PublicItem): IconName {
+  const screen = it.to.split("/")[0]!;
+  if (screen !== "courses") return SCREEN_ICONS[screen] ?? "circle-check";
+  const words = it.title.en;
+  return /chapter|lesson|course/i.test(words) ? "book-open" : /dry run|trace/i.test(words) ? "footprints" : /judge|test/i.test(words) ? "circle-check" : "book-open";
+}
 
 function grouped(items: readonly PublicItem[]): readonly (readonly [string, readonly PublicItem[]])[] {
   const out = new Map<string, PublicItem[]>();
@@ -146,7 +147,7 @@ function grouped(items: readonly PublicItem[]): readonly (readonly [string, read
   return [...out];
 }
 
-const cell = (v: string) => (v === "yes" ? '<span aria-hidden="true">✓</span><span class="vh">Yes</span>' : v === "no" || v === "" ? '<span aria-hidden="true">–</span><span class="vh">No</span>' : e(v));
+const cell = (v: string) => (v === "yes" ? `${icon("check")}<span class="vh">Yes</span>` : v === "no" || v === "" ? `${icon("minus", "ic no")}<span class="vh">No</span>` : e(v));
 
 /** The choices of a set of tabs: radio buttons, so arrows move between them and no script is needed. `first` is chosen. */
 const cats = (name: string, legend: string, all: readonly { readonly label: string; readonly note?: string }[]) =>
@@ -154,7 +155,7 @@ const cats = (name: string, legend: string, all: readonly { readonly label: stri
     .map((c, i) => `<input type="radio" name="${name}" id="${name}${i}"${i === 0 ? " checked" : ""}><label for="${name}${i}"><span>${e(c.label)}</span>${c.note === undefined ? "" : `<span class="meta">${e(c.note)}</span>`}</label>`)
     .join("")}</fieldset>`;
 
-const features = (n: number) => (n === 1 ? "1 feature" : `${n} features`);
+const things = (n: number) => (n === 1 ? "1 thing" : `${n} things`);
 /** Free beside Plus: the kinds of feature down the side, "All" first, and one table that shows the chosen kind's rows. */
 function compareHtml(s: PublicSection): string {
   const groups = grouped(s.items);
@@ -166,9 +167,9 @@ function compareHtml(s: PublicSection): string {
           .join("")}</tbody>`,
     )
     .join("");
-  const table = `<div class="tbl" tabindex="0" role="region" aria-label="Free and Plus"><table><thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col" class="plus">Plus</th></tr></thead>${rows}</table></div>`;
+  const table = `<div class="tbl" tabindex="0" role="region" aria-label="Free and Plus"><table><thead><tr><th scope="col">In Learn</th><th scope="col">Free</th><th scope="col" class="plus">Plus</th></tr></thead>${rows}</table></div>`;
   if (groups.length < 2 || groups.length >= TABS) return table;
-  return `<div class="tabs side cmp">${cats("kind", "Kind of feature", [{ label: "All", note: features(s.items.length) }, ...groups.map(([tag, items]) => ({ label: tag === "" ? "More" : tag, note: features(items.length) }))])}${table}</div>`;
+  return `<div class="tabs side cmp">${cats("kind", "Part of Learn", [{ label: "All", note: things(s.items.length) }, ...groups.map(([tag, items]) => ({ label: tag === "" ? "More" : tag, note: things(items.length) }))])}${table}</div>`;
 }
 /** Questions under their groups: the groups down the side, the chosen one's questions beside them, each opening its answer. */
 function faqHtml(f: PublicFrame, s: PublicSection, level: number): string {
@@ -229,18 +230,25 @@ const storyCard = (s: HallCard, max: number, level: number) =>
     s.story.length <= max ? `<p>${e(s.story)}</p>` : `<p>${e(plainText(s.story, 160))}</p><details><summary>Read the story</summary><p>${e(s.story)}</p></details>`
   }</li>`;
 
+/** The logo's own tick, large, on the closing section. */
+const TICK = '<svg class="tick" viewBox="0 0 40 34" fill="none" stroke="#ffd84d" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19 14.5 29 36 4.5"/></svg>';
+
 export function landingHtml(f: PublicFrame, page: PublicPage, live: LandingLive): string {
   let first = true;
+  /** Every second section stands on the other ground. */
+  let band = false;
   const draw: Partial<Record<PublicSectionId, (s: PublicSection, level: 1 | 2) => string | null>> = {
-    hero: (s, level) =>
-      headOf(s, level) +
-      buttons(f, s.buttons) +
-      (openItems(f, s.items).length === 0
-        ? ""
-        : `<ul class="fan">${openItems(f, s.items)
-            .slice(0, 4)
-            .map((it) => `<li class="card"><h${level + 1}>${e(it.title.en)}</h${level + 1}><p>${inlineOf(it.body)}</p></li>`)
-            .join("")}</ul>`),
+    hero: (s, level) => {
+      const words = headOf(s, level) + buttons(f, s.buttons);
+      const brief = openItems(f, s.items).slice(0, 4);
+      const spans = brief.length === 4 ? [3, 3, 3, 3] : widths(brief.length);
+      // The picture is a dry run from the courses: with them off it would show what cannot be opened.
+      return `${f.opens("courses") ? `<div class="hero"><div>${words}</div>${sceneHtml()}</div>` : words}${
+        brief.length === 0
+          ? ""
+          : `<ul class="fill brief">${brief.map((it, i) => `<li class="card c${spans[i]}">${icon(iconOf(it))}<div><h${level + 1}>${e(it.title.en)}</h${level + 1}><p>${inlineOf(it.body)}</p></div></li>`).join("")}</ul>`
+      }`;
+    },
     proof: (s, level) => {
       const numbers = [
         ...(live.learners === null ? [] : [[live.learners, "learners have joined"] as const]),
@@ -256,8 +264,8 @@ export function landingHtml(f: PublicFrame, page: PublicPage, live: LandingLive)
     sheets: (s, level) => {
       if (live.sheets.length === 0) return null;
       const list = (sheets: LandingLive["sheets"]) =>
-        `<ul class="rows">${sheets
-          .map((sh) => `<li class="card"><div class="grow"><h${level + 1}>${e(sh.title)}</h${level + 1}>${sh.subtitle === "" ? "" : `<p>${e(sh.subtitle)}</p>`}</div><a class="btn sm" href="${e(sh.href)}">Learn<span class="vh"> ${e(sh.title)}</span></a></li>`)
+        `<ul class="rows lone">${sheets
+          .map((sh) => `<li class="card"><span class="tile">${icon("list-checks")}</span><div class="grow"><h${level + 1}>${e(sh.title)}</h${level + 1}>${sh.subtitle === "" ? "" : `<p>${e(sh.subtitle)}</p>`}</div><a class="btn sm" href="${e(sh.href)}">Open<span class="vh"> ${e(sh.title)}</span></a></li>`)
           .join("")}</ul>`;
       const groups = [...new Set(live.sheets.map((sh) => sh.group))];
       const named = groups.map((g) => ({ label: tagName(g).replace(/^./, (c) => c.toUpperCase()) }));
@@ -270,15 +278,28 @@ export function landingHtml(f: PublicFrame, page: PublicPage, live: LandingLive)
     features: (s, level) => {
       const items = openItems(f, s.items);
       if (items.length === 0) return null;
-      return `${headOf(s, level)}<ul class="grid">${items
-        .map((it) => `<li class="card"><h${level + 1}>${it.to === "" ? e(it.title.en) : `<a href="${e(learnHref(f.slug, it.to))}">${e(it.title.en)}</a>`}</h${level + 1}><p>${inlineOf(it.body)}</p></li>`)
+      const spans = widths(items.length);
+      const tile = (it: PublicItem) => `<span class="tile">${icon(iconOf(it))}</span>`;
+      return `${headOf(s, level)}<ul class="fill">${items
+        .map((it, i) =>
+          it.to === ""
+            ? `<li class="card it c${spans[i]}">${tile(it)}<h${level + 1}>${e(it.title.en)}</h${level + 1}><p>${inlineOf(it.body)}</p></li>`
+            : `<li class="card it go c${spans[i]}"><div class="top2">${tile(it)}${icon("arrow-right")}</div><h${level + 1}><a class="all" href="${e(learnHref(f.slug, it.to))}">${e(it.title.en)}</a></h${level + 1}><p>${inlineOf(it.body)}</p></li>`,
+        )
         .join("")}</ul>${buttons(f, s.buttons)}`;
     },
-    free: (s, level) => (live.free ? headOf(s, level) + buttons(f, s.buttons) : null),
+    free: (s, level) => (live.free ? `<div class="slab"><div>${headOf(s, level)}</div>${buttons(f, s.buttons)}</div>` : null),
     demo: (s, level) => {
       const it = openItems(f, s.items)[0];
       if (it === undefined) return null;
-      return `${headOf(s, level)}<div class="card demo"><div><h${level + 1}>${e(it.title.en)}</h${level + 1}>${markdownHtml(it.body.en, level + 2)}<ul class="t" aria-label="Sample tests"><li>Sample 1 <b>passed</b></li><li>Sample 2 <b>passed</b></li></ul></div><div><p class="meta">Your code</p><pre tabindex="0"><code>${e(it.code)}</code></pre></div></div>${buttons(f, s.buttons)}`;
+      // The starter's program has its samples; of a program staff wrote nobody knows the input here, and none is made up.
+      const samples = DEMO_SAMPLES.get(it.code) ?? null;
+      const name = languageOf(it.code);
+      return `${headOf(s, level)}<div class="work"><div class="ask"><h${level + 1}>${e(it.title.en)}</h${level + 1}>${markdownHtml(it.body.en, level + 2)}${(samples ?? [])
+        .map((x, i) => `<dl class="io"><div><dt>Input ${i + 1}</dt><dd>${e(x.input)}</dd></div><div><dt>Expected</dt><dd>${e(x.output)}</dd></div></dl>`)
+        .join("")}</div><div class="mine"><div class="bar"><span>${name === "" ? "Your code" : `Your code, ${name}`}</span><span>Sample tests</span></div><pre tabindex="0"><code>${numbered(it.code)}</code></pre></div><div class="result"><p>${icon("circle-check")}${samples === null ? "Samples passed" : `${samples.length} of ${samples.length} samples passed`}</p>${
+        samples === null ? "" : `<ul>${samples.map((x, i) => `<li><span>Sample ${i + 1}</span><span>Output <b>${e(x.output)}</b></span></li>`).join("")}</ul>`
+      }</div></div>${buttons(f, s.buttons)}`;
     },
     companies: (s, level) => {
       const groups = grouped(s.items).filter(([tag]) => tag !== "").slice(0, TABS);
@@ -306,17 +327,24 @@ export function landingHtml(f: PublicFrame, page: PublicPage, live: LandingLive)
     },
     compare: (s, level) => (s.items.length === 0 ? null : headOf(s, level) + compareHtml(s) + buttons(f, s.buttons)),
     stories: (s, level) => (live.stories.length === 0 ? null : `${headOf(s, level)}<ul class="grid">${live.stories.slice(0, 6).map((x) => storyCard(x, 200, level + 1)).join("")}</ul>`),
-    note: (s, level) => (s.body.en === "" ? null : `<h${level}>${e(s.title.en)}</h${level}><div class="note">${markdownHtml(s.body.en, level + 1)}</div>`),
-    faq: (s, level) => (openItems(f, s.items).length === 0 ? null : headOf(s, level) + faqHtml(f, s, level + 1)),
-    cta: (s, level) => headOf(s, level) + buttons(f, s.buttons),
+    note: (s, level) => (s.body.en === "" ? null : `<div class="pair"><h${level}>${e(s.title.en)}</h${level}><div class="note">${markdownHtml(s.body.en, level + 1)}</div></div>`),
+    faq: (s, level) => {
+      const items = openItems(f, s.items);
+      if (items.length === 0) return null;
+      const list = faqHtml(f, s, level + 1);
+      // Groups have their own column of choices; one list of questions stands beside its heading.
+      return grouped(items).length > 1 ? headOf(s, level) + list : `<div class="pair"><div>${headOf(s, level)}</div><div>${list}</div></div>`;
+    },
+    cta: (s, level) => `<div>${headOf(s, level)}${buttons(f, s.buttons)}</div>${TICK}`,
   };
   const main = page.sections
     .filter((s) => s.on)
     .map((s) => {
       const inner = draw[s.id]?.(s, first ? 1 : 2) ?? null;
       if (inner === null) return "";
+      const ground = s.id === "cta" ? "last" : first ? "first" : (band = !band) ? "band" : "";
       first = false;
-      return wrap(s.id, inner);
+      return wrap(s.id, inner, "", ground);
     })
     .join("");
   const seo = seoOf(page, f.siteTitle);
@@ -324,6 +352,7 @@ export function landingHtml(f: PublicFrame, page: PublicPage, live: LandingLive)
     f,
     {
       ...seo,
+      code: page.sections.some((s) => s.on && s.id === "hero") && f.opens("courses"),
       ...(f.examHref === null ? {} : { script: "/exam-return.js" }),
       jsonLd: [
         { "@context": "https://schema.org", "@type": "WebSite", name: f.siteTitle, url: `${f.origin}${f.path}` },
@@ -370,11 +399,16 @@ export function blogHtml(f: PublicFrame, page: PublicPage, view: BlogListView): 
     const q = new URLSearchParams({ ...(tag === null ? {} : { tag }) }).toString();
     return `<li><a href="${e(`${f.path}${q === "" ? "" : `?${q}`}`)}"${view.tag === tag ? ' aria-current="page"' : ""}>${e(label)}</a></li>`;
   };
-  const main = `<h1>${e(hero.title.en)}</h1>${hero.body.en === "" ? "" : `<div class="lead">${markdownHtml(hero.body.en)}</div>`}
+  const head = `<h1>${e(hero.title.en)}</h1>${hero.body.en === "" ? "" : `<div class="lead">${markdownHtml(hero.body.en)}</div>`}`;
+  // Nothing published yet: nothing to search or pick from, and one thing to do.
+  const none = !asked && view.page === 1 && view.posts.length === 0;
+  const main = none
+    ? `${head}<div class="empty"><h2>The first post is being written</h2><p>Until then, there is plenty to learn.</p><div class="btns"><a class="btn main" href="${e(startHref(f))}">Open the lessons</a></div></div>`
+    : `${head}
 <form class="find" action="${e(f.path)}" role="search"><label class="vh" for="q">Search the blog</label><input id="q" name="q" type="search" value="${e(view.q)}" maxlength="80" placeholder="Search posts and topics"><button class="btn" type="submit">Search</button></form>
-<nav aria-label="Topics"><ul class="chips filter">${chip("All", null)}${view.tags.map((x) => chip(tagName(x), x)).join("")}</ul></nav>
-<div class="cols" style="margin-top:34px"><div>${featured.length === 0 ? "" : `<h2>Featured</h2>${list(featured)}<div style="height:36px"></div>`}<h2>${asked ? "Posts found" : "Latest"}</h2>${
-    rest.length > 0 ? list(rest) : `<p class="lead">${asked ? `Nothing matches. <a href="${e(f.path)}">See every post</a>.` : featured.length > 0 ? "That is all for now." : "The first post is being written."}</p>`
+${view.tags.length === 0 ? "" : `<nav aria-label="Topics"><ul class="chips filter">${chip("All", null)}${view.tags.map((x) => chip(tagName(x), x)).join("")}</ul></nav>`}
+<div class="cols" style="margin-top:34px"><div>${featured.length === 0 ? "" : `<h2>Start with these</h2>${list(featured)}<div style="height:36px"></div>`}<h2>${asked ? "Posts found" : "Newest posts"}</h2>${
+    rest.length > 0 ? list(rest) : `<p class="lead">${asked ? `Nothing matches. <a href="${e(f.path)}">See every post</a>.` : "That is all for now."}</p>`
   }${turns}</div>${promo === undefined ? "" : `<aside class="card" aria-label="${e(promo.title.en)}"><h2 style="font-size:20px">${e(promo.title.en)}</h2>${markdownHtml(promo.body.en, 3)}${buttons(f, promo.buttons)}</aside>`}</div>`;
   const seo = seoOf(page, "Blog");
   return shell(
@@ -405,7 +439,7 @@ export function postHtml(f: PublicFrame, v: PostView): string {
     .map((x) => `<li><a href="${e(`${v.blogPath}?${new URLSearchParams({ tag: x }).toString()}`)}">${e(tagName(x))}</a></li>`)
     .join("")}</ul><div class="text">${markdownHtml(v.body.en, 3 - topLevel(v.body.en))}</div></article>${
     v.next.length === 0 ? "" : `<h2 style="margin-top:52px;font-size:24px">Read next</h2><ul class="posts">${v.next.map((n) => `<li><h3><a href="${e(`${v.blogPath}/${n.slug}`)}">${e(n.title.en)}</a></h3><p>${e(n.summary.en)}</p></li>`).join("")}</ul>`
-  }<div class="btns"><a class="btn main" href="/practice/${e(f.slug)}/${f.opens("practice") ? "practice" : "courses"}">Start learning</a></div>`;
+  }<div class="btns"><a class="btn main" href="${e(startHref(f))}">Start learning</a></div>`;
   return shell(
     f,
     {
@@ -441,21 +475,21 @@ export function postHtml(f: PublicFrame, v: PostView): string {
   );
 }
 
+/** With nothing on sale the page says so and no more: no table of limits, no tax, nothing about paying (screen review, tools 3). */
+const FREE_NOW = { title: "Everything open here is free", words: "There is no plan to buy now. Whatever is open on this site costs nothing to use, and your progress stays with your account." } as const;
+
 export function pricingHtml(f: PublicFrame, page: PublicPage, plans: readonly PlanCard[], onSale: boolean): string {
-  let first = true;
+  const sells = onSale && plans.length > 0;
+  let first = sells;
   const main = page.sections
-    .filter((s) => s.on)
+    .filter((s) => s.on && (sells || s.id === "callback"))
     .map((s) => {
       const level = first ? 1 : 2;
       const inner =
         s.id === "plans"
-          ? `${headOf(s, level)}${
-              onSale && plans.length > 0
-                ? `<ul class="grid">${plans
-                    .map((p) => `<li class="card"><h${level + 1}>${e(p.title)}</h${level + 1}><p class="price">${rupees(p.pricePaise)}</p><p>For ${count(p.days)} days, GST included</p><div class="btns"><a class="btn main" href="/practice/${e(f.slug)}/plus">Choose<span class="vh"> ${e(p.title)}</span></a></div></li>`)
-                    .join("")}</ul>`
-                : `<p class="lead">No plan is on sale now.</p>`
-            }`
+          ? `${headOf(s, level)}<ul class="fill">${plans
+              .map((p, i) => `<li class="card c${widths(plans.length)[i]}"><h${level + 1}>${e(p.title)}</h${level + 1}><p class="price">${rupees(p.pricePaise)}</p><p>For ${count(p.days)} days, GST included</p><div class="btns"><a class="btn main" href="/practice/${e(f.slug)}/plus">Choose<span class="vh"> ${e(p.title)}</span></a></div></li>`)
+              .join("")}</ul>`
           : s.id === "compare"
             ? s.items.length === 0
               ? null
@@ -473,7 +507,9 @@ export function pricingHtml(f: PublicFrame, page: PublicPage, plans: readonly Pl
       return wrap(s.id, inner);
     })
     .join("");
-  return shell(f, { ...seoOf(page, "Plans and pricing"), jsonLd: faqLd(f, page.sections) }, main);
+  if (sells) return shell(f, { ...seoOf(page, "Plans"), jsonLd: faqLd(f, page.sections) }, main);
+  const free = wrap("free", `<h1>${FREE_NOW.title}</h1><p class="lead">${FREE_NOW.words}</p><div class="btns"><a class="btn main" href="${e(startHref(f))}">Open the lessons</a></div>`);
+  return shell(f, { title: "Plans", description: FREE_NOW.words }, free + main);
 }
 
 export function hallHtml(f: PublicFrame, page: PublicPage, stories: readonly HallCard[], company: string | null): string {
@@ -510,6 +546,8 @@ export const sitemapXml = (origin: string, entries: readonly SitemapEntry[]): st
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries
     .map((s) => `<url><loc>${e(`${origin}${s.path}`)}</loc>${s.at === null ? "" : `<lastmod>${e(s.at)}</lastmod>`}</url>`)
     .join("")}</urlset>\n`;
+
+export { PUBLIC_CSS };
 
 /** For `If-None-Match`: the page's own bytes. */
 export const etagOf = (body: string): string => `"${createHash("sha256").update(body).digest("base64url").slice(0, 22)}"`;

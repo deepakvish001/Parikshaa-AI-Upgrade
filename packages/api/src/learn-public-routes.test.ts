@@ -184,6 +184,44 @@ describe("the landing page", () => {
     await turnOn(["blog"], ["landing"]);
   });
 
+  it("leads to no plans, referral or hall of fame of its own accord, though all are on, and to what staff add", async () => {
+    await turnOn(["blog", "pricing", "referral", "hall-of-fame"], ["landing"]);
+    const put = async (draft: PublicPage) => {
+      const { version } = await ok("PUT", owner, "/practice-admin/public/pages/landing", { draft, version: (await ok("GET", owner, "/practice-admin/public/pages/landing")).version });
+      await ok("POST", owner, "/practice-admin/public/pages/landing/live", { live: true, version });
+      return version as number;
+    };
+    await put(landing());
+    const links = async (path: string) => [...(await html(path)).payload.matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1]!);
+    for (const path of ["/", `/site/${SITE}`]) {
+      const all = await links(path);
+      expect(all.filter((h) => /pricing|plus|referral|hall-of-fame/.test(h)), path).toEqual([]);
+      expect(all).toContain("/blog");
+      expect(all).toContain(`/practice/${SITE}/signin`);
+      expect(all).toContain(`/practice/${SITE}/courses`);
+    }
+    // The other pages do, as before.
+    expect(await links("/blog")).toEqual(expect.arrayContaining(["/pricing", "/hall-of-fame"]));
+    const own = landing({ sections: landing().sections.map((s) => (s.id === "free" ? { ...s, buttons: [{ label: { en: "See the plans" }, to: "/pricing" }] } : s)) });
+    const version = await put(own);
+    expect((await html("/")).payload).toContain('<a class="btn main" href="/pricing">See the plans</a>');
+    await ok("POST", owner, "/practice-admin/public/pages/landing/live", { live: false, version });
+    await turnOn(["blog"], ["landing"]);
+  });
+
+  it("serves its typefaces from one address, for good, and nothing else there", async () => {
+    const page = await ok("POST", editor, "/practice-admin/public/preview", { kind: "landing", draft: landing() });
+    const fonts = [...new Set([...(page.html as string).matchAll(/\/site\/-\/fonts\/[\w.-]+/g)].map((m) => m[0]))];
+    expect(fonts).toHaveLength(3);
+    for (const path of fonts) {
+      const res = await call("GET", null, path);
+      expect([res.statusCode, res.headers["content-type"], res.headers["cache-control"]], path).toEqual([200, "font/woff2", "public, max-age=31536000, immutable"]);
+      expect(res.rawPayload.subarray(0, 4).toString()).toBe("wOF2");
+      expect(Number(res.headers["content-length"])).toBe(res.rawPayload.length);
+    }
+    expect((await call("GET", null, "/site/-/fonts/plex-sans.000000000000.woff2")).statusCode).toBe(404);
+  });
+
   it("previews a draft without saving it", async () => {
     const draft = landing({ sections: [{ ...DEFAULT_PAGES.landing.sections[0]!, title: { en: "Only a preview" } }] });
     expect((await ok("POST", editor, "/practice-admin/public/preview", { kind: "landing", draft })).html).toContain("<h1>Only a preview</h1>");
@@ -336,13 +374,25 @@ describe("pricing", () => {
     expect((await html("/pricing")).payload).not.toMatch(/hreflang|lang=hg/);
   });
 
-  it("serves nothing of the Hinglish a row from before still holds", async () => {
-    await scoped(`UPDATE learn_public_pages SET live = jsonb_set(live, '{sections,0,title}', '{"en": "Upgrade your plan", "hg": "Plan badlo"}') WHERE org_id = $1 AND id = 'pricing'`, [org]);
+  it("says that what is open is free while nothing is sold: no tax, no limits, nothing about paying", async () => {
     await turnOn(["pricing"]);
-    expect((await html("/pricing?lang=hg")).payload).toContain("Upgrade your plan");
+    const page = (await html("/pricing")).payload;
+    expect(page).toContain("<h1>Everything open here is free</h1>");
+    expect(page.slice(page.indexOf("<body"))).not.toMatch(/GST|upgrade|<table|renew|before you pay/i);
+  });
+
+  it("serves nothing of the Hinglish a row from before still holds", async () => {
+    // The page's own words are shown once something is on sale.
+    await ok("PUT", owner, "/practice-admin/plus", { plusEnabled: true }, 200);
+    const { id } = await ok("POST", owner, "/practice-admin/plus/products", { title: "Plus, a month", kind: "plus", days: 30, credits: 0, pricePaise: 49_900, active: true });
+    await scoped(`UPDATE learn_public_pages SET live = jsonb_set(live, '{sections,0,title}', '{"en": "Pick a plan", "hg": "Plan badlo"}') WHERE org_id = $1 AND id = 'pricing'`, [org]);
+    await turnOn(["pricing"]);
+    expect((await html("/pricing?lang=hg")).payload).toContain("Pick a plan");
     expect((await html("/pricing?lang=hg")).payload).not.toContain("Plan badlo");
     expect((await call("GET", null, `${S}/pricing`)).payload).not.toMatch(/Plan badlo|"hg"/);
     expect((await call("GET", owner, "/practice-admin/public/pages/pricing")).payload).not.toContain("Plan badlo");
+    await scoped(`DELETE FROM prep_products WHERE org_id = $1 AND id = $2`, [org, id]);
+    await ok("PUT", owner, "/practice-admin/plus", { plusEnabled: false }, 200);
   });
 });
 

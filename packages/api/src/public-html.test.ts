@@ -1,9 +1,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { LEARN_SCREEN_IDS, unfilled, type PublicItem, type PublicPage, type PublicSection } from "@parikshaa/core";
 import { DEFAULT_PAGES } from "./learn-public-defaults.js";
-import { hallHtml, landingHtml, legalHtml, missingHtml, postHtml, pricingHtml, PUBLIC_CSS, sitemapXml, type LandingLive, type PublicFrame } from "./public-html.js";
+import { codeLines } from "./public-code.js";
+import { CODE_FONT, PUBLIC_FACES, publicFont, TEXT_FONT } from "./public-fonts.js";
+import { blogHtml, hallHtml, landingHtml, legalHtml, missingHtml, postHtml, pricingHtml, PUBLIC_CSS, sitemapXml, widths, type LandingLive, type PublicFrame } from "./public-html.js";
+import { ICON_PATHS } from "./public-icons.js";
+import { SCENE_CODE, SCENE_CSS, SCENE_MARKS, sceneHtml, sceneSteps } from "./public-scene.js";
 
 /** The outside pages' HTML (public-html.ts): what is drawn only when it is real, what is escaped, and the brand's own colours. */
 
@@ -78,6 +83,152 @@ describe("the starter landing page", () => {
   });
 });
 
+describe("the picture at the top", () => {
+  it("is a real run of its program: the lit line, the variables and the output agree", () => {
+    const { steps, output } = sceneSteps();
+    const lines = SCENE_CODE.split("\n");
+    // What the program itself says of each step's line, worked out apart from `sceneSteps`.
+    expect(output).toBe(String(Math.max(...SCENE_MARKS)));
+    for (const s of steps) {
+      const seen = SCENE_MARKS.slice(0, (s.i ?? 0) + 1);
+      if (lines[s.line - 1]!.includes("if (")) expect(s.top).toBe(Math.max(...seen.slice(0, -1)));
+      else expect([s.top, s.changed]).toEqual([Math.max(...seen), true]);
+    }
+    expect(lines[steps.at(-1)!.line - 1]!.trim()).toBe("top = marks[i];");
+    expect(sceneSteps([3, 9, 1, 9]).steps.map((s) => s.top)).toEqual([3, 3, 9, 9, 9]);
+    const html = sceneHtml();
+    expect(html).toContain(`Output <b>${output}</b>`);
+    expect(html).toContain(`Line ${steps.at(-1)!.line} is lit`);
+    expect(SCENE_CSS).toContain(`.lit{transform:translateY(calc(${steps.at(-1)!.line - 1}*var(--lh)))}`);
+  });
+
+  it("moves for under five seconds, once, and only for those who have not asked for less motion", () => {
+    const [still, moving] = SCENE_CSS.split("@media (prefers-reduced-motion:no-preference)");
+    expect(still).not.toMatch(/animation|keyframes/);
+    expect(moving).not.toContain("infinite");
+    for (const [, s] of moving!.matchAll(/(\d[\d.]*)s\b/g)) expect(Number(s)).toBeLessThan(5);
+  });
+
+  it("is not there while the courses are off", () => {
+    expect(landingHtml(f, DEFAULT_PAGES.landing, live)).toContain('class="scene"');
+    const off = landingHtml({ ...f, opens: (to) => to !== "courses" }, DEFAULT_PAGES.landing, live);
+    expect(off).not.toContain('class="scene"');
+    expect(off).not.toContain(`href="${CODE_FONT}"`);
+  });
+});
+
+describe("the cards", () => {
+  it("fill every row, whatever number is on", () => {
+    for (let n = 1; n <= 20; n++) {
+      let row = 0;
+      for (const w of widths(n)) {
+        row += w;
+        expect(row, `${n} cards`).toBeLessThanOrEqual(12);
+        if (row === 12) row = 0;
+      }
+      expect(widths(n)).toHaveLength(n);
+      expect(row, `${n} cards: the last row`).toBe(0);
+    }
+  });
+
+  it("have an icon and one link each, over the whole card", () => {
+    const html = landingHtml({ ...f, opens: () => true }, DEFAULT_PAGES.landing, live);
+    const cards = html.split('<section id="features"')[1]!.split("</section>")[0]!.split("<li ").slice(1);
+    expect(cards).toHaveLength(7);
+    for (const card of cards) {
+      expect(card.match(/<a /g)).toHaveLength(1);
+      expect(card).toContain('class="all"');
+      expect(card.match(/<svg/g)).toHaveLength(2);
+    }
+  });
+
+  it("draw the icons Learn draws for the same screens", async () => {
+    for (const [name, paths] of Object.entries(ICON_PATHS)) {
+      const own = readFileSync(join(__dirname, "../../../node_modules/lucide-react/dist/esm/icons", `${name}.mjs`), "utf8");
+      for (const [, d] of paths.matchAll(/ d="([^"]*)"/g)) expect(own, name).toContain(d);
+    }
+  });
+});
+
+describe("the program beside its question", () => {
+  it("is coloured as Learn colours it", async () => {
+    const brand = join(__dirname, "../../brand/src/highlight.ts");
+    const { highlight } = (await import(/* @vite-ignore */ brand)) as { highlight: (code: string, kind: "c" | "java") => (string | [string, string])[][] };
+    const text = (html: string) => html.replace(/<[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+    const java = DEFAULT_PAGES.landing.sections.find((s) => s.id === "demo")!.items[0]!.code;
+    const cpp = '#include <map>\n/* a\n   b */ int x1 = 0x1F; // "no"\nstd::cout << "a \\" b" << \'c\' << 2.5;';
+    for (const [code, kind] of [[java, "java"], [SCENE_CODE, "c"], [cpp, "c"]] as const) {
+      const ours = codeLines(code);
+      const theirs = highlight(code, kind);
+      expect(ours.map(text)).toEqual(code.split("\n"));
+      expect(ours.map((l) => [...l.matchAll(/<span class="(kw|str|com|num)2?">(.*?)<\/span>/g)].map((m) => [m[1], text(m[2]!)]))).toEqual(theirs.map((l) => l.filter((p) => typeof p !== "string")));
+    }
+    // Another language, or none: as it is, and never HTML.
+    expect(codeLines("print('<b>')")).toEqual(["print(&#39;&lt;b&gt;&#39;)"]);
+  });
+
+  it("has its samples and what it printed; of staff's own program no input is made up", () => {
+    const html = landingHtml(f, DEFAULT_PAGES.landing, live);
+    expect(html).toContain("<dd>3\n40 35 20</dd>");
+    expect(html).toContain("<dd>95</dd>");
+    expect(html).toContain("Output <b>95</b>");
+    const own = landingHtml(f, allOn({ demo: { items: [item("", "Ours", { code: "print(1)" })] } }), live);
+    expect(own).toContain("Samples passed");
+    expect(own).not.toContain('<dl class="io">');
+  });
+});
+
+describe("the typefaces", () => {
+  it("are the files Learn is built with, in the same ranges, with something of the same size to stand in", () => {
+    const learn = readFileSync(join(__dirname, "../../brand/src/fonts.css"), "utf8");
+    for (const face of PUBLIC_FACES) {
+      expect(learn).toContain(`url("${face.file}")`);
+      expect(learn).toContain(`unicode-range: ${face.range};`);
+    }
+    const css = PUBLIC_CSS;
+    expect(css.match(/font-display:swap/g)).toHaveLength(PUBLIC_FACES.length);
+    expect(css.match(/size-adjust:/g)!.length).toBeGreaterThan(3);
+    expect(css).not.toMatch(/url\("(?!\/site\/-\/fonts\/)/);
+    for (const [, file] of css.matchAll(/\/site\/-\/fonts\/([\w.-]+)/g)) expect(publicFont(file!)).not.toBeNull();
+  });
+
+  it("are asked for early only where they are seen first: the code's on the landing page alone", () => {
+    const early = (html: string) => [...html.matchAll(/<link rel="preload" href="([^"]*)" as="font" type="font\/woff2" crossorigin>/g)].map((m) => m[1]);
+    expect(early(landingHtml(f, DEFAULT_PAGES.landing, live))).toEqual([TEXT_FONT, CODE_FONT]);
+    expect(early(pricingHtml(f, DEFAULT_PAGES.pricing, [], false))).toEqual([TEXT_FONT]);
+  });
+
+  it("leave the landing page under 200 KB as it is sent", () => {
+    const sent = gzipSync(landingHtml(f, DEFAULT_PAGES.landing, live)).length + [TEXT_FONT, CODE_FONT].reduce((sum, at) => sum + publicFont(at.split("/").at(-1)!)!.length, 0);
+    expect(sent).toBeLessThan(110_000);
+  });
+});
+
+describe("the blog with nothing in it", () => {
+  const list = { posts: [], tags: [], q: "", tag: null, page: 1, pages: 1 };
+  it("has one button, and nothing to search or pick from; a search that finds nothing keeps its box", () => {
+    const main = (html: string) => html.split("<main")[1]!.split("</main>")[0]!;
+    const none = main(blogHtml(f, DEFAULT_PAGES.blog, list));
+    expect(none).toContain("The first post is being written");
+    expect(none).not.toMatch(/<form|aria-label="Topics"|<aside/);
+    expect(none.match(/class="btn[ "]/g)).toHaveLength(1);
+    const asked = main(blogHtml(f, DEFAULT_PAGES.blog, { ...list, q: "x" }));
+    expect(asked).toContain("<form");
+    expect(asked).toContain("See every post");
+  });
+});
+
+/** What the study notes of another site's own words (TUF-STUDY-DEC §17, 19, 24, 25, 27): our pages say none of them. */
+describe("the first words", () => {
+  it("are ours", () => {
+    const theirs = /learn with clarity|upgrade your plan|compare all plans|discover what more|personali[sz]ed plan|learning experience|video solutions|request a callback|i am confused|start for free|get plus|\d+ features|one-stop|sheets used by|best way to learn|what they actually ask|free to learn|plus to be ready|note before you begin|head over to|signed up|get rewarded|cash reward|your earnings|earning history|no earnings|affiliate|referral link|submit your achievement|goodies|featured blogs|latest blogs|see plans and pricing/i;
+    const plans = [{ title: "Plus", days: 30, pricePaise: 49_900 }];
+    const all = { ...f, opens: () => true };
+    const drawn = [landingHtml(all, DEFAULT_PAGES.landing, live), pricingHtml(all, DEFAULT_PAGES.pricing, plans, true), pricingHtml(all, DEFAULT_PAGES.pricing, [], false), hallHtml(all, DEFAULT_PAGES["hall-of-fame"], [], null), blogHtml(all, DEFAULT_PAGES.blog, { posts: [], tags: [], q: "", tag: null, page: 1, pages: 1 }), JSON.stringify(DEFAULT_PAGES)];
+    for (const words of drawn) expect(words.replace(/<style>[\s\S]*?<\/style>/, "")).not.toMatch(theirs);
+  });
+});
+
 describe("tabs", () => {
   const between = (html: string, id: string) => html.slice(html.indexOf(`<section id="${id}"`)).split("</section>")[0]!;
 
@@ -86,7 +237,7 @@ describe("tabs", () => {
     const html = landingHtml(f, allOn({ faq: { items: faqItems } }), { ...live, sheets: [sheet("One", "beginner"), sheet("Two", "interview-prep")] });
     const compare = between(html, "compare");
     expect(compare.match(/<input type="radio" name="kind"/g)).toHaveLength(4);
-    expect(compare).toContain("7 features");
+    expect(compare).toContain("7 things");
     expect(compare.match(/<table/g)).toHaveLength(1);
     const faq = between(html, "faq");
     expect(faq.match(/<input type="radio" name="about"/g)).toHaveLength(2);
@@ -95,7 +246,7 @@ describe("tabs", () => {
     expect(sheets).toContain("<span>Interview prep</span>");
     expect(sheets.match(/<div class="panel">/g)).toHaveLength(3);
     // The pricing page's questions are of one group: no tabs, and its table has them.
-    const pricing = pricingHtml(f, DEFAULT_PAGES.pricing, [], false);
+    const pricing = pricingHtml(f, DEFAULT_PAGES.pricing, [{ title: "Plus", days: 30, pricePaise: 49_900 }], true);
     expect(pricing).toContain('name="kind"');
     expect(pricing).not.toContain('name="about"');
   });
@@ -133,7 +284,12 @@ describe("headings", () => {
 describe("the other pages", () => {
   it("name no price while nothing is on sale", () => {
     const plans = [{ title: "Plus", days: 30, pricePaise: 49_900 }];
-    expect(pricingHtml(f, DEFAULT_PAGES.pricing, plans, false)).not.toContain("₹");
+    for (const off of [pricingHtml(f, DEFAULT_PAGES.pricing, plans, false), pricingHtml(f, DEFAULT_PAGES.pricing, [], true)]) {
+      const body = off.slice(off.indexOf("<body"));
+      expect(body).toContain("<h1>Everything open here is free</h1>");
+      expect(body).not.toMatch(/₹|GST|upgrade|<table|renew/i);
+      expect(body.split("<main")[1]!.split("</main>")[0]!.match(/class="btn[ "]/g)).toHaveLength(1);
+    }
     expect(pricingHtml(f, DEFAULT_PAGES.pricing, plans, true)).toContain("₹499");
   });
 

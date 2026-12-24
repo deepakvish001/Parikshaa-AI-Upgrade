@@ -143,12 +143,15 @@ export class LearnPublic implements LaneService {
   }
 
   async #frame(site: PracticeSite, config: LearnConfig, landing: boolean, path: string): Promise<PublicFrame> {
+    // The landing page never leads to the plans, to referral or to the hall of fame of itself, whatever is on (owner, 24
+    // Dec 2026): staff may, with a button or a card of their own.
+    const onLanding = path === this.#path(site.slug, "");
     const nav = [
       ...(screenIsOn(config, "sheet") ? [{ label: "Sheets", href: learnHref(site.slug, "sheet") }] : []),
       ...(screenIsOn(config, "practice") ? [{ label: "Practice", href: learnHref(site.slug, "practice") }] : []),
       ...(screenIsOn(config, "blog") ? [{ label: "Blog", href: this.#path(site.slug, "/blog") }] : []),
-      ...(screenIsOn(config, "pricing") ? [{ label: "Pricing", href: this.#path(site.slug, "/pricing") }] : []),
-      ...(screenIsOn(config, "hall-of-fame") ? [{ label: "Hall of fame", href: this.#path(site.slug, "/hall-of-fame") }] : []),
+      ...(!onLanding && screenIsOn(config, "pricing") ? [{ label: "Pricing", href: this.#path(site.slug, "/pricing") }] : []),
+      ...(!onLanding && screenIsOn(config, "hall-of-fame") ? [{ label: "Hall of fame", href: this.#path(site.slug, "/hall-of-fame") }] : []),
     ];
     const examHref = landing && site.slug === this.rootSite ? "/exam" : null;
     const known = (href: string) => nav.filter((n) => n.href === href);

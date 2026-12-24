@@ -8,12 +8,13 @@ import { hereAsNext, useLearnData } from "./data.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { icon } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
-import { Buttons, dayOf, inWords, Panel, PublicFrame, rupees, SectionHead, sectionOf, Waiting } from "./public-parts.tsx";
+import { Buttons, dayOf, inWords, NothingYet, Panel, PublicFrame, rupees, SectionHead, sectionOf, Waiting } from "./public-parts.tsx";
 
 /**
  * Invite friends (TUF-PARITY-PLAN §2 row 85): what a friend and the inviter get, a worked sum on a plan the site really
  * sells, what the learner's link earned so far, and the link itself. No friend is named, and no bank account is asked
- * for: the team pays by hand and records it.
+ * for: the team pays by hand and records it. While the site sells no plan (`example` is null: it is worked out on one)
+ * there is nothing to save or earn, so nothing is promised and no link is made; what a link earned before still shows.
  */
 
 const Copy = icon(
@@ -95,8 +96,8 @@ function Link({ view }: { readonly view: ReferralView }) {
 
 function Earnings({ view }: { readonly view: ReferralView }) {
   return (
-    <section className="lh-sec" aria-label="Your earnings">
-      <h2 className="lh-h2">Your earnings</h2>
+    <section className="lh-sec" aria-label="What your link has earned">
+      <h2 className="lh-h2">What your link has earned</h2>
       <dl className="lh-sums">
         <div className="ln-card ln-card-pad">
           <dt>Earned in all</dt>
@@ -107,9 +108,9 @@ function Earnings({ view }: { readonly view: ReferralView }) {
           <dd>{rupees(view.pendingPaise)}</dd>
         </div>
       </dl>
-      <h3 className="ln-h3">History</h3>
+      <h3 className="ln-h3">Each reward</h3>
       {view.history.length === 0 ? (
-        <Empty icon={<Wallet />} title="Nothing earned yet" body="A friend's first plan with your link shows here." headingLevel={3} />
+        <Empty icon={<Wallet />} title="No reward so far" body="When a friend buys a first plan through your link, it shows here." headingLevel={3} />
       ) : (
         <div className="lh-scroll" tabIndex={0} role="region" aria-label="What your link earned">
           <table className="lh-table">
@@ -143,8 +144,16 @@ function Earnings({ view }: { readonly view: ReferralView }) {
 export function Referral(_: LanePageProps) {
   const referral = useReferral();
   const { signedIn } = useLearnData();
-  if (referral.data === undefined) return <Waiting title="Invite friends" query={referral} />;
+  if (referral.data === undefined) return <Waiting title="Bring a friend" query={referral} />;
   const view = referral.data;
+  if (view.example === null)
+    return (
+      <PublicFrame>
+        <h1 className="ln-page-h1">Bring a friend</h1>
+        <NothingYet title="Nothing to share yet" body="Invite links open when this site sells a plan. Until then everything open here is free, for you and for your friends." action="Open the lessons" />
+        {signedIn && view.history.length > 0 ? <Earnings view={view} /> : null}
+      </PublicFrame>
+    );
   const rules = view.page.referral;
   const hero = sectionOf(view.page, "hero");
   const example = sectionOf(view.page, "example");
@@ -153,7 +162,7 @@ export function Referral(_: LanePageProps) {
   return (
     <PublicFrame>
       {hero === null ? (
-        <h1 className="ln-page-h1">Invite friends</h1>
+        <h1 className="ln-page-h1">Bring a friend</h1>
       ) : (
         <>
           <SectionHead section={hero} first />
@@ -216,7 +225,7 @@ export function Referral(_: LanePageProps) {
               <Markdown source={inWords(terms.body)} />
               {rules === null ? null : (
                 <p className="ln-faint">
-                  For accounts up to {rules.newAccountDays} days old, up to {rules.monthlyCap} friends a month. A reward is due {rules.holdDays} days after the payment.
+                  Your friend's account must be at most {rules.newAccountDays} days old. Your link counts up to {rules.monthlyCap} friends a month. A reward is due {rules.holdDays} days after the payment.
                 </p>
               )}
             </Panel>

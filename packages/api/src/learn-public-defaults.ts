@@ -20,13 +20,13 @@ const item = (title: string, body = "", more: Partial<PublicItem> = {}): PublicI
 const section = (id: PublicSectionId, title: string, more: Partial<PublicSection> = {}): PublicSection => ({ id, on: true, eyebrow: none, title: t(title), body: none, buttons: [], items: [], ...more });
 
 const COMPARE: readonly PublicItem[] = [
-  item("Problems with hidden tests", "", { tag: t("Practise"), free: "yes", plus: "yes" }),
-  item("Hints, one step at a time", "", { tag: t("Practise"), free: "yes", plus: "yes" }),
-  item("Problem of the day and streak", "", { tag: t("Practise"), free: "yes", plus: "yes" }),
-  item("Lessons with runnable code", "", { tag: t("Learn with clarity"), free: "First modules", plus: "yes" }),
-  item("Dry runs, line by line", "", { tag: t("Learn with clarity"), free: "First modules", plus: "yes" }),
-  item("A study plan around your date", "", { tag: t("Your plan"), free: "no", plus: "yes" }),
-  item("Revision that comes back on time", "", { tag: t("Your plan"), free: "yes", plus: "yes" }),
+  item("Problems with hidden tests", "", { tag: t("Problems"), free: "yes", plus: "yes" }),
+  item("Hints, one step at a time", "", { tag: t("Problems"), free: "yes", plus: "yes" }),
+  item("Problem of the day and streak", "", { tag: t("Problems"), free: "yes", plus: "yes" }),
+  item("Lessons with runnable code", "", { tag: t("Lessons"), free: "First modules", plus: "yes" }),
+  item("Dry runs, line by line", "", { tag: t("Lessons"), free: "First modules", plus: "yes" }),
+  item("A study plan around your date", "", { tag: t("Planning"), free: "no", plus: "yes" }),
+  item("Revision that comes back on time", "", { tag: t("Planning"), free: "yes", plus: "yes" }),
 ];
 
 const DEMO_CODE = `import java.util.Scanner;
@@ -42,6 +42,17 @@ class Main {
     System.out.println(total);
   }
 }`;
+
+/** What the demo's program reads and prints, by the program: each output is worked out from its marks, never typed. */
+export const DEMO_SAMPLES: ReadonlyMap<string, readonly { readonly input: string; readonly output: string }[]> = new Map([
+  [
+    DEMO_CODE,
+    [
+      [40, 35, 20],
+      [18, 7],
+    ].map((marks) => ({ input: `${marks.length}\n${marks.join(" ")}`, output: String(marks.reduce((sum, m) => sum + m, 0)) })),
+  ],
+]);
 
 export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
   landing: {
@@ -119,12 +130,12 @@ export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
     ],
   },
   pricing: {
-    seo: { title: t("Plans and pricing"), description: t("What is free, and what each plan adds.") },
+    seo: { title: t("Plans"), description: t("What is free, and what a plan adds.") },
     referral: null,
     sections: [
-      section("plans", "Upgrade your plan", { body: t("Prices include GST. A plan starts the moment it is paid for and ends by itself: nothing renews.") }),
-      section("compare", "Free and Plus, side by side", { items: COMPARE }),
-      section("faq", "About payments", {
+      section("plans", "Pick how long you want", { body: t("Prices include GST. A plan starts the moment it is paid for and ends by itself: nothing renews.") }),
+      section("compare", "What free covers, and what Plus adds", { items: COMPARE }),
+      section("faq", "Before you pay", {
         items: [
           item("Does a plan renew by itself?", "No. It runs for the days it says and then ends. Buying again adds days to the end."),
           item("Do I get an invoice?", "Yes, a GST invoice for every payment, on the Plus page."),
@@ -132,27 +143,27 @@ export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
         ],
       }),
       // Off until someone is there to ring back.
-      section("callback", "Request a callback", { on: false, body: t("Not sure which plan fits? Leave your number and our team will ring you.") }),
-      section("cta", "Not sure yet?", { body: t("Start free. Your progress stays when you upgrade."), buttons: [button("Start for free", "courses")] }),
+      section("callback", "Talk to us first", { on: false, body: t("Have a question before you decide? Leave your number and our team will ring you.") }),
+      section("cta", "Try a chapter before you pay", { body: t("Read one and solve its problems first. What you finish stays in your account if you take a plan later."), buttons: [button("Open the first chapter", "courses")] }),
     ],
   },
   "hall-of-fame": {
     seo: { title: t("Hall of fame"), description: t("Placement stories from learners who agreed to share them.") },
     referral: null,
     sections: [
-      section("hero", "Got placed? Take your place here", { body: t("Tell the next learner how you did it. Your story goes up only after you agree and our team has read it, and you can take it down at any time.") }),
+      section("hero", "Found a job? Tell others what helped", { body: t("Say what you practised and what you would do again. Your story goes up only after you agree and our team has read it, and you can take it down at any time.") }),
     ],
   },
   referral: {
-    seo: { title: t("Invite friends"), description: t("Invite a friend and earn when they take their first plan.") },
+    seo: { title: t("Bring a friend"), description: t("What a friend saves on a first plan with your link, and what you get for it.") },
     referral: { friendPercent: 10, rewardPercent: 10, holdDays: 15, newAccountDays: 30, monthlyCap: 20 },
     sections: [
-      section("hero", "Invite friends, earn together", { body: t("Your friend pays less for their first plan, and you earn a share of it.") }),
-      section("example", "How the sum works", { body: t("The share is counted on what your friend pays, without its GST.") }),
-      section("steps", "How it works", {
-        items: [item("Share your link"), item("A friend takes their first plan", "With your link, on a new account."), item("Your reward is paid", "After the waiting days, by our team.")],
+      section("hero", "Bring a friend to Learn", { body: t("They pay less for their first plan, and a share of what they pay comes to you.") }),
+      section("example", "One plan, worked out", { body: t("The share is counted on what your friend pays, without its GST.") }),
+      section("steps", "What happens, in order", {
+        items: [item("Send your link to a friend"), item("They open an account and buy a plan", "Their first one, through your link."), item("We pay you your share", "Our team does it, after the waiting days.")],
       }),
-      section("terms", "The rules", {
+      section("terms", "What does not count", {
         body: t("- Your own accounts do not count, and neither does a second plan.\n- A refunded payment earns nothing.\n- We may stop a link that is misused, and cancel what it has not yet been paid."),
       }),
     ],
