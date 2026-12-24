@@ -53,6 +53,7 @@ const setupView = z.object({
     .describe("Only those with published content, each level with its minutes and tasks for someone new."),
   note: z.string(),
   breaks: z.object({ on: z.boolean(), maxDays: z.number(), perPlan: z.number() }),
+  companies: z.boolean().describe("Whether a plan takes in problems of the learner's target companies."),
 });
 
 const draftView = z.object({
@@ -71,6 +72,7 @@ const estimateView = z.object({
   sprints: z.number(),
   minutesToFit: z.number().nullable().describe("When late: minutes a day that would finish in time."),
   tasksThatFit: z.number().nullable().describe("When late: tasks that fit before the finish date."),
+  companies: z.array(z.string()).readonly().describe("The `key` of each company problem that found room in the last part of the plan; counted in `tasks`."),
 });
 
 const reviewView = z.object({
@@ -107,6 +109,11 @@ const reviewView = z.object({
     .readonly()
     .nullable()
     .describe("What the learner took out is still in it: the wizard shows it struck through, to put back. Null when `tree` is false."),
+  companies: z
+    .array(z.object({ key: z.string(), title: z.string(), kind: z.enum(["lesson", "problem", "quiz"]), minutes: z.number(), difficulty: difficulty.nullable(), askedBy: z.array(z.string()).readonly().describe("The learner's target companies it was asked at.") }))
+    .readonly()
+    .nullable()
+    .describe("Code problems the learner's target companies ask and they have not solved: `estimate.companies` says which the plan has room for. Null when `tree` is false."),
   estimate: estimateView,
 });
 
@@ -118,6 +125,7 @@ const taskView = z.object({
   quiz: z.boolean().describe("A question with one answer: never a problem."),
   title: z.string(),
   topic: z.string(),
+  askedBy: z.array(z.string()).readonly().describe("The learner's target companies it was asked at, when that is why it is in the plan."),
   estMinutes: z.number(),
   spentSeconds: z.number(),
   done: z.boolean(),
@@ -173,12 +181,34 @@ const sprintDetail = z.object({
   sprint: sprintView,
   days: z.array(dayView.extend({ tasks: z.array(taskView).readonly() })).readonly(),
   wrap: z.object({ on: z.string(), tasks: z.number(), spentMinutes: z.number(), plannedMinutes: z.number() }).nullable(),
+  quiz: z
+    .object({ questions: z.number(), best: z.object({ score: z.number(), total: z.number(), passed: z.boolean() }).nullable().describe("The best sitting so far.") })
+    .nullable()
+    .describe("The sprint's quiz, once it is wrapped up; null before, with the quiz off, or with nothing to ask."),
 });
 
 const changeView = z.object({
   was: z.string().describe("The plan's last day before."),
   finishOn: z.string().describe("Its last day after."),
   moved: z.number().describe("Missed tasks that have a day again."),
+  added: z.number().describe("Problems of the learner's target companies the plan takes in."),
+});
+
+const quizView = z.object({
+  sprint: z.number(),
+  open: z.boolean().describe("Once the sprint's tasks are done, or its days are over."),
+  passPercent: z.number(),
+  count: z.number().describe("Questions in it: the sprint's own that can be checked at once, then its lessons', ten at most."),
+  questions: z.array(z.object({ slug: z.string(), title: z.string(), question: S.candidateQuestion, textLanguage: textLang })).readonly().describe("Empty until open. No answers."),
+  sittings: z.array(z.object({ score: z.number(), total: z.number(), passed: z.boolean(), takenAt: z.string() })).readonly(),
+});
+const quizResult = z.object({
+  score: z.number(),
+  total: z.number(),
+  passed: z.boolean(),
+  revise: z.number().describe("Questions got wrong, due for revision today."),
+  reward: z.object({ coins: z.number(), reasons: z.array(z.string()).readonly() }),
+  results: z.array(z.object({ slug: z.string(), right: z.boolean(), answer: z.string(), explanation: z.string() })).readonly(),
 });
 
 const settingsView = z.object({ config: plannerConfigSchema, version: z.number(), updatedAt: z.string().nullable(), updatedBy: z.string().nullable() });
@@ -191,9 +221,10 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
   // Laying a plan out reads a whole sheet: so many a learner in ten minutes, far past anyone's wizard.
   const heavy = new LoginThrottle({ limit: 120, windowMs: 10 * 60_000, now: base.now });
   const starts = new LoginThrottle({ limit: 20, windowMs: 60 * 60_000, now: base.now });
-  const within = async (throttle: LoginThrottle, learnerId: string, reply: FastifyReply): Promise<boolean> => {
+  const quizzes = new LoginThrottle({ limit: 30, windowMs: 60 * 60_000, now: base.now });
+  const within = async (throttle: LoginThrottle, learnerId: string, reply: FastifyReply, message = "That is a lot of plans at once. Try again in a few minutes."): Promise<boolean> => {
     if (throttle.blocked(learnerId, "planner")) {
-      await reply.code(429).send({ error: "too_many", message: "That is a lot of plans at once. Try again in a few minutes." });
+      await reply.code(429).send({ error: "too_many", message });
       return false;
     }
     throttle.failed(learnerId, "planner");
@@ -303,6 +334,7 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
         description: "`draft` is the saved draft's id. A plan already running is set aside. Sent again, it answers with the plan it made (200).",
         security: LANE_LEARNER,
         params: laneSite,
+        querystring: reading,
         body: z.strictObject({ draft: z.string().min(1).max(80) }),
         response: { 200: z.object({ plan: dashboardView }), 201: z.object({ plan: dashboardView }), ...refusals },
       },
@@ -310,7 +342,7 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
     async (request, reply) => {
       const who = await guards.signedIn(request, reply);
       if (who === null || !(await open(who.site.orgId, reply)) || !(await within(starts, who.learner.id, reply))) return;
-      const { plan, created } = await planner.create(who.site, who.learner, request.body.draft);
+      const { plan, created } = await planner.create(who.site, who.learner, request.body.draft, request.query.textLang);
       return reply.code(created ? 201 : 200).send({ plan });
     },
   );
@@ -328,11 +360,43 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
 
   routes.post(
     "/practice/:site/planner/sprints/:sprint/wrap",
-    { schema: { tags: LANE_PRACTICE, summary: "Wrap up a sprint whose tasks are all done", security: LANE_LEARNER, params: sprintParams, response: { 200: sprintDetail, ...refusals } } },
+    { schema: { tags: LANE_PRACTICE, summary: "Wrap up a sprint whose tasks are all done", security: LANE_LEARNER, params: sprintParams, querystring: reading, response: { 200: sprintDetail, ...refusals } } },
     async (request, reply) => {
       const who = await guards.signedIn(request, reply);
       if (who === null || !(await open(who.site.orgId, reply))) return;
-      return reply.send(await planner.wrapSprint(who.site, who.learner, request.params.sprint));
+      return reply.send(await planner.wrapSprint(who.site, who.learner, request.params.sprint, request.query.textLang));
+    },
+  );
+
+  routes.get(
+    "/practice/:site/planner/sprints/:sprint/quiz",
+    { schema: { tags: LANE_PRACTICE, summary: "The quiz of a sprint of my plan", security: LANE_LEARNER, params: sprintParams, querystring: reading, response: { 200: quizView, ...refusals } } },
+    async (request, reply) => {
+      const who = await guards.signedIn(request, reply);
+      if (who === null || !(await open(who.site.orgId, reply))) return;
+      return reply.send(await planner.sprintQuiz(who.site, who.learner, request.params.sprint, request.query.textLang));
+    },
+  );
+
+  routes.post(
+    "/practice/:site/planner/sprints/:sprint/quiz",
+    {
+      schema: {
+        tags: LANE_PRACTICE,
+        summary: "Hand in a sprint's quiz",
+        description:
+          "Answers by the question's address: an option's index for a choice (several, joined by commas), a number for a number; one left out is wrong. Answers with each right one and why. Every question got wrong is due for revision today; the plan does not change. A pass of the first sitting pays coins, once for the same questions.",
+        security: LANE_LEARNER,
+        params: sprintParams,
+        querystring: reading,
+        body: z.strictObject({ answers: z.record(z.string().max(160), z.string().max(200)).refine((a) => Object.keys(a).length <= 20, "Too many answers") }),
+        response: { 200: quizResult, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const who = await guards.signedIn(request, reply);
+      if (who === null || !(await open(who.site.orgId, reply)) || !(await within(quizzes, who.learner.id, reply, "That is a lot of tries at once. Try again in a while."))) return;
+      return reply.send(await planner.takeSprintQuiz(who.site, who.learner, request.params.sprint, request.body.answers, request.query.textLang));
     },
   );
 

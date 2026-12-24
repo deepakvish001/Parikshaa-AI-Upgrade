@@ -62,6 +62,9 @@ export const plannerConfigSchema = z.strictObject({
     .readonly(),
   note: text(400),
   breaks: z.strictObject({ on: z.boolean(), maxDays: z.number().int().min(1).max(60), perPlan: z.number().int().min(1).max(20) }),
+  // Later than the rest: a setting saved without them keeps everything else it says.
+  companies: z.strictObject({ on: z.boolean(), max: z.number().int().min(1).max(L.companyProblems) }).default(DEFAULT_PLANNER_CONFIG.companies),
+  sprintQuiz: z.boolean().default(DEFAULT_PLANNER_CONFIG.sprintQuiz),
 });
 
 export const planDraftSchema = z.strictObject({

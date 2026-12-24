@@ -15,12 +15,13 @@ import "./planner-pages.css";
 
 const MeraPlan = lazy(() => import("./LearnPlan.tsx").then((m) => ({ default: m.MeraPlan })));
 const PlanLanding = lazy(() => import("./planner-landing.tsx").then((m) => ({ default: m.PlanLanding })));
+const SprintQuiz = lazy(() => import("./planner-quiz.tsx").then((m) => ({ default: m.SprintQuiz })));
 const PlanWizard = lazy(() => import("./planner-wizard.tsx").then((m) => ({ default: m.PlanWizard })));
 
 /**
  * `plan` and the addresses below it (TP3; TUF-PARITY-PLAN §2 items 9-13, 15-18): with the `planWizard` feature on, the
  * landing with its demo while there is no plan, the wizard (`plan/new/<step>`), the dashboard, and the whole plan
- * sprint by sprint (`plan/sprints`, `plan/sprints/<n>`). A plan made before the planner opens as it always did, with
+ * sprint by sprint (`plan/sprints`, `plan/sprints/<n>`, a sprint's quiz at `plan/quiz/<n>`). A plan made before the planner opens as it always did, with
  * the way to a new one above it; with the feature off, so does everything.
  */
 export function Planner({ sub }: LanePageProps) {
@@ -59,6 +60,8 @@ function Plan({ sub }: { readonly sub: string | null }) {
     );
   }
   if (plan === null) return sub === null ? <PlanLanding /> : <NoPlan />;
+  const quiz = /^quiz\/(\d{1,3})$/.exec(sub ?? "")?.[1];
+  if (quiz !== undefined) return <SprintQuiz n={Number(quiz)} />;
   return (
     <div className="lc-page">
       {online ? null : <Offline />}
@@ -378,13 +381,16 @@ function Foot({ plan }: { readonly plan: PlannerDashboard }) {
 
 // --- the dialogs -------------------------------------------------------------------------------------
 
+const fromCompanies = (n: number): string => `${plural(n, "problem")} asked at your target companies`;
+
 /** "Ends 11 Jan 2027, 2 days later" */
-function Outcome({ was, finishOn }: { readonly was: string; readonly finishOn: string }) {
+function Outcome({ was, finishOn, added }: { readonly was: string; readonly finishOn: string; readonly added: number }) {
   const days = Math.round((Date.parse(finishOn) - Date.parse(was)) / 86_400_000);
   return (
     <>
       Your plan would end on <b>{fullDay(finishOn)}</b>
       {days === 0 ? ", the same day as now." : days > 0 ? `, ${plural(days, "day")} later than now.` : `, ${plural(-days, "day")} sooner than now.`}
+      {added === 0 ? null : ` It takes in ${fromCompanies(added)}, in its last part.`}
     </>
   );
 }
@@ -398,10 +404,10 @@ function AdjustDialog({ plan, onClose }: { readonly plan: PlannerDashboard; read
   const look = useMutation({ mutationFn: () => new PlannerApi(client).adjust(form, true) });
   const save = useMutation({
     mutationFn: () => new PlannerApi(client).adjust(form, false),
-    onSuccess: async ({ finishOn }) => {
+    onSuccess: async ({ finishOn, added }) => {
       await refresh();
       onClose();
-      notify({ tone: "ok", text: `Plan adjusted. It ends on ${fullDay(finishOn)}.` });
+      notify({ tone: "ok", text: `Plan adjusted. It ends on ${fullDay(finishOn)}.${added === 0 ? "" : ` ${fromCompanies(added)} joined it.`}` });
     },
   });
   const change = (part: Partial<AdjustInput>) => {
@@ -419,7 +425,7 @@ function AdjustDialog({ plan, onClose }: { readonly plan: PlannerDashboard; read
         <MinutesPick label="Time on Saturday and Sunday" value={form.weekendMinutes} same onChange={(weekendMinutes) => change({ weekendMinutes })} onSame={() => change({ weekendMinutes: null })} />
         <DaysOff value={form.offDays} onChange={(offDays) => change({ offDays })} />
         <p id={`${id}-out`} role="status" className="lc-outcome">
-          {error !== null ? saidBy(error) : look.data === undefined ? "See the new finish date before you change anything." : <Outcome was={look.data.was} finishOn={look.data.finishOn} />}
+          {error !== null ? saidBy(error) : look.data === undefined ? "See the new finish date before you change anything." : <Outcome {...look.data} />}
         </p>
         <div className="lc-dialog-acts">
           <button type="button" className="ln-btn" onClick={onClose}>
@@ -609,7 +615,7 @@ function DayRow({ day }: { readonly day: SprintDetail["days"][number] }) {
 function Wrap({ detail }: { readonly detail: SprintDetail }) {
   const { client } = useLearnData();
   const refresh = useRefresh();
-  const { sprint, wrap } = detail;
+  const { sprint, wrap, quiz } = detail;
   const left = sprint.total - sprint.done;
   const complete = useMutation({ mutationFn: () => new PlannerApi(client).wrapSprint(sprint.n), onSuccess: refresh });
   if (wrap !== null) {
@@ -635,7 +641,24 @@ function Wrap({ detail }: { readonly detail: SprintDetail }) {
               <dd>{duration(wrap.spentMinutes)}</dd>
             </div>
           )}
+          {quiz === null || quiz.best === null ? null : (
+            <div>
+              <dt>Best quiz</dt>
+              <dd>
+                {quiz.best.score} of {quiz.best.total}
+                {quiz.best.passed ? ", passed" : ""}
+              </dd>
+            </div>
+          )}
         </dl>
+        {quiz === null ? null : (
+          <div className="lc-wrap-quiz">
+            <p className="ln-faint">{quiz.best === null ? `See what stayed with you: ${plural(quiz.questions, "question")} from this sprint. Skip it if you like, the next sprint does not wait.` : "Take the quiz again whenever you like."}</p>
+            <ScreenLink to={`plan/quiz/${sprint.n}`} className="ln-btn" label={quiz.best === null ? `Take the quiz of Sprint ${sprint.n}` : `Take the quiz of Sprint ${sprint.n} again`}>
+              {quiz.best === null ? "Take the quiz" : "Take it again"}
+            </ScreenLink>
+          </div>
+        )}
       </div>
     );
   }

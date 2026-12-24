@@ -262,22 +262,33 @@ export class PrepCommunity {
     return { list: name, added: shown.length, locked: ranked.length - shown.length };
   }
 
-  /** For a new study plan: unsolved problems of the learner's target companies, most asked first. */
-  async targetProblems(site: PracticeSite, learner: Learner): Promise<readonly string[]> {
+  /**
+   * What the learner's target companies ask and they have not solved, for a plan: from each company in turn, its most
+   * asked first, each problem once with the companies it was asked at. Published ones only, and without Plus or a
+   * Company Pass only the share a company page shows free.
+   */
+  async targetQuestions(site: PracticeSite, learner: Learner): Promise<readonly { readonly problem: ProblemBrief; readonly askedBy: readonly string[] }[]> {
     const scope = practiceLearner(site.orgId, learner.id);
-    const [ids, progress, open] = await Promise.all([this.#store.targets(scope), this.#practice.progress(scope), this.#holdsPlus(site, learner)]);
+    const ids = await this.#store.targets(scope);
+    if (ids.length === 0) return [];
+    const [progress, open, companies] = await Promise.all([this.#practice.progress(scope), this.#holdsPlus(site, learner), this.#store.companies(scope)]);
     const solved = new Set(progress.solved.map((s) => s.problemId));
-    const picked: string[] = [];
-    // Without Plus or a Company Pass, only the share a company page shows free.
-    const lists = (await Promise.all(ids.map((id) => this.#ranked(site, id)))).map((l) => (open ? l : l.slice(0, FREE_COMPANY_PROBLEMS)));
+    const names = new Map(companies.map((c) => [c.id, c.name]));
+    const lists = await Promise.all(ids.map(async (id) => ({ name: names.get(id) ?? "", problems: (await this.#ranked(site, id)).slice(0, open ? undefined : FREE_COMPANY_PROBLEMS) })));
+    const out = new Map<string, { readonly problem: ProblemBrief; readonly askedBy: string[] }>();
     // Take from each company in turn, so every target is in the plan.
-    for (let i = 0; picked.length < PLAN_COMPANY_PROBLEMS && lists.some((l) => l.length > i); i++) {
-      for (const list of lists) {
-        const p = list[i];
-        if (p !== undefined && !solved.has(p.id) && !picked.includes(p.id) && picked.length < PLAN_COMPANY_PROBLEMS) picked.push(p.id);
+    for (let i = 0; lists.some((l) => l.problems.length > i); i++) {
+      for (const { problems } of lists) {
+        const p = problems[i];
+        if (p !== undefined && !solved.has(p.id) && !out.has(p.id)) out.set(p.id, { problem: p, askedBy: lists.filter((l) => l.name !== "" && l.problems.some((x) => x.id === p.id)).map((l) => l.name) });
       }
     }
-    return picked;
+    return [...out.values()];
+  }
+
+  /** For a new study plan of one track: the first of the target companies' problems. */
+  async targetProblems(site: PracticeSite, learner: Learner): Promise<readonly string[]> {
+    return (await this.targetQuestions(site, learner)).slice(0, PLAN_COMPANY_PROBLEMS).map((q) => q.problem.id);
   }
 
   // --- companies ------------------------------------------------------------------------------

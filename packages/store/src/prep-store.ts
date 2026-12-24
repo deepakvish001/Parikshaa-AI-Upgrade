@@ -823,6 +823,19 @@ export class PrepStore {
     );
   }
 
+  /** The same for several lessons at once, by lesson, in the order asked; a lesson with no quiz is left out. */
+  async lessonQuizzes(scope: PracticeScope, lessonIds: readonly string[]): Promise<ReadonlyMap<string, readonly string[]>> {
+    if (lessonIds.length === 0) return new Map();
+    const rows = await scoped(this.#sql, scope, (tx) =>
+      tx.query<{ lesson_id: string; problem_ids: string[] }>(
+        `SELECT lesson_id, array_agg(problem_id ORDER BY position) AS problem_ids FROM prep_lesson_quiz WHERE org_id = $1 AND lesson_id = ANY($2::text[]) GROUP BY lesson_id`,
+        [scope.orgId, [...lessonIds]],
+      ),
+    );
+    const byLesson = new Map(rows.map((r) => [r.lesson_id, r.problem_ids]));
+    return new Map(lessonIds.flatMap((id) => (byLesson.has(id) ? [[id, byLesson.get(id)!] as const] : [])));
+  }
+
   async setLessonQuiz(orgId: OrgId, lessonId: string, problemIds: readonly string[]): Promise<void> {
     await scoped(this.#sql, practiceStaff(orgId), async (tx) => {
       await tx.query(`DELETE FROM prep_lesson_quiz WHERE org_id = $1 AND lesson_id = $2`, [orgId, lessonId]);

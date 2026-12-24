@@ -35186,8 +35186,21 @@
         "tags": [
           "Prep"
         ],
-        "description": "The day's first visit pays the check-in coin. Tasks left undone on days gone by are moved on before today's are listed.",
+        "description": "The day's first visit pays the check-in coin. Tasks left undone on days gone by are moved on before today's are listed. With `textLang`, the titles of the plan's track and tasks, of the track to go on with and of the problem of the day in that language where they have one.",
         "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "hi-Latn"
+              ]
+            },
+            "in": "query",
+            "name": "textLang",
+            "required": false,
+            "description": "The reading language: en (English) or hi-Latn (Hinglish). Left out: each text in its own language, and the response as without it."
+          },
           {
             "schema": {
               "type": "string",
@@ -40049,7 +40062,21 @@
         "tags": [
           "Prep"
         ],
+        "description": "With `textLang`, its track's and its tasks' titles in that language where they have one.",
         "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "hi-Latn"
+              ]
+            },
+            "in": "query",
+            "name": "textLang",
+            "required": false,
+            "description": "The reading language: en (English) or hi-Latn (Hinglish). Left out: each text in its own language, and the response as without it."
+          },
           {
             "schema": {
               "type": "string",
@@ -98297,6 +98324,10 @@
                         "perPlan"
                       ],
                       "additionalProperties": false
+                    },
+                    "companies": {
+                      "type": "boolean",
+                      "description": "Whether a plan takes in problems of the learner's target companies."
                     }
                   },
                   "required": [
@@ -98306,7 +98337,8 @@
                     "templates",
                     "subjects",
                     "note",
-                    "breaks"
+                    "breaks",
+                    "companies"
                   ],
                   "additionalProperties": false
                 }
@@ -99868,6 +99900,72 @@
                       ],
                       "description": "What the learner took out is still in it: the wizard shows it struck through, to put back. Null when `tree` is false."
                     },
+                    "companies": {
+                      "anyOf": [
+                        {
+                          "readOnly": true,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "lesson",
+                                  "problem",
+                                  "quiz"
+                                ]
+                              },
+                              "minutes": {
+                                "type": "number"
+                              },
+                              "difficulty": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "easy",
+                                      "medium",
+                                      "hard"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "askedBy": {
+                                "readOnly": true,
+                                "description": "The learner's target companies it was asked at.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "title",
+                              "kind",
+                              "minutes",
+                              "difficulty",
+                              "askedBy"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Code problems the learner's target companies ask and they have not solved: `estimate.companies` says which the plan has room for. Null when `tree` is false."
+                    },
                     "estimate": {
                       "type": "object",
                       "properties": {
@@ -99905,6 +100003,14 @@
                             "number",
                             "null"
                           ]
+                        },
+                        "companies": {
+                          "readOnly": true,
+                          "description": "The `key` of each company problem that found room in the last part of the plan; counted in `tasks`.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
                         }
                       },
                       "required": [
@@ -99916,13 +100022,15 @@
                         "fits",
                         "sprints",
                         "minutesToFit",
-                        "tasksThatFit"
+                        "tasksThatFit",
+                        "companies"
                       ],
                       "additionalProperties": false
                     }
                   },
                   "required": [
                     "subjects",
+                    "companies",
                     "estimate"
                   ],
                   "additionalProperties": false
@@ -100397,6 +100505,14 @@
                                       "topic": {
                                         "type": "string"
                                       },
+                                      "askedBy": {
+                                        "readOnly": true,
+                                        "description": "The learner's target companies it was asked at, when that is why it is in the plan.",
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      },
                                       "estMinutes": {
                                         "type": "number"
                                       },
@@ -100463,6 +100579,7 @@
                                       "quiz",
                                       "title",
                                       "topic",
+                                      "askedBy",
                                       "estMinutes",
                                       "spentSeconds",
                                       "done",
@@ -100522,6 +100639,14 @@
                                   },
                                   "topic": {
                                     "type": "string"
+                                  },
+                                  "askedBy": {
+                                    "readOnly": true,
+                                    "description": "The learner's target companies it was asked at, when that is why it is in the plan.",
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
                                   },
                                   "estMinutes": {
                                     "type": "number"
@@ -100589,6 +100714,7 @@
                                   "quiz",
                                   "title",
                                   "topic",
+                                  "askedBy",
                                   "estMinutes",
                                   "spentSeconds",
                                   "done",
@@ -100678,6 +100804,14 @@
                                     "topic": {
                                       "type": "string"
                                     },
+                                    "askedBy": {
+                                      "readOnly": true,
+                                      "description": "The learner's target companies it was asked at, when that is why it is in the plan.",
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string"
+                                      }
+                                    },
                                     "estMinutes": {
                                       "type": "number"
                                     },
@@ -100744,6 +100878,7 @@
                                     "quiz",
                                     "title",
                                     "topic",
+                                    "askedBy",
                                     "estMinutes",
                                     "spentSeconds",
                                     "done",
@@ -101015,6 +101150,19 @@
           {
             "schema": {
               "type": "string",
+              "enum": [
+                "en",
+                "hi-Latn"
+              ]
+            },
+            "in": "query",
+            "name": "textLang",
+            "required": false,
+            "description": "The reading language: en (English) or hi-Latn (Hinglish). Left out: each text in its own language, and the response as without it."
+          },
+          {
+            "schema": {
+              "type": "string",
               "minLength": 1,
               "maxLength": 40
             },
@@ -101255,6 +101403,14 @@
                                   "topic": {
                                     "type": "string"
                                   },
+                                  "askedBy": {
+                                    "readOnly": true,
+                                    "description": "The learner's target companies it was asked at, when that is why it is in the plan.",
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
                                   "estMinutes": {
                                     "type": "number"
                                   },
@@ -101321,6 +101477,7 @@
                                   "quiz",
                                   "title",
                                   "topic",
+                                  "askedBy",
                                   "estMinutes",
                                   "spentSeconds",
                                   "done",
@@ -101380,6 +101537,14 @@
                               },
                               "topic": {
                                 "type": "string"
+                              },
+                              "askedBy": {
+                                "readOnly": true,
+                                "description": "The learner's target companies it was asked at, when that is why it is in the plan.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
                               },
                               "estMinutes": {
                                 "type": "number"
@@ -101447,6 +101612,7 @@
                               "quiz",
                               "title",
                               "topic",
+                              "askedBy",
                               "estMinutes",
                               "spentSeconds",
                               "done",
@@ -101536,6 +101702,14 @@
                                 "topic": {
                                   "type": "string"
                                 },
+                                "askedBy": {
+                                  "readOnly": true,
+                                  "description": "The learner's target companies it was asked at, when that is why it is in the plan.",
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
                                 "estMinutes": {
                                   "type": "number"
                                 },
@@ -101602,6 +101776,7 @@
                                 "quiz",
                                 "title",
                                 "topic",
+                                "askedBy",
                                 "estMinutes",
                                 "spentSeconds",
                                 "done",
@@ -101876,6 +102051,14 @@
                                   "topic": {
                                     "type": "string"
                                   },
+                                  "askedBy": {
+                                    "readOnly": true,
+                                    "description": "The learner's target companies it was asked at, when that is why it is in the plan.",
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
                                   "estMinutes": {
                                     "type": "number"
                                   },
@@ -101942,6 +102125,7 @@
                                   "quiz",
                                   "title",
                                   "topic",
+                                  "askedBy",
                                   "estMinutes",
                                   "spentSeconds",
                                   "done",
@@ -102001,6 +102185,14 @@
                               },
                               "topic": {
                                 "type": "string"
+                              },
+                              "askedBy": {
+                                "readOnly": true,
+                                "description": "The learner's target companies it was asked at, when that is why it is in the plan.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
                               },
                               "estMinutes": {
                                 "type": "number"
@@ -102068,6 +102260,7 @@
                               "quiz",
                               "title",
                               "topic",
+                              "askedBy",
                               "estMinutes",
                               "spentSeconds",
                               "done",
@@ -102157,6 +102350,14 @@
                                 "topic": {
                                   "type": "string"
                                 },
+                                "askedBy": {
+                                  "readOnly": true,
+                                  "description": "The learner's target companies it was asked at, when that is why it is in the plan.",
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
                                 "estMinutes": {
                                   "type": "number"
                                 },
@@ -102223,6 +102424,7 @@
                                 "quiz",
                                 "title",
                                 "topic",
+                                "askedBy",
                                 "estMinutes",
                                 "spentSeconds",
                                 "done",
@@ -102631,6 +102833,14 @@
                                 "topic": {
                                   "type": "string"
                                 },
+                                "askedBy": {
+                                  "readOnly": true,
+                                  "description": "The learner's target companies it was asked at, when that is why it is in the plan.",
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
                                 "estMinutes": {
                                   "type": "number"
                                 },
@@ -102697,6 +102907,7 @@
                                 "quiz",
                                 "title",
                                 "topic",
+                                "askedBy",
                                 "estMinutes",
                                 "spentSeconds",
                                 "done",
@@ -102750,12 +102961,62 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "quiz": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "questions": {
+                              "type": "number"
+                            },
+                            "best": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "score": {
+                                      "type": "number"
+                                    },
+                                    "total": {
+                                      "type": "number"
+                                    },
+                                    "passed": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "score",
+                                    "total",
+                                    "passed"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The best sitting so far."
+                            }
+                          },
+                          "required": [
+                            "questions",
+                            "best"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The sprint's quiz, once it is wrapped up; null before, with the quiz off, or with nothing to ask."
                     }
                   },
                   "required": [
                     "sprint",
                     "days",
-                    "wrap"
+                    "wrap",
+                    "quiz"
                   ],
                   "additionalProperties": false
                 }
@@ -102959,6 +103220,19 @@
           {
             "schema": {
               "type": "string",
+              "enum": [
+                "en",
+                "hi-Latn"
+              ]
+            },
+            "in": "query",
+            "name": "textLang",
+            "required": false,
+            "description": "The reading language: en (English) or hi-Latn (Hinglish). Left out: each text in its own language, and the response as without it."
+          },
+          {
+            "schema": {
+              "type": "string",
               "minLength": 1,
               "maxLength": 40
             },
@@ -103109,6 +103383,14 @@
                                 "topic": {
                                   "type": "string"
                                 },
+                                "askedBy": {
+                                  "readOnly": true,
+                                  "description": "The learner's target companies it was asked at, when that is why it is in the plan.",
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
                                 "estMinutes": {
                                   "type": "number"
                                 },
@@ -103175,6 +103457,7 @@
                                 "quiz",
                                 "title",
                                 "topic",
+                                "askedBy",
                                 "estMinutes",
                                 "spentSeconds",
                                 "done",
@@ -103228,12 +103511,1508 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "quiz": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "questions": {
+                              "type": "number"
+                            },
+                            "best": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "score": {
+                                      "type": "number"
+                                    },
+                                    "total": {
+                                      "type": "number"
+                                    },
+                                    "passed": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "score",
+                                    "total",
+                                    "passed"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The best sitting so far."
+                            }
+                          },
+                          "required": [
+                            "questions",
+                            "best"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The sprint's quiz, once it is wrapped up; null before, with the quiz off, or with nothing to ask."
                     }
                   },
                   "required": [
                     "sprint",
                     "days",
-                    "wrap"
+                    "wrap",
+                    "quiz"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/practice/{site}/planner/sprints/{sprint}/quiz": {
+      "get": {
+        "summary": "The quiz of a sprint of my plan",
+        "tags": [
+          "Practice"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "hi-Latn"
+              ]
+            },
+            "in": "query",
+            "name": "textLang",
+            "required": false,
+            "description": "The reading language: en (English) or hi-Latn (Hinglish). Left out: each text in its own language, and the response as without it."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "in": "path",
+            "name": "site",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "in": "path",
+            "name": "sprint",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "learnerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sprint": {
+                      "type": "number"
+                    },
+                    "open": {
+                      "type": "boolean",
+                      "description": "Once the sprint's tasks are done, or its days are over."
+                    },
+                    "passPercent": {
+                      "type": "number"
+                    },
+                    "count": {
+                      "type": "number",
+                      "description": "Questions in it: the sprint's own that can be checked at once, then its lessons', ten at most."
+                    },
+                    "questions": {
+                      "readOnly": true,
+                      "description": "Empty until open. No answers.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "slug": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "question": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "mcq"
+                                    ]
+                                  },
+                                  "stem": {
+                                    "type": "string"
+                                  },
+                                  "maxScore": {
+                                    "type": "number"
+                                  },
+                                  "options": {
+                                    "readOnly": true,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "multiple": {
+                                    "type": "boolean",
+                                    "description": "Choose every right option rather than one; answer with their positions, comma-separated."
+                                  },
+                                  "negativeMarks": {
+                                    "type": "number",
+                                    "description": "Marks lost for a wrong answer; 0 for none."
+                                  },
+                                  "translations": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string",
+                                      "enum": [
+                                        "hi",
+                                        "bn",
+                                        "ta",
+                                        "te",
+                                        "mr",
+                                        "gu",
+                                        "kn",
+                                        "ml",
+                                        "pa",
+                                        "or"
+                                      ]
+                                    },
+                                    "additionalProperties": {
+                                      "type": "object",
+                                      "properties": {
+                                        "stem": {
+                                          "type": "string"
+                                        },
+                                        "options": {
+                                          "readOnly": true,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "stem"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "description": "The question in other languages. An mcq's options come in the original's order: the answer is recorded by position."
+                                  },
+                                  "images": {
+                                    "readOnly": true,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "media": {
+                                          "type": "string",
+                                          "description": "SHA-256 of the picture, from POST /media. Served at /api/media/<sha256>."
+                                        },
+                                        "alt": {
+                                          "type": "string",
+                                          "description": "What the picture shows, for a screen reader."
+                                        }
+                                      },
+                                      "required": [
+                                        "media",
+                                        "alt"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "passage": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "description": "Shared by every question about this passage."
+                                          },
+                                          "title": {
+                                            "type": "string"
+                                          },
+                                          "text": {
+                                            "type": "string"
+                                          },
+                                          "images": {
+                                            "readOnly": true,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "media": {
+                                                  "type": "string",
+                                                  "description": "SHA-256 of the picture, from POST /media. Served at /api/media/<sha256>."
+                                                },
+                                                "alt": {
+                                                  "type": "string",
+                                                  "description": "What the picture shows, for a screen reader."
+                                                }
+                                              },
+                                              "required": [
+                                                "media",
+                                                "alt"
+                                              ],
+                                              "additionalProperties": false
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "text"
+                                        ],
+                                        "additionalProperties": false,
+                                        "description": "A passage several questions are about: comprehension, a data set, a case."
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "kind",
+                                  "stem",
+                                  "maxScore",
+                                  "options",
+                                  "multiple",
+                                  "negativeMarks",
+                                  "translations",
+                                  "images",
+                                  "passage"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "short"
+                                    ]
+                                  },
+                                  "stem": {
+                                    "type": "string"
+                                  },
+                                  "maxScore": {
+                                    "type": "number"
+                                  },
+                                  "takeHome": {
+                                    "type": "boolean",
+                                    "description": "Answered with a link and notes, as JSON `{link, notes}`, rather than text."
+                                  },
+                                  "translations": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string",
+                                      "enum": [
+                                        "hi",
+                                        "bn",
+                                        "ta",
+                                        "te",
+                                        "mr",
+                                        "gu",
+                                        "kn",
+                                        "ml",
+                                        "pa",
+                                        "or"
+                                      ]
+                                    },
+                                    "additionalProperties": {
+                                      "type": "object",
+                                      "properties": {
+                                        "stem": {
+                                          "type": "string"
+                                        },
+                                        "options": {
+                                          "readOnly": true,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "stem"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "description": "The question in other languages. An mcq's options come in the original's order: the answer is recorded by position."
+                                  },
+                                  "images": {
+                                    "readOnly": true,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "media": {
+                                          "type": "string",
+                                          "description": "SHA-256 of the picture, from POST /media. Served at /api/media/<sha256>."
+                                        },
+                                        "alt": {
+                                          "type": "string",
+                                          "description": "What the picture shows, for a screen reader."
+                                        }
+                                      },
+                                      "required": [
+                                        "media",
+                                        "alt"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "passage": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "description": "Shared by every question about this passage."
+                                          },
+                                          "title": {
+                                            "type": "string"
+                                          },
+                                          "text": {
+                                            "type": "string"
+                                          },
+                                          "images": {
+                                            "readOnly": true,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "media": {
+                                                  "type": "string",
+                                                  "description": "SHA-256 of the picture, from POST /media. Served at /api/media/<sha256>."
+                                                },
+                                                "alt": {
+                                                  "type": "string",
+                                                  "description": "What the picture shows, for a screen reader."
+                                                }
+                                              },
+                                              "required": [
+                                                "media",
+                                                "alt"
+                                              ],
+                                              "additionalProperties": false
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "text"
+                                        ],
+                                        "additionalProperties": false,
+                                        "description": "A passage several questions are about: comprehension, a data set, a case."
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "kind",
+                                  "stem",
+                                  "maxScore",
+                                  "takeHome",
+                                  "translations",
+                                  "images",
+                                  "passage"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "numeric"
+                                    ]
+                                  },
+                                  "stem": {
+                                    "type": "string"
+                                  },
+                                  "maxScore": {
+                                    "type": "number"
+                                  },
+                                  "negativeMarks": {
+                                    "type": "number",
+                                    "description": "Marks lost for a wrong answer; 0 for none."
+                                  },
+                                  "translations": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string",
+                                      "enum": [
+                                        "hi",
+                                        "bn",
+                                        "ta",
+                                        "te",
+                                        "mr",
+                                        "gu",
+                                        "kn",
+                                        "ml",
+                                        "pa",
+                                        "or"
+                                      ]
+                                    },
+                                    "additionalProperties": {
+                                      "type": "object",
+                                      "properties": {
+                                        "stem": {
+                                          "type": "string"
+                                        },
+                                        "options": {
+                                          "readOnly": true,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "stem"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "description": "The question in other languages. An mcq's options come in the original's order: the answer is recorded by position."
+                                  },
+                                  "images": {
+                                    "readOnly": true,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "media": {
+                                          "type": "string",
+                                          "description": "SHA-256 of the picture, from POST /media. Served at /api/media/<sha256>."
+                                        },
+                                        "alt": {
+                                          "type": "string",
+                                          "description": "What the picture shows, for a screen reader."
+                                        }
+                                      },
+                                      "required": [
+                                        "media",
+                                        "alt"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "passage": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "description": "Shared by every question about this passage."
+                                          },
+                                          "title": {
+                                            "type": "string"
+                                          },
+                                          "text": {
+                                            "type": "string"
+                                          },
+                                          "images": {
+                                            "readOnly": true,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "media": {
+                                                  "type": "string",
+                                                  "description": "SHA-256 of the picture, from POST /media. Served at /api/media/<sha256>."
+                                                },
+                                                "alt": {
+                                                  "type": "string",
+                                                  "description": "What the picture shows, for a screen reader."
+                                                }
+                                              },
+                                              "required": [
+                                                "media",
+                                                "alt"
+                                              ],
+                                              "additionalProperties": false
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "text"
+                                        ],
+                                        "additionalProperties": false,
+                                        "description": "A passage several questions are about: comprehension, a data set, a case."
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "kind",
+                                  "stem",
+                                  "maxScore",
+                                  "negativeMarks",
+                                  "translations",
+                                  "images",
+                                  "passage"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "code"
+                                    ]
+                                  },
+                                  "stem": {
+                                    "type": "string"
+                                  },
+                                  "maxScore": {
+                                    "type": "number"
+                                  },
+                                  "translations": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string",
+                                      "enum": [
+                                        "hi",
+                                        "bn",
+                                        "ta",
+                                        "te",
+                                        "mr",
+                                        "gu",
+                                        "kn",
+                                        "ml",
+                                        "pa",
+                                        "or"
+                                      ]
+                                    },
+                                    "additionalProperties": {
+                                      "type": "object",
+                                      "properties": {
+                                        "stem": {
+                                          "type": "string"
+                                        },
+                                        "options": {
+                                          "readOnly": true,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "stem"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "description": "The question in other languages. An mcq's options come in the original's order: the answer is recorded by position."
+                                  },
+                                  "images": {
+                                    "readOnly": true,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "media": {
+                                          "type": "string",
+                                          "description": "SHA-256 of the picture, from POST /media. Served at /api/media/<sha256>."
+                                        },
+                                        "alt": {
+                                          "type": "string",
+                                          "description": "What the picture shows, for a screen reader."
+                                        }
+                                      },
+                                      "required": [
+                                        "media",
+                                        "alt"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "passage": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "description": "Shared by every question about this passage."
+                                          },
+                                          "title": {
+                                            "type": "string"
+                                          },
+                                          "text": {
+                                            "type": "string"
+                                          },
+                                          "images": {
+                                            "readOnly": true,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "media": {
+                                                  "type": "string",
+                                                  "description": "SHA-256 of the picture, from POST /media. Served at /api/media/<sha256>."
+                                                },
+                                                "alt": {
+                                                  "type": "string",
+                                                  "description": "What the picture shows, for a screen reader."
+                                                }
+                                              },
+                                              "required": [
+                                                "media",
+                                                "alt"
+                                              ],
+                                              "additionalProperties": false
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "text"
+                                        ],
+                                        "additionalProperties": false,
+                                        "description": "A passage several questions are about: comprehension, a data set, a case."
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "language": {
+                                    "type": "string"
+                                  },
+                                  "languages": {
+                                    "readOnly": true,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "starter": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "starters": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string"
+                                    },
+                                    "additionalProperties": {
+                                      "type": "string"
+                                    },
+                                    "description": "Starter code by language."
+                                  },
+                                  "function": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string"
+                                          },
+                                          "params": {
+                                            "readOnly": true,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "name": {
+                                                  "type": "string"
+                                                },
+                                                "type": {
+                                                  "type": "string",
+                                                  "enum": [
+                                                    "int",
+                                                    "long",
+                                                    "double",
+                                                    "boolean",
+                                                    "string",
+                                                    "int[]",
+                                                    "long[]",
+                                                    "double[]",
+                                                    "boolean[]",
+                                                    "string[]",
+                                                    "int[][]",
+                                                    "string[][]"
+                                                  ]
+                                                }
+                                              },
+                                              "required": [
+                                                "name",
+                                                "type"
+                                              ],
+                                              "additionalProperties": false
+                                            }
+                                          },
+                                          "returns": {
+                                            "type": "string",
+                                            "enum": [
+                                              "int",
+                                              "long",
+                                              "double",
+                                              "boolean",
+                                              "string",
+                                              "int[]",
+                                              "long[]",
+                                              "double[]",
+                                              "boolean[]",
+                                              "string[]",
+                                              "int[][]",
+                                              "string[][]"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "name",
+                                          "params",
+                                          "returns"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "The function to write, for a function question. Null: write a whole program that reads standard input."
+                                  },
+                                  "inputFormat": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "outputFormat": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "constraints": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "aiAssist": {
+                                    "type": "boolean",
+                                    "description": "The candidate may ask the AI assistant on this question; everything asked is recorded."
+                                  },
+                                  "limits": {
+                                    "description": "How long and how much memory a program may take on each test, as the question sets them. Absent: the runner's own.",
+                                    "type": "object",
+                                    "properties": {
+                                      "timeMs": {
+                                        "type": "number"
+                                      },
+                                      "memoryMb": {
+                                        "type": "number"
+                                      },
+                                      "timeMsByLanguage": {
+                                        "description": "Each language's own time limit per test, in milliseconds, by the language's name; only languages the question offers. timeMs stays the largest.",
+                                        "type": "object",
+                                        "propertyNames": {
+                                          "type": "string"
+                                        },
+                                        "additionalProperties": {
+                                          "type": "integer",
+                                          "minimum": 100,
+                                          "maximum": 10000
+                                        }
+                                      }
+                                    },
+                                    "additionalProperties": false
+                                  },
+                                  "samples": {
+                                    "readOnly": true,
+                                    "description": "The visible tests, as worked examples.",
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "input": {
+                                          "type": "string"
+                                        },
+                                        "output": {
+                                          "type": "string"
+                                        },
+                                        "explanation": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "input",
+                                        "output",
+                                        "explanation"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "kind",
+                                  "stem",
+                                  "maxScore",
+                                  "translations",
+                                  "images",
+                                  "passage",
+                                  "language",
+                                  "languages",
+                                  "starter",
+                                  "starters",
+                                  "function",
+                                  "inputFormat",
+                                  "outputFormat",
+                                  "constraints",
+                                  "aiAssist",
+                                  "samples"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          },
+                          "textLanguage": {
+                            "type": "string",
+                            "enum": [
+                              "en",
+                              "hi-Latn"
+                            ],
+                            "description": "The reading language: en (English) or hi-Latn (Hinglish). Left out: each text in its own language, and the response as without it."
+                          }
+                        },
+                        "required": [
+                          "slug",
+                          "title",
+                          "question",
+                          "textLanguage"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "sittings": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "score": {
+                            "type": "number"
+                          },
+                          "total": {
+                            "type": "number"
+                          },
+                          "passed": {
+                            "type": "boolean"
+                          },
+                          "takenAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "score",
+                          "total",
+                          "passed",
+                          "takenAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "sprint",
+                    "open",
+                    "passPercent",
+                    "count",
+                    "questions",
+                    "sittings"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Hand in a sprint's quiz",
+        "tags": [
+          "Practice"
+        ],
+        "description": "Answers by the question's address: an option's index for a choice (several, joined by commas), a number for a number; one left out is wrong. Answers with each right one and why. Every question got wrong is due for revision today; the plan does not change. A pass of the first sitting pays coins, once for the same questions.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "answers": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "maxLength": 160
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "maxLength": 200
+                    }
+                  }
+                },
+                "required": [
+                  "answers"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "hi-Latn"
+              ]
+            },
+            "in": "query",
+            "name": "textLang",
+            "required": false,
+            "description": "The reading language: en (English) or hi-Latn (Hinglish). Left out: each text in its own language, and the response as without it."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "in": "path",
+            "name": "site",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "in": "path",
+            "name": "sprint",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "learnerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "score": {
+                      "type": "number"
+                    },
+                    "total": {
+                      "type": "number"
+                    },
+                    "passed": {
+                      "type": "boolean"
+                    },
+                    "revise": {
+                      "type": "number",
+                      "description": "Questions got wrong, due for revision today."
+                    },
+                    "reward": {
+                      "type": "object",
+                      "properties": {
+                        "coins": {
+                          "type": "number"
+                        },
+                        "reasons": {
+                          "readOnly": true,
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "coins",
+                        "reasons"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "results": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "slug": {
+                            "type": "string"
+                          },
+                          "right": {
+                            "type": "boolean"
+                          },
+                          "answer": {
+                            "type": "string"
+                          },
+                          "explanation": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "slug",
+                          "right",
+                          "answer",
+                          "explanation"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "score",
+                    "total",
+                    "passed",
+                    "revise",
+                    "reward",
+                    "results"
                   ],
                   "additionalProperties": false
                 }
@@ -103519,12 +105298,17 @@
                     "moved": {
                       "type": "number",
                       "description": "Missed tasks that have a day again."
+                    },
+                    "added": {
+                      "type": "number",
+                      "description": "Problems of the learner's target companies the plan takes in."
                     }
                   },
                   "required": [
                     "was",
                     "finishOn",
-                    "moved"
+                    "moved",
+                    "added"
                   ],
                   "additionalProperties": false
                 }
@@ -103786,12 +105570,17 @@
                     "moved": {
                       "type": "number",
                       "description": "Missed tasks that have a day again."
+                    },
+                    "added": {
+                      "type": "number",
+                      "description": "Problems of the learner's target companies the plan takes in."
                     }
                   },
                   "required": [
                     "was",
                     "finishOn",
-                    "moved"
+                    "moved",
+                    "added"
                   ],
                   "additionalProperties": false
                 }
@@ -104025,12 +105814,17 @@
                     "moved": {
                       "type": "number",
                       "description": "Missed tasks that have a day again."
+                    },
+                    "added": {
+                      "type": "number",
+                      "description": "Problems of the learner's target companies the plan takes in."
                     }
                   },
                   "required": [
                     "was",
                     "finishOn",
-                    "moved"
+                    "moved",
+                    "added"
                   ],
                   "additionalProperties": false
                 }
@@ -104326,6 +106120,14 @@
                                 "topic": {
                                   "type": "string"
                                 },
+                                "askedBy": {
+                                  "readOnly": true,
+                                  "description": "The learner's target companies it was asked at, when that is why it is in the plan.",
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
                                 "estMinutes": {
                                   "type": "number"
                                 },
@@ -104392,6 +106194,7 @@
                                 "quiz",
                                 "title",
                                 "topic",
+                                "askedBy",
                                 "estMinutes",
                                 "spentSeconds",
                                 "done",
@@ -104434,6 +106237,14 @@
                                   },
                                   "topic": {
                                     "type": "string"
+                                  },
+                                  "askedBy": {
+                                    "readOnly": true,
+                                    "description": "The learner's target companies it was asked at, when that is why it is in the plan.",
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
                                   },
                                   "estMinutes": {
                                     "type": "number"
@@ -104501,6 +106312,7 @@
                                   "quiz",
                                   "title",
                                   "topic",
+                                  "askedBy",
                                   "estMinutes",
                                   "spentSeconds",
                                   "done",
@@ -105410,6 +107222,32 @@
                             "perPlan"
                           ],
                           "additionalProperties": false
+                        },
+                        "companies": {
+                          "default": {
+                            "on": true,
+                            "max": 10
+                          },
+                          "type": "object",
+                          "properties": {
+                            "on": {
+                              "type": "boolean"
+                            },
+                            "max": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 40
+                            }
+                          },
+                          "required": [
+                            "on",
+                            "max"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "sprintQuiz": {
+                          "default": true,
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -105419,7 +107257,9 @@
                         "templates",
                         "subjects",
                         "note",
-                        "breaks"
+                        "breaks",
+                        "companies",
+                        "sprintQuiz"
                       ],
                       "additionalProperties": false
                     },
@@ -106077,6 +107917,32 @@
                             "perPlan"
                           ],
                           "additionalProperties": false
+                        },
+                        "companies": {
+                          "default": {
+                            "on": true,
+                            "max": 10
+                          },
+                          "type": "object",
+                          "properties": {
+                            "on": {
+                              "type": "boolean"
+                            },
+                            "max": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 40
+                            }
+                          },
+                          "required": [
+                            "on",
+                            "max"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "sprintQuiz": {
+                          "default": true,
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -106086,7 +107952,9 @@
                         "templates",
                         "subjects",
                         "note",
-                        "breaks"
+                        "breaks",
+                        "companies",
+                        "sprintQuiz"
                       ],
                       "additionalProperties": false
                     },

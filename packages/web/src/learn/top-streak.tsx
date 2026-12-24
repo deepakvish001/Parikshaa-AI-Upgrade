@@ -2,7 +2,7 @@ import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { Broken } from "../Broken.tsx";
 import { lazy } from "../lazy-chunk.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { useLearnData, useLearnQuery, useSettings } from "./data.tsx";
+import { useHome, useLearnData, useLearnQuery, useSettings } from "./data.tsx";
 import { Flame } from "./icons.tsx";
 import { screenOn, useShownConfig } from "./screen-on.ts";
 import { D } from "./text.ts";
@@ -96,7 +96,7 @@ function StreakLink() {
   const config = useShownConfig();
   const to = screenOn(config, "potd") ? "potd" : screenOn(config, "plan") ? "plan" : null;
   // The learner's day (GET /home, shared with Aaj's), read only where the streak is shown.
-  const home = useLearnQuery(["home"], (client) => client.home(), { enabled: to !== null });
+  const home = useHome(to !== null);
   if (to === null || home.data === undefined) return null;
   const days = home.data.streak;
   const label = `Streak: ${days} ${days === 1 ? "day" : "days"}. Open ${to === "potd" ? "the problem of the day" : "your plan"}`;

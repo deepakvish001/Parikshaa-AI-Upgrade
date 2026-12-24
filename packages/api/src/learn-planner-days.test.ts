@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { interleave, layOut, minutesToFinish, placeOf, sprintDays } from "./learn-planner-days.js";
+import { addWhatFits, halfOfLastPart, interleave, intoLastPart, layOut, minutesToFinish, placeOf, sprintDays } from "./learn-planner-days.js";
 import { addDays, daysBetween } from "./prep-plan.js";
 
 const start = "2027-01-04"; // a Monday
@@ -87,5 +87,36 @@ describe("several subjects", () => {
     const every = { offDays: [], dailyMinutes: 120, weekendMinutes: null };
     expect(minutesToFinish(items(600, 60), "2026-12-24", "2027-01-23", every, [])).toBeNull();
     expect(minutesToFinish(items(12), "2027-01-06", "2027-01-06", week, [])).toBeNull();
+  });
+});
+
+describe("problems for the last part", () => {
+  const extra = (n: number, minutes = 40) => Array.from({ length: n }, (_, i) => ({ id: 100 + i, minutes }));
+  const ends = (list: readonly { readonly minutes: number }[]) => layOut({ items: list, start, from: start, week: { ...week, offDays: [] }, breaks: [] }).finishOn;
+
+  it("are spread over it, both in their own order, nothing lost", () => {
+    const all = intoLastPart(items(20), extra(3));
+    expect(all).toHaveLength(23);
+    expect(all.slice(0, 14).map((i) => i.id)).toEqual(items(14).map((i) => i.id));
+    expect(all.map((i) => i.id).filter((id) => id < 100)).toEqual(items(20).map((i) => i.id));
+    expect(all.map((i) => i.id).slice(14)).toEqual([14, 100, 15, 16, 101, 17, 102, 18, 19]);
+    // More of them than of the rest, or a plan of one item: all are still there.
+    expect(intoLastPart(items(1), extra(4)).map((i) => i.id)).toEqual([0, 100, 101, 102, 103]);
+  });
+
+  it("are as many, from the first, as still end by the date; none when the plan is late without them", () => {
+    // Ten items: five days of two. One more day holds two more.
+    expect(ends(items(10))).toBe("2027-01-08");
+    expect(addWhatFits(items(10), extra(5), ends, "2027-01-09").map((i) => i.id).filter((id) => id >= 100)).toEqual([100, 101]);
+    expect(addWhatFits(items(10), extra(5), ends, "2027-01-08")).toHaveLength(10);
+    expect(addWhatFits(items(10), extra(5), ends, "2027-01-07")).toHaveLength(10);
+    expect(addWhatFits(items(10), extra(5), ends, "2027-02-01")).toHaveLength(15);
+    expect(addWhatFits([], extra(5), ends, "2027-02-01")).toEqual([]);
+  });
+
+  it("take at most half of the last part of a plan cut at its date", () => {
+    // 800 minutes: a last part of 240, half of it 120.
+    expect(halfOfLastPart(items(20), extra(9))).toHaveLength(3);
+    expect(halfOfLastPart(items(1), extra(9))).toEqual([]);
   });
 });

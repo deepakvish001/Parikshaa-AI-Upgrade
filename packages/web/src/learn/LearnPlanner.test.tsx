@@ -32,7 +32,7 @@ const sent = <T,>(method: string, path: string): T[] => api.calls.filter((c) => 
 const main = () => screen.getByRole("main");
 
 // The planner's lazy chunks, loaded before the first page needs one: a busy machine takes longer than a query waits.
-beforeAll(() => Promise.all([import("./LearnPlan.tsx"), import("./planner-landing.tsx"), import("./planner-card.tsx")]), 60_000);
+beforeAll(() => Promise.all([import("./LearnPlanner.tsx"), import("./LearnPlan.tsx"), import("./planner-landing.tsx"), import("./planner-card.tsx"), import("./planner-quiz.tsx")]), 60_000);
 
 let api: FakeApi;
 let still = true;
@@ -46,7 +46,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-10-27T06:30:00Z"));
   api = fakeApi();
-  api.routes[`POST ${S}/planner/review`] = () => ({ body: { subjects: REVIEW, estimate: ESTIMATE } });
+  api.routes[`POST ${S}/planner/review`] = () => ({ body: { subjects: REVIEW, companies: [], estimate: ESTIMATE } });
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -245,9 +245,49 @@ describe("the wizard", () => {
     await waitFor(() => expect(sent<{ draft: PlanDraft }>("PUT", "/planner/draft").at(-1)!.draft.removed).toEqual(["problem:range-sum"]), { timeout: 3000 });
   });
 
+  it("shows the target companies' problems that found room, each to take out and put back, in the reading language", async () => {
+    const user = userEvent.setup();
+    localStorage.setItem("parikshaa.learn.text", "hi-Latn");
+    const item = (slug: string, title: string, askedBy: string[]) => ({ key: `problem:${slug}`, title, kind: "problem" as const, minutes: 20, difficulty: "easy" as const, askedBy });
+    const offered = [item("pairs", "Jodi dhoondo", ["Acme", "Beta", "Coral"]), item("coins", "Coins", ["Beta"]), item("range-sum", "Range sum", ["Acme"])];
+    api.routes[`POST ${S}/planner/review`] = (url) => {
+      const { draft, tree } = api.calls.at(-1)!.body as { draft: PlanDraft; tree: boolean };
+      return { body: { subjects: REVIEW, companies: tree && url.searchParams.get("textLang") === "hi-Latn" ? offered : null, estimate: { ...ESTIMATE, companies: ["problem:pairs", "problem:coins"].filter((k) => !draft.removed.includes(k)) } } };
+    };
+    withDraft();
+    at("/plan/new/review");
+    const { container } = show();
+    const part = await screen.findByRole("region", { name: "Problems of your target companies" });
+    expect(within(part).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Jodi dhoondo Asked at Acme, Beta and 1 more20m", "Coins Asked at Beta20m"]);
+    // The plan's own two and a quarter hours, and their forty minutes.
+    expect(screen.getByText("2h 55m of study in all.")).toBeVisible();
+    expect(await violations(container)).toEqual([]);
+    await user.click(within(part).getByRole("button", { name: "Remove: Coins" }));
+    await waitFor(() => expect(sent<{ draft: PlanDraft }>("PUT", "/planner/draft").at(-1)!.draft.removed).toEqual(["problem:coins"]), { timeout: 3000 });
+    expect(await within(part).findByRole("button", { name: "Put back: Coins" })).toBeVisible();
+    expect(within(part).getByRole("link", { name: "Choose companies" })).toHaveAttribute("href", `${S}/companies`);
+  });
+
+  it("says when the companies' problems have no room, when there are none, and nothing where the site leaves them out", async () => {
+    api.routes[`POST ${S}/planner/review`] = () => ({ body: { subjects: REVIEW, companies: [{ key: "problem:pairs", title: "Pairs", kind: "problem", minutes: 20, difficulty: "easy", askedBy: ["Acme"] }], estimate: ESTIMATE } });
+    withDraft();
+    at("/plan/new/review");
+    const first = show();
+    expect(await screen.findByText("There is no room for them before your finish date.")).toBeVisible();
+    first.unmount();
+    api.routes[`POST ${S}/planner/review`] = () => ({ body: { subjects: REVIEW, companies: [], estimate: ESTIMATE } });
+    const second = show();
+    expect(await screen.findByText(/There are none to add yet/)).toBeVisible();
+    second.unmount();
+    api.routes[`GET ${S}/planner/setup`] = () => ({ body: { ...SETUP, companies: false } });
+    show();
+    await screen.findByText("2h 15m of study in all.");
+    expect(screen.queryByRole("region", { name: "Problems of your target companies" })).toBeNull();
+  });
+
   it("late, offers more a day, a later date, or only what fits", async () => {
     const user = userEvent.setup();
-    api.routes[`POST ${S}/planner/review`] = () => ({ body: { subjects: REVIEW, estimate: { ...ESTIMATE, fits: false, finishOn: "2027-03-01", minutesToFit: 150, tasksThatFit: 2 } } });
+    api.routes[`POST ${S}/planner/review`] = () => ({ body: { subjects: REVIEW, companies: [], estimate: { ...ESTIMATE, fits: false, finishOn: "2027-03-01", minutesToFit: 150, tasksThatFit: 2 } } });
     withDraft();
     at("/plan/new/review");
     show();
@@ -297,7 +337,7 @@ describe("the wizard", () => {
   it("asks for the titles in the reading language", async () => {
     localStorage.setItem("parikshaa.learn.text", "hi-Latn");
     const asked: (string | null)[] = [];
-    api.routes[`POST ${S}/planner/review`] = (url) => (asked.push(url.searchParams.get("textLang")), { body: { subjects: REVIEW, estimate: ESTIMATE } });
+    api.routes[`POST ${S}/planner/review`] = (url) => (asked.push(url.searchParams.get("textLang")), { body: { subjects: REVIEW, companies: [], estimate: ESTIMATE } });
     withDraft();
     at("/plan/new/review");
     show();
@@ -444,7 +484,7 @@ describe("the dashboard", () => {
   it("after a missed day, shows the new date before it moves anything", async () => {
     const user = userEvent.setup();
     withPlan({ missed: [plannerTask("late", "A late one", { day: "2026-10-26" })], missedTotal: 1, onTrack: false });
-    api.routes[`POST ${S}/planner/adjust`] = () => ({ body: { was: "2027-01-10", finishOn: "2027-01-12", moved: 1 } });
+    api.routes[`POST ${S}/planner/adjust`] = () => ({ body: { was: "2027-01-10", finishOn: "2027-01-12", moved: 1, added: 0 } });
     at("/plan");
     show();
     const note = await screen.findByRole("region", { name: "One task was missed" });
@@ -463,10 +503,25 @@ describe("the dashboard", () => {
     ]);
   });
 
+  it("says why a company's problem is there, and what adjusting takes in", async () => {
+    const user = userEvent.setup();
+    withPlan({ missedTotal: 1, today: { ...DASHBOARD.today, tasks: [plannerTask("pairs", "Pairs", { topic: "", askedBy: ["Acme", "Beta"] })] } });
+    api.routes[`POST ${S}/planner/adjust`] = () => ({ body: { was: "2027-01-10", finishOn: "2027-01-10", moved: 1, added: 2 } });
+    at("/plan");
+    show();
+    expect(await screen.findByText(/Asked at Acme and Beta/)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Adjust plan" }));
+    const dialog = await screen.findByRole("dialog", { name: "Adjust plan" });
+    await user.click(within(dialog).getByRole("button", { name: "Check the date" }));
+    await waitFor(() => expect(within(dialog).getByRole("status")).toHaveTextContent("the same day as now. It takes in 2 problems asked at your target companies, in its last part."));
+    await user.click(within(dialog).getByRole("button", { name: "Adjust plan" }));
+    expect(await screen.findByText("Plan adjusted. It ends on 10 Jan 2027. 2 problems asked at your target companies joined it.")).toBeVisible();
+  });
+
   it("takes a break within the site's rules, and comes back early", async () => {
     const user = userEvent.setup();
     withPlan({ missedTotal: 2 });
-    api.routes[`POST ${S}/planner/break`] = () => ({ body: { was: "2027-01-10", finishOn: "2027-01-15", moved: 2 } });
+    api.routes[`POST ${S}/planner/break`] = () => ({ body: { was: "2027-01-10", finishOn: "2027-01-15", moved: 2, added: 0 } });
     at("/plan");
     const { unmount } = show();
     await user.click(await screen.findByRole("button", { name: "Take a break" }));
@@ -478,7 +533,7 @@ describe("the dashboard", () => {
     await waitFor(() => expect(sent("POST", "/planner/break")).toEqual([{ days: 5, preview: false }]));
     unmount();
     withPlan({ onBreak: { from: "2026-10-27", to: "2026-10-31" }, today: { ...DASHBOARD.today, tasks: [] } });
-    api.routes[`DELETE ${S}/planner/break`] = () => ({ body: { was: "2027-01-15", finishOn: "2027-01-10", moved: 0 } });
+    api.routes[`DELETE ${S}/planner/break`] = () => ({ body: { was: "2027-01-15", finishOn: "2027-01-10", moved: 0, added: 0 } });
     show();
     expect(await screen.findByRole("heading", { name: "You are on a break until Sat, 31 Oct" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Resume now" }));
@@ -529,6 +584,100 @@ describe("the whole plan", () => {
   it("signed out, asks to sign in", async () => {
     localStorage.removeItem(SESSION);
     at("/plan/sprints");
+    show();
+    expect(await screen.findByText("Sign in to see your plan")).toBeVisible();
+  });
+});
+
+describe("a sprint's quiz", () => {
+  const mcq = (slug: string, stem: string, options: string[]) => ({ slug, title: stem, textLanguage: "en" as const, question: { id: slug, stem, maxScore: 1, translations: {}, images: [], passage: null, kind: "mcq", options, multiple: false, negativeMarks: 0 } });
+  const QUIZ = { sprint: 1, open: true, passPercent: 70, count: 2, questions: [mcq("q1", "Which is faster?", ["Linear", "Binary"]), mcq("q2", "What does a queue give first?", ["The oldest", "The newest"])], sittings: [] as { score: number; total: number; passed: boolean; takenAt: string }[] };
+  const wrapped = (quiz: object | null) => ({ ...SPRINT, sprint: { ...DASHBOARD.sprints[0]!, done: 20, total: 20 }, wrap: { on: "2026-10-26", tasks: 20, spentMinutes: 90, plannedMinutes: 780 }, quiz });
+
+  it("is offered on the closing card, taken on its own page with its result and answers, and left at any time", async () => {
+    const user = userEvent.setup();
+    withPlan();
+    api.routes[`GET ${S}/planner/sprints/1`] = () => ({ body: wrapped({ questions: 2, best: null }) });
+    api.routes[`GET ${S}/planner/sprints/1/quiz`] = () => ({ body: QUIZ });
+    api.routes[`POST ${S}/planner/sprints/1/quiz`] = () => ({
+      body: { score: 1, total: 2, passed: false, revise: 1, reward: { coins: 0, reasons: [] }, results: [{ slug: "q1", right: true, answer: "Binary", explanation: "" }, { slug: "q2", right: false, answer: "The oldest", explanation: "First in, first **out**." }] },
+    });
+    at("/plan/sprints/1");
+    const { container } = show();
+    expect(await screen.findByText(/2 questions from this sprint. Skip it if you like, the next sprint does not wait./)).toBeVisible();
+    await user.click(screen.getByRole("link", { name: "Take the quiz of Sprint 1" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Sprint 1 quiz" })).toBeVisible();
+    expect(window.location.pathname).toBe(`${S}/plan/quiz/1`);
+    expect(await screen.findByRole("link", { name: "Skip the quiz" })).toHaveAttribute("href", `${S}/plan`);
+    const hand = screen.getByRole("button", { name: "Hand in" });
+    expect(hand).toBeDisabled();
+    await user.click(screen.getByRole("radio", { name: /Binary/ }));
+    expect(screen.getByText("1 question not answered yet.")).toBeVisible();
+    await user.click(screen.getByRole("radio", { name: /The newest/ }));
+    expect(await violations(container)).toEqual([]);
+    await user.click(hand);
+    expect(await screen.findByRole("heading", { name: "Not passed yet: 1 of 2 right" })).toHaveFocus();
+    expect(sent("POST", "/planner/sprints/1/quiz")).toEqual([{ answers: { q1: "1", q2: "1" } }]);
+    expect(screen.getByText("The question you missed is due for revision today.")).toBeVisible();
+    expect(screen.getByText("The oldest", { selector: ".lc-quiz-out span" })).toBeVisible();
+    expect(screen.getByText("out", { selector: "strong" })).toBeVisible();
+    expect(screen.getByRole("radio", { name: /The newest/ })).toBeDisabled();
+    expect(screen.getByRole("link", { name: "Go on with your plan" })).toHaveAttribute("href", `${S}/plan`);
+    expect(await violations(container)).toEqual([]);
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(screen.getByRole("radio", { name: /Binary/ })).not.toBeChecked();
+    expect(screen.getByRole("button", { name: "Hand in" })).toBeDisabled();
+  });
+
+  it("says what it paid, and the best sitting on the card; a sprint with nothing to ask has no offer", async () => {
+    const user = userEvent.setup();
+    withPlan();
+    api.routes[`GET ${S}/planner/sprints/1`] = () => ({ body: wrapped({ questions: 2, best: { score: 2, total: 2, passed: true } }) });
+    at("/plan/sprints/1");
+    const card = show();
+    expect(await screen.findByText("2 of 2, passed")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Take the quiz of Sprint 1 again" })).toBeVisible();
+    card.unmount();
+    api.routes[`GET ${S}/planner/sprints/1/quiz`] = () => ({ body: QUIZ });
+    api.routes[`POST ${S}/planner/sprints/1/quiz`] = () => ({ body: { score: 2, total: 2, passed: true, revise: 0, reward: { coins: 20, reasons: ["quiz"] }, results: QUIZ.questions.map((q) => ({ slug: q.slug, right: true, answer: "", explanation: "" })) } });
+    at("/plan/quiz/1");
+    const page = show();
+    await user.click(await screen.findByRole("radio", { name: /Binary/ }));
+    await user.click(screen.getByRole("button", { name: "Hand in" }));
+    expect(await screen.findByText("Every answer was right. You earned 20 coins.")).toBeVisible();
+    page.unmount();
+    api.routes[`GET ${S}/planner/sprints/1`] = () => ({ body: wrapped(null) });
+    at("/plan/sprints/1");
+    show();
+    expect(await screen.findByRole("heading", { name: "Sprint 1 is complete" })).toBeVisible();
+    expect(screen.queryByRole("link", { name: /Take the quiz/ })).toBeNull();
+  });
+
+  it("not open yet, off, empty, refused or signed out, says so", async () => {
+    const user = userEvent.setup();
+    withPlan();
+    at("/plan/quiz/1");
+    api.routes[`GET ${S}/planner/sprints/1/quiz`] = () => ({ body: { ...QUIZ, open: false, questions: [] } });
+    let page = show();
+    expect(await screen.findByText("Not open yet")).toBeVisible();
+    page.unmount();
+    api.routes[`GET ${S}/planner/sprints/1/quiz`] = () => ({ body: { ...QUIZ, count: 0, questions: [] } });
+    page = show();
+    expect(await screen.findByText("No quiz for this sprint")).toBeVisible();
+    page.unmount();
+    api.routes[`GET ${S}/planner/sprints/1/quiz`] = () => ({ status: 404, body: { error: "not_found", message: "This site has no sprint quiz" } });
+    page = show();
+    expect(await screen.findByText("There is no quiz here")).toBeVisible();
+    page.unmount();
+    api.routes[`GET ${S}/planner/sprints/1/quiz`] = () => ({ body: QUIZ });
+    api.routes[`POST ${S}/planner/sprints/1/quiz`] = () => ({ status: 429, body: { error: "too_many", message: "That is a lot of tries at once. Try again in a while." } });
+    page = show();
+    await user.click(await screen.findByRole("radio", { name: /Binary/ }));
+    await user.click(screen.getByRole("button", { name: "Hand in" }));
+    expect(await screen.findByText("That is a lot of tries at once. Try again in a while.")).toBeVisible();
+    expect(screen.getByRole("radio", { name: /Binary/ })).toBeChecked();
+    page.unmount();
+    localStorage.removeItem(SESSION);
     show();
     expect(await screen.findByText("Sign in to see your plan")).toBeVisible();
   });

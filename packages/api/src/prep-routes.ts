@@ -341,16 +341,17 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
       schema: {
         tags: PREP,
         summary: "My dashboard: today's plan, streak, coins, the problem of the day",
-        description: "The day's first visit pays the check-in coin. Tasks left undone on days gone by are moved on before today's are listed.",
+        description: "The day's first visit pays the check-in coin. Tasks left undone on days gone by are moved on before today's are listed. With `textLang`, the titles of the plan's track and tasks, of the track to go on with and of the problem of the day in that language where they have one.",
         security: LEARNER,
         params: siteParams,
+        querystring: readingQuery,
         response: { 200: homeView, ...refusals },
       },
     },
     async (request, reply) => {
       const who = await signedIn(request, reply);
       if (who === null) return;
-      return reply.send(await prep.home(who.site, who.learner));
+      return reply.send(await prep.home(who.site, who.learner, { textLang: request.query.textLang }));
     },
   );
 
@@ -607,11 +608,11 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
 
   routes.get(
     "/practice/:site/plan",
-    { schema: { tags: PREP, summary: "My study plan", security: LEARNER, params: siteParams, response: { 200: z.object({ plan: planView.nullable() }), ...refusals } } },
+    { schema: { tags: PREP, summary: "My study plan", description: "With `textLang`, its track's and its tasks' titles in that language where they have one.", security: LEARNER, params: siteParams, querystring: readingQuery, response: { 200: z.object({ plan: planView.nullable() }), ...refusals } } },
     async (request, reply) => {
       const who = await signedIn(request, reply);
       if (who === null) return;
-      return reply.send({ plan: await prep.plan(who.site, who.learner) });
+      return reply.send({ plan: await prep.plan(who.site, who.learner, { textLang: request.query.textLang }) });
     },
   );
 

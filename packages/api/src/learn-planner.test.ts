@@ -400,7 +400,7 @@ describe("a day that did not go to plan", () => {
     expect(late).toMatchObject({ missedTotal: 4, onTrack: false });
     const first = late.missed[0]!;
     const look = await ok("POST", asha, `${S}/planner/adjust`, { preview: true });
-    expect(look).toEqual({ was: plan.finishOn, finishOn: "2027-01-11", moved: 4 });
+    expect(look).toEqual({ was: plan.finishOn, finishOn: "2027-01-11", moved: 4, added: 0 });
     expect((await dashboard(asha)).missedTotal).toBe(4);
     await ok("POST", asha, `${S}/planner/adjust`, { preview: false });
     const now = await dashboard(asha);
