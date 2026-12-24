@@ -4,6 +4,7 @@ import { hashPassword } from "@parikshaa/api/passwords";
 import { seedOrganisation } from "../src/database.js";
 import { MCQ, seedSitting, type Sitting } from "../tests/support.js";
 import { setupOnce } from "./setup-once.js";
+import { expectWhole } from "./whole.js";
 
 /**
  * The console, page by page, held to its committed images: at 1440 in light
@@ -240,7 +241,7 @@ for (const scheme of ["light", "dark"] as const) {
         await signIn(page);
         await open(page);
         await settle(page);
-        await expect(page).toHaveScreenshot(`console-${name}-1440-${scheme}.png`, { fullPage: true, mask: masks(page) });
+        await expectWhole(page, `console-${name}-1440-${scheme}.png`, { mask: masks(page) });
       });
     }
 
@@ -249,7 +250,7 @@ for (const scheme of ["light", "dark"] as const) {
       await page.goto("/console/?gallery");
       await expect(page.getByRole("heading", { name: "Design system" })).toBeVisible();
       await settle(page);
-      await expect(page).toHaveScreenshot(`design-system-${scheme}.png`, { fullPage: true });
+      await expectWhole(page, `design-system-${scheme}.png`);
     });
   });
 }
@@ -270,7 +271,7 @@ test.describe("390 · light", () => {
       await signIn(page);
       await open(page);
       await settle(page);
-      await expect(page).toHaveScreenshot(`console-${name}-390-light.png`, { fullPage: true, mask: masks(page) });
+      await expectWhole(page, `console-${name}-390-light.png`, { mask: masks(page) });
     });
   }
 });

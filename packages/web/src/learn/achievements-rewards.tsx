@@ -160,14 +160,14 @@ function Confirm({ kind, m, api, onClose, onDone }: { readonly kind: "claim" | "
   const title = kind === "claim" ? "Claim this reward?" : "Take this claim back?";
   return (
     <Dialog label={title} onClose={onClose}>
-      <div className="la-form">
+      <div className="la-ask">
         <h2>{title}</h2>
         <p>
           <b data-content="">{m.item!.title}</b>
         </p>
         <p>{kind === "back" ? "You can claim it again while there is time and one is left." : m.item!.kind === "physical" ? "We check your streak first, then ask where to send it." : m.item!.kind === "digital" ? "We check your streak first, then send it to you." : "It is yours as soon as you claim it."}</p>
         {go.isError ? (
-          <p className="la-error" role="alert">
+          <p className="la-wrong" role="alert">
             {whyNot(go.error)}
           </p>
         ) : null}
@@ -225,7 +225,7 @@ function AddressDialog({ m, claim, api, onClose, onDone }: { readonly m: RewardM
   };
   return (
     <Dialog label="Where should we send it?" onClose={onClose} dismissable={values === EMPTY} className="la-address">
-      <form ref={form} className="la-form" onSubmit={submit} noValidate>
+      <form ref={form} className="la-ask" onSubmit={submit} noValidate>
         <h2>Where should we send it?</h2>
         <p>
           <b data-content="">{m.item!.title}</b>
@@ -250,7 +250,7 @@ function AddressDialog({ m, claim, api, onClose, onDone }: { readonly m: RewardM
               />
             )}
             {problems[name] === undefined ? null : (
-              <small id={`${id}-${name}`} className="la-error">
+              <small id={`${id}-${name}`} className="la-wrong">
                 {problems[name]}
               </small>
             )}
@@ -260,9 +260,9 @@ function AddressDialog({ m, claim, api, onClose, onDone }: { readonly m: RewardM
           <input type="checkbox" name="agrees" checked={agrees} onChange={(e) => setAgrees(e.target.checked)} aria-invalid={tried && !agrees} />
           <span>I am 18 or older, or my parent or guardian agrees to this delivery.</span>
         </label>
-        {tried && !agrees ? <p className="la-error">Tick this to go on</p> : null}
+        {tried && !agrees ? <p className="la-wrong">Tick this to go on</p> : null}
         {save.isError ? (
-          <p className="la-error" role="alert">
+          <p className="la-wrong" role="alert">
             {whyNot(save.error)}
           </p>
         ) : null}
@@ -281,7 +281,7 @@ function AddressDialog({ m, claim, api, onClose, onDone }: { readonly m: RewardM
 
 const About = ({ onClose }: { readonly onClose: () => void }) => (
   <Dialog label="About rewards" onClose={onClose}>
-    <div className="la-form">
+    <div className="la-ask">
       <h2>About rewards</h2>
       <ul className="la-about">
         <li>A milestone is reached once, by days in one unbroken streak. A day off neither counts nor breaks it.</li>

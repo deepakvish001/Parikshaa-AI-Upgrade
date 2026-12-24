@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ok, seedPlanner } from "../tests/learn-planner-seed.js";
 import { setupOnce } from "./setup-once.js";
+import { expectWhole } from "./whole.js";
 
 /**
  * The planner (TP3) held to its images: the landing signed out, the wizard's subjects, the dashboard and the whole
@@ -34,17 +35,17 @@ for (const theme of ["dark", "light"] as const) {
       await page.addInitScript((t) => localStorage.setItem("parikshaa.learn.theme", t), theme);
       await page.goto(`/practice/${SITE}/plan?learn_v2=1`);
       await expect(page.getByRole("link", { name: "Make my plan" })).toBeVisible();
-      await expect(page).toHaveScreenshot(`learn-planner-landing-${width}-${theme}.png`, { fullPage: true });
+      await expectWhole(page, `learn-planner-landing-${width}-${theme}.png`);
       await page.evaluate(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${SITE}.session`, token]);
       await page.goto(`/practice/${SITE}/plan/new/subjects`);
       await expect(page.getByRole("heading", { level: 1, name: "Choose your subjects" })).toBeVisible();
-      await expect(page).toHaveScreenshot(`learn-planner-subjects-${width}-${theme}.png`, { fullPage: true });
+      await expectWhole(page, `learn-planner-subjects-${width}-${theme}.png`);
       await page.goto(`/practice/${SITE}/plan`);
       await expect(page.getByRole("heading", { level: 2, name: "Overall progress" })).toBeVisible();
-      await expect(page).toHaveScreenshot(`learn-planner-dashboard-${width}-${theme}.png`, { fullPage: true, mask: dated(page) });
+      await expectWhole(page, `learn-planner-dashboard-${width}-${theme}.png`, { mask: dated(page) });
       await page.goto(`/practice/${SITE}/plan/sprints/1`);
       await expect(page.getByRole("heading", { name: "Close this sprint" })).toBeVisible();
-      await expect(page).toHaveScreenshot(`learn-planner-sprint-${width}-${theme}.png`, { fullPage: true, mask: dated(page) });
+      await expectWhole(page, `learn-planner-sprint-${width}-${theme}.png`, { mask: dated(page) });
     });
   }
 }

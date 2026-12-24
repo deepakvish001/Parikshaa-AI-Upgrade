@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { DRY_RUN_KEY, DRY_RUN_SUMMARY, dryRunDoc } from "../tests/dry-run-doc.js";
 import { BIG_COUNTRIES, istDay, seedLearnAptitude, seedLearnDay, seedLearnLaunch, seedLearnSql } from "../tests/learn-day.js";
 import { setupOnce } from "./setup-once.js";
+import { expectWhole } from "./whole.js";
 
 /**
  * Learn v2 with the flag `learn_v2` on, held to its committed images (K1-4;
@@ -163,12 +164,12 @@ for (const theme of ["dark", "light"] as const) {
 
     test("aaj", async ({ page }) => {
       await open(page, "", theme);
-      await expect(page).toHaveScreenshot(`learn-aaj-1440-${theme}.png`, { fullPage: true, mask: masks(page) });
+      await expectWhole(page, `learn-aaj-1440-${theme}.png`, { mask: masks(page) });
     });
 
     test("a placeholder screen", async ({ page }) => {
       await open(page, "/roadmap", theme);
-      await expect(page).toHaveScreenshot(`learn-roadmap-1440-${theme}.png`, { fullPage: true });
+      await expectWhole(page, `learn-roadmap-1440-${theme}.png`);
     });
 
     test("the ⋯ menu", async ({ page }) => {
@@ -184,25 +185,25 @@ for (const theme of ["dark", "light"] as const) {
     ] as const) {
       test(`${name} (K2-2)`, async ({ page }) => {
         await open(page, path, theme, signedIn);
-        await expect(page).toHaveScreenshot(`learn-${name}-1440-${theme}.png`, { fullPage: true, mask: masks(page) });
+        await expectWhole(page, `learn-${name}-1440-${theme}.png`, { mask: masks(page) });
       });
     }
 
     for (const name of ["revision", "lists", "notes"] as const) {
       test(`${name} (K2-3)`, async ({ page }) => {
         await open(page, `/${name}`, theme, true, MINE);
-        await expect(page).toHaveScreenshot(`learn-${name}-1440-${theme}.png`, { fullPage: true, mask: masks(page) });
+        await expectWhole(page, `learn-${name}-1440-${theme}.png`, { mask: masks(page) });
       });
     }
 
     test("DSA sheet (K2-4)", async ({ page }) => {
       await open(page, "/sheet", theme);
-      await expect(page).toHaveScreenshot(`learn-dsa-sheet-1440-${theme}.png`, { fullPage: true, mask: masks(page) });
+      await expectWhole(page, `learn-dsa-sheet-1440-${theme}.png`, { mask: masks(page) });
     });
 
     test("lesson (K2-4)", async ({ page }) => {
       await open(page, `/lessons/${lesson}`, theme, true, MINE);
-      await expect(page).toHaveScreenshot(`learn-lesson-1440-${theme}.png`, { fullPage: true, mask: masks(page) });
+      await expectWhole(page, `learn-lesson-1440-${theme}.png`, { mask: masks(page) });
     });
 
     for (const [name, path] of [
@@ -211,13 +212,13 @@ for (const theme of ["dark", "light"] as const) {
     ] as const) {
       test(`${name} (K2-4)`, async ({ page }) => {
         await open(page, path, theme);
-        await expect(page).toHaveScreenshot(`learn-${name}-1440-${theme}.png`, { fullPage: true, mask: masks(page) });
+        await expectWhole(page, `learn-${name}-1440-${theme}.png`, { mask: masks(page) });
       });
     }
 
     test("SQL: the screen and a problem's tables (K2-7)", async ({ page }) => {
       await open(page, "/sql", theme, true, SQL);
-      await expect(page).toHaveScreenshot(`learn-sql-1440-${theme}.png`, { fullPage: true, mask: masks(page) });
+      await expectWhole(page, `learn-sql-1440-${theme}.png`, { mask: masks(page) });
       await open(page, "/problems/big-countries", theme, true, SQL);
       await expect(page.getByRole("region", { name: "Columns of World" })).toBeVisible();
       await expect(page).toHaveScreenshot(`learn-sql-workspace-1440-${theme}.png`, { mask: masks(page) });
@@ -225,9 +226,9 @@ for (const theme of ["dark", "light"] as const) {
 
     test("aptitude: the hub and a topic's set (K2-8)", async ({ page }) => {
       await open(page, "/aptitude", theme, true, APT);
-      await expect(page).toHaveScreenshot(`learn-aptitude-hub-1440-${theme}.png`, { fullPage: true, mask: masks(page) });
+      await expectWhole(page, `learn-aptitude-hub-1440-${theme}.png`, { mask: masks(page) });
       await open(page, APT_SET, theme, true, APT);
-      await expect(page).toHaveScreenshot(`learn-aptitude-set-1440-${theme}.png`, { fullPage: true, mask: masks(page) });
+      await expectWhole(page, `learn-aptitude-set-1440-${theme}.png`, { mask: masks(page) });
     });
 
     test("problem workspace (K2-5)", async ({ page }) => {
@@ -241,7 +242,7 @@ for (const theme of ["dark", "light"] as const) {
 
     test("aaj", async ({ page }) => {
       await open(page, "", theme);
-      await expect(page).toHaveScreenshot(`learn-aaj-390-${theme}.png`, { fullPage: true, mask: masks(page) });
+      await expectWhole(page, `learn-aaj-390-${theme}.png`, { mask: masks(page) });
     });
 
     test("a placeholder screen", async ({ page }) => {
@@ -282,25 +283,25 @@ for (const theme of ["dark", "light"] as const) {
     ] as const) {
       test(`${name} (K2-2)`, async ({ page }) => {
         await open(page, path, theme, signedIn);
-        await expect(page).toHaveScreenshot(`learn-${name}-390-${theme}.png`, { fullPage: true, mask: masks(page) });
+        await expectWhole(page, `learn-${name}-390-${theme}.png`, { mask: masks(page) });
       });
     }
 
     for (const name of ["revision", "lists", "notes"] as const) {
       test(`${name} (K2-3)`, async ({ page }) => {
         await open(page, `/${name}`, theme, true, MINE);
-        await expect(page).toHaveScreenshot(`learn-${name}-390-${theme}.png`, { fullPage: true, mask: masks(page) });
+        await expectWhole(page, `learn-${name}-390-${theme}.png`, { mask: masks(page) });
       });
     }
 
     test("DSA sheet (K2-4)", async ({ page }) => {
       await open(page, "/sheet", theme);
-      await expect(page).toHaveScreenshot(`learn-dsa-sheet-390-${theme}.png`, { fullPage: true, mask: masks(page) });
+      await expectWhole(page, `learn-dsa-sheet-390-${theme}.png`, { mask: masks(page) });
     });
 
     test("lesson (K2-4)", async ({ page }) => {
       await open(page, `/lessons/${lesson}`, theme, true, MINE);
-      await expect(page).toHaveScreenshot(`learn-lesson-390-${theme}.png`, { fullPage: true, mask: masks(page) });
+      await expectWhole(page, `learn-lesson-390-${theme}.png`, { mask: masks(page) });
     });
 
     for (const [name, path] of [
@@ -309,13 +310,13 @@ for (const theme of ["dark", "light"] as const) {
     ] as const) {
       test(`${name} (K2-4)`, async ({ page }) => {
         await open(page, path, theme);
-        await expect(page).toHaveScreenshot(`learn-${name}-390-${theme}.png`, { fullPage: true, mask: masks(page) });
+        await expectWhole(page, `learn-${name}-390-${theme}.png`, { mask: masks(page) });
       });
     }
 
     test("SQL: the screen and a problem's tables (K2-7)", async ({ page }) => {
       await open(page, "/sql", theme, true, SQL);
-      await expect(page).toHaveScreenshot(`learn-sql-390-${theme}.png`, { fullPage: true, mask: masks(page) });
+      await expectWhole(page, `learn-sql-390-${theme}.png`, { mask: masks(page) });
       await open(page, "/problems/big-countries", theme, true, SQL);
       await page.getByRole("tablist", { name: "Workspace panes" }).getByRole("tab", { name: "Problem" }).click();
       await expect(page.getByRole("region", { name: "Columns of World" })).toBeVisible();
@@ -325,9 +326,9 @@ for (const theme of ["dark", "light"] as const) {
 
     test("aptitude: the hub and a topic's set (K2-8)", async ({ page }) => {
       await open(page, "/aptitude", theme, true, APT);
-      await expect(page).toHaveScreenshot(`learn-aptitude-hub-390-${theme}.png`, { fullPage: true, mask: masks(page) });
+      await expectWhole(page, `learn-aptitude-hub-390-${theme}.png`, { mask: masks(page) });
       await open(page, APT_SET, theme, true, APT);
-      await expect(page).toHaveScreenshot(`learn-aptitude-set-390-${theme}.png`, { fullPage: true, mask: masks(page) });
+      await expectWhole(page, `learn-aptitude-set-390-${theme}.png`, { mask: masks(page) });
     });
 
     test("problem workspace (K2-5)", async ({ page }) => {
@@ -363,17 +364,17 @@ for (const theme of ["dark", "light"] as const) {
 
     test("aaj on the default course", async ({ page }) => {
       await openLaunch(page, "", theme);
-      await expect(page).toHaveScreenshot(`learn-launch-aaj-1440-${theme}.png`, { fullPage: true, mask: masks(page) });
+      await expectWhole(page, `learn-launch-aaj-1440-${theme}.png`, { mask: masks(page) });
     });
 
     test("the Courses page", async ({ page }) => {
       await openLaunch(page, "/courses", theme, "C++ from zero");
-      await expect(page).toHaveScreenshot(`learn-launch-courses-1440-${theme}.png`, { fullPage: true, mask: masks(page) });
+      await expectWhole(page, `learn-launch-courses-1440-${theme}.png`, { mask: masks(page) });
     });
 
     test("a whole track: C++, DSA and CP", async ({ page }) => {
       await openLaunch(page, "/course/track-cpp", theme);
-      await expect(page).toHaveScreenshot(`learn-launch-course-1440-${theme}.png`, { fullPage: true, mask: masks(page) });
+      await expectWhole(page, `learn-launch-course-1440-${theme}.png`, { mask: masks(page) });
     });
   });
 }
@@ -383,12 +384,12 @@ test.describe("learn · launch · 390 · dark", () => {
 
   test("the Courses page", async ({ page }) => {
     await openLaunch(page, "/courses", "dark", "C++ from zero");
-    await expect(page).toHaveScreenshot("learn-launch-courses-390-dark.png", { fullPage: true, mask: masks(page) });
+    await expectWhole(page, "learn-launch-courses-390-dark.png", { mask: masks(page) });
   });
 
   test("a whole track: C++, DSA and CP", async ({ page }) => {
     await openLaunch(page, "/course/track-cpp", "dark");
-    await expect(page).toHaveScreenshot("learn-launch-course-390-dark.png", { fullPage: true, mask: masks(page) });
+    await expectWhole(page, "learn-launch-course-390-dark.png", { mask: masks(page) });
   });
 });
 
@@ -397,7 +398,7 @@ test.describe("learn · launch · 1440 · dark · contests", () => {
 
   test("the proctored contests' list (owner, 15 Dec 2026)", async ({ page }) => {
     await openLaunch(page, "/contests", "dark", "No contest is coming up yet");
-    await expect(page).toHaveScreenshot("learn-launch-contests-1440-dark.png", { fullPage: true, mask: masks(page) });
+    await expectWhole(page, "learn-launch-contests-1440-dark.png", { mask: masks(page) });
   });
 });
 
@@ -406,7 +407,7 @@ test.describe("learn · launch · 1440 · dark · a stage-range course", () => {
 
   test("C++ from zero", async ({ page }) => {
     await openLaunch(page, "/course/cpp", "dark");
-    await expect(page).toHaveScreenshot("learn-launch-course-cpp-1440-dark.png", { fullPage: true, mask: masks(page) });
+    await expectWhole(page, "learn-launch-course-cpp-1440-dark.png", { mask: masks(page) });
   });
 });
 
@@ -548,7 +549,7 @@ for (const [width, theme, hinglish] of [
       await expect(page.getByRole("article").getByRole("heading", { level: 2 })).toHaveCount(5);
       await expect(page.getByRole("article").getByRole("tab", { name: "Java" })).toBeVisible();
       await page.mouse.move(0, 0);
-      await expect(page).toHaveScreenshot(`learn-editorial-${width}-${theme}${hinglish ? "-hg" : ""}.png`, { fullPage: true, mask: masks(page) });
+      await expectWhole(page, `learn-editorial-${width}-${theme}${hinglish ? "-hg" : ""}.png`, { mask: masks(page) });
     });
   });
 }
@@ -570,7 +571,7 @@ for (const [width, theme] of [
       await player.scrollIntoViewIfNeeded();
       await expect(player.getByText("Step 1 / 5")).toBeVisible();
       await page.mouse.move(0, 0);
-      await expect(player).toHaveScreenshot(`learn-editorial-player-${width}-${theme}.png`);
+      await expectWhole(player, `learn-editorial-player-${width}-${theme}.png`);
     });
   });
 }

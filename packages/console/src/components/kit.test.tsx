@@ -649,6 +649,11 @@ describe("kit.css", () => {
       expect(read("base.css")).toContain("min-height: var(--btn-h);");
     });
 
+    it("fills a disabled button, but not a Seg's choice or a post's action", () => {
+      const rule = read("base.css").match(/button:disabled:not\(\.quiet\)[^,]*:where\(:not\(([^)]*)\)\)/);
+      expect(rule?.[1]).toBe(".kit-seg > *, .lb-act");
+    });
+
     it("loads the kit in the console only from the lazy Learn admin chunk", () => {
       // The console's first CSS is budgeted at 20 KB gzipped; kit.css and learn.css stay out of it.
       for (const eager of ["console/src/main.tsx", "console/src/App.tsx", "console/src/styles.css"]) {

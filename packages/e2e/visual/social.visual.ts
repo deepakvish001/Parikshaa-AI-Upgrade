@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { as, bearer, ok, seed, type Seeded } from "../tests/community-seed.js";
 import { consoleSignIn } from "../tests/support.js";
 import { setupOnce } from "./setup-once.js";
+import { expectWhole } from "./whole.js";
 
 /**
  * TP2 lane B's screens: the leaderboard tab, a problem's and a lesson's discussion, and the Moderator's two console pages,
@@ -43,14 +44,14 @@ for (const theme of ["dark", "light"] as const) {
       await page.addInitScript((t) => localStorage.setItem("parikshaa.learn.theme", t), theme);
       await as(page, s, s.learners.asha, "achievements/leaderboard");
       await expect(page.getByRole("region", { name: "Your place" })).toBeVisible();
-      await expect(page).toHaveScreenshot(`learn-leaderboard-${width}-${theme}.png`, { fullPage: true, mask: dates(page) });
+      await expectWhole(page, `learn-leaderboard-${width}-${theme}.png`, { mask: dates(page) });
       await as(page, s, s.learners.asha, `problems/${s.problem}?tab=discussion`);
       await expect(page.getByText("This post has a solution.")).toBeVisible();
       await expect(page).toHaveScreenshot(`learn-discussion-${width}-${theme}.png`, { mask: dates(page) });
       await as(page, s, s.learners.asha, `lessons/${s.lesson}`);
       await page.getByRole("region", { name: "Discussion" }).scrollIntoViewIfNeeded();
       await expect(page.getByRole("heading", { name: "No questions yet" })).toBeVisible();
-      await expect(page.getByRole("region", { name: "Discussion" })).toHaveScreenshot(`learn-discussion-lesson-${width}-${theme}.png`);
+      await expectWhole(page.getByRole("region", { name: "Discussion" }), `learn-discussion-lesson-${width}-${theme}.png`);
     });
   }
 
@@ -61,9 +62,9 @@ for (const theme of ["dark", "light"] as const) {
     await page.getByRole("navigation", { name: "Account" }).getByRole("button", { name: "Community", exact: true }).click();
     await page.getByRole("tab", { name: "Moderation", exact: true }).click();
     await expect(page.getByRole("article")).toHaveCount(1);
-    await expect(page.locator(".lb-admin")).toHaveScreenshot(`console-moderation-${theme}.png`, { mask: [...dates(page), page.locator(".lb-oldest"), page.locator(".lb-reports .notice")] });
+    await expectWhole(page.locator(".lb-admin"), `console-moderation-${theme}.png`, { mask: [...dates(page), page.locator(".lb-oldest"), page.locator(".lb-reports .notice")] });
     await page.getByRole("tab", { name: "Leaderboard", exact: true }).click();
     await expect(page.getByRole("row")).toHaveCount(6);
-    await expect(page.locator(".lb-admin")).toHaveScreenshot(`console-leaderboard-${theme}.png`, { mask: dates(page) });
+    await expectWhole(page.locator(".lb-admin"), `console-leaderboard-${theme}.png`, { mask: dates(page) });
   });
 }

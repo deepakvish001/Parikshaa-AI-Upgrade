@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { hashPassword } from "@parikshaa/api/passwords";
 import { seedContest, seedLearners } from "../src/contest-seed.js";
 import { setupOnce } from "./setup-once.js";
+import { expectWhole } from "./whole.js";
 
 /**
  * TP6 lane F's pages, each at 1440 and 390 px, dark and light: contests in one list with the learner's rating, and a past
@@ -21,7 +22,14 @@ const LIST = {
     listed({ slug: "november-cup", title: "November Cup", startsAt: at(-32 * DAY), endsAt: at(-32 * DAY + 120), resultsOut: false, after: { released: false, practice: false } }),
   ],
 };
-const AFTERS = [1492, 1520, 1561, 1492, 1533];
+/** The last two are the list's own contests, with its places and changes. */
+const RATED = [
+  ["weekly-10", 1520, 3, 90],
+  ["weekly-11", 1561, 4, 90],
+  ["weekly-12", 1500, 41, 90],
+  ["weekly-13", 1492, 30, 90],
+  ["december-cup", 1533, 12, 160],
+] as const;
 const RATING = {
   rating: 1533,
   title: "Coder",
@@ -33,7 +41,16 @@ const RATING = {
     { from: 1400, name: "Coder" },
     { from: 1600, name: "Expert" },
   ],
-  history: AFTERS.map((after, i) => ({ kind: "practice", slug: `weekly-${i}`, title: `Weekly ${i + 9}`, rank: 3 + i, field: 90, before: AFTERS[i - 1] ?? 1500, after, at: at((i - 5) * 7 * DAY) })),
+  history: RATED.map(([slug, after, rank, field], i) => ({
+    kind: slug === "december-cup" ? "proctored" : "practice",
+    slug,
+    title: slug === "december-cup" ? "December Cup" : `Weekly ${10 + i}`,
+    rank,
+    field,
+    before: RATED[i - 1]?.[1] ?? 1500,
+    after,
+    at: at((i === 4 ? -4 : i * 7 - 32) * DAY),
+  })),
 };
 const AFTER = {
   kind: "practice",
@@ -88,12 +105,12 @@ for (const theme of ["dark", "light"] as const)
       test("one list, with the learner's rating", async ({ page }) => {
         await open(page, "/contests", theme, "Contests");
         await expect(page.getByText("67 to Expert")).toBeVisible();
-        await expect(page).toHaveScreenshot(`contests-list-${width}-${theme}.png`, { fullPage: true });
+        await expectWhole(page, `contests-list-${width}-${theme}.png`);
       });
 
       test("a past contest against its clock", async ({ page }) => {
         await open(page, "/contest/practice/weekly-13", theme, "Weekly 13");
         await expect(page.getByRole("timer", { name: "Time left" })).toBeVisible();
-        await expect(page).toHaveScreenshot(`contests-after-${width}-${theme}.png`, { fullPage: true });
+        await expectWhole(page, `contests-after-${width}-${theme}.png`);
       });
     });

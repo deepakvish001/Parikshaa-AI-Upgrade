@@ -268,10 +268,10 @@ function Hub({ all }: { readonly all: readonly ProblemSummary[] }) {
   const right = rightOf(questions);
   const misses = missesOf(questions);
   return (
-    <div className="ln-stack la-page">
+    <div className="ln-stack">
       {online ? null : <Offline />}
-      <header className="la-head">
-        <div className="la-head-text">
+      <header className="lap-head">
+        <div className="lap-head-text">
           <p className="ln-eyebrow">{t(AP.eyebrow)}</p>
           <h1 className="ln-page-h1">{t(AP.title)}</h1>
           <p className="la-sub">{t(AP.sub)}</p>
@@ -383,7 +383,7 @@ function SetPage({ all, topic, listIn }: { readonly all: readonly ProblemSummary
   );
   if (misses && !signedIn) {
     return (
-      <div className="ln-stack la-page">
+      <div className="ln-stack">
         <div className="la-top">{back}</div>
         <h1 className="ln-page-h1">{t(AP.missesTitle)}</h1>
         <SignedOut />
@@ -393,7 +393,7 @@ function SetPage({ all, topic, listIn }: { readonly all: readonly ProblemSummary
   const problems = misses ? all.filter((p) => missed.has(p.slug)) : (found?.topic.problems ?? []);
   if (problems.length === 0) {
     return (
-      <div className="ln-stack la-page">
+      <div className="ln-stack">
         <div className="la-top">{back}</div>
         <h1 className="ln-page-h1">{misses ? t(AP.missesTitle) : t(AP.missingTitle)}</h1>
         <Empty
@@ -452,7 +452,7 @@ function QuestionSet({
   }, [index]);
   const right = rightOf(problems);
   return (
-    <div className="ln-stack la-page la-set">
+    <div className="ln-stack la-set">
       <div className="la-top">
         {back}
         <span className="la-num ln-faint">{fill(t(AP.sectionRight), { right, n: problems.length })}</span>
@@ -653,7 +653,7 @@ function Answering({ problem, refetch, here }: { readonly problem: Problem; read
         <QuestionFigures images={q.images} />
       </div>
       <ChoiceField question={q} value={value} onChange={setValue} label={t(AP.answer)} checked={verdict === undefined ? null : { answer: check.variables ?? "", right }} disabled={check.isPending} />
-      <div className="la-check">
+      <div className="lap-check">
         {signedIn ? (
           <button type="button" className="ln-btn ln-btn-pri" disabled={!online || check.isPending || value.trim() === ""} onClick={() => check.mutate(value)}>
             <Send aria-hidden="true" />

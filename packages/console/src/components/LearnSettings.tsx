@@ -78,7 +78,7 @@ const COIN_FIELDS: readonly (readonly [keyof CoinRules, string])[] = [
 ];
 
 const failure = (error: unknown, fallback: string) =>
-  error instanceof ConsoleError ? (error.code === "stale" ? "Someone else saved these settings since you opened them. Reload to see theirs, then make your change again." : (error.detail ?? fallback)) : fallback;
+  error instanceof ConsoleError ? (error.code === "stale" ? "Someone else saved these settings since you opened them. Reload, then change them again." : (error.detail ?? fallback)) : fallback;
 
 /** A number box left empty is NaN in the draft, and an empty box again. */
 const shown = (value: number) => (Number.isNaN(value) ? "" : value);
