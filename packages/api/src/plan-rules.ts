@@ -75,18 +75,65 @@ function plusMonths(day: string, n: number): string {
 }
 
 const A_DATE = `(?:20\\d{2}-\\d{1,2}-\\d{1,2}|\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4}|\\d{1,2}(?:st|nd|rd|th)?(?: of)? ${MONTH}\\b(?:,? 20\\d{2}\\b)?|${MONTH}(?: \\d{1,2}(?:st|nd|rd|th)?\\b)?(?:,? 20\\d{2}\\b)?)`;
-/** The day somebody begins is not the day they want to be ready by: "from 1 Jan to 31 March", "1 jan se 31 march tak". */
+const SPAN = "(?:days?|din|weeks?|hafte|hafta|hafton|months?|mahine|mahina|mahino|years?|saal)";
+/** What a learner gets ready for: a day it begins is the day to be ready by. */
+const AIM = "(?:interviews?|placements?|exams?|tests?|drives?|hiring|season|internship)";
+const STARTS = [
+  // "from 1 Jan to 31 March", "starting next month", "I will start in 2 weeks", "kal se", "1 jan se 31 march tak".
+  new RegExp(`\\b(?:from|since|start(?:s|ing)?(?: from| on)?|begin(?:s|ning)?(?: from| on)?) (?:the )?${A_DATE}`, "g"),
+  /\b(?:start(?:s|ing)?|begin(?:s|ning)?)(?: from| on)? (?:today|tomorrow|now|(?:next|this) (?:week|month))\b/g,
+  new RegExp(`\\b(?:start(?:ing)?|begin(?:ning)?)(?: \\w+)? (?:in|after) ${NUM} ${SPAN}\\b`, "g"),
+  /\b(?:aaj|kal|parso|abhi|agle (?:hafte|mahine)|next (?:week|month)) se\b/g,
+  new RegExp(`\\b${A_DATE} se\\b(?! pehle)`, "g"),
+];
+/** The day somebody begins is not the day they want to be ready by, unless it is what they get ready for that begins. */
 const withoutStart = (text: string): string =>
-  text.replace(new RegExp(`\\b(?:from|since|start(?:s|ing)?(?: from| on)?|begin(?:s|ning)?(?: from| on)?) (?:the )?${A_DATE}`, "g"), " , ").replace(new RegExp(`\\b${A_DATE} se\\b(?! pehle)`, "g"), " , ");
+  STARTS.reduce(
+    (left, start) =>
+      left.replace(start, (found: string, ...rest: unknown[]) => {
+        const at = rest.find((x): x is number => typeof x === "number")!;
+        const aimBegins = new RegExp(`\\b${AIM}(?: \\w+)? $`).test(left.slice(0, at)) || new RegExp(`^ ${AIM}(?: season)? (?:start|shuru|chalu|hai|hain|hogi|hoga|honge)`).test(left.slice(at + found.length));
+        return aimBegins ? found : " , ";
+      }),
+    text,
+  );
+
+/** "two and a half months", "a month and a half", "half a year", "a couple of months", each as one number. */
+const wholeSpans = (text: string): string =>
+  text
+    .replace(new RegExp(`\\b${NUM} and (?:a )?half (?=${SPAN}\\b)`, "g"), (_, n: string) => `${numberOf(n) + 0.5} `)
+    .replace(/\b(?:a|one) (week|month|year) and a half\b/g, "1.5 $1s")
+    .replace(/\bhalf an? year\b/g, "6 months")
+    .replace(new RegExp(`\\b(?:a )?couple of (?=${SPAN}\\b)`, "g"), "2 ");
+
+/** A part of a sentence about what is over: its dates and times are none of the plan's. */
+const isOver = (part: string): boolean =>
+  !/\b(?:is|are|will|want|need|must|should|have to|to be|hai|hain|chahiye|(?:postponed|moved|shifted|re-?scheduled|scheduled|fixed) (?:to|for|on))\b/.test(part) &&
+  (/\b(?:was|were|graduated|passed out|took|solved|gave|failed|laid off|joined|did|ago)\b/.test(part) || (/\b(?:started|finished|completed|studied)\b/.test(part) && !new RegExp(`\\b${AIM}\\b`).test(part)));
 
 /** "have been preparing for", "worked for": a time gone by, not one to come. */
 const GONE_BY = /(?:\b(?:have|has|had|i've)|'ve) (?:\w+ ){0,2}?(?:been|worked|studied|coded|done|practi[sc]ed|prepared|learn(?:t|ed))\b[^,.;]*\bfor (?:about |almost |over )?$|\b(?:been|worked)\b[^,.;]*\bfor (?:about |almost |over )?$/;
 
 type Said = { readonly day: string } | { readonly note: PlanNote } | null;
 
-/** The date said, as a day; or why the one said is no date. */
+/**
+ * The date said, as a day; or why the one said is no date. Of several, the one beside what is prepared for: "holidays
+ * till 5 Jan, exam in March" is March, "my semester ends in 3 weeks, then placements in 4 months" is four months.
+ */
 function deadlineIn(whole: string, today: string): Said {
-  const text = withoutStart(whole);
+  const parts = withoutStart(wholeSpans(whole))
+    .split(/;|,(?! ?20\d{2}\b)|\. |\b(?:and|aur|but|lekin|phir|then)\b/)
+    .filter((part) => !isOver(part));
+  for (const aim of [/\b(?:interviews?|placements?|drives?)\b/, /\b(?:exams?|tests?|ready|finish|complete|khatam)\b/]) {
+    for (const part of parts) {
+      const said = aim.test(part) ? dateIn(part.trim(), today) : null;
+      if (said !== null) return said;
+    }
+  }
+  return dateIn(parts.join(" , "), today);
+}
+
+function dateIn(text: string, today: string): Said {
   const found = (day: string | null): Said => (day === null ? { note: "no_such_date" } : { day });
   const iso = /\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/.exec(text);
   if (iso !== null) return found(dated(Number(iso[3]), Number(iso[2]) - 1, Number(iso[1]), today));
@@ -105,7 +152,9 @@ function deadlineIn(whole: string, today: string): Said {
   const spans = new RegExp(`(\\b(?:last|past|since|previous|pichle|every|har|for the last) )?\\b${NUM} ?-?(days?|din|weeks?|hafte|hafta|hafton|months?|mahine|mahina|mahino|years?|saal)\\b(?=(.{0,24}))`, "g");
   for (const m of text.matchAll(spans)) {
     const [, before, amount, unit, after] = m as unknown as [string, string | undefined, string, string, string];
-    if (before !== undefined || GONE_BY.test(text.slice(Math.max(0, m.index - 80), m.index)) || /^'? ?(?:of )?(?:work )?(?:ka |ki )?(?:experience|exp\b|old\b|ago\b|pehle se\b|purana)/.test(after)) continue;
+    if (before !== undefined || GONE_BY.test(text.slice(Math.max(0, m.index - 80), m.index)) || /^'? ?(?:of )?(?:work )?(?:ka |ki )?(?:experience|exp\b|old\b|ago\b|pehle\b|purana|gap\b|break\b|notice\b|se\b(?! (?:pehle|kam|zyada)\b))/.test(after)) continue;
+    // "a gap of 1 year", "working at TCS for 2 years".
+    if (/\b(?:gap|break|pause|notice(?: period)?|internship|contract|experience) of (?:about |almost )?$|\bwork(?:ing)? (?:at|in|with|as) [^,.;]*\bfor (?:about |almost |over |the )?$/.test(text.slice(Math.max(0, m.index - 80), m.index))) continue;
     if (/^(?:days?|din)$/.test(unit) && /^ ?(?:a|per|every|each|in a|\/) ?week|^ ?(?:hafte|har hafte|weekly)/.test(after)) continue;
     // "a day", "a week" on their own are how often, not how long.
     if (/^(?:a|an|ek)$/.test(amount) && !/\b(?:in|within|after|have|about|only|just|bas|sirf)(?: about| only| just)? $/.test(text.slice(0, m.index).slice(-16)) && !/^ (?:me|mein|left|to go|baad|time|hai|ka time)\b/.test(after)) continue;
@@ -119,12 +168,13 @@ function deadlineIn(whole: string, today: string): Said {
   if (/\bnext month\b|\bagle mahine\b/.test(text)) return { day: plusMonths(today, 1) };
   if (/\bnext week\b|\bagle hafte\b/.test(text)) return { day: addDays(today, 7) };
   // A month alone: its first day after "by" or "before", else its last.
-  const month = new RegExp(`\\b(by|before|till|until|in|end of|for) (?:the )?(?:end of |next )?${MONTH}\\b(?: (20\\d{2})\\b)?`).exec(text) ?? null;
+  const month = new RegExp(`\\b(by|before|till|until|in|from|end of|for) (?:the )?(?:end of |next )?${MONTH}\\b(?: (20\\d{2})\\b)?`).exec(text) ?? null;
   const hindi = month === null ? new RegExp(`\\b()${MONTH}(?: (20\\d{2}))? (?:tak|me|mein|se pehle)\\b`).exec(text) : null;
   const alone = month ?? hindi;
   if (alone !== null) {
     const at = monthOf(alone[2]!);
-    const first = /^(?:by|before|till|until)$/.test(alone[1]!) && !alone[0].includes("end of");
+    // "Placements start in July": the day they begin.
+    const first = (/^(?:by|before|till|until|from)$/.test(alone[1]!) || alone[0].endsWith("se pehle") || /\b(?:starts?|begins?) $/.test(text.slice(0, alone.index))) && !alone[0].includes("end of");
     const year = alone[3] === undefined ? null : Number(alone[3]);
     if (first) return found(dated(1, at, year, today));
     const y = year ?? (Number(today.slice(5, 7)) - 1 <= at ? Number(today.slice(0, 4)) : Number(today.slice(0, 4)) + 1);
@@ -146,8 +196,20 @@ const HOUR = "(?:hours?|hrs?|ghante|ghanta|ghanton)";
 const MINUTE = "(?:minutes?|mins?|minat)";
 /** Time spent at work, in class or asleep; "after office 2 hours" is time to study again. */
 const BUSY = /\b(?:sleep|sona|sota|soti|college|job|office|school|work|class(?:es)?)\b/;
-const STUDY = /\b(?:study|studying|padh\w*|practi[sc]e|after|besides|along ?side|with|free|can|ke baad|ke saath)\b/;
+const STUDY = /\b(?:study|studying|padh\w*|practi[sc]e|after|before|besides|along ?side|with|free|can|ke baad|ke saath)\b/;
 const WEEKEND = /\bweek ?ends?\b|\bsat(?:urday)?s?(?: ?(?:and|&|aur|-|\/) ?sun(?:day)?s?)\b|\bshani ?-?ravi/;
+
+const PART_OF_DAY = "(morning|afternoon|evening|night|subah|shaam|sham|dopahar|raat)";
+/** "2 hours in the morning and 1 hour at night" is three hours of one day. */
+function dayAsOne(text: string): string {
+  if (WEEKEND.test(text) || /\bweek ?(?:days?|ends?)\b/.test(text)) return text;
+  const minutes = (n: string, hours: string | undefined) => numberOf(n) * (hours === undefined ? 1 : 60);
+  const after = [...text.matchAll(new RegExp(`\\b${NUM} ?(?:(${HOUR})|${MINUTE})(?: (?:in|at|ko|every|each))?(?: the)? ${PART_OF_DAY}\\b`, "g"))].map((m) => ({ part: m[3]!, minutes: minutes(m[1]!, m[2]) }));
+  const before = [...text.matchAll(new RegExp(`\\b${PART_OF_DAY}(?: ko| me| mein)? ${NUM} ?(?:(${HOUR})|${MINUTE})\\b`, "g"))].map((m) => ({ part: m[1]!, minutes: minutes(m[2]!, m[3]) }));
+  const said = after.length > 1 ? after : before;
+  if (said.length < 2 || new Set(said.map((x) => x.part)).size !== said.length) return text;
+  return `${said.reduce((n, x) => n + x.minutes, 0)} minutes`;
+}
 
 /** Minutes on a study day, and at the weekend when they differ. */
 function minutesIn(text: string): { readonly daily: number | null; readonly weekend: number | null; readonly weekly: number | null; readonly wrong: boolean } {
@@ -164,10 +226,14 @@ function minutesIn(text: string): { readonly daily: number | null; readonly week
     .replace(/(\d) ?m\b/g, "$1 minutes")
     // "2 to 3 hours" is the smaller one: a plan that asks for less than there is time for holds.
     .replace(new RegExp(`${NUM} ?(?:-|to|se) ?${NUM} ?(?=${HOUR}\\b|${MINUTE}\\b)`, "g"), "$1 ")
+    .replace(new RegExp(`\\bbetween ${NUM} and ${NUM} ?(?=${HOUR}\\b|${MINUTE}\\b)`, "g"), "$1 ")
     .replace(new RegExp(`\\b${NUM} and (?:a )?half ${HOUR}\\b`, "g"), (_, n: string) => `${numberOf(n) + 0.5} hours`)
     .replace(/\bhalf an? hour\b/g, "30 minutes")
-    .replace(new RegExp(`\\b${NUM} ?${HOUR},?(?: and| aur)? ${NUM} ?${MINUTE}\\b`, "g"), (_, h: string, m: string) => `${numberOf(h) * 60 + numberOf(m)} minutes`);
-  for (const part of one.split(/[,;\n]|\. |\band\b|\baur\b|\bbut\b|\blekin\b|&/)) {
+    .replace(new RegExp(`\\b${NUM} ?${HOUR},?(?: and| aur)? ${NUM} ?${MINUTE}\\b`, "g"), (_, h: string, m: string) => `${numberOf(h) * 60 + numberOf(m)} minutes`)
+    // "2 hours daily except Sunday": the hours are not Sunday's. "Including weekends": they are every day's.
+    .replace(new RegExp(`\\b(?:except|excluding|including|without|skip|no|none|not|even|also) (?:on |for |the )*(?:${DAY}|week ?ends?)\\b`, "g"), " ")
+    .replace(new RegExp(`\\b(?:${DAY}|week ?ends?) (?:ko |ke |is |are )?(?:chh?od\\w*|chh?utti|off|nahi|nahin|bhi)\\b(?: kar\\b| ke\\b)?`, "g"), " ");
+  for (const part of dayAsOne(one).split(/[,;\n]|\. |\band\b|\baur\b|\bbut\b|\blekin\b|&/)) {
     const m = new RegExp(`\\b${NUM} ?-?(?:(${HOUR})|(${MINUTE}))\\b`).exec(part);
     if (m === null) continue;
     const minutes = Math.round(numberOf(m[1]!) * (m[2] === undefined ? 1 : 60));
@@ -190,13 +256,16 @@ function minutesIn(text: string): { readonly daily: number | null; readonly week
 function offDaysIn(text: string): readonly number[] | null {
   const EVERY = [0, 1, 2, 3, 4, 5, 6];
   const only = /\b(?:only|just|sirf|bas) (?:on |at |the )*(?:week ?ends?)\b|\bweek ?ends? (?:only|hi|par hi)\b/.test(text);
+  const NOT = "(?:no(?: time| study)?|none|never|(?:can't|cannot|can not|won't|don't|do not|not|unable)(?: (?:have|study|studying|work|be|available|free|practi[sc]e|code|do|any|give|time|possible|able|to)){0,3})";
   if (only) return [1, 2, 3, 4, 5];
   // "Free on Saturday" is when there is time; "Saturday free" may be either, so the page asks.
-  const FREE_ON = "\\b(?<!keep |keep it |keep me )free (?:only )?(?:on |at )?(?:the )?";
+  const FREE_ON = "\\b(?<!keep |keep it |keep me |not |never |be )free (?:only )?(?:on |at )?(?:the )?";
   if (new RegExp(`${FREE_ON}week ?ends?\\b`).test(text)) return [1, 2, 3, 4, 5];
-  const OFF = "(?:off|chhutti|chutti|no study|rest|holiday|chhod|chhodkar|except|without|not on|leave out|skip)";
+  const OFF = "(?:off|chhutti|chutti|no study|rest|holiday|chhod|chhodkar|except|without|not on|leave out|skip|nahi|nahin)";
   const days = new RegExp(`\\b(?:${DAY})\\b`, "g");
   const named = [...text.matchAll(days)].map((m) => ({ day: dayOf(m[1] ?? m[2]!), at: m.index, end: m.index + m[0].length }));
+  if (new RegExp(`\\b${NOT} (?:(?:on|at) )?(?:the )?week ?ends?\\b`).test(text) || /\bweek ?ends? (?:ko |pe |par |me )?nah(?:i|in)\b/.test(text)) return [0, 6];
+  if (new RegExp(`\\b${NOT} (?:(?:on|at) )?(?:the )?week ?days?\\b`).test(text) && WEEKEND.test(text)) return [1, 2, 3, 4, 5];
   if (/\bweek ?ends? (?:are |is |ko )?(?:off|chhutti|chutti)\b|\b(?:no study|not) (?:on|at) (?:the )?week ?ends?\b|\bexcept (?:on |the )*week ?ends?\b/.test(text)) return [0, 6];
   const freeOn = new RegExp(`${FREE_ON}(?=(?:${DAY})\\b)`).test(text);
   const off = new Set<number>();
@@ -205,17 +274,22 @@ function offDaysIn(text: string): readonly number[] | null {
     const after = text.slice(d.end, d.end + 30);
     // "5 hours on Saturday, Sunday off": the day with hours is no day off.
     if (new RegExp(`(?:${HOUR}|${MINUTE}|\\d ?[hm]) (?:on |at |every )*$`).test(before)) continue;
-    if (new RegExp(`^(?:s)?(?:(?: ?(?:and|&|aur|,|or) ?| )(?:${DAY}))*,? (?:is |are |ko |ke |as |par )?(?:\\w+ )?${OFF}\\b`).test(after) || new RegExp(`\\b${OFF} (?:on |for |every )*(?:(?:${DAY})(?: ?(?:and|&|aur|,|or) ?| ))*$`).test(before)) off.add(d.day);
+    if (new RegExp(`^(?:s)?(?:(?: ?(?:and|&|aur|,|or) ?| )(?:${DAY}))*,? (?:is |are |ko |ke |as |par )?(?:\\w+ )?${OFF}\\b`).test(after) || new RegExp(`\\b(?:${OFF}|${NOT}) (?:on |for |every )*(?:(?:${DAY})(?: ?(?:and|&|aur|,|or) ?| ))*$`).test(before)) off.add(d.day);
   }
   if (off.size > 0 && off.size < 7) return [...off].sort();
   if (!freeOn && new RegExp(`\\b(?:${DAY})s? (?:ko |is |are )?free\\b`).test(text)) return null;
-  if (/\bmon(?:day)? ?(?:to|-|se) ?fri(?:day)?\b|\b(?:only|just|sirf) (?:on )?week ?days\b|\bweek ?days only\b/.test(text)) return [0, 6];
+  // "Mon to Fri 1 hour and Sat 3 hours": a day of the weekend with hours of its own is a study day.
+  const timed = new Set(text.split(/[,;]|\band\b|\baur\b|&/).flatMap((part) => (new RegExp(`${HOUR}|${MINUTE}|\\d ?[hm]\\b`).test(part) ? [...part.matchAll(days)].map((m) => dayOf(m[1] ?? m[2]!)) : [])));
+  const weekdays = [0, 6].filter((d) => !timed.has(d));
+  if (/\bmon(?:day)? ?(?:to|-|se) ?fri(?:day)?\b|\b(?:only|just|sirf) (?:on )?week ?days\b|\bweek ?days only\b/.test(text)) return weekdays;
   if (/\bmon(?:day)? ?(?:to|-|se) ?sat(?:urday)?\b/.test(text)) return [0];
   // Three or more named days, or "only on Tuesday and Thursday": those are the study days.
   const study = new Set(named.map((d) => d.day));
+  // "3 hours on Saturday only", and nothing of the other days.
+  if (study.size > 0 && study.size < 7 && new RegExp(`\\b(?:${DAY})s? (?:only|hi)(?: *$| ?[,.;])`).test(text) && !/\bweek ?days?\b|\bdaily\b|\broz\b/.test(text)) return EVERY.filter((d) => !study.has(d));
   if (study.size >= 3 || (study.size > 0 && freeOn) || (study.size > 0 && /\b(?:only|just|sirf) (?:on )?(?:sun|mon|tue|wed|thu|fri|sat)/.test(text))) return study.size === 7 ? [] : EVERY.filter((d) => !study.has(d));
   const mentionsEnd = WEEKEND.test(text);
-  if (/\bweek ?days?\b/.test(text) && !mentionsEnd) return [0, 6];
+  if (/\bweek ?days?\b/.test(text) && !mentionsEnd) return weekdays;
   if (/\bevery ?day\b|\bdaily\b|\broz(?:ana)?\b|\bhar (?:din|roz)\b|\b(?:7|seven|saat) days a week\b/.test(text) || (/\bweek ?days?\b/.test(text) && mentionsEnd)) return [];
   return null;
 }
@@ -262,14 +336,30 @@ const escaped = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Whether `words` holds `name` as a whole, whatever stands beside it. */
 const names = (words: string, name: string): boolean => name.length >= 2 && new RegExp(`(?:^|[^\\p{L}\\p{N}])${escaped(name)}(?:$|[^\\p{L}\\p{N}])`, "u").test(words);
 
+/** Where somebody works or worked is no company they aim at: "I work at Infosys", "from TCS to Google", "TCS me kaam karta hu". */
+const HAS_BEEN_AT = /\b(?:(?:i )?work(?:s|ed|ing)?|interned|did|employed|(?:my|current) job|currently|joined|left|leaving|quit)(?: (?!to\b|want|wish|for\b|join|target|aim|interview|crack|prepar)[\w+-]+){0,4}? (?:at|in|with)(?: the)? $|\b(?:working|worked|i work) for $|\b(?:from|leave|left|quit|leaving) $/;
+const WISHES = /\b(?:want|wish|hope|aim|dream|like|love|need|looking|target|prepar\w*|to) [^,.;]*$/;
+const IS_AT = /^ (?:me|mein|mai) (?:abhi )?(?:hu|hoon|hun|kaam|job|naukri|working)\b(?![^,.;]*\b(?:chah\w*|karna|karni|milni|lagni|paana|pana)\b)|^ (?:employee|se (?:switch|nikal|resign)|chh?od)/;
+function hasBeenAt(text: string, name: string): boolean {
+  const found = [...text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])${escaped(name)}(?![\\p{L}\\p{N}])`, "gu"))];
+  return found.length > 0 && found.every((m) => {
+    const before = text.slice(Math.max(0, m.index - 80), m.index);
+    const been = HAS_BEEN_AT.exec(before);
+    return (been !== null && (/^(?:from|leave|leaving|left|quit)/.test(been[0]) || !WISHES.test(before.slice(0, been.index + 1)))) || IS_AT.test(text.slice(m.index + m[0].length));
+  });
+}
+
 export function companiesIn(text: string, companies: PlanOptions["companies"]): readonly string[] {
   const said = text.normalize("NFKC").slice(0, 2_000);
-  const small = plain(text);
+  const all = plain(text);
+  // "Not Google, only Amazon" names one.
+  const small = wanted(all);
   return companies
     .filter((c) => {
       const name = c.name.trim();
+      if (!names(small, name.toLowerCase()) || hasBeenAt(all, name.toLowerCase())) return false;
       if (EVERYDAY.has(name.toLowerCase())) return new RegExp(`\\b(?:at|in|for|join|joining|into|like|and|or|,) ${escaped(name)}(?:$|[^\\p{L}\\p{N}])`, "u").test(said);
-      return names(small, name.toLowerCase());
+      return true;
     })
     .slice(0, 10)
     .map((c) => c.slug);
@@ -327,7 +417,7 @@ export function readByRules(input: string, options: PlanOptions): RulesReading {
   let dailyMinutes = time.daily ?? (spread !== null && spread >= 15 && spread <= 720 ? spread : null);
   let weekendMinutes = time.weekend;
   // Only the weekend's time, for one who studies only then: it is the study day's.
-  if (dailyMinutes === null && weekendMinutes !== null && offDays?.length === 5) [dailyMinutes, weekendMinutes] = [weekendMinutes, null];
+  if (dailyMinutes === null && weekendMinutes !== null && offDays !== null && [1, 2, 3, 4, 5].every((d) => offDays.includes(d))) [dailyMinutes, weekendMinutes] = [weekendMinutes, null];
   if ((time.wrong || (spread !== null && dailyMinutes === null)) && dailyMinutes === null) notes.push("minutes_out_of_range");
   if (weekendMinutes === dailyMinutes) weekendMinutes = null;
 
@@ -337,7 +427,11 @@ export function readByRules(input: string, options: PlanOptions): RulesReading {
     if (answers[question] === undefined && words.test(like) && options.questions.some((q) => q.id === question && q.options.some((o) => o.id === option))) answers[question] = option;
   }
 
-  let subjects = options.subjects.filter((s) => subjectSaid(like, s)).map((s) => ({ subject: s.id, level: levelIn(known, s) }));
+  const named = options.subjects.filter((s) => subjectSaid(like, s));
+  // "I already know SQL, want DSA": what is known goes, when another is asked for.
+  const toLearn = like.replace(/[^,;.]*?\b(?:already (?:know|did|done|learnt|learned|finished|completed)|(?:done|finished) with)\b.*?(?=,|;|\. |\bwant\b|\bneed\b|\band\b|\bbut\b|\bnow\b|$)|\bi know [\w+ ]{1,30} already\b|[^,;.]*\b(?:done|finished|completed|ho gay[ai])(?= *(?:,|;|\.|$))/g, " ");
+  const left = named.filter((s) => subjectSaid(toLearn, s));
+  let subjects = (left.length > 0 ? left : named).map((s) => ({ subject: s.id, level: levelIn(known, s) }));
   // Words of a level and no subject ("starting from zero"): the goal's subjects, or the one the site recommends first.
   if (subjects.length === 0 && LEVELS.some((l) => l.said.test(known))) {
     const of = options.templates.find((t) => t.id === goal)?.subjects.map((p) => p.subject) ?? options.subjects.filter((s) => s.recommended).slice(0, 1).map((s) => s.id);
