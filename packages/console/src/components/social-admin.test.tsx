@@ -11,6 +11,9 @@ import { LeaderboardAdmin } from "./LeaderboardAdmin.tsx";
 import { Moderation } from "./Moderation.tsx";
 import { ReportsWaiting } from "./ReportsWaiting.tsx";
 
+// Whole pages walked with axe over them: seconds each on a busy machine (contest/testing.tsx in the web app says the same).
+vi.setConfig({ testTimeout: 30_000 });
+
 /** The leaderboard's and the moderators' pages (TP2-PLAN §12.5, §12.7) against a stub of the console's client. axe as in PeerSolutions.test.tsx. */
 
 async function violations(container: Element): Promise<string[]> {

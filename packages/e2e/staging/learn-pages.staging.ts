@@ -1,0 +1,104 @@
+import { existsSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect, test, type Page } from "@playwright/test";
+import { api, asked, BASE, fetchIn, finding, metric, onSite, sample, SITE } from "./lib.js";
+import { learner, signInPage } from "./learner.js";
+import { Challenged, visit } from "./visit.js";
+
+/**
+ * T5, the pages TP2 to TP8 built (docs/learn/launch/TUF-PARITY-PLAN.md §2), each visited once as a signed-in learner and only read
+ * (visit.ts says what is looked for), at 1440 and 390 px. A page whose screen or feature is off on the site is
+ * "waiting" (skipped), so the tier follows what the owner has opened.
+ *
+ * Signed in as the learner the environment gives (STAGING_LEARNER_EMAIL and _PASSWORD), else as a new one, which only
+ * STAGING_T3=1 allows to be made. One page at a time, STAGING_PACE_MS apart (default 4 s; none on this machine): the
+ * host's firewall stops visits that come fast. When it does, that visit says so in its own words and the rest are not
+ * tried.
+ */
+interface Listed {
+  readonly path: string;
+  /** The tab's name for it (web/src/learn/screens.ts). */
+  readonly name: string;
+  readonly screen: string;
+  readonly feature?: string;
+}
+const page = (screen: string, name: string, below: { readonly path?: string; readonly feature?: string } = {}): Listed => ({ path: below.path ?? screen, name, screen, ...(below.feature === undefined ? {} : { feature: below.feature }) });
+const PAGES: readonly Listed[] = [
+  page("plan", "My plan"),
+  page("plan", "My plan", { path: "plan/new", feature: "planWizard" }),
+  page("achievements", "Achievements"),
+  page("achievements", "Achievements", { path: "achievements/rewards", feature: "rewards" }),
+  page("achievements", "Achievements", { path: "achievements/leaderboard", feature: "leaderboard" }),
+  page("aptitude", "Aptitude"),
+  page("contests", "Contests"),
+  page("companies", "Companies"),
+  page("experiences", "Interview experiences"),
+  page("profile", "Profile"),
+  page("core-cs", "Core CS"),
+  page("blog", "Blog"),
+  page("ide", "Code editor"),
+  page("saved-code", "Saved code"),
+  page("lists", "My lists"),
+  page("notes", "Notes"),
+  page("posts", "My posts"),
+  page("reports", "My reports"),
+  page("account", "Account"),
+  page("help", "Help"),
+  page("hall-of-fame", "Hall of fame"),
+  page("pricing", "Plans"),
+  page("referral", "Refer a friend"),
+];
+
+const local = ["localhost", "127.0.0.1"].includes(new URL(BASE).hostname);
+const PACE_MS = Number.parseInt(process.env["STAGING_PACE_MS"] || (local ? "0" : "4000"), 10);
+const given = (process.env["STAGING_LEARNER_EMAIL"] ?? "") !== "" && (process.env["STAGING_LEARNER_PASSWORD"] ?? "") !== "";
+
+test.describe.configure({ retries: 0 });
+test.skip(!given && !asked("STAGING_T3"), "waiting: signs in as a learner. Set STAGING_LEARNER_EMAIL and STAGING_LEARNER_PASSWORD, or STAGING_T3=1 to make one");
+
+/** The host stopped a visit of this run: kept for the run, not the worker, which a failed test ends (learner.ts `keptAt`). */
+const stopped = join(tmpdir(), `parikshaa-staging-${process.ppid}-stopped`);
+
+interface Config {
+  readonly screens: readonly { readonly id: string; readonly state: string }[];
+  readonly features: Readonly<Record<string, boolean>>;
+}
+let config: Config | null = null;
+async function settings(p: Page): Promise<Config> {
+  const got = await fetchIn(p, api("/learn-config"));
+  expect(got.status, "Learn's settings").toBe(200);
+  return (config ??= JSON.parse(got.text) as Config);
+}
+
+for (const target of PAGES) {
+  test(`${target.path}: opens, whole, at 1440 and 390 px`, async ({ page: p }, info) => {
+    test.skip(existsSync(stopped), "not tried: the host's firewall stopped an earlier visit of this run");
+    await p.waitForTimeout(PACE_MS);
+    try {
+      const first = await p.goto(`${BASE}/api/health`);
+      if (first?.headers()["x-vercel-mitigated"] === "challenge") throw new Challenged("/api/health");
+      await onSite(p);
+      const { screens, features } = config ?? (await settings(p));
+      const open = screens.find((s) => s.id === target.screen)?.state === "on" && (target.feature === undefined || features[target.feature] === true);
+      test.skip(!open, `waiting: ${target.feature ?? target.screen} is off on ${SITE}`);
+      const me = await learner(p, "pages");
+      await signInPage(p, me.token);
+      // Staging's build opens Learn by itself; one made on this machine asks for it (web/src/learn/flag.ts).
+      if (local) await p.addInitScript(() => localStorage.setItem("parikshaa.flag.learn_v2", "1"));
+      const { faults, loadMs } = await visit(p, { url: `${BASE}/practice/${SITE}/${target.path}`, name: target.name, widths: [1440, 390] });
+      metric("learn.loadMs", loadMs, info);
+      await info.attach(`${target.path.replace("/", "-")}-390.jpg`, { body: await p.screenshot({ type: "jpeg", quality: 60 }), contentType: "image/jpeg" });
+      for (const [what, list] of Object.entries(faults)) {
+        if (list.length > 0) finding(`${target.path}, ${what}:\n${sample([...list], 8)}`, info);
+        expect.soft(list, what).toEqual([]);
+      }
+    } catch (error) {
+      if (error instanceof Challenged) {
+        writeFileSync(stopped, "");
+        finding(error.message, info);
+      }
+      throw error;
+    }
+  });
+}

@@ -59,8 +59,7 @@ test("a learner joins the leaderboard under a name of their own, and leaves it",
 
 test("a post with a solution is kept back, reported, held, and decided by a moderator", async ({ page, request, browser }) => {
   // One long walk through two people's pages and the console: axe at three widths on each part of the Moderation page.
-  test.slow();
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   const s = await seed(request, { profiles: true });
   await as(page, s, s.learners.asha, `problems/${s.problem}`);
   await page.getByRole("tab", { name: "Discussion" }).click();

@@ -4,7 +4,7 @@ import type { HubView } from "@parikshaa/core/browser";
 import { useCoreCs, type CoreCsView } from "./api-tools.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { CountsLine, SignedOutLine } from "./course-parts.tsx";
-import { Failed, isNotFound, Loading, Offline, useHub, useLearnData, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
+import { Failed, isNotFound, Loading, Offline, useCatalog, useHub, useLearnData, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Search } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
 import { Step, stepStates } from "./LearnHub.tsx";
@@ -46,7 +46,11 @@ export function CoreCs({ sub }: LanePageProps) {
   // Forced on for a look (`?learn_full=1`) while the API has it off, or a server before it: the default hub, no topics.
   const off = view.isError && !waitingForNetwork(view);
   const cs: CoreCsView | undefined = view.data ?? (off ? { hub: "core-cs", practiceTitle: "", topics: [] } : undefined);
-  const hub = useHub(cs?.hub ?? null, sub ?? undefined);
+  // The catalog, which the shell has read, lists the site's hubs: one not made yet is not asked for (a 404 at each visit).
+  const index = useCatalog();
+  const settled = index.data !== undefined || index.isError;
+  const none = cs !== undefined && index.data !== undefined && !index.data.hubs.some((h) => h.slug === cs.hub);
+  const hub = useHub(settled && !none ? (cs?.hub ?? null) : null, sub ?? undefined);
   const title = <h1 className="ln-page-h1">{SCREEN.title[0]}</h1>;
   if (hub.data !== undefined && cs !== undefined) return <Page view={hub.data} cs={cs} />;
   return (
@@ -54,8 +58,8 @@ export function CoreCs({ sub }: LanePageProps) {
       {title}
       {waitingForNetwork(view) || waitingForNetwork(hub) ? (
         <Offline waiting />
-      ) : hub.isError ? (
-        isNotFound(hub.error) ? (
+      ) : none || hub.isError ? (
+        none || isNotFound(hub.error) ? (
           <Empty
             icon={<SCREEN.icon />}
             title={CS.noneTitle}

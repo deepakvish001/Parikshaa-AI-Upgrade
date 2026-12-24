@@ -393,6 +393,7 @@ describe("the wizard", () => {
     api.routes[`GET ${S}/planner/setup`] = () => ({ body: { ...SETUP, subjects: [], templates: [] } });
     show();
     expect(await screen.findByText("Plans are on their way")).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1, name: "Make a plan" })).toBeVisible();
   });
 
   it("knows when a step has what it needs", () => {

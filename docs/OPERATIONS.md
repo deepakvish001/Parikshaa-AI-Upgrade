@@ -409,7 +409,7 @@ To be on the Play Store too, the site is wrapped in a Trusted Web Activity:
 
 ## The hardening suites
 
-`packages/e2e` holds three runs against a real Postgres, each also in CI.
+`packages/e2e` holds four runs against a real Postgres, each also in CI.
 There the work is split in two jobs that run side by side, each with its
 own Postgres: `e2e-browsers` (Playwright in three browsers) and `e2e-ops`
 (visual, Lighthouse, chaos, load, the restore drill and the import as RDS
@@ -431,6 +431,12 @@ are, and red when either failed, was cancelled or ran out of time:
 - **Load** — `npm run load -w @parikshaa/e2e -- 1000 3 2000 8 10`
   (candidates, minutes, model ms, seconds between drafts, seconds over which
   everyone starts).
+- **Learn's load** — `npm run learn-load -w @parikshaa/e2e -- --learners 60
+  --minutes 0.4 --p95 5000`: signed-in learners going round Aaj, a course, a
+  lesson, its quiz and search, with p50, p95 and errors for each. On its own
+  it makes a site of its own on this machine. It takes a server that is up
+  (`--target`, `--site`, `--tokens`), and refuses any host but this machine
+  unless `--host` names it. Never production.
 
 They need a throwaway Postgres 16 — `trust` authentication on localhost, as
 CI uses, or passwords supplied through `PGPASSWORD` or `~/.pgpass` — with

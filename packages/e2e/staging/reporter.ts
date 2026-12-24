@@ -21,7 +21,7 @@ interface Row {
   readonly error: string;
 }
 
-const TIERS = ["t0", "t1", "t2", "t3", "t4"] as const;
+const TIERS = ["t0", "t1", "t2", "t3", "t4", "t5"] as const;
 
 /**
  * The run's numbers: a number one test reports is kept as it is; one that
@@ -122,8 +122,8 @@ export default class StagingReporter implements Reporter {
       "",
       `${result.status} · ${date} UTC · ${Math.round(summary.durationMs / 1000)} s${run === "" ? "" : ` · ${run}`}`,
       "",
-      "| Date | Web | API | T0 | T1 | T2 | T3 | T4 | Run |",
-      "|---|---|---|---|---|---|---|---|---|",
+      "| Date | Web | API | T0 | T1 | T2 | T3 | T4 | T5 | Run |",
+      "|---|---|---|---|---|---|---|---|---|---|",
       record,
       "",
       "## Numbers",
