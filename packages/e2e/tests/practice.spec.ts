@@ -5,7 +5,7 @@ import { OWNER, publisher } from "./support.js";
 /**
  * ROADMAP §15, in a real browser: an institution opens a practice site and
  * publishes a problem from its bank; a learner signs up at the site's address,
- * solves it, reads the editorial, and finds themself on the leaderboard.
+ * solves it, reads the editorial, and finds it in their progress.
  */
 
 const SITE = "e2e-practice";
@@ -51,7 +51,7 @@ async function seedPractice(request: APIRequestContext): Promise<{ title: string
   return { title, slug: (await published.json()).slug, token };
 }
 
-test("a learner signs up on a practice site, solves a problem, reads its editorial and reaches the leaderboard", async ({ page, request }) => {
+test("a learner signs up on a practice site, solves a problem, reads its editorial and finds it in their progress", async ({ page, request }) => {
   const { title, slug, token } = await seedPractice(request);
   const name = `Asha ${Math.random().toString(36).slice(2, 6)}`;
   const email = `${name.replace(" ", ".").toLowerCase()}@learners.e2e.test`;
@@ -110,7 +110,7 @@ test("a learner signs up on a practice site, solves a problem, reads its editori
   await page.getByRole("tab", { name: "Discussion" }).click();
   await expect(page.getByText("No comments yet.")).toBeVisible();
 
-  // Progress and the leaderboard count the solve.
+  // Progress counts the solve; the old leaderboard names nobody.
   await page.getByRole("link", { name: new RegExp(name) }).click();
   await expect(page.getByRole("heading", { name })).toBeVisible();
   await expect(page.getByText("1-day streak")).toBeVisible();
@@ -118,8 +118,7 @@ test("a learner signs up on a practice site, solves a problem, reads its editori
   expect(await violations(page)).toEqual([]);
 
   await page.getByRole("link", { name: "Leaderboard" }).click();
-  const me = page.getByRole("row").filter({ hasText: name });
-  await expect(me).toContainText("You");
+  await expect(page.getByText("The leaderboard is closed.")).toBeVisible();
 });
 
 test("a reload anywhere on a practice site opens that page, not the API's answer", async ({ page, request }) => {
