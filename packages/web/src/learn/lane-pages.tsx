@@ -27,6 +27,7 @@ const Help = lazy(() => import("./LearnHelp.tsx").then((m) => ({ default: m.Help
 const Reports = lazy(() => import("./LearnReports.tsx").then((m) => ({ default: m.Reports })));
 // ---- Lane F ----
 const Contests = lazy(() => import("./LearnContests.tsx").then((m) => ({ default: m.Contests })));
+const ContestPage = lazy(() => import("./LearnContests.tsx").then((m) => ({ default: m.ContestPage })));
 // ---- Lane G ----
 const Aptitude = lazy(() => import("./LearnAptitude.tsx").then((m) => ({ default: m.Aptitude })));
 const CoreCs = lazy(() => import("./LearnCoreCs.tsx").then((m) => ({ default: m.CoreCs })));
@@ -57,6 +58,7 @@ const PAGES: Readonly<Record<string, (sub: string | null) => ReactNode>> = {
   reports: (sub) => <Reports sub={sub} />,
   // ---- Lane F ----
   contests: () => <Contests />,
+  contest: (sub) => <ContestPage sub={sub} />,
   // ---- Lane G ----
   aptitude: (sub) => <Aptitude key={sub ?? ""} topic={sub} />,
   "core-cs": (sub) => <CoreCs sub={sub} />,

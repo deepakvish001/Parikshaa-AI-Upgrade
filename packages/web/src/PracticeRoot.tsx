@@ -24,7 +24,7 @@ export function PracticeRoot({ site, learnV2 }: { readonly site: string; readonl
   const [contest] = useState(() => isContestPath(site, window.location.pathname) || handOffPending(site));
   return (
     <Suspense fallback={null}>
-      {contest ? <ContestApp site={site} /> : learnV2 ? <LearnApp site={site} /> : <PracticeApp site={site} />}
+      {contest ? <ContestApp site={site} learn={learnV2} /> : learnV2 ? <LearnApp site={site} /> : <PracticeApp site={site} />}
     </Suspense>
   );
 }

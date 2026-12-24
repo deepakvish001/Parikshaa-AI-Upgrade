@@ -1,0 +1,100 @@
+import { configure, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { fakeApi, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
+import { CONTEST_LIST, CONTEST_RATING } from "./fixtures-contests.ts";
+
+/** The contests screen (TP6, lane F): one list of both kinds, the learner's rating, a run under way; off, signed out, empty, failed; axe. */
+
+// A busy machine loads the lazy pages slowly.
+configure({ asyncUtilTimeout: 5_000 });
+vi.setConfig({ testTimeout: 30_000 });
+
+const S = "/practice/demo";
+let api: FakeApi;
+const violations = async (el: Element) =>
+  (await axe.run(el, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"] }, rules: { "color-contrast": { enabled: false }, "target-size": { enabled: false } } })).violations.map((v) => v.id);
+const row = (title: string) => screen.getByRole("link", { name: title }).closest("li")!;
+
+beforeAll(() => Promise.all([import("./ContestHub.tsx"), import("../contest/ContestList.tsx"), import("../contest/ContestApp.tsx")]), 60_000);
+beforeEach(() => {
+  localStorage.clear();
+  localStorage.setItem(SESSION, "learner-token");
+  window.history.replaceState(null, "", `${S}/contests`);
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+  api = fakeApi();
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("Contests", () => {
+  it("is the proctored contests' list while its switches are off, and asks nothing of what is new", async () => {
+    api.routes[`GET ${S}/proctored-contests`] = () => ({ body: { contests: [] } });
+    renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: "Proctored contests" })).toBeInTheDocument();
+    expect(api.calls.some((c) => /contest-(list|rating)/.test(c.path))).toBe(false);
+  });
+
+  it("lists both kinds together, each with its next step, and the past ones with my place", async () => {
+    renderLearn(undefined, { features: ["contestOneList", "contestRating"] });
+    expect(await screen.findByRole("heading", { level: 1, name: "Contests" })).toBeInTheDocument();
+    expect(within(row("New Year Cup")).getByText("214 registered")).toBeInTheDocument();
+    expect(within(row("New Year Cup")).getByRole("link", { name: "Rules" })).toHaveAttribute("href", `${S}/contest/new-year-cup`);
+    expect(within(row("Weekly 14")).getByRole("link", { name: "Details" })).toHaveAttribute("href", `${S}/contests/weekly-14?learn_v2=0`);
+    await userEvent.click(screen.getByRole("radio", { name: "Past (2)" }));
+    const cup = row("December Cup");
+    expect(within(cup).getByText("+41 rating")).toBeInTheDocument();
+    expect(within(cup).getByRole("link", { name: "Practise" })).toHaveAttribute("href", `${S}/contest/december-cup/practice`);
+    expect(within(cup).getByRole("link", { name: "Result" })).toHaveAttribute("href", `${S}/contest/december-cup/result`);
+    expect(within(row("Weekly 13")).getByRole("link", { name: "Practise" })).toHaveAttribute("href", `${S}/contest/practice/weekly-13`);
+    await userEvent.click(screen.getByRole("radio", { name: "Practice" }));
+    expect(screen.queryByRole("link", { name: "December Cup" })).toBeNull();
+    expect(await violations(screen.getByRole("main"))).toEqual([]);
+  });
+
+  it("shows my rating with every contest that moved it, and asks for none signed out", async () => {
+    const { unmount } = renderLearn(undefined, { features: ["contestOneList", "contestRating"] });
+    expect(await screen.findByRole("heading", { name: "Your contest rating" })).toBeInTheDocument();
+    expect(screen.getByText("1533", { selector: ".lf-rating-n b" })).toBeInTheDocument();
+    expect(screen.getByText("67 to Expert")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Rating from 1500 to 1533 over 2 contests" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "See every contest" }));
+    expect(within(screen.getByRole("region", { name: "Every rated contest" })).getAllByRole("row").map((r) => r.textContent)).toEqual([
+      "ContestDatePlaceRatingChange",
+      "December Cup22 Dec 202612 of 1601533+41",
+      "Weekly 1313 Dec 202630 of 901492−8",
+    ]);
+    expect(await violations(screen.getByRole("main"))).toEqual([]);
+    unmount();
+    localStorage.removeItem(SESSION);
+    api.calls.length = 0;
+    renderLearn(undefined, { features: ["contestOneList", "contestRating"] });
+    expect(await screen.findByRole("link", { name: "New Year Cup" })).toBeInTheDocument();
+    expect(api.calls.some((c) => c.path.endsWith("/contest-rating"))).toBe(false);
+  });
+
+  it("says a learner has no rating yet, and draws the rating above the older list too", async () => {
+    api.routes[`GET ${S}/contest-rating`] = () => ({ body: { ...CONTEST_RATING, rating: null, title: "Unrated", best: null, contests: 0, next: null, history: [] } });
+    api.routes[`GET ${S}/proctored-contests`] = () => ({ body: { contests: [] } });
+    renderLearn(undefined, { features: ["contestRating"] });
+    expect(await screen.findByText(/You have none yet/)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Proctored contests" })).toBeInTheDocument();
+  });
+
+  it("keeps a run under way at the top, says when there is nothing, and offers another try when it fails", async () => {
+    api.routes[`GET ${S}/contest-list`] = () => ({ body: { ...CONTEST_LIST, contests: [], runs: [{ id: "r1", kind: "practice", slug: "weekly-13", title: "Weekly 13", startedAt: "2026-12-24T10:00:00.000Z", endsAt: "2026-12-24T11:30:00.000Z" }] } });
+    const { unmount } = renderLearn(undefined, { features: ["contestOneList"] });
+    expect(await screen.findByRole("link", { name: "Go on" })).toHaveAttribute("href", `${S}/contest/practice/weekly-13`);
+    expect(screen.getByText("No contest is coming up yet")).toBeInTheDocument();
+    unmount();
+    api.routes[`GET ${S}/contest-list`] = () => ({ status: 500, body: { error: "internal", message: "no" } });
+    renderLearn(undefined, { features: ["contestOneList"] });
+    const again = await screen.findByRole("button", { name: /try again/i });
+    api.routes[`GET ${S}/contest-list`] = () => ({ body: CONTEST_LIST });
+    await userEvent.click(again);
+    await waitFor(() => expect(screen.getByRole("link", { name: "New Year Cup" })).toBeInTheDocument());
+  });
+});

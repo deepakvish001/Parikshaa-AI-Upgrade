@@ -102,6 +102,7 @@ export const LEARN_FEATURE_IDS = [
   "contestRating",
   "contestVirtual",
   "contestOneList",
+  "contestShell",
   // ---- Lane G ----
   "moduleQuizzes",
   // ---- Lane H ----

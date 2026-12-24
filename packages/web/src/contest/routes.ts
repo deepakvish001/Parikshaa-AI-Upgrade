@@ -21,6 +21,7 @@ export type ContestRoute =
   | { readonly screen: "live"; readonly slug: string }
   | { readonly screen: "board"; readonly slug: string }
   | { readonly screen: "result"; readonly slug: string }
+  | { readonly screen: "after"; readonly kind: "proctored" | "practice"; readonly slug: string }
   | { readonly screen: "case"; readonly slug: string; readonly caseId: string }
   | { readonly screen: "guardian"; readonly token: string };
 
@@ -33,8 +34,15 @@ const PAGES: readonly [RegExp, (m: RegExpExecArray) => ContestRoute][] = [
   [new RegExp(`^contest/(${SLUG})/live$`), (m) => ({ screen: "live", slug: m[1]! })],
   [new RegExp(`^contest/(${SLUG})/board$`), (m) => ({ screen: "board", slug: m[1]! })],
   [new RegExp(`^contest/(${SLUG})/result$`), (m) => ({ screen: "result", slug: m[1]! })],
+  // Once it is over (TP6): its problems and editorials, and taking it again.
+  [new RegExp(`^contest/(${SLUG})/practice$`), (m) => ({ screen: "after", kind: "proctored", slug: m[1]! })],
+  // A practice contest's (0013): after a contest's own pages, whose names it cannot take.
+  [new RegExp(`^contest/practice/(${SLUG})$`), (m) => ({ screen: "after", kind: "practice", slug: m[1]! })],
   [new RegExp(`^contest/(${SLUG})/integrity/(${CASE})$`), (m) => ({ screen: "case", slug: m[1]!, caseId: m[2]! })],
 ];
+
+/** Pages drawn inside Learn's shell when the site has it so; never the check, the lobby, the contest or a guardian's page. */
+export const inShell = (route: ContestRoute | null): boolean => route !== null && ["brief", "board", "result", "after"].includes(route.screen);
 
 /** The part of an address after `/practice/<site>/`, without slashes at its ends; null off the site. */
 function restOf(site: string, pathname: string): string | null {
@@ -125,3 +133,6 @@ export function takeHandOff(site: string): { readonly session: string | null; re
   window.history.replaceState(null, "", to);
   return { session, path: to };
 }
+
+/** Set once the contest app has opened Learn's shell round a contest's page in this load (ContestApp.tsx): Learn then draws the page (ContestPage) without asking the settings again. */
+export const shell = { opened: false };

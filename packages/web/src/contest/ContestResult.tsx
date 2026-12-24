@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpen, Circle, CircleCheck, Medal, Scale, Trophy } from "lucide-react";
 import { Empty } from "@parikshaa/brand/kit";
+import { useSwitches, type Switches } from "./after-api.ts";
 import type { ContestResult as Result, IntegrityKind } from "./client.ts";
 import { contestKey, useContest } from "./context.tsx";
 import { Badge, codeOf, count, Failed, Frame, Loading } from "./parts.tsx";
@@ -96,9 +97,31 @@ function BoardLink({ slug }: { readonly slug: string }) {
   );
 }
 
+/** How this contest moved the learner's own rating (TP6), once it is rated; nothing until then, or while the rating is off. */
+function RatingChange({ slug, on }: { readonly slug: string; readonly on: Switches }) {
+  const { site, practice, token } = useContest();
+  const query = useQuery({
+    queryKey: contestKey(site, "rating", token),
+    queryFn: () => practice.request<{ readonly history: readonly { readonly kind: string; readonly slug: string; readonly before: number; readonly after: number }[] }>("/contest-rating"),
+    enabled: on.contestRating,
+    staleTime: 60_000,
+  });
+  const change = query.data?.history.find((h) => h.kind === "proctored" && h.slug === slug);
+  if (change === undefined) return null;
+  const by = change.after - change.before;
+  return (
+    <div>
+      <span className="ct-small ct-muted">Rating</span>
+      <b className="ct-display">{change.after}</b>
+      <span className={`ct-small ${by < 0 ? "ct-t-red" : "ct-t-tick"}`}>{by < 0 ? `−${-by}` : `+${by}`}</span>
+    </div>
+  );
+}
+
 function ResultBody({ result }: { readonly result: Result }) {
   const { site, href, follow } = useContest();
   const icpc = result.penalty !== null;
+  const switches = useSwitches();
   return (
     <div className="ct-page">
       <section className="ct-result-hero" aria-labelledby="ct-result-h">
@@ -121,10 +144,16 @@ function ResultBody({ result }: { readonly result: Result }) {
               <b className="ct-display">{icpc ? `${result.solved} / ${result.problems.length}` : count(result.score ?? 0)}</b>
               {icpc ? <span className="ct-small ct-muted">penalty {result.penalty} min</span> : null}
             </div>
+            {result.rated && !result.provisional ? <RatingChange slug={result.slug} on={switches} /> : null}
           </div>
           {result.provisional ? <p className="ct-muted">Provisional: the organisers review the contest before results are final, so the rank may still change.</p> : null}
           <div className="ct-actions-row">
             <BoardLink slug={result.slug} />
+            {switches.contestVirtual && !result.provisional ? (
+              <a className="ct-btn" href={href(`contest/${result.slug}/practice`)} onClick={follow(`contest/${result.slug}/practice`)}>
+                Practise this contest
+              </a>
+            ) : null}
           </div>
         </div>
         {result.provisional ? (

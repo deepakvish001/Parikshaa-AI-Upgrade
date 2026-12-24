@@ -33,6 +33,8 @@ export interface ContestScope {
   follow(path: string): (event: ReactMouseEvent<HTMLAnchorElement>) => void;
   readonly theme: "dark" | "light";
   setTheme(theme: "dark" | "light"): void;
+  /** Drawn inside Learn's shell: no frame of its own (parts.tsx Frame). */
+  readonly embedded: boolean;
 }
 
 const Scope = createContext<ContestScope | null>(null);
@@ -72,7 +74,7 @@ function useAddress(): { readonly pathname: string; readonly search: string } {
   return address;
 }
 
-export function ContestProvider({ site, baseUrl = "/api", embedded = false, children }: { readonly site: string; readonly baseUrl?: string; readonly embedded?: boolean; readonly children: ReactNode }) {
+export function ContestProvider({ site, baseUrl = "/api", embedded = false, onGo, children }: { readonly site: string; readonly baseUrl?: string; readonly embedded?: boolean; /** Inside Learn's shell: go to one of the pages the shell draws; false for any other, which a load opens. */ readonly onGo?: (path: string, replace: boolean) => boolean; readonly children: ReactNode }) {
   const queryClient = useQueryClient();
   const [token, setToken] = useState<string | null>(() => {
     // Google's sign-in, come back to the site's root for us (routes.ts): keep it as the practice site does.
@@ -102,10 +104,12 @@ export function ContestProvider({ site, baseUrl = "/api", embedded = false, chil
   const signIn = useCallback(
     (next: string) => {
       saveToken(site, next);
+      // Learn's shell read its session when it opened: a load gives it this one.
+      if (embedded) return window.location.reload();
       setToken(next);
       void queryClient.invalidateQueries({ queryKey: ["contest", site] });
     },
-    [queryClient, site],
+    [queryClient, site, embedded],
   );
   const signOut = useCallback(() => {
     saveToken(site, null);
@@ -120,6 +124,7 @@ export function ContestProvider({ site, baseUrl = "/api", embedded = false, chil
       // Inside Learn's shell (the list, §8.4 #1) the contest app is not mounted: PracticeRoot chose Learn at load, and
       // only a load of the contest's address brings the contest app.
       if (embedded) {
+        if (onGo?.(path, options.replace === true) === true) return;
         if (options.replace === true) window.location.replace(to);
         else window.location.assign(to);
         return;
@@ -129,7 +134,7 @@ export function ContestProvider({ site, baseUrl = "/api", embedded = false, chil
       window.dispatchEvent(new Event("parikshaa:contest-navigate"));
       window.scrollTo?.(0, 0);
     },
-    [site, embedded],
+    [site, embedded, onGo],
   );
 
   const value = useMemo<ContestScope>(() => {
@@ -149,15 +154,20 @@ export function ContestProvider({ site, baseUrl = "/api", embedded = false, chil
       navigate,
       href: (path) => contestHref(site, path),
       follow: (path) => (event) => {
-        // Embedded, the link's own load opens the contest app (navigate above).
-        if (embedded || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        // Embedded, the link's own load opens the contest app (navigate above), but for a page the shell draws.
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (embedded) {
+          if (onGo?.(path, false) === true) event.preventDefault();
+          return;
+        }
         event.preventDefault();
         navigate(path);
       },
       theme,
       setTheme,
+      embedded,
     };
-  }, [site, baseUrl, token, signIn, signOut, pathname, search, navigate, theme, setTheme, embedded]);
+  }, [site, baseUrl, token, signIn, signOut, pathname, search, navigate, theme, setTheme, embedded, onGo]);
   return <Scope.Provider value={value}>{children}</Scope.Provider>;
 }
 
