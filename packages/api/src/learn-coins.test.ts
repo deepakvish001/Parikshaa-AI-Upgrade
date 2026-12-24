@@ -94,7 +94,7 @@ describe("a question's coins", () => {
     expect(done.result.items.map((i: { key: string }) => i.key)).toEqual(["1", "1"]);
     expect(await send(asha, second.slug, "1")).toMatchObject({ status: "passed", reward: { coins: 0, reasons: [] } });
     // What was shown is the learner's own data: in their download, and gone with the account.
-    expect((await ok("GET", asha.token, `${S}/account/export`)).answersShown.map((a: { problem: string }) => a.problem).sort()).toEqual([first.slug, second.slug].sort());
+    expect((await ok("GET", asha.token, `${S}/account/export`)).more.answersShown.map((a: { problem: string }) => a.problem).sort()).toEqual([first.slug, second.slug].sort());
     await ok("DELETE", asha.token, `${S}/me`, { password: PASSWORD });
     expect(await admin(`SELECT count(*)::int AS n FROM learn_answers_shown`)).toEqual([{ n: 0 }]);
   });
