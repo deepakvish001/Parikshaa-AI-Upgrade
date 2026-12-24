@@ -1,0 +1,777 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "live-scores-that-go-stale",
+  "version": 1,
+  "title": "Live scores that go stale",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "design",
+      "hashing",
+      "linked-list"
+    ],
+    "patterns": [
+      "hash-map-plus-list",
+      "doubly-linked-list",
+      "expiry-queue"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a sports league app whose saved scores expire, with our own numbers and tests; a fixed size store with a lifetime for each entry is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The data structure design round",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `capacity`, `life` and `q`. Each of the next `q` lines is one operation: `S t match score` (save), `R t match` (read) or `C t` (alive). The values of `t` never decrease from line to line.",
+  "output_format": "For every `R` and `C` line, print what the method returns, one per line.",
+  "constraints": "- `1 ≤ capacity ≤ 10^5`\n- `1 ≤ life ≤ 10^6`\n- `1 ≤ q ≤ 4·10^4`\n- `0 ≤ t ≤ 10^6`, never decreasing\n- `1 ≤ match ≤ 10^5`\n- `0 ≤ score ≤ 1000`\n- There is at least one `R` or `C` line",
+  "constraints_structured": [
+    {
+      "name": "capacity",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "life",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "match",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "score",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Cannot happen: there is at least one `R` or `C` line.",
+    "no_answer": "read returns -1 for a match that was never saved, was removed, or is stale."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stale-one-second-late.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a score that is stale exactly at time t, although it is stale from t + life on."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stale-only-when-asked.py"
+      },
+      "expect": "WA",
+      "why": "Removes a stale score only when that match is read, so stale scores still take up places and are counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-a-list.py"
+      },
+      "expect": "TLE",
+      "why": "Walks the whole list on every call to find stale scores and the match."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 10 8\nS 0 1 50\nS 2 2 60\nR 5 1\nS 6 3 70\nR 7 2\nC 10\nR 10 1\nC 16\n",
+          "expected": "50\n-1\n1\n-1\n0\n",
+          "explanation": "At time 6 the app is full, and match 2 is the longest unused, so it goes. At time 10 match 1 is stale, and at time 16 match 3 is stale too."
+        },
+        {
+          "input": "2 5 6\nS 1 7 10\nS 2 8 20\nR 3 7\nS 6 9 30\nR 6 8\nC 6\n",
+          "expected": "10\n20\n2\n",
+          "explanation": "At time 6 match 7 is stale, although it was read recently. It leaves first, so there is room for match 9 and match 8 stays."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\nC 0\n",
+          "note": "nothing stored"
+        },
+        {
+          "input": "1 1 1\nR 0 1\n",
+          "note": "read a missing match"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 3\nS 5 1 9\nR 5 1\nR 6 1\n",
+          "note": "a life of one second"
+        },
+        {
+          "input": "100000 1000000 3\nS 1000000 100000 1000\nR 1000000 100000\nC 1000000\n",
+          "note": "largest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 5 4\nS 0 1 4\nR 4 1\nR 5 1\nC 5\n",
+          "note": "reading does not make the life longer"
+        },
+        {
+          "input": "2 5 5\nS 0 1 4\nS 4 1 6\nR 5 1\nR 8 1\nR 9 1\n",
+          "note": "saving again starts the life again"
+        },
+        {
+          "input": "2 4 6\nS 0 1 1\nS 3 2 2\nR 3 1\nS 4 3 3\nR 4 2\nC 4\n",
+          "note": "stale scores leave before a full app removes anything"
+        },
+        {
+          "input": "2 100 6\nS 0 1 1\nS 0 2 2\nS 1 1 3\nR 2 2\nR 2 1\nC 2\n",
+          "note": "saving a stored match on a full app removes nothing"
+        },
+        {
+          "input": "1 10 6\nS 0 1 1\nS 1 2 2\nS 2 1 3\nR 11 1\nR 11 2\nR 12 1\n",
+          "note": "a removed match is saved again"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 5\nS 0 1 1\nC 2\nR 2 1\nC 3\nR 3 1\n",
+          "note": "every answer is zero or missing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "rand",
+          1,
+          3,
+          14,
+          2,
+          1
+        ],
+        [
+          2,
+          "rand",
+          2,
+          4,
+          18,
+          4,
+          1
+        ],
+        [
+          3,
+          "rand",
+          2,
+          5,
+          25,
+          4,
+          2
+        ],
+        [
+          4,
+          "rand",
+          3,
+          6,
+          25,
+          5,
+          2
+        ],
+        [
+          5,
+          "rand",
+          3,
+          10,
+          35,
+          5,
+          2
+        ],
+        [
+          6,
+          "rand",
+          4,
+          8,
+          35,
+          6,
+          1
+        ],
+        [
+          7,
+          "rand",
+          5,
+          20,
+          45,
+          8,
+          2
+        ],
+        [
+          8,
+          "rand",
+          2,
+          100,
+          45,
+          4,
+          1
+        ],
+        [
+          9,
+          "rand",
+          8,
+          7,
+          60,
+          10,
+          1
+        ],
+        [
+          10,
+          "rand",
+          10,
+          15,
+          60,
+          12,
+          2
+        ],
+        [
+          11,
+          "rand",
+          1,
+          2,
+          30,
+          2,
+          1
+        ],
+        [
+          12,
+          "rand",
+          6,
+          30,
+          50,
+          9,
+          3
+        ],
+        [
+          13,
+          "rand",
+          4,
+          5,
+          45,
+          5,
+          0
+        ],
+        [
+          14,
+          "rand",
+          7,
+          9,
+          55,
+          9,
+          1
+        ],
+        [
+          15,
+          "rand",
+          20,
+          25,
+          60,
+          15,
+          2
+        ],
+        [
+          16,
+          "rand",
+          2,
+          3,
+          40,
+          3,
+          1
+        ],
+        [
+          17,
+          "rand",
+          3,
+          4,
+          40,
+          4,
+          1
+        ],
+        [
+          18,
+          "rand",
+          5,
+          6,
+          50,
+          7,
+          1
+        ],
+        [
+          19,
+          "rand",
+          4,
+          12,
+          50,
+          6,
+          2
+        ],
+        [
+          20,
+          "rand",
+          2,
+          8,
+          30,
+          3,
+          3
+        ],
+        [
+          21,
+          "rand",
+          6,
+          5,
+          50,
+          8,
+          1
+        ],
+        [
+          22,
+          "rand",
+          3,
+          3,
+          40,
+          6,
+          0
+        ],
+        [
+          23,
+          "rand",
+          5,
+          50,
+          60,
+          8,
+          5
+        ],
+        [
+          24,
+          "rand",
+          1,
+          4,
+          40,
+          3,
+          1
+        ],
+        [
+          25,
+          "rand",
+          10,
+          4,
+          60,
+          10,
+          1
+        ],
+        [
+          26,
+          "rand",
+          4,
+          40,
+          60,
+          7,
+          4
+        ],
+        [
+          27,
+          "rand",
+          3,
+          7,
+          60,
+          5,
+          2
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "rand",
+          100,
+          500,
+          40000,
+          300,
+          3
+        ],
+        [
+          52,
+          "rand",
+          20000,
+          1000000,
+          40000,
+          40000,
+          20
+        ],
+        [
+          53,
+          "rand",
+          50,
+          100,
+          40000,
+          80,
+          2
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          61,
+          "anti"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There are two different orders here: who was used longest ago, and who goes stale first.",
+    "Every score lives equally long, so the one saved earliest goes stale earliest. A second chain in save order shows it.",
+    "Keep a map and two chains. Before each call, pop stale scores from the front of the save chain; on a full store, pop from the use chain. Remove from both each time."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · capacity)",
+      "space": "O(capacity)",
+      "summary": "Keep a list in order of use. On each call walk the whole list to throw out stale scores, then search it for the match."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "One chain keeps the order of use and another the order of saving. Stale scores sit at the front of the second, so each is removed once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "live-scores-that-go-stale-run",
+      "kind": "dry-run",
+      "alt": "The first sample. One score is removed because the app is full, and the others go stale with time.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "used",
+          "ends",
+          "match",
+          "t",
+          "number"
+        ],
+        "steps": {
+          "save": {
+            "caption": "At time {t} match {match} is saved.",
+            "focus": {
+              "layer": "used",
+              "at": "match"
+            }
+          },
+          "read": {
+            "caption": "At time {t} match {match} is read, so it is now the freshest in use.",
+            "focus": {
+              "layer": "used",
+              "at": "match"
+            }
+          },
+          "alive": {
+            "caption": "At time {t} the stored scores are {number}.",
+            "focus": {
+              "layer": "used",
+              "at": "t"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "used",
+            "layer": "map",
+            "label": "score of each match, longest unused first",
+            "value": "used"
+          },
+          {
+            "id": "ends",
+            "layer": "map",
+            "label": "time each score goes stale, in order of saving",
+            "value": "ends"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "match",
+              "t"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Entries have the same lifetime and the store has a size limit. How do you get O(1)?",
+    "back": "Two orders: one by last use, one by last save. Equal lifetimes mean the save order is the expiry order, so stale entries are at its front."
+  },
+  "related": [
+    "billing-machine-price-memory",
+    "hospital-desk-and-cupboard-files",
+    "anagram-window-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Live scores jo purane ho jaate hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `capacity`, `life` aur `q` hain. Agli `q` lines me har line ek operation hai: `S t match score` (save), `R t match` (read) ya `C t` (alive). Line dar line `t` kabhi ghatta nahi.",
+      "output_format": "Har `R` aur `C` line ke liye method ka jawab print karo, ek line me ek.",
+      "constraints": "- `1 ≤ capacity ≤ 10^5`\n- `1 ≤ life ≤ 10^6`\n- `1 ≤ q ≤ 4·10^4`\n- `0 ≤ t ≤ 10^6`, kabhi ghatta nahi\n- `1 ≤ match ≤ 10^5`\n- `0 ≤ score ≤ 1000`\n- Kam se kam ek `R` ya `C` line hai",
+      "statement_rules": {
+        "output_when_empty": "Aisa ho nahi sakta: kam se kam ek `R` ya `C` line hai.",
+        "no_answer": "Jo match kabhi save nahi hua, hat gaya, ya stale hai, uske liye read -1 lautata hai."
+      },
+      "hints": [
+        "Yahan do alag kram hain: kaun sabse der se use nahi hua, aur kaun sabse pehle stale hoga.",
+        "Har score ki life barabar hai, to jo sabse pehle save hua wahi sabse pehle stale hoga. Save ke kram wali doosri chain ye dikhati hai.",
+        "Ek map aur do chains rakho. Har call se pehle save wali chain ke aage se stale scores nikalo; store bhara ho to use wali chain se nikalo. Har baar dono se hatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Use ke kram me ek list rakho. Har call par poori list chal kar stale scores phenko, phir match dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek chain use ka kram rakhti hai aur doosri save ka. Stale scores doosri ke aage hote hain, to har ek ek hi baar hatta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Time 6 par app bhara hai aur match 2 sabse der se unused hai, to wo hatta hai. Time 10 par match 1 stale hai, aur time 16 par match 3 bhi."
+            },
+            {
+              "explanation": "Time 6 par match 7 stale hai, chahe wo abhi padha gaya tha. Wahi pehle hatta hai, to match 9 ki jagah ban jaati hai aur match 8 rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "live-scores-that-go-stale-run",
+          "alt": "Pehla sample. Ek score app bharne se hatta hai, baaki time ke saath stale hote hain.",
+          "data": {
+            "steps": {
+              "save": {
+                "caption": "Time {t} par match {match} save hua."
+              },
+              "read": {
+                "caption": "Time {t} par match {match} padha gaya, to use me ab wo sabse taaza hai."
+              },
+              "alive": {
+                "caption": "Time {t} par {number} scores rakhe hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sab entries ki life barabar hai aur store ki size limit hai. O(1) kaise?",
+        "back": "Do kram: aakhri use ka aur aakhri save ka. Life barabar hai to save ka kram hi expiry ka kram hai, stale entries uske aage hoti hain."
+      }
+    }
+  }
+}
