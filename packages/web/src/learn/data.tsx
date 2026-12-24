@@ -53,6 +53,7 @@ import {
   type VisualDoc,
 } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
+import { leaveDesks } from "./ide-desk.ts";
 import { LANE_ROUTE, screenById } from "./screens.ts";
 import { chooseTextLang, primeReadingOn, readingOn, setReadingOn, TEXT_MISSED, textChoice, useTextLang, type TextLang } from "./text-lang.ts";
 import { AI, D } from "./text.ts";
@@ -195,6 +196,7 @@ export function LearnDataProvider({ site, baseUrl = "/api", children }: { readon
   const signOut = useCallback(async () => {
     await client.signOut().catch(() => undefined);
     forget();
+    leaveDesks(site);
     // Everything the learner read goes, but not the site's Learn settings, which are the same for everyone.
     queryClient.removeQueries({ queryKey: ["practice", site], predicate: (query) => query.queryKey[2] !== "learn-config" });
   }, [client, forget, queryClient, site]);
@@ -354,7 +356,7 @@ interface Shown<T> {
  * copy is still kept, and a line above the page says so. Without it the page would lose what it showed, and what
  * the learner had picked on it, to a Failed screen with no switch on it. A first read that fails fails as before.
  */
-function useReading<T>(parts: readonly unknown[], read: (client: PracticeClient, reading: ReadingOptions) => Promise<T>, options: { readonly session?: boolean; readonly enabled?: boolean }): UseQueryResult<T> {
+export function useReading<T>(parts: readonly unknown[], read: (client: PracticeClient, reading: ReadingOptions) => Promise<T>, options: { readonly session?: boolean; readonly enabled?: boolean }): UseQueryResult<T> {
   const { t, notify } = useLearn();
   const { token } = useLearnData();
   const { textLang } = useTextLang();

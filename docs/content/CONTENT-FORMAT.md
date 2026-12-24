@@ -832,3 +832,33 @@ an item whose picture was taken down (M2b) or left the library since its check, 
 | Checkpoints | ≤ 60 a track; 2–10 sets of 1–60 slugs; `minutes` 5–600; `pass_percent` 1–100 | bundle schema |
 | Languages | `c` (gcc C17), `cpp` (g++ C++17), `java` (class `Main`), `python` (3), `javascript` (Node), `sql` (SQLite 3) | `packages/runner/src/languages.ts` |
 | Text languages | `en`, `hi-Latn` | `packages/core/src/text-language.ts` |
+
+## 14. Aptitude topics, sets, mocks and lesson quizzes (`practice-tools@1`)
+
+A file of its own, not an item of a bundle: Console → Content → Aptitude and quizzes → Bring in a file. Schema:
+`docs/content/practice-tools/practice-tools.schema.json`; sample: `content/practice-tools/percentages.json`. Check one
+offline with `npm run build && node scripts/practice-tools-validate.mjs <file>`.
+
+- **Questions first.** `questions` name `mcq@1` items already on the site by `slug` (a bare slug is 1 mark, nothing off
+  for a wrong answer; or `{"slug", "marks": 1–10, "negative": 0–marks}`). Upload them as a bundle before this file. A
+  code problem cannot be in a set. A question kept hidden on the site may be in a mock: learners meet it there first.
+- **Topic**: `slug`, `section` (one of the site's: `quantitative`, `logical`, `verbal` unless staff changed them),
+  `text` in `textLanguage` (`en` by default) and, if written, `otherText` in the other language. Each has `title`,
+  `summary`, `theory` and `cheat`.
+- **Theory** is Markdown (section 2's), with maths between `$…$`, or `$$…$$` on lines of its own; `\$` is a dollar. The
+  maths understood: `\frac`, `\sqrt[n]`, `^`, `_`, `\left( \right)`, `\text`, `\bar`, `\binom`, `\sum`, `\times \div \pm
+  \le \ge \ne \approx \infty \therefore`, Greek letters. Anything else is shown as written.
+- **Cheat sheet**: parts in order, each `{"type", "title", …}`: `table` (`columns`, `rows` of the same length), `list`
+  (`items`), `faq` (`items` of `{"q", "a"}`), `text` (Markdown). Maths works in all of them.
+- **Sets** 1–4 and **mocks** 1–2 of a topic: `number`, `minutes` (1–240, always timed), `questions` (1–60), and if
+  wanted `title`, `summary`, `hinglish`, `passPercent`, `shuffle`, `instructions` (else the site's).
+- **Quizzes**: `kind` `module_quiz` or `topic_quiz`, `afterLesson` (the lesson's slug: a module's last one for a module
+  quiz), `title`, `questions`; `minutes` may be left out for no limit.
+- What is new comes in hidden, for staff to look at and show. What is there already (a topic by `slug`, a set by its
+  number, a quiz by its lesson and kind) is changed where it stands, and stays shown or hidden as it was.
+  Changing what learners see needs the right to publish; the check says so before anything is written.
+- **A language left out stays.** Without `otherText` (a set: without `hinglish`), what the site has in the other
+  language is kept, and so is the topic's video without `videoUrl` (`""` takes it away). Everything else of a topic, set
+  or quiz in the file becomes as the file says. To take a language away, use the console's editor.
+- **All or nothing.** A file is written whole; if one part is refused, nothing of it is.
+- `questions` and `misses` cannot be a topic's `slug`: Learn has pages at those addresses.

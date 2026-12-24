@@ -201,6 +201,15 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "learn.outage_deleted": "deleted a status notice",
   // ---- Lane F ----
   // ---- Lane G ----
+  "learn.tools_settings_saved": "changed what aptitude, the code editor and core CS say and offer",
+  "learn.aptitude_topic_created": "wrote an aptitude topic",
+  "learn.aptitude_topic_saved": "changed an aptitude topic",
+  "learn.aptitude_topics_ordered": "reordered the aptitude topics",
+  "learn.aptitude_topic_deleted": "deleted an aptitude topic",
+  "learn.set_created": "made a practice set, mock or quiz",
+  "learn.set_saved": "changed a practice set, mock or quiz",
+  "learn.set_deleted": "deleted a practice set, mock or quiz",
+  "learn.tools_imported": "brought in a file of aptitude topics, sets and quizzes",
   // ---- Lane H ----
   "learn.public_page_saved": "saved the draft of an outside page",
   "learn.public_page_published": "published an outside page",
