@@ -264,7 +264,7 @@ function Write({
                   return (
                     <button key={c.id} type="button" id={`${id}-${c.id}`} className={c.value === null ? "pa-chip" : "pa-chip pa-on"} aria-haspopup="dialog" aria-expanded={open === c.id} aria-label={c.value === null ? c.label : `${c.label}: ${c.value}`} onClick={() => setOpen(open === c.id ? null : c.id)}>
                       <Mark aria-hidden="true" />
-                      {c.value ?? CHIP_WORD[c.id]}
+                      <span>{c.value ?? CHIP_WORD[c.id]}</span>
                       <Down className="pa-down" aria-hidden="true" />
                     </button>
                   );
