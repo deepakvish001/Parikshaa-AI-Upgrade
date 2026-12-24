@@ -1,0 +1,561 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "board-squares-change-your-moves",
+  "version": 1,
+  "title": "The board changes how you move",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1710,
+  "tags": {
+    "topics": [
+      "graphs",
+      "bfs",
+      "matrix"
+    ],
+    "patterns": [
+      "state-graph-bfs",
+      "grid-bfs"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own board game where marked squares change the way the token moves, with our own numbers and tests; searching over pairs of square and move style is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Shortest paths, DSU and MST",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `r` and `c`. Each of the next `r` lines has `c` characters: one row of the board.",
+  "output_format": "Print one integer: the fewest moves, or `-1`.",
+  "constraints": "- `1 ≤ r, c ≤ 200`\n- the board has only `.`, `#`, `W`, `D`, `H`, `S`, `T`\n- exactly one `S` and exactly one `T`",
+  "constraints_structured": [
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the token can never land on T, print -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-visit-per-square.cpp"
+      },
+      "expect": "WA",
+      "why": "Never comes to a square twice, even when the second visit has a different style."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-horse-cannot-jump.py"
+      },
+      "expect": "WA",
+      "why": "Lets the horse move only when the square next to it on the long side is free."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sweep-until-nothing-changes.py"
+      },
+      "expect": "TLE",
+      "why": "Sweeps the whole board again and again instead of using a queue."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3\nSH.\n...\n..T\n",
+          "expected": "2\n",
+          "explanation": "Step right onto H. Now you move like a horse: 2 down and 1 right lands on T."
+        },
+        {
+          "input": "1 4\nSD.T\n",
+          "expected": "-1\n",
+          "explanation": "The first step lands on D. A diagonal move from a single row leaves the board."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\nST\n",
+          "note": "S next to T"
+        },
+        {
+          "input": "1 3\nS#T\n",
+          "note": "a wall between"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\nS\n.\n.\nT\n",
+          "note": "one column"
+        },
+        {
+          "input": "2 2\nSD\nT.\n",
+          "note": "smallest two by two, diagonal mark"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 5\nS.H..\nD...T\n",
+          "note": "must come back to a square with another style"
+        },
+        {
+          "input": "3 4\nSH#.\n###.\n..T.\n",
+          "note": "a wall that only the horse jumps over"
+        },
+        {
+          "input": "3 3\nSD.\n...\n..T\n",
+          "note": "avoid a mark that traps you"
+        },
+        {
+          "input": "3 4\nSH..\n....\n..WT\n",
+          "note": "a W mark gives the straight steps back"
+        },
+        {
+          "input": "3 3\nS..\nD..\n.T.\n",
+          "note": "diagonal only reaches one colour"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\nS....\n####.\n.....\n.####\n....T\n",
+          "note": "a long corridor"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          "random"
+        ],
+        [
+          2,
+          3,
+          3,
+          "marks"
+        ],
+        [
+          3,
+          3,
+          4,
+          "random"
+        ],
+        [
+          4,
+          4,
+          4,
+          "marks"
+        ],
+        [
+          5,
+          4,
+          5,
+          "random"
+        ],
+        [
+          6,
+          5,
+          5,
+          "marks"
+        ],
+        [
+          7,
+          5,
+          6,
+          "random"
+        ],
+        [
+          8,
+          6,
+          6,
+          "marks"
+        ],
+        [
+          9,
+          4,
+          8,
+          "random"
+        ],
+        [
+          10,
+          7,
+          7,
+          "marks"
+        ],
+        [
+          11,
+          8,
+          8,
+          "random"
+        ],
+        [
+          12,
+          8,
+          9,
+          "marks"
+        ],
+        [
+          13,
+          10,
+          10,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          200,
+          "random"
+        ],
+        [
+          22,
+          200,
+          200,
+          "marks"
+        ],
+        [
+          23,
+          200,
+          200,
+          "marks"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          199,
+          200,
+          "snake"
+        ],
+        [
+          32,
+          200,
+          200,
+          "snake"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Standing on one square with style D is not the same as standing there with style H.",
+    "Make a node from the square and the style. There are at most 3 nodes a square.",
+    "Breadth-first search from (S, W). The style of the next node comes from the letter of the square you land on."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((r · c)^2)",
+      "space": "O(r · c)",
+      "summary": "Sweep the whole board again and again, improving each (square, style) until nothing changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r · c)",
+      "space": "O(r · c)",
+      "summary": "Breadth-first search over (square, style); the first time T is taken from the queue gives the answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "board-squares-change-your-move-run",
+      "kind": "dry-run",
+      "alt": "The first sample. One step right lands on H, and one horse jump reaches T.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "grid",
+          "c",
+          "x",
+          "y",
+          "now",
+          "state",
+          "nxt",
+          "d"
+        ],
+        "steps": {
+          "move": {
+            "caption": "Land on row {nxt // 3 // c}, column {nxt // 3 % c} with style number {nxt % 3} after {d[nxt]} moves.",
+            "focus": {
+              "layer": "d",
+              "at": "nxt"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: take the H mark and jump to T."
+        },
+        "view": [
+          {
+            "id": "d",
+            "layer": "array",
+            "label": "moves to each (square, style)",
+            "value": "d"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "state",
+              "nxt"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Squares change how your token moves. What is the BFS node?",
+    "back": "(square, style). Moves come from the style; the next style comes from the square you land on."
+  },
+  "related": [
+    "delivery-van-avoids-right-turns",
+    "temple-gate-opens-every-kth-hour",
+    "art-kinds-before-the-exit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Board badalta hai tumhari chaal",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `r` aur `c` hain. Agli `r` lines me har ek me `c` characters hain: board ki ek row.",
+      "output_format": "Ek integer print karo: sabse kam moves, ya `-1`.",
+      "constraints": "- `1 ≤ r, c ≤ 200`\n- the board has only `.`, `#`, `W`, `D`, `H`, `S`, `T`\n- exactly one `S` and exactly one `T`",
+      "statement_rules": {
+        "output_when_empty": "Agar token T par kabhi utar hi nahi sakta, to -1 print karo."
+      },
+      "hints": [
+        "Ek square par D style ke saath khade hona aur H style ke saath khade hona alag baat hai.",
+        "Square aur style milakar ek node banao. Har square par zyada se zyada 3 nodes hain.",
+        "(S, W) se breadth-first search. Agle node ka style us square ke letter se aata hai jis par utre."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poore board par baar baar chalo aur har (square, style) ko sudhaaro jab tak kuch na badle."
+        },
+        {
+          "name": "optimal",
+          "summary": "(Square, style) par breadth-first search; queue se pehli baar T nikalte hi jawab mil jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Right step karke H par jao. Ab ghode jaisa chalte ho: 2 neeche aur 1 right se T."
+            },
+            {
+              "explanation": "Pehla step D par le jaata hai. Ek hi row me tirchhi chaal board se bahar jaati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "board-squares-change-your-move-run",
+          "alt": "Pehla sample. Ek step right se H par pahunchte hain, aur ghode ki ek chhalang se T par.",
+          "data": {
+            "steps": {
+              "move": {
+                "caption": "Row {nxt // 3 // c}, column {nxt // 3 % c} par style number {nxt % 3} ke saath utre, {d[nxt]} moves ke baad."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: H mark lo aur T par kood jao."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Squares tumhare token ki chaal badalte hain. BFS ka node kya hoga?",
+        "back": "(square, style). Moves style se aate hain; agla style us square se aata hai jis par utre."
+      }
+    }
+  }
+}
