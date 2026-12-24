@@ -52,6 +52,12 @@ const readingQuery = z.object({ textLang: textLang.optional() });
 const pageQuery = readingQuery.extend({ embeds: embedsQuery });
 
 const learnerView = z.object({ id: z.string(), name: z.string(), email: z.string(), emailVerified: z.boolean() });
+const meView = learnerView.extend({
+  news: z
+    .object({ reports: z.number().describe("My reports with a reply or a new status not opened yet."), posts: z.number().describe("Discussions I wrote in, with replies by others I have not read.") })
+    .nullable()
+    .describe("What is new for me. A part of Learn that is off counts 0; null when it could not be counted."),
+});
 const session = z.object({ token: z.string(), expiresAt: z.string(), learner: learnerView });
 const siteView = z.object({ slug: z.string(), title: z.string(), welcome: z.string().describe("Markdown.") });
 const status = z.enum(["solved", "attempted"]).nullable();
@@ -369,11 +375,11 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
     return reply.send({ ok: true });
   });
 
-  routes.get("/practice/:site/me", { schema: { tags: PRACTICE, summary: "Who is signed in", security: LEARNER, params: siteParams, response: { 200: learnerView, ...refusals } } }, async (request, reply) => {
+  routes.get("/practice/:site/me", { schema: { tags: PRACTICE, summary: "Who is signed in, and how much is new for them", security: LEARNER, params: siteParams, response: { 200: meView, ...refusals } } }, async (request, reply) => {
     const site = await siteOf(request);
     const learner = await learnerOf(site, request, reply);
     if (learner === null) return;
-    return reply.send({ id: learner.id, name: learner.name, email: learner.email, emailVerified: learner.emailVerified });
+    return reply.send({ id: learner.id, name: learner.name, email: learner.email, emailVerified: learner.emailVerified, news: await practice.news(learner) });
   });
 
   routes.delete(

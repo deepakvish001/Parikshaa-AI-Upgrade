@@ -450,6 +450,8 @@ export function assemble(o: AssembleOptions): {
     sql: o.sql, practice, prep: prepService, plus: prepPlus, community: prepCommunity, service, identity, contests,
     settings: (orgId) => learnSettings.config(orgId), secret: o.secret, publicUrl: o.publicUrl, now: () => Date.now(), warn: (line) => app.log.warn(line),
   });
+  learnLanes.notices.useSenders({ mailer: o.mailer ?? null, push: (o.push ?? null) === null ? null : (learner, message) => prepEngage.notify(learner, message) });
+  prepEngage.useNotices(learnLanes.notices);
   const app = buildServer({
     service,
     invitations,
@@ -549,7 +551,7 @@ export function assemble(o: AssembleOptions): {
           : item.purpose === "pilot_report"
             ? (dailyReport?.mail(item) ?? Promise.resolve({ skip: "No pilot report address" }))
             : onboarding.mail(item),
-      learner_email: (item) => (item.purpose === "reminder" ? prepEngage.reminderMail(item) : item.purpose === "plan_late" ? prepEngage.lateMail(item) : practiceIdentity.verificationMail(item)),
+      learner_email: (item) => (item.purpose === "reminder" ? prepEngage.reminderMail(item) : item.purpose === "plan_late" ? prepEngage.lateMail(item) : item.purpose === "learn_notice" ? learnLanes.notices.deliver(item) : practiceIdentity.verificationMail(item)),
       student: (item) => studentMessages.deliver(item), interview: (item) => (item.purpose.startsWith("ai_") ? aiInterviews.deliver(item) : interviews.deliver(item)),
       hire: (item) => hireMessages.deliver(item) },
   });

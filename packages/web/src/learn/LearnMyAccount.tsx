@@ -7,12 +7,13 @@ import { ApiError } from "../api.ts";
 import { Chevron, Coins, Dated, Download, Info, Monitor, Sliders, Switch, User } from "./account-parts.tsx";
 import { AccountApi, useOverview, usePreferences, useSessions, type SavedPreferences, type Sessions } from "./api-account.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, knownLearner, learnKey, Loading, Offline, SignedOut, useAiSoon, useCredits, useLearnData, useLearnQuery, useOnline, usePlus, useSettings, waitingForNetwork } from "./data.tsx";
+import { Failed, knownLearner, learnKey, Loading, Offline, SignedOut, useAiSoon, useCredits, useLearnData, useLearnQuery, useMe, useOnline, usePlus, useSettings, waitingForNetwork } from "./data.tsx";
 import { applyPreferences, deviceSettings } from "./device-prefs.ts";
 import { FONT_SIZES, TAB_SIZES } from "./editor-sizes.ts";
 import { leaveDevice } from "./ide-desk.ts";
 import { Lock, type LearnIcon } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
+import { NoticeSwitches, PushSwitch, type Choice } from "./notice-settings.tsx";
 import { screenOn } from "./screen-on.ts";
 import { useSignOut } from "./sign-out.tsx";
 import { D, fill, pick } from "./text.ts";
@@ -24,7 +25,7 @@ import "./learn-help.css";
  *
  * - Overview: who you are, your plan, your purchases (only when there are some), and the danger zone apart.
  * - Preferences: saved with the account as each is changed, so every device follows them (prefs-sync.tsx); the daily
- *   reminder is the practice site's own.
+ *   reminder is the practice site's own, and beside it is what else the learner is told of (notice-settings.tsx).
  * - Devices: where you are signed in, each ended from here, and the password. The sign-in history shows only while the
  *   site keeps one: a browser and a system, a time and whether it was this network; never a place or an address.
  * - Privacy and data: who sees what, the download, and deleting the account.
@@ -108,6 +109,7 @@ const W = {
   remindHint: "Once a day, only when your plan or your revision has something for you.",
   hour: "At",
   noWay: "This site cannot send reminders yet.",
+  unconfirmed: "Except for the daily reminder, these go only to a confirmed email address. Yours is not confirmed yet.",
   sessions: "Signed in now",
   thisDevice: "This device",
   aDevice: "A signed-in device",
@@ -553,19 +555,25 @@ function Reminders() {
   const online = useOnline();
   const reminder = useLearnQuery(["reminders"], (c) => c.reminders());
   const save = useMutation({ mutationFn: (next: { readonly enabled: boolean; readonly hour: number }) => client.saveReminders(next), onSettled: () => reminder.refetch() });
+  const me = useMe();
+  const told = useMutation({ mutationFn: (next: Choice) => client.saveNotice(next), onSettled: () => reminder.refetch() });
   if (reminder.data === undefined) return reminder.isError ? <Failed error={reminder.error} onRetry={() => void reminder.refetch()} headingLevel={3} /> : null;
   const r = reminder.data;
+  const notices = r.notices ?? [];
   const shown = save.isPending ? save.variables : { enabled: r.enabled, hour: r.hour };
   const way = r.email || (r.push && r.devices > 0);
   return (
     <Card title={W.reminders}>
-      <fieldset className="ln-card le-sets le-fields" disabled={!online || save.isPending}>
+      <fieldset className="ln-card le-sets le-fields" disabled={!online || save.isPending || told.isPending}>
         <Switch label={W.remind} hint={way ? W.remindHint : W.noWay} checked={shown.enabled} disabled={!way && !shown.enabled} onChange={(enabled) => save.mutate({ enabled, hour: r.hour })} />
         {shown.enabled ? <Pick label={W.hour} value={String(shown.hour)} options={Array.from({ length: 24 }, (_, h) => [String(h), hourWords(h)] as const)} onChange={(v) => save.mutate({ enabled: true, hour: Number(v) })} /> : null}
+        <NoticeSwitches choices={notices.map((c) => (told.isPending && told.variables.kind === c.kind ? told.variables : c))} disabled={!way} onChange={(next) => told.mutate(next)} />
+        {r.push ? <PushSwitch onChange={() => void reminder.refetch()} /> : null}
       </fieldset>
-      {save.isError ? (
+      {notices.length > 0 && r.email && me.data?.emailVerified === false ? <p className="ln-faint le-note">{W.unconfirmed}</p> : null}
+      {save.isError || told.isError ? (
         <p className="ln-notice ln-notice-error" role="alert">
-          {trouble(save.error)}
+          {trouble(save.error ?? told.error)}
         </p>
       ) : null}
     </Card>

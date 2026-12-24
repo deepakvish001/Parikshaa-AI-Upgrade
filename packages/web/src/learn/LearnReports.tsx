@@ -8,6 +8,7 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, isNotFound, learnKey, Loading, Offline, SignedOut, useLearnData, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
 import { Flag } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
+import { useWhileReading } from "./news.tsx";
 import { STATUS, TOPIC } from "./report-words.ts";
 import { ReportProblem } from "./report-problem.tsx";
 import "./learn-help.css";
@@ -135,12 +136,13 @@ function Thread({ id }: { readonly id: string }) {
   const thread = useReport(id);
   const [text, setText] = useState("");
   const unread = thread.data?.report.unread === true;
+  useWhileReading(thread.data !== undefined, () => thread.refetch());
   // Once shown, it is read: the list says so from then on.
   useEffect(() => {
     if (!unread) return;
     void new AccountApi(client)
       .seen(id)
-      .then(() => queryClient.invalidateQueries({ queryKey: learnKey(site, "reports") }))
+      .then(() => Promise.all([queryClient.invalidateQueries({ queryKey: learnKey(site, "reports") }), queryClient.invalidateQueries({ queryKey: learnKey(site, "me") })]))
       .catch(() => undefined);
   }, [unread, client, id, queryClient, site]);
   const name = thread.data === undefined ? null : nameOf(thread.data.report);

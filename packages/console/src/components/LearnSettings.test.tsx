@@ -68,6 +68,24 @@ describe("Learn settings", () => {
     expect(client.saveLearnSettings.mock.calls[0]![0].features).toEqual({ ...DEFAULT_LEARN_CONFIG.features, leaderboard: true });
   });
 
+  it("turns off a message learners may get, and holds the day's limit to its bounds", async () => {
+    const client = stub();
+    const { container } = show(client);
+    const box = await screen.findByLabelText("Moderators' decisions");
+    expect(box).toBeChecked();
+    expect(box).toHaveAccessibleDescription(/Only to those who turn it on/);
+    await userEvent.click(box);
+    const most = screen.getByLabelText("Most messages a learner gets in a day");
+    expect(most).toHaveValue(3);
+    await userEvent.clear(most);
+    expect(within(screen.getByRole("alert")).getByText("notices.perDay: a whole number from 1 to 10")).toBeInTheDocument();
+    await userEvent.type(most, "2");
+    expect((await axe.run(within(container).getByRole("region", { name: "Messages to learners" }), { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] }, rules: { "color-contrast": { enabled: false } } })).violations).toEqual([]);
+    await userEvent.click(screen.getByRole("button", { name: "Save Learn settings" }));
+    await waitFor(() => expect(client.saveLearnSettings).toHaveBeenCalledTimes(1));
+    expect(client.saveLearnSettings.mock.calls[0]![0].notices).toEqual({ ...DEFAULT_LEARN_CONFIG.notices, decisions: false, perDay: 2 });
+  });
+
   it("starts from the launch default, and saves a screen turned on, one marked Soon, the order and the rules", async () => {
     const client = stub();
     show(client);

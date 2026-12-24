@@ -2,11 +2,12 @@
  * A practice contest's own pages on the older site: `contests/<contest>`, and a problem opened in one
  * (`problems/<problem>?contest=<contest>`, whose submissions count in it). Learn has neither, so PracticeRoot opens the
  * older site for them whichever shell the site shows, and a move from them to anywhere else goes back to Learn
- * (PracticeApp's `learn`). In the site's first download: it imports nothing.
+ * (PracticeApp's `learn`). So does an email's "stop these" link (`reminders?off=`): it works on one click whichever shell
+ * the device shows. In the site's first download: it imports nothing.
  */
 export function isPracticeContestPage(site: string, pathname: string, search: string): boolean {
   const base = `/practice/${site}/`;
   if (!pathname.startsWith(base)) return false;
   const rest = pathname.slice(base.length).replace(/\/+$/, "");
-  return /^contests\/[^/]+$/.test(rest) || (/^problems\/[^/]+$/.test(rest) && new URLSearchParams(search).has("contest"));
+  return /^contests\/[^/]+$/.test(rest) || (/^problems\/[^/]+$/.test(rest) && new URLSearchParams(search).has("contest")) || (rest === "reminders" && new URLSearchParams(search).has("off"));
 }

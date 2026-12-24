@@ -12,6 +12,7 @@ import type {
   SearchResults,
   SearchType,
   SheetView,
+  NoticeKind,
 } from "@parikshaa/core/browser";
 import { ApiError, stoppedByHost, type RunOutcome, type SubmitOutcome } from "../api.ts";
 import type { ContestCard } from "../contest/client.ts";
@@ -49,6 +50,8 @@ export interface Learner {
   readonly email: string;
   /** Proved by the emailed link, or by signing in with Google. */
   readonly emailVerified: boolean;
+  /** From `me()`: reports answered and discussions replied in, not read yet. Null: it could not be counted; none from an older server. */
+  readonly news?: { readonly reports: number; readonly posts: number } | null;
 }
 
 export interface SignInOptions {
@@ -892,8 +895,13 @@ export class PracticeClient {
     return this.#request(`/plan/sprints/${sprint}/notes`);
   }
 
-  reminders(): Promise<{ readonly enabled: boolean; readonly hour: number; readonly email: boolean; readonly push: boolean; readonly devices: number }> {
+  reminders(): Promise<{ readonly enabled: boolean; readonly hour: number; readonly email: boolean; readonly push: boolean; readonly devices: number; readonly notices?: readonly { readonly kind: NoticeKind; readonly on: boolean }[] }> {
     return this.#request("/reminders");
+  }
+
+  /** One kind of the other news the learner is told of; every kind as it now is. */
+  saveNotice(choice: { readonly kind: NoticeKind; readonly on: boolean }): Promise<{ readonly notices: readonly { readonly kind: NoticeKind; readonly on: boolean }[] }> {
+    return this.#request("/notices", { method: "PUT", body: JSON.stringify(choice) });
   }
 
   async pushKey(): Promise<string | null> {
@@ -930,7 +938,7 @@ export class PracticeClient {
     return response.blob();
   }
 
-  turnOffReminders(token: string): Promise<{ readonly off: true }> {
+  turnOffReminders(token: string): Promise<{ readonly off: true; readonly what?: "reminder" | "notices" }> {
     return this.#post("/reminders/off", { token });
   }
 

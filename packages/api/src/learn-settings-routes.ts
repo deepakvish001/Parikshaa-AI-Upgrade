@@ -1,7 +1,7 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, RawReplyDefaultExpression, RawRequestDefaultExpression, RawServerDefault } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { DEFAULT_COINS, LEARN_FEATURE_IDS, LEARN_SCREEN_IDS, PEER_SOLUTION_STATES, PROMO_COUNTS, SCREEN_STATES, type LearnFeatureId } from "@parikshaa/core";
+import { DEFAULT_COINS, LEARN_FEATURE_IDS, LEARN_SCREEN_IDS, NOTICE_KINDS, PEER_SOLUTION_STATES, PROMO_COUNTS, SCREEN_STATES, type LearnFeatureId, type NoticeKind } from "@parikshaa/core";
 import { LearnSettingsChanged } from "@parikshaa/store";
 import { LEARN_CONFIG_CACHE_MS, type LearnSettings } from "./learn-settings.js";
 import type { PracticeService } from "./practice.js";
@@ -78,6 +78,9 @@ export const learnConfigSchema = z.object({
   features: z
     .object(Object.fromEntries(LEARN_FEATURE_IDS.map((id) => [id, z.boolean()])) as Record<LearnFeatureId, z.ZodBoolean>)
     .describe("The parts of Learn that are not a screen of their own; each off until staff turn it on, and refused by the API while off."),
+  notices: z
+    .object({ ...(Object.fromEntries(NOTICE_KINDS.map((k) => [k, z.boolean()])) as Record<NoticeKind, z.ZodBoolean>), perDay: z.number() })
+    .describe("What a learner may be told of by e-mail and push (each chooses among what is on), and the most messages a learner gets in a day."),
 });
 
 const staffView = z.object({

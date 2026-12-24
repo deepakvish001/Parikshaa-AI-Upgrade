@@ -95,7 +95,7 @@ describe("the daily reminder", () => {
   it("is off until turned on, and goes at the learner's hour, once a day, only with something left to do", async () => {
     const asha = await signUp("asha@example.com", "Asha");
     await ok("POST", asha, `${S}/plan`, plan);
-    expect(await ok("GET", asha, `${S}/reminders`)).toEqual({ enabled: false, hour: 19, email: true, push: false, devices: 0 });
+    expect(await ok("GET", asha, `${S}/reminders`)).toEqual({ enabled: false, hour: 19, email: true, push: false, devices: 0, notices: [{ kind: "editorials", on: false }] });
     expect((await call("PUT", asha, `${S}/reminders`, { enabled: true, hour: 24 })).statusCode).toBe(422);
     expect(await ok("PUT", asha, `${S}/reminders`, { enabled: true, hour: 19 })).toEqual({ enabled: true, hour: 19 });
 
@@ -124,7 +124,7 @@ describe("the daily reminder", () => {
     // The link in the email turns it off, without signing in; a forged one does not.
     const token = decodeURIComponent(/reminders\?off=(\S+)/.exec(sent[0]!.text)![1]!);
     expect((await call("POST", null, `${S}/reminders/off`, { token: `${token.split(".")[0]}.forged` })).statusCode).toBe(422);
-    expect(await ok("POST", null, `${S}/reminders/off`, { token }, 200)).toEqual({ off: true });
+    expect(await ok("POST", null, `${S}/reminders/off`, { token }, 200)).toEqual({ off: true, what: "reminder" });
     expect((await ok("GET", asha, `${S}/reminders`)).enabled).toBe(false);
     clock = at("2026-10-06T19:05:00");
     expect(await engage.queueDue(["org-a"])).toBe(0);

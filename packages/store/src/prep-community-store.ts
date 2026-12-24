@@ -1,5 +1,6 @@
 import type { OrgId } from "@parikshaa/core";
 import { practiceStaff, type PracticeScope } from "./practice-store.js";
+import { tellDecision } from "./learn-notice-store.js";
 import type { SqlExecutor } from "./sql.js";
 
 /**
@@ -570,12 +571,14 @@ export class PrepCommunityStore {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
       const closed = await tx.query(`UPDATE prep_experience_flags SET resolved_at = $3 WHERE org_id = $1 AND experience_id = $2 AND resolved_at IS NULL RETURNING learner_id`, [orgId, experienceId, at]);
       if (closed.length === 0) return false;
+      const [was] = await tx.query<{ learner_id: string | null; status: Experience["status"] }>(`SELECT learner_id, status FROM prep_experiences WHERE org_id = $1 AND id = $2 FOR UPDATE`, [orgId, experienceId]);
       await tx.query(
         keep
           ? `UPDATE prep_experiences SET status = 'published', reviewed_by = $3 WHERE org_id = $1 AND id = $2 AND status = 'held'`
           : `UPDATE prep_experiences SET status = 'rejected', reviewed_by = $3 WHERE org_id = $1 AND id = $2 AND status IN ('published', 'held')`,
         [orgId, experienceId, by],
       );
+      if (was !== undefined && (keep ? was.status === "held" : was.status !== "rejected")) await tellDecision(tx, orgId, was.learner_id, "experience", experienceId, keep ? "shown" : "removed", at);
       return true;
     });
   }
@@ -612,7 +615,10 @@ export class PrepCommunityStore {
           WHERE org_id = $1 AND id = $2 AND status = 'pending' RETURNING ${STORY_COLUMNS}`,
         [orgId, id, status, by, at],
       );
-      return rows[0] === undefined ? null : toStory(rows[0]);
+      if (rows[0] === undefined) return null;
+      const story = toStory(rows[0]);
+      await tellDecision(tx, orgId, story.learnerId, "story", id, status, at);
+      return story;
     });
   }
 
@@ -661,7 +667,9 @@ export class PrepCommunityStore {
       );
       if (rows.length === 0) return null;
       const found = await tx.query<ExperienceRow>(`SELECT ${EXPERIENCE_COLUMNS} FROM prep_experiences e WHERE e.org_id = $1 AND e.id = $2`, [orgId, id]);
-      return toExperience(found[0]!);
+      const experience = toExperience(found[0]!);
+      await tellDecision(tx, orgId, experience.learnerId, "experience", id, status, at);
+      return experience;
     });
   }
 

@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import type { OrgId } from "@parikshaa/core";
 import { practiceLearner, practiceStaff, type Learner, type OutboxItem, type PracticeSite, type PracticeStore, type PrepEngageStore, type PushSubscriptionRecord, type ReminderPrefs } from "@parikshaa/store";
 import type { Mailer } from "./delivery.js";
+import type { LearnNotices, NoticeChoice } from "./learn-notices.js";
 import { isPushEndpoint, type PushSender } from "./push.js";
 import { PracticeError, istDay, type PracticeService } from "./practice.js";
 import type { PrepService } from "./prep.js";
@@ -60,12 +61,18 @@ export class PrepEngage {
     this.#now = options.now ?? (() => Date.now());
   }
 
+  /** The other news a learner may be told of (0112): read with the reminder, and turned off by the same kind of link. */
+  #notices: Pick<LearnNotices, "choices" | "off"> | null = null;
+  useNotices(notices: Pick<LearnNotices, "choices" | "off">): void {
+    this.#notices = notices;
+  }
+
   // --- a learner's reminder ------------------------------------------------------------------
 
-  async reminder(site: PracticeSite, learner: Learner): Promise<ReminderPrefs & { readonly email: boolean; readonly push: boolean; readonly devices: number }> {
+  async reminder(site: PracticeSite, learner: Learner): Promise<ReminderPrefs & { readonly email: boolean; readonly push: boolean; readonly devices: number; readonly notices: readonly NoticeChoice[] }> {
     const scope = practiceLearner(site.orgId, learner.id);
-    const [prefs, devices] = await Promise.all([this.#store.reminder(scope, learner.id), this.#push === null ? [] : this.#store.pushes(scope, learner.id)]);
-    return { ...prefs, email: this.#mailer !== null, push: this.#push !== null, devices: devices.length };
+    const [prefs, devices, notices] = await Promise.all([this.#store.reminder(scope, learner.id), this.#push === null ? [] : this.#store.pushes(scope, learner.id), this.#notices?.choices(site.orgId, learner.id) ?? []]);
+    return { ...prefs, email: this.#mailer !== null, push: this.#push !== null, devices: devices.length, notices };
   }
 
   // --- push notifications ------------------------------------------------------------------
@@ -91,7 +98,7 @@ export class PrepEngage {
   }
 
   /** Send to each of a learner's browsers; one the push service has forgotten is forgotten here too. */
-  async #notify(learner: Learner, message: Parameters<PushSender["send"]>[1]): Promise<number> {
+  async notify(learner: Learner, message: Parameters<PushSender["send"]>[1]): Promise<number> {
     if (this.#push === null) return 0;
     let sent = 0;
     for (const sub of await this.#store.pushes(practiceStaff(learner.orgId), learner.id)) {
@@ -112,8 +119,9 @@ export class PrepEngage {
     return `${learnerId}.${createHmac("sha256", this.#secret).update(`reminders-off:${orgId}:${learnerId}`).digest("base64url").slice(0, 32)}`;
   }
 
-  /** Turn a reminder off from an email's link, without signing in. */
-  async turnOff(site: PracticeSite, token: string): Promise<void> {
+  /** Turn a reminder off from an email's link, without signing in; or the news a notice's link names. */
+  async turnOff(site: PracticeSite, token: string): Promise<"reminder" | "notices"> {
+    if ((await this.#notices?.off(site.orgId, token)) === true) return "notices";
     const dot = token.lastIndexOf(".");
     const learnerId = dot < 1 ? "" : token.slice(0, dot);
     const given = Buffer.from(token);
@@ -121,6 +129,7 @@ export class PrepEngage {
     if (learnerId === "" || given.length !== expected.length || !timingSafeEqual(given, expected)) throw new PracticeError("invalid", "That link is not valid");
     const current = await this.#store.reminder(practiceStaff(site.orgId), learnerId);
     await this.#store.saveReminder(practiceStaff(site.orgId), learnerId, { ...current, enabled: false });
+    return "reminder";
   }
 
   // --- sending ---------------------------------------------------------------------------------
@@ -162,7 +171,7 @@ export class PrepEngage {
     ];
     const streak = day.streak > 0 ? `Your streak is ${day.streak} day${day.streak === 1 ? "" : "s"}: keep it going.` : "Start a streak today.";
     const subject = day.tasks.length > 0 ? `${day.tasks.length} task${day.tasks.length === 1 ? "" : "s"} left today on ${site.title}` : `Time to revise on ${site.title}`;
-    const pushed = await this.#notify(learner, {
+    const pushed = await this.notify(learner, {
       title: subject,
       body: [...lines.slice(0, 3).map((l) => l.replace(/^• /, "")), streak].join("\n"),
       url: `/practice/${site.slug}/home`,
