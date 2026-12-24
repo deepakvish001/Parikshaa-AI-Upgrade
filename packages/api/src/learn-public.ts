@@ -1,4 +1,5 @@
 import { randomInt } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import {
   BLOG_LIMITS,
   HALL_CONSENT,
@@ -28,6 +29,7 @@ import { LearnCatalogStore, LearnCountsStore, LearnPublicStore, PracticeStore, t
 import { LearnCatalog } from "./learn-catalog.js";
 import { LearnHome } from "./learn-home.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
+import { LANDING_BY } from "./learn-landing.js";
 import { DEFAULT_PAGES } from "./learn-public-defaults.js";
 import { PracticeError } from "./practice.js";
 import { taxIn } from "./prep-plus.js";
@@ -216,17 +218,23 @@ export class LearnPublic implements LaneService {
     return rows;
   }
 
-  async #landingOn(site: PracticeSite, config: LearnConfig): Promise<PublicPage | null> {
+  /**
+   * The landing page that is up. The starter's words (the operator's command, or staff publishing them as they were) are
+   * about the courses from the first line, so they are down while Courses is off; words staff wrote are theirs to judge.
+   */
+  async #landingOn(site: PracticeSite, config: LearnConfig): Promise<{ readonly page: PublicPage; readonly publishedAt: string } | null> {
     if (!config.features.landing) return null;
-    return (await this.store.livePage(site.orgId, "landing"))?.page ?? null;
+    const live = await this.store.livePage(site.orgId, "landing");
+    if (live === null || screenIsOn(config, "courses")) return live;
+    return live.publishedBy === LANDING_BY || isDeepStrictEqual(live.page, DEFAULT_PAGES.landing) ? null : live;
   }
 
   /** The landing page of a site, or null while it is off or not published (the address is then whatever it was). */
   async landing(site: PracticeSite): Promise<string | null> {
     const answer = await this.#kept(`${site.slug}|landing`, async () => {
       const config = await this.base.settings(site.orgId);
-      const page = await this.#landingOn(site, config);
-      return page === null ? { status: 404, html: "" } : { status: 200, html: await this.#drawLanding(site, config, page) };
+      const live = await this.#landingOn(site, config);
+      return live === null ? { status: 404, html: "" } : { status: 200, html: await this.#drawLanding(site, config, live.page) };
     });
     return answer.status === 200 ? answer.html : null;
   }
@@ -289,7 +297,7 @@ export class LearnPublic implements LaneService {
   async sitemap(site: PracticeSite): Promise<string> {
     const config = await this.base.settings(site.orgId);
     const entries: SitemapEntry[] = [];
-    const landing = config.features.landing ? await this.store.livePage(site.orgId, "landing") : null;
+    const landing = await this.#landingOn(site, config);
     if (landing !== null) entries.push({ path: this.#path(site.slug, ""), at: landing.publishedAt });
     if (screenIsOn(config, "blog")) {
       entries.push({ path: this.#path(site.slug, "/blog"), at: null });

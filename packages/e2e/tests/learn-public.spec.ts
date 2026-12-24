@@ -214,7 +214,7 @@ test("the operator's command puts the starter landing up and takes it off, and l
   const page = (await (await request.get("/api/practice-admin/public/pages/landing", { headers: site.headers })).json()) as { draft: { sections: { title: { en: string } }[] }; version: number };
   page.draft.sections[0]!.title.en = "Our own first words";
   expect((await request.put("/api/practice-admin/public/pages/landing", { headers: site.headers, data: page })).status()).toBe(200);
-  expect(landingCli(...on, "--confirm")).toMatchObject({ status: 0, said: expect.stringContaining("LEFT AS IT IS") });
+  expect(landingCli(...on, "--confirm")).toMatchObject({ status: 0, said: expect.stringMatching(/the starter landing page is published, and staff have a draft.*LEFT AS IT IS/) });
   const after = (await (await request.get("/api/practice-admin/public/pages/landing", { headers: site.headers })).json()) as { draft: { sections: { title: { en: string } }[] } };
   expect(after.draft.sections[0]!.title.en).toBe("Our own first words");
   expect(landingCli("--site", site.slug, "--off", "--confirm")).toMatchObject({ status: 0, said: expect.stringContaining("landing is off now") });

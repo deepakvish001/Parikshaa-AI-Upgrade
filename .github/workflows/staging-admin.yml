@@ -53,7 +53,7 @@ on:
         description: "confirm-email: the learner's sign-in email on the site (they sign up first)"
         default: ""
       dry_run:
-        description: "landing-on / landing-off: only say what would change. Untick to change it"
+        description: "landing-on / landing-off: only say what would change; untick to change it. Every other command ignores this box and always runs"
         type: boolean
         default: true
 
@@ -134,6 +134,7 @@ jobs:
               ;;
             *) die "Unknown command." ;;
           esac
+          [[ "$COMMAND" == landing-* || "$DRY_RUN" != true ]] || echo "::warning::$COMMAND has no dry run: the dry_run box is ignored, and its change is made now."
           install -m 700 -d ~/.ssh
           printf '%s\n' "$VM_SSH_KEY" >~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
           printf '%s\n' "$VM_KNOWN_HOSTS" >~/.ssh/known_hosts

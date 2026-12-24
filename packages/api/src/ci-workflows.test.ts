@@ -598,4 +598,13 @@ describe("staging-admin.yml: the landing page's commands", () => {
     expect(made({ SITE: "demo'; id; '" }).status).toBe(1);
     expect(made({ DRY_RUN: "maybe" }).status).toBe(1);
   });
+
+  it("says so when the box is left ticked for a command that has no dry run", () => {
+    expect(inputs["dry_run"]).toMatchObject({ description: expect.stringContaining("Every other command ignores this box and always runs") });
+    const email = { COMMAND: "confirm-email", LEARNER_EMAIL: "asha@example.com" };
+    expect(made(email).stdout).toContain("::warning::confirm-email has no dry run");
+    expect(made(email).stdout).toContain("learner-email-cli.js --site 'demo' --email 'asha@example.com' --confirm");
+    expect(made({ ...email, DRY_RUN: "false" }).stdout).not.toContain("::warning::");
+    expect(made({}).stdout).not.toContain("::warning::");
+  });
 });

@@ -33,6 +33,17 @@ describe("the outside pages' rules (core learn-public.ts)", () => {
     expect(JSON.stringify(DEFAULT_PAGES)).not.toContain('"hg"');
   });
 
+  it("tells learners in the first words what of theirs is seen, kept and sent", () => {
+    const words = (id: "landing" | "terms" | "privacy") => JSON.stringify(DEFAULT_PAGES[id]);
+    expect(words("landing")).toContain("can appear on the leaderboard, which is open to everyone, and a comment shows your name");
+    // No guardian's link goes to a phone (contest.ts #sendGuardianLink).
+    expect(words("terms")).toContain("a link sent to their email.");
+    expect(words("terms")).not.toContain("email or phone");
+    for (const told of ["year of birth", "guardian's name and their email address or phone number", "postal address", "username and a short text", "comments you write", "like or dislike", "Sahayak", "microphone", "No sound is recorded or sent", "leaderboard", "push service", "[to fill: the company that sends text or WhatsApp messages", '\\"Deleted account\\"', "cohort, attendance or lab list"]) {
+      expect(words("privacy"), told).toContain(told);
+    }
+  });
+
   it("finds a [to fill] in any field, however it is typed, and names the place", () => {
     const page = { seo: { title: { en: "" }, description: { en: "By [To Fill]" } }, referral: null, sections: [{ id: "hero", on: false, title: { en: "x" }, body: { en: "a\\[to-fill: b\\]" }, buttons: [{ label: { en: "[ to fill ]" }, to: "practice" }], items: [{ title: { en: "ok" }, code: "// [to be filled]" }] }] };
     expect(unfilled(page)).toEqual(["seo.description", "hero.body", "hero.buttons.1.label", "hero.items.1.code"]);

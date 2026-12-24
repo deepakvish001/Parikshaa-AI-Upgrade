@@ -101,6 +101,19 @@ describe("learners", () => {
     expect(await store.leaderboard(A)).toEqual([]);
   });
 
+  it("takes a deleted account's name off its comments, and off no one else's", async () => {
+    const asha = await learner();
+    const ravi = await learner(A, "ravi@example.com", "Ravi");
+    const problem = await store.addProblem(A, draft("stable-sort"));
+    for (const [who, authorName] of [[asha, "Asha"], [ravi, "Ravi"]] as const) {
+      await store.addComment(practiceLearner(A, who.id), { problemId: problem.id, authorName, body: `From ${authorName}` });
+    }
+    await store.eraseLearner(A, asha.id);
+    const seen = (await store.comments(practiceLearner(A, null), problem.id)).map((c) => [c.authorName, c.body]);
+    expect(seen).toEqual(expect.arrayContaining([["Deleted account", "From Asha"], ["Ravi", "From Ravi"]]));
+    expect(seen).toHaveLength(2);
+  });
+
   it("lets the app wipe the study only of an account already erased", async () => {
     const asha = await learner();
     await expect(sql.query(`SELECT prep_erase_study($1, $2)`, [A, asha.id])).rejects.toThrow(/not an erased learner/);

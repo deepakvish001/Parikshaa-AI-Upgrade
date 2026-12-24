@@ -32,7 +32,7 @@ export const LEGAL_DRAFTS: Readonly<Record<LegalPageId, PublicPage>> = {
     [
       clause(
         "Who may use Learn",
-        "[to fill: the age from which someone may open an account alone, and what a parent or guardian must do below it.]\n\nFor a proctored contest, a learner who says they are under 18 also needs a guardian's consent first. We ask the guardian through a link sent to their email or phone.", // contest.ts askGuardian
+        "[to fill: the age from which someone may open an account alone, and what a parent or guardian must do below it.]\n\nFor a proctored contest, a learner who says they are under 18 also needs a guardian's consent first. We ask the guardian through a link sent to their email.", // contest.ts askGuardian
       ),
       clause(
         "Your account",
@@ -66,15 +66,15 @@ export const LEGAL_DRAFTS: Readonly<Record<LegalPageId, PublicPage>> = {
     [
       clause(
         "What you give us",
-        "- Your name, your email address and a password. We keep only a hash of the password, not the password itself.\n- If you sign in with Google, where this site offers it, your name and email address from Google.\n- What you type into a form you send, such as a problem report or an interview experience.", // practice.ts signUp (argon2id); practice-identity.ts
+        "- Your name, your email address and a password. We keep only a hash of the password, not the password itself.\n- If you sign in with Google, where this site offers it, your name and email address from Google.\n- What you type into a form you send, such as a problem report, an interview experience or a success story.\n- If you register for a contest: the name you want shown and, if you are under 18, your year of birth.\n- If you are under 18 and need consent for a contest: your guardian's name and their email address or phone number. We use these to ask for the consent.\n- If you make a public profile: a username and a short text about you.\n- If you order something by post with your coins: your postal address.\n- If you ask for a call back, where this site offers it: your name, phone number and question.", // practice.ts signUp (argon2id); practice-identity.ts; contest_registrations, contest_guardian_consents (0092); prep_profiles (0045); prep_store_orders (0021); learn_callbacks (0109)
       ),
       clause(
         "What Learn keeps as you study",
-        "- The code you submit, its results and when you sent it.\n- The lessons you finish and your quiz answers.\n- Your notes, lists, plan, revision cards, streak and coins.\n- If you turn on reminders: their time, and the address your browser gives us for sending them.", // practice_submissions, prep_* (0013 to 0054), prep_push_subscriptions
+        "- The code you submit, its results and when you sent it.\n- The lessons you finish and your quiz answers.\n- Your notes, lists, plan, revision cards, streak and coins.\n- The comments you write on problems, and what you like or dislike.\n- What you ask Sahayak, and its answers.\n- Your contests: when you registered, your score, your rank and your rating.\n- If you turn on reminders: their time, and the address your browser gives us for sending them.", // practice_submissions, prep_* (0013 to 0054), prep_push_subscriptions
       ),
       clause(
         "Proctored contests",
-        "Each contest shows its own notice before you agree, with everything it records. Depending on its rules, that can be photos of you, of a photo ID, of your screen and of your desk; when you left the page or full screen; copying and pasting; how your code was typed; and your network address and browser. Contest photos are not recorded outside a contest.\n\nPeople look at these and decide. The notice names anything that happens by itself.", // privacy.ts contestLines, contestNoticeOf
+        "Each contest shows its own notice before you agree, with everything it records. Depending on its rules, that can be photos of you, of a photo ID, of your screen and of your desk; when you left the page or full screen; copying and pasting; which keys and menus were blocked; how your code was typed; and your network address and browser. If a contest listens to the microphone, how loud it is around you is measured on your own device. No sound is recorded or sent; only that speech or noise was heard, and when, is kept. Contest photos are not recorded outside a contest.\n\nPeople look at these and decide. The notice names anything that happens by itself.", // privacy.ts contestLines, contestNoticeOf
       ),
       clause(
         "In your browser",
@@ -82,16 +82,20 @@ export const LEGAL_DRAFTS: Readonly<Record<LegalPageId, PublicPage>> = {
       ),
       clause("Why we use it", "To run your account, check your code, show your progress, bring work back for revision, run contests fairly, send the emails and reminders you asked for, and keep the site safe. We use your network address to slow down too many requests. [to fill: the legal ground for each use.]"),
       clause(
+        "What other people can see",
+        "- The leaderboard shows your name and how many problems you have solved. It is open to everyone, signed in or not.\n- A comment on a problem shows your name and is open to everyone.\n- A contest's standings show your name, or the one you chose when you registered, your score and your rank.\n- An interview experience or a success story shows your name once staff publish it, unless you choose to send it as \"Anonymous\".\n- A public profile, only if you turn it on, shows your name, username, the text about you, the day you joined, your contests, your solved counts, your streak and your badges.\n- Your notes are seen by no other learner. Your code is, only if you share it.\n- Staff of the organisation that runs this site can see your account and your work.", // practice.ts leaderboard, comments (security: OPEN); prep-community.ts
+      ),
+      clause(
         "Who else receives it",
-        "- The companies that host the site, its database and its files: [to fill: names and places].\n- The company that sends our email: [to fill: name].\n- Google, only if you sign in with it.\n- Razorpay, only if you buy a plan. Your card details go to Razorpay and never reach us.\n- Sahayak, the AI tutor, is not open now, so it sends nothing to an AI company. [to fill: every other feature that is on and sends a learner's text or photos to an AI company, and that company's name.]", // sahayak.ts TUTOR_COMING_SOON; docs/legal/DPA.md Annex C
+        "- The companies that host the site, its database and its files: [to fill: names and places].\n- The company that sends our email: [to fill: name].\n- [to fill: the company that sends text or WhatsApp messages and what for, or that none are sent.]\n- Google, only if you sign in with it.\n- Your browser maker's push service, only if you turn on reminders in the browser. It carries the reminder to your device, encrypted.\n- Your guardian, for a contest that needs their consent: your name and the contest's.\n- Razorpay, only if you buy a plan. Your card details go to Razorpay and never reach us.\n- Sahayak, the AI tutor, is not open now, so it sends nothing to an AI company. [to fill: every other feature that is on and sends a learner's text or photos to an AI company, and that company's name.]", // sahayak.ts TUTOR_COMING_SOON; docs/legal/DPA.md Annex C; push.ts (RFC 8291)
       ),
       clause(
         "How long we keep it",
-        "We keep your account and your work until you delete the account.\n\n- Contest photos are deleted after the results, on the day the contest's notice gives. Photos under review may be kept until the review ends, but never more than 180 days after the contest.\n- Conversations with Sahayak are deleted after 180 days.\n- A phone number left for a call back is deleted 30 days after the call, or 180 days after you left it.\n- [to fill: how long backups and the hosts' own logs are kept.]", // CONTEST.md 7.4; TUTOR_KEEP_DAYS; learn-public.ts CALLBACK_KEPT_MS
+        "We keep your account and your work until you delete the account.\n\n- Contest photos are deleted after the results, on the day the contest's notice gives. Photos under review may be kept until the review ends, but never more than 180 days after the contest.\n- Your guardian's name and contact are kept with your registration until you delete your account.\n- Conversations with Sahayak are deleted after 180 days.\n- A phone number left for a call back is deleted 30 days after the call, or 180 days after you left it.\n- [to fill: how long backups and the hosts' own logs are kept.]", // CONTEST.md 7.4; TUTOR_KEEP_DAYS; learn-public.ts CALLBACK_KEPT_MS
       ),
       clause(
         "When you delete your account",
-        "You can do it yourself while signed in. Your name and email address are removed, and every sign-in ends. Your notes, plan, lists, revision cards, streak and coins are deleted.\n\nThe code you submitted stays, under no one's name, so that the site's counts do not change. An interview experience you published stays as \"Anonymous\". Contest records under review are erased once the review ends. Orders and invoices are kept for [to fill: the period the tax law asks for].", // practice-store.ts eraseLearner; prep_erase_study (0054); integrity.ts eraseLearner
+        "You can do it yourself while signed in. Your name and email address are removed, and every sign-in ends. Your notes, plan, lists, revision cards, streak, coins, likes, public profile, success stories and conversations with Sahayak are deleted. A postal address on an order is blanked, and so are your guardian's name and contact.\n\nThe code you submitted stays, under no one's name, so that the site's counts do not change. Comments you wrote stay, under \"Deleted account\". An interview experience you sent stays, under \"Anonymous\", published or not. If your college put your email address on a cohort, attendance or lab list, it stays on that list until the college removes it. Contest records under review are erased once the review ends. Orders and invoices are kept for [to fill: the period the tax law asks for].", // practice-store.ts eraseLearner; prep_erase_study (0054); class_attendance (0064), class_lab_signoffs (0065); integrity.ts eraseLearner
       ),
       clause(
         "Your rights",

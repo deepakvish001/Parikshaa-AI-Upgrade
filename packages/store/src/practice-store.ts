@@ -768,6 +768,8 @@ export class PracticeStore {
       await tx.query(`DELETE FROM prep_experience_votes WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       await tx.query(`DELETE FROM prep_targets WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       await tx.query(`UPDATE prep_store_orders SET address = '' WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
+      // Their comments stay for others to read; each holds the name it was posted under, so that goes.
+      await tx.query(`UPDATE practice_comments SET author_name = 'Deleted account' WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       await tx.query(`UPDATE prep_experiences SET author_name = 'Anonymous' WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       // What TP2 to TP8's tables keep of them, each by its own store (learner-data.ts).
       for (const part of learnerDataParts()) await part.erase(tx, orgId, learnerId);

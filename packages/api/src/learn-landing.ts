@@ -23,8 +23,10 @@ export type LandingText =
   | "published"
   /** They were up already. */
   | "already"
-  /** Staff's own words are published, or are being written over a published page: left alone. */
+  /** Staff's own words are published: left alone, with any draft of theirs. */
   | "staff_published"
+  /** The command's page is published and staff have a draft of their own over it: both left alone. */
+  | "staff_draft_over_starter"
   /** Staff have a draft of their own and nothing is published: left alone, so there is no page to show. */
   | "staff_draft";
 
@@ -45,10 +47,11 @@ export interface LandingDeps {
 /** Whether the words stored are still the command's: the starter's own, or saved by this command (an older starter). */
 const ours = (page: PublicPage, by: string | null, starter: PublicPage) => isDeepStrictEqual(page, starter) || by === LANDING_BY;
 
-function judge(stored: StoredPage | null, starter: PublicPage): "staff_published" | "staff_draft" | "already" | "save" | "publish" {
+function judge(stored: StoredPage | null, starter: PublicPage): Exclude<LandingText, "published"> | "save" | "publish" {
   if (stored === null) return "save";
   const { draft, live, updatedBy, publishedBy } = stored;
-  if (!ours(draft, updatedBy, starter) || (live !== null && !ours(live, publishedBy, starter))) return live === null ? "staff_draft" : "staff_published";
+  if (live !== null && !ours(live, publishedBy, starter)) return "staff_published";
+  if (!ours(draft, updatedBy, starter)) return live === null ? "staff_draft" : "staff_draft_over_starter";
   if (!isDeepStrictEqual(draft, starter)) return "save";
   return live !== null && isDeepStrictEqual(live, starter) ? "already" : "publish";
 }
@@ -71,13 +74,13 @@ export async function setLanding(
   for (let i = 0; text === null; i++) {
     const stored = await deps.pages.page(orgId, "landing");
     const next = judge(stored, starter);
+    // The starter's first sentences are about the courses: it is not shown without them (learn-public.ts).
+    if (next !== "staff_published" && next !== "staff_draft" && !(await deps.settings.view(orgId)).config.screens.some((s) => s.id === "courses" && s.state === "on")) {
+      return { kind: "refused", why: "Courses is not on in Learn settings, and the starter page speaks of the courses: turn it on first" };
+    }
     if (next !== "save" && next !== "publish") {
       text = next;
       break;
-    }
-    // The starter's first sentences are about the courses.
-    if (!(await deps.settings.view(orgId)).config.screens.some((s) => s.id === "courses" && s.state === "on")) {
-      return { kind: "refused", why: "Courses is not on in Learn settings, and the starter page speaks of the courses: turn it on first" };
     }
     if (dryRun) {
       text = "published";

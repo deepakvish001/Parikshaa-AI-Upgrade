@@ -111,7 +111,8 @@ Jab tak ye set nahi, dono workflows kuch nahi karte aur "Not deployed: set …" 
   `robots.txt`), API ki setting chhoot jaaye tab bhi.
 - **Starter landing page lagana:** Actions → *Staging admin* → `command: landing-on`, `site: demo`. Pehle `dry_run` par
   tick rehne dein: log batata hai kya hoga. Phir tick hata kar dobara. Page save aur publish hota, sirf landing ka switch
-  on hota, audit log me likha jaata. Staff ka badla hua text kabhi nahi badalta; log me "LEFT AS IT IS" aata.
+  on hota, audit log me likha jaata. (`dry_run` sirf landing ke do commands maante hain; baaki sab turant chalte hain.)
+  Courses band ho to starter page khud nahi dikhta, Courses on hote hi wapas aata hai. Staff ka badla hua text kabhi nahi badalta; log me "LEFT AS IT IS" aata.
 - **Wapas:** `command: landing-off` (sirf switch off; text console me rehta).
 - **Terms, Privacy, Refund:** draft console me (Content → Landing and blog). Jab tak kisi field me `[to fill]` hai, server
   publish nahi karta. Pehle vakeel padhe, phir publish, phir Learn settings → Features me us page ka switch.

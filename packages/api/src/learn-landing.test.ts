@@ -81,6 +81,14 @@ describe("the landing command", () => {
     expect(await pages.page(A, "landing")).toMatchObject({ draft: mine, live: staffWords });
   });
 
+  it("tells a staff draft over its own page from a page of staff's that is up", async () => {
+    await run();
+    await pages.savePage(A, "landing", staffWords, 1, "Ravi");
+    await run(false);
+    expect(await run()).toMatchObject({ text: "staff_draft_over_starter", switched: true });
+    expect(await pages.page(A, "landing")).toMatchObject({ draft: staffWords, live: starter, updatedBy: "Ravi" });
+  });
+
   it("takes the starter staff only saved as it was, and puts a newer starter over its own older one", async () => {
     await pages.savePage(A, "landing", starter, 0, "Ravi");
     expect(await run()).toMatchObject({ text: "published" });
@@ -144,5 +152,11 @@ describe("the landing command", () => {
     await settings.save(A, { ...DEFAULT_LEARN_CONFIG, screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (s.id === "courses" ? { ...s, state: "off" } : s)) }, 0, "Ravi");
     expect(await run()).toMatchObject({ kind: "refused", why: expect.stringContaining("Courses is not on") });
     expect(await pages.page(A, "landing")).toBeNull();
+    // Published and then Courses went off: the page would not show, so the switch is not touched either.
+    await settings.save(A, DEFAULT_LEARN_CONFIG, 1, "Ravi");
+    await run();
+    await settings.save(A, { ...DEFAULT_LEARN_CONFIG, screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (s.id === "courses" ? { ...s, state: "off" } : s)) }, 3, "Ravi");
+    expect(await run()).toMatchObject({ kind: "refused" });
+    expect((await config()).features.landing).toBe(false);
   });
 });

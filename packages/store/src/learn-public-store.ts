@@ -203,11 +203,11 @@ export class LearnPublicStore {
   }
 
   /** What is published of a page, and when; null when nothing is. */
-  async livePage(orgId: OrgId, id: PublicPageId): Promise<{ readonly page: PublicPage; readonly publishedAt: string } | null> {
+  async livePage(orgId: OrgId, id: PublicPageId): Promise<{ readonly page: PublicPage; readonly publishedAt: string; readonly publishedBy: string | null } | null> {
     const rows = await this.#staff(orgId, (tx) =>
-      tx.query<{ live: unknown; published_at: string | Date }>(`SELECT live, published_at FROM learn_public_pages WHERE org_id = $1 AND id = $2 AND live IS NOT NULL`, [orgId, id]),
+      tx.query<{ live: unknown; published_at: string | Date; published_by: string | null }>(`SELECT live, published_at, published_by FROM learn_public_pages WHERE org_id = $1 AND id = $2 AND live IS NOT NULL`, [orgId, id]),
     );
-    return rows[0] === undefined ? null : { page: json(rows[0].live) as PublicPage, publishedAt: iso(rows[0].published_at) };
+    return rows[0] === undefined ? null : { page: json(rows[0].live) as PublicPage, publishedAt: iso(rows[0].published_at), publishedBy: rows[0].published_by };
   }
 
   /** Save the draft. `expected`: the version it was read at, 0 for a page never saved. */

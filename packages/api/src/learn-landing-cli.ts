@@ -49,6 +49,10 @@ const TEXT: Readonly<Record<LandingText, readonly [dry: string, done: string]>> 
   published: ["would save and publish the starter landing page", "the starter landing page is published"],
   already: ["the starter landing page is published already", "the starter landing page was published already"],
   staff_published: ["staff's own landing page is published: it would be left as it is", "staff's own landing page is published: LEFT AS IT IS, nothing of it was changed"],
+  staff_draft_over_starter: [
+    "the starter landing page is published, and staff have a draft of their own that is not: both would be left as they are",
+    "the starter landing page is published, and staff have a draft of their own that is not: LEFT AS IT IS, nothing of either was changed",
+  ],
   staff_draft: ["", ""],
 };
 

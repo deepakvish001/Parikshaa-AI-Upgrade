@@ -44,11 +44,11 @@ async function refused(method: Method, token: string | null, url: string, payloa
   const res = await call(method, token, url, payload);
   return [res.statusCode, res.json().error as string];
 }
-const turnOn = async (screens: readonly LearnScreenId[], features: readonly LearnFeatureId[] = []) => {
+const turnOn = async (screens: readonly LearnScreenId[], features: readonly LearnFeatureId[] = [], off: readonly LearnScreenId[] = []) => {
   const config: LearnConfig = {
     ...DEFAULT_LEARN_CONFIG,
     socialProofFloor: 2,
-    screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (screens.includes(s.id) ? { ...s, state: "on" } : s)),
+    screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (off.includes(s.id) ? { ...s, state: "off" } : screens.includes(s.id) ? { ...s, state: "on" } : s)),
     features: { ...DEFAULT_LEARN_CONFIG.features, ...Object.fromEntries(features.map((f) => [f, true])) } as LearnConfig["features"],
   };
   await ok("PUT", owner, "/practice-admin/learn-config", { config, version: configVersion++ });
@@ -163,8 +163,25 @@ describe("the landing page", () => {
     expect((await html("/site-root")).statusCode).toBe(200);
     expect((await html("/robots.txt")).payload).toContain("Sitemap: https://exam.test/sitemap.xml");
 
+    // Staff's own words are theirs to judge while Courses is off.
+    await turnOn([], ["landing"], ["courses"]);
+    expect((await html("/site-root")).statusCode).toBe(200);
     await ok("POST", owner, "/practice-admin/public/pages/landing/live", { live: false, version: 1 });
     expect((await html("/site-root")).statusCode).toBe(404);
+  });
+
+  it("is down in its starter words while Courses is off, in the sitemap too, and back with them", async () => {
+    await turnOn([], ["landing"]);
+    const { version } = await ok("PUT", owner, "/practice-admin/public/pages/landing", { draft: landing(), version: 1 });
+    await ok("POST", owner, "/practice-admin/public/pages/landing/live", { live: true, version });
+    const seen = async () => [(await html("/site-root")).statusCode, (await html("/sitemap.xml")).payload.includes("<loc>https://exam.test/</loc>")];
+    expect(await seen()).toEqual([200, true]);
+    await turnOn([], ["landing"], ["courses"]);
+    expect(await seen()).toEqual([404, false]);
+    await turnOn([], ["landing"]);
+    expect(await seen()).toEqual([200, true]);
+    await ok("POST", owner, "/practice-admin/public/pages/landing/live", { live: false, version });
+    await turnOn(["blog"], ["landing"]);
   });
 
   it("previews a draft without saving it", async () => {
