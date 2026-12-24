@@ -1,7 +1,8 @@
 import type { TextLanguage } from "@parikshaa/core/browser";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { PracticeClient } from "../practice/client.ts";
-import { useLearnQuery, useReading } from "./data.tsx";
+import { useLearnQuery } from "./data.tsx";
+import { useTextLang } from "./text-lang.ts";
 
 /** What coins buy, and what they were for: its calls and hooks, with the lazy page that reads them. Each call is a route of docs/openapi.json. */
 export interface CoinItem {
@@ -48,5 +49,9 @@ export const buy = (client: PracticeClient, item: string, address: string, key: 
   client.request(`/store/${encodeURIComponent(item)}/redeem`, { method: "POST", body: JSON.stringify({ address, key }) });
 export const takeOrderBack = (client: PracticeClient, order: string): Promise<void> => client.request(`/rewards/claims/${encodeURIComponent(order)}`, { method: "DELETE" });
 
-export const useCoinStore = (): UseQueryResult<CoinStore> => useReading(["coin-store"], (client, { textLang }) => client.request(`/store?textLang=${textLang ?? "en"}`), {});
+/** Read anew each time it is opened: the balance and an order's state change elsewhere. Another reading language keeps the page until it comes. */
+export function useCoinStore(): UseQueryResult<CoinStore> {
+  const { textLang } = useTextLang();
+  return useLearnQuery(["coin-store", textLang], (client) => client.request(`/store?textLang=${textLang}`), { keepAt: 1 });
+}
 export const useCoinHistory = (enabled: boolean): UseQueryResult<CoinHistory> => useLearnQuery(["coins"], (client) => client.request("/coins"), { enabled });
