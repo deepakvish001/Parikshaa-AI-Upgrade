@@ -88,7 +88,7 @@ function Panel({ streak: s, onClose }: { readonly streak: StreakPanel; readonly 
         ) : null}
       </div>
       {off.isError ? (
-        <p className="la-error" role="alert">
+        <p className="la-wrong" role="alert">
           {whyNot(off.error)}
         </p>
       ) : null}

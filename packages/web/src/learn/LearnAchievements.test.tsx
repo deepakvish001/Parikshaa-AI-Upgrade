@@ -112,10 +112,15 @@ describe("badges", () => {
     at("/achievements");
     const { container } = renderLearn();
     expect(await screen.findByRole("heading", { level: 2, name: "Your badges" })).toBeInTheDocument();
-    expect(screen.getByText("1 badge earned", { selector: ".la-pill" })).toBeInTheDocument();
+    expect(screen.getByText("2 badges earned", { selector: ".la-pill" })).toBeInTheDocument();
     const first = screen.getByRole("button", { name: /^Consistency/, expanded: true });
     const second = screen.getByRole("button", { name: /^Problem solving/ });
-    expect(first).toHaveAccessibleName(/Consistency · 1 badge earned.*Ten in a row\s*4 of 10 days/);
+    // Closed, a card shows the next badge; open, that badge is only among its stamps.
+    expect(first).toHaveAccessibleName(/Consistency · 2 badges earned/);
+    expect(screen.getAllByText("Three weeks in")).toHaveLength(1);
+    await userEvent.click(first);
+    expect(first).toHaveAccessibleName(/Three weeks in\s*12 of 21 days/);
+    await userEvent.click(first);
     expect(second).toHaveAccessibleName(/Not started yet/);
     expect(second).toHaveAttribute("aria-expanded", "false");
     await userEvent.click(second);
@@ -163,6 +168,10 @@ describe("rewards", () => {
     expect(stop("21 days")).toHaveTextContent("100 coins and a day off");
     expect(stop("45 days")).toHaveTextContent("Badge: Steady hand");
     expect(within(stop("21 days")).queryByRole("button")).toBeNull();
+    // On a phone each stop has its own mark: the first carries it, the others get it from the line into them.
+    const marks = container.querySelectorAll(".eng-link");
+    expect([...marks].map((m) => m.classList.contains("eng-link-on"))).toEqual([true, true, true, false, false]);
+    expect(marks[0]).toHaveClass("eng-link-first");
     expect(await serious(container)).toEqual([]);
   });
 

@@ -136,6 +136,13 @@ export interface PathStop {
 /** How many stops a row of the path has on a wide page (engage.css draws the same number). */
 const PER_ROW = 4;
 
+/** A stop's mark on the line: reached, else an item to win, else to come. */
+const PathMark = ({ stop }: { readonly stop: PathStop }) => (
+  <i>
+    {stop.reached || stop.gift ? <EngageGlyph art={stop.reached ? "tick" : "gift"} /> : <LockGlyph />}
+  </i>
+);
+
 /**
  * The streak path: stops along one line that turns at each row's end (left to right, then right to left), and runs straight
  * down on a narrow page. An ordered list, so the order is the same whatever is drawn.
@@ -147,16 +154,19 @@ export function MilestonePath({ label, stops }: { readonly label: string; readon
         const row = Math.floor(i / PER_ROW);
         const at = i % PER_ROW;
         const turn = at === PER_ROW - 1;
-        const last = i === stops.length - 1;
-        const on = stops[i + 1]?.reached === true;
+        const next = stops[i + 1];
         return (
           <li key={stop.id} className={cx("eng-stop", stop.reached && "eng-reached")} style={{ "--row": row + 1, "--col": row % 2 === 0 ? at + 1 : PER_ROW - at } as Record<string, number>}>
             <div className="eng-stop-card">{stop.content}</div>
-            {last ? null : (
-              <span className={cx("eng-link", turn ? "eng-link-down" : row % 2 === 0 ? "eng-link-right" : "eng-link-left", on && "eng-link-on")} aria-hidden="true">
-                <i>
-                  {on || stops[i + 1]!.gift ? <EngageGlyph art={on ? "tick" : "gift"} /> : <LockGlyph />}
-                </i>
+            {/* Narrow, each mark stands beside its own stop; the first has no line into it to carry one. */}
+            {i > 0 ? null : (
+              <span className={cx("eng-link eng-link-first", stop.reached && "eng-link-on")} aria-hidden="true">
+                <PathMark stop={stop} />
+              </span>
+            )}
+            {next === undefined ? null : (
+              <span className={cx("eng-link", turn ? "eng-link-down" : row % 2 === 0 ? "eng-link-right" : "eng-link-left", next.reached && "eng-link-on")} aria-hidden="true">
+                <PathMark stop={next} />
               </span>
             )}
           </li>

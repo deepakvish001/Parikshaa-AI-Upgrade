@@ -307,6 +307,7 @@ function PostView({ post, about, onReply, replyRef, anchor }: { readonly post: P
   const [editing, setEditing] = useState(false);
   const [asking, setAsking] = useState<"delete" | "report" | null>(null);
   const [shown, setShown] = useState(false);
+  const likes = post.likes === 0 ? "Like" : post.likes === 1 ? "1 like" : `${post.likes} likes`;
   const like = useMutation({
     mutationFn: (on: boolean) => new SocialApi(client).like(post.id, on),
     onSuccess: (now) => patch(post.id, now),
@@ -376,16 +377,24 @@ function PostView({ post, about, onReply, replyRef, anchor }: { readonly post: P
         )}
         {post.state !== "up" || editing ? null : (
           <div className="lb-acts">
-            <button
-              type="button"
-              className={post.liked ? "lb-act lb-liked" : "lb-act"}
-              aria-pressed={post.liked}
-              disabled={post.mine || like.isPending || !about.online}
-              title={post.mine ? "Others can like your post" : undefined}
-              onClick={() => like.mutate(!post.liked)}
-            >
-              <Heart aria-hidden="true" /> {post.likes === 0 ? "Like" : post.likes === 1 ? "1 like" : `${post.likes} likes`}
-            </button>
+            {post.mine ? (
+              // A count, not a button: nobody likes their own post.
+              post.likes === 0 ? null : (
+                <span className="lb-act lb-likes" title="Others can like your post">
+                  <Heart aria-hidden="true" /> {likes}
+                </span>
+              )
+            ) : (
+              <button
+                type="button"
+                className={post.liked ? "lb-act lb-liked" : "lb-act"}
+                aria-pressed={post.liked}
+                disabled={like.isPending || !about.online}
+                onClick={() => like.mutate(!post.liked)}
+              >
+                <Heart aria-hidden="true" /> {likes}
+              </button>
+            )}
             {onReply === null ? null : (
               <button type="button" className="lb-act" ref={replyRef} disabled={!about.online} onClick={onReply}>
                 <Reply aria-hidden="true" /> Reply{" "}<span className="ln-sr">to {name}</span>

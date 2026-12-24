@@ -42,7 +42,8 @@ describe("the leaderboard tab", () => {
     expect(within(top).getAllByRole("listitem").map((li) => li.textContent)).toEqual([expect.stringContaining("Quiet Cat"), expect.stringContaining("Blue Fox"), expect.stringContaining("Red Kite")]);
     expect(within(top).getAllByRole("listitem")[2]!.className).toContain("lb-step-2");
     const table = screen.getByRole("table", { name: "Places on the leaderboard" });
-    expect(within(table).getAllByRole("row").slice(1).map((r) => r.textContent)).toEqual(["#4LTLime Tree443", "#5NONight OwlYou414"]);
+    // The units are drawn on a phone alone (learn-social.css), where the head is not.
+    expect(within(table).getAllByRole("row").slice(1).map((r) => r.textContent)).toEqual(["#4LTLime Tree44 points3 days", "#5NONight OwlYou41 points4 days"]);
     expect(screen.getByRole("region", { name: "Your place" })).toHaveTextContent("#5");
     expect(screen.getByText(/21 Dec to 27 Dec/)).toBeInTheDocument();
     expect(await serious(container)).toEqual([]);
@@ -267,6 +268,17 @@ describe("a problem's discussion", () => {
     await userEvent.type(screen.getByLabelText("Ask or share something"), "Hi there");
     await userEvent.click(screen.getByRole("button", { name: "Post" }));
     await waitFor(() => expect(posted().at(-1)!.body).toMatchObject({ asProfile: true }));
+  });
+
+  it("counts the likes of a learner's own post in words, not in a button", async () => {
+    for (const [likes, words] of [[1, "1 like"], [0, null]] as const) {
+      talk({ threads: [{ ...post("t1", "Why a map?", { mine: true, likes }), replies: [], moreReplies: 0 }] });
+      const { unmount } = await open();
+      await screen.findAllByRole("button", { name: /^Reply/ });
+      if (words !== null) expect(screen.getByText(words).closest("button")).toBeNull();
+      expect(screen.queryByRole("button", { name: /^(Like|1 like)$/ })).toBeNull();
+      unmount();
+    }
   });
 
   it("likes, replies, edits, deletes and reports", async () => {

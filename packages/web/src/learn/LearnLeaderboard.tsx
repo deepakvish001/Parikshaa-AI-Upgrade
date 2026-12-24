@@ -116,8 +116,14 @@ function Places({ board, page, onPage }: { readonly board: BoardPage; readonly p
                   <th scope="row">
                     <Who row={r} />
                   </th>
-                  <td className="lb-num lb-points">{r.points}</td>
-                  <td className="lb-num ln-faint">{r.days}</td>
+                  <td className="lb-num lb-points">
+                    {r.points}
+                    <span className="lb-unit"> {r.points === 1 ? "point" : "points"}</span>
+                  </td>
+                  <td className="lb-num ln-faint">
+                    {r.days}
+                    <span className="lb-unit"> {r.days === 1 ? "day" : "days"}</span>
+                  </td>
                 </tr>
               ))}
             </tbody>
