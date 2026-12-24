@@ -21,7 +21,7 @@ import "./planner-pages.css";
 const STEPS: readonly { readonly id: PlanStep; readonly title: string; readonly line: string }[] = [
   { id: "about", title: "About you", line: "Tell us who you are, so the plan is made around you." },
   { id: "goal", title: "Your goal", line: "What you are working towards, and by when." },
-  { id: "subjects", title: "Choose your subjects", line: "What to study, and how much of each you know." },
+  { id: "subjects", title: "Choose your subjects", line: "What to study, and where to start." },
   { id: "hours", title: "Your week", line: "How long you can study, and the days you keep free." },
   { id: "known", title: "What you know already", line: "Leave out what you do not need. What you finished here is out already." },
   { id: "review", title: "Check the plan", line: "Each topic with its time. Take out or put back anything." },
@@ -427,9 +427,15 @@ function SubjectCard({ subject, level, onLevel }: { readonly subject: PlannerSet
           <span className="ln-faint">{subject.blurb}</span>
         </span>
       </label>
-      {!on ? null : (
+      {!on ? null : subject.levels.length === 1 ? (
+        // One level is nothing to choose: ticking the subject took it.
+        <p className="lc-levels lc-level-one">
+          {subject.levels[0]!.hint === "" ? null : <span className="ln-grow">{subject.levels[0]!.hint}</span>}
+          <span className="lc-task-time">Est. {duration(subject.levels[0]!.minutes)}</span>
+        </p>
+      ) : (
         <fieldset className="lc-levels">
-          <legend>How much do you know already?</legend>
+          <legend>Where do you want to start?</legend>
           {subject.levels.map((l) => (
             <label key={l.id} className="lc-level-row">
               <input type="radio" name={`${id}-level`} checked={level === l.id} onChange={() => onLevel(l.id)} />

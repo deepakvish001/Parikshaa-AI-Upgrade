@@ -6,7 +6,7 @@ import { Chevron, Dated, User } from "./account-parts.tsx";
 import { useHelp, useHelpPage, type HelpIndex } from "./api-account.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, isNotFound, Loading, Offline, useDebounced, useOnline, useSettings, SEARCH_DEBOUNCE_MS, waitingForNetwork } from "./data.tsx";
-import { BookOpen, CodeXml, Flag, icon, Lightbulb, Search, type LearnIcon } from "./icons.tsx";
+import { BookOpen, CodeXml, icon, Lightbulb, Search, type LearnIcon } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
 import { ReportProblem } from "./report-problem.tsx";
 import { screenOn } from "./screen-on.ts";
@@ -45,7 +45,8 @@ const W = {
 } as const;
 
 const Wrench = icon("wrench", <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />);
-const ICONS: Record<HelpIcon, LearnIcon> = { start: Lightbulb, code: CodeXml, lesson: BookOpen, account: User, contest: Flag, fix: Wrench };
+const Trophy = icon("trophy", <path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3M4 22h16M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zM6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" />);
+const ICONS: Record<HelpIcon, LearnIcon> = { start: Lightbulb, code: CodeXml, lesson: BookOpen, account: User, contest: Trophy, fix: Wrench };
 
 export function Help({ sub }: LanePageProps) {
   return <div className="le-page">{sub === null ? <Centre /> : <Page key={sub} slug={sub} />}</div>;
