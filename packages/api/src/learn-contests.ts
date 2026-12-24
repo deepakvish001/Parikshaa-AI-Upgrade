@@ -341,6 +341,8 @@ export class LearnContests implements LaneService {
     const [row] = await this.#practice.problemsByIds(practiceStaff(site.orgId), [id], { withTranslations: true });
     if (row === undefined) throw new ContestError(404, "not_found", "No editorial is out for this problem yet");
     const { value, served, available } = localizeProblem(row, textLang ?? row.textLanguage ?? "en");
+    // A practice contest may ask a question with one answer: read here, it pays no coins as a first try (0115).
+    if (learner !== null && row.question.kind !== "code") await this.#prep.answersShown(practiceLearner(site.orgId, learner.id), [id], new Date(this.base.now()));
     const page = value.editorial.includes("[[") ? await this.base.practice.editorialEmbeds(site, row, value.editorial, learner, served) : NO_EMBEDS;
     return {
       letter,

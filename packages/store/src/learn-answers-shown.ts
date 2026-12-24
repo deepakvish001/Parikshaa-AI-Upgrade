@@ -4,7 +4,7 @@ import type { SqlExecutor } from "./sql.js";
 
 /**
  * Which choice and number questions a learner was told the answer of (migration 0115): a lesson's quiz, a sprint's quiz,
- * a set handed in. A right answer afterwards is marked right and pays no coins (api prep.ts `afterSubmit`). Written in
+ * a set handed in, a past contest's released editorial. A right answer afterwards is marked right and pays no coins (api prep.ts `afterSubmit`). Written in
  * the transaction that shows it, or before the answer leaves; kept once a question.
  */
 export async function markAnswersShown(tx: SqlExecutor, orgId: OrgId, learnerId: string, problemIds: readonly string[], at: Date): Promise<void> {
