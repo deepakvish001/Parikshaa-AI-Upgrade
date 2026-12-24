@@ -150,6 +150,8 @@ export interface Post {
   /** The lesson a comment is on, when it is not on a problem. */
   readonly lesson?: string | null;
   readonly anonymous: boolean;
+  /** A comment whose thread has replies by others not read yet. */
+  readonly news?: boolean;
 }
 export interface PostsPage {
   readonly intro: string;

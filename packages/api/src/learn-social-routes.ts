@@ -63,7 +63,7 @@ const post = z.object({
   editedAt: z.string().nullable(),
   canEdit: z.boolean(),
 });
-const thread = post.extend({ replies: z.array(post).readonly(), moreReplies: z.number() });
+const thread = post.extend({ replies: z.array(post).readonly(), moreReplies: z.number(), news: z.boolean().optional().describe("I wrote in it, and others have replied since I read it.") });
 const cannotPost = z.object({ why: z.enum(["read_only", "email_not_verified", "muted"]), until: z.string().optional(), reason: z.string().optional() }).nullable();
 const discussionPage = z.object({ houseRules: z.string(), username: z.string().nullable(), cannotPost, total: z.number(), threads: z.array(thread).readonly(), next: z.string().nullable() });
 const threadPage = z.object({ kind, slug: z.string(), title: z.string(), thread });

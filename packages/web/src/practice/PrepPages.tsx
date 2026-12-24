@@ -1774,7 +1774,7 @@ export function RemindersOffPage({ client, nav, token }: Context & { readonly to
       {token === undefined || off.isError ? (
         <p className="error" role="alert">{p("reminder.badLink")}</p>
       ) : off.isSuccess ? (
-        <p role="status">{p("reminder.stopped")}</p>
+        <p role="status">{p(off.data.what === "notices" ? "reminder.stoppedNews" : "reminder.stopped")}</p>
       ) : (
         <p className="notice">{p("common.loading")}</p>
       )}

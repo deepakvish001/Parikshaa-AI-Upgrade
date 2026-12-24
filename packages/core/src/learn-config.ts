@@ -1,3 +1,5 @@
+import { DEFAULT_NOTICE_SETTINGS, readNoticeSettings, type NoticeSettings } from "./learn-notices.js";
+
 /**
  * Learn's settings (TUF-PARITY-PLAN §4 TP0 lane D, migration 0097): what a practice site's Learn shows and how its
  * engagement rules count, set by staff in the console ("Learn settings") and read by every learner's Learn.
@@ -25,6 +27,8 @@
  * - TP2-TP8 (docs/learn/launch/tp-all/SEAM.md): `features`: the parts of Learn that are not a screen of their own (a
  *   tab, a card, a panel, a public page), each off until staff turn it on. A feature that is off is refused by the
  *   API too (403 `off`), never only hidden.
+ * - `notices` (0112): which news goes to a learner by e-mail and push, and how many messages a day; each learner chooses
+ *   among the kinds that are on.
  *
  * `DEFAULT_LEARN_CONFIG` is exactly what Learn did before the setting existed: launch mode, Aaj + Courses +
  * Contests on and every other screen off, 2 freezes a month, the coins of `api/src/prep.ts`. A site that never saved
@@ -200,6 +204,8 @@ export interface LearnConfig {
   readonly peerSolutions: PeerSolutionState;
   readonly supportEmail: string | null;
   readonly features: LearnFeatures;
+  /** What a learner may be told by e-mail and push (learn-notices.ts), and how many messages a day. */
+  readonly notices: NoticeSettings;
 }
 
 /** The screens launch mode showed before this setting (web `launch.ts`, owner 30 Nov and 15 Dec 2026). */
@@ -260,6 +266,7 @@ export const DEFAULT_LEARN_CONFIG: LearnConfig = {
   peerSolutions: "off",
   supportEmail: null,
   features: Object.fromEntries(LEARN_FEATURE_IDS.map((id) => [id, false])) as Record<LearnFeatureId, boolean>,
+  notices: DEFAULT_NOTICE_SETTINGS,
 };
 
 /** The bounds a saved setting is held to. */
@@ -301,7 +308,7 @@ const whole = (value: unknown, min: number, max: number): number | null =>
 const text = (value: unknown, max: number, min = 1): string | null =>
   typeof value === "string" && value.trim().length >= min && value.length <= max && value === value.trim() ? value : null;
 
-type TP1Key = "reading" | "levelNames" | "patterns" | "promos" | "popularTopics" | "video" | "peerSolutions" | "supportEmail" | "features";
+type TP1Key = "reading" | "levelNames" | "patterns" | "promos" | "popularTopics" | "video" | "peerSolutions" | "supportEmail" | "features" | "notices";
 type Reader<K extends TP1Key> = (value: unknown, problems: string[]) => LearnConfig[K] | null;
 
 const L = LEARN_CONFIG_LIMITS;
@@ -455,6 +462,7 @@ const TP1_READERS: { readonly [K in TP1Key]: Reader<K> } = {
   peerSolutions: readPeerSolutions,
   supportEmail: readSupportEmail,
   features: readFeatures,
+  notices: readNoticeSettings,
 };
 
 /**

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { HelpIcon, HelpKind, HelpWords, OrgId, OutageLevel, ReportKind, ReportStatus, ReportTopic } from "@parikshaa/core";
 import { REPORT_LIMITS, REPORT_PENDING } from "@parikshaa/core";
 import { learnScoped } from "./learn-catalog-store.js";
+import { tellLearners } from "./learn-notice-store.js";
 import type { LearnerDataPart } from "./learner-data.js";
 import { practiceLearner, practiceStaff, type PracticeScope } from "./practice-store.js";
 import type { SqlExecutor } from "./sql.js";
@@ -368,7 +369,7 @@ export class LearnHelpStore {
   /** A new status or a new hand on it, from the version read (HelpChanged otherwise); a new status is news to the learner. */
   async updateReport(orgId: OrgId, id: string, version: number, change: { readonly status?: ReportStatus | undefined; readonly assigned?: { readonly id: string; readonly name: string } | null | undefined }, at: Date) {
     return learnScoped(this.sql, practiceStaff(orgId), async (tx) => {
-      const [before] = await tx.query<{ version: number; status: ReportStatus; assigned_to: string | null; assigned_name: string | null }>(`SELECT version, status, assigned_to, assigned_name FROM learn_reports WHERE org_id = $1 AND id = $2 FOR UPDATE`, [orgId, id]);
+      const [before] = await tx.query<{ learner_id: string; version: number; status: ReportStatus; assigned_to: string | null; assigned_name: string | null }>(`SELECT learner_id, version, status, assigned_to, assigned_name FROM learn_reports WHERE org_id = $1 AND id = $2 FOR UPDATE`, [orgId, id]);
       if (before === undefined) return null;
       if (Number(before.version) !== version) throw new HelpChanged(Number(before.version));
       const status = change.status ?? before.status;
@@ -377,6 +378,7 @@ export class LearnHelpStore {
         `UPDATE learn_reports SET status = $3, assigned_to = $4, assigned_name = $5, version = version + 1, updated_at = CASE WHEN $6 THEN $7 ELSE updated_at END, news_at = CASE WHEN $6 THEN $7 ELSE news_at END WHERE org_id = $1 AND id = $2`,
         [orgId, id, status, assigned?.id ?? null, assigned?.name ?? null, status !== before.status, at],
       );
+      if (status !== before.status) await tellLearners(tx, orgId, [before.learner_id], { id: `status:${id}:${version + 1}`, kind: "help", about: "status", refId: id, outcome: status }, at);
       return { before: before.status, ...(await this.#staffReport(tx, orgId, id))! };
     });
   }
@@ -384,15 +386,17 @@ export class LearnHelpStore {
   /** The desk writes: to the learner (news to them; an open report becomes in progress), or a note of its own (`internal`). */
   async staffReply(orgId: OrgId, id: string, staff: { readonly id: string; readonly name: string }, body: string, internal: boolean, at: Date) {
     return learnScoped(this.sql, practiceStaff(orgId), async (tx) => {
-      const found = await tx.query<{ id: string }>(`SELECT id FROM learn_reports WHERE org_id = $1 AND id = $2 FOR UPDATE`, [orgId, id]);
-      if (found.length === 0) return null;
-      await tx.query(`INSERT INTO learn_report_messages (org_id, id, report_id, author, staff_id, staff_name, internal, body, created_at) VALUES ($1, $2, $3, 'staff', $4, $5, $6, $7, $8)`, [orgId, this.#newId(), id, staff.id, staff.name, internal, body, at]);
+      const [found] = await tx.query<{ learner_id: string }>(`SELECT learner_id FROM learn_reports WHERE org_id = $1 AND id = $2 FOR UPDATE`, [orgId, id]);
+      if (found === undefined) return null;
+      const messageId = this.#newId();
+      await tx.query(`INSERT INTO learn_report_messages (org_id, id, report_id, author, staff_id, staff_name, internal, body, created_at) VALUES ($1, $2, $3, 'staff', $4, $5, $6, $7, $8)`, [orgId, messageId, id, staff.id, staff.name, internal, body, at]);
       if (!internal) {
         await tx.query(
           `UPDATE learn_reports SET status = CASE WHEN status = 'open' THEN 'in_progress' ELSE status END, assigned_to = coalesce(assigned_to, $3), assigned_name = coalesce(assigned_name, $4), updated_at = $5, news_at = $5, version = version + 1
             WHERE org_id = $1 AND id = $2`,
           [orgId, id, staff.id, staff.name, at],
         );
+        await tellLearners(tx, orgId, [found.learner_id], { id: `message:${messageId}`, kind: "help", about: "message", refId: messageId }, at);
       }
       return this.#staffReport(tx, orgId, id);
     });

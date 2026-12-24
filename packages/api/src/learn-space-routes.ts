@@ -444,7 +444,7 @@ export function registerLearnSpaceRoutes(routes: LaneRoutes, deps: LaneRouteDeps
             intro: z.string(),
             counts: z.object({ experience: z.number(), solution: z.number(), comment: z.number(), story: z.number() }),
             posts: z
-              .array(z.object({ kind, id: z.string(), title: z.string(), text: z.string(), status: z.string().describe("published, pending, rejected, held or hidden."), at: z.string(), problem: z.string().nullable(), lesson: z.string().nullable(), anonymous: z.boolean() }))
+              .array(z.object({ kind, id: z.string(), title: z.string(), text: z.string(), status: z.string().describe("published, pending, rejected, held or hidden."), at: z.string(), problem: z.string().nullable(), lesson: z.string().nullable(), anonymous: z.boolean(), news: z.boolean().describe("A comment whose thread has replies by others I have not read.") }))
               .readonly(),
           }),
           ...laneRefusals,

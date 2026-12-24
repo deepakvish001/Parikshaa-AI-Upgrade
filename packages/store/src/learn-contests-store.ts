@@ -1,5 +1,6 @@
 import { DEFAULT_CONTEST_LEARN_SETTINGS, type ContestKind, type ContestLearnSettings, type OrgId, type RatingPoint } from "@parikshaa/core";
 import { learnScoped } from "./learn-catalog-store.js";
+import { tellLearners } from "./learn-notice-store.js";
 import type { LearnerDataPart } from "./learner-data.js";
 import { practiceLearner, practiceStaff } from "./practice-store.js";
 import type { SqlExecutor } from "./sql.js";
@@ -340,6 +341,7 @@ export class LearnContestsStore {
   /** Show the contest's problems in practice, editorials with them, and say it is released: together or not at all. How many were hidden until now. */
   async release(orgId: OrgId, kind: ContestKind, contestId: string, ids: readonly string[], by: string, at: Date): Promise<number> {
     return this.#staff(orgId, async (tx) => {
+      const before = await tx.query(`SELECT 1 FROM learn_contest_after WHERE org_id = $1 AND kind = $2 AND contest_id = $3 AND released_at IS NOT NULL`, [orgId, kind, contestId]);
       const shown = await tx.query(`UPDATE practice_problems SET published = true, updated_at = $3 WHERE org_id = $1 AND id = ANY($2::text[]) AND NOT published RETURNING id`, [orgId, [...ids], at]);
       await tx.query(
         `INSERT INTO learn_contest_after (org_id, kind, contest_id, released_at, released_by) VALUES ($1, $2, $3, $4, $5)
@@ -347,6 +349,17 @@ export class LearnContestsStore {
            released_by = coalesce(learn_contest_after.released_by, excluded.released_by), updated_at = now()`,
         [orgId, kind, contestId, at, by],
       );
+      // Those who took part are told, once, and only when there is an editorial to read.
+      const [out] = before.length > 0 ? [] : await tx.query(`SELECT 1 FROM practice_problems WHERE org_id = $1 AND id = ANY($2::text[]) AND btrim(editorial) <> '' LIMIT 1`, [orgId, [...ids]]);
+      if (out !== undefined) {
+        const took = await tx.query<{ learner_id: string }>(
+          kind === "proctored"
+            ? `SELECT learner_id FROM contest_registrations WHERE org_id = $1 AND contest_id = $2 AND attempt_id IS NOT NULL AND state = 'registered'`
+            : `SELECT DISTINCT learner_id FROM practice_submissions WHERE org_id = $1 AND contest_id = $2`,
+          [orgId, contestId],
+        );
+        await tellLearners(tx, orgId, took.map((r) => r.learner_id), { id: `editorial:${kind}:${contestId}`, kind: "editorials", about: kind, refId: contestId }, at);
+      }
       return shown.length;
     });
   }

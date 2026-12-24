@@ -98,7 +98,18 @@ function Mine() {
 
 function Row({ post: p, online, onAsk }: { readonly post: Post; readonly online: boolean; readonly onAsk: (to: "delete" | "unname") => void }) {
   const config = useSettings();
-  const to = p.kind === "experience" ? (screenOn(config, "experiences") ? `experiences/${p.id}` : null) : p.problem !== null ? `problems/${encodeURIComponent(p.problem)}` : (p.lesson ?? null) === null ? null : `lessons/${encodeURIComponent(p.lesson!)}`;
+  // A comment opens where it stands in its discussion.
+  const post = p.kind === "comment" && config.features.discussion ? `post=${encodeURIComponent(p.id)}` : null;
+  const to =
+    p.kind === "experience"
+      ? screenOn(config, "experiences")
+        ? `experiences/${p.id}`
+        : null
+      : p.problem !== null
+        ? `problems/${encodeURIComponent(p.problem)}${post === null ? "" : `?tab=discussion&${post}`}`
+        : (p.lesson ?? null) === null
+          ? null
+          : `lessons/${encodeURIComponent(p.lesson!)}${post === null ? "" : `?${post}`}`;
   return (
     <div className="lds-post">
       <span className="lds-post-body">
@@ -117,6 +128,7 @@ function Row({ post: p, online, onAsk }: { readonly post: Post; readonly online:
         </b>
         {p.text === "" ? null : <span className="lds-line">{p.kind === "solution" ? `Written in ${p.text}` : plain(p.text)}</span>}
       </span>
+      {p.news === true ? <span className="ln-new">New replies</span> : null}
       <span className={`lds-verdict ${p.status === "published" ? "lds-v-offer" : p.status === "pending" ? "lds-v-waiting" : "lds-v-reject"}`}>{STATUS[p.status] ?? p.status}</span>
       {p.kind !== "experience" ? null : (
         <span className="lds-acts">

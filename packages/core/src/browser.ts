@@ -28,6 +28,7 @@ export * from "./content-markers.js";
 export * from "./contest.js";
 export * from "./integrity.js";
 export * from "./learn-config.js";
+export * from "./learn-notices.js";
 export * from "./learn-catalog.js";
 export * from "./learn-catalog-default.js";
 export * from "./problem-extras.js";

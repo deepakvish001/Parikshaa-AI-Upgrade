@@ -38,6 +38,7 @@ import {
   type Contest,
   type Difficulty,
   type Learner,
+  type News,
   type PageSeo,
   type PeerSolution,
   type PracticeProblem,
@@ -1130,6 +1131,25 @@ export class PracticeService {
   /** What learners show each other (learn-social.ts): the older pages' comments, and told when an account is deleted. */
   useTalk(talk: Talk): void {
     this.#talk = talk;
+  }
+
+  /** What is new for a learner (learn-notices.ts), for `GET /me`. */
+  #news: ((orgId: OrgId, learnerId: string) => Promise<News>) | null = null;
+  useNews(news: (orgId: OrgId, learnerId: string) => Promise<News>): void {
+    this.#news = news;
+  }
+  /** Null when it cannot be counted now: who is signed in is still answered. */
+  async news(learner: Learner): Promise<News | null> {
+    try {
+      return (await this.#news?.(learner.orgId, learner.id)) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** An account that is not deleted. */
+  learnerById(orgId: OrgId, id: string): Promise<Learner | null> {
+    return this.#store.learnerById(orgId, id);
   }
 
   /** Where today's problem of the day comes from (Prep), for a problem page's tag. */

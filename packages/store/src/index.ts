@@ -70,6 +70,7 @@ export * from "./learn-contests-store.js";
 export * from "./learn-aptitude-store.js";
 export * from "./learn-ide-store.js";
 export * from "./learn-public-store.js";
+export * from "./learn-notice-store.js";
 export * from "./learner-data.js";
 // ---- TP1 L1 ----
 // ---- end L1 ----

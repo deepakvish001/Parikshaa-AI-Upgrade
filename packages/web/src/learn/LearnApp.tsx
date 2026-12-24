@@ -23,6 +23,7 @@ import { useCourseIdValid } from "./catalog-id.ts";
 import { courseFromAddress, FULL_CONFIG, homeOf, LAUNCH_HOME, launchRoute, launchShows, learnFullOn, placeQuery, screenSetting } from "./launch.ts";
 import { dropScreenEarly } from "./early.ts";
 import { CHUNKS, fromChunk } from "./screen-chunks.tsx";
+import { NewCount, useNews } from "./news.tsx";
 import { EDITORIAL_ROUTE, LANE_ROUTE, LEARN_GROUPS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen, type Tri } from "./screens.ts";
 import { A, AI, D, fill, T, useLearnLang } from "./text.ts";
 import { TopStreak } from "./top-streak.tsx";
@@ -550,6 +551,7 @@ function SideNav({
   const id = useId();
   const soon = useAiSoon() === true;
   const [folded, fold] = useFolded();
+  const news = useNews();
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => moreEdges(list.current), []);
   // The item on show is brought in from past the list's edge, clear of the fade: the list alone moves, at once, and the focus stays.
@@ -610,6 +612,7 @@ function SideNav({
               ) : folds ? (
                 <button type="button" className="ln-side-label ln-side-fold" id={labelId} aria-expanded={!shut} onClick={() => fold(group.id)}>
                   {t(group.name)}
+                  {shut ? <NewCount n={screens.reduce((n, screen) => n + news(screen.id), 0)} /> : null}
                 </button>
               ) : (
                 <div className="ln-side-label" id={labelId}>
@@ -628,6 +631,7 @@ function SideNav({
                           <span className={mini ? "ln-sr" : "ln-soon"}>{t(AI.soon)}</span>
                         </>
                       ) : null}
+                      <NewCount n={news(screen.id)} dot={mini} />
                     </ScreenLink>
                   </li>
                 ))}
@@ -739,12 +743,15 @@ function TopBar({
   readonly openSearch: () => void;
 }) {
   const { t } = useLearn();
+  const news = useNews();
+  const all = news("reports") + news("posts");
   return (
     <header className="ln-top">
       {phone ? (
         <>
-          <button type="button" className="ln-icon-btn" onClick={openMore} aria-label={t(T.menu)} title={t(T.menu)} aria-haspopup="dialog">
+          <button type="button" className="ln-icon-btn" onClick={openMore} aria-label={all === 0 ? t(T.menu) : `${t(T.menu)}, ${all} new`} title={t(T.menu)} aria-haspopup="dialog">
             <MenuIcon aria-hidden="true" />
+            {all === 0 ? null : <span className="ln-new ln-new-dot" aria-hidden="true" />}
           </button>
           <ScreenLink to="aaj" className="ln-top-logo" label={t(T.home)}>
             <LogoMark size={26} />
@@ -1076,6 +1083,7 @@ function BottomTabs({
   readonly openMore: () => void;
 }) {
   const { t } = useLearn();
+  const news = useNews();
   const tab = route === null ? null : tabOf(route);
   // Launch mode: Aaj, Courses and Sahayak (the top bar's menu still opens the "Aur" sheet); else Learn and Practice
   // too, each opening its group's first screen on when its own screen is off, and "Aur".
@@ -1124,6 +1132,7 @@ function BottomTabs({
         <button type="button" className={`ln-tab${more ? " ln-on" : ""}`} onClick={openMore} aria-haspopup="dialog" aria-expanded={more}>
           <LayoutGrid aria-hidden="true" />
           <span>{t(T.more)}</span>
+          <NewCount n={news("reports") + news("posts")} dot />
         </button>
       )}
     </nav>
@@ -1134,6 +1143,7 @@ function BottomTabs({
 function MoreSheet({ route, nav, onClose }: { readonly route: string | null; readonly nav: readonly LearnScreen[]; readonly onClose: () => void }) {
   const { t } = useLearn();
   const id = useId();
+  const news = useNews();
   return (
     <Dialog label={t(T.more)} onClose={onClose} variant="side" className="ln-sheet">
       <div className="ln-sheet-head">
@@ -1158,6 +1168,7 @@ function MoreSheet({ route, nav, onClose }: { readonly route: string | null; rea
                     <screen.icon aria-hidden="true" />
                     <span>{t(screen.title)}</span>
                     {screen.soon === true ? <span className="ln-soon">{t(AI.soon)}</span> : null}
+                    <NewCount n={news(screen.id)} />
                   </ScreenLink>
                 </li>
               ))}

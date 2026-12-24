@@ -1,0 +1,55 @@
+import { useEffect, useRef, type ReactNode } from "react";
+import { useMe } from "./data.tsx";
+
+/**
+ * What is new for the learner (migration 0112), beside the entries it is under: reports the desk answered, and discussions
+ * others replied in. The numbers come with who is signed in (`GET /me`), which the side bar reads anyway.
+ */
+export function useNews(): (screen: string) => number {
+  const news = useMe().data?.news ?? null;
+  return (screen) => (news === null ? 0 : screen === "reports" ? news.reports : screen === "posts" ? news.posts : 0);
+}
+
+/** A count, or (`dot`) only that there is one; the number is said to a screen reader either way. Nothing for none. */
+export function NewCount({ n, dot = false }: { readonly n: number; readonly dot?: boolean }): ReactNode {
+  if (n === 0) return null;
+  return (
+    <>
+      {" "}
+      <span className={dot ? "ln-new ln-new-dot" : "ln-new"} aria-hidden="true">
+        {dot ? null : n > 99 ? "99+" : n}
+      </span>
+      <span className="ln-sr">{n} new</span>
+    </>
+  );
+}
+
+const AGAIN_MS = 60_000;
+const IDLE_MS = 2 * AGAIN_MS;
+
+/**
+ * Reads a conversation again each minute while somebody is at it (a key, a tap or a scroll in the last two), so an answer
+ * that comes meanwhile is on the page, and read, before a message about it would go. A page left open reads nothing.
+ */
+export function useWhileReading(on: boolean, readAgain: () => unknown): void {
+  const again = useRef(readAgain);
+  useEffect(() => {
+    again.current = readAgain;
+  });
+  useEffect(() => {
+    if (!on) return;
+    let last = Date.now();
+    const here = () => {
+      last = Date.now();
+    };
+    const signs = ["pointerdown", "keydown", "scroll", "pointermove"] as const;
+    for (const sign of signs) document.addEventListener(sign, here, { passive: true, capture: true });
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible" && Date.now() - last < IDLE_MS) again.current();
+    }, AGAIN_MS);
+    return () => {
+      clearInterval(timer);
+      for (const sign of signs) document.removeEventListener(sign, here, { capture: true });
+    };
+  }, [on]);
+}

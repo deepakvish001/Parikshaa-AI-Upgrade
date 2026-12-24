@@ -1,6 +1,7 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, RawReplyDefaultExpression, RawRequestDefaultExpression, RawServerDefault } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
+import { NOTICE_KINDS } from "@parikshaa/core";
 import type { Learner, PracticeSite } from "@parikshaa/store";
 import type { PracticeService } from "./practice.js";
 import type { PrepEngage } from "./prep-engage.js";
@@ -24,6 +25,7 @@ const STAFF = [{ staffAuth: [] }];
 const refusals = { 400: S.errorResponse, 401: S.errorResponse, 403: S.errorResponse, 404: S.errorResponse, 422: S.errorResponse } as const;
 const siteParams = z.object({ site: z.string().min(1).max(40) });
 const prefs = z.object({ enabled: z.boolean(), hour: z.number().int().describe("The hour of the day in India (0 to 23) the email goes out.") });
+const notices = z.array(z.object({ kind: z.enum(NOTICE_KINDS), on: z.boolean() })).readonly().describe("The other news this site tells of, and whether I am told (PUT /notices).");
 const count = z.object({ cohort: z.number(), returned: z.number() });
 const analytics = z.object({
   from: z.string(),
@@ -62,7 +64,7 @@ export function registerPrepEngageRoutes(routes: Routes, deps: PrepEngageRouteDe
         description: "Off until turned on. `email` says whether this server can send email at all, `push` whether it sends notifications; `devices` is how many browsers take them.",
         security: LEARNER,
         params: siteParams,
-        response: { 200: prefs.extend({ email: z.boolean(), push: z.boolean(), devices: z.number() }), ...refusals },
+        response: { 200: prefs.extend({ email: z.boolean(), push: z.boolean(), devices: z.number(), notices }), ...refusals },
       },
     },
     async (request, reply) => {
@@ -97,18 +99,17 @@ export function registerPrepEngageRoutes(routes: Routes, deps: PrepEngageRouteDe
     {
       schema: {
         tags: PREP,
-        summary: "Turn a daily reminder off from the link in its email",
+        summary: "Turn a daily reminder, or other news, off from the link in its email",
         description: "No sign-in: the token in the link names the learner and is signed by this server.",
         security: OPEN,
         params: siteParams,
         body: z.object({ token: z.string().min(1).max(200) }),
-        response: { 200: z.object({ off: z.literal(true) }), ...refusals },
+        response: { 200: z.object({ off: z.literal(true), what: z.enum(["reminder", "notices"]) }), ...refusals },
       },
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      await engage.turnOff(site, request.body.token);
-      return reply.send({ off: true as const });
+      return reply.send({ off: true as const, what: await engage.turnOff(site, request.body.token) });
     },
   );
 

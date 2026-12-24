@@ -257,6 +257,8 @@ export interface Thread extends Post {
   readonly replies: readonly Post[];
   /** Replies not in `replies`. */
   readonly moreReplies: number;
+  /** The reader wrote in it, and others have replied since they read it. */
+  readonly news?: boolean;
 }
 /** Why this learner may not write now. */
 export type CannotPost =

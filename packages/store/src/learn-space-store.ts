@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { ActivityDay, CompanyWindow, OrgId } from "@parikshaa/core";
 import { learnScoped } from "./learn-catalog-store.js";
 import type { LearnerDataPart } from "./learner-data.js";
+import { threadsWithNews } from "./learn-notice-store.js";
 import type { PracticeScope } from "./practice-store.js";
 import type { SqlExecutor } from "./sql.js";
 
@@ -156,6 +157,8 @@ export interface PostRow {
   readonly lesson: string | null;
   /** Shown without the learner's name. */
   readonly anonymous: boolean;
+  /** A comment whose thread has replies by others not read yet. */
+  readonly news: boolean;
 }
 
 interface ExperienceRow {
@@ -649,7 +652,11 @@ export class LearnSpaceStore {
         `SELECT * FROM (${all}) x WHERE $3::text IS NULL OR kind = $3 ORDER BY at DESC, id LIMIT $4 OFFSET $5`,
         [orgId, learnerId, kind, limit, offset],
       );
-      return { counts, posts: rows.map(({ body, at, ...r }) => ({ ...r, text: body, at: iso(at) })) };
+      // A comment, whose thread has replies they have not read.
+      const comments = rows.filter((r) => r.kind === "comment").map((r) => r.id);
+      const threads = new Map((comments.length === 0 ? [] : await tx.query<{ id: string; thread: string }>(`SELECT id, coalesce(parent_id, id) AS thread FROM practice_comments WHERE org_id = $1 AND id = ANY($2::text[])`, [orgId, comments])).map((r) => [r.id, r.thread]));
+      const news = await threadsWithNews(tx, orgId, learnerId, [...new Set(threads.values())]);
+      return { counts, posts: rows.map(({ body, at, ...r }) => ({ ...r, text: body, at: iso(at), news: r.kind === "comment" && news.has(threads.get(r.id) ?? "") })) };
     });
   }
 

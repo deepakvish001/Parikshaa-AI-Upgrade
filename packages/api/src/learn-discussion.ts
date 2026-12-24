@@ -179,7 +179,7 @@ export class LearnDiscussion {
       total: page.total,
       threads: page.threads.map((t) => {
         const replies = page.replies.filter((r) => r.parentId === t.id).map((r) => views.get(r.id)!);
-        return { ...views.get(t.id)!, replies, moreReplies: Math.max(0, (page.replyCounts.get(t.id) ?? 0) - replies.length) };
+        return { ...views.get(t.id)!, replies, moreReplies: Math.max(0, (page.replyCounts.get(t.id) ?? 0) - replies.length), news: page.news.has(t.id) };
       }),
       next: page.more && last !== undefined ? cursorOf(last.cursor) : null,
     };
@@ -192,14 +192,14 @@ export class LearnDiscussion {
     const found = await this.#store.thread(site.orgId, id, learner.id);
     if (found === null) throw new SocialError("not_found", "No such post");
     const views = await this.#views(site.orgId, learner.id, [found.thread, ...found.replies], new Map([[found.thread.id, found.authors]]), target, site.title);
-    return { kind: target.kind, slug: target.slug, title: target.title, thread: { ...views.get(found.thread.id)!, replies: found.replies.map((r) => views.get(r.id)!), moreReplies: 0 } };
+    return { kind: target.kind, slug: target.slug, title: target.title, thread: { ...views.get(found.thread.id)!, replies: found.replies.map((r) => views.get(r.id)!), moreReplies: 0, news: found.news } };
   }
 
   async #one(site: PracticeSite, learner: Learner, id: string): Promise<Post> {
     const { thread } = await this.thread(site, learner, id);
     const post = thread.id === id ? thread : thread.replies.find((r) => r.id === id);
     if (post === undefined) throw new SocialError("not_found", "No such post");
-    const { replies: _, moreReplies: __, ...rest } = post as Thread;
+    const { replies: _, moreReplies: __, news: ___, ...rest } = post as Thread;
     return rest;
   }
 
@@ -331,7 +331,7 @@ export class LearnDiscussion {
   }
 
   async decide(orgId: OrgId, id: string, by: string, decision: Parameters<LearnDiscussionStore["decide"]>[3]): Promise<ModeratedPost> {
-    if (!(await this.#store.decide(orgId, id, by, decision))) throw new SocialError("not_found", "No such post");
+    if (!(await this.#store.decide(orgId, id, by, decision, new Date(this.#base.now())))) throw new SocialError("not_found", "No such post");
     return (await this.about(orgId, id)).post;
   }
 
@@ -343,7 +343,7 @@ export class LearnDiscussion {
     }
     const body = cleanPost(input.body);
     if (body.length < POST_LIMITS.min || body.length > POST_LIMITS.max) throw new SocialError("invalid", `A reply is ${POST_LIMITS.min} to ${POST_LIMITS.max} characters.`);
-    const id = await this.#store.addAsStaff(orgId, { id: newId(), to, staffUserId: staff.id, name: staff.name, body, spoiler: input.spoiler });
+    const id = await this.#store.addAsStaff(orgId, { id: newId(), to, staffUserId: staff.id, name: staff.name, body, spoiler: input.spoiler }, new Date(this.#base.now()));
     if (id === null) throw new SocialError("thread_closed", "That thread is not open: show it again before you reply.");
     return id;
   }
