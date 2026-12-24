@@ -723,7 +723,7 @@ export class PrepService {
    * problem a bonus), completes its plan task and becomes a revision card.
    * A solve that came once the solution was open pays half: the tutor's worked one, or the editorial after enough
    * wrong tries. A question with one answer pays a little, and only when its first answer is right and nothing told the learner
-   * that answer before (a lesson's or a sprint's quiz, a set handed in, a contest's result, the tutor's worked one).
+   * that answer before (a lesson's or a sprint's quiz, a set handed in, a contest's result or its released editorial, the tutor's worked one).
    */
   async afterSubmit(site: PracticeSite, learner: Learner, problemSlug: string, verdict: { readonly status: string; readonly firstSolve: boolean }): Promise<Reward> {
     if (verdict.status !== "passed") return NONE;

@@ -39,6 +39,7 @@ const time = () => screen.getByRole("timer", { name: "Time left" }).textContent;
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("a contest run's clock", () => {
@@ -117,6 +118,8 @@ describe("a contest run's clock", () => {
 
 describe("the problem's page", () => {
   let api: FakeApi;
+  /** The first test to open the page waits for its code to be read as well: over a second on a busy machine. */
+  const COMES = { timeout: 10_000 };
   const PROBLEM = "GET /practice/demo/problems/two-sum";
   const show = (run: ProblemRun | null | undefined) => {
     api.routes[PROBLEM] = () => ({ body: { ...PROBLEM_EXTRAS, ...(run === undefined ? {} : { run }) } });
@@ -136,7 +139,7 @@ describe("the problem's page", () => {
     const { ahead: _, ...run } = RUN;
     show({ ...run, ...ahead(30) });
     renderLearn();
-    const region = await screen.findByRole("region", { name: "Your contest clock" });
+    const region = await screen.findByRole("region", { name: "Your contest clock" }, COMES);
     expect(within(region).getByRole("timer")).toHaveTextContent(/^(30:00|29:5\d)$/);
     expect(api.calls.some((c) => c.path.includes("contest-runs"))).toBe(false);
 
@@ -144,6 +147,21 @@ describe("the problem's page", () => {
     show(null);
     act(() => void fireEvent(document, new Event("visibilitychange")));
     await waitFor(() => expect(within(region).getByRole("status")).toHaveTextContent("This run has ended."));
+  });
+
+  it("does not give time back from a copy the device kept: a laptop opened before its network is", async () => {
+    const { ahead: _, ...run } = RUN;
+    const live = { ...run, ...ahead(30) };
+    show(live);
+    renderLearn();
+    const region = await screen.findByRole("region", { name: "Your contest clock" }, COMES);
+    // Twenty minutes on, the service worker answers with what it kept (sw.js).
+    const later = Date.now() + 20 * 60_000;
+    vi.spyOn(Date, "now").mockImplementation(() => later);
+    api.routes[PROBLEM] = () => ({ body: { ...PROBLEM_EXTRAS, title: "Two sum, kept", run: live }, headers: { "x-parikshaa-kept": "1" } });
+    act(() => void fireEvent(document, new Event("visibilitychange")));
+    expect((await screen.findAllByText("Two sum, kept")).length).toBeGreaterThan(0);
+    expect(within(region).getByRole("timer")).toHaveTextContent(/^(10:00|9:5\d)$/);
   });
 
   it("has none without a run", async () => {

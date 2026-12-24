@@ -200,7 +200,7 @@ export interface StoreOrder {
   readonly closedAt: string | null;
 }
 
-export type RedeemRefusal = "no_item" | "sold_out" | "limit" | "month_limit" | "coins";
+export type RedeemRefusal = "no_item" | "price" | "sold_out" | "limit" | "month_limit" | "coins";
 
 /** What `ratings` reads at most: past it, `rate` cannot say whether something was missed. */
 export const RATINGS_MAX = 200_000;
@@ -752,11 +752,13 @@ export class PrepCommunityStore {
 
   /**
    * Spend coins on an item, all at once or not at all: the coins, the order,
-   * the stock, and — for Plus — the days of Plus.
+   * the stock, and — for Plus — the days of Plus. `key`: the purchase's own name, so one sent twice buys once.
+   * `price`: what the learner was shown, held to the price under the item's lock.
    */
-  async redeem(orgId: OrgId, learnerId: string, itemId: string, address: string, at: Date, key: string | null = null): Promise<StoreOrder | RedeemRefusal> {
+  async redeem(orgId: OrgId, learnerId: string, itemId: string, address: string, at: Date, { key = null, price = null }: { readonly key?: string | null; readonly price?: number | null } = {}): Promise<StoreOrder | RedeemRefusal> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
-      await tx.query(`SELECT id FROM learners WHERE id = $1 FOR UPDATE`, [learnerId]);
+      // An account deleted while this waited for its lock buys nothing: its address would stay behind.
+      if ((await tx.query(`SELECT id FROM learners WHERE org_id = $1 AND id = $2 AND erased_at IS NULL FOR UPDATE`, [orgId, learnerId])).length === 0) return "no_item";
       if (key !== null) {
         const [had] = await tx.query<OrderRow>(`SELECT ${ORDER_COLUMNS} FROM prep_store_orders WHERE org_id = $1 AND learner_id = $2 AND request_key = $3`, [orgId, learnerId, key]);
         if (had !== undefined) return toOrder(had);
@@ -764,6 +766,7 @@ export class PrepCommunityStore {
       const items = await tx.query<ItemRow>(`SELECT ${ITEM_COLUMNS} FROM prep_store_items WHERE org_id = $1 AND id = $2 FOR UPDATE`, [orgId, itemId]);
       const item = items[0] === undefined ? undefined : toItem(items[0]);
       if (item === undefined || !item.active) return "no_item";
+      if (price !== null && price !== item.priceCoins) return "price";
       if (item.stock !== null && item.stock <= 0) return "sold_out";
       const taken = await tx.query<{ n: string }>(
         `SELECT count(*) AS n FROM prep_store_orders WHERE org_id = $1 AND learner_id = $2 AND item_id = $3 AND source = 'coins' AND status <> 'cancelled'`,

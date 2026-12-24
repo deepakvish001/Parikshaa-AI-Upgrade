@@ -117,6 +117,9 @@ describe("the service worker", () => {
     network.mockRejectedValue(new TypeError("offline"));
     const offline = event({ request: get("/api/practice/nit-practice/plan", "pl_asha") });
     listeners["fetch"]!(offline);
+    // Said to be a kept copy, so nothing in it is taken for the server's clock (client.ts runClock); a fresh answer is not.
+    expect((await online.responded!).headers.get("x-parikshaa-kept")).toBeNull();
+    expect((await offline.responded!).headers.get("x-parikshaa-kept")).toBe("1");
     expect(await (await offline.responded!).json()).toEqual({ plan: { today: ["Two sum"] } });
 
     // Someone else on the same phone gets nothing of Asha's.

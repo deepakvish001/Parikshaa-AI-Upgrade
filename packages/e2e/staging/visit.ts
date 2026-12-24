@@ -21,6 +21,33 @@ export class Challenged extends Error {
 /** Vercel's check: its header on the answer (web/src/api.ts `stoppedByHost`), whatever the status. */
 export const isChallenge = (response: Pick<Response, "headers">): boolean => response.headers()["x-vercel-mitigated"] === "challenge";
 
+/** Watches every answer a page gets from now on: `check` throws `Challenged` once the host has stopped any of them. */
+function watch(page: Page): { readonly check: () => void } {
+  let stopped: string | null = null;
+  page.on("response", (r) => {
+    if (isChallenge(r)) stopped ??= PATH(r.url());
+  });
+  return {
+    check: () => {
+      if (stopped !== null) throw new Challenged(stopped);
+    },
+  };
+}
+
+/**
+ * Do `work` with the page. When the host stopped any request of it, the test's own too (signing in, the site's
+ * settings), that is what is said, not what the missing answer broke next.
+ */
+export async function unlessChallenged<T>(page: Page, work: () => Promise<T>): Promise<T> {
+  const { check } = watch(page);
+  const out = await work().catch((error: unknown) => {
+    check();
+    throw error;
+  });
+  check();
+  return out;
+}
+
 export interface Visit {
   readonly url: string;
   /** The screen's name, as the tab says it: an address that is not open shows the home screen, under its name. */
@@ -48,14 +75,13 @@ export async function visit(page: Page, { url, name, widths }: Visit): Promise<{
   const errors: string[] = [];
   const failed: string[] = [];
   const sent: string[] = [];
-  let stopped: string | null = null;
+  const { check } = watch(page);
   page.on("pageerror", (e) => errors.push(`page: ${e.message}`));
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(`console: ${m.text()}`);
   });
   page.on("response", (r) => {
-    if (isChallenge(r)) stopped ??= PATH(r.url());
-    else if (r.status() >= 400) failed.push(`${r.status()} ${r.request().method()} ${PATH(r.url())}`);
+    if (!isChallenge(r) && r.status() >= 400) failed.push(`${r.status()} ${r.request().method()} ${PATH(r.url())}`);
   });
   page.on("requestfailed", (r) => {
     // A request the page itself gave up on (it moved on) is no failure.
@@ -64,9 +90,6 @@ export async function visit(page: Page, { url, name, widths }: Visit): Promise<{
   page.on("request", (r) => {
     if (!["GET", "HEAD", "OPTIONS"].includes(r.method())) sent.push(`${r.method()} ${PATH(r.url())}`);
   });
-  const check = () => {
-    if (stopped !== null) throw new Challenged(stopped);
-  };
 
   await page.setViewportSize({ width: widths[0]!, height: 900 });
   const start = Date.now();
