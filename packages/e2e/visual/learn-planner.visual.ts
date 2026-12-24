@@ -30,7 +30,7 @@ test.beforeAll(async ({ request }, info) => {
  * picture: those that end with their text are given one size first.
  */
 const dated = async (page: Page) => {
-  await page.addStyleTag({ content: ".lc-day-name .ln-faint, .lc-dayrow .ln-faint { display: inline-block; width: 9rem; overflow: hidden; white-space: nowrap; } .lc-foot-date { width: 26rem; max-width: 100%; height: 4rem; overflow: hidden; }" });
+  await page.addStyleTag({ content: ".lc-day-name .ln-faint, .lc-dayrow .ln-faint { display: inline-block; width: 5.5rem; overflow: hidden; white-space: nowrap; } .lc-foot-date { width: 26rem; max-width: 100%; height: 4rem; overflow: hidden; }" });
   return [page.locator(".lc-sub"), page.locator(".lc-day-name .ln-faint"), page.locator(".lc-foot-date"), page.locator(".lc-sprint-main .lc-task-meta"), page.locator(".lc-dayrow .ln-faint")];
 };
 
