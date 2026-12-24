@@ -133,8 +133,9 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn(function (this: Element) {
     scrolled.push(this.id);
   });
+  // Soon, but after what asked for it, as a browser's: the code editor asks for one while it is still being made.
   vi.stubGlobal("requestAnimationFrame", (run: FrameRequestCallback) => {
-    run(0);
+    queueMicrotask(() => run(0));
     return 1;
   });
   localStorage.setItem(SESSION, "pl_good");

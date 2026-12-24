@@ -152,9 +152,12 @@ describe("the cards", () => {
   });
 
   it("draw the icons Learn draws for the same screens", async () => {
-    for (const [name, paths] of Object.entries(ICON_PATHS)) {
-      const own = readFileSync(join(__dirname, "../../../node_modules/lucide-react/dist/esm/icons", `${name}.mjs`), "utf8");
-      for (const [, d] of paths.matchAll(/ d="([^"]*)"/g)) expect(own, name).toContain(d);
+    // Whole drawings: a circle or a box moved in the package shows here too, not only a path.
+    for (const [name, drawn] of Object.entries(ICON_PATHS)) {
+      const file = join(__dirname, "../../../node_modules/lucide-react/dist/esm/icons", `${name}.mjs`);
+      const { __iconData } = (await import(/* @vite-ignore */ file)) as { __iconData: { node: [string, Record<string, string>][] } };
+      const own = __iconData.node.map(([tag, { key: _key, ...attrs }]) => `<${tag}${Object.entries(attrs).map(([k, v]) => ` ${k}="${v}"`).join("")}/>`).join("");
+      expect(drawn, name).toBe(own);
     }
   });
 });
