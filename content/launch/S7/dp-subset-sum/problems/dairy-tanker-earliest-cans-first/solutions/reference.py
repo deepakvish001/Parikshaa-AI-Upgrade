@@ -11,7 +11,7 @@ def pick_cans(n, t, v):
         return []
     chosen, left = [], t
     for i in range(n):
-        if v[i] <= left and can[i + 1] >> (left - v[i]) & 1:
+        if v[i] <= left and can[i + 1] >> (left - v[i]) & 1:  # viz: look
             chosen.append(i + 1)
             left -= v[i]  # viz: take
     return chosen

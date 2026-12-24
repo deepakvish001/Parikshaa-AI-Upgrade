@@ -13,7 +13,7 @@ public class Main {
         int[] chosen = new int[n];
         int k = 0, left = t;
         for (int i = 0; i < n; i++) {
-            if (v[i] <= left && can[i + 1][left - v[i]]) {
+            if (v[i] <= left && can[i + 1][left - v[i]]) {  // viz: look
                 chosen[k++] = i + 1;
                 left -= v[i];  // viz: take
             }

@@ -10,7 +10,7 @@ vector<int> pickCans(int n, int t, const vector<int>& v) {
     vector<int> chosen;
     int left = t;
     for (int i = 0; i < n; i++) {
-        if (v[i] <= left && !can[i + 1][left]) {
+        if (v[i] <= left && !can[i + 1][left]) {  // viz: look
             chosen.push_back(i + 1);
             left -= v[i];  // viz: take
         }
