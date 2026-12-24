@@ -12,7 +12,8 @@ import "./run-clock.css";
  * problem (`run`), so it is there after a reload and costs no request, and it counts by the server's clock, not by the
  * device's. A screen reader finds the time left where it stands and is told of it only at 10, 5 and 1 minutes and at
  * the end. While it runs, coming back to this tab reads the problem again: the run may have been ended on the contest's
- * page, open beside this one. `run` null after there was one: the bar then says it has ended rather than go away.
+ * page, open beside this one. `run` null after there was one: the bar then says it has ended rather than go away;
+ * left out (the server could not read it just now): the clock goes on.
  */
 const Clock = icon(
   "clock",
@@ -64,11 +65,11 @@ function useSaid(left: number): string {
   return said;
 }
 
-export function RunClock({ slug, run }: { readonly slug: string; readonly run: ProblemRun | null }) {
+export function RunClock({ slug, run }: { readonly slug: string; readonly run: ProblemRun | null | undefined }) {
   const { site } = useLearn();
   const queryClient = useQueryClient();
-  const [last, setLast] = useState(run);
-  if (run !== null && run !== last) setLast(run);
+  const [last, setLast] = useState(run ?? null);
+  if (run != null && run !== last) setLast(run);
   const running = run !== null;
   useEffect(() => {
     if (!running) return;

@@ -26,7 +26,7 @@ const learn: LearnState = {
   notify: () => undefined,
 };
 const client = new QueryClient();
-const bar = (run: ProblemRun | null) => (
+const bar = (run: ProblemRun | null | undefined) => (
   <QueryClientProvider client={client}>
     <LearnProvider value={learn}>
       <RunClock slug="two-sum" run={run} />
@@ -98,6 +98,9 @@ describe("a contest run's clock", () => {
 
   it("says a run ended elsewhere is over, and shows nothing where there never was one", () => {
     const seen = render(bar(RUN));
+    // Not read just now is not ended.
+    seen.rerender(bar(undefined));
+    expect(time()).toBe("41:07");
     seen.rerender(bar(null));
     expect(screen.getByRole("status")).toHaveTextContent("This run has ended. What you submit now does not count in it.");
     // Taken again: the new one's clock.

@@ -87,7 +87,7 @@ export function WorkTopSlot({ run, ...about }: SlotAbout & { readonly run?: Prob
   const [ran, setRan] = useState<string | null>(null);
   if (run != null && ran !== about.slug) setRan(about.slug);
   return slot(
-    ran === about.slug && run !== undefined ? <RunClock key={`f ${about.slug}`} slug={about.slug} run={run} /> : null, // Lane F
+    ran === about.slug ? <RunClock key={`f ${about.slug}`} slug={about.slug} run={run} /> : null, // Lane F
     // The lesson's page has it from ShellSlot; the workspace is outside the shell.
     c.features.outageCard && about.kind === "problem" ? <OutageCard key="e" line /> : null, // Lane E
     c.features.taskBar ? <TaskBar key="c" {...about} /> : null, // Lane C
