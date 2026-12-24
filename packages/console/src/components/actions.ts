@@ -246,6 +246,7 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "prep.starter_pack_imported": "imported a starter pack",
   "prep.store_item_created": "added an item to the coin store",
   "prep.store_item_changed": "changed an item in the coin store",
+  "prep.store_items_ordered": "put the coin store's items in order",
   "prep.experience_kept": "kept a reported interview experience",
   "prep.experience_removed": "removed a reported interview experience",
   "prep.story_published": "published a success story",
