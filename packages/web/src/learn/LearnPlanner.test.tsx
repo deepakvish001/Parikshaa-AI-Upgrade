@@ -274,6 +274,26 @@ describe("the wizard", () => {
     expect(sent("PUT", "/planner/draft")).toHaveLength(1);
   });
 
+  it("goes on at a press of Continue while the last choice is still being saved, the saves in their order", async () => {
+    const user = userEvent.setup();
+    withDraft({}, "hours");
+    const answers: (() => void)[] = [];
+    api.routes[`PUT ${S}/planner/draft`] = () => new Promise((answer) => answers.push(() => answer({ body: { id: "d1", best: "campus" } })));
+    at("/plan/new/hours");
+    show();
+    await user.click(await screen.findByRole("checkbox", { name: "Sunday" }));
+    // Its own save, a moment after the choice, takes no press away.
+    expect(await screen.findByText("Saving…", undefined, { timeout: 3000 })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    const steps = () => sent<{ step: string }>("PUT", "/planner/draft").map((b) => b.step);
+    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+    expect(steps()).toEqual(["hours"]);
+    act(() => answers[0]!());
+    await waitFor(() => expect(steps()).toEqual(["hours", "known"]));
+    act(() => answers[1]!());
+    expect(await screen.findByRole("heading", { level: 1, name: "What you know already" })).toBeVisible();
+  });
+
   it("asks for the titles in the reading language", async () => {
     localStorage.setItem("parikshaa.learn.text", "hi-Latn");
     const asked: (string | null)[] = [];
