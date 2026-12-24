@@ -1,5 +1,6 @@
 import { useState, type ComponentType } from "react";
 import { LOST_MS, renewed, tried } from "../lazy-chunk.ts";
+import { FORGOT, RESET } from "./reset-link.ts";
 import { keptFull, keptOn, screenPath, startEarly } from "./early.ts";
 
 /**
@@ -58,6 +59,7 @@ export const CHUNKS = {
   aaj: chunk(() => import("./Aaj.tsx")),
   today: chunk(() => import("./LearnToday.tsx")),
   account: chunk(() => import("./LearnAccount.tsx")),
+  reset: chunk(() => import("./LearnReset.tsx")),
   plan: chunk(() => import("./LearnPlan.tsx")),
   revise: chunk(() => import("./LearnRevise.tsx")),
   sheet: chunk(() => import("./LearnSheet.tsx")),
@@ -73,6 +75,8 @@ export const CHUNKS = {
 const OF: Readonly<Record<string, keyof typeof CHUNKS>> = {
   signin: "account",
   signup: "account",
+  [FORGOT]: "reset",
+  [RESET]: "reset",
   onboarding: "plan",
   revision: "revise",
   sheet: "sheet",

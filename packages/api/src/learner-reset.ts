@@ -45,7 +45,7 @@ export class LearnerReset {
   readonly #store: LearnerResetStore;
   readonly #accounts: LearnAccountStore;
   readonly #learners: PracticeStore;
-  readonly #practice: PracticeService;
+  readonly #practice: Pick<PracticeService, "siteFor" | "sessionFor">;
   readonly #settings: (orgId: OrgId) => Promise<Pick<LearnConfig, "supportEmail">>;
   readonly #publicUrl: string;
   readonly #mailer: Mailer | null;
@@ -57,7 +57,7 @@ export class LearnerReset {
 
   constructor(options: {
     readonly sql: SqlExecutor;
-    readonly practice: PracticeService;
+    readonly practice: Pick<PracticeService, "siteFor" | "sessionFor">;
     readonly settings: (orgId: OrgId) => Promise<Pick<LearnConfig, "supportEmail">>;
     readonly publicUrl: string;
     readonly mailer?: Mailer | null;

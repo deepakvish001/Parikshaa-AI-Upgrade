@@ -12,7 +12,7 @@ import {
 } from "../api.ts";
 import { moreEdges } from "@parikshaa/brand/edges";
 import { DifficultyBadge, KIND_NAME } from "./Bank.tsx";
-import { EmptyState, SkeletonRows } from "./kit.tsx";
+import { Banner, EmptyState, SkeletonRows } from "./kit.tsx";
 import { Gate, NEEDS, showingNote, TwoStepBanner, type Allowed, type ContentCan } from "./content-kit.tsx";
 import { CoinStore, Companies, Experiences, StarterPacks, Stories } from "./CommunityAdmin.tsx";
 import { Lessons, PlusAdmin, ProblemOfTheDay, Tracks, TutorEvals } from "./PrepAdmin.tsx";
@@ -357,8 +357,18 @@ function SignInSettings({ client }: { client: ConsoleClient }) {
   return (
     <section className="card" aria-label="How learners sign in">
       <strong>How learners sign in</strong>
+      {current.data.mail === false ? (
+        <Banner tone="warning" title="Learners cannot reset a forgotten password">
+          This server is not set up to send email yet. Until it is, the sign-in page offers no “Forgot password?” and shows the help address from Learn settings,
+          if there is one; no confirmation links go out either. Whoever runs the server sets this up.
+        </Banner>
+      ) : (
+        <p className="notice">
+          A learner who forgets their password is emailed a link to set a new one. Nobody on your team can see or set a learner's password.
+        </p>
+      )}
       <p className="notice">
-        Every learner is sent a link to confirm their email address. You can keep submitting and discussing for those who have — reading problems stays open to
+        {current.data.mail === false ? "Once email is set up, every" : "Every"} learner is sent a link to confirm their email address. You can keep submitting and discussing for those who have — reading problems stays open to
         everyone — and let learners sign in with their Google account, which confirms the address by itself.
       </p>
       <form

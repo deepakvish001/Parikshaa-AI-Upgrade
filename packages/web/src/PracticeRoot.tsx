@@ -2,6 +2,7 @@ import { Suspense, useState } from "react";
 import { lazy } from "./lazy-chunk.ts";
 import { handOffPending, isContestPath } from "./contest/routes.ts";
 import { CHUNKS, fromChunk } from "./learn/screen-chunks.tsx";
+import { isRecoverPath } from "./learn/reset-link.ts";
 import { isPracticeContestPage } from "./practice/contest-path.ts";
 
 /**
@@ -20,6 +21,9 @@ import { isPracticeContestPage } from "./practice/contest-path.ts";
  *
  * A practice contest's pages are still the older site's (practice/contest-path.ts): it opens for them with Learn on too,
  * for as long as the learner is on them, and nothing about the device's choice of shell changes.
+ *
+ * A forgotten password's two pages (learn/LearnReset.tsx) are Learn's on every site: the older pages and a contest's
+ * link to them, and what follows them is a load back into the site's own shell.
  */
 const PracticeApp = lazy(() => import("./practice/PracticeApp.tsx").then((m) => ({ default: m.PracticeApp })));
 const LearnApp = fromChunk(CHUNKS.app, (m) => m.LearnApp);
@@ -29,9 +33,10 @@ export function PracticeRoot({ site, learnV2 }: { readonly site: string; readonl
   // Chosen once, at load: the contest app moves between its own pages by itself.
   const [contest] = useState(() => isContestPath(site, window.location.pathname) || handOffPending(site));
   const [older] = useState(() => isPracticeContestPage(site, window.location.pathname, window.location.search));
+  const [recover] = useState(() => isRecoverPath(site, window.location.pathname));
   return (
     <Suspense fallback={null}>
-      {contest ? <ContestApp site={site} learn={learnV2} /> : learnV2 && !older ? <LearnApp site={site} /> : <PracticeApp site={site} learn={learnV2} />}
+      {contest ? <ContestApp site={site} learn={learnV2} /> : learnV2 && !older ? <LearnApp site={site} /> : recover ? <LearnApp site={site} older /> : <PracticeApp site={site} learn={learnV2} />}
     </Suspense>
   );
 }

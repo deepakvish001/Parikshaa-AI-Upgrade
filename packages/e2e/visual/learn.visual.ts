@@ -105,7 +105,8 @@ async function open(page: Page, path: string, theme: "light" | "dark", signedIn 
     if (value !== "") localStorage.setItem(key!, value!);
     localStorage.setItem("parikshaa.learn.theme", t!);
   }, [`parikshaa.practice.${site}.session`, signedIn ? (site === MINE ? mineToken : site === SQL ? sqlToken : site === APT ? aptToken : token) : "", theme]);
-  await page.goto(`/practice/${site}${path}?learn_v2=1&learn_full=1`);
+  const [where, hash] = path.split("#");
+  await page.goto(`/practice/${site}${where}?learn_v2=1&learn_full=1${hash === undefined ? "" : `#${hash}`}`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   if (path === "/revision") await expect(page.getByRole("article", { name: "Card 1 of 2" })).toBeVisible();
   if (path === "/lists") await expect(page.getByRole("region", { name: "Bookmarks" })).toContainText("Binary search");
@@ -185,6 +186,17 @@ for (const theme of ["dark", "light"] as const) {
     ] as const) {
       test(`${name} (K2-2)`, async ({ page }) => {
         await open(page, path, theme, signedIn);
+        await expectWhole(page, `learn-${name}-1440-${theme}.png`, { mask: masks(page) });
+      });
+    }
+
+    // A forgotten password (audit row 146(1)): asking for the link, and the page the link opens.
+    for (const [name, path] of [
+      ["forgot", "/forgot-password"],
+      ["reset", `/reset-password#token=${"0".repeat(64)}`],
+    ] as const) {
+      test(`${name} (a forgotten password)`, async ({ page }) => {
+        await open(page, path, theme, false);
         await expectWhole(page, `learn-${name}-1440-${theme}.png`, { mask: masks(page) });
       });
     }
@@ -283,6 +295,17 @@ for (const theme of ["dark", "light"] as const) {
     ] as const) {
       test(`${name} (K2-2)`, async ({ page }) => {
         await open(page, path, theme, signedIn);
+        await expectWhole(page, `learn-${name}-390-${theme}.png`, { mask: masks(page) });
+      });
+    }
+
+    // A forgotten password (audit row 146(1)): asking for the link, and the page the link opens.
+    for (const [name, path] of [
+      ["forgot", "/forgot-password"],
+      ["reset", `/reset-password#token=${"0".repeat(64)}`],
+    ] as const) {
+      test(`${name} (a forgotten password)`, async ({ page }) => {
+        await open(page, path, theme, false);
         await expectWhole(page, `learn-${name}-390-${theme}.png`, { mask: masks(page) });
       });
     }

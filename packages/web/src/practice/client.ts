@@ -54,6 +54,10 @@ export interface Learner {
 export interface SignInOptions {
   readonly google: boolean;
   readonly requireVerified: boolean;
+  /** A forgotten password can be reset by email; not said by a server from before it could. */
+  readonly passwordReset?: boolean;
+  /** The site's help address, for when it cannot. */
+  readonly helpEmail?: string | null;
 }
 
 export interface Session {

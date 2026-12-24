@@ -15,7 +15,7 @@ vi.mock("./practice/PracticeApp.tsx", () => {
 });
 vi.mock("./learn/LearnApp.tsx", () => {
   loaded.learn += 1;
-  return { LearnApp: ({ site }: { site: string }) => <p>learn shell for {site}</p> };
+  return { LearnApp: ({ site, older = false }: { site: string; older?: boolean }) => <p>{`learn shell for ${site}${older ? ", older pages" : ""}`}</p> };
 });
 vi.mock("./contest/ContestApp.tsx", () => {
   loaded.contest += 1;
@@ -65,6 +65,15 @@ describe("a practice site's root", () => {
       unmount();
     }
     expect(localStorage.getItem("parikshaa.flag.learn_v2")).toBeNull();
+  });
+
+  it("is Learn at a forgotten password's two pages, on a site that shows the older pages too", async () => {
+    for (const path of ["/practice/demo/forgot-password", "/practice/demo/reset-password"]) {
+      window.history.replaceState(null, "", path);
+      const { unmount } = render(<PracticeRoot site="demo" learnV2={false} />);
+      expect(await screen.findByText("learn shell for demo, older pages")).toBeInTheDocument();
+      unmount();
+    }
   });
 
   it("is the contest app at the site's root when Google's sign-in comes back for it", async () => {

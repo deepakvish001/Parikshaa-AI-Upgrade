@@ -1,5 +1,6 @@
 import { DEFAULT_LEARN_CONFIG, LEARN_SCREEN_IDS, type LearnConfig, type LearnScreenSetting } from "@parikshaa/core/browser";
 import type { FlagStore } from "./flag.ts";
+import { FORGOT, RESET } from "./reset-link.ts";
 import { LANE_ROUTE, screenOfRoute, SUB_ROUTE } from "./screens.ts";
 
 /**
@@ -58,7 +59,7 @@ export const LAUNCH_HOME = "courses";
  */
 const LAUNCH_SUB = /^(lessons|problems|course)\/[a-z0-9][a-z0-9-]{0,120}(\/editorial)?$/;
 /** Shown, but not offered in the side bar, the tabs or Ctrl+K. */
-const LAUNCH_ALSO: readonly string[] = ["signin", "signup", "course"];
+const LAUNCH_ALSO: readonly string[] = ["signin", "signup", FORGOT, RESET, "course"];
 
 /** The query a lesson or a problem carries when it is opened in a course: `?course=<id>` (courses.ts). */
 export const COURSE_PARAM = "course";

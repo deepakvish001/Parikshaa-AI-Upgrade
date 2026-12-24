@@ -305,7 +305,7 @@ export function LearnSettings({ client, canManage }: { readonly client: ConsoleC
               </select>
             </label>
             <label>
-              Where "Report a mistake" writes to
+              Help address, for "Report a mistake" and, while this server sends no email, for signing in
               <input
                 type="email"
                 maxLength={LEARN_CONFIG_LIMITS.supportEmail}

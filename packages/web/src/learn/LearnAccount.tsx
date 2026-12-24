@@ -6,6 +6,7 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { isNotFound, keepNext, safeNext, useLearnData, useSignInOptions } from "./data.tsx";
 import { ArrowRight, BookOpen } from "./icons.tsx";
 import { LegalLinks } from "./legal-links.tsx";
+import { FORGOT, resetOffer } from "./reset-link.ts";
 import type { Tri } from "./screens.ts";
 import { fill } from "./text.ts";
 import "./learn-account.css";
@@ -37,6 +38,8 @@ export const W = {
   passwordHint: ["12 characters or more. A short sentence is easy to remember."],
   signIn: ["Sign in"],
   signUp: ["Make my account"],
+  forgot: ["Forgot password?"],
+  forgotHelp: ["Forgot your password? Write to"],
   newHere: ["New here?"],
   makeOne: ["Make an account"],
   haveOne: ["Have an account?"],
@@ -115,6 +118,8 @@ export function AccountPage({ mode }: { readonly mode: "signin" | "signup" }) {
     send.mutate();
   };
   const other = mode === "signup" ? "signin" : "signup";
+  // Only while this server sends mail; else the site's help address, when it has one.
+  const forgot = mode === "signin" ? resetOffer(options.data) : null;
   const tasks = t(W.sampleTasks).split("|");
   if (already) return null;
   return (
@@ -179,6 +184,20 @@ export function AccountPage({ mode }: { readonly mode: "signin" | "signup" }) {
               <ArrowRight aria-hidden="true" />
             </button>
           </form>
+          {forgot === null ? null : (
+            <p className="la-switch">
+              {forgot === "page" ? (
+                <ScreenLink to={FORGOT}>{t(W.forgot)}</ScreenLink>
+              ) : (
+                <>
+                  {t(W.forgotHelp)}{" "}
+                  <a className="la-mail" href={`mailto:${forgot.email}`}>
+                    {forgot.email}
+                  </a>
+                </>
+              )}
+            </p>
+          )}
           <p className="la-switch">
             {t(mode === "signup" ? W.haveOne : W.newHere)}{" "}
             <ScreenLink to={next === null ? other : `${other}?next=${encodeURIComponent(next)}`}>{t(mode === "signup" ? W.signIn : W.makeOne)}</ScreenLink>
