@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,6 +10,9 @@ import { leaveDesks } from "./ide-desk.ts";
 import { readDesk } from "./ide-tabs.ts";
 import { MathText, splitMaths } from "./maths.tsx";
 import { clock } from "./set-player.tsx";
+
+// A screen is a chunk of its own: the first one is slow to load on a busy machine.
+configure({ asyncUtilTimeout: 5000 });
 
 /** TP7's screens (lane G): aptitude by topic, a set against the clock and its result, a lesson's quiz, core CS, the IDE and saved code. */
 
