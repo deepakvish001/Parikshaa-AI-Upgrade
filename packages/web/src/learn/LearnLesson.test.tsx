@@ -11,6 +11,7 @@ import { ideaProblems, interviewLead, LL, rightOptions, safeVideo, SAVED_LESSONS
 import { LT } from "./lesson-tree.tsx";
 import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
 import { setReadingOn, TEXT_KEY } from "./text-lang.ts";
+import { PREFERENCES } from "./fixtures-account.ts";
 import { goTo, TOC } from "./toc.tsx";
 import { fill } from "./text.ts";
 
@@ -441,6 +442,41 @@ describe("a lesson read in a course (?course=)", () => {
     expect(article.querySelectorAll('pre[data-language="java"]')).toHaveLength(2);
     expect(await within(top()).findByRole("link", { name: "Courses" })).toHaveAttribute("href", `/practice/${SITE}/courses`);
     expect(await screen.findByText("Module 1 · item 1 of 4")).toBeInTheDocument();
+  });
+
+  it("with no course: starts in the learner's own code language, says so, and shows every language when asked", async () => {
+    api.routes["GET /practice/demo/account/preferences"] = () => ({ body: { ...PREFERENCES, preferences: { ...PREFERENCES.preferences, codeLang: "java" } } });
+    at("/lessons/hello-world-in-studio?track=dsa-cp");
+    const { container } = renderLearn();
+    const article = await screen.findByRole("article", { name: HELLO.title });
+    expect(await within(article).findByText("Code in Java, your language.")).toBeInTheDocument();
+    expect(article.querySelectorAll('pre[data-language="java"]')).toHaveLength(2);
+    expect(article.querySelectorAll('pre[data-language="cpp"]')).toHaveLength(0);
+    expect(await violations(container)).toEqual([]);
+    const every = within(article).getByRole("button", { name: "Show every language" });
+    expect(every).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(every);
+    expect(every).toHaveAttribute("aria-pressed", "true");
+    expect(article.querySelectorAll("pre[data-language]")).toHaveLength(4);
+  });
+
+  it("with no course and no code in the learner's language: the languages the lesson has, and nothing to switch", async () => {
+    api.routes["GET /practice/demo/account/preferences"] = () => ({ body: { ...PREFERENCES, preferences: { ...PREFERENCES.preferences, codeLang: "java" } } });
+    at("/lessons/binary-search");
+    renderLearn();
+    const article = await screen.findByRole("article", { name: LESSON.title });
+    expect(article.querySelector('pre[data-language="cpp"]')).toHaveTextContent("int mid");
+    expect(screen.queryByRole("button", { name: "Show every language" })).not.toBeInTheDocument();
+  });
+
+  it("in a C++ course, C++ whatever the learner chose for themselves", async () => {
+    api.routes["GET /practice/demo/account/preferences"] = () => ({ body: { ...PREFERENCES, preferences: { ...PREFERENCES.preferences, codeLang: "java" } } });
+    at("/lessons/hello-world-in-studio?track=dsa-cp&course=cpp");
+    renderLearn();
+    const article = await screen.findByRole("article", { name: HELLO.title });
+    await waitFor(() => expect(article.querySelectorAll('pre[data-language="java"]')).toHaveLength(0));
+    expect(article.querySelectorAll('pre[data-language="cpp"]')).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Show every language" })).not.toBeInTheDocument();
   });
 
   it("stops at the course's last stage: no next item from a stage after it, which the whole track has", async () => {

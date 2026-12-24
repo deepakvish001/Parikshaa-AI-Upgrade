@@ -20,6 +20,22 @@ export function chosenCodeLang(): CodeLang | null {
   }
 }
 
+const listeners = new Set<() => void>();
+/** Keep the account's code language on this device; a page being read follows it (`onCodeLang`). */
+export function chooseCodeLang(lang: CodeLang | null): void {
+  try {
+    if (lang === null) localStorage.removeItem(CODE_KEY);
+    else localStorage.setItem(CODE_KEY, lang);
+  } catch {
+    // A private window: nothing is kept.
+  }
+  listeners.forEach((told) => told());
+}
+export function onCodeLang(told: () => void): () => void {
+  listeners.add(told);
+  return () => listeners.delete(told);
+}
+
 /** The brand renderer's fence (packages/brand/src/markdown.tsx); it closes at the first line that starts with the same marker. */
 const FENCE = /^\s*(```|~~~)\s*([\w+-]*)\s*$/;
 /** Every name a fence gives a language the judge runs (content-publish.ts writes c, cpp, java, python and javascript). */
