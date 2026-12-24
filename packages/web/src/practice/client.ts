@@ -1096,13 +1096,24 @@ export interface Reward {
   readonly reasons: readonly string[];
 }
 
+/** Done of total as it is shown to a learner: lessons and code problems (a quiz is not counted). */
+export interface ItemProgress {
+  readonly done: number;
+  readonly total: number;
+}
+
+/** A track's, a module's or a sheet's progress; an older server's answer counted every item. */
+export const progressOf = (of: { readonly items: number; readonly done: number; readonly progress?: ItemProgress }): ItemProgress => of.progress ?? { done: of.done, total: of.items };
+
 export interface TrackSummary {
   readonly slug: string;
   readonly title: string;
   readonly description: string;
   readonly modules: number;
+  /** Every item, quizzes too; `progress` is what counts. */
   readonly items: number;
   readonly done: number;
+  readonly progress?: ItemProgress;
   /** Asked with a reading language only: the one the track's title and description were served in. */
   readonly textLanguage?: TextLanguage;
   /** Asked with a reading language only: the reading languages the track has. */
@@ -1132,7 +1143,8 @@ export interface TrackView {
   readonly description: string;
   readonly items: number;
   readonly done: number;
-  readonly modules: readonly { readonly title: string; readonly done: number; readonly items: readonly TrackItem[] }[];
+  readonly progress?: ItemProgress;
+  readonly modules: readonly { readonly title: string; readonly done: number; readonly progress?: ItemProgress; readonly items: readonly TrackItem[] }[];
   /** Asked with a reading language only: the one the track's title and description were served in (module and item titles each in it where they have one). */
   readonly textLanguage?: TextLanguage;
   /** Asked with a reading language only: the reading languages the track has. */
@@ -1328,6 +1340,7 @@ export interface Home {
     readonly title: string;
     readonly items: number;
     readonly done: number;
+    readonly progress?: ItemProgress;
     readonly next: { readonly kind: "problem" | "lesson"; readonly slug: string; readonly title: string } | null;
   } | null;
   readonly solved: number;

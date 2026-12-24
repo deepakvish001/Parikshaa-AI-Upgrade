@@ -698,6 +698,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         plus_required: 402,
         no_credits: 402,
         tutor_closed: 403,
+        in_timed_set: 403,
         unavailable: 503,
         payment_invalid: 400,
         not_configured: 409,

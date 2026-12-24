@@ -318,6 +318,13 @@ function Sitting({ attempt: id, eyebrow, level, back, onPaper, onAgain }: { read
     onPaper?.(open);
     return () => onPaper?.(false);
   }, [open, onPaper]);
+  // "No AI help until you hand it in": Sahayak is away while the paper is open, and back when it closes or is left.
+  const { holdSahayak } = useLearn();
+  useEffect(() => {
+    if (!open) return undefined;
+    holdSahayak?.(true);
+    return () => holdSahayak?.(false);
+  }, [open, holdSahayak]);
   if (attempt.data === undefined) {
     if (waitingForNetwork(attempt)) return <Offline waiting />;
     return attempt.isError ? <Failed error={attempt.error} onRetry={() => void attempt.refetch()} retrying={attempt.isFetching} /> : <Loading shape="list" />;

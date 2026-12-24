@@ -493,7 +493,7 @@ describe("the learner routes in a reading language", () => {
       ["which-is-fifo", "FIFO kaun", ["en", "hi-Latn"]],
     ]);
     expect(await json(`${L}/tracks?textLang=hi-Latn`)).toEqual({
-      tracks: [{ slug: "dsa", title: "DSA (Hinglish)", description: "Sab kuch, Hinglish me.", modules: 2, items: 4, done: 0, textLanguage: "hi-Latn", textLanguages: ["en", "hi-Latn"] }],
+      tracks: [{ slug: "dsa", title: "DSA (Hinglish)", description: "Sab kuch, Hinglish me.", modules: 2, items: 4, done: 0, progress: { done: 0, total: 4 }, textLanguage: "hi-Latn", textLanguages: ["en", "hi-Latn"] }],
     });
     const track = await json(`${L}/tracks/dsa?textLang=hi-Latn`);
     expect(track).toMatchObject({ title: "DSA (Hinglish)", textLanguage: "hi-Latn" });

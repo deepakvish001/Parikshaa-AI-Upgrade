@@ -41,6 +41,7 @@ import {
 } from "./content-view.js";
 import { publishedTracks, type PublishedTracks, type StampedCache } from "./published-content.js";
 import { editorialPrograms } from "./editorial-code.js";
+import { progressOf } from "./learn-catalog.js";
 import type { LearnerStep } from "./learn-lane-base.js";
 import { EDITORIAL_AFTER_FAILURES, PracticeError, istDay, slugOf, streaks, type People, type ReadingOptions } from "./practice.js";
 import { addDays, countStudyDays, daysBetween, generatePlan, reschedule, review, studyDays, type PlanItem } from "./prep-plan.js";
@@ -396,6 +397,7 @@ export class PrepService {
         modules: t.modules.length,
         items: items.length,
         done: items.filter((i) => i.status === "done").length,
+        progress: progressOf(items),
         ...(shown === null ? {} : { textLanguage: shown.served, textLanguages: shown.available }),
       };
     });
@@ -435,7 +437,8 @@ export class PrepService {
       description: track.description,
       items: items.length,
       done: items.filter((i) => i.status === "done").length,
-      modules: modules.map((m) => ({ ...m, done: m.items.filter((i) => i.status === "done").length })),
+      progress: progressOf(items),
+      modules: modules.map((m) => ({ ...m, done: m.items.filter((i) => i.status === "done").length, progress: progressOf(m.items) })),
       ...(shown === null ? {} : { textLanguage: shown.served, textLanguages: shown.available }),
     };
   }
@@ -764,7 +767,7 @@ export class PrepService {
       .map((t) => {
         const items = this.#items(t, state).flatMap((m) => m.items);
         const next = items.find((i) => i.status !== "done");
-        return { slug: t.slug, title: t.title, items: items.length, done: items.filter((i) => i.status === "done").length, next: next === undefined ? null : { kind: next.kind, slug: next.slug, title: next.title } };
+        return { slug: t.slug, title: t.title, items: items.length, done: items.filter((i) => i.status === "done").length, progress: progressOf(items), next: next === undefined ? null : { kind: next.kind, slug: next.slug, title: next.title } };
       })
       .filter((t) => t.items > 0 && t.done < t.items);
     const active = plan === null ? undefined : continuing.find((t) => t.slug === plan.track.slug);

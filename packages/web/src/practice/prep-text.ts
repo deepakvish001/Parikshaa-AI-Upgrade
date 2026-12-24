@@ -46,8 +46,10 @@ const en = {
   "tracks.items": "{n} items",
   "tracks.modules": "{n} modules",
   "tracks.progress": "{done} / {total} done",
+  "tracks.quizzes": "Quizzes, not counted: {n}",
   "track.lesson": "Lesson",
   "track.problem": "Problem",
+  "track.quiz": "Quiz",
   "track.back": "All tracks",
   "track.plan": "Plan this track",
 
@@ -435,8 +437,10 @@ const hi: Record<PrepKey, string> = {
   "tracks.items": "{n} आइटम",
   "tracks.modules": "{n} मॉड्यूल",
   "tracks.progress": "{total} में से {done} पूरे",
+  "tracks.quizzes": "क्विज़, गिनती में नहीं: {n}",
   "track.lesson": "पाठ",
   "track.problem": "प्रश्न",
+  "track.quiz": "क्विज़",
   "track.back": "सभी ट्रैक",
   "track.plan": "इस ट्रैक का प्लान बनाएँ",
 

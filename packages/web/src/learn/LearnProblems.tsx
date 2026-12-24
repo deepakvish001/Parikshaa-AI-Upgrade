@@ -2,7 +2,7 @@ import { memo, startTransition, useCallback, useEffect, useId, useMemo, useRef, 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Donut, Empty, Meter, Seg, Skel, useMedia } from "@parikshaa/brand/kit";
 import { DEFAULT_PATTERNS, patternsOfTags, tagSlug, type LevelNames, type PatternSetting } from "@parikshaa/core/browser";
-import type { CompanyCard, Difficulty, ProblemList, ProblemSummary, Standing } from "../practice/client.ts";
+import { progressOf, type CompanyCard, type Difficulty, type ProblemList, type ProblemSummary, type Standing } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, useCompanies, useLearnData, useLists, useOnline, useProblems, useProgress, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Bookmark, Building2, icon, ListChecks, Search, Target } from "./icons.tsx";
@@ -64,7 +64,6 @@ export const PB = {
   topics: ["Topics"],
   clear: ["Clear the filters"],
   count: ["{shown} of {n} problems"],
-  more: ["Show {n} more"],
   colStatus: ["Standing"],
   colTitle: ["Problem"],
   colLevel: ["Level"],
@@ -472,20 +471,26 @@ function Bank({
             {t(PB.sheets)}
           </h2>
           <ul className="lp-sheets">
-            {tracks.map((x) => (
-              <li key={x.slug}>
-                <ScreenLink to={`sheet/${encodeURIComponent(x.slug)}`} className="ln-card lp-sheet">
-                  <span className="lp-sheet-ic" aria-hidden="true">
-                    <ListChecks />
-                  </span>
-                  <b lang={langOf(x.textLanguage)}>{x.title}</b>
-                  <span className="lp-num ln-faint">
-                    {x.done} / {x.items}
-                  </span>
-                  <Meter label={fill(t(PB.sheetProgress), { title: x.title, done: x.done, items: x.items })} value={x.done} max={Math.max(1, x.items)} size="thin" />
-                </ScreenLink>
-              </li>
-            ))}
+            {tracks.map((x) => {
+              const { done, total } = progressOf(x);
+              return (
+                <li key={x.slug}>
+                  <ScreenLink to={`sheet/${encodeURIComponent(x.slug)}`} className="ln-card lp-sheet">
+                    <span className="lp-sheet-ic" aria-hidden="true">
+                      <ListChecks />
+                    </span>
+                    <b lang={langOf(x.textLanguage)}>{x.title}</b>
+                    {/* As its own page counts it; a sheet of quizzes alone has nothing to count. */}
+                    {total === 0 ? null : (
+                      <>
+                        <span className="lp-num ln-faint">{`${done} / ${total}`}</span>
+                        <Meter label={fill(t(PB.sheetProgress), { title: x.title, done, items: total })} value={done} max={total} size="thin" />
+                      </>
+                    )}
+                  </ScreenLink>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}

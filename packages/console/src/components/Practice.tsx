@@ -10,6 +10,7 @@ import {
   type PracticeSiteSettings,
   type PracticeSimilarity,
 } from "../api.ts";
+import { moreEdges } from "@parikshaa/brand/edges";
 import { DifficultyBadge, KIND_NAME } from "./Bank.tsx";
 import { EmptyState, SkeletonRows } from "./kit.tsx";
 import { Gate, NEEDS, showingNote, TwoStepBanner, type Allowed, type ContentCan } from "./content-kit.tsx";
@@ -134,7 +135,7 @@ export function PracticePanel({
   return (
     <>
       {group !== undefined && tabs.length < 2 ? null : (
-        <div className="tabs" role="tablist" aria-label={group === undefined ? "Practice" : (LEARN_GROUPS.find((g) => g.id === group)?.label ?? "Practice")}>
+        <div ref={moreEdges} className="tabs" role="tablist" aria-label={group === undefined ? "Practice" : (LEARN_GROUPS.find((g) => g.id === group)?.label ?? "Practice")}>
           {tabs.map(([name, label]) => (
             <button key={name} type="button" role="tab" aria-selected={tab === name} className={tab === name ? "tab on" : "tab"} onClick={() => setTab(name)}>
               {label}
