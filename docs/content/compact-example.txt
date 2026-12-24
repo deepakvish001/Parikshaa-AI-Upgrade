@@ -1,0 +1,341 @@
+=== meta
+n: 3
+slug: village-phone-tree-late-house
+title: The last house to get the news
+title_hg: Khabar sabse baad me kis ghar tak
+level: L1
+rating: 1200
+topics: trees, recursion
+patterns: tree-depth, parent-array
+fn: lastHouse
+related: boss-chain-depths, kth-call-in-tree
+origin: Our own story of a village where news passes from house to house, with our own numbers and tests; the depth of a node in a rooted tree is a classic idea.
+=== statement.en
+In Rampur, news travels by phone. House `1` hears it first, at minute `0`. Every other house hears it from one fixed house, its **caller**. A house that hears the news calls all its houses at once, and each of them hears it exactly 1 minute later.
+
+**Find the house that hears the news last, and the minute at which it hears it.** If several houses hear it at that last minute, take the one with the smallest number.
+
+Write the function `lastHouse(n, caller)` (in Python and C: `last_house`) that returns the house and the minute.
+=== statement.hg
+Rampur me khabar phone se failti hai. Ghar `1` ko khabar sabse pehle milti hai, minute `0` par. Baaki har ghar ko khabar ek tay ghar se milti hai, jo uska **caller** hai. Jis ghar ko khabar milti hai wo apne saare gharon ko ek saath phone karta hai, aur un sabko theek 1 minute baad khabar milti hai.
+
+**Wo ghar batao jise khabar sabse baad me milti hai, aur wo minute bhi.** Agar kai gharon ko us aakhri minute par khabar milti hai, to sabse chhote number wala ghar lo.
+
+Function `lastHouse(n, caller)` likho (Python aur C me: `last_house`) jo ghar aur minute lautaye.
+=== input.en
+The first line has one integer `n`, the number of houses. If `n > 1`, the second line has `n - 1` integers: the callers of the houses `2, 3, ..., n`. A caller's number is always smaller than the house it calls.
+=== input.hg
+Pehli line me ek integer `n` hai, gharon ki ginti. Agar `n > 1` hai, to doosri line me `n - 1` integers hain: ghar `2, 3, ..., n` ke callers. Caller ka number hamesha us ghar se chhota hota hai jise wo phone karta hai.
+=== output.en
+Print two integers: the house that hears the news last and the minute.
+=== output.hg
+Do integers print karo: wo ghar jise khabar sabse baad me milti hai, aur minute.
+=== constraints
+- `1 ≤ n ≤ 10^5`
+- `1 ≤ caller of house i < i`
+=== vars
+n int 1 1e5
+caller int 1 99999 # smaller than the house it calls
+=== rules.en
+output_when_empty: With one house, print 1 0: house 1 hears the news at minute 0.
+ties: Among the houses that hear it at the last minute, the smallest number wins.
+=== rules.hg
+output_when_empty: Ek hi ghar ho to 1 0 print karo: ghar 1 ko khabar minute 0 par milti hai.
+ties: Aakhri minute par khabar paane wale gharon me sabse chhota number jeetta hai.
+=== hints.en
+- If you know when a house's caller hears the news, when does the house itself hear it?
+- Every caller has a smaller number than its house. So one pass from house 2 to house n always finds the caller's minute ready.
+- Keep the best house so far and change it only when a new minute is strictly larger: then the smallest number wins a tie by itself.
+=== hints.hg
+- Agar tumhe pata hai ki ghar ke caller ko khabar kab milti hai, to ghar ko khud kab milegi?
+- Har caller ka number apne ghar se chhota hai. Isliye ghar 2 se ghar n tak ek pass me caller ka minute hamesha taiyaar milta hai.
+- Ab tak ka best ghar rakho aur use tabhi badlo jab naya minute strictly bada ho: tab barabari me sabse chhota number apne aap jeetta hai.
+=== brute
+time: O(n · h), h is the largest minute
+space: O(n)
+en: For every house, walk up from caller to caller until house 1 and count the calls.
+hg: Har ghar se caller, phir uske caller, aise ghar 1 tak upar chalo aur calls gino.
+code:
+def main():
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    up = [0, 0] + [int(x) for x in data[1:]]
+    answer = []
+    for house in range(1, n + 1):
+        minute, at = 0, house
+        while at != 1:
+            at = up[at]
+            minute += 1
+        answer.append((-minute, house))
+    minute, house = min(answer)
+    print(house, -minute)
+
+
+main()
+=== optimal
+time: O(n)
+space: O(n)
+en: Go through the houses in order: a house hears the news 1 minute after its caller. Keep the first house with the largest minute.
+hg: Gharon par kram se chalo: ghar ko khabar apne caller ke 1 minute baad milti hai. Sabse bade minute wala pehla ghar rakho.
+=== py
+def last_house(n, caller):
+    # caller[i] is the caller of house i, for i = 2..n. Return (house, minute).
+    #> # TODO: your code here ~ return 0, 0
+    minute = [0] * (n + 1)
+    best = 1
+    for house in range(2, n + 1):
+        minute[house] = minute[caller[house]] + 1  # viz: call
+        if minute[house] > minute[best]:
+            best = house
+    return best, minute[best]
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    caller = [0, 0] + [int(x) for x in data[1:]]
+    print(*last_house(n, caller))
+    #<
+
+
+main()
+=== cpp
+// caller[i] is the caller of house i, for i = 2..n. Return {house, minute}.
+pair<int, int> lastHouse(int n, const vector<int>& caller) {
+    //> // TODO: your code here ~ return {0, 0};
+    vector<int> minute(n + 1, 0);
+    int best = 1;
+    for (int house = 2; house <= n; house++) {
+        minute[house] = minute[caller[house]] + 1;  // viz: call
+        if (minute[house] > minute[best]) best = house;
+    }
+    return {best, minute[best]};
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    int n;
+    cin >> n;
+    vector<int> caller(n + 1, 0);
+    for (int i = 2; i <= n; i++) cin >> caller[i];
+    auto [house, minute] = lastHouse(n, caller);
+    cout << house << ' ' << minute << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    // caller[i] is the caller of house i, for i = 2..n. Return {house, minute}.
+    static int[] lastHouse(int n, int[] caller) {
+        //> // TODO: your code here ~ return new int[] {0, 0};
+        int[] minute = new int[n + 1];
+        int best = 1;
+        for (int house = 2; house <= n; house++) {
+            minute[house] = minute[caller[house]] + 1;  // viz: call
+            if (minute[house] > minute[best]) best = house;
+        }
+        return new int[] {best, minute[best]};
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        int n = in.nextInt();
+        int[] caller = new int[n + 1];
+        for (int i = 2; i <= n; i++) caller[i] = in.nextInt();
+        int[] answer = lastHouse(n, caller);
+        System.out.println(answer[0] + " " + answer[1]);
+        //<
+    }
+}
+=== c
+/* caller[i] is the caller of house i, for i = 2..n. Returns the house and writes its minute. */
+int last_house(int n, const int* caller, int* last_minute) {
+    //> /* TODO: your code here */ ~ *last_minute = 0; ~ return 0;
+    int* minute = (int*)calloc(n + 1, sizeof(int));
+    int best = 1;
+    for (int house = 2; house <= n; house++) {
+        minute[house] = minute[caller[house]] + 1;
+        if (minute[house] > minute[best]) best = house;
+    }
+    *last_minute = minute[best];
+    free(minute);
+    return best;
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    int n;
+    if (scanf("%d", &n) != 1) return 0;
+    int* caller = (int*)calloc(n + 1, sizeof(int));
+    for (int i = 2; i <= n; i++) scanf("%d", &caller[i]);
+    int minute;
+    int house = last_house(n, caller, &minute);
+    printf("%d %d\n", house, minute);
+    free(caller);
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
+
+// caller[i] is the caller of house i, for i = 2..n. Return [house, minute].
+function lastHouse(n, caller) {
+  //> // TODO: your code here ~ return [0, 0];
+  const minute = new Int32Array(n + 1);
+  let best = 1;
+  for (let house = 2; house <= n; house++) {
+    minute[house] = minute[caller[house]] + 1;
+    if (minute[house] > minute[best]) best = house;
+  }
+  return [best, minute[best]];
+  //<
+}
+
+//> // read the input, solve, print
+const n = data[0];
+const caller = [0, 0, ...data.slice(1)];
+console.log(lastHouse(n, caller).join(" "));
+//<
+=== wrong last-of-the-ties cpp WA
+why: Uses >= when it compares minutes, so among houses of the same last minute it keeps the largest number.
+<<<
+if (minute[house] > minute[best]) best
+---
+if (minute[house] >= minute[best]) best
+>>>
+=== wrong walk-up-each-time py TLE
+why: Walks from every house up to house 1, which is about 5 billion steps when the houses form one long line.
+from: brute
+=== gen
+n, kind = A[1], A[2]
+print(n)
+if n > 1:
+    print(*parents(n, kind))
+=== valid
+n = ints(1, 1, 10**5)[0]
+if n > 1:
+    up = ints(n - 1, 1)
+    for i, u in enumerate(up):
+        need(u < i + 2, f"the caller of house {i + 2} must be smaller than {i + 2}")
+=== dry
+watch: house, caller, minute, best
+vars: house, best
+array: minute | minute of each house (index 0 is not used)
+step: call | minute @ house | House {caller[house]} heard the news at minute {minute[caller[house]]}, so house {house} hears it at minute {minute[house]}. | Ghar {caller[house]} ko khabar minute {minute[caller[house]]} par mili thi, to ghar {house} ko minute {minute[house]} par milti hai.
+end_en: Printed {join($out)}: house 4 is the first house with the largest minute.
+end_hg: Print hua {join($out)}: ghar 4 sabse bade minute wala pehla ghar hai.
+alt_en: The first sample. Houses 2 and 3 get minute 1. Houses 4, 5 and 6 get minute 2. House 4 is the first with 2, so the answer is 4 2.
+alt_hg: Pehla sample. Ghar 2 aur 3 ko minute 1 milta hai. Ghar 4, 5 aur 6 ko minute 2 milta hai. 2 wala pehla ghar 4 hai, to jawab 4 2 hai.
+=== sample
+6
+1 1 2 3 3
+->
+4 2
+en: Houses 2 and 3 hear the news at minute 1, and houses 4, 5 and 6 at minute 2. House 4 has the smallest number of the three.
+hg: Ghar 2 aur 3 ko khabar minute 1 par milti hai, aur ghar 4, 5 aur 6 ko minute 2 par. In teeno me ghar 4 ka number sabse chhota hai.
+=== sample
+5
+1 2 3 1
+->
+4 3
+en: The news goes from house 1 to 2, then to 3, then to 4. House 4 hears it at minute 3.
+hg: Khabar ghar 1 se 2, phir 3, phir 4 tak jaati hai. Ghar 4 ko minute 3 par milti hai.
+=== tests minimal
+# one house
+1
+---
+# two houses
+2
+1
+=== tests boundary
+# three houses in a line
+3
+1 2
+---
+# three houses, both called by house 1
+3
+1 1
+=== tests edge
+# the last house is called early
+6
+1 2 3 4 1
+---
+# a tie between two branches
+7
+1 1 2 3 4 5
+---
+# the tie is won by the smaller number of a later branch
+5
+1 1 3 2
+---
+# everyone is called by house 1
+8
+1 1 1 1 1 1 1
+---
+# one long line
+8
+1 2 3 4 5 6 7
+=== tests output_edge
+# the last minute is the largest it can be for 10 houses
+10
+1 2 3 4 5 6 7 8 9
+=== args random_small
+1 6 random
+2 9 random
+3 12 deep
+4 10 binary
+5 15 random
+6 7 star
+7 20 deep
+8 25 random
+9 30 binary
+10 40 random
+=== args random_large nobrute
+21 100000 random
+22 100000 binary
+23 100000 deep
+=== args anti nobrute
+31 100000 path
+32 99999 path
+=== card.en
+front: Every node's parent has a smaller number. How do you get all depths in one pass?
+back: depth[1] = 0; for i = 2..n: depth[i] = depth[parent[i]] + 1. The parent is always ready. O(n). Use a strict > to keep the smallest number on a tie.
+=== card.hg
+front: Har node ke parent ka number chhota hai. Saari depths ek pass me kaise nikaaloge?
+back: depth[1] = 0; i = 2..n ke liye: depth[i] = depth[parent[i]] + 1. Parent hamesha taiyaar milta hai. O(n). Barabari me sabse chhota number rakhne ke liye strict > lagao.
+=== editorial.en
+task: Find the house that hears the news last, and the minute.
+sample: House 1 calls 2 and 3 at minute 0, so they hear it at minute 1. House 2 calls 4, and house 3 calls 5 and 6, all at minute 2. The smallest of 4, 5 and 6 is 4.
+points: - `caller[i]` is the one house that calls house `i`. House 1 has no caller.
+- The minute of a house is the number of calls between house 1 and that house.
+- With 1 house the answer is `1 0`.
+note: The callers come with smaller numbers than the houses they call. This order is what makes one pass enough.
+example: a short line and a side branch
+walk: Take 5 houses with callers 1, 1, 3, 2. House 2 hears at minute 1, and house 3 at minute 1. House 4 is called by 3, so minute 2. House 5 is called by 2, so minute 2 as well. The answer is house 4 at minute 2.
+why: Two houses share the last minute, and they sit in different branches. It shows that the tie rule needs care.
+brute: Start at each house and walk up to house 1, and count the calls. In one long line of 100000 houses this takes about 5 billion steps, far too slow.
+optimal: A house hears the news 1 minute after its caller. So `minute[house] = minute[caller] + 1`. Go from house 2 to house n. The caller has a smaller number, so its minute is already known. Keep the best house and replace it only when the new minute is strictly larger.
+mistake: writing `>=` when you compare minutes. Then the last of the tied houses wins, not the smallest number.
+last: When parents come before children, depth is one addition per node.
+=== editorial.hg
+task: Wo ghar batao jise khabar sabse baad me milti hai, aur minute.
+sample: Ghar 1 minute 0 par 2 aur 3 ko phone karta hai, to unhe minute 1 par khabar milti hai. Ghar 2, ghar 4 ko phone karta hai, aur ghar 3, ghar 5 aur 6 ko, sab minute 2 par. 4, 5 aur 6 me sabse chhota 4 hai.
+points: - `caller[i]` wo ek ghar hai jo ghar `i` ko phone karta hai. Ghar 1 ka koi caller nahi.
+- Kisi ghar ka minute ghar 1 aur us ghar ke beech ke calls ki ginti hai.
+- 1 ghar ho to jawab `1 0` hai.
+note: Callers ke number un gharon se chhote hain jinhe wo phone karte hain. Isi kram ki wajah se ek pass kaafi hai.
+example: ek chhoti line aur ek side branch
+walk: 5 ghar lo jinke callers 1, 1, 3, 2 hain. Ghar 2 ko minute 1 par, aur ghar 3 ko bhi minute 1 par khabar milti hai. Ghar 4 ko 3 phone karta hai, to minute 2. Ghar 5 ko 2 phone karta hai, to wo bhi minute 2. Jawab ghar 4, minute 2 hai.
+why: Do gharon ka aakhri minute ek hi hai, aur wo alag branches me hain. Isse dikhta hai ki barabari ke niyam par dhyan dena hai.
+brute: Har ghar se shuru karke ghar 1 tak upar chalo aur calls gino. 100000 gharon ki ek lambi line me ye karib 5 billion steps leta hai, bahut slow.
+optimal: Ghar ko khabar apne caller ke 1 minute baad milti hai. Isliye `minute[house] = minute[caller] + 1`. Ghar 2 se ghar n tak chalo. Caller ka number chhota hai, to uska minute pehle se pata hai. Best ghar rakho aur use tabhi badlo jab naya minute strictly bada ho.
+mistake: minutes milaate waqt `>=` likhna. Tab barabari wale gharon me aakhri wala jeetta hai, sabse chhota number nahi.
+last: Jab parent child se pehle aata hai, to depth har node par ek jod hai.
