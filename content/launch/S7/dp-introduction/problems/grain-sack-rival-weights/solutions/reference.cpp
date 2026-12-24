@@ -1,0 +1,25 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+long long bestEarning(const vector<int>& weights) {
+    int top = 0;
+    for (int w : weights) top = max(top, w);
+    vector<long long> money(top + 1, 0), best(top + 1, 0);
+    for (int w : weights) money[w] += w;
+    best[1] = money[1];
+    for (int w = 2; w <= top; w++) {
+        best[w] = max(best[w - 1], best[w - 2] + money[w]);  // viz: weight
+    }
+    return best[top];
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<int> weights(n);
+    for (int& x : weights) cin >> x;
+    cout << bestEarning(weights) << '\n';
+    return 0;
+}
