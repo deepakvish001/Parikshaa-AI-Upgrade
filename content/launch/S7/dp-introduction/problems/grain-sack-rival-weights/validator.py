@@ -32,7 +32,7 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-n = ints(1, 1, 10**5)[0]
+n, d = ints(2, 1, 10**5)
 ints(n, 1, 10**5)
 
 need(AT == len(DATA), "extra lines at the end")

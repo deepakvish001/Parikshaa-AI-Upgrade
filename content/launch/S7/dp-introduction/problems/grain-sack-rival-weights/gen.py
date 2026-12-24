@@ -9,6 +9,6 @@ def arr(n, lo, hi):
     return [rng.randint(lo, hi) for _ in range(n)]
 
 
-n, lo, hi = A[1], A[2], A[3]
-print(n)
+n, lo, hi, d = A[1], A[2], A[3], A[4]
+print(n, d)
 print(*arr(n, lo, hi))

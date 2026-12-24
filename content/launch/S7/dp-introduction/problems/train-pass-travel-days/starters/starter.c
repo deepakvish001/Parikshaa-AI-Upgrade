@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-long long cheapest_passes(const int* days, int n, int a, int b, int c) {
+long long cheapest_passes(const int* days, int n, const int* lengths, const int* prices, int k) {
     /* TODO: your code here */
     return 0;
 }

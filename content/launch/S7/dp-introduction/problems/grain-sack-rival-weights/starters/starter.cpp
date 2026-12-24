@@ -1,7 +1,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-long long bestEarning(const vector<int>& weights) {
+long long bestEarning(const vector<int>& weights, int d) {
     // TODO: your code here
     return 0;
 }

@@ -1,30 +1,30 @@
 ## Problem
 
-**Choose weights so that no two differ by 1, and earn the most from their sacks.**
+**Choose weights that differ by more than `d`, and earn the most from their sacks.**
 
 ```text
 Input             Output
-8                 16
-3 2 4 3 2 3 6 1
+8 2               20
+4 1 6 4 3 7 4 2
 ```
 
-The money per weight from 1 to 6 is 1, 4, 9, 4, 0 and 6. Choosing weights 1, 3 and 6 earns 16.
+With d = 2 the money per weight from 1 to 7 is 1, 2, 3, 12, 0, 6 and 7. Choosing weights 1, 4 and 7 earns 20.
 
 ## Understand The Problem
 
 - A sack earns its own weight.
-- Selling one sack of weight w blocks only w - 1 and w + 1.
-- So it is free to sell all sacks of a chosen weight.
+- Selling a sack of weight w blocks the other weights from w - d to w + d.
+- Sacks of equal weight never block each other, so sell all sacks of a chosen weight.
 
 > **Note:** The order of the sacks does not matter at all. What matters is the total for each weight.
 
 ## Coming Up With The Solution
 
-### Example 1: weights 1, 2, 2, 3
+### Example 1: weights 2, 3, 3, 5 with d = 1
 
-The money per weight is 1, 4 and 3. The best after weight 1 is 1, after weight 2 it is 4, and after weight 3 it is max(4, 1 + 3) = 4.
+The money for weights 2, 3 and 5 is 2, 6 and 5. The best up to 2 is 2. Up to 3 it is max(2, 0 + 6) = 6, and it stays 6 at 4. At weight 5 it is max(6, best up to 3 + 5) = 11.
 
-**Why this example?** The two sacks of weight 2 are worth as much as the sacks of weights 1 and 3 together.
+**Why this example?** Weights 3 and 5 are far enough apart, but 2 and 3 are not, so the table must choose between them.
 
 ### Brute force
 
@@ -32,7 +32,7 @@ Try every set of different weights and check the rule. With thousands of differe
 
 ### Optimal
 
-Add the money of equal weights into one cell. Now it is a row of cells where neighbouring cells cannot both be taken. Go from weight 1 upward and keep `max(best[w-1], best[w-2] + money[w])`. Weights with no sack have money 0, which separates far-apart groups correctly.
+Add the money of equal weights into one cell. Go from weight 1 upward. Either skip w and keep `best[w-1]`, or sell it and add `money[w]` to `best[w-d-1]`, which is 0 when w is at most d. Weights with no sack have money 0, so gaps need no special care.
 
 ## Writing The Solution
 
@@ -46,6 +46,6 @@ Read the input, call `bestEarning`, and print what it returns.
 
 The time complexity is O(n + m), m is the largest weight and the extra space is O(m).
 
-Common mistake: treating the next weight in the sorted list as a neighbour even when it is far away.
+Common mistake: comparing a weight only with the previous different weight, when several earlier ones can be within d.
 
-**Group equal values first, and a new problem often becomes an old one.**
+**Group equal values first, then ask how far back the last choice can be.**

@@ -1,4 +1,4 @@
-def fewest_moves(n):
+def least_minutes(n, a, b, c):
     # TODO: your code here
     return -1
 

@@ -2,14 +2,22 @@ import java.io.*;
 import java.util.*;
 
 public class Main {
-    static int fewestMoves(int n) {
-        // TODO: your code here
-        return -1;
+    static int leastMinutes(int n, int a, int b, int c) {
+        int[] cost = new int[n + 1];
+        for (int x = 2; x <= n; x++) {
+            int best = cost[x - 1] + a;
+            if (x % 2 == 0) best = Math.min(best, cost[x / 2] + b);
+            if (x % 3 == 0) best = Math.min(best, cost[x / 3] + c);
+            cost[x] = best;  // viz: count
+        }
+        return cost[n];
     }
 
     public static void main(String[] args) throws IOException {
         In in = new In();
-        // read the input, solve, print
+        int n = in.nextInt();
+        int a = in.nextInt(), b = in.nextInt(), c = in.nextInt();
+        System.out.println(leastMinutes(n, a, b, c));
     }
 }
 

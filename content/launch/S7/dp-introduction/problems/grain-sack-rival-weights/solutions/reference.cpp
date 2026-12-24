@@ -1,14 +1,14 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-long long bestEarning(const vector<int>& weights) {
+long long bestEarning(const vector<int>& weights, int d) {
     int top = 0;
     for (int w : weights) top = max(top, w);
     vector<long long> money(top + 1, 0), best(top + 1, 0);
     for (int w : weights) money[w] += w;
-    best[1] = money[1];
-    for (int w = 2; w <= top; w++) {
-        best[w] = max(best[w - 1], best[w - 2] + money[w]);  // viz: weight
+    for (int w = 1; w <= top; w++) {
+        long long before = w > d ? best[w - d - 1] : 0;
+        best[w] = max(best[w - 1], before + money[w]);  // viz: weight
     }
     return best[top];
 }
@@ -16,10 +16,10 @@ long long bestEarning(const vector<int>& weights) {
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    int n;
-    cin >> n;
+    int n, d;
+    cin >> n >> d;
     vector<int> weights(n);
     for (int& x : weights) cin >> x;
-    cout << bestEarning(weights) << '\n';
+    cout << bestEarning(weights, d) << '\n';
     return 0;
 }

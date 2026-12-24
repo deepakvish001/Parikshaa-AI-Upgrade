@@ -1,4 +1,4 @@
-def best_earning(weights):
+def best_earning(weights, d):
     # TODO: your code here
     return 0
 

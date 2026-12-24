@@ -1,15 +1,24 @@
 const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
 
-function cheapestPasses(days, a, b, c) {
+function cheapestPasses(days, lengths, prices) {
   const money = new Array(days.length + 1).fill(0);
-  let week = 0;
-  let month = 0;
+  const first = new Array(lengths.length).fill(0);
   for (let i = 0; i < days.length; i++) {
-    while (days[week] <= days[i] - 7) week++;
-    while (days[month] <= days[i] - 30) month++;
-    money[i + 1] = Math.min(money[i] + a, money[week] + b, money[month] + c);
+    let best = Infinity;
+    for (let j = 0; j < lengths.length; j++) {
+      while (days[first[j]] <= days[i] - lengths[j]) first[j]++;
+      best = Math.min(best, money[first[j]] + prices[j]);
+    }
+    money[i + 1] = best;
   }
   return money[days.length];
 }
 
-console.log(cheapestPasses(data.slice(4), data[1], data[2], data[3]));
+const k = data[1];
+const lengths = [];
+const prices = [];
+for (let j = 0; j < k; j++) {
+  lengths.push(data[2 + 2 * j]);
+  prices.push(data[3 + 2 * j]);
+}
+console.log(cheapestPasses(data.slice(2 + 2 * k), lengths, prices));

@@ -1,4 +1,4 @@
-def count_readings(slip):
+def count_readings(slip, lo, hi):
     # TODO: your code here
     return 0
 

@@ -2,7 +2,7 @@ import java.io.*;
 import java.util.*;
 
 public class Main {
-    static long cheapestPasses(int[] days, int a, int b, int c) {
+    static long cheapestPasses(int[] days, int[] lengths, int[] prices) {
         // TODO: your code here
         return 0;
     }

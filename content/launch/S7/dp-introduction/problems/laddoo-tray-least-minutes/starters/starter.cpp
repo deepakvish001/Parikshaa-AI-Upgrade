@@ -1,7 +1,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-int fewestMoves(int n) {
+int leastMinutes(int n, int a, int b, int c) {
     // TODO: your code here
     return -1;
 }

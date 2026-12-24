@@ -1,12 +1,13 @@
-def walk(s, i):
+def walk(s, i, lo, hi):
     if i == len(s):
         return 1
     total = 0
-    for size in (1, 2):
+    for size in (1, 2, 3):
         piece = s[i:i + size]
-        if len(piece) == size and piece[0] != "0" and int(piece) <= 26:
-            total += walk(s, i + size)
+        if len(piece) == size and piece[0] != "0" and lo <= int(piece) <= hi:
+            total += walk(s, i + size, lo, hi)
     return total
 
 
-print(walk(input().strip(), 0) % 1000000007)
+low, high = map(int, input().split())
+print(walk(input().strip(), 0, low, high) % 1000000007)

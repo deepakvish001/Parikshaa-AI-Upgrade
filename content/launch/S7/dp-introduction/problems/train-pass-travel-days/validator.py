@@ -32,8 +32,11 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-n, a, b, c = ints(4, 1, 10**5)
-need(max(a, b, c) <= 10**4, "price")
+n, k = ints(2, 1, 10**5)
+need(2 <= k <= 5, "kinds")
+for _ in range(k):
+    length, price = ints(2, 1, 10**9)
+    need(price <= 10**4, "price")
 days = ints(n, 1, 10**9)
 for x, y in zip(days, days[1:]):
     need(x < y, "days must increase")

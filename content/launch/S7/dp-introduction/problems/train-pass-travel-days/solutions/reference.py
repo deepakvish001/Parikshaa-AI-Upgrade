@@ -1,21 +1,25 @@
 import sys
 
 
-def cheapest_passes(days, a, b, c):
+def cheapest_passes(days, lengths, prices):
     money = [0] * (len(days) + 1)
-    week = month = 0
+    first = [0] * len(lengths)
     for i, day in enumerate(days):
-        while days[week] <= day - 7:
-            week += 1
-        while days[month] <= day - 30:
-            month += 1
-        money[i + 1] = min(money[i] + a, money[week] + b, money[month] + c)  # viz: day
+        best = 10 ** 18
+        for j, length in enumerate(lengths):
+            while days[first[j]] <= day - length:
+                first[j] += 1
+            best = min(best, money[first[j]] + prices[j])
+        money[i + 1] = best  # viz: day
     return money[-1]
 
 
 def main():
     data = [int(x) for x in sys.stdin.read().split()]
-    print(cheapest_passes(data[4:], data[1], data[2], data[3]))
+    k = data[1]
+    lengths = data[2:2 + 2 * k:2]
+    prices = data[3:2 + 2 * k:2]
+    print(cheapest_passes(data[2 + 2 * k:], lengths, prices))
 
 
 main()

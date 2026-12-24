@@ -2,7 +2,7 @@ import java.io.*;
 import java.util.*;
 
 public class Main {
-    static int countReadings(String slip) {
+    static int countReadings(String slip, int lo, int hi) {
         // TODO: your code here
         return 0;
     }

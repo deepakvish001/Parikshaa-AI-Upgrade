@@ -2,7 +2,7 @@ import java.io.*;
 import java.util.*;
 
 public class Main {
-    static long bestEarning(int[] weights) {
+    static long bestEarning(int[] weights, int d) {
         // TODO: your code here
         return 0;
     }

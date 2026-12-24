@@ -1,30 +1,30 @@
 ## Samasya
 
-**Aise wazan chuno jinme 1 ka fark na ho, aur unki boriyon se sabse zyada kamao.**
+**Aise wazan chuno jinme `d` se zyada fark ho, aur unki boriyon se sabse zyada kamao.**
 
 ```text
 Input             Output
-8                 16
-3 2 4 3 2 3 6 1
+8 2               20
+4 1 6 4 3 7 4 2
 ```
 
-Wazan 1 se 6 ka paisa 1, 4, 9, 4, 0 aur 6 hai. Wazan 1, 3 aur 6 chunne se 16 milte hain.
+d = 2 par wazan 1 se 7 ka paisa 1, 2, 3, 12, 0, 6 aur 7 hai. Wazan 1, 4 aur 7 chunne se 20 milte hain.
 
 ## Samasya samjho
 
 - Bori apne wazan jitna kamati hai.
-- Wazan w ki ek bori bechne se sirf w - 1 aur w + 1 band hote hain.
-- Isliye chune hue wazan ki saari boriyan bechna free hai.
+- Wazan w ki bori bechne se w - d se w + d tak ke doosre wazan band ho jaate hain.
+- Same wazan ki boriyan ek-doosre ko nahi rokti, to chune hue wazan ki saari boriyan becho.
 
 > **Note:** Boriyon ka order bilkul maayne nahi rakhta. Har wazan ka total maayne rakhta hai.
 
 ## Hal tak pahuncho
 
-### Example 1: wazan 1, 2, 2, 3
+### Example 1: wazan 2, 3, 3, 5 aur d = 1
 
-Har wazan ka paisa 1, 4 aur 3 hai. Wazan 1 ke baad best 1, wazan 2 ke baad 4, aur wazan 3 ke baad max(4, 1 + 3) = 4.
+Wazan 2, 3 aur 5 ka paisa 2, 6 aur 5 hai. 2 tak best 2 hai. 3 tak max(2, 0 + 6) = 6, aur 4 par bhi 6. Wazan 5 par max(6, 3 tak ka best + 5) = 11.
 
-**Kyun ye example?** 2 wazan ki do boriyan, 1 aur 3 wazan ki boriyon ke jod ke barabar hain.
+**Kyun ye example?** 3 aur 5 kaafi door hain, par 2 aur 3 nahi, to table ko dono me se chunna padta hai.
 
 ### Brute force
 
@@ -32,7 +32,7 @@ Alag wazanon ka har set try karo aur rule jaancho. Hazaron alag wazan hon to set
 
 ### Optimal
 
-Same wazan ka paisa ek cell me jodo. Ab ye cells ki line hai jahan padosi cells saath nahi le sakte. Wazan 1 se upar chalo aur `max(best[w-1], best[w-2] + money[w])` rakho. Jis wazan ki bori nahi uska paisa 0 hai, jo door wale groups ko sahi alag karta hai.
+Same wazan ka paisa ek cell me jodo. Wazan 1 se upar chalo. Ya to w chhodo aur `best[w-1]` rakho, ya use becho aur `best[w-d-1]` me `money[w]` jodo, jo w ke d tak hone par 0 hai. Jis wazan ki bori nahi uska paisa 0 hai, to gap ke liye alag kaam nahi.
 
 ## Code likho
 
@@ -46,6 +46,6 @@ Input padho, `bestEarning` ko call karo, aur jo wo lautaye use print karo.
 
 Time complexity O(n + m), m is the largest weight hai aur extra space O(m) hai.
 
-Aam galti: sorted list ke agle wazan ko padosi maanna, chahe wo door ho.
+Aam galti: wazan ko sirf pichhle alag wazan se compare karna, jabki kai pehle wale wazan d ke andar ho sakte hain.
 
-**Pehle barabar values ko jodo, aur nayi problem aksar purani ban jaati hai.**
+**Pehle barabar values ko jodo, phir poochho ki pichhli choice kitna peeche ho sakti hai.**

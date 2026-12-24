@@ -21,7 +21,7 @@
   "authoring": {
     "author": "Parikshaa content team",
     "generated_with": "ai+human",
-    "originality": "Our own story of a cloth shop and a slip of colour codes, with our own numbers and tests; counting the splits of a digit string into codes 1 to 26 is a classic idea.",
+    "originality": "Our own story of a cloth shop and a slip of colour codes, with our own numbers and tests; counting the splits of a digit string into numbers from a given range is a classic idea.",
     "review": {
       "state": "self-checked"
     }
@@ -36,10 +36,22 @@
   "statement": {
     "$file": "statement.md"
   },
-  "input_format": "One line with a string of digits, the slip.",
+  "input_format": "The first line has two integers `lo` and `hi`. The second line has a string of digits, the slip.",
   "output_format": "Print one integer: the number of readings modulo `1000000007`.",
-  "constraints": "- `1 ≤ length of slip ≤ 10^5`\n- the slip has only the digits `0` to `9`",
+  "constraints": "- `1 ≤ lo ≤ hi ≤ 999`\n- `1 ≤ length of slip ≤ 10^5`\n- the slip has only the digits `0` to `9`",
   "constraints_structured": [
+    {
+      "name": "lo",
+      "type": "int",
+      "min": 1,
+      "max": 999
+    },
+    {
+      "name": "hi",
+      "type": "int",
+      "min": 1,
+      "max": 999
+    },
     {
       "name": "slip",
       "type": "string",
@@ -122,19 +134,28 @@
       "role": "wrong",
       "lang": "python",
       "src": {
-        "$file": "solutions/wrong-zero-as-a-code.py"
+        "$file": "solutions/wrong-zero-at-the-front.py"
       },
       "expect": "WA",
-      "why": "Counts a single 0 as a code of its own."
+      "why": "Accepts a code such as 05, which starts with 0."
     },
     {
       "role": "wrong",
       "lang": "cpp",
       "src": {
-        "$file": "solutions/wrong-leading-zero-pair.cpp"
+        "$file": "solutions/wrong-two-digits-at-most.cpp"
       },
       "expect": "WA",
-      "why": "Accepts a two-digit code such as 05, which starts with 0."
+      "why": "Stops at two-digit codes and forgets that a code can have three digits."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-lowest-code.cpp"
+      },
+      "expect": "WA",
+      "why": "Checks only the largest code, so numbers below the smallest code are counted."
     }
   ],
   "generators": [
@@ -158,14 +179,14 @@
       "hidden": false,
       "tests": [
         {
-          "input": "22610\n",
+          "input": "5 120\n1156\n",
           "expected": "3\n",
-          "explanation": "The readings are 2 2 6 10, 22 6 10 and 2 26 10."
+          "explanation": "The readings are 11 5 6, 11 56 and 115 6. A single 1 is below the smallest code 5."
         },
         {
-          "input": "2715\n",
-          "expected": "2\n",
-          "explanation": "27 is not a colour, so the slip is 2 7 1 5 or 2 7 15."
+          "input": "10 200\n2010\n",
+          "expected": "1\n",
+          "explanation": "Only 20 10 works. A single digit is below 10, and 201 is above 200."
         }
       ]
     },
@@ -174,11 +195,11 @@
       "hidden": true,
       "tests": [
         {
-          "input": "7\n",
-          "note": "one digit"
+          "input": "1 9\n7\n",
+          "note": "one digit that is a code"
         },
         {
-          "input": "0\n",
+          "input": "1 40\n0\n",
           "note": "a lone zero cannot be read"
         }
       ]
@@ -188,12 +209,16 @@
       "hidden": true,
       "tests": [
         {
-          "input": "26\n",
-          "note": "largest two-digit code"
+          "input": "100 999\n999\n",
+          "note": "the largest possible code"
         },
         {
-          "input": "27\n",
-          "note": "just above the largest code"
+          "input": "1 45\n46\n",
+          "note": "one number above the largest code must be split"
+        },
+        {
+          "input": "37 37\n373737\n",
+          "note": "a single code in the shop"
         }
       ]
     },
@@ -202,24 +227,32 @@
       "hidden": true,
       "tests": [
         {
-          "input": "012\n",
+          "input": "1 999\n012\n",
           "note": "starts with zero"
         },
         {
-          "input": "100\n",
-          "note": "two zeros in a row"
+          "input": "1 999\n100\n",
+          "note": "zeros that fit only as part of 100"
         },
         {
-          "input": "101\n",
-          "note": "a zero that must join the digit before it"
+          "input": "1 60\n100\n",
+          "note": "the same slip with a smaller largest code"
         },
         {
-          "input": "301\n",
-          "note": "a zero with nothing to join"
+          "input": "10 99\n123\n",
+          "note": "every code has two digits"
         },
         {
-          "input": "1111111111\n",
+          "input": "1 500\n3054\n",
+          "note": "a zero in the middle of a three digit code"
+        },
+        {
+          "input": "1 999\n1111111111\n",
           "note": "many choices"
+        },
+        {
+          "input": "100 300\n150207299\n",
+          "note": "codes of three digits only"
         }
       ]
     },
@@ -228,8 +261,8 @@
       "hidden": true,
       "tests": [
         {
-          "input": "121212121212121212\n",
-          "note": "a long run of ones and twos"
+          "input": "1 999\n111111111111111111111111\n",
+          "note": "a count in the millions from a short slip"
         }
       ]
     },
@@ -241,52 +274,79 @@
         [
           1,
           4,
-          12
+          12,
+          1,
+          30
         ],
         [
           2,
           5,
-          123
+          123,
+          3,
+          40
         ],
         [
           3,
           6,
-          102
+          102,
+          1,
+          120
         ],
         [
           4,
           7,
-          126
+          126,
+          5,
+          200
         ],
         [
           5,
           8,
-          1029
+          1029,
+          10,
+          999
         ],
         [
           6,
           9,
+          12,
+          2,
           12
         ],
         [
           7,
           10,
-          123456789
+          1023456789,
+          1,
+          500
         ],
         [
           8,
           11,
-          1201
+          1201,
+          1,
+          210
         ],
         [
           9,
           12,
-          126
+          126,
+          100,
+          700
         ],
         [
           10,
           14,
-          12
+          12,
+          1,
+          999
+        ],
+        [
+          11,
+          12,
+          105,
+          1,
+          105
         ]
       ]
     },
@@ -299,17 +359,23 @@
         [
           21,
           100000,
-          12
+          12,
+          1,
+          999
         ],
         [
           22,
           100000,
-          123456789
+          1234567890,
+          7,
+          640
         ],
         [
           23,
           100000,
-          1
+          1,
+          1,
+          150
         ]
       ]
     },
@@ -322,7 +388,9 @@
         [
           31,
           100000,
-          2
+          2,
+          1,
+          999
         ]
       ]
     }
@@ -341,22 +409,22 @@
     "memory_mb": 256
   },
   "hints": [
-    "The last code in a reading has either one digit or two digits.",
-    "For the first `i` digits, add the ways for `i - 1` if digit `i` is not 0, and the ways for `i - 2` if the last two digits make a number from 10 to 26.",
-    "Start with 1 way for the empty prefix, then walk the string once."
+    "Look at the last code of a reading. How many digits can it have?",
+    "The last code has one, two or three digits. It counts only if it does not start with 0 and lies between `lo` and `hi`.",
+    "Start with 1 way for the empty prefix. For each longer prefix, add the ways of the shorter prefix for every allowed last code."
   ],
   "approaches": [
     {
       "name": "brute",
-      "time": "O(2^n)",
+      "time": "O(3^n)",
       "space": "O(n)",
-      "summary": "Try to cut a one-digit or a two-digit code from the front and count the complete readings."
+      "summary": "Try to cut a code of one, two or three digits from the front and count the complete readings."
     },
     {
       "name": "optimal",
       "time": "O(n)",
       "space": "O(n)",
-      "summary": "The ways for a prefix come from the prefix one shorter and the prefix two shorter, when the last code is valid."
+      "summary": "The ways for a prefix are the sum over the allowed last codes of one, two or three digits of the ways before that code."
     }
   ],
   "editorial": {
@@ -370,7 +438,7 @@
     {
       "id": "saree-colour-code-readings-run",
       "kind": "dry-run",
-      "alt": "The first sample, 22610. The cells are 1, 2, 3, 3 and 3, so the answer is 3.",
+      "alt": "The first sample, slip 1156 with codes 5 to 120. The cells are 1, 0, 1, 2 and 3, so the answer is 3.",
       "data": {
         "schema": "parikshaa.visual/trace@1",
         "input": {
@@ -426,8 +494,8 @@
     }
   ],
   "revision_card": {
-    "front": "A digit string is split into codes 1 to 26. How many readings?",
-    "back": "ways[i] = ways[i-1] if digit i is not 0, plus ways[i-2] if the last two digits are 10..26. ways[0] = 1. O(n)."
+    "front": "A digit string is split into codes from lo to hi (hi at most 999). How many readings?",
+    "back": "ways[i] = sum of ways[i-size] for size 1 to 3 when the last size digits have no leading 0 and lie in lo..hi. ways[0] = 1. O(n)."
   },
   "related": [
     "lace-strip-two-piece-ways",
@@ -439,25 +507,25 @@
       "statement": {
         "$file": "statement.hg.md"
       },
-      "input_format": "Ek line me digits ki ek string hai, parchi.",
+      "input_format": "Pehli line me do integers `lo` aur `hi` hain. Doosri line me digits ki ek string hai, parchi.",
       "output_format": "Ek integer print karo: readings ki ginti modulo `1000000007`.",
-      "constraints": "- `1 ≤ length of slip ≤ 10^5`\n- the slip has only the digits `0` to `9`",
+      "constraints": "- `1 ≤ lo ≤ hi ≤ 999`\n- `1 ≤ length of slip ≤ 10^5`\n- the slip has only the digits `0` to `9`",
       "statement_rules": {
         "output_when_empty": "Koi code-list fit na ho to 0 print karo. 0 se shuru hone wali parchi aisa hi case hai."
       },
       "hints": [
-        "Kisi reading ka aakhri code ek digit ka hota hai ya do digit ka.",
-        "Pehle `i` digits ke liye: digit `i` 0 na ho to `i - 1` ke tareeke jodo, aur aakhri do digit 10 se 26 ke beech hon to `i - 2` ke bhi.",
-        "Khaali prefix ke 1 tareeke se shuru karo, phir string par ek baar chalo."
+        "Kisi reading ka aakhri code dekho. Usme kitne digit ho sakte hain?",
+        "Aakhri code me ek, do ya teen digit hote hain. Wo tabhi ginta hai jab 0 se shuru na ho aur `lo` se `hi` ke beech ho.",
+        "Khaali prefix ke 1 tareeke se shuru karo. Har lambe prefix ke liye har allowed aakhri code par chhote prefix ke tareeke jodo."
       ],
       "approaches": [
         {
           "name": "brute",
-          "summary": "Aage se ek digit ya do digit ka code kaat kar dekho aur poori readings gino."
+          "summary": "Aage se ek, do ya teen digit ka code kaat kar dekho aur poori readings gino."
         },
         {
           "name": "optimal",
-          "summary": "Kisi prefix ke tareeke ek chhote aur do chhote prefix se aate hain, jab aakhri code sahi ho."
+          "summary": "Kisi prefix ke tareeke = har allowed aakhri code (ek, do ya teen digit) se pehle wale prefix ke tareekon ka jod."
         }
       ],
       "editorial": {
@@ -468,10 +536,10 @@
           "group": "samples",
           "tests": [
             {
-              "explanation": "Readings hain 2 2 6 10, 22 6 10 aur 2 26 10."
+              "explanation": "Readings hain 11 5 6, 11 56 aur 115 6. Akela 1 sabse chhote code 5 se chhota hai."
             },
             {
-              "explanation": "27 koi colour nahi hai, to parchi 2 7 1 5 ya 2 7 15 hai."
+              "explanation": "Sirf 20 10 chalta hai. Ek digit 10 se chhota hai, aur 201 to 200 se bada hai."
             }
           ]
         }
@@ -479,7 +547,7 @@
       "visuals": [
         {
           "id": "saree-colour-code-readings-run",
-          "alt": "Pehla sample, 22610. Cells 1, 2, 3, 3 aur 3 hain, to jawab 3 hai.",
+          "alt": "Pehla sample, parchi 1156 aur codes 5 se 120. Cells 1, 0, 1, 2 aur 3 hain, to jawab 3 hai.",
           "data": {
             "steps": {
               "digit": {
@@ -493,8 +561,8 @@
         }
       ],
       "revision_card": {
-        "front": "Digit string ko 1 se 26 ke codes me baantna hai. Kitni readings?",
-        "back": "digit i 0 na ho to ways[i] = ways[i-1], aur aakhri do digit 10..26 hon to ways[i-2] bhi jodo. ways[0] = 1. O(n)."
+        "front": "Digit string ko lo se hi tak ke codes me baantna hai (hi 999 tak). Kitni readings?",
+        "back": "ways[i] = size 1 se 3 ke liye ways[i-size] ka jod, jab aakhri size digits 0 se shuru na hon aur lo..hi me hon. ways[0] = 1. O(n)."
       }
     }
   }

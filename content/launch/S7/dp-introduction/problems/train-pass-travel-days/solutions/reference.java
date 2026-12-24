@@ -2,25 +2,32 @@ import java.io.*;
 import java.util.*;
 
 public class Main {
-    static long cheapestPasses(int[] days, int a, int b, int c) {
-        int n = days.length;
+    static long cheapestPasses(int[] days, int[] lengths, int[] prices) {
+        int n = days.length, k = lengths.length;
         long[] money = new long[n + 1];
-        int week = 0, month = 0;
+        int[] first = new int[k];
         for (int i = 0; i < n; i++) {
-            while (days[week] <= days[i] - 7) week++;
-            while (days[month] <= days[i] - 30) month++;
-            money[i + 1] = Math.min(money[i] + a, Math.min(money[week] + b, money[month] + c));  // viz: day
+            long best = Long.MAX_VALUE;
+            for (int j = 0; j < k; j++) {
+                while (days[first[j]] <= days[i] - lengths[j]) first[j]++;
+                best = Math.min(best, money[first[j]] + prices[j]);
+            }
+            money[i + 1] = best;  // viz: day
         }
         return money[n];
     }
 
     public static void main(String[] args) throws IOException {
         In in = new In();
-        int n = in.nextInt();
-        int a = in.nextInt(), b = in.nextInt(), c = in.nextInt();
+        int n = in.nextInt(), k = in.nextInt();
+        int[] lengths = new int[k], prices = new int[k];
+        for (int j = 0; j < k; j++) {
+            lengths[j] = in.nextInt();
+            prices[j] = in.nextInt();
+        }
         int[] days = new int[n];
         for (int i = 0; i < n; i++) days[i] = in.nextInt();
-        System.out.println(cheapestPasses(days, a, b, c));
+        System.out.println(cheapestPasses(days, lengths, prices));
     }
 }
 

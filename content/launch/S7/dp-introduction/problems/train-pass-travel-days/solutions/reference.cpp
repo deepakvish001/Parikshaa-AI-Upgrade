@@ -1,14 +1,17 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-long long cheapestPasses(const vector<int>& days, int a, int b, int c) {
-    int n = days.size();
+long long cheapestPasses(const vector<int>& days, const vector<int>& lengths, const vector<int>& prices) {
+    int n = days.size(), k = lengths.size();
     vector<long long> money(n + 1, 0);
-    int week = 0, month = 0;
+    vector<int> first(k, 0);
     for (int i = 0; i < n; i++) {
-        while (days[week] <= days[i] - 7) week++;
-        while (days[month] <= days[i] - 30) month++;
-        money[i + 1] = min({money[i] + a, money[week] + b, money[month] + c});  // viz: day
+        long long best = 1000000000000000000LL;
+        for (int j = 0; j < k; j++) {
+            while (days[first[j]] <= days[i] - lengths[j]) first[j]++;
+            best = min(best, money[first[j]] + prices[j]);
+        }
+        money[i + 1] = best;  // viz: day
     }
     return money[n];
 }
@@ -16,10 +19,12 @@ long long cheapestPasses(const vector<int>& days, int a, int b, int c) {
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    int n, a, b, c;
-    cin >> n >> a >> b >> c;
+    int n, k;
+    cin >> n >> k;
+    vector<int> lengths(k), prices(k);
+    for (int j = 0; j < k; j++) cin >> lengths[j] >> prices[j];
     vector<int> days(n);
     for (int& x : days) cin >> x;
-    cout << cheapestPasses(days, a, b, c) << '\n';
+    cout << cheapestPasses(days, lengths, prices) << '\n';
     return 0;
 }

@@ -32,6 +32,7 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-ints(1, 1, 10**6)
+n, a, b, c = ints(4, 1, 10**6)
+need(max(a, b, c) <= 1000, "minutes")
 
 need(AT == len(DATA), "extra lines at the end")

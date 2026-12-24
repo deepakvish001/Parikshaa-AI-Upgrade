@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-int count_readings(const char* slip) {
+int count_readings(const char* slip, int lo, int hi) {
     /* TODO: your code here */
     return 0;
 }

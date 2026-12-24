@@ -2,24 +2,27 @@ import java.io.*;
 import java.util.*;
 
 public class Main {
-    static int countReadings(String slip) {
+    static int countReadings(String slip, int lo, int hi) {
         int n = slip.length();
         long[] ways = new long[n + 1];
         ways[0] = 1;
         for (int i = 1; i <= n; i++) {
-            if (slip.charAt(i - 1) != '0') ways[i] = ways[i - 1];
-            if (i >= 2) {
-                int two = (slip.charAt(i - 2) - '0') * 10 + (slip.charAt(i - 1) - '0');
-                if (two >= 10 && two <= 26) ways[i] = (ways[i] + ways[i - 2]) % 1000000007;
+            long total = 0;
+            int value = 0, place = 1;
+            for (int size = 1; size <= 3 && size <= i; size++) {
+                value += (slip.charAt(i - size) - '0') * place;
+                place *= 10;
+                if (slip.charAt(i - size) != '0' && value >= lo && value <= hi) total += ways[i - size];
             }
-            ways[i] += 0;  // viz: digit
+            ways[i] = total % 1000000007;  // viz: digit
         }
         return (int) ways[n];
     }
 
     public static void main(String[] args) throws IOException {
         In in = new In();
-        System.out.println(countReadings(in.next()));
+        int lo = in.nextInt(), hi = in.nextInt();
+        System.out.println(countReadings(in.next(), lo, hi));
     }
 }
 

@@ -1,6 +1,6 @@
 {
   "schema": "parikshaa.content/dsa-problem@1",
-  "slug": "laddoo-box-fewest-moves",
+  "slug": "laddoo-tray-least-minutes",
   "version": 1,
   "title": "Down to the last laddoo",
   "tier": "public",
@@ -14,14 +14,14 @@
       "math"
     ],
     "patterns": [
-      "min-steps",
+      "min-cost",
       "bottom-up"
     ]
   },
   "authoring": {
     "author": "Parikshaa content team",
     "generated_with": "ai+human",
-    "originality": "Our own story of sharing festival laddoos, with our own numbers and tests; reducing a number to one with subtract, halve and third moves is a classic idea.",
+    "originality": "Our own story of sharing festival laddoos, with our own numbers and tests; bringing a number down to one with priced moves is a classic idea.",
     "review": {
       "state": "self-checked"
     }
@@ -36,15 +36,33 @@
   "statement": {
     "$file": "statement.md"
   },
-  "input_format": "One line with one integer `n`, the laddoos on the tray.",
-  "output_format": "Print one integer: the smallest number of moves.",
-  "constraints": "- `1 ≤ n ≤ 10^6`",
+  "input_format": "One line with four integers `n a b c`.",
+  "output_format": "Print one integer: the smallest total time.",
+  "constraints": "- `1 ≤ n ≤ 10^6`\n- `1 ≤ a, b, c ≤ 1000`",
   "constraints_structured": [
     {
       "name": "n",
       "type": "int",
       "min": 1,
       "max": 1000000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000
     }
   ],
   "statement_rules": {
@@ -124,16 +142,16 @@
         "$file": "solutions/wrong-biggest-cut-first.py"
       },
       "expect": "WA",
-      "why": "Always gives away as much as it can, which misses cases like 10 laddoos."
+      "why": "Always gives away as much as it can and never looks at the minutes."
     },
     {
       "role": "wrong",
       "lang": "cpp",
       "src": {
-        "$file": "solutions/wrong-first-rule-that-fits.cpp"
+        "$file": "solutions/wrong-never-eats-when-it-can-share.cpp"
       },
       "expect": "WA",
-      "why": "Uses the third move whenever it fits and never compares it with the other moves."
+      "why": "Compares eating only when neither of the sharing moves is allowed."
     }
   ],
   "generators": [
@@ -157,14 +175,14 @@
       "hidden": false,
       "tests": [
         {
-          "input": "10\n",
-          "expected": "3\n",
-          "explanation": "Eat 1 to get 9, keep a third to get 3, and keep a third again to get 1. Halving first needs 4 moves."
+          "input": "10 2 3 10\n",
+          "expected": "10\n",
+          "explanation": "Halve to 5, eat 1 to get 4, halve to 2, eat 1. That is 3 + 2 + 3 + 2 = 10 minutes. The three moves 10, 9, 3, 1 would take 22."
         },
         {
-          "input": "8\n",
-          "expected": "3\n",
-          "explanation": "Halve three times: 8, 4, 2, 1."
+          "input": "9 5 4 3\n",
+          "expected": "6\n",
+          "explanation": "Keep a third twice: 9, 3, 1. That is 3 + 3 = 6 minutes."
         }
       ]
     },
@@ -173,12 +191,12 @@
       "hidden": true,
       "tests": [
         {
-          "input": "1\n",
+          "input": "1 5 5 5\n",
           "note": "already one"
         },
         {
-          "input": "2\n",
-          "note": "one move"
+          "input": "2 1 9 9\n",
+          "note": "one move, eating is cheaper than halving"
         }
       ]
     },
@@ -187,12 +205,12 @@
       "hidden": true,
       "tests": [
         {
-          "input": "3\n",
-          "note": "a single third move"
+          "input": "3 1000 1000 1000\n",
+          "note": "the longest moves on a small count"
         },
         {
-          "input": "4\n",
-          "note": "two moves"
+          "input": "4 3 3 3\n",
+          "note": "two ways tie"
         }
       ]
     },
@@ -201,24 +219,24 @@
       "hidden": true,
       "tests": [
         {
-          "input": "7\n",
+          "input": "7 2 5 9\n",
           "note": "a prime count"
         },
         {
-          "input": "11\n",
-          "note": "halving does not help much"
+          "input": "24 1 1000 1000\n",
+          "note": "eating is so cheap that sharing never helps"
         },
         {
-          "input": "27\n",
-          "note": "a power of three"
+          "input": "29 1000 1 1\n",
+          "note": "eating is very slow"
         },
         {
-          "input": "17\n",
-          "note": "one above a power of two"
+          "input": "27 4 5 100\n",
+          "note": "a power of three with a slow temple move"
         },
         {
-          "input": "24\n",
-          "note": "both cuts apply"
+          "input": "36 7 8 9\n",
+          "note": "both sharing moves apply"
         }
       ]
     },
@@ -227,8 +245,8 @@
       "hidden": true,
       "tests": [
         {
-          "input": "47\n",
-          "note": "needs many moves for its size"
+          "input": "47 1000 999 998\n",
+          "note": "the largest minutes on a count that needs many moves"
         }
       ]
     },
@@ -240,52 +258,62 @@
         [
           1,
           5,
-          12
+          12,
+          10
         ],
         [
           2,
           8,
-          16
+          16,
+          20
         ],
         [
           3,
           12,
-          24
+          24,
+          10
         ],
         [
           4,
           16,
-          30
+          30,
+          50
         ],
         [
           5,
           20,
-          36
+          36,
+          1000
         ],
         [
           6,
           24,
-          40
+          40,
+          5
         ],
         [
           7,
           30,
-          45
+          45,
+          30
         ],
         [
           8,
           36,
-          50
+          50,
+          100
         ],
         [
           9,
           40,
-          55
+          55,
+          8
         ],
         [
           10,
           45,
-          60
+          60,
+          40
         ]
       ]
     },
@@ -298,17 +326,20 @@
         [
           21,
           1000,
-          5000
+          5000,
+          1000
         ],
         [
           22,
           100000,
-          500000
+          500000,
+          20
         ],
         [
           23,
           900000,
-          1000000
+          1000000,
+          1000
         ]
       ]
     },
@@ -321,7 +352,8 @@
         [
           31,
           1000000,
-          1000000
+          1000000,
+          1000
         ]
       ]
     }
@@ -340,8 +372,8 @@
     "memory_mb": 256
   },
   "hints": [
-    "Taking the biggest cut first is not always best. Try a small count by hand.",
-    "The answer for `x` is 1 plus the smallest answer among the counts you can reach in one move.",
+    "Taking the biggest cut first, or the fewest moves, is not always cheapest. Try a small count by hand.",
+    "The answer for `x` is the smallest, over the moves you can make, of the move's minutes plus the answer for the count it leads to.",
     "Fill a table from 1 up to `n`; every count you can reach is smaller, so it is ready."
   ],
   "approaches": [
@@ -349,13 +381,13 @@
       "name": "brute",
       "time": "exponential",
       "space": "O(n)",
-      "summary": "Try every allowed move from every count, with no memory, and take the shortest way to 1."
+      "summary": "Try every allowed move from every count, with no memory, and take the cheapest way to 1."
     },
     {
       "name": "optimal",
       "time": "O(n)",
       "space": "O(n)",
-      "summary": "Fill the answer of every count from 2 up to n using the up to three smaller counts it can move to."
+      "summary": "Fill the least time of every count from 2 up to n using the up to three smaller counts it can move to."
     }
   ],
   "editorial": {
@@ -367,24 +399,24 @@
   },
   "visuals": [
     {
-      "id": "laddoo-box-fewest-moves-run",
+      "id": "laddoo-tray-least-minutes-run",
       "kind": "dry-run",
-      "alt": "The first sample, 10. The path is 10, 9, 3, 1, which is 3 moves.",
+      "alt": "The first sample, 10 laddoos with minutes 2, 3 and 10. The times for 1 to 10 are 0, 2, 4, 5, 7, 7, 9, 8, 10 and 10, so the answer is 10.",
       "data": {
         "schema": "parikshaa.visual/trace@1",
         "input": {
           "test": "samples-1"
         },
         "watch": [
-          "moves",
+          "cost",
           "x",
           "best"
         ],
         "steps": {
           "count": {
-            "caption": "{x} laddoos: the best count one move away needs {best} moves, so {moves[x]}.",
+            "caption": "{x} laddoos: the cheapest of the allowed moves gives {cost[x]} minutes.",
             "focus": {
-              "layer": "moves",
+              "layer": "cost",
               "at": "x"
             }
           }
@@ -394,10 +426,10 @@
         },
         "view": [
           {
-            "id": "moves",
+            "id": "cost",
             "layer": "array",
-            "label": "fewest moves for each count",
-            "value": "moves"
+            "label": "least minutes for each count",
+            "value": "cost"
           },
           {
             "id": "vars",
@@ -426,8 +458,8 @@
     }
   ],
   "revision_card": {
-    "front": "Reduce n to 1 by subtracting 1, halving or taking a third. Fewest moves?",
-    "back": "moves[x] = 1 + min(moves[x-1], moves[x/2], moves[x/3]) over the moves that fit. Fill from 2 to n. Greedy fails at 10."
+    "front": "Bring n down to 1 by subtracting 1, halving or taking a third, each with its own price. Least total price?",
+    "back": "cost[x] = min(cost[x-1]+a, cost[x/2]+b, cost[x/3]+c) over the moves that fit. Fill from 2 to n. Taking the biggest cut fails."
   },
   "related": [
     "boss-chain-depths",
@@ -439,25 +471,25 @@
       "statement": {
         "$file": "statement.hg.md"
       },
-      "input_format": "Ek line me ek integer `n` hai, thaali ke laddoo.",
-      "output_format": "Ek integer print karo: sabse kam moves.",
-      "constraints": "- `1 ≤ n ≤ 10^6`",
+      "input_format": "Ek line me chaar integers `n a b c` hain.",
+      "output_format": "Ek integer print karo: sabse kam total time.",
+      "constraints": "- `1 ≤ n ≤ 10^6`\n- `1 ≤ a, b, c ≤ 1000`",
       "statement_rules": {
         "output_when_empty": "1 laddoo ho to kuch nahi karna, to 0 print karo."
       },
       "hints": [
-        "Sabse bada cut pehle lena hamesha best nahi hota. Chhoti ginti haath se try karo.",
-        "`x` ka jawab = 1 + ek move me pahunchne wali ginti me se sabse chhota jawab.",
+        "Sabse bada cut, ya sabse kam moves, hamesha sasta nahi hota. Chhoti ginti haath se try karo.",
+        "`x` ka jawab = har allowed move ke liye (move ke minute + jahan pahunche uska jawab), inme sabse chhota.",
         "1 se `n` tak table bharo; har pahunchne wali ginti chhoti hai, to wo taiyaar hai."
       ],
       "approaches": [
         {
           "name": "brute",
-          "summary": "Har ginti se har allowed move try karo, bina kuch yaad rakhe, aur 1 tak ka sabse chhota raasta lo."
+          "summary": "Har ginti se har allowed move try karo, bina kuch yaad rakhe, aur 1 tak ka sabse sasta raasta lo."
         },
         {
           "name": "optimal",
-          "summary": "2 se n tak har ginti ka jawab un teen tak chhoti gintiyon se bharo jahan wo ja sakti hai."
+          "summary": "2 se n tak har ginti ka sabse kam time un teen tak chhoti gintiyon se bharo jahan wo ja sakti hai."
         }
       ],
       "editorial": {
@@ -468,22 +500,22 @@
           "group": "samples",
           "tests": [
             {
-              "explanation": "1 khao to 9, ek tihaai rakho to 3, phir ek tihaai rakho to 1. Pehle aadha karne par 4 moves lagte."
+              "explanation": "Aadha karke 5, ek khakar 4, aadha karke 2, ek khakar 1. Ye 3 + 2 + 3 + 2 = 10 minute. Teen moves wala 10, 9, 3, 1 raasta 22 minute leta."
             },
             {
-              "explanation": "Teen baar aadha karo: 8, 4, 2, 1."
+              "explanation": "Do baar ek tihaai rakho: 9, 3, 1. Ye 3 + 3 = 6 minute."
             }
           ]
         }
       ],
       "visuals": [
         {
-          "id": "laddoo-box-fewest-moves-run",
-          "alt": "Pehla sample, 10. Raasta 10, 9, 3, 1 hai, yaani 3 moves.",
+          "id": "laddoo-tray-least-minutes-run",
+          "alt": "Pehla sample, 10 laddoo aur minute 2, 3, 10. 1 se 10 ke time 0, 2, 4, 5, 7, 7, 9, 8, 10 aur 10 hain, to jawab 10 hai.",
           "data": {
             "steps": {
               "count": {
-                "caption": "{x} laddoo: ek move door wali best ginti ko {best} moves chahiye, to {moves[x]}."
+                "caption": "{x} laddoo: allowed moves me sabse sasta {cost[x]} minute deta hai."
               }
             },
             "end": {
@@ -493,8 +525,8 @@
         }
       ],
       "revision_card": {
-        "front": "n ko 1 tak lao: 1 ghatao, aadha karo ya ek tihaai lo. Sabse kam moves?",
-        "back": "moves[x] = 1 + jo moves fit hon unme min(moves[x-1], moves[x/2], moves[x/3]). 2 se n tak bharo. 10 par greedy fail hota hai."
+        "front": "n ko 1 tak lao: 1 ghatao, aadha karo ya ek tihaai lo, har move ka apna daam. Sabse kam total?",
+        "back": "cost[x] = jo moves fit hon unme min(cost[x-1]+a, cost[x/2]+b, cost[x/3]+c). 2 se n tak bharo. Sabse bada cut lena fail hota hai."
       }
     }
   }

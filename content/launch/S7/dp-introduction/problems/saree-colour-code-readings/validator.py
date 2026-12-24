@@ -32,6 +32,8 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
+lo, hi = ints(2, 1, 999)
+need(lo <= hi, "lo above hi")
 s = line().strip()
 need(1 <= len(s) <= 10**5, "length")
 need(all(c in "0123456789" for c in s), "digits only")

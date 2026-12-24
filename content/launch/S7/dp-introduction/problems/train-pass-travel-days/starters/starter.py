@@ -1,4 +1,4 @@
-def cheapest_passes(days, a, b, c):
+def cheapest_passes(days, lengths, prices):
     # TODO: your code here
     return 0
 

@@ -1,7 +1,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-long long cheapestPasses(const vector<int>& days, int a, int b, int c) {
+long long cheapestPasses(const vector<int>& days, const vector<int>& lengths, const vector<int>& prices) {
     // TODO: your code here
     return 0;
 }
