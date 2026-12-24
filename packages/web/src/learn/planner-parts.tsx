@@ -53,6 +53,9 @@ export const saidBy = (error: unknown): string =>
 export const KIND_WORD = { learn: "Lesson", practice: "Problem", revise: "Revision", custom: "Your task" } as const;
 export const kindOf = (task: Pick<PlannerTask, "kind" | "quiz">): string => (task.quiz ? "Quiz" : KIND_WORD[task.kind]);
 
+/** Why a company's problem is in the plan: "Asked at Acme and Beta"; of many, the first two and how many more. */
+export const askedAt = (names: readonly string[]): string => (names.length <= 2 ? `Asked at ${names.join(" and ")}` : `Asked at ${names[0]}, ${names[1]} and ${names.length - 2} more`);
+
 /** The steps shown while a plan is made: in the wizard, and in the landing's sample of it. */
 export const MAKING = ["Reading your answers", "Adding up the hours", "Putting the topics in order", "Filling your weeks", "Saving the plan"] as const;
 
@@ -98,6 +101,7 @@ export function TaskRow({ task, showDay = false, compact = false }: { readonly t
         <span className="lc-task-meta">
           {kindOf(task)}
           {task.topic === "" || compact ? null : ` · ${task.topic}`}
+          {task.askedBy.length === 0 ? null : ` · ${askedAt(task.askedBy)}`}
           {showDay ? ` · ${weekDay(task.day)}` : null}
           {task.movedFrom === null || compact ? null : ` · moved from ${shortDay(task.movedFrom)}`}
         </span>

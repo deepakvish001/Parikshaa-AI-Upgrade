@@ -629,8 +629,8 @@ export class PracticeClient {
 
   // --- prep (ROADMAP §16) ------------------------------------------------------------------
 
-  home(): Promise<Home> {
-    return this.#request("/home");
+  home(options: ReadingOptions = {}): Promise<Home> {
+    return this.#request(`/home${query({ textLang: options.textLang })}`);
   }
 
   async tracks(options: ReadingOptions = {}): Promise<readonly TrackSummary[]> {
@@ -784,8 +784,8 @@ export class PracticeClient {
     return this.#request(`/shares/${encodeURIComponent(id)}`);
   }
 
-  async plan(): Promise<Plan | null> {
-    return (await this.#request<{ plan: Plan | null }>("/plan")).plan;
+  async plan(options: ReadingOptions = {}): Promise<Plan | null> {
+    return (await this.#request<{ plan: Plan | null }>(`/plan${query({ textLang: options.textLang })}`)).plan;
   }
 
   previewPlan(input: PlanInput): Promise<PlanPreview> {

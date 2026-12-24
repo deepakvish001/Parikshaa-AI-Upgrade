@@ -2,6 +2,7 @@ import {
   bestTemplate,
   PLANNER_LIMITS,
   type CatalogCodeLang,
+  type CompanyItem,
   type OrgId,
   type PlanDraft,
   type PlanEstimate,
@@ -30,6 +31,7 @@ import {
   type Learner,
   type LearnerScope,
   type NewTask,
+  type PlannerPlan,
   type PlanChange,
   type PlannerState,
   type PlannerTaskRow,
@@ -40,9 +42,10 @@ import {
 import { LearnCatalog } from "./learn-catalog.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
 import { checkPlannerConfig, readPlanDraft, readPlannerConfig } from "./learn-planner-config.js";
-import { interleave, layOut, minutesToFinish, onBreak, placeOf, REVISION_MINUTES, sprintDays, type Span, type Week } from "./learn-planner-days.js";
+import { addWhatFits, halfOfLastPart, interleave, intoLastPart, layOut, minutesToFinish, onBreak, placeOf, REVISION_MINUTES, sprintDays, type Span, type Week } from "./learn-planner-days.js";
 import { addDays } from "./prep-plan.js";
 import { PracticeError } from "./practice.js";
+import { taskTitle } from "./prep.js";
 
 /**
  * The planner (TP3). Lane C's own file (docs/learn/launch/tp-all/SEAM.md): built once in learn-lanes.ts, its routes in
@@ -53,7 +56,9 @@ import { PracticeError } from "./practice.js";
  * their days by learn-planner-days.ts. Code decides it; the same draft on the same day gives the same plan.
  *
  * The plan is the study plan of before with `mode = 'sprints'` (0103): a solved problem and a finished lesson complete
- * its tasks through PrepService, as ever. What it does not do is move missed work on by itself: the learner adjusts the
+ * its tasks through PrepService, as ever. Its last part takes in problems asked at the companies the learner aims at, as
+ * many as still end by the finish date, each saying where it was asked; adjusting the plan adds those it has not, and
+ * nothing else does. What it does not do is move missed work on by itself: the learner adjusts the
  * plan, or takes a break, and sees the new finish date first.
  */
 
@@ -64,6 +69,9 @@ const DRAFT_DAYS = 180;
 const QUIZ_MINUTES = 5;
 const PROBLEM_MINUTES = { easy: 20, medium: 40, hard: 60 } as const;
 const MISSED_SHOWN = 50;
+/** Company problems the review lists, and those a plan remembers its learner took out. */
+const COMPANY_LISTED = 60;
+const NAMES_CACHE_MS = 5 * 60_000;
 
 type Difficulty = "easy" | "medium" | "hard";
 interface SourceItem {
@@ -85,7 +93,16 @@ interface SourceSection {
 interface Work extends ReviewItem {
   readonly topic: string;
   readonly module: string;
+  readonly askedBy: readonly string[];
 }
+
+/** A target company's problem, as work for a plan. */
+interface CompanyWork extends Work {
+  readonly itemId: string;
+  readonly languages: readonly string[];
+}
+/** Each item's modules in a sheet or a track, by `kind:slug`: the name as written, and in a reading language. */
+type ModuleNames = ReadonlyMap<string, readonly { readonly own: string; readonly shown: string }[]>;
 
 export interface PlannerSettingsView {
   readonly config: PlannerConfig;
@@ -93,6 +110,9 @@ export interface PlannerSettingsView {
   readonly updatedAt: string | null;
   readonly updatedBy: string | null;
 }
+
+/** Whether a problem may be planned in a code language: it has it, or its languages are of another kind (SQL). */
+const inCode = (languages: readonly string[], codeLang: string): boolean => languages.length > 0 && (languages.includes(codeLang) || !languages.some((l) => l === "cpp" || l === "java" || l === "python"));
 
 const isoDate = (ms: number): string => new Date(ms + 5.5 * 3_600_000).toISOString().slice(0, 10);
 const sum = <T>(list: readonly T[], of: (item: T) => number): number => list.reduce((n, item) => n + of(item), 0);
@@ -120,6 +140,7 @@ export class LearnPlanner implements LaneService {
   readonly store: LearnPlannerStore;
   readonly #catalog: LearnCatalog;
   readonly #configs = new Map<string, { readonly at: number; readonly config: Promise<PlannerConfig> }>();
+  readonly #names = new Map<string, { readonly at: number; readonly names: Promise<ModuleNames> }>();
   readonly #setups = new Map<string, { readonly at: number; readonly setup: Promise<PlannerSetup> }>();
 
   constructor(base: LaneBase) {
@@ -196,7 +217,7 @@ export class LearnPlanner implements LaneService {
       return track.modules
         .map((m, i) => ({
           title: m.title,
-          modules: [{ id: `m${i + 1}`, title: m.title, items: m.items.filter((x) => x.kind === "lesson" || x.languages.length === 0 || x.languages.includes(codeLang) || !x.languages.some((l) => l === "cpp" || l === "java" || l === "python")) }],
+          modules: [{ id: `m${i + 1}`, title: m.title, items: m.items.filter((x) => x.kind === "lesson" || x.languages.length === 0 || inCode(x.languages, codeLang)) }],
         }))
         .filter((s) => s.modules[0]!.items.length > 0);
     } catch (error) {
@@ -221,7 +242,7 @@ export class LearnPlanner implements LaneService {
         if (open.length === 0) return [];
         const items = open.map((i) => workOf(i, level));
         const key = moduleKey(subject.id, m.id);
-        for (const i of items) work.push({ ...i, topic: m.title, module: key });
+        for (const i of items) work.push({ ...i, topic: m.title, module: key, askedBy: [] });
         return [{ key, title: m.title, minutes: sum(items, (i) => i.minutes), done: all.length - left.length, items }];
       });
       if (modules.length > 0) sections.push({ title: section.title, minutes: sum(modules, (m) => m.minutes), modules });
@@ -269,6 +290,7 @@ export class LearnPlanner implements LaneService {
       subjects,
       note: config.note,
       breaks: config.breaks,
+      companies: config.companies.on,
     };
   }
 
@@ -321,6 +343,19 @@ export class LearnPlanner implements LaneService {
     return out;
   }
 
+  /** Code problems of the learner's target companies, most asked first, a company at a time, their titles in the reading language. */
+  async #companies(site: PracticeSite, learner: Learner, config: PlannerConfig, textLang?: TextLanguage): Promise<readonly CompanyWork[]> {
+    if (!config.companies.on) return [];
+    const asked = await this.base.community.targetQuestions(site, learner);
+    if (asked.length === 0) return [];
+    const titled = textLang === undefined ? null : await this.base.prep.titlesIn(site, textLang);
+    return asked.flatMap(({ problem: p, askedBy }) =>
+      p.kind !== "code"
+        ? []
+        : [{ key: `problem:${p.slug}`, title: titled?.("problem", p.id, p.title) ?? p.title, kind: "problem" as const, minutes: PROBLEM_MINUTES[p.difficulty], difficulty: p.difficulty, topic: "", module: "", askedBy, itemId: p.id, languages: p.languages }],
+    );
+  }
+
   #week(input: Pick<PlanDraft, "dailyMinutes" | "weekendMinutes" | "offDays">): Week {
     const offDays = [...new Set(input.offDays)].sort();
     if (offDays.length >= 7) throw new PracticeError("invalid", "Leave at least one day a week to study");
@@ -333,8 +368,8 @@ export class LearnPlanner implements LaneService {
     return day;
   }
 
-  /** The draft's work laid over the learner's days. */
-  #planOf(draft: PlanDraft, subjects: readonly { readonly work: readonly Work[] }[]) {
+  /** The draft's work laid over the learner's days, with the companies' problems that fit in its last part. */
+  #planOf(draft: PlanDraft, config: PlannerConfig, subjects: readonly { readonly work: readonly Work[] }[], companies: readonly CompanyWork[]) {
     const today = this.#today();
     const deadline = this.#deadline(draft.deadline, today);
     const week = this.#week(draft);
@@ -349,9 +384,17 @@ export class LearnPlanner implements LaneService {
     );
     const items = interleave(queues);
     if (items.length > PLANNER_LIMITS.tasks) throw new PracticeError("invalid", `A plan holds ${PLANNER_LIMITS.tasks} tasks and this one has ${items.length}: take a subject or a part out`);
-    const { laid, revisions, finishOn } = layOut({ items, start: today, from: today, week, breaks: [] });
-    const fits = finishOn === null || finishOn <= deadline;
+    const lay = (list: readonly Work[]) => layOut({ items: list, start: today, from: today, week, breaks: [] });
+    const alone = lay(items);
+    const fits = alone.finishOn === null || alone.finishOn <= deadline;
     const within = <T extends { readonly day: string }>(list: readonly T[]) => (draft.onlyFits ? list.filter((x) => x.day <= deadline) : list);
+    const own = within(alone.laid).map((l) => l.item);
+    const has = new Set(own.map((w) => w.key));
+    const codeLang = draft.codeLang ?? config.codeLangs[0]!;
+    const extras: readonly Work[] = companies.filter((w) => !removed.has(w.key) && !has.has(w.key) && inCode(w.languages, codeLang)).slice(0, config.companies.max);
+    // A plan cut at its finish date has no free room: there they take the place of its last work, half of the last part at most.
+    const all = fits || !draft.onlyFits ? addWhatFits(items, extras, (list) => lay(list).finishOn, deadline) : intoLastPart(own, halfOfLastPart(own, extras));
+    const { laid, revisions } = all.length === items.length ? alone : lay(all);
     const planned = within(laid);
     const last = planned.at(-1)?.day ?? today;
     const estimate: PlanEstimate = {
@@ -363,32 +406,48 @@ export class LearnPlanner implements LaneService {
       fits: fits || draft.onlyFits,
       sprints: planned.at(-1)?.sprint ?? 0,
       minutesToFit: fits ? null : minutesToFinish(items, today, deadline, week, []),
-      tasksThatFit: fits ? null : laid.filter((l) => l.day <= deadline).length,
+      tasksThatFit: fits ? null : alone.laid.filter((l) => l.day <= deadline).length,
+      companies: planned.flatMap((l) => (l.item.askedBy.length > 0 ? [l.item.key] : [])),
     };
     return { today, deadline, week, laid: planned, revisions: within(revisions).filter((r) => planned.some((l) => l.sprint === r.sprint)), estimate };
   }
 
-  /** The review step: the tree of what will be planned, with its hours, its titles in the reading language, and when it ends. */
-  async review(site: PracticeSite, learner: Learner, draft: PlanDraft, withTree: boolean, textLang?: TextLanguage): Promise<{ readonly subjects: readonly ReviewSubject[] | null; readonly estimate: PlanEstimate }> {
+  /**
+   * The review step: the tree of what will be planned, with its hours, its titles in the reading language, and when it
+   * ends; and the companies' problems it may take in (`estimate.companies` says which found room).
+   */
+  async review(site: PracticeSite, learner: Learner, draft: PlanDraft, withTree: boolean, textLang?: TextLanguage): Promise<{ readonly subjects: readonly ReviewSubject[] | null; readonly companies: readonly CompanyItem[] | null; readonly estimate: PlanEstimate }> {
     await this.#mustBeAllowed(site, learner);
-    const subjects = await this.#subjects(site, learner, draft, withTree ? textLang : undefined);
-    return { subjects: withTree ? subjects.map((s) => s.view) : null, estimate: this.#planOf(draft, subjects).estimate };
+    const config = await this.config(site.orgId);
+    const reading = withTree ? textLang : undefined;
+    const [subjects, companies] = await Promise.all([this.#subjects(site, learner, draft, reading), this.#companies(site, learner, config, reading)]);
+    const codeLang = draft.codeLang ?? config.codeLangs[0]!;
+    // Those the subjects do not have come first: a company asks mostly what the sheet has already.
+    const has = new Set(subjects.flatMap((s) => s.work.map((w) => w.key)));
+    const offered = companies.filter((w) => inCode(w.languages, codeLang));
+    const listed = [...offered.filter((w) => !has.has(w.key)), ...offered.filter((w) => has.has(w.key))];
+    return {
+      subjects: withTree ? subjects.map((s) => s.view) : null,
+      companies: withTree ? listed.slice(0, COMPANY_LISTED).map(({ key, title, kind, minutes, difficulty, askedBy }) => ({ key, title, kind, minutes, difficulty, askedBy })) : null,
+      estimate: this.#planOf(draft, config, subjects, companies).estimate,
+    };
   }
 
   /** Make the plan of the saved draft `id`. Sent twice, it is one plan. */
-  async create(site: PracticeSite, learner: Learner, id: string): Promise<{ readonly plan: PlannerDashboard; readonly created: boolean }> {
+  async create(site: PracticeSite, learner: Learner, id: string, textLang?: TextLanguage): Promise<{ readonly plan: PlannerDashboard; readonly created: boolean }> {
     await this.#mustBeAllowed(site, learner);
     const scope = this.#scope(site, learner);
     const stored = await this.store.draft(scope);
     if (stored === null || stored.id !== id) {
       // The same request again, after it made the plan: the plan it made.
       if (!(await this.store.madeFrom(scope, id))) throw new PracticeError("not_found", "This plan was started again or finished in another tab");
-      return { plan: (await this.dashboard(site, learner))!, created: false };
+      return { plan: (await this.dashboard(site, learner, textLang))!, created: false };
     }
     const draft = readPlanDraft(stored.draft);
     if (draft === null) throw new PracticeError("invalid", "Go through the steps again: what the planner offers has changed");
     const config = await this.config(site.orgId);
-    const { today, deadline, week, laid, revisions } = this.#planOf(draft, await this.#subjects(site, learner, draft));
+    const [subjects, companies] = await Promise.all([this.#subjects(site, learner, draft), this.#companies(site, learner, config)]);
+    const { today, deadline, week, laid, revisions } = this.#planOf(draft, config, subjects, companies);
     if (laid.length === 0) throw new PracticeError("invalid", "Nothing is left to plan: put a part back, or choose another subject");
     const work = laid.map((l) => l.item);
     const slugs = (kind: string) => work.filter((w) => w.key.startsWith(`${kind}:`)).map((w) => w.key.slice(kind.length + 1));
@@ -396,7 +455,7 @@ export class LearnPlanner implements LaneService {
     const tasks: NewTask[] = laid.flatMap(({ item, day, sprint, position }) => {
       const itemId = ids.get(item.key);
       if (itemId === undefined) return [];
-      return [{ day, sprint, position, kind: item.kind === "lesson" ? "learn" : "practice", itemId, title: item.title, topic: item.topic, quiz: item.kind === "quiz", estMinutes: item.minutes }];
+      return [{ day, sprint, position, kind: item.kind === "lesson" ? "learn" : "practice", itemId, title: item.title, topic: item.topic, askedBy: item.askedBy, quiz: item.kind === "quiz", estMinutes: item.minutes }];
     });
     const template = config.templates.find((t) => t.id === draft.template);
     const { created } = await this.store.create(
@@ -409,11 +468,12 @@ export class LearnPlanner implements LaneService {
         dailyMinutes: week.dailyMinutes,
         weekendMinutes: week.weekendMinutes,
         offDays: week.offDays,
-        setup: { answers: draft.answers, template: draft.template, codeLang: draft.codeLang, subjects: draft.subjects },
+        // `without`: adjusting the plan never brings back a company's problem its learner took out.
+        setup: { answers: draft.answers, template: draft.template, codeLang: draft.codeLang, subjects: draft.subjects, without: companies.map((w) => w.key).filter((key) => draft.removed.includes(key)).slice(0, COMPANY_LISTED) },
       },
       [...tasks, ...revisions.map(closing)],
     );
-    return { plan: (await this.dashboard(site, learner))!, created };
+    return { plan: (await this.dashboard(site, learner, textLang))!, created };
   }
 
   // --- the dashboard ------------------------------------------------------------------------------
@@ -428,24 +488,62 @@ export class LearnPlanner implements LaneService {
     return state === null || state.plan.mode !== "sprints" ? null : state;
   }
 
-  /** A task as a page shows it, its item's title in the reading language where it has one (a plan keeps the title it was made with). */
-  async #views(site: PracticeSite, spent: ReadonlyMap<string, number>, textLang: TextLanguage | undefined): Promise<(t: PlannerTaskRow) => PlannerTask> {
-    if (textLang === undefined) return (t) => taskView(t, spent);
-    const titled = await this.base.prep.titlesIn(site, textLang);
-    return (t) => {
-      const kind = t.problem !== null ? "problem" : t.lesson !== null ? "lesson" : null;
-      return taskView(kind === null || t.itemId === null ? t : { ...t, title: titled(kind, t.itemId, t.title) }, spent);
+  /** The names of a sheet's or a track's modules in a reading language, by the items in them; kept for a few minutes, the same for everyone. */
+  #moduleNames(site: PracticeSite, subject: PlannerSubject, codeLang: CatalogCodeLang, textLang: TextLanguage): Promise<ModuleNames> {
+    const key = `${site.orgId}|${subject.source.type}:${subject.source.slug}|${codeLang}|${textLang}`;
+    const now = this.base.now();
+    const hit = this.#names.get(key);
+    if (hit !== undefined && now - hit.at < NAMES_CACHE_MS) return hit.names;
+    const names = Promise.all([this.#tree(site, null, subject, codeLang), this.#tree(site, null, subject, codeLang, textLang)]).then(([own, shown]) => {
+      const out = new Map<string, { own: string; shown: string }[]>();
+      own?.forEach((section, i) =>
+        section.modules.forEach((m, k) => {
+          const name = { own: m.title, shown: shown?.[i]?.modules[k]?.title ?? m.title };
+          for (const item of m.items) out.set(`${item.kind}:${item.slug}`, [...(out.get(`${item.kind}:${item.slug}`) ?? []), name]);
+        }),
+      );
+      return out;
+    });
+    for (const [k, v] of this.#names) if (now - v.at >= NAMES_CACHE_MS) this.#names.delete(k);
+    this.#names.set(key, { at: now, names });
+    names.catch(() => this.#names.delete(key));
+    return names;
+  }
+
+  /**
+   * A plan's tasks with their items' titles and their modules' names in the reading language, where they have one: a plan
+   * keeps the words it was made with, and only the module's name, so that is found through the item.
+   */
+  async #inLanguage<T extends { readonly plan: PlannerPlan; readonly tasks: readonly PlannerTaskRow[] }>(site: PracticeSite, state: T, textLang: TextLanguage | undefined): Promise<T> {
+    if (textLang === undefined) return state;
+    const config = await this.config(site.orgId);
+    const codeLang = config.codeLangs.find((l) => l === state.plan.codeLang) ?? config.codeLangs[0]!;
+    const from = state.plan.subjects.flatMap((p) => config.subjects.filter((s) => s.id === p.subject));
+    const [titled, ...names] = await Promise.all([this.base.prep.titlesIn(site, textLang), ...from.map((s) => this.#moduleNames(site, s, codeLang, textLang))]);
+    const topicOf = (t: PlannerTaskRow): string => {
+      if (t.topic === "") return "";
+      const key = t.problem !== null ? `problem:${t.problem.slug}` : t.lesson !== null ? `lesson:${t.lesson.slug}` : "";
+      const found = names.flatMap((n) => n.get(key) ?? []);
+      return (found.find((m) => m.own === t.topic) ?? found[0])?.shown ?? t.topic;
+    };
+    return {
+      ...state,
+      tasks: state.tasks.map((t) => {
+        const kind = t.problem !== null ? "problem" : t.lesson !== null ? "lesson" : null;
+        return kind === null || t.itemId === null ? t : { ...t, title: taskTitle(t.title, (own) => titled(kind, t.itemId!, own)), topic: topicOf(t) };
+      }),
     };
   }
 
   /** The plan as its dashboard shows it; null when the learner has none of the planner's. */
   async dashboard(site: PracticeSite, learner: Learner, textLang?: TextLanguage): Promise<PlannerDashboard | null> {
-    const state = await this.#read(site, learner);
-    if (state === null) return null;
+    const read = await this.#read(site, learner);
+    if (read === null) return null;
+    const state = await this.#inLanguage(site, read, textLang);
     const { plan, tasks, breaks, spent, running } = state;
     const config = await this.config(site.orgId);
     const today = this.#today();
-    const view = await this.#views(site, spent, textLang);
+    const view = (t: PlannerTaskRow) => taskView(t, spent);
     const open = tasks.filter((t) => t.doneAt === null);
     const todays = tasks.filter((t) => t.day === today);
     const missed = open.filter((t) => t.day < today);
@@ -490,22 +588,44 @@ export class LearnPlanner implements LaneService {
 
   /** One sprint, day by day, with its tasks. */
   async sprint(site: PracticeSite, learner: Learner, n: number, textLang?: TextLanguage): Promise<SprintDetail> {
-    const state = await this.#read(site, learner);
-    if (state === null || !state.tasks.some((t) => t.sprint === n)) throw new PracticeError("not_found", "No such sprint");
+    const read = await this.#read(site, learner);
+    if (read === null || !read.tasks.some((t) => t.sprint === n)) throw new PracticeError("not_found", "No such sprint");
+    const state = await this.#inLanguage(site, read, textLang);
     const today = this.#today();
     const last = Math.max(...state.tasks.map((t) => t.sprint));
     const current = Math.max(1, Math.min(last, placeOf(state.plan.startsOn, state.breaks, today).sprint));
     const wrap = wrapOf(state, n);
-    const view = await this.#views(site, state.spent, textLang);
+    const view = (t: PlannerTaskRow) => taskView(t, state.spent);
+    const quiz = wrap !== null && (await this.config(site.orgId)).sprintQuiz ? await this.base.prep.sprintQuizCard(site, learner, state.plan.id, n, state.tasks.filter((t) => t.sprint === n)) : null;
     return {
       sprint: sprintSummary(state, n, current, wrap !== null),
       days: daysOf(state, n, today).map((d) => ({ ...d, tasks: state.tasks.filter((t) => t.sprint === n && t.day === d.day).map(view) })),
       wrap: wrap === null ? null : { on: wrap.on, tasks: wrap.tasks, spentMinutes: wrap.spentMinutes, plannedMinutes: wrap.plannedMinutes },
+      quiz,
     };
   }
 
+  // --- the sprint's quiz --------------------------------------------------------------------------
+
+  /** The quiz is the planner's while its switch is on, on a plan of the planner's own. */
+  async #quizOpen(site: PracticeSite, learner: Learner): Promise<void> {
+    if (!(await this.config(site.orgId)).sprintQuiz) throw new PracticeError("not_found", "This site has no sprint quiz");
+    if ((await this.mode(site, learner)) !== "sprints") throw new PracticeError("not_found", "No such sprint");
+  }
+
+  /** A sprint's quiz (PrepService, as the older plan's): its questions once its work is done or its days are over. */
+  async sprintQuiz(site: PracticeSite, learner: Learner, n: number, textLang?: TextLanguage) {
+    await this.#quizOpen(site, learner);
+    return this.base.prep.sprintQuiz(site, learner, n, { textLang });
+  }
+
+  async takeSprintQuiz(site: PracticeSite, learner: Learner, n: number, answers: Readonly<Record<string, string>>, textLang?: TextLanguage) {
+    await this.#quizOpen(site, learner);
+    return this.base.prep.takeSprintQuiz(site, learner, n, answers, { textLang });
+  }
+
   /** Wrap a sprint up once every task of it is done: its numbers as they stand are kept. */
-  async wrapSprint(site: PracticeSite, learner: Learner, n: number): Promise<SprintDetail> {
+  async wrapSprint(site: PracticeSite, learner: Learner, n: number, textLang?: TextLanguage): Promise<SprintDetail> {
     const state = await this.#read(site, learner);
     const tasks = state?.tasks.filter((t) => t.sprint === n) ?? [];
     if (state === null || tasks.length === 0) throw new PracticeError("not_found", "No such sprint");
@@ -517,14 +637,15 @@ export class LearnPlanner implements LaneService {
       { sprint: n, tasks: tasks.length, spentMinutes: Math.round(sum(tasks, (t) => state.spent.get(t.id) ?? 0) / 60), plannedMinutes: sum(tasks, (t) => t.estMinutes) },
       new Date(this.base.now()),
     );
-    return this.sprint(site, learner, n);
+    return this.sprint(site, learner, n, textLang);
   }
 
   // --- a day that did not go to plan ----------------------------------------------------------------
 
   /**
    * Lay every open task out again from today, missed ones first, in the order they had: with new hours or days when
-   * given. `preview` only says when it would end.
+   * given, and with the target companies' problems the plan has not, as many as still end by its finish date and as the
+   * site lets one plan have. `preview` only says when it would end.
    */
   async adjust(
     site: PracticeSite,
@@ -533,8 +654,10 @@ export class LearnPlanner implements LaneService {
     preview: boolean,
     /** From the older plan page, open while the planner is off: it has no break to end there, so a break under way ends. */
     older = false,
-  ): Promise<{ readonly was: string; readonly finishOn: string; readonly moved: number }> {
+  ): Promise<Changed> {
     const today = this.#today();
+    const config = await this.config(site.orgId);
+    const companies = older ? [] : await this.#companies(site, learner, config);
     return this.#change(site, learner, ({ plan, tasks, breaks: had }) => {
       const now = had.find((b) => b.from <= today && today <= b.to);
       if (now !== undefined && !older) throw new PracticeError("invalid", "End your break first, then adjust the plan");
@@ -543,13 +666,17 @@ export class LearnPlanner implements LaneService {
       const week = this.#week({ dailyMinutes: input.dailyMinutes ?? plan.dailyMinutes, weekendMinutes: input.weekendMinutes === undefined ? plan.weekendMinutes : input.weekendMinutes, offDays: input.offDays ?? plan.offDays });
       // Sent back as it is, a date now near or past stands; only a new one is checked.
       const deadline = input.deadline === undefined || input.deadline === plan.deadline ? plan.deadline : this.#deadline(input.deadline, today);
-      const laid = relay(tasks, plan.startsOn, today, today, week, breaks);
+      const has = new Set(tasks.map((t) => t.itemId));
+      const room = Math.max(0, config.companies.max - tasks.filter((t) => t.askedBy.length > 0).length);
+      const codeLang = plan.codeLang ?? config.codeLangs[0]!;
+      const extras = companies.filter((w) => !has.has(w.itemId) && !plan.without.includes(w.key) && inCode(w.languages, codeLang)).slice(0, room);
+      const laid = relay(tasks, plan.startsOn, today, today, week, breaks, { extras, deadline });
       return { write: preview ? null : { ...laid.write, settings: { deadline, ...week }, ...(now === undefined ? {} : { endBreak: { id: now.id, to } }) }, result: laid.result };
     });
   }
 
   /** Stop for `days` days from today: everything still open waits until after. */
-  async takeBreak(site: PracticeSite, learner: Learner, days: number, preview: boolean): Promise<{ readonly was: string; readonly finishOn: string; readonly moved: number }> {
+  async takeBreak(site: PracticeSite, learner: Learner, days: number, preview: boolean): Promise<Changed> {
     const { breaks: policy } = await this.config(site.orgId);
     if (!policy.on) throw new PracticeError("invalid", "This site gives no breaks in a plan");
     if (!Number.isInteger(days) || days < 1 || days > policy.maxDays) throw new PracticeError("invalid", `A break is 1 to ${policy.maxDays} days`);
@@ -565,7 +692,7 @@ export class LearnPlanner implements LaneService {
   }
 
   /** Come back early: the plan goes on from today. */
-  async endBreak(site: PracticeSite, learner: Learner): Promise<{ readonly was: string; readonly finishOn: string; readonly moved: number }> {
+  async endBreak(site: PracticeSite, learner: Learner): Promise<Changed> {
     const today = this.#today();
     return this.#change(site, learner, ({ plan, tasks, breaks }) => {
       const now = breaks.find((b) => b.from <= today && today <= b.to);
@@ -586,14 +713,15 @@ export class LearnPlanner implements LaneService {
 
   /** The task a page is, with the day's list and its clock; null when the page is in no task of the running plan. */
   async taskBar(site: PracticeSite, learner: Learner, kind: "problem" | "lesson", slug: string, textLang?: TextLanguage): Promise<TaskBarView | null> {
-    const state = await this.#read(site, learner);
-    if (state === null) return null;
+    const read = await this.#read(site, learner);
+    if (read === null) return null;
+    const state = await this.#inLanguage(site, read, textLang);
     const today = this.#today();
     const same = state.tasks.filter((t) => (kind === "problem" ? t.problem?.slug : t.lesson?.slug) === slug);
     const current = same.find((t) => t.day === today) ?? same.find((t) => t.doneAt === null) ?? same.at(-1);
     if (current === undefined) return null;
     const todays = state.tasks.filter((t) => t.day === today);
-    const view = await this.#views(site, state.spent, textLang);
+    const view = (t: PlannerTaskRow) => taskView(t, state.spent);
     return { current: view(current), tasks: todays.map(view), running: state.running, dayMinutes: sum(todays, (t) => t.estMinutes) };
   }
 
@@ -617,6 +745,7 @@ const closing = (r: { readonly day: string; readonly sprint: number; readonly po
   itemId: null,
   title: closingTitle(r.sprint),
   topic: "",
+  askedBy: [],
   quiz: false,
   estMinutes: REVISION_MINUTES,
 });
@@ -629,6 +758,7 @@ const taskView = (t: PlannerTaskRow, spent: ReadonlyMap<string, number>): Planne
   quiz: t.quiz,
   title: t.title,
   topic: t.topic,
+  askedBy: t.askedBy,
   estMinutes: t.estMinutes,
   spentSeconds: spent.get(t.id) ?? 0,
   done: t.doneAt !== null,
@@ -645,7 +775,8 @@ function sprintSummary(state: PlannerState, n: number, current: number, wrapped:
     n,
     from: days[0]!,
     to: days.at(-1)!,
-    topics: [...new Set(tasks.map((t) => t.topic).filter((t) => t !== ""))].slice(0, 3),
+    // Its modules; a sprint of nothing but company problems is named by them.
+    topics: [...new Set([...tasks.map((t) => t.topic).filter((t) => t !== ""), ...(tasks.some((t) => t.askedBy.length > 0) ? ["Company problems"] : [])])].slice(0, 3),
     minutes: sum(tasks, (t) => t.estMinutes),
     done,
     total: tasks.length,
@@ -691,10 +822,22 @@ function wrapOf(state: PlannerState & { readonly wraps: readonly SprintWrap[] },
   return wrap !== undefined && wrap.tasks === tasks.length && tasks.every((t) => t.doneAt !== null) ? wrap : null;
 }
 
+/** One thing to lay out again: a task the plan has, or a problem it takes in. */
+type Laying = { readonly minutes: number } & ({ readonly task: PlannerTaskRow; readonly extra: null } | { readonly task: null; readonly extra: CompanyWork });
+
+/** A change of a plan's days: when it ended, when it ends now, the missed tasks with a day again, and the company problems taken in. */
+export interface Changed {
+  readonly was: string;
+  readonly finishOn: string;
+  readonly moved: number;
+  readonly added: number;
+}
+
 /**
  * Every open task laid out again, in the order it had, from `from`. A learner's own task keeps a day still to come
  * that work may stand on; the revisions that close sprints are made anew. What was finished ahead of its day goes to
- * the day it was finished, so the days it was planned for are free; it takes its time out of that day only.
+ * the day it was finished, so the days it was planned for are free; it takes its time out of that day only. `more`: new
+ * problems for the last part of what is open, as many as still end by the deadline.
  */
 export function relay(
   tasks: readonly PlannerTaskRow[],
@@ -703,14 +846,15 @@ export function relay(
   from: string,
   week: Week,
   breaks: readonly Span[],
-): { readonly write: Pick<PlanChange, "moves" | "drop" | "add">; readonly result: { readonly was: string; readonly finishOn: string; readonly moved: number } } {
+  more: { readonly extras: readonly CompanyWork[]; readonly deadline: string } = { extras: [], deadline: "" },
+): { readonly write: Pick<PlanChange, "moves" | "drop" | "add">; readonly result: Changed } {
   const open = tasks.filter((t) => t.doneAt === null);
   const finished = tasks.filter((t) => t.doneAt !== null);
   const begun = new Set(open.filter((t) => !isClosing(t)).map((t) => t.sprint));
   // A sprint's own open revision is made anew with its work; one whose work is all done is still to do, as a task.
   const redone = open.filter((t) => isClosing(t) && begun.has(t.sprint));
   const stays = open.filter((t) => t.kind === "custom" && t.day >= from && onBreak(t.day, breaks) === null);
-  const items = open.filter((t) => !redone.includes(t) && !stays.includes(t)).map((t) => ({ task: t, minutes: t.estMinutes }));
+  const items = open.filter((t) => !redone.includes(t) && !stays.includes(t)).map((t): Laying => ({ task: t, extra: null, minutes: t.estMinutes }));
 
   const position = new Map<string, number>();
   for (const t of tasks) if (t.doneAt === null ? stays.includes(t) : t.day <= doneOn(t)!) position.set(t.day, Math.max(position.get(t.day) ?? -1, t.position));
@@ -728,17 +872,19 @@ export function relay(
   ].filter((k) => k.day >= from);
   // A finished sprint that work is laid into again gets a revision again.
   const revised = new Set(finished.filter((t) => isClosing(t) && begun.has(t.sprint) && !ahead.some((a) => a.task.id === t.id)).map((t) => t.sprint));
-  const { laid, revisions } = layOut({ items, start, from, week, breaks, kept, revised });
-  const carried = new Set(laid.filter((l) => l.item.task.kind === "revise" && l.item.task.title === closingTitle(l.sprint)).map((l) => l.sprint));
+  const lay = (list: readonly Laying[]) => layOut({ items: list, start, from, week, breaks, kept, revised });
+  const { laid, revisions } = lay(addWhatFits(items, more.extras.map((w): Laying => ({ task: null, extra: w, minutes: w.minutes })), (list) => lay(list).finishOn, more.deadline));
+  const carried = new Set(laid.filter((l) => l.item.task?.kind === "revise" && l.item.task.title === closingTitle(l.sprint)).map((l) => l.sprint));
+  const added = laid.flatMap(({ item: { extra: w }, day, sprint, position }): NewTask[] => (w === null ? [] : [{ day, sprint, position, kind: "practice", itemId: w.itemId, title: w.title, topic: "", askedBy: w.askedBy, quiz: false, estMinutes: w.minutes }]));
   const placed = [
-    ...laid.map((l) => ({ task: l.item.task, day: l.day, sprint: l.sprint, position: l.position })),
+    ...laid.flatMap((l) => (l.item.task === null ? [] : [{ task: l.item.task, day: l.day, sprint: l.sprint, position: l.position }])),
     ...stays.map((t) => ({ task: t, day: t.day, sprint: placeOf(start, breaks, t.day).sprint, position: t.position })),
   ];
   const moves = [...ahead, ...placed]
     .filter((p) => p.day !== p.task.day || p.sprint !== p.task.sprint || p.position !== p.task.position)
     .map((p) => ({ id: p.task.id, day: p.day, sprint: p.sprint, position: p.position, done: p.task.doneAt !== null, missed: p.task.doneAt === null && p.task.day < today && p.day !== p.task.day }));
   return {
-    write: { moves, drop: redone.map((t) => t.id), add: revisions.filter((r) => !carried.has(r.sprint)).map(closing) },
-    result: { was: endOf(tasks, today), finishOn: placed.length > 0 ? latest(placed.map((p) => p.day), today) : endOf(tasks, today), moved: moves.filter((m) => m.missed).length },
+    write: { moves, drop: redone.map((t) => t.id), add: [...revisions.filter((r) => !carried.has(r.sprint)).map(closing), ...added] },
+    result: { was: endOf(tasks, today), finishOn: placed.length > 0 ? latest([...placed, ...added].map((p) => p.day), today) : endOf(tasks, today), moved: moves.filter((m) => m.missed).length, added: added.length },
   };
 }

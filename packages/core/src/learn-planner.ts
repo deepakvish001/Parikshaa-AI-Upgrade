@@ -24,6 +24,8 @@ export const PLANNER_LIMITS = {
   /** Tasks one plan may hold. */
   tasks: 3_000,
   removed: 4_000,
+  /** Problems of the learner's target companies one plan may take in, at most. */
+  companyProblems: 40,
   /** A finish date is at least a week away, and within three years. */
   minDays: 6,
   maxDays: 1_095,
@@ -93,6 +95,13 @@ export interface BreakPolicy {
   readonly perPlan: number;
 }
 
+/** Problems asked at the companies a learner aims at, put in the last part of a plan. */
+export interface CompanyPolicy {
+  readonly on: boolean;
+  /** At most this many in one plan. */
+  readonly max: number;
+}
+
 export interface PlannerConfig {
   /** The page of a learner with no plan: its words, whether the demo is on it, and the words of the demo's screens in their order (their pictures are Learn's). */
   readonly landing: { readonly headline: string; readonly line: string; readonly cta: string; readonly demo: boolean; readonly steps: readonly { readonly title: string; readonly line: string }[] };
@@ -104,6 +113,9 @@ export interface PlannerConfig {
   /** Said under the subjects: what is not covered yet. Empty for none. */
   readonly note: string;
   readonly breaks: BreakPolicy;
+  readonly companies: CompanyPolicy;
+  /** A quiz on a sprint's own questions, offered once the learner wraps the sprint up. */
+  readonly sprintQuiz: boolean;
 }
 
 /** What a learner has chosen so far; every step saves it. */
@@ -137,6 +149,8 @@ export interface PlannerSetup {
   }[];
   readonly note: string;
   readonly breaks: BreakPolicy;
+  /** Whether a plan takes in problems of the learner's target companies. */
+  readonly companies: boolean;
 }
 
 /** A learner's unfinished wizard. */
@@ -154,6 +168,10 @@ export interface ReviewItem {
   readonly kind: "lesson" | "problem" | "quiz";
   readonly minutes: number;
   readonly difficulty: "easy" | "medium" | "hard" | null;
+}
+/** A problem of the learner's target companies that a plan may take in, and which of them it was asked at. */
+export interface CompanyItem extends ReviewItem {
+  readonly askedBy: readonly string[];
 }
 export interface ReviewModule {
   readonly key: string;
@@ -191,6 +209,8 @@ export interface PlanEstimate {
   readonly minutesToFit: number | null;
   /** Late: how many tasks fit before the finish date. */
   readonly tasksThatFit: number | null;
+  /** The company problems (their `key`) that found room in the last part of the plan. */
+  readonly companies: readonly string[];
 }
 
 export type DayState = "done" | "today" | "missed" | "next" | "off" | "break";
@@ -206,6 +226,8 @@ export interface PlannerTask {
   readonly title: string;
   /** The module it comes from. */
   readonly topic: string;
+  /** The learner's target companies it was asked at: why it is in the plan. Empty for the plan's own work. */
+  readonly askedBy: readonly string[];
   readonly estMinutes: number;
   /** Timed on it so far. */
   readonly spentSeconds: number;
@@ -260,11 +282,20 @@ export interface PlannerDashboard {
   readonly next: PlannerTask | null;
 }
 
+/** A sprint's quiz, as its closing card shows it. */
+export interface SprintQuizCard {
+  readonly questions: number;
+  /** The best sitting so far; null before the first. */
+  readonly best: { readonly score: number; readonly total: number; readonly passed: boolean } | null;
+}
+
 export interface SprintDetail {
   readonly sprint: SprintSummary;
   readonly days: readonly (SprintDay & { readonly tasks: readonly PlannerTask[] })[];
   /** Its numbers once wrapped up. */
   readonly wrap: { readonly on: string; readonly tasks: number; readonly spentMinutes: number; readonly plannedMinutes: number } | null;
+  /** Offered once it is wrapped up: null before that, with the quiz off, or when the sprint has no questions to ask. */
+  readonly quiz: SprintQuizCard | null;
 }
 
 /** The task bar: the plan's day, and which of its tasks this page is. */
@@ -388,6 +419,8 @@ export const DEFAULT_PLANNER_CONFIG: PlannerConfig = {
   ],
   note: "System design is not covered yet.",
   breaks: { on: true, maxDays: 14, perPlan: 3 },
+  companies: { on: true, max: 10 },
+  sprintQuiz: true,
 };
 
 /** Whether the planner is open on a site: its feature, on the "My plan" screen. Off, a plan it made goes on as the older ones do. */

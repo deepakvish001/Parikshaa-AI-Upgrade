@@ -7,6 +7,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { loadCodeView } from "@parikshaa/brand/markdown";
 import type { Problem, TrackView } from "../practice/client.ts";
 import { DRY_RUN_FIXTURES } from "@parikshaa/brand/dryrun-fixtures";
+import { PREFERENCES } from "./fixtures-account.ts";
 import { bilingual, fakeApi, PLUS_SOON, renderLearn, SESSION, SITE, visualDoc, visualOf, type FakeApi } from "./fake-api.tsx";
 import { forLanguage } from "./code-language.ts";
 import { approachesOf, dryRunsOf, editorialDoc, LE, readMinutes, solutionCode, summaryOf } from "./LearnEditorial.tsx";
@@ -343,6 +344,19 @@ describe("the editorial's page", () => {
     await userEvent.click(within(inCourse).getByRole("button", { name: /Code/ }));
     expect(within(inCourse).getByLabelText("C++ code")).toBeInTheDocument();
     expect(api.calls.filter((c) => c.path.endsWith("/visuals/pair-dry-run"))).toHaveLength(2);
+  });
+
+  it("outside a course starts in the learner's own code language, with the way to every language", async () => {
+    api.routes["GET /practice/demo/account/preferences"] = () => ({ body: { ...PREFERENCES, preferences: { ...PREFERENCES.preferences, codeLang: "java" } } });
+    const article = await page();
+    expect(await screen.findByText("Code in Java, your language.")).toBeInTheDocument();
+    expect(article).toHaveTextContent("long sum = (long) a[L] + a[R];");
+    expect(article).not.toHaveTextContent("long long sum");
+    // A Python sketch, the only code of its part, stays.
+    expect(article).toHaveTextContent("for i in range(n): pass");
+    expect(await violations(document.body)).toEqual([]);
+    await userEvent.click(screen.getByRole("button", { name: "Show every language" }));
+    expect((await within(article).findAllByRole("tab")).map((t) => t.textContent)).toEqual(["C++", "Java", "Python"]);
   });
 
   it("'On this page' lists the steps and the parts of the one being read, and follows the reading", async () => {

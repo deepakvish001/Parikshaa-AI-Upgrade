@@ -80,6 +80,7 @@ function Editor({ view, sources, can, api }: { readonly view: PlannerSettingsVie
       <Subjects subjects={config.subjects} sources={sources} set={(subjects) => set({ subjects })} />
       <Goals config={config} set={(templates) => set({ templates })} />
       <Breaks config={config} set={set} />
+      <Extras config={config} set={set} />
       <div className="card lc-save">
         <p className="notice">
           {view.version === 0 ? "Never saved: learners get the built-in setting." : `Saved by ${view.updatedBy ?? "someone"}${view.updatedAt === null ? "" : ` on ${new Date(view.updatedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}`}.`}
@@ -438,6 +439,19 @@ function Breaks({ config, set }: { readonly config: PlannerConfig; readonly set:
         <Num label="Longest break, in days" value={breaks.maxDays} min={1} max={60} onChange={(maxDays) => change({ maxDays: maxDays ?? 7 })} />
         <Num label="Breaks in one plan" value={breaks.perPlan} min={1} max={20} onChange={(perPlan) => change({ perPlan: perPlan ?? 1 })} />
       </div>
+    </Card>
+  );
+}
+
+function Extras({ config, set }: { readonly config: PlannerConfig; readonly set: (part: Partial<PlannerConfig>) => void }) {
+  const { companies } = config;
+  return (
+    <Card title="Company problems and the sprint quiz" note="A plan takes in code problems reported from the companies its learner aims at, in its last part and only while it still ends by the finish date. A plan made before does not change until its learner adjusts it.">
+      <Box label="Add problems of the learner's target companies" on={companies.on} onChange={(on) => set({ companies: { ...companies, on } })} />
+      <div className="lc-row">
+        <Num label="Company problems in one plan, at most" value={companies.max} min={1} max={40} onChange={(max) => set({ companies: { ...companies, max: max ?? 10 } })} />
+      </div>
+      <Box label="Offer a quiz when a sprint is closed" on={config.sprintQuiz} onChange={(sprintQuiz) => set({ sprintQuiz })} />
     </Card>
   );
 }

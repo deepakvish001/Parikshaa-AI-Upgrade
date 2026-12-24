@@ -8,7 +8,7 @@ import { ApiError } from "../api.ts";
 import type { Lesson, QuizResult, TrackItem, TrackView } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { trackOf, useCatalogIndex, useCourseDef, type CourseDef } from "./catalog.ts";
-import { courseTrack, followedCard, forLanguage, inLanguageQuiz, rememberedCourse, type CodeLang } from "./courses.ts";
+import { courseTrack, followedCard, inLanguageQuiz, rememberedCourse, type CodeLang } from "./courses.ts";
 import { Failed, Loading, Offline, SoonTag, useLearnConfig, useLearnData, useLearnQuery, useLesson, useOnline, usePlan, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Bookmark, BookOpen, icon, Lightbulb, Lock, Sparkles, Target } from "./icons.tsx";
 import { deviceStore } from "./flag.ts";
@@ -21,6 +21,7 @@ import { TextLangSwitch, useReadingGate } from "./TextLang.tsx";
 import { LessonTree } from "./lesson-tree.tsx";
 import { Reactions } from "./reactions.tsx";
 import { sequenceFromAddress, stepPath, useSequence } from "./sequence.ts";
+import { useOwnCodeLang } from "./own-code-lang.tsx";
 import { goTo, Toc, TOC, type TocEntry } from "./toc.tsx";
 import { VideoEmbed } from "./video-embed.tsx";
 import { OptionText, QuestionFigures, questionSources, RichSourcesProvider, RichText, sourcesOf, useRichSources, type CodeAction } from "./visuals.tsx";
@@ -494,7 +495,9 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
   const inCourse = course?.id ?? null;
   // Before and next, in the order the lesson is read in (sequence.ts: the course's, else the track's).
   const sequence = useSequence({ kind: "lesson", slug: lesson.slug, course: inCourse, track: trackSlug ?? trackOf(course) });
-  const body = useMemo(() => forLanguage(lesson.body, course?.lang ?? null), [lesson.body, course]);
+  // Outside a course, in the learner's own code language (Preferences), with the way to the others.
+  const own = useOwnCodeLang(lesson.body, course?.lang ?? null, courseId !== null);
+  const body = own.text;
   const lead = useMemo(() => (lesson.locked ? null : interviewLead(body)), [body, lesson.locked]);
   const held = track.data === undefined ? undefined : course === null ? track.data : courseTrack(track.data, course);
   // Opened outside a course (no `?course=`): the contents, and their done-of-total, are those of the course this
@@ -525,8 +528,8 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
     : launch ? { to: LAUNCH_HOME, label: t(screenById(LAUNCH_HOME)!.title) }
     : { to: `sheet/${encodeURIComponent(track.data.slug)}`, label: track.data.title };
   // What the lesson's markers name (P25a, P25b): its dry runs, read from this lesson, and its pictures; the player's code
-  // line in the course's language when it is read in one.
-  const sources = useMemo(() => sourcesOf({ kind: "lesson", slug: lesson.slug }, lesson, { codeLang: course?.lang ?? null, refetch: () => void refetch() }), [lesson, course, refetch]);
+  // line in the language the lesson is read in.
+  const sources = useMemo(() => sourcesOf({ kind: "lesson", slug: lesson.slug }, lesson, { codeLang: own.lang, refetch: () => void refetch() }), [lesson, own.lang, refetch]);
   const toInterview = () => {
     const box = paper.current?.querySelector<HTMLElement>(".ll-body .md-interview");
     if (box === null || box === undefined) return;
@@ -608,9 +611,12 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
                 </a>
               </section>
             ) : (
-              <div className="ln-md ll-body" data-content lang={lang}>
-                <LessonText slug={lesson.slug} body={body} next={next} />
-              </div>
+              <>
+                {own.note}
+                <div className="ln-md ll-body" data-content lang={lang}>
+                  <LessonText slug={lesson.slug} body={body} next={next} />
+                </div>
+              </>
             )}
             {lesson.locked ? null : !signedIn ? (
               <p className="ln-notice ln-notice-info ll-signin">

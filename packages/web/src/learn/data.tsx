@@ -271,8 +271,14 @@ export function useMe(): UseQueryResult<Learner | null> {
   return me;
 }
 
-/** Aaj's day: the plan's tasks for today, streak, coins, revision due, the problem of the day. Opening it pays the day's check-in coin. */
-export const useHome = (): UseQueryResult<Home> => useLearnQuery(["home"], (client) => client.home());
+/** A learner's own page that names content, its titles in the reading language: part of the key, and a switch of it keeps the page until the other comes. */
+function useOwnReading<T>(part: string, read: (client: PracticeClient, reading: ReadingOptions) => Promise<T>, enabled = true): UseQueryResult<T> {
+  const { textLang } = useTextLang();
+  return useLearnQuery([part, textLang], (client) => read(client, { textLang }), { enabled, keepAt: 1 });
+}
+
+/** Aaj's day: the plan's tasks for today, streak, coins, revision due, the problem of the day. Opening it pays the day's check-in coin. The top bar's streak is read from it too. */
+export const useHome = (enabled = true): UseQueryResult<Home> => useOwnReading("home", (client, reading) => client.home(reading), enabled);
 
 /** The companies the learner aims for, with how ready they are for each. */
 export const useTargets = (): UseQueryResult<readonly CompanyTarget[]> => useLearnQuery(["targets"], (client) => client.targets());
@@ -347,7 +353,7 @@ export function useSettings(): LearnConfig {
 export const useSignInOptions = (enabled = true): UseQueryResult<SignInOptions> => useLearnQuery(["sign-in-options"], (client) => client.signInOptions(), { session: false, enabled });
 
 /** The learner's running plan; null when there is none. */
-export const usePlan = (): UseQueryResult<Plan | null> => useLearnQuery(["plan"], (client) => client.plan());
+export const usePlan = (): UseQueryResult<Plan | null> => useOwnReading("plan", (client, reading) => client.plan(reading));
 
 /**
  * How long a copy read in one language stays fresh: a switch back to a language read a moment ago shows its copy

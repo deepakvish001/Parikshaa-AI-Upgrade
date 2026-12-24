@@ -1,6 +1,6 @@
 import type { LearnerPreferences } from "@parikshaa/core/browser";
 import { editorSettings, readEditorSettings } from "./editor-sizes.ts";
-import { CODE_KEY } from "./code-language.ts";
+import { chooseCodeLang } from "./code-language.ts";
 import { hideTags } from "./hidden-tags.ts";
 import { chooseTextLang, textChoice } from "./text-lang.ts";
 
@@ -42,7 +42,7 @@ function whoOf(token: string | null): string {
 export function applyPreferences(site: string, token: string | null, p: LearnerPreferences, updatedAt: string, setTheme: (theme: "dark" | "light") => void): void {
   if (p.theme !== null) setTheme(p.theme);
   if (p.textLang !== null && p.textLang !== textChoice()) chooseTextLang(p.textLang);
-  write(CODE_KEY, p.codeLang);
+  chooseCodeLang(p.codeLang);
   write(EDITOR_KEY, JSON.stringify(editorSettings(p.editor)));
   hideTags(p);
   write(appliedKey(site), `${whoOf(token)} ${updatedAt}`);

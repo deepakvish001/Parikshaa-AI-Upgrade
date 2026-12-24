@@ -32,6 +32,7 @@ export const SETUP: PlannerSetup = {
   ],
   note: "System design is not covered yet.",
   breaks: { on: true, maxDays: 14, perPlan: 3 },
+  companies: true,
 };
 
 export const REVIEW: readonly ReviewSubject[] = [
@@ -72,6 +73,7 @@ export const plannerTask = (id: string, title: string, extra: Partial<PlannerTas
   quiz: false,
   title,
   topic: "Prefix sums",
+  askedBy: [],
   estMinutes: 40,
   spentSeconds: 0,
   done: false,
@@ -125,11 +127,12 @@ export const SPRINT: SprintDetail = {
     { ...DASHBOARD.days[2]!, tasks: [] },
   ],
   wrap: null,
+  quiz: null,
 };
 
 export const BAR: TaskBarView = { current: TASKS[1]!, tasks: TASKS, running: null, dayMinutes: 135 };
 
-export const ESTIMATE = { tasks: 3, minutes: 135, startOn: "2026-10-27", finishOn: "2026-11-08", deadline: "2027-01-25", fits: true, sprints: 2, minutesToFit: null, tasksThatFit: null } as const;
+export const ESTIMATE = { tasks: 3, minutes: 135, startOn: "2026-10-27", finishOn: "2026-11-08", deadline: "2027-01-25", fits: true, sprints: 2, minutesToFit: null, tasksThatFit: null, companies: [] as readonly string[] } as const;
 
 export const PLANNER_ROUTES: Readonly<Record<string, Handler>> = {
   "GET /practice/demo/planner/setup": () => ({ body: SETUP }),
