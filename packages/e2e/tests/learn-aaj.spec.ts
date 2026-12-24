@@ -35,7 +35,7 @@ for (const [name, viewport] of [
     await page.setViewportSize(viewport);
     // Seven in the evening in India, whatever the hour of the run: late at night Learn greets in other words.
     await page.clock.setFixedTime(new Date(`${istDay()}T13:30:00Z`));
-    const home = page.waitForResponse((r) => r.url().endsWith(`/api/practice/${site}/home`) && r.status() === 200);
+    const home = page.waitForResponse((r) => new URL(r.url()).pathname === `/api/practice/${site}/home` && r.status() === 200);
     await page.goto(`/practice/${site}?learn_v2=1&learn_full=1`);
     await home;
 
