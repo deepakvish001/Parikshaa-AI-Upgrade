@@ -372,6 +372,18 @@ export class LearnAptitudeStore {
     return named(() => this.#staff(orgId, async (tx) => (await tx.query(`DELETE FROM learn_sets WHERE org_id = $1 AND id = $2 RETURNING id`, [orgId, id])).length > 0), "");
   }
 
+  /** The published questions tagged for these sections (a question's first tag), counted by topic (its second). */
+  async taggedTopics(orgId: OrgId, sections: readonly string[]): Promise<readonly { readonly section: string; readonly topic: string; readonly questions: number }[]> {
+    const rows = await learnScoped(this.sql, practiceLearner(orgId, null), (tx) =>
+      tx.query<{ section: string; topic: string; n: string }>(
+        `SELECT tags[1] AS section, tags[2] AS topic, count(*) AS n FROM practice_problems
+          WHERE org_id = $1 AND published AND tags[1] = ANY($2::text[]) AND tags[2] IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2`,
+        [orgId, [...sections]],
+      ),
+    );
+    return rows.map((r) => ({ section: r.section, topic: r.topic, questions: Number(r.n) }));
+  }
+
   /* ---- what the console's builders pick from ---- */
 
   /** Choice and number questions by title, address or tag (`ids`: these), at most 50; the text narrows before any question is opened, for its kind alone. */

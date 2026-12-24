@@ -280,7 +280,9 @@ describe("the IDE and saved code", () => {
     await ok("DELETE", asha, `${S}/saved-code/folders/${folder.id}`);
     expect(await ok("GET", asha, `${S}/saved-code/files/f-1`)).toMatchObject({ folderId: null, source: "// two" });
     await ok("DELETE", asha, `${S}/me`);
+    await db.exec(`RESET ROLE`);
     expect((await db.query(`SELECT 1 FROM learn_saved_code`)).rows).toEqual([]);
+    await db.exec(`SET ROLE parikshaa_app`);
     await ok("DELETE", other, `${S}/saved-code/files/nope`);
   });
 });

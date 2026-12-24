@@ -57,7 +57,7 @@ const attemptView = z.object({
   submittedAt: z.string().nullable(),
   answers: z.record(z.string(), z.string()).describe("By the question's place in the paper, from 0."),
   flags: z.array(z.number()).readonly(),
-  questions: z.array(z.object({ title: z.string(), question: S.candidateQuestion, media: mediaListSchema, marks: z.number(), negative: z.number(), textLanguage: lang }).nullable()).readonly().describe("Null: taken off the site since; it counts for nobody."),
+  questions: z.array(z.object({ title: z.string(), question: S.candidateQuestion, media: mediaListSchema, marks: z.number(), negative: z.number(), textLanguage: lang, textLanguages: z.array(lang).readonly() }).nullable()).readonly().describe("Null: taken off the site since; it counts for nobody."),
   result: z
     .object({
       score: z.number(), maxScore: z.number(), percent: z.number(), passed: z.boolean().nullable(), right: z.number(), wrong: z.number(), skipped: z.number(), seconds: z.number(),
@@ -166,6 +166,22 @@ export function registerLearnAptitudeRoutes(routes: LaneRoutes, deps: LaneRouteD
       const site = await guard.site(request);
       if (!(await guard.screen(site.orgId, "aptitude", reply))) return;
       return reply.send(await lane.topic(site, await guard.visitor(site, request), request.params.topic, request.query.textLang));
+    },
+  );
+
+  routes.get(
+    "/practice/:site/core-cs",
+    {
+      schema: {
+        tags: LANE_PRACTICE, summary: "What the Core CS screen shows", description: "Open: the catalog hub it reads (GET catalog/hubs/:hub), and the core CS topics with published questions. 403 `off` while the screen is off.",
+        security: LANE_OPEN, params: laneSite,
+        response: { 200: z.object({ hub: z.string(), practiceTitle: z.string(), topics: z.array(z.object({ section: z.string(), topic: z.string(), questions: z.number() })).readonly() }), ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const site = await guard.site(request);
+      if (!(await guard.screen(site.orgId, "core-cs", reply))) return;
+      return reply.send(await lane.coreCs(site.orgId));
     },
   );
 

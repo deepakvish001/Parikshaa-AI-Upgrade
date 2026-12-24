@@ -70,6 +70,7 @@ export interface AttemptQuestion {
   readonly marks: number;
   readonly negative: number;
   readonly textLanguage: TextLanguage;
+  readonly textLanguages: readonly TextLanguage[];
 }
 export interface QuestionResult {
   readonly outcome: "right" | "partly" | "wrong" | "skipped" | "void";
@@ -111,6 +112,8 @@ export interface SetDetail {
   readonly items: readonly (PaperItem & { readonly question: QuestionPick | null })[];
 }
 
+/** The content kit's core CS sections (docs/content/schema/mcq.schema.json): a question's first tag. */
+const CS_SECTIONS = ["cs-dbms", "cs-os", "cs-cn", "cs-oop", "sql-concept"];
 const checkable = (kind: string) => kind === "mcq" || kind === "numeric";
 /** A finished paper shows its pictures, its solutions' among them; a running one the statement's only. Never open addresses: the question may be one learners have not seen. */
 const paperMedia = (done: boolean) => (use: MediaUse): MediaAccess => (use.hidden !== null || use.tier !== "public" || use.lockedWith === "lesson" || (use.lockedWith === "editorial" && !done) ? null : "signed");
@@ -188,6 +191,12 @@ export class LearnAptitude implements LaneService {
     const card = this.#topicCard(topic, sets, lang, learner === null ? null : await this.store.standings(site.orgId, learner.id, sets.map((s) => s.id)));
     const words = topic.words[card.textLanguage];
     return { ...card, text: { theory: words?.theory ?? "", cheat: words?.cheat ?? [] }, videoUrl: topic.videoUrl === "" ? null : topic.videoUrl, textLanguages: topic.texts.map((t) => t.lang) };
+  }
+
+  /** Which of the catalog's hubs the Core CS screen shows, and the CS topics with questions of their own to practise. */
+  async coreCs(orgId: OrgId) {
+    const [{ coreCs }, topics] = await Promise.all([this.settings(orgId), this.store.taggedTopics(orgId, CS_SECTIONS)]);
+    return { ...coreCs, topics };
   }
 
   /** A set open to learners, with what the switches of its kind say. */
@@ -345,13 +354,13 @@ export class LearnAptitude implements LaneService {
 
   /** A question as asked, and with `open` its key and solution; in the reading language where it has one. */
   async #question(site: PracticeSite, learner: Learner, own: PracticeProblem, item: PaperItem, open: boolean, lang?: TextLanguage) {
-    const text = lang === undefined ? { value: own, served: own.textLanguage ?? "en" } : localizeProblem(own, lang);
+    const text = localizeProblem(own, lang ?? own.textLanguage ?? "en");
     const problem = text.value;
     const question = candidateQuestion(problem.question);
     const texts = [...questionTexts(question), ...(open ? [problem.editorial] : [])];
     const media = this.base.practice.media === null ? NO_EMBEDS.media : await this.base.practice.media.page(site.orgId, { kind: "problem", id: own.id }, texts, paperMedia(open), learner.id, text.served, questionFigures(question));
     const served = (md: string) => servedMarkdown(md, { visuals: [], media }, text.served, true);
-    const asked: AttemptQuestion = { title: problem.title, question: servedQuestion(question, served), media: media.list, marks: item.marks, negative: item.negative, textLanguage: text.served };
+    const asked: AttemptQuestion = { title: problem.title, question: servedQuestion(question, served), media: media.list, marks: item.marks, negative: item.negative, textLanguage: text.served, textLanguages: text.available };
     return { asked, key: open ? keyOf(problem.question) : null, solution: open && problem.editorial.trim() !== "" ? served(problem.editorial) : null };
   }
 

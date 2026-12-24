@@ -354,7 +354,7 @@ interface Shown<T> {
  * copy is still kept, and a line above the page says so. Without it the page would lose what it showed, and what
  * the learner had picked on it, to a Failed screen with no switch on it. A first read that fails fails as before.
  */
-function useReading<T>(parts: readonly unknown[], read: (client: PracticeClient, reading: ReadingOptions) => Promise<T>, options: { readonly session?: boolean; readonly enabled?: boolean }): UseQueryResult<T> {
+export function useReading<T>(parts: readonly unknown[], read: (client: PracticeClient, reading: ReadingOptions) => Promise<T>, options: { readonly session?: boolean; readonly enabled?: boolean }): UseQueryResult<T> {
   const { t, notify } = useLearn();
   const { token } = useLearnData();
   const { textLang } = useTextLang();

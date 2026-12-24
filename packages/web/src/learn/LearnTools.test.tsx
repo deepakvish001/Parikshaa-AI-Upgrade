@@ -1,0 +1,366 @@
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { SavedFile } from "@parikshaa/core/browser";
+import { fakeApi, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
+import { HUB } from "./fixtures-tp1.ts";
+import { attemptOf, doneAttempt, HUB_TOOLS, INTRO_TOOLS, TOPIC_TOOLS } from "./fixtures-tools.ts";
+import { readDesk } from "./LearnIde.tsx";
+import { MathText, splitMaths } from "./maths.tsx";
+import { clock } from "./set-player.tsx";
+
+/** TP7's screens (lane G): aptitude by topic, a set against the clock and its result, a lesson's quiz, core CS, the IDE and saved code. */
+
+// jsdom has no layout for CodeMirror: a text box in the editor's place, as CodeRun.test.tsx has.
+vi.mock("../components/CodeEditor.tsx", () => ({
+  CodeEditor: ({ value, label, onChange, onRunShortcut }: { value: string; label: string; onChange: (v: string) => void; onRunShortcut?: () => void }) => (
+    <textarea aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && e.ctrlKey) onRunShortcut?.(); }} />
+  ),
+  reindent: () => false,
+}));
+
+let api: FakeApi;
+const at = (path: string) => window.history.replaceState(null, "", `/practice/demo${path}`);
+const R = (path: string) => `/practice/demo${path}`;
+
+async function serious(container: Element): Promise<string[]> {
+  const result = await axe.run(container, { rules: { "color-contrast": { enabled: false }, "target-size": { enabled: false } }, resultTypes: ["violations"] });
+  return result.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" | ").slice(0, 300)}`);
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  localStorage.setItem(SESSION, "learner-token");
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+  window.matchMedia = vi.fn((query: string) => ({ matches: false, media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
+  api = fakeApi();
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe("maths", () => {
+  it("is taken out of the text before Markdown reads it, and never out of code or an escaped dollar", () => {
+    expect(splitMaths("a $x_1$ b `c$d$` \\$5\n\n$$y^2$$").maths).toEqual([{ tex: "x_1", block: false }, { tex: "y^2", block: true }]);
+    const { container } = render(<MathText source={"Half is $\\frac{1}{2}$, and $x^{2} \\times \\sqrt{y}$; $\\what$ \\$5"} />);
+    expect(container.querySelector("mfrac")?.textContent).toBe("12");
+    expect(container.querySelector("msup")?.textContent).toBe("x2");
+    expect(container.querySelector("msqrt")?.textContent).toBe("y");
+    expect(container.textContent).toContain("×");
+    // What it does not know is shown as written.
+    expect(container.textContent).toContain("\\what");
+    expect(container.textContent).toContain("$5");
+  });
+  it("tells time as a clock does", () => {
+    expect([clock(59.2), clock(600), clock(3661), clock(-4)]).toEqual(["01:00", "10:00", "1:01:01", "00:00"]);
+  });
+});
+
+describe("aptitude by topic", () => {
+  beforeEach(() => {
+    api.routes["GET /practice/demo/aptitude"] = () => ({ body: HUB_TOOLS });
+    api.routes["GET /practice/demo/aptitude/topics/percentages"] = () => ({ body: TOPIC_TOOLS });
+    api.routes["GET /practice/demo/sets/s-1"] = () => ({ body: INTRO_TOOLS });
+  });
+
+  it("lists a section's topics with their papers and where the learner stands, by section and by view", async () => {
+    at("/aptitude");
+    const { container } = renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: "Aptitude, topic by topic" })).toBeInTheDocument();
+    const table = screen.getByRole("table");
+    expect(within(table).getByRole("link", { name: "Percentages, set 1: done, best 80%" })).toHaveAttribute("href", R("/aptitude/percentages/set-1"));
+    expect(within(table).getByRole("link", { name: "Percentages, set 2: not taken" })).toBeInTheDocument();
+    expect(within(table).getByRole("link", { name: "Percentages, mock 1: not taken" })).toHaveAttribute("href", R("/aptitude/percentages/mock-1"));
+    expect(screen.getByRole("progressbar", { name: "Topics done in Quantitative" })).toHaveAttribute("aria-valuetext", "0 of 1 topics done");
+    expect(await serious(container)).toEqual([]);
+    await userEvent.click(screen.getByRole("radio", { name: "Logical" }));
+    expect(screen.getByRole("rowheader", { name: "Number series" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("radio", { name: "Mocks" }));
+    expect(screen.getByText("No mock in this section yet")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Practise question by question/ })).toHaveAttribute("href", R("/aptitude/questions"));
+  });
+
+  it("shows a topic's theory with its maths, and its cheat sheet in folding parts", async () => {
+    at("/aptitude/percentages");
+    const { container } = renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: "Percentages" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Two changes" })).toBeInTheDocument();
+    expect(container.querySelectorAll("math")).toHaveLength(3);
+    const steps = screen.getByRole("navigation", { name: "In this topic" });
+    expect(within(steps).getByRole("link", { name: "Theory" })).toHaveAttribute("aria-current", "page");
+    expect(steps).toHaveTextContent("1 / 3 handed in");
+    expect(screen.getByRole("link", { name: /Next: Set 2/ })).toHaveAttribute("href", R("/aptitude/percentages/set-2"));
+    expect(await serious(container)).toEqual([]);
+    await userEvent.click(within(steps).getByRole("link", { name: "Cheat sheet" }));
+    expect(await screen.findByRole("columnheader", { name: "Situation" })).toBeInTheDocument();
+    expect(screen.getByText("Why not zero?")).toBeInTheDocument();
+    expect(await serious(container)).toEqual([]);
+  });
+
+  it("asks a visitor to sign in before a set, and says when a page is not there", async () => {
+    localStorage.clear();
+    at("/aptitude/percentages/set-1");
+    const { unmount } = renderLearn();
+    expect(await screen.findByRole("link", { name: "Sign in to start" })).toHaveAttribute("href", R(`/signin?next=${encodeURIComponent("aptitude/percentages/set-1")}`));
+    unmount();
+    at("/aptitude/percentages/set-9");
+    renderLearn();
+    expect(await screen.findByText("This page is not here")).toBeInTheDocument();
+  });
+
+  it("runs a set: what to know first, the paper with answers kept as they are given, then the result with solutions", async () => {
+    let attempt = attemptOf();
+    api.routes["POST /practice/demo/sets/s-1/attempts"] = () => ({ body: attempt });
+    api.routes["GET /practice/demo/set-attempts/a-1"] = () => ({ body: attempt });
+    api.routes["PUT /practice/demo/set-attempts/a-1/answers"] = () => ({ status: 204, body: null });
+    api.routes["POST /practice/demo/set-attempts/a-1/submit"] = () => {
+      attempt = doneAttempt();
+      return { body: attempt };
+    };
+    at("/aptitude/percentages/set-1");
+    const { container } = renderLearn();
+    const start = await screen.findByRole("button", { name: "Take it again" });
+    expect(screen.getByText("2 questions")).toBeInTheDocument();
+    expect(screen.getByText("10 minutes")).toBeInTheDocument();
+    expect(screen.getByText("No notes, no AI help.")).toBeInTheDocument();
+    expect(screen.getByText("50% passes.")).toBeInTheDocument();
+    expect(await serious(container)).toEqual([]);
+
+    await userEvent.click(start);
+    expect(await screen.findByRole("timer", { name: "Time left" })).toHaveTextContent(/^(10:00|09:5\d)$/);
+    // One thing to do: the topic's steps step back.
+    expect(screen.queryByRole("navigation", { name: "In this topic" })).toBeNull();
+    await userEvent.click(screen.getByRole("radio", { name: "No change" }));
+    await waitFor(() => expect(api.calls.filter((c) => c.method === "PUT").at(-1)?.body).toEqual({ answers: { "0": "1" }, flags: [] }));
+    await userEvent.click(screen.getByRole("button", { name: "Look at it again" }));
+    await waitFor(() => expect(api.calls.filter((c) => c.method === "PUT").at(-1)?.body).toEqual({ answers: {}, flags: [0] }));
+    expect(screen.getByRole("button", { name: "Question 1: answered, marked to look at again, on show" })).toHaveAttribute("aria-current", "step");
+    expect(await serious(container)).toEqual([]);
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("heading", { name: "Question 2 of 2" })).toHaveFocus();
+    expect(screen.getByRole("textbox", { name: "Your answer" })).toHaveValue("");
+
+    const ask = vi.spyOn(window, "confirm").mockReturnValue(true);
+    await userEvent.click(screen.getByRole("button", { name: "Hand in" }));
+    expect(ask).toHaveBeenCalledWith("1 not answered. Hand in anyway? You cannot change them after that.");
+    expect(await screen.findByText("Not passed this time")).toBeInTheDocument();
+    expect(screen.getByText("The right answer").closest("li")).toHaveTextContent("4% decrease");
+    expect(screen.getByText("Your choice").closest("li")).toHaveTextContent("No change");
+    expect(screen.getAllByText("Solution")).toHaveLength(1);
+    await userEvent.click(screen.getByRole("radio", { name: "Not answered" }));
+    expect(screen.queryByText("Your choice")).toBeNull();
+    expect(await serious(container)).toEqual([]);
+  });
+
+  it("hands in by itself when the time ends, with what was not kept yet", async () => {
+    let attempt = attemptOf({}, 1);
+    api.routes["POST /practice/demo/sets/s-1/attempts"] = () => ({ body: attempt });
+    api.routes["GET /practice/demo/set-attempts/a-1"] = () => ({ body: attempt });
+    // The network is gone for answers: they stay on the page, and the page says so.
+    api.routes["PUT /practice/demo/set-attempts/a-1/answers"] = () => ({ status: 503, body: { error: "unavailable" } });
+    api.routes["POST /practice/demo/set-attempts/a-1/submit"] = () => {
+      attempt = doneAttempt();
+      return { body: attempt };
+    };
+    at("/aptitude/percentages/set-1");
+    renderLearn();
+    await userEvent.click(await screen.findByRole("button", { name: "Take it again" }));
+    fireEvent.click(await screen.findByRole("radio", { name: "4% decrease" }));
+    expect(await screen.findByText(/Not kept yet/)).toBeInTheDocument();
+    expect(await screen.findByText("Not passed this time", {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(api.calls.find((c) => c.path.endsWith("/submit"))?.body).toEqual({ answers: { "0": "0" } });
+    expect(api.calls.filter((c) => c.path.endsWith("/submit"))).toHaveLength(1);
+  });
+});
+
+describe("a lesson's quiz", () => {
+  it("shows after the lesson only while the feature is on, in place", async () => {
+    api.routes["GET /practice/demo/lessons/queues"] = () => ({ body: { slug: "queues", title: "Queues", body: "First in.", videoUrl: null, estMinutes: 5, done: false, locked: false, quiz: [], visuals: [], media: [], seo: null, reactions: { up: null, mine: 0 }, textLanguage: "en", textLanguages: ["en"] } });
+    api.routes["GET /practice/demo/lessons/queues/quizzes"] = () => ({ body: { quizzes: [{ id: "q-1", kind: "module_quiz", number: null, title: "Queues quiz", questions: 2, minutes: null, standing: null }] } });
+    api.routes["GET /practice/demo/sets/q-1"] = () => ({ body: { ...INTRO_TOOLS, id: "q-1", kind: "module_quiz", number: null, title: "Queues quiz", minutes: null, topic: null, attempts: [], standing: { open: false, taken: 0, best: null } } });
+    at("/lessons/queues");
+    const { unmount } = renderLearn();
+    await screen.findByRole("heading", { level: 1, name: "Queues" });
+    expect(screen.queryByText("Queues quiz")).toBeNull();
+    unmount();
+    const { container } = renderLearn(undefined, { features: ["moduleQuizzes"] });
+    const quiz = await screen.findByRole("region", { name: "Module quiz" });
+    expect(await within(quiz).findByRole("heading", { level: 2, name: "Queues quiz" })).toBeInTheDocument();
+    expect(within(quiz).getByText("No time limit")).toBeInTheDocument();
+    expect(within(quiz).getByRole("button", { name: "Start the quiz" })).toBeEnabled();
+    expect(await serious(container)).toEqual([]);
+  });
+});
+
+describe("core CS", () => {
+  it("draws the catalog's hub as a timeline, with the topics to practise and a search", async () => {
+    api.routes["GET /practice/demo/catalog/hubs/core-cs"] = () => ({ body: { ...HUB, hub: { ...HUB.hub, slug: "core-cs", title: "Core CS, in depth" } } });
+    at("/core-cs");
+    const { container } = renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: "Core CS, in depth" })).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Steps" })).getByRole("heading", { level: 2, name: /Start with a language/ })).toBeInTheDocument();
+    const topics = screen.getByRole("region", { name: "Practise what you read" });
+    expect(within(topics).getByRole("link", { name: /Deadlock/ })).toHaveAttribute("href", R("/aptitude/cs-os-deadlock"));
+    await userEvent.type(within(topics).getByRole("searchbox", { name: "Search topics" }), "dbms");
+    expect(within(topics).queryByRole("link", { name: /Deadlock/ })).toBeNull();
+    expect(within(topics).getByRole("link", { name: /Joins/ })).toBeInTheDocument();
+    expect(await serious(container)).toEqual([]);
+  });
+
+  it("says the courses are on their way while there is no hub, and tries again when a read fails", async () => {
+    at("/core-cs");
+    const { unmount } = renderLearn();
+    expect(await screen.findByText("The core CS courses are on their way")).toBeInTheDocument();
+    unmount();
+    api.routes["GET /practice/demo/catalog/hubs/core-cs"] = () => ({ status: 500, body: { error: "internal" } });
+    renderLearn();
+    expect(await screen.findByRole("button", { name: "Try again" })).toBeInTheDocument();
+  });
+});
+
+describe("the IDE", () => {
+  const ran = (stdout: string) => ({ body: { compiled: true, results: [{ input: "", expectedOutput: null, status: "ran", stdout, result: null, stderr: "", timeMs: 4, memoryKb: 900, checkerMessage: null }] } });
+
+  it("runs code in tabs with input of its own, and keeps them on the device", async () => {
+    api.routes["POST /practice/demo/ide/run"] = () => ran("hello 5\n");
+    at("/ide");
+    const { container, unmount } = renderLearn();
+    const editor = await screen.findByRole("textbox", { name: "Your code" });
+    expect(editor).toHaveValue("int main() {}\n");
+    expect(screen.getByText("Ready to run")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "About this code" })).toHaveTextContent("2 lines");
+    expect(await serious(container)).toEqual([]);
+
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Language" }), "Python");
+    await userEvent.type(screen.getByRole("textbox", { name: "Input" }), "5");
+    await userEvent.click(screen.getByRole("button", { name: "Run" }));
+    expect(await screen.findByText(/hello 5/)).toBeInTheDocument();
+    expect(api.calls.find((c) => c.path.endsWith("/ide/run"))?.body).toEqual({ language: "python", source: "print('hello')\n", input: "5" });
+    expect(screen.getByText(/Ran to the end · 4 ms/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "New tab" }));
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.map((t) => t.textContent)).toEqual(["Code 1", "Code 2"]);
+    expect(tabs[1]).toHaveAttribute("aria-selected", "true");
+    // Another tab has its own output.
+    expect(screen.getByText("Ready to run")).toBeInTheDocument();
+    tabs[1]!.focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(screen.getAllByRole("tab")[0]).toHaveFocus();
+    fireEvent.change(screen.getByRole("textbox", { name: "Your code" }), { target: { value: "print(1)" } });
+    unmount();
+    renderLearn();
+    expect(await screen.findByRole("textbox", { name: "Your code" })).toHaveValue("print(1)");
+    const ask = vi.spyOn(window, "confirm").mockReturnValue(false);
+    await userEvent.click(screen.getByRole("button", { name: "Close Code 1" }));
+    expect(ask).toHaveBeenCalled();
+    expect(screen.getAllByRole("tab")).toHaveLength(2);
+  });
+
+  it("lets a visitor write but not run, and says why a run was turned away", async () => {
+    localStorage.clear();
+    at("/ide");
+    const { unmount } = renderLearn();
+    expect(await screen.findByRole("button", { name: "Run" })).toBeDisabled();
+    expect(screen.getByText("Sign in to run code")).toBeInTheDocument();
+    unmount();
+    localStorage.setItem(SESSION, "learner-token");
+    api.routes["POST /practice/demo/ide/run"] = () => ({ status: 429, body: { error: "too_many_runs" } });
+    renderLearn();
+    await userEvent.click(await screen.findByRole("button", { name: "Run" }));
+    expect(await screen.findByText(/a lot of runs at once/)).toBeInTheDocument();
+  });
+
+  it("saves a tab once, and a file changed elsewhere under a name of its own", async () => {
+    const saved: SavedFile = { id: "x", folderId: null, title: "Hello", language: "cpp", bytes: 3, version: 1, updatedAt: "2026-12-20T10:00:00Z" };
+    api.routes["POST /practice/demo/saved-code/files"] = () => ({ status: 201, body: saved });
+    at("/ide");
+    renderLearn();
+    await userEvent.click(await screen.findByRole("button", { name: "Save" }));
+    const dialog = screen.getByRole("dialog", { name: "Save this code" });
+    const name = within(dialog).getByRole("textbox", { name: "Name" });
+    await userEvent.clear(name);
+    await userEvent.type(name, "Hello");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    expect(await screen.findByRole("tab", { name: "Hello" })).toBeInTheDocument();
+    const sent = api.calls.find((c) => c.method === "POST" && c.path.endsWith("/files"))?.body as { id: string };
+    expect(sent).toMatchObject({ title: "Hello", folderId: null, language: "cpp", source: "int main() {}\n" });
+    expect(sent.id).toMatch(/^[0-9a-f-]{36}$/);
+
+    api.routes["PATCH /practice/demo/saved-code/files/x"] = () => ({ status: 409, body: { error: "stale" } });
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
+    expect(await within(screen.getByRole("dialog")).findByRole("alert")).toHaveTextContent("saved from somewhere else");
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(api.calls.filter((c) => c.method === "POST" && c.path.endsWith("/files"))).toHaveLength(2));
+  });
+
+  it("opens a saved file from its address, and never over a tab's own changes", async () => {
+    const file = { id: "f1", folderId: null, title: "BFS", language: "python", bytes: 8, version: 2, updatedAt: "2026-12-20T10:00:00Z", source: "print(2)", input: "7" };
+    api.routes["GET /practice/demo/saved-code/files/f1"] = () => ({ body: file });
+    at("/ide/f1");
+    const { unmount } = renderLearn();
+    expect(await screen.findByRole("tab", { name: "BFS" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("textbox", { name: "Input" })).toHaveValue("7");
+    fireEvent.change(await screen.findByRole("textbox", { name: "Your code" }), { target: { value: "print(3)" } });
+    unmount();
+    file.version = 3;
+    renderLearn();
+    await waitFor(() => expect(api.calls.filter((c) => c.path.endsWith("/files/f1"))).toHaveLength(2));
+    await act(async () => undefined);
+    expect(screen.getByRole("textbox", { name: "Your code" })).toHaveValue("print(3)");
+  });
+
+  it("reads back only tabs it can read", () => {
+    expect(readDesk("{}")).toBeNull();
+    expect(readDesk('{"tabs":[{"id":"a","name":"A","language":"cobol","source":""}],"active":"a"}')).toBeNull();
+    expect(readDesk('{"tabs":[{"id":"a","name":"A","language":"c","source":"x"}],"active":"b"}')).toEqual({ tabs: [{ id: "a", name: "A", language: "c", source: "x", input: "", file: null }], active: "a" });
+  });
+});
+
+describe("saved code", () => {
+  const files: SavedFile[] = [
+    { id: "f1", folderId: "d1", title: "BFS", language: "cpp", bytes: 10, version: 1, updatedAt: "2026-12-20T10:00:00Z" },
+    { id: "f2", folderId: null, title: "Sums", language: "python", bytes: 10, version: 4, updatedAt: "2026-12-21T10:00:00Z" },
+  ];
+
+  it("invites to the editor while empty, and to sign in when signed out", async () => {
+    at("/saved-code");
+    const { container, unmount } = renderLearn();
+    expect(await screen.findByText("No saved code yet")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open the editor" })).toHaveAttribute("href", R("/ide"));
+    expect(await serious(container)).toEqual([]);
+    unmount();
+    localStorage.clear();
+    renderLearn();
+    expect(await within(screen.getByRole("main")).findByRole("link", { name: /Sign in/ })).toBeInTheDocument();
+  });
+
+  it("shows files by folder, moves, renames and deletes them", async () => {
+    api.routes["GET /practice/demo/saved-code"] = () => ({ body: { folders: [{ id: "d1", name: "Graphs", files: 1 }], files } });
+    api.routes["PATCH /practice/demo/saved-code/files/f2"] = () => ({ body: { ...files[1], version: 5 } });
+    api.routes["DELETE /practice/demo/saved-code/files/f2"] = () => ({ status: 204, body: null });
+    api.routes["POST /practice/demo/saved-code/folders"] = () => ({ status: 409, body: { error: "limit_reached", message: "You can keep 40 folders" } });
+    at("/saved-code");
+    const { container } = renderLearn();
+    expect(await screen.findByRole("link", { name: "BFS" })).toHaveAttribute("href", R("/ide/f1"));
+    expect(await serious(container)).toEqual([]);
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Folder of Sums" }), "Graphs");
+    await waitFor(() => expect(api.calls.find((c) => c.method === "PATCH")?.body).toEqual({ version: 4, folderId: "d1" }));
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    await userEvent.click(screen.getByRole("button", { name: "Delete Sums" }));
+    await waitFor(() => expect(api.calls.some((c) => c.method === "DELETE" && c.path.endsWith("/f2"))).toBe(true));
+    await userEvent.click(screen.getByRole("button", { name: "New folder" }));
+    const dialog = screen.getByRole("dialog", { name: "New folder" });
+    await userEvent.type(within(dialog).getByRole("textbox", { name: "Folder name" }), "Trees");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("You can keep 40 folders");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await userEvent.click(within(screen.getByRole("navigation", { name: "Folders" })).getByRole("link", { name: /Graphs/ }));
+    expect(await screen.findByRole("heading", { level: 2, name: "Graphs" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Sums" })).toBeNull();
+  });
+});
