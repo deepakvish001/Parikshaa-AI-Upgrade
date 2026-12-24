@@ -194,7 +194,7 @@ export function earlyReads(site: string, pathname: string, search: string, signe
       const known = (of: string) => (catalog === null ? of === EARLY_GUESS.sheet : sheets.some((s) => s["slug"] === of));
       const first = catalog === null ? EARLY_GUESS.sheet : slugOf(live(sheets)[0]?.["slug"]);
       const of = slug === null ? (signedIn ? null : first) : known(slug) ? slug : null;
-      return [index, ...(signedIn && slug === null ? ["/plan"] : []), ...(of === null ? [] : [sheet(of)]), ...shell];
+      return [index, ...(signedIn && slug === null ? [`/plan?${lang}`] : []), ...(of === null ? [] : [sheet(of)]), ...shell];
     }
     case "roadmap": {
       const hub = slug ?? (catalog === null ? EARLY_GUESS.hub : slugOf(kept("hubs")[0]?.["slug"]));

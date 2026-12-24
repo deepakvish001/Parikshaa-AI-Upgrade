@@ -555,6 +555,7 @@ describe("a discussion", () => {
       expect(await refused("POST", mod, `${M}/${thread.id}/reply`, { body: "See the editorial" })).toEqual([409, "thread_closed"]);
       await ok("POST", mod, `${M}/${thread.id}/show`);
       await ok("POST", mod, `${M}/${thread.id}/spoiler`, { on: true });
+      later(1);
       await ok("POST", mod, `${M}/${reply.id}/reply`, { body: "See the editorial." });
       const [t] = await threads(ravi.token);
       expect(t).toMatchObject({ locked: true, replies: [{ body: "And mine" }, { author: { name: "NIT Practice team", team: true, username: null }, body: "See the editorial." }] });
