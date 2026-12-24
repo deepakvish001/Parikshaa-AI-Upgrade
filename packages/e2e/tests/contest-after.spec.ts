@@ -1,10 +1,12 @@
+import { createHash } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { hashPassword } from "@parikshaa/api/passwords";
-import { connect } from "@parikshaa/store";
+import { connect, VisualStore } from "@parikshaa/store";
 import { seedContest, seedLearners, SUM_SOLUTION, type SeededContest } from "../src/contest-seed.js";
 import { ownerUrl } from "../src/database.js";
 import { contestBrowser } from "./contest-support.js";
+import { DRY_RUN_DOC, DRY_RUN_KEY } from "./dry-run-doc.js";
 import { consoleSignIn } from "./support.js";
 
 /**
@@ -36,6 +38,25 @@ async function finished(contest: SeededContest): Promise<void> {
   await expect.poll(async () => (await contest.owner.call("POST", `/contests/${contest.contestId}/results/publish`)).status, { timeout: 20_000 }).toBe(200);
 }
 
+/** Problem A's editorial, with a dry run as publishing writes one. */
+async function explained(contest: SeededContest): Promise<void> {
+  const sql = connect(ownerUrl, { max: 1 });
+  try {
+    const [row] = await sql.query<{ id: string }>(
+      `UPDATE practice_problems p SET editorial = $3 FROM exam_contest_problems c
+        WHERE c.org_id = p.org_id AND c.source_problem_id = p.id AND c.org_id = $1 AND c.contest_id = $2 AND c.letter = 'A' RETURNING p.id`,
+      [contest.org, contest.contestId, `Add the two numbers.\n\n[[visual:${DRY_RUN_KEY}]]`],
+    );
+    const { alt, size, frames } = DRY_RUN_DOC;
+    const json = JSON.stringify(DRY_RUN_DOC);
+    await new VisualStore(sql).replaceFor(sql, contest.org as never, { kind: "problem", id: row!.id }, { slug: "sum", version: 1 }, [
+      { key: DRY_RUN_KEY, kind: "dry-run", source: "trace", lockedWith: "editorial", alt, size: { w: size.w, h: size.h }, doc: DRY_RUN_DOC as never, hash: createHash("sha256").update(json).digest("hex"), bytes: json.length, frames: frames.length },
+    ]);
+  } finally {
+    await sql.end();
+  }
+}
+
 async function switchOn(contest: SeededContest, also: Record<string, boolean> = {}): Promise<void> {
   const { config, version } = await contest.owner.json<{ config: { features: Record<string, boolean> }; version: number }>("GET", "/practice-admin/learn-config");
   await contest.owner.json("PUT", "/practice-admin/learn-config", { config: { ...config, features: { ...config.features, contestRating: true, contestVirtual: true, contestOneList: true, contestShell: true, ...also } }, version });
@@ -45,6 +66,7 @@ test("a past contest: released, found in the one list, taken again against its c
   const contest = await seedContest(`${baseURL ?? "http://localhost:4173"}/api`, hashPassword, { preset: "standard" });
   await finished(contest);
   await switchOn(contest);
+  await explained(contest);
 
   // Staff release it, told first what that does; a contest nobody submitted in moves no rating.
   await consoleSignIn(page, contest, contest.recoveryCodes[0]!);
@@ -95,6 +117,9 @@ test("a past contest: released, found in the one list, taken again against its c
   }
   await page.setViewportSize({ width: 1440, height: 900 });
 
+  // An editorial stays shut until the time ends, here too.
+  await expect(page.getByRole("button", { name: "Editorial of A" })).toHaveCount(0);
+
   // The first problem in a tab of its own: written, submitted, accepted.
   const [tab] = await Promise.all([context.waitForEvent("page"), page.getByRole("link", { name: /^Solve A/ }).click()]);
   // As learn-workspace.spec: the editor there, then filled in one go.
@@ -104,13 +129,44 @@ test("a past contest: released, found in the one list, taken again against its c
   await expect(editor).toContainText("a, b = map");
   await tab.getByRole("button", { name: "Submit", exact: true }).click();
   await expect(tab.getByText("Accepted", { exact: false }).first()).toBeVisible({ timeout: 30_000 });
-  await tab.close();
+  // The clock is on the problem's page as well, at each width and after a reload, and leads back to the contest.
+  const clock = tab.getByRole("region", { name: "Your contest clock" });
+  await tab.reload();
+  await expect(clock).toContainText("Problem A");
+  await expect(clock.getByRole("timer", { name: "Time left" })).toHaveText(/^(\d+:)?\d{1,2}:\d\d$/);
+  await expect(clock.getByRole("link", { name: "Back to the contest" })).toHaveAttribute("href", `${S}/contest/${contest.slug}/practice`);
+  for (const width of [1440, 390, 320]) {
+    await tab.setViewportSize({ width, height: 900 });
+    await expect(clock).toBeVisible();
+    await expect.poll(() => tab.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), { message: `${width} px`, timeout: 3000 }).toBeLessThanOrEqual(0);
+    expect(await seriousOrCritical(tab), `${width} px`).toEqual([]);
+  }
 
   await page.reload();
   await expect(page.getByText("1 of 2 solved so far.", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "End early" }).click();
   await page.getByRole("button", { name: "End it" }).click();
   await expect(page.getByText("Place 1 of 1")).toBeVisible();
+
+  // Ended there: the problem's tab learns it when the learner comes back to it.
+  await tab.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(clock.getByRole("status")).toHaveText("This run has ended. What you submit now does not count in it.");
+  await clock.getByRole("link", { name: "See how it went" }).click();
+  await expect(tab.getByText("Place 1 of 1")).toBeVisible();
+  await tab.close();
+
+  // The released editorial, its dry run played here though the problem's own page may keep it shut.
+  await page.getByRole("button", { name: "Editorial of A" }).click();
+  await expect(page.getByText("Add the two numbers.")).toBeVisible();
+  // The player comes once its place is near the screen.
+  await page.getByText("Add the two numbers.").evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await expect(page.getByRole("group", { name: /Two pointers on a = / })).toBeVisible();
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), { message: `editorial, ${width} px`, timeout: 3000 }).toBeLessThanOrEqual(0);
+    expect(await seriousOrCritical(page), `editorial, ${width} px`).toEqual([]);
+  }
+
   // The clock is over: another can start, and the keyboard reaches it.
   await page.getByRole("button", { name: "Start the clock" }).focus();
   await page.keyboard.press("Enter");

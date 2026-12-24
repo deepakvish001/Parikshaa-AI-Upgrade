@@ -58,8 +58,10 @@ test("a learner joins the leaderboard under a name of their own, and leaves it",
 });
 
 test("a post with a solution is kept back, reported, held, and decided by a moderator", async ({ page, request, browser }) => {
+  // One long walk through two people's pages and the console: axe at three widths on each part of the Moderation page.
+  test.slow();
   test.setTimeout(120_000);
-  const s = await seed(request);
+  const s = await seed(request, { profiles: true });
   await as(page, s, s.learners.asha, `problems/${s.problem}`);
   await page.getByRole("tab", { name: "Discussion" }).click();
   await expect(page.getByRole("heading", { name: "No questions yet" })).toBeVisible();
@@ -134,6 +136,17 @@ test("a post with a solution is kept back, reported, held, and decided by a mode
     await expect(desk.getByText(text).first()).toBeVisible();
     await fits(desk, ".lb-admin");
   }
+
+  // A profile Meena opened: hidden with a reason, and shown again.
+  await ok(request.put(`/api/practice/${s.site}/space/profile/open`, { headers: bearer(s.learners.meena), data: { on: true, username: "meena-codes", adult: true } }));
+  await desk.getByRole("tab", { name: "Open profiles" }).click();
+  await desk.getByRole("button", { name: "Hide Meena's profile" }).click();
+  await desk.getByLabel("Why Meena's profile is hidden (they see this)").fill("Someone else's photo.");
+  await desk.getByRole("button", { name: "Hide the profile" }).click();
+  await expect(desk.getByText("Hidden: Someone else's photo.")).toBeVisible();
+  await fits(desk, ".lb-admin");
+  await desk.getByRole("button", { name: "Show again: Meena's profile" }).click();
+  await expect(desk.getByRole("button", { name: "Hide Meena's profile" })).toBeVisible();
 
   // The leaderboard's own page, for the same Moderator.
   await desk.getByRole("tab", { name: "Leaderboard" }).click();

@@ -12,7 +12,7 @@ import { useContest } from "./context.tsx";
  * with this one's site and session. Its dry runs are read from the contest (after-api.ts), which opens them with the
  * text: the problem's own page may still keep its editorial shut. A chunk of its own, fetched with the first one opened.
  */
-export function ContestEditorial({ doc, kind, slug, refetch }: { readonly doc: AfterEditorial; readonly kind: ContestKind; readonly slug: string; readonly refetch: () => void }) {
+export function ContestEditorial({ doc, kind, slug, refetch }: { readonly doc: AfterEditorial; readonly kind: ContestKind; readonly slug: string; readonly refetch: () => void; /** For the part that stands in when this one does not come (ContestAfter.tsx NotDrawn). */ readonly onLost?: () => void }) {
   const { site, embedded } = useContest();
   const sources = useMemo(
     () =>

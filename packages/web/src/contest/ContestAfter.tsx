@@ -2,9 +2,7 @@ import { Suspense, useCallback, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, Circle, CircleCheck, Clock, Trophy, Users } from "lucide-react";
 import { Empty, Seg } from "@parikshaa/brand/kit";
-import { Markdown } from "@parikshaa/brand/markdown";
 import type { ContestKind } from "@parikshaa/core/browser";
-import { withMarkerAlt } from "@parikshaa/core/markers";
 import { lazy } from "../lazy-chunk.ts";
 import { finishRun, openRunOf, readEditorial, startRun, useAfter, type AfterEditorial, type AfterProblem, type ContestAfterView, type Run } from "./after-api.ts";
 import { useDifficultyHidden } from "../learn/hidden-tags.ts";
@@ -174,11 +172,11 @@ const LANGS = [
   { id: "hi-Latn", label: "Hinglish" },
 ] as const;
 
-/** The editorial in words alone, each drawing as its alt text: where Learn's reader did not load. */
-function Words({ doc }: { readonly doc: AfterEditorial; readonly kind: ContestKind; readonly slug: string; readonly refetch: () => void }) {
-  return <Markdown source={withMarkerAlt(doc.editorial, { visuals: doc.visuals ?? [], media: doc.media ?? [] }, doc.textLanguage)} />;
+/** Learn's reader did not load, tried again already: nothing is drawn half (a marker would show as written). */
+function NotDrawn({ onLost }: { readonly doc: AfterEditorial; readonly kind: ContestKind; readonly slug: string; readonly refetch: () => void; readonly onLost: () => void }) {
+  return <Failed error={null} onRetry={onLost} what="the editorial" />;
 }
-const Drawn = lazy(() => import("./ContestEditorial.tsx").then((m) => ({ default: m.ContestEditorial })), Words);
+const Drawn = lazy(() => import("./ContestEditorial.tsx").then((m) => ({ default: m.ContestEditorial })), NotDrawn);
 
 function Editorial({ kind, slug, letter }: { readonly kind: ContestKind; readonly slug: string; readonly letter: string }) {
   const { site, practice, token } = useContest();
@@ -189,6 +187,7 @@ function Editorial({ kind, slug, letter }: { readonly kind: ContestKind; readonl
   const query = useQuery({ queryKey: contestKey(site, "editorial", kind, slug, letter, lang, token), queryFn: () => readEditorial(practice, kind, slug, letter, lang), staleTime: 5 * 60_000, placeholderData: keepPreviousData });
   const { refetch } = query;
   const again = useCallback(() => void refetch(), [refetch]);
+  const [tries, setTries] = useState(0);
   return (
     <section className="ct-card" aria-labelledby="ct-editorial-h">
       <div className="ct-actions">
@@ -205,7 +204,7 @@ function Editorial({ kind, slug, letter }: { readonly kind: ContestKind; readonl
       ) : (
         <div className="ct-editorial" data-content lang={langOf(query.data.textLanguage)}>
           <Suspense fallback={<Loading label="Loading the editorial…" shape="doc" />}>
-            <Drawn doc={query.data} kind={kind} slug={slug} refetch={again} />
+            <Drawn key={tries} doc={query.data} kind={kind} slug={slug} refetch={again} onLost={() => setTries(tries + 1)} />
           </Suspense>
         </div>
       )}

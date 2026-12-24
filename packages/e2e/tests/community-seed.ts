@@ -26,8 +26,8 @@ export async function ok(res: ReturnType<APIRequestContext["get"]>): Promise<Rec
 }
 export const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
 
-/** A site of this test's own with both switches on, a code problem, a lesson, three learners an account of a fortnight, and a Moderator with two-step sign-in. */
-export async function seed(request: APIRequestContext): Promise<Seeded> {
+/** A site of this test's own with both switches on, a code problem, a lesson, three learners an account of a fortnight, and a Moderator with two-step sign-in. `profiles`: a learner may open theirs to others. */
+export async function seed(request: APIRequestContext, { profiles = false }: { readonly profiles?: boolean } = {}): Promise<Seeded> {
   const site = `community-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   const owner = await seedOrganisation(hashPassword, site, "Nalanda Institute of Technology");
   const { token } = (await ok(request.post("/api/auth/login", { data: owner }))) as { token: string };
@@ -48,8 +48,8 @@ export async function seed(request: APIRequestContext): Promise<Seeded> {
   const lesson = (await ok(request.post("/api/practice-admin/lessons", { headers, data: { title: "Reading input", body: "A program reads its input line by line.", estMinutes: 5, published: true } })))["slug"] as string;
   const config = {
     ...DEFAULT_LEARN_CONFIG,
-    screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (s.id === "achievements" ? { ...s, state: "on" } : s)),
-    features: { ...DEFAULT_LEARN_CONFIG.features, leaderboard: true, discussion: true },
+    screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (s.id === "achievements" || (profiles && s.id === "profile") ? { ...s, state: "on" } : s)),
+    features: { ...DEFAULT_LEARN_CONFIG.features, leaderboard: true, discussion: true, publicProfile: profiles },
   };
   await ok(request.put("/api/practice-admin/learn-config", { headers, data: { config, version: 0 } }));
   await ok(request.put("/api/practice-admin/social/settings", { headers, data: { minMembers: 3, readOnly: false, houseRules: "Be kind. Mark solutions.", version: 0 } }));

@@ -437,7 +437,8 @@ function Recipes({ view, api, canManage, client }: { readonly view: SpaceView; r
 
 const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
-function Opened({ api, moderate }: { readonly api: LearnSpaceApi; readonly moderate: NonNullable<LaneTabProps["can"]["desk"]>["moderate"] }) {
+/** On the Moderation page too (Moderation.tsx), where a Moderator finds it. */
+export function Opened({ api, moderate }: { readonly api: LearnSpaceApi; readonly moderate: NonNullable<LaneTabProps["can"]["desk"]>["moderate"] }) {
   const queryClient = useQueryClient();
   const allowed = moderate === "yes";
   const profiles = useQuery({ queryKey: ["practice", "space", "profiles"], queryFn: () => api.profiles(), enabled: allowed });
@@ -475,40 +476,45 @@ function Opened({ api, moderate }: { readonly api: LearnSpaceApi; readonly moder
       ) : rows.length === 0 ? (
         <p>No learner has opened a profile.</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Learner</th>
-              <th scope="col">Address</th>
-              <th scope="col">Opened</th>
-              <th scope="col">Views</th>
-              <th scope="col">
-                <span className="visually-hidden">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((p) => (
-              <tr key={p.learnerId}>
-                <th scope="row">{p.name}</th>
-                <td>{p.username}</td>
-                <td>{p.openedAt === null ? "" : day.format(new Date(p.openedAt))}</td>
-                <td>{p.views}</td>
-                <td>
-                  {p.hiddenAt === null ? (
-                    <button type="button" className="quiet" aria-label={`Hide ${p.name}'s profile`} disabled={act.isPending} onClick={() => setHiding(p)}>
-                      Hide
-                    </button>
-                  ) : (
-                    <button type="button" className="quiet" aria-label={`Show ${p.name}'s profile again`} disabled={act.isPending} onClick={() => act.mutate({ p, hidden: false })}>
-                      Hidden{p.hiddenReason === "" ? "" : `: ${p.hiddenReason}`}. Show again
-                    </button>
-                  )}
-                </td>
+        <div className="scroll" tabIndex={0} role="region" aria-label="Open profiles table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Learner</th>
+                <th scope="col">Address</th>
+                <th scope="col">Opened</th>
+                <th scope="col">Views</th>
+                <th scope="col">
+                  <span className="visually-hidden">Actions</span>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((p) => (
+                <tr key={p.learnerId}>
+                  <th scope="row">{p.name}</th>
+                  <td>{p.username}</td>
+                  <td>{p.openedAt === null ? "" : day.format(new Date(p.openedAt))}</td>
+                  <td>{p.views}</td>
+                  <td>
+                    {p.hiddenAt === null ? (
+                      <button type="button" className="quiet" aria-label={`Hide ${p.name}'s profile`} disabled={act.isPending} onClick={() => setHiding(p)}>
+                        Hide
+                      </button>
+                    ) : (
+                      <>
+                        <span>Hidden{p.hiddenReason === "" ? "" : `: ${p.hiddenReason}`}</span>{" "}
+                        <button type="button" className="quiet" aria-label={`Show again: ${p.name}'s profile`} disabled={act.isPending} onClick={() => act.mutate({ p, hidden: false })}>
+                          Show again
+                        </button>
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {hiding === null ? null : (
         <form
