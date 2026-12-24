@@ -210,7 +210,7 @@ export class LearnPublic implements LaneService {
     if (landing !== null) entries.push({ path: this.#path(site.slug, ""), langs: (first(landing.page)?.title.hg ?? "") === "" ? ["en"] : ["en", "hg"], at: landing.publishedAt });
     if (screenIsOn(config, "blog")) {
       entries.push({ path: this.#path(site.slug, "/blog"), langs: ["en", "hg"], at: null });
-      for (const p of await this.store.livePosts(site.orgId)) entries.push({ path: `${this.#path(site.slug, "/blog")}/${p.card.slug}`, langs: p.card.title.hg === "" ? ["en"] : ["en", "hg"], at: p.publishedAt });
+      for (const p of await this.store.livePosts(site.orgId)) entries.push({ path: `${this.#path(site.slug, "/blog")}/${p.card.slug}`, langs: p.card.hinglish ? ["en", "hg"] : ["en"], at: p.publishedAt });
     }
     if (screenIsOn(config, "pricing")) entries.push({ path: this.#path(site.slug, "/pricing"), langs: ["en"], at: null });
     if (screenIsOn(config, "hall-of-fame")) entries.push({ path: this.#path(site.slug, "/hall-of-fame"), langs: ["en"], at: null });

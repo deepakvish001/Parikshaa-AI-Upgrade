@@ -455,7 +455,7 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       const actor = await staff(request, reply, "content:read");
       if (actor === null) return;
       const { post, body } = await lane.staffPost(actor.orgId, request.params.id);
-      const { minutes: _, ...head } = post.draft;
+      const { minutes: _, hinglish: __, ...head } = post.draft;
       return reply.send({ ...rowOf(post), draft: { ...(head as Omit<BlogDraft, "body">), tags: [...head.tags], body }, everPublished: post.firstPublishedAt !== null });
     },
   );

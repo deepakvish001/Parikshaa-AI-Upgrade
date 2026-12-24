@@ -2,12 +2,13 @@ import { useId, useState, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { Empty } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
-import type { PublicButton, PublicItem, PublicPage, PublicSection, PublicSectionId, PublicText } from "@parikshaa/core/browser";
+import type { LearnConfig, LearnScreenId, PublicButton, PublicItem, PublicPage, PublicSection, PublicSectionId, PublicText } from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { addressOn } from "./dash.ts";
 import { Failed, Loading, Offline, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
 import { icon } from "./icons.tsx";
+import { screenOn } from "./screen-on.ts";
+import { screenById } from "./screens.ts";
 import { langOf, type TextLang } from "./text-lang.ts";
 import "./learn-public.css";
 
@@ -42,6 +43,13 @@ export function PublicLink({ button, className }: { readonly button: PublicButto
       {label}
     </ScreenLink>
   );
+}
+
+/** Whether an address of Learn's opens: its screen is on, or it is no screen of its own (a problem, a lesson). As the server's `opens` (learn-public.ts). */
+function addressOn(config: LearnConfig, to: string): boolean {
+  const head = to.split(/[/?#]/, 1)[0]!;
+  const id = head === "course" ? "courses" : head;
+  return screenById(id) === undefined || screenOn(config, id as LearnScreenId);
 }
 
 /** Those that lead somewhere open: a button to a screen that is off is not drawn, as on the open web (public-html.ts). */
