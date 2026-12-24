@@ -1,0 +1,580 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "office-salary-gap-to-nearest-senior",
+  "version": 1,
+  "title": "The closest salary among your bosses",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "trees",
+      "ordered-sets"
+    ],
+    "patterns": [
+      "dfs-with-ordered-set",
+      "predecessor-successor"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an office pay chart with our own numbers and tests; keeping the values of the current tree path in an ordered set is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "BST, ordered sets and trie",
+      "position": 311
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `n` integers, the salaries of employees `1..n`. If `n > 1`, the third line has `n - 1` integers: the bosses of employees `2..n`.",
+  "output_format": "Print one integer: the sum of the gaps.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ salary ≤ 10^9`\n- `1 ≤ boss of employee i < i`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "salary",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 99999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With only the head there are no gaps, so print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-direct-boss-only.py"
+      },
+      "expect": "WA",
+      "why": "Compares each employee only with the direct boss, though a higher boss may be closer."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-never-removes.cpp"
+      },
+      "expect": "WA",
+      "why": "Does not remove a salary when the walk leaves an employee, so colleagues in other branches count as bosses."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-climb-all-bosses.py"
+      },
+      "expect": "TLE",
+      "why": "Climbs over every boss of every employee, about 5 billion steps on one long chain."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n50 80 30 52 78 31\n1 1 2 3 3\n",
+          "expected": "81\n",
+          "explanation": "The gaps of employees 2 and 3 are 30 and 20. Employee 4 has bosses 80 and 50: gap 2. Employee 5 has bosses 30 and 50: gap 28. Employee 6 has the same bosses: gap 1. The sum is 81."
+        },
+        {
+          "input": "3\n10 90 12\n1 2\n",
+          "expected": "82\n",
+          "explanation": "Employee 2 has gap 80. Employee 3 has bosses 10 and 90, so the gap is 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n100\n",
+          "note": "only the head"
+        },
+        {
+          "input": "2\n100 40\n1\n",
+          "note": "one worker"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n0 1000000000 1000000000 1000000000\n1 1 1\n",
+          "note": "largest possible differences"
+        },
+        {
+          "input": "4\n7 7 7 7\n1 2 3\n",
+          "note": "all salaries equal"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n500 100 505 90\n1 2 3\n",
+          "note": "a higher boss is closer than the direct one"
+        },
+        {
+          "input": "3\n10 40 40\n1 1\n",
+          "note": "another branch has the same salary"
+        },
+        {
+          "input": "5\n5 5 100 6 90\n1 2 1 4\n",
+          "note": "the same salary twice on a path, then leaving one"
+        },
+        {
+          "input": "5\n100 10 60 55 58\n1 2 3 4\n",
+          "note": "closest from above"
+        },
+        {
+          "input": "6\n20 25 15 19 40 1\n1 1 1 1 1\n",
+          "note": "a wide office"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n0 1000000000 1000000000 1000000000 1000000000 1000000000\n1 1 1 1 1\n",
+          "note": "a sum beyond 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "random",
+          20
+        ],
+        [
+          2,
+          8,
+          "random",
+          50
+        ],
+        [
+          3,
+          9,
+          "binary",
+          30
+        ],
+        [
+          4,
+          10,
+          "deep",
+          100
+        ],
+        [
+          5,
+          12,
+          "random",
+          1000
+        ],
+        [
+          6,
+          7,
+          "star",
+          10
+        ],
+        [
+          7,
+          8,
+          "path",
+          10
+        ],
+        [
+          8,
+          14,
+          "binary",
+          100
+        ],
+        [
+          9,
+          18,
+          "random",
+          500
+        ],
+        [
+          10,
+          25,
+          "deep",
+          40
+        ],
+        [
+          11,
+          15,
+          "binary",
+          1000000000
+        ],
+        [
+          12,
+          20,
+          "random",
+          15
+        ],
+        [
+          13,
+          11,
+          "deep",
+          25
+        ],
+        [
+          14,
+          13,
+          "random",
+          60
+        ],
+        [
+          15,
+          16,
+          "binary",
+          12
+        ],
+        [
+          16,
+          22,
+          "random",
+          200
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50000,
+          "random",
+          1000000000
+        ],
+        [
+          22,
+          50000,
+          "binary",
+          1000000000
+        ],
+        [
+          23,
+          50000,
+          "deep",
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "path",
+          1000000000
+        ],
+        [
+          32,
+          49999,
+          "path",
+          1000000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The bosses of an employee are exactly the nodes on the path from the top, not including the employee.",
+    "Walk the tree depth first and keep the salaries of the current path in sorted order.",
+    "The closest value is the nearest one below or above in that order. Add your own salary when you enter and remove it when you leave."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) on a long chain",
+      "space": "O(n)",
+      "summary": "For every employee, climb over all bosses and keep the smallest difference."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Depth first walk with an ordered set of the salaries on the path; check the two neighbours of each new salary."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "office-salary-gap-to-nearest-s-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The walk keeps the salaries of the current chain sorted and adds each closest gap.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "node",
+          "salary",
+          "seen",
+          "best",
+          "total"
+        ],
+        "steps": {
+          "gap": {
+            "caption": "Employee {node} earns {salary[node]}. Among the bosses the closest gap is {best}, so the total is {total}.",
+            "focus": {
+              "layer": "seen",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the sum of all gaps."
+        },
+        "view": [
+          {
+            "id": "seen",
+            "layer": "array",
+            "label": "salaries of the bosses on the current path, sorted",
+            "value": "seen"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "node",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "For every node, how do you find the closest value among its ancestors?",
+    "back": "Walk depth first with an ordered multiset of the path values; look at the floor and ceiling, insert on entry, remove on exit. O(n log n)."
+  },
+  "related": [
+    "best-pair-same-digit-sum",
+    "xor-partner-pairs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Apne bosses me sabse kareeb salary",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` integers hain, employees `1..n` ki salary. Agar `n > 1` hai, to teesri line me `n - 1` integers hain: employees `2..n` ke bosses.",
+      "output_format": "Ek integer print karo: gaps ka sum.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ salary ≤ 10^9`\n- `1 ≤ boss of employee i < i`",
+      "statement_rules": {
+        "output_when_empty": "Sirf head ho to koi gap nahi, to 0 print karo."
+      },
+      "hints": [
+        "Kisi employee ke bosses theek wahi nodes hain jo upar se uske path par hain, employee khud nahi.",
+        "Tree par depth first chalo aur current path ki salaries sorted order me rakho.",
+        "Sabse kareeb value us order me theek neeche ya theek upar wali hai. Andar aate waqt apni salary jodo aur jaate waqt hatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har employee ke liye saare bosses par chadho aur sabse chhota fark rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Depth first walk me path ki salaries ka ordered set rakho; har nayi salary ke do padosi check karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Employees 2 aur 3 ke gap 30 aur 20 hain. Employee 4 ke bosses 80 aur 50 hain: gap 2. Employee 5 ke bosses 30 aur 50 hain: gap 28. Employee 6 ke bosses wahi hain: gap 1. Sum 81 hai."
+            },
+            {
+              "explanation": "Employee 2 ka gap 80 hai. Employee 3 ke bosses 10 aur 90 hain, to gap 2 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "office-salary-gap-to-nearest-s-run",
+          "alt": "Pehla sample. Walk current chain ki salaries sorted rakhti hai aur har sabse kareeb gap jodti hai.",
+          "data": {
+            "steps": {
+              "gap": {
+                "caption": "Employee {node} ki salary {salary[node]} hai. Bosses me sabse chhota gap {best} hai, to total {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: saare gaps ka sum."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har node ke liye ancestors me sabse kareeb value kaise dhundoge?",
+        "back": "Path values ke ordered multiset ke saath depth first chalo; floor aur ceiling dekho, aate waqt daalo, jaate waqt hatao. O(n log n)."
+      }
+    }
+  }
+}
