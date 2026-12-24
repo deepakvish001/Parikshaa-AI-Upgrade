@@ -22,6 +22,10 @@ const env = (name: string): string => process.env[name] ?? "";
 const ci = env("CI") !== "";
 const chrome = env("STAGING_CHROME");
 
+// The day that picks the pages, once for the whole run: every worker reads the test files again, and one started after
+// midnight in India would look for another day's pages ("Test not found in the worker process", 24 Dec 2026).
+if (env("STAGING_SEED") === "") process.env["STAGING_SEED"] = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+
 export default defineConfig({
   testDir: "./staging",
   testMatch: /.*\.staging\.ts$/,

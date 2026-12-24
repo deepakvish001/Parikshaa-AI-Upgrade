@@ -25,7 +25,14 @@ test.beforeAll(async ({ request }, info) => {
   });
 });
 
-const dated = (page: Page) => [page.locator(".lc-sub"), page.locator(".lc-day-name .ln-faint"), page.locator(".lc-foot-date"), page.locator(".lc-sprint-main .lc-task-meta"), page.locator(".lc-dayrow .ln-faint")];
+/**
+ * What the date changes, masked. A mask is as wide as its text ("Thu 24 Dec", "Fri 25 Dec"), so each day drew another
+ * picture: those that end with their text are given one size first.
+ */
+const dated = async (page: Page) => {
+  await page.addStyleTag({ content: ".lc-day-name .ln-faint, .lc-dayrow .ln-faint { display: inline-block; width: 5.5rem; overflow: hidden; white-space: nowrap; } .lc-foot-date { width: 26rem; max-width: 100%; height: 4rem; overflow: hidden; }" });
+  return [page.locator(".lc-sub"), page.locator(".lc-day-name .ln-faint"), page.locator(".lc-foot-date"), page.locator(".lc-sprint-main .lc-task-meta"), page.locator(".lc-dayrow .ln-faint")];
+};
 
 for (const theme of ["dark", "light"] as const) {
   for (const width of [1440, 390] as const) {
@@ -42,10 +49,10 @@ for (const theme of ["dark", "light"] as const) {
       await expectWhole(page, `learn-planner-subjects-${width}-${theme}.png`);
       await page.goto(`/practice/${SITE}/plan`);
       await expect(page.getByRole("heading", { level: 2, name: "Overall progress" })).toBeVisible();
-      await expectWhole(page, `learn-planner-dashboard-${width}-${theme}.png`, { mask: dated(page) });
+      await expectWhole(page, `learn-planner-dashboard-${width}-${theme}.png`, { mask: await dated(page) });
       await page.goto(`/practice/${SITE}/plan/sprints/1`);
       await expect(page.getByRole("heading", { name: "Close this sprint" })).toBeVisible();
-      await expectWhole(page, `learn-planner-sprint-${width}-${theme}.png`, { mask: dated(page) });
+      await expectWhole(page, `learn-planner-sprint-${width}-${theme}.png`, { mask: await dated(page) });
     });
   }
 }

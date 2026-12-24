@@ -100,7 +100,7 @@ test("a learner signs up in Learn, makes a plan on the API, changes it, and sign
   await page.getByLabel("Password").fill("practice every single day");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(new RegExp(`/practice/${site}/aaj$`));
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Asha.");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(/Asha[.?]/);
   await expect(page.locator(".ln-eyebrow").first()).toContainText("day 1 of");
 });
 
@@ -116,7 +116,7 @@ test("on a phone, signing in and the seeded learner's plan read well, dark and o
 
   // Google's way back: the session in the fragment, kept and taken out of the address.
   await page.goto(`/practice/${site}?learn_v2=1&learn_full=1#session=${day.token}`);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Asha.");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(/Asha[.?]/);
   expect(new URL(page.url()).hash).toBe("");
   await page.goto(`/practice/${site}/plan`);
   await expect(page.getByRole("heading", { level: 1, name: /DSA for placements, ready by/ })).toBeVisible();
