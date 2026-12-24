@@ -47,7 +47,7 @@ test("the problems bank and the problem of the day on a laptop: the API's proble
   await page.getByRole("radio", { name: "Medium" }).click();
   await expect(page.getByRole("status")).toHaveText("1 of 3 problems");
   await expect(page.getByRole("link", { name: day.potd.title })).toBeVisible();
-  await page.getByRole("button", { name: /^graphs/ }).click();
+  await page.getByRole("button", { name: /^Graphs/ }).click();
   await expect(page.getByText("No problem matches these filters.")).toBeVisible();
   await page.getByRole("button", { name: "Clear the filters" }).click();
   await page.getByRole("combobox", { name: "Your standing" }).selectOption("solved");
@@ -118,7 +118,7 @@ test("practice views, filters in the address, the company panel and the ring (TP
 
   // A link carrying filters opens the page filtered (the dashboard's topics, search's results).
   await page.goto(`/practice/${site}/practice?topic=graphs&learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("button", { name: /^graphs/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: /^Graphs/ })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("status")).toHaveText("1 of 4 problems");
 
   // The top bar's streak, signed in: it opens the problem of the day.

@@ -37,7 +37,7 @@ for (const [name, viewport] of [
     await page.setViewportSize(viewport);
     await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${SITE}.session`, session]);
     await page.goto(`/practice/${SITE}/roadmap?learn_v2=1&learn_full=1`);
-    await expect(page.getByRole("heading", { level: 1, name: "Courses" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Roadmaps" })).toBeVisible();
     const steps = page.getByRole("list", { name: "Steps" }).locator(":scope > li");
     await expect(steps.locator("h2")).toHaveText(["Step 1: Start with a language", "Step 2: Learn DSA", "Step 3: Compete", "Step 4: Everything in one"]);
     // One roadmap: no tabs.
