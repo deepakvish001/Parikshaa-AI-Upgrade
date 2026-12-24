@@ -1,8 +1,9 @@
 name: Staging admin
 # A few fixed admin commands on the API's machine, run inside the running API
 # container (owner, 15 Dec 2026): hide or show a starter pack (practice-pack-cli),
-# make a contest's draft from existing problems (contest-seed-cli), or confirm a
-# learner's email by hand while staging has no SMTP_URL (learner-email-cli). Nothing
+# make a contest's draft from existing problems (contest-seed-cli), confirm a
+# learner's email by hand while staging has no SMTP_URL (learner-email-cli), or turn
+# every new Learn page on for the owner's review and back again (learn-review-cli). Nothing
 # else can be run from here: every input is checked against a strict pattern.
 #
 # Actions → Staging admin → Run workflow (from main).
@@ -13,7 +14,7 @@ on:
       command:
         description: What to run
         type: choice
-        options: [pack-hide, pack-show, contest-seed, confirm-email]
+        options: [pack-hide, pack-show, contest-seed, confirm-email, open-for-review, close-for-review]
       site:
         description: Practice site
         default: demo
@@ -51,6 +52,10 @@ on:
       learner_email:
         description: "confirm-email: the learner's sign-in email on the site (they sign up first)"
         default: ""
+      dry_run:
+        description: "open-for-review / close-for-review: only say what would change; untick to change it. Every other command ignores this box and always runs"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -82,6 +87,7 @@ jobs:
       PRESET: ${{ inputs.preset }}
       MCQS: ${{ inputs.mcqs }}
       LEARNER_EMAIL: ${{ inputs.learner_email }}
+      DRY_RUN: ${{ inputs.dry_run }}
     steps:
       - name: From main only
         if: github.ref != 'refs/heads/main'
@@ -120,8 +126,15 @@ jobs:
               [[ "$LEARNER_EMAIL" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$ ]] || die "learner_email: an email."
               cli="learner-email-cli.js --site '$SITE' --email '$LEARNER_EMAIL' --confirm"
               ;;
+            open-for-review|close-for-review)
+              [[ "$DRY_RUN" =~ ^(true|false)$ ]] || die "dry_run: true or false."
+              flag="--open"; [[ "$COMMAND" == close-for-review ]] && flag="--close"
+              mode="--dry-run"; [[ "$DRY_RUN" == false ]] && mode="--confirm"
+              cli="learn-review-cli.js --site '$SITE' $flag $mode"
+              ;;
             *) die "Unknown command." ;;
           esac
+          [[ "$COMMAND" == *-for-review || "$DRY_RUN" != true ]] || echo "::warning::$COMMAND has no dry run: the dry_run box is ignored, and its change is made now."
           install -m 700 -d ~/.ssh
           printf '%s\n' "$VM_SSH_KEY" >~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
           printf '%s\n' "$VM_KNOWN_HOSTS" >~/.ssh/known_hosts

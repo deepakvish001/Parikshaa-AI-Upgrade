@@ -576,3 +576,22 @@ describe("the validator's flags, as the nightly reads them", () => {
     expect(run.stderr.includes("unknown option --unsafe-local")).toBe(!named);
   });
 });
+
+describe("staging-admin.yml: opening the new pages for review", () => {
+  const admin = workflow("staging-admin.yml");
+  const run = job(admin, "run").steps.find((s) => s.name === "Run on the machine");
+  const inputs = (admin.on["workflow_dispatch"] as { inputs: Record<string, { options?: string[]; default?: unknown }> }).inputs;
+  /** The step's own script up to where it would reach the machine, printing the command it made. */
+  const made = (env: Record<string, string>) =>
+    spawnSync("bash", ["-c", `${run!.run!.split("install -m 700")[0]}\necho "$cli"`], { encoding: "utf8", env: { PATH: process.env["PATH"], VM_USER: "ubuntu", VM_HOST: "vm.test", SITE: "demo", COMMAND: "open-for-review", DRY_RUN: "true", ...env } });
+
+  it("offers it with a dry run ticked, writes only when that is unticked, and takes nothing but a site's name", () => {
+    expect(inputs["command"]!.options).toEqual(expect.arrayContaining(["open-for-review", "close-for-review"]));
+    expect(inputs["dry_run"]!.default).toBe(true);
+    expect(made({}).stdout.trim()).toBe("learn-review-cli.js --site 'demo' --open --dry-run");
+    expect(made({ DRY_RUN: "false" }).stdout.trim()).toBe("learn-review-cli.js --site 'demo' --open --confirm");
+    expect(made({ COMMAND: "close-for-review", DRY_RUN: "false" }).stdout.trim()).toBe("learn-review-cli.js --site 'demo' --close --confirm");
+    expect(made({ SITE: "demo'; id; '" }).status).toBe(1);
+    expect(made({ DRY_RUN: "maybe" }).status).toBe(1);
+  });
+});
