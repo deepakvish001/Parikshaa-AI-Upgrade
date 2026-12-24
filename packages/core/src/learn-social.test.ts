@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { revisionCounts } from "./learn-revision.js";
 import { boardNameKey, boardNameProblem, boardPoints, boardRange, boardStart, cleanPost, hasCodeBlock, postProblem, proseOf, threadNumbers, type BoardWork } from "./learn-social.js";
 
 const work = (part: Partial<BoardWork>): BoardWork => ({ solves: [], lessons: [], potd: {}, ...part });
@@ -34,6 +35,25 @@ describe("the points of a day", () => {
     expect(on(work({ solves: [solve("a", "easy", "2026-12-16T05:00:00Z", `${D}T05:00:00Z`)] }))).toBe(0);
   });
 
+  it("count a problem's revisions as learn-revision.ts does, however many answers there are, and at once", () => {
+    // Gaps of 0 to 15 days, over two months: the same as asking `revisionCounts` for each answer.
+    for (let seed = 1; seed <= 30; seed++) {
+      let n = seed;
+      const gap = () => ((n = (n * 1103515245 + 12345) % 2147483648) % 16) * 86_400_000 + (n % 3);
+      const times: number[] = [Date.parse("2026-11-01T05:00:00Z")];
+      while (times.length < 9) times.push(times.at(-1)! + gap());
+      const passedAt = times.map((t) => new Date(t).toISOString());
+      const counted = passedAt.filter((at, i) => i > 0 && revisionCounts(passedAt.slice(0, i), at)).length;
+      const points = [...boardPoints(work({ solves: [solve("a", "easy", ...[...passedAt].reverse())] }), "2026-11-01", "2027-12-31").values()].reduce((a, b) => a + b, 0);
+      expect(points, String(seed)).toBe(4 + 2 * counted);
+    }
+    // Ten thousand of one answer: with a pass over the rest for each, this took over ten seconds.
+    const many = Array.from({ length: 10_000 }, (_, i) => new Date(Date.parse(`${D}T05:00:00Z`) + i * 1000).toISOString());
+    const start = performance.now();
+    expect(on(work({ solves: [solve("a", "easy", ...many)] }))).toBe(4);
+    expect(performance.now() - start).toBeLessThan(2_000);
+  });
+
   it("belong to the day in India", () => {
     const w = work({ solves: [solve("a", "easy", "2026-12-20T18:29:59Z"), solve("b", "medium", "2026-12-20T18:30:00Z")] });
     expect([on(w, "2026-12-20"), on(w, "2026-12-21")]).toEqual([4, 7]);
@@ -58,6 +78,10 @@ describe("a name on the board", () => {
   it("is one a person typed for it", () => {
     for (const name of ["Night Owl", "Badminton Fan", "रात का उल्लू", "Teamwork"]) expect(boardNameProblem(name, about), name).toBeNull();
     for (const name of ["Admin", "The Moderator", "Parikshaa Help", "NIT practice", "asharao99", "Asha.Rao99", "a", "x".repeat(41), " owl", "o\u202ewl", "tоurist"]) expect(boardNameProblem(name, about), name).not.toBeNull();
+  });
+  it("is not a phone number, in any digits or spacing, and not a letter that stands for a phrase", () => {
+    for (const name of ["9876543210", "Call 98765 43210", "98-76.54_32 10", "९८७६५४३२१०", "Owl ９８７６５４３２１０", "\ufdfa".repeat(20)]) expect(boardNameProblem(name, about), name).not.toBeNull();
+    for (const name of ["Owl 2026", "Batch 2022-2026", "123456789"]) expect(boardNameProblem(name, about), name).toBeNull();
   });
   it("is the same name in any case or spacing", () => {
     expect(boardNameKey("Night  Owl")).toBe(boardNameKey("night_owl"));

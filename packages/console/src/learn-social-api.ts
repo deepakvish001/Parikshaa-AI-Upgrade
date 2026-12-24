@@ -10,6 +10,8 @@ export interface StaffSocialSettings extends SocialSettings {
   readonly updatedBy: string | null;
   readonly updatedAt: string | null;
   readonly leaderboardOn: boolean;
+  /** Whether learners can open the page the leaderboard is on. */
+  readonly achievementsOn: boolean;
   readonly discussionOn: boolean;
   /** The practice site's address, for links to Learn. */
   readonly site: string | null;
@@ -55,7 +57,8 @@ export class LearnSocialApi {
     return this.client.request(member(id, "rename"), send("POST"));
   }
 
-  summary(): Promise<ModerationSummary> {
+  /** `on`: whether the discussion is on. */
+  summary(): Promise<ModerationSummary & { readonly on: boolean }> {
     return this.client.request("/practice-admin/discussion/summary");
   }
   posts(view: ModerationView, q: string, cursor?: string): Promise<ModerationPage> {

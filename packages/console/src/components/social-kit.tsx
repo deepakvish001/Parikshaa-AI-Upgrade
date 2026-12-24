@@ -83,7 +83,9 @@ function SettingsForm({ api, part, saved }: { readonly api: LearnSocialApi; read
         <span className={on ? "pill tone-ok" : "pill"}>{on ? "On" : "Off"}</span>{" "}
         {on
           ? part === "leaderboard"
-            ? "Learners see it under Achievements."
+            ? saved.achievementsOn
+              ? "Learners see it under Achievements."
+              : "Learners cannot open it yet: the Achievements page is off. The Owner turns it on under Site settings, Learn settings, Screens."
             : "Learners see it on problems and lessons."
           : `Learners do not see it. The Owner turns it on under Site settings, Learn settings, Features.`}
       </p>

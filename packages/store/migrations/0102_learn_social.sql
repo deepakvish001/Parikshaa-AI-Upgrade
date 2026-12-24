@@ -24,8 +24,9 @@ CREATE TABLE learn_social_settings (
 );
 
 -- --- the leaderboard -------------------------------------------------------------------------------------------------------
--- A learner who chose to be on it. No row: not on it, and shown nowhere. Leaving deletes the row and its points; for one a
--- moderator hid, the points go and the name becomes 'Learner', but the row stays, or leaving would undo the hide.
+-- A learner who chose to be on it. No row: not on it, and shown nowhere. Leaving deletes the name and the points. The row
+-- stays, as 'Learner', while a moderator's hide stands (or leaving would undo it) and until 30 days after the name was
+-- chosen (or leaving would get around "once in 30 days"); then the hourly sweep deletes it.
 CREATE TABLE learn_board_members (
   org_id          text        NOT NULL REFERENCES organisations (id),
   learner_id      text        NOT NULL REFERENCES learners (id),
@@ -39,14 +40,15 @@ CREATE TABLE learn_board_members (
   adult_at        timestamptz NOT NULL,
   notice_version  integer     NOT NULL CHECK (notice_version >= 1),
   joined_at       timestamptz NOT NULL DEFAULT now(),
-  -- Set when they left and only the hide is kept.
+  -- Set when they left, and a hash of the name they had: enough to let them back under it, and not to read it.
   left_at         timestamptz,
+  left_key        text        CHECK (left_key ~ '^[0-9a-f]{64}$'),
   hidden_at       timestamptz,
   hidden_by       text        CHECK (length(hidden_by) BETWEEN 1 AND 200),
   hidden_reason   text        CHECK (length(hidden_reason) BETWEEN 1 AND 300),
   PRIMARY KEY (org_id, learner_id),
   CHECK ((hidden_at IS NULL) = (hidden_by IS NULL) AND (hidden_at IS NULL) = (hidden_reason IS NULL)),
-  CHECK (left_at IS NULL OR hidden_at IS NOT NULL)
+  CHECK ((left_at IS NULL) = (left_key IS NULL))
 );
 CREATE UNIQUE INDEX learn_board_members_name_idx ON learn_board_members (org_id, name_key);
 
@@ -123,6 +125,10 @@ CREATE POLICY practice_comments_learner_write ON practice_comments FOR INSERT
 -- The account's name was copied onto every comment and shown to visitors. Learn works out what to show when it reads;
 -- staff see the account through learner_id. What erased accounts wrote goes with them.
 UPDATE practice_comments SET author_name = 'Learner' WHERE learner_id IS NOT NULL;
+-- A learner's comment on a problem with a block of code in it is a solution, as the composer takes one to be (core
+-- hasCodeBlock): nobody could mark one before.
+UPDATE practice_comments SET spoiler = true
+ WHERE learner_id IS NOT NULL AND problem_id IS NOT NULL AND body ~ '(^|\n) {0,3}(```|~~~)';
 UPDATE practice_comments c SET body = 'Deleted', deleted_at = now() FROM learners l
  WHERE l.id = c.learner_id AND l.erased_at IS NOT NULL;
 

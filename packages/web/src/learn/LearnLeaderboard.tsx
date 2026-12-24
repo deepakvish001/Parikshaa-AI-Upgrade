@@ -194,9 +194,11 @@ function Mine({ board }: { readonly board: BoardPage }) {
         ? `Your name is hidden: ${me.hiddenReason}`
         : me.points === 0
           ? "Solve a problem or finish a lesson to get on the board."
-          : board.open && me.rank === null
-            ? "Your place shows here within a minute."
-            : null;
+          : me.pastEnd
+            ? "Places are worked out for the first 1,000 learners, and yours is after them for now. Your points count."
+            : board.open && me.rank === null
+              ? "Your place shows here within a minute."
+              : null;
   return (
     <section className="ln-card lb-mine" aria-label="Your place">
       <span className="lb-rank">{me.rank === null ? "–" : `#${me.rank}`}</span>
@@ -243,6 +245,7 @@ function HowPoints() {
   );
 }
 
+const longDay = (iso: string) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long" }).format(new Date(iso));
 const why = (error: unknown) => saidWhy(error) ?? "That did not work. Nothing has changed: try again.";
 
 function Membership({ me, noticeVersion, online }: { readonly me: BoardMe; readonly noticeVersion: number; readonly online: boolean }) {
@@ -274,6 +277,15 @@ function Membership({ me, noticeVersion, online }: { readonly me: BoardMe; reado
       <section className="ln-card ln-card-pad lb-join" aria-labelledby="lb-join-h">
         <h2 id="lb-join-h">Join the leaderboard</h2>
         <p>Other signed-in learners here will see your board name, your points and how many days you practised. Not your account name, email, college, class or streak. Leave any time; your name and points are deleted at once.</p>
+        <p className="ln-faint">
+          {me.renameFrom === null ? (
+            "A name can change once in 30 days. If you leave before that, we keep the date and a scrambled copy of the name until the 30 days end, so that leaving does not change it."
+          ) : (
+            <>
+              You left not long after choosing a name. Until <span className="ln-dated">{longDay(me.renameFrom)}</span> you can come back only under that name.
+            </>
+          )}
+        </p>
         <NameForm label="Join" busy={join.isPending} online={online} error={join.isError ? why(join.error) : null} adult onSend={(name) => join.mutate(name)} />
       </section>
     );
@@ -295,7 +307,7 @@ function Membership({ me, noticeVersion, online }: { readonly me: BoardMe; reado
           </button>
           {me.renameFrom === null ? null : (
             <span className="ln-faint">
-              A name can change once in 30 days: next from <span className="ln-dated">{new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long" }).format(new Date(me.renameFrom))}</span>.
+              A name can change once in 30 days: next from <span className="ln-dated">{longDay(me.renameFrom)}</span>.
             </span>
           )}
         </div>
@@ -303,7 +315,7 @@ function Membership({ me, noticeVersion, online }: { readonly me: BoardMe; reado
       {leaving ? (
         <Dialog label="Leave the leaderboard" onClose={() => setLeaving(false)} className="lb-dialog">
           <h2>Leave the leaderboard?</h2>
-          <p>Your name and points are deleted now. If you join again later, this week and this month are counted again from your work.</p>
+          <p>Your name and points are deleted now. If you join again later, this week and this month are counted again from your work.{me.renameFrom === null ? "" : ` Until ${longDay(me.renameFrom)} you can come back only under this name.`}</p>
           {leave.isError ? (
             <p className="ln-notice ln-notice-error" role="alert">
               {why(leave.error)}

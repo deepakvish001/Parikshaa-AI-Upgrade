@@ -994,6 +994,11 @@ export class PracticeService {
   }
 
   /** A problem's listed solutions, hidden ones too, for staff (by its slug, or its id). Not found: no such problem. */
+  /** The problems that have listed solutions, for a moderator to pick from. */
+  solutionProblems(orgId: OrgId) {
+    return this.#store.peerSolutions.problems(orgId);
+  }
+
   async staffSolutions(orgId: OrgId, problem: string): Promise<readonly StaffPeerSolution[]> {
     const found = (await this.#store.problemBySlug(practiceStaff(orgId), problem)) ?? (await this.#store.problemsByIds(practiceStaff(orgId), [problem]))[0] ?? null;
     if (found === null) throw new PracticeError("not_found", "No such problem");

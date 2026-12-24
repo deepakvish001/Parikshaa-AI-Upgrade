@@ -2,7 +2,7 @@ import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Search, Users, WifiOff } from "lucide-react";
 import { Dialog } from "@parikshaa/brand/ui";
-import { ConsoleError, type ConsoleClient, type PracticeProblem } from "../api.ts";
+import { ConsoleError, type ConsoleClient, type PracticeProblem as WholeProblem } from "../api.ts";
 import { LearnAdminApi, type StaffPeerSolution } from "../learn-admin-api.ts";
 import { Gate, type ContentCan } from "./content-kit.tsx";
 import { ago, Banner, EmptyState, SkeletonRows } from "./kit.tsx";
@@ -17,6 +17,9 @@ import "./PeerSolutions.css";
  * only whether a moderator hid a solution, never that learners see it; if the solutions API answers 403 `off`, the page
  * says listing is off. Learners see a listed solution under their public name only; staff see who listed it.
  */
+
+/** What the picker shows of a problem. */
+type PracticeProblem = Pick<WholeProblem, "id" | "slug" | "title">;
 
 const REASON_MIN = 10;
 const SHOWN_AT_MOST = 8;
@@ -36,13 +39,19 @@ const subscribe = (change: () => void) => {
 /** Whether the browser has a network: a step taken offline would only fail. */
 const useOnline = () => useSyncExternalStore(subscribe, () => navigator.onLine);
 
-export function PeerSolutions({ client, can }: { readonly client: ConsoleClient; readonly can: ContentCan }) {
+/** `listed`: pick from the problems that have solutions alone, for a Moderator, who does not read the problem bank. */
+export function PeerSolutions({ client, can, listed = false }: { readonly client: ConsoleClient; readonly can: ContentCan; readonly listed?: boolean }) {
   const api = useMemo(() => new LearnAdminApi(client), [client]);
   const online = useOnline();
-  const problems = useQuery({ queryKey: ["practice", "problems"], queryFn: () => client.practiceProblems() });
+  const problems = useQuery<readonly PracticeProblem[]>({
+    queryKey: listed ? ["practice", "peer-solutions", "problems"] : ["practice", "problems"],
+    queryFn: () => (listed ? api.peerSolutionProblems() : client.practiceProblems()),
+    ...(listed ? { retry: false } : {}),
+  });
+  const off = problems.isError && isOff(problems.error);
   const [picked, setPicked] = useState<PracticeProblem | null>(null);
   const solutions = useQuery({
-    queryKey: ["practice", "peer-solutions", picked?.id],
+    queryKey: ["practice", "peer-solutions", "of", picked?.id],
     queryFn: () => api.peerSolutions(picked!.id),
     enabled: picked !== null,
     retry: false,
@@ -70,23 +79,30 @@ export function PeerSolutions({ client, can }: { readonly client: ConsoleClient;
           {said}
         </p>
       )}
-      <ProblemPicker
-        problems={problems.data}
-        error={problems.isError ? failure(problems.error, "The problems could not be read.") : null}
-        onRetry={() => void problems.refetch()}
-        picked={picked}
-        onPick={(problem) => {
-          setSaid(null);
-          setPicked(problem);
-        }}
-      />
-      {picked === null ? (
-        problems.data === undefined ? null : <EmptyState icon={Users}>Pick a problem to see the solutions learners listed for it.</EmptyState>
+      {off ? null : (
+        <ProblemPicker
+          listed={listed}
+          problems={problems.data}
+          error={problems.isError ? failure(problems.error, "The problems could not be read.") : null}
+          onRetry={() => void problems.refetch()}
+          picked={picked}
+          onPick={(problem) => {
+            setSaid(null);
+            setPicked(problem);
+          }}
+        />
+      )}
+      {off ? (
+        <PeerOff />
+      ) : picked === null ? (
+        problems.data === undefined ? null : listed && problems.data.length === 0 ? (
+          <EmptyState icon={Users}>No learner has listed a solution yet.</EmptyState>
+        ) : (
+          <EmptyState icon={Users}>Pick a problem to see the solutions learners listed for it.</EmptyState>
+        )
       ) : solutions.isError ? (
         isOff(solutions.error) ? (
-          <EmptyState icon={EyeOff}>
-            Peer solutions are off in Learn settings: learners can neither list a solution nor see one. Turn them on there; solutions listed before come back as they were.
-          </EmptyState>
+          <PeerOff />
         ) : (
           <div className="ps-error">
             <p className="error" role="alert">
@@ -110,14 +126,23 @@ export function PeerSolutions({ client, can }: { readonly client: ConsoleClient;
   );
 }
 
+const PeerOff = () => (
+  <EmptyState icon={EyeOff}>
+    Peer solutions are off in Learn settings: learners can neither list a solution nor see one. Turn them on there; solutions listed before come back as they were.
+  </EmptyState>
+);
+
 /** The problem whose solutions are shown, found by its title or slug. */
 function ProblemPicker({
+  listed,
   problems,
   error,
   onRetry,
   picked,
   onPick,
 }: {
+  /** Few enough to show before anything is typed. */
+  readonly listed: boolean;
   readonly problems: readonly PracticeProblem[] | undefined;
   readonly error: string | null;
   readonly onRetry: () => void;
@@ -139,7 +164,7 @@ function ProblemPicker({
   }
   if (problems === undefined) return <SkeletonRows rows={2} columns={2} label="Loading problems…" />;
   const words = q.trim().toLowerCase();
-  const found = words === "" ? [] : problems.filter((p) => p.title.toLowerCase().includes(words) || p.slug.includes(words)).slice(0, SHOWN_AT_MOST);
+  const found = words === "" && !listed ? [] : problems.filter((p) => p.title.toLowerCase().includes(words) || p.slug.includes(words)).slice(0, SHOWN_AT_MOST);
   return (
     <div className="ps-picker">
       <label className="search">
@@ -152,7 +177,7 @@ function ProblemPicker({
           Showing <strong>{picked.title}</strong> <code>{picked.slug}</code>
         </p>
       )}
-      {words === "" ? null : found.length === 0 ? (
+      {found.length === 0 && words === "" ? null : found.length === 0 ? (
         <p className="notice" role="status">
           No problem matches “{q.trim()}”.
         </p>
@@ -248,7 +273,7 @@ function SolutionTable({
               <td className="ps-actions">
                 <Gate
                   allowed={online ? (can.review ?? "no") : "no"}
-                  needs={online ? "Content reviewer or Owner" : "a network connection"}
+                  needs={online ? "Content reviewer, Moderator or Owner" : "a network connection"}
                   className="secondary"
                   aria-label={`${s.hiddenAt === null ? "Hide" : "Show again"}: ${s.learner}'s solution`}
                   onClick={() => setAsking(s)}
@@ -295,7 +320,7 @@ function ReasonDialog({
   const save = useMutation({
     mutationFn: () => api.moderatePeerSolution(solution.id, hide, why.trim()),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["practice", "peer-solutions", problem.id] });
+      await queryClient.invalidateQueries({ queryKey: ["practice", "peer-solutions"] });
       onClose(hide ? `Hidden: ${solution.learner}'s solution has left Learn.` : `Allowed again: ${solution.learner}'s solution is listed again.`);
     },
   });

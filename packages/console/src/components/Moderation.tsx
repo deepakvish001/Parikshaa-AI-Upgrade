@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { lazy, Suspense, useId, useMemo, useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MessageSquare, Search } from "lucide-react";
 import { TabPanel, Tabs } from "@parikshaa/brand/ui";
@@ -36,10 +36,52 @@ export function Moderation({ client, can }: LaneTabProps) {
       <h2 id={id}>Moderation</h2>
       <p className="notice">What learners write on problems and lessons. Learners see a number or a public username, never the account name shown here.</p>
       <ModeratorOnly allowed={can.desk?.moderate ?? "no"}>
-        <SettingsCard api={api} part="discussion" />
-        <Queue api={api} />
+        <Parts client={client} can={can} api={api} />
       </ModeratorOnly>
     </section>
+  );
+}
+
+// The pages these are parts of have them too, for the site's authors and reviewers.
+const FlaggedExperiences = lazy(() => import("./CommunityAdmin.tsx").then((m) => ({ default: m.FlaggedExperiences })));
+const Stories = lazy(() => import("./CommunityAdmin.tsx").then((m) => ({ default: m.Stories })));
+const PeerSolutions = lazy(() => import("./PeerSolutions.tsx").then((m) => ({ default: m.PeerSolutions })));
+
+const PARTS = [
+  { id: "discussion", label: "Discussion" },
+  { id: "write-ups", label: "Interview write-ups" },
+  { id: "stories", label: "Success stories" },
+  { id: "solutions", label: "Peer solutions" },
+] as const;
+
+/** Everything learners show each other, a kind at a time: a Moderator decides on all of it. */
+function Parts({ client, can, api }: LaneTabProps & { readonly api: LearnSocialApi }) {
+  const id = useId();
+  const [part, setPart] = useState<(typeof PARTS)[number]["id"]>("discussion");
+  return (
+    <>
+      <Tabs label="What learners share" idBase={id} items={PARTS} value={part} onChange={setPart} />
+      {PARTS.map((p) => (
+        <TabPanel key={p.id} idBase={id} id={p.id} value={part}>
+          {p.id !== part ? null : p.id === "discussion" ? (
+            <div className="lb-part">
+              <SettingsCard api={api} part="discussion" />
+              <Queue api={api} />
+            </div>
+          ) : (
+            <Suspense fallback={<SkeletonRows rows={3} columns={3} label="Loading…" />}>
+              {p.id === "write-ups" ? (
+                <FlaggedExperiences client={client} canWrite always />
+              ) : p.id === "stories" ? (
+                <Stories client={client} canWrite />
+              ) : (
+                <PeerSolutions client={client} can={{ ...can.content, review: "yes" }} listed />
+              )}
+            </Suspense>
+          )}
+        </TabPanel>
+      ))}
+    </>
   );
 }
 

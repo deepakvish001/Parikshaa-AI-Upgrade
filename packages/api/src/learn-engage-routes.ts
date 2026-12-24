@@ -5,6 +5,7 @@ import { TEXT_LANGUAGES, type LearnConfig, type OrgId } from "@parikshaa/core";
 import type { PracticeService } from "./practice.js";
 import { RateLimiter } from "./rate-limit.js";
 import * as S from "./schemas.js";
+import { moderatorOr } from "./learn-moderation-need.js";
 import type { Actor, Permission } from "./staff-auth.js";
 
 type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, RawReplyDefaultExpression, FastifyBaseLogger, ZodTypeProvider>;
@@ -13,7 +14,7 @@ export interface LearnEngageRouteDeps {
   readonly practice: PracticeService;
   /** The site's Learn settings (`peerSolutions`). */
   readonly settings: (orgId: OrgId) => Promise<LearnConfig>;
-  readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | null) => Promise<Actor | null>;
+  readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | ((actor: Actor) => Permission) | null) => Promise<Actor | null>;
   readonly bearer: (request: FastifyRequest) => string | null;
 }
 
@@ -197,19 +198,38 @@ export function registerLearnEngageRoutes(routes: Routes, deps: LearnEngageRoute
   );
 
   routes.get(
+    "/practice-admin/solutions/problems",
+    {
+      schema: {
+        tags: ADMIN,
+        summary: "Problems with listed peer solutions, the last listed first",
+        description: "`content:review` or `community:moderate` (two-step sign-in): what a moderator, who reads no problem bank, picks from. 500 at most. 403 `off` while peer solutions are off.",
+        security: STAFF,
+        response: { 200: z.object({ problems: z.array(z.object({ id: z.string(), slug: z.string(), title: z.string(), listed: z.number() })).readonly() }), ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const actor = await staff(request, reply, moderatorOr("content:review"));
+      if (actor === null) return;
+      if (!(await peerOn(actor.orgId))) return reply.code(403).send(OFF);
+      return reply.send({ problems: await practice.solutionProblems(actor.orgId) });
+    },
+  );
+
+  routes.get(
     "/practice-admin/solutions",
     {
       schema: {
         tags: ADMIN,
         summary: "A problem's listed peer solutions, hidden ones too",
-        description: "`content:review` (two-step sign-in). 403 `off` while the site's peer solutions are off (learners see none).",
+        description: "`content:review` or `community:moderate` (two-step sign-in). 403 `off` while the site's peer solutions are off (learners see none).",
         security: STAFF,
         querystring: z.object({ problem: z.string().min(1).max(200) }),
         response: { 200: z.object({ solutions: z.array(staffSolution).readonly() }), ...refusals },
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "content:review");
+      const actor = await staff(request, reply, moderatorOr("content:review"));
       if (actor === null) return;
       if (!(await peerOn(actor.orgId))) return reply.code(403).send(OFF);
       return reply.send({ solutions: await practice.staffSolutions(actor.orgId, request.query.problem) });
@@ -222,7 +242,7 @@ export function registerLearnEngageRoutes(routes: Routes, deps: LearnEngageRoute
       schema: {
         tags: ADMIN,
         summary: "Hide a peer solution, or show it again",
-        description: "`content:review` (two-step sign-in). Audit `prep.solution_hidden` / `prep.solution_shown`, with the `reason` when given.",
+        description: "`content:review` or `community:moderate` (two-step sign-in). Audit `prep.solution_hidden` / `prep.solution_shown`, with the `reason` when given.",
         security: STAFF,
         params: idParams,
         body: z.object({ hidden: z.boolean(), reason: z.string().trim().min(10).max(300).optional().describe("Why, for the audit log (10 to 300 characters).") }),
@@ -230,7 +250,7 @@ export function registerLearnEngageRoutes(routes: Routes, deps: LearnEngageRoute
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "content:review");
+      const actor = await staff(request, reply, moderatorOr("content:review"));
       if (actor === null) return;
       return reply.send(await practice.hideSolution(actor, request.params.id, request.body.hidden, request.body.reason));
     },

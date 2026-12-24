@@ -48,19 +48,24 @@ afterEach(async () => {
   await db.close();
 });
 
+const fence = "`".repeat(3);
+
 describe("migration 0102 on what was there", () => {
   it("takes the account's name off every comment, and the words of accounts already deleted", async () => {
     await fresh("0102");
     await sql.exec(SEED);
     await sql.exec(`INSERT INTO practice_comments (org_id, id, problem_id, learner_id, author_name, body, hidden_at) VALUES
-      ('org-a', 'c-1', 'p-1', 'l-1', 'One', 'Mine', NULL), ('org-a', 'c-2', 'p-1', 'l-gone', 'Old Name', 'Call me', NULL), ('org-a', 'c-3', 'p-1', 'l-2', 'Two', 'Hidden once', now())`);
+      ('org-a', 'c-1', 'p-1', 'l-1', 'One', 'Mine', NULL), ('org-a', 'c-2', 'p-1', 'l-gone', 'Old Name', 'Call me', NULL), ('org-a', 'c-3', 'p-1', 'l-2', 'Two', 'Hidden once', now()),
+      ('org-a', 's-1', 'p-1', 'l-1', 'One', E'Mine:\\r\\n\\r\\n${fence}python\\nprint(1)\\n${fence}', NULL), ('org-a', 's-2', 'p-1', 'l-2', 'Two', E'  ~~~\\nx\\n~~~', NULL), ('org-a', 's-3', 'p-1', 'l-2', 'Two', 'Use ${fence} in a line', NULL)`);
     await migrate(sql);
     await db.exec("SET ROLE parikshaa_app");
-    expect(await rows(`SELECT id, author_name, body, deleted_at IS NOT NULL AS deleted FROM practice_comments ORDER BY id`)).toEqual([
+    expect(await rows(`SELECT id, author_name, body, deleted_at IS NOT NULL AS deleted FROM practice_comments WHERE id LIKE 'c-%' ORDER BY id`)).toEqual([
       { id: "c-1", author_name: "Learner", body: "Mine", deleted: false },
       { id: "c-2", author_name: "Learner", body: "Deleted", deleted: true },
       { id: "c-3", author_name: "Learner", body: "Hidden once", deleted: false },
     ]);
+    // Whole programs written before anyone could mark one are solutions; words with a bit of code are not.
+    expect(await rows(`SELECT id FROM practice_comments WHERE spoiler ORDER BY id`)).toEqual([{ id: "s-1" }, { id: "s-2" }]);
     // An older API still writes and hides as it did.
     await run(`INSERT INTO practice_comments (org_id, id, problem_id, learner_id, author_name, body) VALUES ('org-a', 'c-4', 'p-1', 'l-1', 'One', 'Old way')`, as("l-1"));
     await run(`UPDATE practice_comments SET hidden_at = now() WHERE id = 'c-4'`);
@@ -135,13 +140,17 @@ describe("migration 0102", () => {
     const board = () => social.places(A, "2026-12-21", "2026-12-27");
     expect(await board()).toEqual({ members: 2, places: [{ learnerId: "l-2", rank: 1, name: "Fox", points: 20, days: 1 }, { learnerId: "l-1", rank: 1, name: "Owl", points: 20, days: 1 }] });
     // Leaving with a hide on keeps the row, without the name; joining again leaves the hide.
-    await social.leave(A, "l-3");
+    await social.leave(A, "l-3", new Date(), 30);
     expect(await rows(`SELECT name, name_key FROM learn_board_members WHERE learner_id = 'l-3'`)).toEqual([{ name: "Learner", name_key: "l-3" }]);
     expect(await social.join(A, "l-3", "Nice", "nice", 1, new Date(), 30)).toBe("joined");
     expect((await social.member(A, "l-3"))!.hiddenReason).toBe("Rude name");
     expect((await board()).members).toBe(2);
-    await social.leave(A, "l-1");
-    expect(await rows(`SELECT 1 AS n FROM learn_board_members WHERE learner_id = 'l-1' UNION ALL SELECT 2 FROM learn_board_points WHERE learner_id = 'l-1'`)).toEqual([]);
+    // Without one: the points and the name go at once, and the row with them once the name's thirty days are over.
+    await social.leave(A, "l-1", new Date(), 30);
+    expect(await rows(`SELECT name, name_key FROM learn_board_members WHERE learner_id = 'l-1'`)).toEqual([{ name: "Learner", name_key: "l-1" }]);
+    expect(await rows(`SELECT 1 FROM learn_board_points WHERE learner_id = 'l-1'`)).toEqual([]);
+    await social.leave(A, "l-2", new Date(Date.now() + 31 * 86_400_000), 30);
+    expect(await rows(`SELECT 1 FROM learn_board_members WHERE learner_id = 'l-2' UNION ALL SELECT 2 FROM learn_board_points WHERE learner_id = 'l-2'`)).toEqual([]);
   });
 
   it("takes one name for one member, and changes it once in thirty days unless a moderator asked", async () => {
@@ -153,6 +162,73 @@ describe("migration 0102", () => {
     expect(await social.askRename(A, "l-1")).toBe(true);
     expect(await social.join(A, "l-1", "Fox", "fox", 1, now, 30)).toBe("renamed");
     expect(await social.join(A, "l-1", "Cat", "cat", 1, new Date("2027-01-22T00:00:00Z"), 30)).toBe("renamed");
+  });
+
+  it("holds one who left to the name they had until its thirty days are over, and keeps nothing that names them", async () => {
+    const day = (n: number) => new Date(Date.parse("2026-12-01T00:00:00Z") + n * 86_400_000);
+    const join = (who: string, name: string, at: Date) => social.join(A, who, name, name.toLowerCase(), 1, at, 30);
+    await join("l-1", "Owl", day(0));
+    await social.leave(A, "l-1", day(1), 30);
+    expect(JSON.stringify(await rows(`SELECT * FROM learn_board_members`))).not.toMatch(/owl/i);
+    expect((await social.members(A, { limit: 10, from: "2026-12-01", to: "2026-12-31" })).members).toEqual([]);
+    expect(await sql.transaction((tx) => LEARN_SOCIAL_DATA.read(tx, A, "l-1"), staff)).toMatchObject({ leaderboard: { leftAt: day(1).toISOString(), nameChosenAt: day(0).toISOString() } });
+    expect(await join("l-1", "Fox", day(2))).toBe("other_name");
+    expect(await join("l-1", "Owl", day(2))).toBe("joined");
+    // Coming back does not start the thirty days again, and does not lose a moderator's wish for another name.
+    expect(await social.member(A, "l-1")).toMatchObject({ name: "Owl", nameChangedAt: day(0).toISOString(), left: false });
+    await run(`UPDATE learn_board_members SET rename_asked_at = '${day(3).toISOString()}'`);
+    await social.leave(A, "l-1", day(4), 30);
+    await join("l-1", "Owl", day(4));
+    expect((await social.member(A, "l-1"))!.renameAsked).toBe(true);
+    await social.leave(A, "l-1", day(5), 30);
+    expect(await join("l-1", "Fox", day(5))).toBe("joined");
+    expect(await social.member(A, "l-1")).toMatchObject({ name: "Fox", renameAsked: false, nameChangedAt: day(5).toISOString() });
+    // The name is free for others at once; then they are not held to one they cannot have.
+    await social.leave(A, "l-1", day(6), 30);
+    expect(await join("l-2", "Fox", day(6))).toBe("joined");
+    expect(await join("l-1", "Fox", day(7))).toBe("name_taken");
+    expect(await join("l-1", "Cat", day(7))).toBe("joined");
+    // The sweep deletes the row when the days are over, not before.
+    await social.leave(A, "l-1", day(8), 30);
+    const left = async () => (await rows(`SELECT 1 FROM learn_board_members WHERE learner_id = 'l-1'`)).length;
+    await social.tidy(A, "2026-11-01", day(36), 30);
+    expect(await left()).toBe(1);
+    await social.tidy(A, "2026-11-01", day(38), 30);
+    expect(await left()).toBe(0);
+  });
+
+  it("reads a member's work with their row locked, a week's gap or more between a problem's answers", async () => {
+    await social.join(A, "l-1", "Owl", "owl", 1, new Date("2026-12-20T00:00:00Z"), 30);
+    await run(`INSERT INTO practice_submissions (org_id, id, learner_id, problem_id, language, answer, status, passed, total, time_ms, memory_kb, created_at)
+      SELECT 'org-a', 's-' || i, 'l-1', 'p-1', 'cpp', '{}', 'passed', 1, 1, 1, 1, '2026-12-14T05:00:00Z'::timestamptz + i * interval '1 minute' FROM generate_series(0, 299) i
+      UNION ALL SELECT 'org-a', 's-week', 'l-1', 'p-1', 'cpp', '{}', 'passed', 1, 1, 1, 1, '2026-12-22T05:00:00Z'`);
+    const seen: unknown[] = [];
+    // One transaction, the lock first: an older total is never written over a newer one.
+    const said: string[][] = [];
+    const watched: SqlExecutor = { ...sql, transaction: (fn, s) => (said.push([]), sql.transaction((tx) => fn({ ...tx, query: (q: string, p?: readonly unknown[]) => (said.at(-1)!.push(q), tx.query(q, p)) } as SqlExecutor), s)) } as SqlExecutor;
+    await new LearnSocialStore(watched).workOut(A, "l-1", "2026-12-14", "2026-12-23", () => new Map([["2026-12-22", 1]]));
+    expect(said).toHaveLength(1);
+    const order = ["FROM learn_board_members", "FROM practice_submissions", "INSERT INTO learn_board_points"].map((w) => said[0]!.findIndex((q) => q.includes(w)));
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(order[0]).toBeGreaterThanOrEqual(0);
+    expect(said[0]![order[0]!]).toContain("FOR UPDATE");
+    const put = (n: number) => social.workOut(A, "l-1", "2026-12-14", "2026-12-23", (work) => (seen.push(work.solves), new Map([["2026-12-22", n]])));
+    await put(5);
+    expect(seen).toEqual([[{ problemId: "p-1", difficulty: "easy", code: true, passedAt: ["2026-12-14T05:00:00.000Z", "2026-12-22T05:00:00.000Z"] }]]);
+    await put(3);
+    expect(await rows(`SELECT points FROM learn_board_points`)).toEqual([{ points: 3 }]);
+    await social.leave(A, "l-1", new Date("2026-12-23T00:00:00Z"), 30);
+    await put(9);
+    expect(seen).toHaveLength(2);
+  });
+
+  it("goes through every active member, a page at a time", async () => {
+    await run(`INSERT INTO learn_board_members (org_id, learner_id, name, name_key, adult_at, notice_version, joined_at) VALUES ('org-a', 'l-1', 'Owl', 'owl', now(), 1, '2026-01-01'), ('org-a', 'l-2', 'Fox', 'fox', now(), 1, '2026-12-22'), ('org-a', 'l-3', 'Cat', 'cat', now(), 1, '2026-01-01')`);
+    await run(`INSERT INTO prep_lessons_done (org_id, learner_id, lesson_id, done_at) VALUES ('org-a', 'l-1', 'ls-1', '2026-12-22')`);
+    const since = new Date("2026-12-21T00:00:00Z");
+    expect(await social.activeMembers(A, since, null, 1)).toEqual([{ learnerId: "l-1", joined: false }]);
+    expect(await social.activeMembers(A, since, "l-1", 1)).toEqual([{ learnerId: "l-2", joined: true }]);
+    expect(await social.activeMembers(A, since, "l-2", 1)).toEqual([]);
   });
 
   it("erases what a learner said, liked and reported, and counts again what they touched", async () => {
@@ -178,7 +254,7 @@ describe("migration 0102", () => {
     await run(`INSERT INTO learn_board_members (org_id, learner_id, name, name_key, adult_at, notice_version) VALUES ('org-a', 'l-gone', 'Ghost', 'ghost', now(), 1), ('org-a', 'l-1', 'Owl', 'owl', now(), 1)`);
     await run(`INSERT INTO learn_board_points VALUES ('org-a', 'l-1', '2026-10-01', 5), ('org-a', 'l-1', '2026-12-21', 6)`);
     await post("old", "l-gone");
-    await social.tidy(A, "2026-11-23");
+    await social.tidy(A, "2026-11-23", new Date(), 30);
     expect(await rows(`SELECT learner_id FROM learn_board_members`)).toEqual([{ learner_id: "l-1" }]);
     expect(await rows(`SELECT points FROM learn_board_points`)).toEqual([{ points: 6 }]);
     expect(await rows(`SELECT body FROM practice_comments`)).toEqual([{ body: "Deleted" }]);

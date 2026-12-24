@@ -59,7 +59,7 @@ test("a post with a solution is kept back, reported, held, and decided by a mode
   await page.getByLabel("Ask or share something").fill("Read it, then print it:\n```python\nprint(input())\n```");
   await expect(page.getByRole("checkbox", { name: "This gives away a solution" })).toBeChecked();
   await page.getByRole("button", { name: "Post", exact: true }).click();
-  await expect(page.getByRole("article", { name: "Thread by Learner 1" })).toContainText("print(input())");
+  await expect(page.getByRole("article", { name: /^Thread by Learner 1: / })).toContainText("print(input())");
   await fits(page);
 
   // Ravi has not solved it: the solution never reaches his browser. He reports it.

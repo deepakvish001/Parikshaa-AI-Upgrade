@@ -97,6 +97,16 @@ describe("the leaderboard tab", () => {
     expect(api.calls.filter((c) => c.method === "PUT").at(-1)!.body).toEqual({ name: "Day Owl", adult: true, noticeVersion: 1 });
   });
 
+  it("says when a place is past the last one, and holds one who left to their name for its days", async () => {
+    api.routes["GET /practice/demo/board"] = () => ({ body: { ...BOARD, me: { ...BOARD_ME, rank: null, pastEnd: true } } });
+    const first = board();
+    expect(await screen.findByText(/first 1,000 learners, and yours is after them/)).toBeInTheDocument();
+    first.unmount();
+    api.routes["GET /practice/demo/board"] = () => ({ body: { ...BOARD, me: { ...NOT_JOINED, renameFrom: "2027-01-22T06:00:00.000Z" } } });
+    board();
+    expect(await screen.findByText(/you can come back only under that name/)).toHaveTextContent("22 January");
+  });
+
   it("is left after asking", async () => {
     let me = BOARD_ME;
     api.routes["GET /practice/demo/board"] = () => ({ body: { ...BOARD, me } });
@@ -151,7 +161,7 @@ describe("a problem's discussion", () => {
     at("/problems/two-sum");
     const { container } = renderLearn(undefined, { features: ["discussion"] });
     await userEvent.click(await screen.findByRole("tab", { name: "Discussion" }));
-    const thread = (await screen.findAllByRole("article", { name: "Thread by Learner 1" }))[0]!;
+    const thread = (await screen.findAllByRole("article", { name: /^Thread by Learner 1: / }))[0]!;
     expect(thread).toHaveTextContent("Why does the map come first?");
     expect(within(thread).getByText("Team")).toBeInTheDocument();
     expect(screen.getByText(/This post has a solution. Solve the problem, or try it three times/)).toBeInTheDocument();
@@ -186,6 +196,40 @@ describe("a problem's discussion", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Posted.");
   });
 
+  it("puts right a post whose first words were kept while their answer was lost", async () => {
+    talk({ username: "asha-k" });
+    await open();
+    const box = await screen.findByLabelText("Ask or share something");
+    const tick = screen.getByRole("checkbox", { name: /Post as asha-k/ });
+    await userEvent.type(box, "First words");
+    await userEvent.click(tick);
+    api.routes["POST /practice/demo/discussion/problem/two-sum"] = () => ({ status: 500, body: { error: "internal" } });
+    await userEvent.click(screen.getByRole("button", { name: "Post" }));
+    await screen.findByRole("alert");
+    await userEvent.clear(box);
+    await userEvent.type(box, "Corrected words");
+    await userEvent.click(tick);
+    await userEvent.click(screen.getByRole("checkbox", { name: "This gives away a solution" }));
+    // It had been kept: the site gives the first post back.
+    api.routes["POST /practice/demo/discussion/problem/two-sum"] = () => ({ status: 201, body: post("t9", "First words", { mine: true, author: { name: "asha-k", username: "asha-k", team: false } }) });
+    api.routes["PATCH /practice/demo/discussion-posts/t9"] = () => ({ status: 503, body: { error: "unavailable" } });
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(api.calls.filter((c) => c.method === "PATCH")).toHaveLength(1));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(box).toHaveValue("Corrected words");
+    api.routes["PATCH /practice/demo/discussion-posts/t9"] = () => ({ body: post("t9", "Corrected words", { mine: true, spoiler: true }) });
+    await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(box).toHaveValue(""));
+    expect(api.calls.filter((c) => c.method === "PATCH").at(-1)!.body).toEqual({ body: "Corrected words", spoiler: true, unname: true });
+  });
+
+  it("tells threads apart by their first words, and says that numbers start again", async () => {
+    await open();
+    expect(await screen.findByRole("article", { name: "Thread by Learner 1: Why does the map come first? python seen = {}" })).toBeInTheDocument();
+    expect(screen.getByRole("article", { name: "Thread by asha-k: a solution" })).toBeInTheDocument();
+    expect(screen.getByText(/Names start again in each thread/)).toBeInTheDocument();
+  });
+
   it("keeps an unposted draft on the device, and says the reason a post was refused", async () => {
     const { unmount } = await open();
     await userEvent.type(await screen.findByLabelText("Ask or share something"), "Call 98765 43210");
@@ -211,7 +255,7 @@ describe("a problem's discussion", () => {
 
   it("likes, replies, edits, deletes and reports", async () => {
     await open();
-    const thread = (await screen.findAllByRole("article", { name: "Thread by Learner 1" }))[0]!;
+    const thread = (await screen.findAllByRole("article", { name: /^Thread by Learner 1: / }))[0]!;
     api.routes["PUT /practice/demo/discussion-posts/t1/like"] = () => ({ body: { likes: 4, liked: true } });
     await userEvent.click(within(thread).getByRole("button", { name: "3 likes" }));
     expect(await within(thread).findByRole("button", { name: "4 likes" })).toHaveAttribute("aria-pressed", "true");
@@ -257,7 +301,7 @@ describe("a problem's discussion", () => {
     const body = "# Big\n\n> [!TIP]\n> Mine\n\n[the editorial](https://evil.example/x) <img src=x onerror=alert(1)> [x](javascript:alert(1))";
     talk({ threads: [{ ...post("t1", body), replies: [], moreReplies: 0 }] });
     await open();
-    const thread = await screen.findByRole("article", { name: "Thread by Learner 1" });
+    const thread = await screen.findByRole("article", { name: /^Thread by Learner 1: / });
     expect(within(thread).queryByRole("heading")).toBeNull();
     expect(within(thread).queryByRole("note")).toBeNull();
     expect(within(thread).queryByRole("img")).toBeNull();

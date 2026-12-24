@@ -26,9 +26,10 @@ const boardPage = z.object({
     points: z.number().nullable(),
     days: z.number().nullable(),
     rank: z.number().nullable(),
+    pastEnd: z.boolean().describe("They have points, and their place is past the last one worked out (1,000)."),
     hiddenReason: z.string().nullable(),
     ageLocked: z.boolean(),
-    renameFrom: z.string().nullable(),
+    renameFrom: z.string().nullable().describe("When the name may change again; null: now. After leaving: until then they may join only under the name they had."),
   }),
   noticeVersion: z.number(),
 });
@@ -219,7 +220,7 @@ export function registerLearnSocialRoutes(routes: LaneRoutes, deps: LaneRouteDep
 
   routes.patch(
     "/practice/:site/discussion-posts/:id",
-    { schema: { tags: LANE_PRACTICE, summary: "Change my post, until someone reports it", security: LANE_LEARNER, params: postParams, body: z.object({ body: text, spoiler: z.boolean() }), response: { 200: post, ...laneRefusals } } },
+    { schema: { tags: LANE_PRACTICE, summary: "Change my post, until someone reports it", security: LANE_LEARNER, params: postParams, body: z.object({ body: text, spoiler: z.boolean(), unname: z.boolean().default(false).describe("Take my username off it.") }), response: { 200: post, ...laneRefusals } } },
     async (request, reply) => {
       const who = await learner(request, reply, "discussion");
       if (who === null) return;
@@ -291,12 +292,12 @@ export function registerLearnSocialRoutes(routes: LaneRoutes, deps: LaneRouteDep
 
   routes.get(
     "/practice-admin/social/settings",
-    { schema: { tags: LANE_ADMIN, summary: "The leaderboard's and the discussion's settings", security: LANE_STAFF, response: { 200: storedSettings.extend({ leaderboardOn: z.boolean(), discussionOn: z.boolean(), site: z.string().nullable().describe("The site's address, for links to its pages.") }), ...laneRefusals } } },
+    { schema: { tags: LANE_ADMIN, summary: "The leaderboard's and the discussion's settings", security: LANE_STAFF, response: { 200: storedSettings.extend({ leaderboardOn: z.boolean(), achievementsOn: z.boolean().describe("Whether learners can open the page the leaderboard is on."), discussionOn: z.boolean(), site: z.string().nullable().describe("The site's address, for links to its pages.") }), ...laneRefusals } } },
     async (request, reply) => {
       const actor = await moderator(request, reply);
       if (actor === null) return;
       const [stored, config, site] = await Promise.all([lane.staffSettings(actor.orgId), lane.base.settings(actor.orgId), lane.base.practice.siteFor(actor.orgId)]);
-      return reply.send({ ...stored, leaderboardOn: config.features.leaderboard, discussionOn: config.features.discussion, site: site?.slug ?? null });
+      return reply.send({ ...stored, leaderboardOn: config.features.leaderboard, achievementsOn: config.screens.some((s) => s.id === "achievements" && s.state === "on"), discussionOn: config.features.discussion, site: site?.slug ?? null });
     },
   );
 
@@ -370,11 +371,12 @@ export function registerLearnSocialRoutes(routes: LaneRoutes, deps: LaneRouteDep
 
   routes.get(
     "/practice-admin/discussion/summary",
-    { schema: { tags: LANE_ADMIN, summary: "How many reported posts wait, and since when", security: LANE_STAFF, response: { 200: z.object({ open: z.number(), held: z.number(), oldestAt: z.string().nullable() }), ...laneRefusals } } },
+    { schema: { tags: LANE_ADMIN, summary: "How many reported posts wait, and since when", security: LANE_STAFF, response: { 200: z.object({ on: z.boolean().describe("Whether the discussion is on."), open: z.number(), held: z.number(), oldestAt: z.string().nullable() }), ...laneRefusals } } },
     async (request, reply) => {
       const actor = await moderator(request, reply);
       if (actor === null) return;
-      return reply.send(await discussion.summary(actor.orgId));
+      const [summary, config] = await Promise.all([discussion.summary(actor.orgId), lane.base.settings(actor.orgId)]);
+      return reply.send({ on: config.features.discussion, ...summary });
     },
   );
 

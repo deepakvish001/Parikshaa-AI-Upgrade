@@ -59,7 +59,7 @@ import { OrgSignInPanel, TwoFactorPanel } from "./components/Security.tsx";
 import type { Allowed } from "./components/admin-kit.tsx";
 import { remembered, SignIn } from "./components/SignIn.tsx";
 import { useSideNav } from "./components/nav-shell.tsx";
-import { groupTabs, LEARN_GROUPS, type LearnGroup } from "./learn-nav.ts";
+import { groupTabs, LEARN_GROUPS, type LearnGroup, type PracticeTab } from "./learn-nav.ts";
 
 /** The practice site's admin is opened by few, so it loads when opened. */
 /** The tour, taken once or twice by each account, likewise. */
@@ -74,6 +74,7 @@ const AiInterviewsPanel = lazy(() => import("./components/AiInterviews.tsx").the
 const InterviewsPanel = lazy(() => import("./components/Interviews.tsx").then((m) => ({ default: m.InterviewsPanel })));
 const PlacementPanel = lazy(() => import("./components/Placement.tsx").then((m) => ({ default: m.PlacementPanel })));
 const JobTestDrawer = lazy(() => import("./components/JobTest.tsx").then((m) => ({ default: m.JobTestDrawer })));
+const ReportsWaiting = lazy(() => import("./components/ReportsWaiting.tsx").then((m) => ({ default: m.ReportsWaiting })));
 const PracticePanel = lazy(() => import("./components/Practice.tsx").then((m) => ({ default: m.PracticePanel })));
 /** Proctored contests (docs/learn/CONTEST.md §3.3): their own chunk, with their client. */
 const IntegrationsPanel = lazy(() => import("./components/Integrations.tsx").then((m) => ({ default: m.IntegrationsPanel })));
@@ -89,7 +90,7 @@ type View =
   | { readonly name: "questions"; readonly examId: string }
   | { readonly name: "review"; readonly examId: string; readonly attemptId: string }
   | { readonly name: "bank" }
-  | { readonly name: "practice"; readonly group?: LearnGroup }
+  | { readonly name: "practice"; readonly group?: LearnGroup; readonly tab?: PracticeTab }
   | { readonly name: "contests" }
   | { readonly name: "insights" }
   | { readonly name: "placement" }
@@ -764,6 +765,11 @@ function Console({
         <main className="content">
           {me.data?.emailVerified === false && me.data.email !== null && emailVerified !== "done" ? <ConfirmEmail client={client} email={me.data.email} /> : null}
           <PageFrame title={pageTitle(view, examTitle)} note={view.name === "practice" && view.group !== undefined ? PRACTICE_NOTE[view.group] : PAGE_NOTE[view.name]}>
+            {view.name === "home" && desk.moderate === "yes" ? (
+              <Suspense fallback={null}>
+                <ReportsWaiting client={client} onOpen={() => go({ name: "practice", group: "community", tab: "moderation" })} />
+              </Suspense>
+            ) : null}
             {view.name === "home" ? (
               <Home
                 dashboard={dashboard.data}
@@ -1068,6 +1074,7 @@ function Console({
                   key={view.group}
                   client={client}
                   {...(view.group === undefined ? {} : { group: view.group })}
+                  {...(view.tab === undefined ? {} : { at: view.tab })}
                   {...(can("contest:read") ? { onProctoredContests: () => go({ name: "contests" }) } : {})}
                   can={{
                     manage: can("org:manage"),

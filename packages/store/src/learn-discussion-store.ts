@@ -317,15 +317,15 @@ export class LearnDiscussionStore {
     });
   }
 
-  /** Changes a learner's own post. `reported`: someone has reported it, and it stays as they saw it. */
-  edit(orgId: OrgId, learnerId: string, id: string, change: { readonly body: string; readonly spoiler: boolean }, now: Date): Promise<"edited" | "not_found" | "reported" | { readonly until: string; readonly reason: string }> {
+  /** Changes a learner's own post; `unname` takes their username off it. `reported`: someone has reported it, and it stays as they saw it. */
+  edit(orgId: OrgId, learnerId: string, id: string, change: { readonly body: string; readonly spoiler: boolean; readonly unname?: boolean }, now: Date): Promise<"edited" | "not_found" | "reported" | { readonly until: string; readonly reason: string }> {
     return this.#staff(orgId, async (tx) => {
       const row = await lockPost(tx, orgId, id);
       if (row === null || row.learner_id !== learnerId || stateOf(row) !== "up") return "not_found";
       if (row.reported) return "reported";
       const mute = await this.#mute(tx, orgId, learnerId, now);
       if (mute !== null) return mute;
-      await tx.query(`UPDATE practice_comments SET body = $3, spoiler = $4, edited_at = CASE WHEN body = $3 THEN edited_at ELSE $5 END WHERE org_id = $1 AND id = $2`, [orgId, id, change.body, change.spoiler, now.toISOString()]);
+      await tx.query(`UPDATE practice_comments SET body = $3, spoiler = $4, as_profile = as_profile AND NOT $6, edited_at = CASE WHEN body = $3 THEN edited_at ELSE $5 END WHERE org_id = $1 AND id = $2`, [orgId, id, change.body, change.spoiler, now.toISOString(), change.unname === true]);
       return "edited";
     });
   }

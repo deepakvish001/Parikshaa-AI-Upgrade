@@ -15,7 +15,7 @@ import {
   type OrgId,
   type SocialSettings,
 } from "@parikshaa/core";
-import type { BoardPlace, Learner, LearnSocialStore, PracticeSite } from "@parikshaa/store";
+import { BOARD_PLACES, type BoardPlace, type Learner, type LearnSocialStore, type PracticeSite } from "@parikshaa/store";
 import type { LaneBase } from "./learn-lane-base.js";
 import { SocialError } from "./learn-social-error.js";
 import { RateLimiter } from "./rate-limit.js";
@@ -29,6 +29,8 @@ import { RateLimiter } from "./rate-limit.js";
 /** How long a period's places are kept. Joining, leaving, a new name and a moderator's hide drop them at once on this server. */
 export const BOARD_KEEP_MS = 60_000;
 export const BOARD_PAGE = 25;
+/** Members the hourly sweep reads at a time. */
+const SWEEP_PAGE = 200;
 
 interface Kept {
   readonly at: number;
@@ -87,7 +89,9 @@ export class LearnBoard {
     const pages = open ? Math.max(1, Math.ceil(places.length / BOARD_PAGE)) : 1;
     const at = Math.min(Math.max(1, page), pages);
     // The kept places may be a minute old: one who is hidden or has left is told so by their own row, never ranked.
-    const mine = me.joined && me.hiddenReason === null && !me.ageLocked && open ? places.find((p) => p.learnerId === learner.id) : undefined;
+    const ranked = me.joined && me.hiddenReason === null && !me.ageLocked && open;
+    const mine = ranked ? places.find((p) => p.learnerId === learner.id) : undefined;
+    const last = places.length < BOARD_PLACES ? undefined : places.at(-1);
     return {
       period,
       from,
@@ -96,25 +100,30 @@ export class LearnBoard {
       rows: open ? places.slice((at - 1) * BOARD_PAGE, at * BOARD_PAGE).map(({ learnerId, ...row }) => ({ ...row, you: learnerId === learner.id })) : [],
       page: at,
       pages,
-      me: { ...me, rank: mine?.rank ?? null },
+      me: { ...me, rank: mine?.rank ?? null, pastEnd: ranked && mine === undefined && last !== undefined && (me.points ?? 0) > 0 && (me.points ?? 0) <= last.points },
       noticeVersion: BOARD_NOTICE_VERSION,
     };
   }
 
   async #me(orgId: OrgId, learnerId: string, from: string, to: string): Promise<BoardMe> {
     const [member, ageLocked] = await Promise.all([this.#store.member(orgId, learnerId), this.#store.underAge(orgId, learnerId)]);
-    if (member === null || member.left) return { joined: false, name: null, points: null, days: null, rank: null, hiddenReason: null, ageLocked, renameFrom: null };
-    const { points, days } = await this.#store.ownPoints(orgId, learnerId, from, to);
+    const none = { joined: false, name: null, points: null, days: null, rank: null, pastEnd: false, hiddenReason: null, ageLocked, renameFrom: null } as const;
+    if (member === null) return none;
     const renameAt = Date.parse(member.nameChangedAt) + BOARD_RENAME_DAYS * 86_400_000;
+    const renameFrom = member.renameAsked || renameAt <= this.#base.now() ? null : new Date(renameAt).toISOString();
+    // One who was hidden may come back under a better name at once.
+    if (member.left) return { ...none, renameFrom: member.hiddenReason === null ? renameFrom : null };
+    const { points, days } = await this.#store.ownPoints(orgId, learnerId, from, to);
     return {
       joined: true,
       name: member.name,
       points,
       days,
       rank: null,
+      pastEnd: false,
       hiddenReason: member.hiddenReason,
       ageLocked,
-      renameFrom: member.renameAsked || renameAt <= this.#base.now() ? null : new Date(renameAt).toISOString(),
+      renameFrom,
     };
   }
 
@@ -130,19 +139,21 @@ export class LearnBoard {
     if (done === "age_locked") throw new SocialError("age_locked", "Learners under 18 cannot join the leaderboard.");
     if (done === "name_taken") throw new SocialError("name_taken", "Someone on the board has that name. Choose another.");
     if (done === "too_soon") throw new SocialError("too_soon", `A name can change once in ${BOARD_RENAME_DAYS} days.`);
-    if (done === "joined") await this.workOut(site.orgId, learner.id, boardStart(this.#today()));
+    if (done === "other_name") throw new SocialError("too_soon", `You left with another name less than ${BOARD_RENAME_DAYS} days after choosing it. Until those days end you can come back only under that name.`);
+    // "same": an earlier press may have joined and not got as far as the points.
+    if (done !== "renamed") await this.workOut(site.orgId, learner.id, boardStart(this.#today()));
     this.drop(site.orgId);
   }
 
   async leave(orgId: OrgId, learnerId: string): Promise<void> {
-    await this.#store.leave(orgId, learnerId);
+    await this.#store.leave(orgId, learnerId, new Date(this.#base.now()), BOARD_RENAME_DAYS);
     this.drop(orgId);
   }
 
   /** Works out a member's points again, from a day to today. */
   async workOut(orgId: OrgId, learnerId: string, from: string): Promise<void> {
     const to = this.#today();
-    await this.#store.setPoints(orgId, learnerId, from, to, boardPoints(await this.#store.work(orgId, learnerId, from, to), from, to));
+    await this.#store.workOut(orgId, learnerId, from, to, (work) => boardPoints(work, from, to));
   }
 
   /** After a step: yesterday too, for an answer sent before midnight and judged after it. Nothing for one who has not joined. */
@@ -150,10 +161,22 @@ export class LearnBoard {
     if (await this.#store.joined(orgId, learnerId)) await this.workOut(orgId, learnerId, boardDay(this.#base.now() - 86_400_000));
   }
 
-  /** Hourly: what a failed step missed in the last two days, and points no period shows. */
+  /**
+   * Hourly: every member active in the last two days, for what a failed step missed, and from the first day shown for
+   * one who joined in them; and what no period shows. One member who fails does not keep the rest from their turn.
+   */
   async sweep(orgId: OrgId): Promise<void> {
-    await this.#store.tidy(orgId, boardStart(this.#today()));
-    for (const id of await this.#store.activeMembers(orgId, new Date(this.#base.now() - 2 * 86_400_000), 500)) await this.stepped(orgId, id);
+    const now = this.#base.now();
+    const start = boardStart(this.#today());
+    await this.#store.tidy(orgId, start, new Date(now), BOARD_RENAME_DAYS);
+    const failed: unknown[] = [];
+    for (let after: string | null = null; ; ) {
+      const members: Awaited<ReturnType<LearnSocialStore["activeMembers"]>> = await this.#store.activeMembers(orgId, new Date(now - 2 * 86_400_000), after, SWEEP_PAGE);
+      for (const m of members) await this.workOut(orgId, m.learnerId, m.joined ? start : boardDay(now - 86_400_000)).catch((error: unknown) => failed.push(error));
+      if (members.length < SWEEP_PAGE) break;
+      after = members.at(-1)!.learnerId;
+    }
+    if (failed.length > 0) throw new AggregateError(failed, `The leaderboard's sweep failed for ${failed.length} members`);
   }
 
   // --- staff --------------------------------------------------------------------------------------------------------

@@ -34,11 +34,19 @@ import { RateLimiter } from "./rate-limit.js";
 
 type Cursor = StoredPost["cursor"];
 const cursorOf = (c: Pick<Cursor, "at" | "id"> & { readonly likes?: number }): string => Buffer.from(JSON.stringify([c.at, c.id, c.likes ?? 0])).toString("base64url");
+/** `YYYY-MM-DD HH:MM:SS` of the calendar: not 31 February, which a date reader would take for March. */
+const isMoment = (text: string): boolean => {
+  const ms = Date.parse(`${text.replace(" ", "T")}Z`);
+  return ms > 0 && new Date(ms).toISOString().slice(0, 19) === text.replace(" ", "T");
+};
 function readCursor(text: string | undefined): Cursor | null {
   if (text === undefined) return null;
   try {
     const [at, id, likes] = JSON.parse(Buffer.from(text, "base64url").toString("utf8")) as unknown[];
-    if (typeof at === "string" && /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d(\.\d{1,6})?$/.test(at) && typeof id === "string" && Number.isSafeInteger(likes)) return { at, id, likes: likes as number };
+    // Only what the database can compare with: a day and a time that exist, an id's letters, a count that fits.
+    if (typeof at === "string" && /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d(\.\d{1,6})?$/.test(at) && isMoment(at.slice(0, 19)) && typeof id === "string" && /^[\w-]{1,64}$/.test(id) && Number.isInteger(likes) && (likes as number) >= 0 && (likes as number) <= 2_147_483_647) {
+      return { at, id, likes: likes as number };
+    }
   } catch {
     // Said below.
   }
@@ -227,13 +235,13 @@ export class LearnDiscussion {
     }
   }
 
-  async edit(site: PracticeSite, learner: Learner, id: string, input: { readonly body: string; readonly spoiler: boolean }): Promise<Post> {
+  async edit(site: PracticeSite, learner: Learner, id: string, input: { readonly body: string; readonly spoiler: boolean; readonly unname?: boolean }): Promise<Post> {
     const { post } = await this.#postAt(site, learner, id);
     if (post.learnerId !== learner.id) throw new SocialError("not_found", "No such post");
     await this.#mayWrite(site, learner);
     const body = this.#body(learner, input.body);
     this.#limit(this.#taps, learner);
-    const done = await this.#store.edit(site.orgId, learner.id, id, { body, spoiler: input.spoiler }, new Date(this.#base.now()));
+    const done = await this.#store.edit(site.orgId, learner.id, id, { body, spoiler: input.spoiler, unname: input.unname === true }, new Date(this.#base.now()));
     if (done === "not_found") throw new SocialError("not_found", "No such post");
     if (done === "reported") throw new SocialError("reported", "Someone reported this post, so it cannot be changed. You can delete it.");
     if (done !== "edited") throw mutedError(done);

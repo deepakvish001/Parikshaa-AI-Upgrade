@@ -58,7 +58,7 @@ export class SocialApi {
   post(kind: PostTarget, slug: string, post: NewPost): Promise<Post> {
     return this.client.request(`/discussion/${kind}/${encodeURIComponent(slug)}`, send("POST", post));
   }
-  edit(id: string, change: { readonly body: string; readonly spoiler: boolean }): Promise<Post> {
+  edit(id: string, change: { readonly body: string; readonly spoiler: boolean; readonly unname?: boolean }): Promise<Post> {
     return this.client.request(at(id), send("PATCH", change));
   }
   remove(id: string): Promise<void> {

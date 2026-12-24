@@ -1,5 +1,5 @@
-import { displayNameProblem, normalDisplayName } from "./contest.js";
-import { revisionCounts } from "./learn-revision.js";
+import { DISPLAY_NAME_MAX, displayNameProblem, normalDisplayName } from "./contest.js";
+import { REVISION_GAP_DAYS, REVISION_MAX } from "./learn-revision.js";
 
 /**
  * Leaderboard and discussion (TP2): the shapes and pure rules the API, the console and Learn share. Lane B's own file (migration 0102;
@@ -53,7 +53,10 @@ export interface BoardSolve {
   readonly difficulty: "easy" | "medium" | "hard";
   /** A code problem; else a quiz question. */
   readonly code: boolean;
-  /** Every accepted answer of the learner's to it (ISO), up to the end of what is asked for. */
+  /**
+   * The learner's accepted answers to it (ISO), up to the end of what is asked for. Ones less than a week after the
+   * answer before them may be left out: they give nothing.
+   */
   readonly passedAt: readonly string[];
 }
 
@@ -87,7 +90,17 @@ export function boardPoints(work: BoardWork, from: string, to: string): Readonly
       continue;
     }
     on(day).problems += P[s.difficulty] + (work.potd[day] === s.problemId ? P.potd : 0);
-    for (let i = 1; i < times.length; i += 1) if (revisionCounts(times.slice(0, i), times[i]!)) on(boardDay(times[i]!)).revisions += 1;
+    // As learn-revision.ts `revisionCounts` for each answer after the first, in one pass: someone may send thousands.
+    let counted = 0;
+    let before = Date.parse(first);
+    for (let i = 1; i < times.length && counted < REVISION_MAX; i += 1) {
+      const at = Date.parse(times[i]!);
+      if (at - before >= REVISION_GAP_DAYS * 86_400_000) {
+        counted += 1;
+        on(boardDay(at)).revisions += 1;
+      }
+      before = at;
+    }
   }
   for (const at of work.lessons) on(boardDay(at)).lessons += 1;
   const out = new Map<string, number>();
@@ -125,7 +138,7 @@ export const boardStart = (today: string): string => {
 
 /** The version of the words a learner agrees to when joining; raised when what others see changes. */
 export const BOARD_NOTICE_VERSION = 1;
-/** A name may change once in this many days, or at once after a moderator asked for another. */
+/** A name may change once in this many days, or at once after a moderator asked for another. Leaving and joining again does not get around it. */
 export const BOARD_RENAME_DAYS = 30;
 
 const RESERVED = new Set(["admin", "administrator", "staff", "moderator", "mod", "support", "official", "team", "owner", "learner", "you", "deleted", "anonymous", "parikshaa"]);
@@ -144,6 +157,10 @@ export const boardNameKey = (name: string): string =>
 export function boardNameProblem(name: string, about: { readonly email: string; readonly siteTitle: string }): string | null {
   const wrong = displayNameProblem(name);
   if (wrong !== null) return wrong;
+  const plain = name.normalize("NFKC");
+  // One letter may stand for a whole phrase, which its compared form writes out.
+  if ([...plain].length > DISPLAY_NAME_MAX) return `A name is at most ${DISPLAY_NAME_MAX} characters, with joined letters written out.`;
+  if ((plain.match(/\p{Nd}/gu)?.length ?? 0) >= 10) return "Leave out phone numbers. Other learners read this name.";
   const key = boardNameKey(name);
   if (key === "") return "A name has a letter or a digit.";
   const words = name.normalize("NFKC").toLowerCase().split(/[\s._-]+/);
@@ -171,11 +188,13 @@ export interface BoardMe {
   readonly points: number | null;
   readonly days: number | null;
   readonly rank: number | null;
+  /** They have points, and their place is past the last one the board works out. */
+  readonly pastEnd: boolean;
   /** A moderator hid them, and why; null: not hidden. */
   readonly hiddenReason: string | null;
   /** They said in a contest's registration that they are under 18: they cannot join, and nobody sees them if they had. */
   readonly ageLocked: boolean;
-  /** The first day the name may change again; null: now. */
+  /** The first day the name may change again; null: now. For one who left: until then they may come back only under the name they had. */
   readonly renameFrom: string | null;
 }
 export interface BoardPage {

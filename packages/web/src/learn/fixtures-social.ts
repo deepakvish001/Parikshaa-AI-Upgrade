@@ -3,7 +3,7 @@ import type { Handler } from "./fake-api.tsx";
 
 /** Lane B's answers in the tests' fake API (docs/learn/launch/tp-all/SEAM.md): `"GET /practice/demo/…"`. fake-api.tsx spreads them in. */
 
-export const BOARD_ME: BoardMe = { joined: true, name: "Night Owl", points: 41, days: 4, rank: 5, hiddenReason: null, ageLocked: false, renameFrom: null };
+export const BOARD_ME: BoardMe = { joined: true, name: "Night Owl", points: 41, days: 4, rank: 5, pastEnd: false, hiddenReason: null, ageLocked: false, renameFrom: null };
 export const BOARD: BoardPage = {
   period: "week",
   from: "2026-12-21",
@@ -21,7 +21,7 @@ export const BOARD: BoardPage = {
   me: BOARD_ME,
   noticeVersion: 1,
 };
-export const NOT_JOINED: BoardMe = { joined: false, name: null, points: null, days: null, rank: null, hiddenReason: null, ageLocked: false, renameFrom: null };
+export const NOT_JOINED: BoardMe = { joined: false, name: null, points: null, days: null, rank: null, pastEnd: false, hiddenReason: null, ageLocked: false, renameFrom: null };
 
 export const post = (id: string, body: string | null, more: Partial<Post> = {}): Post => ({
   id,

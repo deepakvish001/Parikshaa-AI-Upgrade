@@ -159,7 +159,7 @@ describe("the leaderboard", () => {
     ]);
     // One who has not joined sees the board, and that they are not on it; no name or address of an account is anywhere.
     const seen = await call("GET", zoya.token, `${S}/board`);
-    expect(seen.json().me).toEqual({ joined: false, name: null, points: null, days: null, rank: null, hiddenReason: null, ageLocked: false, renameFrom: null });
+    expect(seen.json().me).toEqual({ joined: false, name: null, points: null, days: null, rank: null, pastEnd: false, hiddenReason: null, ageLocked: false, renameFrom: null });
     for (const secret of ["Asha", "Ravi", "Meena", "Zoya", "example.com", asha.id, meena.id]) expect(seen.payload).not.toContain(secret);
     expect(seen.headers["cache-control"]).toBe("private, no-store");
   });
@@ -206,6 +206,35 @@ describe("the leaderboard", () => {
     expect((await enter(asha.token, "Day Owl")).me.name).toBe("Day Owl");
     const fresh = await join("Fresh Face", { unverified: true });
     expect(await put(fresh.token, { name: "New Star", adult: true, noticeVersion: 1 })).toEqual([403, "email_not_verified"]);
+  });
+
+  it("does not change a name for one who leaves and joins again, or after a lost press", async () => {
+    const asha = await join("Asha Rao");
+    const put = (name: string) => refused("PUT", asha.token, `${S}/board/me`, { name, adult: true, noticeVersion: 1 });
+    await enter(asha.token, "Night Owl");
+    expect((await call("DELETE", asha.token, `${S}/board/me`)).statusCode).toBe(204);
+    const until = new Date(START + 30 * 86_400_000).toISOString();
+    expect((await board(asha.token)).me).toMatchObject({ joined: false, name: null, renameFrom: until });
+    expect(await put("Second Name")).toEqual([409, "too_soon"]);
+    // What a step or the join itself missed comes with the next join.
+    await solve(asha.id, problem.id);
+    expect((await enter(asha.token, "Night Owl")).me).toMatchObject({ name: "Night Owl", renameFrom: until });
+    await asOwner(`DELETE FROM learn_board_points`);
+    await enter(asha.token, "Night Owl");
+    expect((await board(asha.token)).me.points).toBe(4);
+    expect(await put("Call 98765 43210")).toEqual([422, "invalid_name"]);
+    expect(await put("\ufdfa".repeat(20))).toEqual([422, "invalid_name"]);
+  });
+
+  it("says so when a place is past the last one worked out", async () => {
+    const asha = await join("Asha Rao");
+    await solve(asha.id, problem.id);
+    await enter(asha.token, "Night Owl");
+    await asOwner(`INSERT INTO learners (org_id, id, email, name, password_hash) SELECT 'org-a', 'x-' || i, 'x' || i || '@example.com', 'X', 'x' FROM generate_series(1, 1000) i;
+      INSERT INTO learn_board_members (org_id, learner_id, name, name_key, adult_at, notice_version) SELECT 'org-a', 'x-' || i, 'Member ' || i, 'member' || i, now(), 1 FROM generate_series(1, 1000) i;
+      INSERT INTO learn_board_points SELECT 'org-a', 'x-' || i, '2026-12-22', 9 FROM generate_series(1, 1000) i`);
+    clock += 61_000;
+    expect(await board(asha.token)).toMatchObject({ open: true, pages: 40, me: { rank: null, pastEnd: true, points: 4 } });
   });
 
   it("keeps out one who said in a contest that they are under 18, before joining or after", async () => {
@@ -267,6 +296,10 @@ describe("the leaderboard", () => {
     expect((await board(asha.token)).me.points).toBe(0);
     await lanes.sweep();
     expect((await board(asha.token)).me.points).toBe(4);
+    // For one who just joined, from the first day the board shows: joining itself may have failed half way.
+    await solve(asha.id, (await store.addProblem(ORG, draft("mid", "medium"))).id, Date.parse("2026-12-10T06:00:00Z"));
+    await lanes.sweep();
+    expect((await board(asha.token, "?period=month")).me.points).toBe(11);
   });
 });
 
@@ -318,6 +351,16 @@ describe("a discussion", () => {
     for (const secret of ["Asha", "Rao", "asha-k", asha.id]) expect(all.payload).not.toContain(secret);
   });
 
+  it("takes a username off a post for its author, and never puts one on by a change", async () => {
+    await ok("PUT", asha.token, `${S}/profile`, { username: "asha-k", public: true });
+    const post = await say(asha.token, "My way", { asProfile: true });
+    expect(post.author.username).toBe("asha-k");
+    const change = (more: object) => ok("PATCH", asha.token, `${S}/discussion-posts/${post.id}`, { body: "My way", spoiler: false, ...more });
+    expect((await change({})).author.username).toBe("asha-k");
+    expect((await change({ unname: true })).author).toEqual({ name: "Learner 1", username: null, team: false });
+    expect((await change({ unname: false })).author.username).toBeNull();
+  });
+
   it("pages by newest or most liked, every thread once", async () => {
     await asOwner(`INSERT INTO practice_comments (org_id, id, problem_id, learner_id, author_name, body, created_at, like_count)
       SELECT 'org-a', 't-' || n, '${problem.id}', '${asha.id}', 'Learner', 'Thread ' || n, timestamptz '2026-12-01' + (n / 3) * interval '1 microsecond', n % 4 FROM generate_series(1, 47) n`);
@@ -334,6 +377,14 @@ describe("a discussion", () => {
       expect(seen).toHaveLength(47);
     }
     expect(await refused("GET", ravi.token, `${D()}?cursor=nonsense`)).toEqual([422, "invalid"]);
+  });
+
+  it("refuses a page mark that names no moment or no count", async () => {
+    const mark = (...parts: unknown[]) => `${D()}?cursor=${Buffer.from(JSON.stringify(parts)).toString("base64url")}`;
+    for (const url of [mark("2026-13-45 99:99:99", "a", 0), mark("2026-02-30 00:00:00", "a", 0), mark("0000-01-01 00:00:00", "a", 0), mark("2026-12-23 06:00:00", "a\u0000", 0), `${mark("2026-12-23 06:00:00", "a", 99999999999)}&sort=liked`, `${mark("2026-12-23 06:00:00", "a", -1)}&sort=liked`]) {
+      expect(await refused("GET", asha.token, url)).toEqual([422, "invalid"]);
+    }
+    expect((await call("GET", asha.token, mark("2026-12-23 06:00:00.123456", "a", 2147483647))).statusCode).toBe(200);
   });
 
   it("keeps a solution on the server until the reader solved the problem or failed it three times", async () => {
@@ -381,6 +432,8 @@ describe("a discussion", () => {
     const body = { body: "Take the answer mod 1000000007", spoiler: false, clientKey: "same-press-1" };
     const [one, two] = await Promise.all([ok("POST", asha.token, D(), body), ok("POST", asha.token, D(), body)]);
     expect(one.id).toBe(two.id);
+    // The first words stay, whatever comes with the same key: the page then changes the post itself.
+    expect(await ok("POST", asha.token, D(), { ...body, body: "Other words" })).toMatchObject({ id: one.id, body: body.body });
     expect(await trySay(asha.token, "Take the answer mod 1000000007")).toEqual([409, "same_again"]);
     later(5);
     for (let i = 0; i < 5; i++) await say(asha.token, `Question ${i}`);
@@ -456,7 +509,7 @@ describe("a discussion", () => {
       await report(zoya.token, post.id, "spam");
       expect(await seenBy(ravi.token)).toEqual([]);
       expect(await seenBy(asha.token)).toEqual([["held", "You are all wrong"]]);
-      expect(await ok("GET", mod, `${A}/discussion/summary`)).toMatchObject({ open: 1, held: 1, oldestAt: expect.any(String) });
+      expect(await ok("GET", mod, `${A}/discussion/summary`)).toMatchObject({ on: true, open: 1, held: 1, oldestAt: expect.any(String) });
       const queue = await ok("GET", mod, `${A}/discussion`);
       expect(queue.posts).toEqual([expect.objectContaining({ id: post.id, author: { learnerId: asha.id, name: "Asha Rao", team: false }, slug: "two-sum", state: "held" })]);
       expect(queue.posts[0].reports).toHaveLength(4);
@@ -529,6 +582,33 @@ describe("a discussion", () => {
         for (const [method, url] of urls) expect((await call(method, token, url)).statusCode, `${role} ${url}`).toBe(403);
         expect((await call("PUT", token, `${A}/comments/${post.id}`, { hidden: true })).statusCode).toBe(403);
       }
+      // What learners share elsewhere is a moderator's to decide too, each with its line in the audit log.
+      await ok("PUT", owner, `${A}/learn-config`, { config: { ...DEFAULT_LEARN_CONFIG, peerSolutions: "on" }, version: version++ });
+      const passed = await store.addSubmission(practiceLearner(ORG, asha.id), { problemId: problem.id, contestId: null, language: "cpp", answer: JSON.stringify({ kind: "code", language: "cpp", source: "int main(){}" }), status: "passed", passed: 1, total: 1, timeMs: 5, memoryKb: 900 }, new Date(clock));
+      await asOwner(`INSERT INTO prep_code_shares (org_id, id, learner_id, problem_id, language, source, submission_id, listed) VALUES ('org-a', 'share-0001-abcdefgh', '${asha.id}', '${problem.id}', 'cpp', 'int main(){}', '${passed.id}', true);
+        INSERT INTO prep_stories (org_id, id, learner_id, company, role, story, author_name) VALUES ('org-a', 'st-1', '${asha.id}', 'Acme', 'SDE', 'I practised daily for five months, and the rounds went as I had hoped.', 'Asha')`);
+      const viewer = await staffIn("v2@nit.test", "viewer", "Vi");
+      expect(await ok("GET", mod, `${A}/solutions/problems`)).toEqual({ problems: [{ id: problem.id, slug: "two-sum", title: "two-sum", listed: 1 }] });
+      expect((await ok("GET", mod, `${A}/solutions?problem=${problem.id}`)).solutions).toHaveLength(1);
+      expect((await ok("GET", mod, `${A}/experiences/flags`)).flagged).toEqual([]);
+      expect((await ok("GET", mod, `${A}/stories?status=pending`)).stories).toHaveLength(1);
+      const steps = [["PUT", `${A}/solutions/share-0001-abcdefgh`, { hidden: true, reason: "Copied from another site." }], ["POST", `${A}/stories/st-1/decision`, { status: "rejected" }]] as const;
+      for (const [method, url, body] of steps) {
+        expect((await call(method, viewer, url, body)).statusCode, url).toBe(403);
+        await ok(method, mod, url, body);
+      }
+      expect((await call("GET", viewer, `${A}/solutions/problems`)).statusCode).toBe(403);
+      expect((await call("POST", mod, `${A}/experiences/none/flags`, { keep: true })).statusCode).toBe(404);
+      // Publishing a write-up pays coins: that stays with those who write the site's content.
+      expect((await call("POST", mod, `${A}/experiences/none/decision`, { status: "published" })).statusCode).toBe(403);
+      await db.exec("RESET ROLE");
+      expect((await db.query<{ action: string }>(`SELECT action FROM audit_log WHERE action LIKE 'prep.solution%' OR action LIKE 'prep.story%' ORDER BY action`)).rows.map((r) => r.action)).toEqual(["prep.solution_hidden", "prep.story_rejected"]);
+      await db.exec("SET ROLE parikshaa_app");
+      // Without their second step they are told that, not that it is another role's.
+      await db.exec("RESET ROLE");
+      await addStaff(lanes.base.identity as never, ORG, "new@nit.test", "moderator", "New Mod");
+      await db.exec("SET ROLE parikshaa_app");
+      expect(await refused("GET", await signIn(app, "new@nit.test"), `${A}/stories`)).toEqual([403, "two_factor_required"]);
       // A moderator has nothing else of the site's.
       for (const url of [`${A}/problems`, `${A}/learners`, `${A}/learn-config`]) expect((await call("GET", mod, url)).statusCode, url).toBe(403);
     });

@@ -1,5 +1,5 @@
-import { randomBytes } from "node:crypto";
-import type { BoardMemberRow, BoardWork, OrgId, SocialSettings } from "@parikshaa/core";
+import { createHash, randomBytes } from "node:crypto";
+import { REVISION_GAP_DAYS, type BoardMemberRow, type BoardWork, type OrgId, type SocialSettings } from "@parikshaa/core";
 import { CODE_PROBLEM_SQL, learnScoped } from "./learn-catalog-store.js";
 import type { LearnerDataPart } from "./learner-data.js";
 import type { SqlExecutor } from "./sql.js";
@@ -25,6 +25,7 @@ export interface BoardMember {
   readonly nameChangedAt: string;
   readonly renameAsked: boolean;
   readonly joinedAt: string;
+  /** They left: `name` is then no name of theirs, and the row is kept for the hide or for the date of their last name. */
   readonly left: boolean;
   readonly hiddenReason: string | null;
 }
@@ -41,7 +42,8 @@ export interface BoardPlace {
 /** Most places worked out for a period; a rank past it is not shown. */
 export const BOARD_PLACES = 1000;
 
-export type JoinRefusal = "age_locked" | "name_taken" | "too_soon";
+/** `other_name`: they left within the days in which a name may not change, and this is not the name they had. */
+export type JoinRefusal = "age_locked" | "name_taken" | "too_soon" | "other_name";
 
 const iso = (at: string | Date): string => new Date(at).toISOString();
 const dayOf = (at: string | Date): string => (at instanceof Date ? at.toISOString() : String(at)).slice(0, 10);
@@ -50,6 +52,10 @@ const dayOf = (at: string | Date): string => (at instanceof Date ? at.toISOStrin
 const UNDER_18 = (org: string, l: string) => `EXISTS (SELECT 1 FROM contest_registrations r WHERE r.org_id = ${org} AND r.learner_id = ${l} AND NOT r.adult_declared)`;
 /** The one rule for who others may see on the board (`m` its row, `l` the account's): TP2-PLAN §8.3. */
 const SHOWN = `m.hidden_at IS NULL AND m.left_at IS NULL AND l.erased_at IS NULL AND NOT ${UNDER_18("m.org_id", "m.learner_id")}`;
+/** Whether a row someone left is still needed (`m` its row; `$days` the days in which a name may not change; `$now` the moment). */
+const STILL_HELD = (now: string, days: string) => `(m.hidden_at IS NOT NULL OR greatest(m.name_changed_at, m.rename_asked_at) > ${now}::timestamptz - ${days}::int * interval '1 day')`;
+/** The name of one who left, as their row keeps it: enough to tell it from another, and not a name anyone can read. */
+const leftKey = (orgId: string, learnerId: string, key: string): string => createHash("sha256").update(JSON.stringify(["board-name", orgId, learnerId, key]), "utf8").digest("hex");
 const FROM_MEMBERS = `learn_board_members m JOIN learners l ON l.id = m.learner_id AND l.org_id = m.org_id`;
 
 export class LearnSocialStore {
@@ -122,28 +128,39 @@ export class LearnSocialStore {
 
   /**
    * Joins the board, or changes the name on it. The name is checked already (core `boardNameProblem`). `too_soon`:
-   * the name changed within `renameDays` and no moderator asked for another. A moderator's hide stays as it was.
+   * the name changed within `renameDays` and no moderator asked for another; `other_name`: the same for one who left
+   * and comes back. A moderator's hide stays as it was, and one who is hidden may come back under a better name.
    */
   async join(orgId: OrgId, learnerId: string, name: string, key: string, noticeVersion: number, now: Date, renameDays: number): Promise<JoinRefusal | "joined" | "renamed" | "same"> {
     try {
       return await this.#staff(orgId, async (tx) => {
         await tx.query(`SELECT 1 FROM learners WHERE org_id = $1 AND id = $2 FOR NO KEY UPDATE`, [orgId, learnerId]);
         if ((await tx.query<{ yes: boolean }>(`SELECT ${UNDER_18("$1", "$2")} AS yes`, [orgId, learnerId]))[0]!.yes) return "age_locked";
-        const [was] = await tx.query<{ name: string; name_changed_at: string | Date; rename_asked_at: string | Date | null; left_at: string | Date | null }>(
-          `SELECT name, name_changed_at, rename_asked_at, left_at FROM learn_board_members WHERE org_id = $1 AND learner_id = $2 FOR UPDATE`,
+        const [was] = await tx.query<{ name: string; name_changed_at: string | Date; rename_asked_at: string | Date | null; left_at: string | Date | null; left_key: string | null; hidden: boolean }>(
+          `SELECT name, name_changed_at, rename_asked_at, left_at, left_key, hidden_at IS NOT NULL AS hidden FROM learn_board_members WHERE org_id = $1 AND learner_id = $2 FOR UPDATE`,
           [orgId, learnerId],
         );
+        const soon = was !== undefined && was.rename_asked_at === null && now.getTime() - Date.parse(iso(was.name_changed_at)) < renameDays * 86_400_000;
         if (was === undefined || was.left_at !== null) {
+          // The name they had, from what is kept of it: then its date, and a moderator's wish for another, stay as they were.
+          const same = was !== undefined && was.left_key === leftKey(orgId, learnerId, key);
+          if (soon && !same && !was!.hidden) return "other_name";
+          if (same && (await tx.query(`SELECT 1 FROM learn_board_members WHERE org_id = $1 AND name_key = $2 AND learner_id <> $3`, [orgId, key, learnerId])).length > 0) {
+            // Someone took it since: they are not held to a name they cannot have.
+            await tx.query(`DELETE FROM learn_board_members WHERE org_id = $1 AND learner_id = $2 AND hidden_at IS NULL`, [orgId, learnerId]);
+            return "name_taken";
+          }
           await tx.query(
-            `INSERT INTO learn_board_members (org_id, learner_id, name, name_key, name_changed_at, adult_at, notice_version, joined_at) VALUES ($1, $2, $3, $4, $5, $5, $6, $5)
-             ON CONFLICT (org_id, learner_id) DO UPDATE SET name = EXCLUDED.name, name_key = EXCLUDED.name_key, name_changed_at = EXCLUDED.name_changed_at, rename_asked_at = NULL,
-               adult_at = EXCLUDED.adult_at, notice_version = EXCLUDED.notice_version, joined_at = EXCLUDED.joined_at, left_at = NULL`,
-            [orgId, learnerId, name, key, now.toISOString(), noticeVersion],
+            `INSERT INTO learn_board_members AS m (org_id, learner_id, name, name_key, name_changed_at, adult_at, notice_version, joined_at) VALUES ($1, $2, $3, $4, $5, $5, $6, $5)
+             ON CONFLICT (org_id, learner_id) DO UPDATE SET name = EXCLUDED.name, name_key = EXCLUDED.name_key,
+               name_changed_at = CASE WHEN $7 THEN m.name_changed_at ELSE EXCLUDED.name_changed_at END, rename_asked_at = CASE WHEN $7 THEN m.rename_asked_at END,
+               adult_at = EXCLUDED.adult_at, notice_version = EXCLUDED.notice_version, joined_at = EXCLUDED.joined_at, left_at = NULL, left_key = NULL`,
+            [orgId, learnerId, name, key, now.toISOString(), noticeVersion, same],
           );
           return "joined";
         }
         if (was.name === name) return "same";
-        if (was.rename_asked_at === null && now.getTime() - Date.parse(iso(was.name_changed_at)) < renameDays * 86_400_000) return "too_soon";
+        if (soon) return "too_soon";
         await tx.query(`UPDATE learn_board_members SET name = $3, name_key = $4, name_changed_at = $5, rename_asked_at = NULL WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId, name, key, now.toISOString()]);
         return "renamed";
       });
@@ -153,71 +170,85 @@ export class LearnSocialStore {
     }
   }
 
-  /** Off the board: the row and its points go at once. One a moderator hid keeps its row, without name or points, or joining again would undo the hide. */
-  leave(orgId: OrgId, learnerId: string): Promise<void> {
+  /**
+   * Off the board: the name and the points go at once. The row goes too, unless joining again would undo a
+   * moderator's hide or get around `renameDays`: then it stays without either, `tidy` deletes it when neither needs it.
+   */
+  leave(orgId: OrgId, learnerId: string, now: Date, renameDays: number): Promise<void> {
     return this.#staff(orgId, async (tx) => {
       await tx.query(`SELECT 1 FROM learners WHERE org_id = $1 AND id = $2 FOR NO KEY UPDATE`, [orgId, learnerId]);
-      await tx.query(`DELETE FROM learn_board_members WHERE org_id = $1 AND learner_id = $2 AND hidden_at IS NULL`, [orgId, learnerId]);
+      await tx.query(`DELETE FROM learn_board_members m WHERE m.org_id = $1 AND m.learner_id = $2 AND NOT ${STILL_HELD("$3", "$4")}`, [orgId, learnerId, now.toISOString(), renameDays]);
       await tx.query(`DELETE FROM learn_board_points WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
-      await tx.query(`UPDATE learn_board_members SET name = 'Learner', name_key = learner_id, left_at = coalesce(left_at, now()), rename_asked_at = NULL WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
+      const [kept] = await tx.query<{ name_key: string }>(`SELECT name_key FROM learn_board_members WHERE org_id = $1 AND learner_id = $2 AND left_at IS NULL FOR UPDATE`, [orgId, learnerId]);
+      if (kept !== undefined) {
+        await tx.query(`UPDATE learn_board_members SET name = 'Learner', name_key = learner_id, left_at = $3, left_key = $4 WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId, now.toISOString(), leftKey(orgId, learnerId, kept.name_key)]);
+      }
     });
   }
 
   /**
-   * What a learner did that may give points from `from` to `to` (days in India): every accepted answer to each problem
-   * they had accepted in those days, the lessons they finished in them, and the problems of those days.
+   * Works out a member's points of each day from `from` to `to` again and keeps them: `points` gives the days with any.
+   * The member's row is locked before their work is read, so of two steps at once the later one reads all the earlier
+   * one saw, and no older total is written over a newer one. Nothing for one who is not on the board.
    */
-  work(orgId: OrgId, learnerId: string, from: string, to: string): Promise<BoardWork> {
+  workOut(orgId: OrgId, learnerId: string, from: string, to: string, points: (work: BoardWork) => ReadonlyMap<string, number>): Promise<void> {
     return this.#staff(orgId, async (tx) => {
-      const since = `($3::date::timestamp AT TIME ZONE 'Asia/Kolkata')`;
-      const until = `(($4::date + 1)::timestamp AT TIME ZONE 'Asia/Kolkata')`;
-      const passed = await tx.query<{ problem_id: string; at: (string | Date)[] }>(
-        `SELECT s.problem_id, array_agg(s.created_at ORDER BY s.created_at) AS at
-           FROM practice_submissions s
-          WHERE s.org_id = $1 AND s.learner_id = $2 AND s.status = 'passed' AND s.created_at < ${until}
-            AND s.problem_id IN (SELECT x.problem_id FROM practice_submissions x
-                                  WHERE x.org_id = $1 AND x.learner_id = $2 AND x.status = 'passed' AND x.created_at >= ${since} AND x.created_at < ${until})
-          GROUP BY s.problem_id`,
-        [orgId, learnerId, from, to],
-      );
-      const problems = new Map(
-        passed.length === 0
-          ? []
-          : (
-              await tx.query<{ id: string; difficulty: "easy" | "medium" | "hard"; code: boolean }>(`SELECT p.id, p.difficulty, ${CODE_PROBLEM_SQL("p")} AS code FROM practice_problems p WHERE p.org_id = $1 AND p.id = ANY($2::text[])`, [
-                orgId,
-                passed.map((p) => p.problem_id),
-              ])
-            ).map((p) => [p.id, p]),
-      );
-      const lessons = await tx.query<{ done_at: string | Date }>(`SELECT done_at FROM prep_lessons_done WHERE org_id = $1 AND learner_id = $2 AND done_at >= ${since} AND done_at < ${until}`, [orgId, learnerId, from, to]);
-      const potd = await tx.query<{ day: string | Date; problem_id: string }>(`SELECT day::text AS day, problem_id FROM prep_potd WHERE org_id = $1 AND day BETWEEN $2::date AND $3::date`, [orgId, from, to]);
-      return {
-        solves: passed.flatMap((p) => {
-          const about = problems.get(p.problem_id);
-          return about === undefined ? [] : [{ problemId: p.problem_id, difficulty: about.difficulty, code: about.code, passedAt: p.at.map(iso) }];
-        }),
-        lessons: lessons.map((l) => iso(l.done_at)),
-        potd: Object.fromEntries(potd.map((p) => [dayOf(p.day), p.problem_id])),
-      };
+      const on = await tx.query(`SELECT 1 FROM learn_board_members WHERE org_id = $1 AND learner_id = $2 AND left_at IS NULL FOR UPDATE`, [orgId, learnerId]);
+      if (on.length > 0) await this.#setPoints(tx, orgId, learnerId, from, to, points(await this.#work(tx, orgId, learnerId, from, to)));
     });
   }
 
-  /** Puts a member's points of each day from `from` to `to` as worked out: `points` has the days with any. Nothing for one who is not on the board. */
-  setPoints(orgId: OrgId, learnerId: string, from: string, to: string, points: ReadonlyMap<string, number>): Promise<void> {
-    return this.#staff(orgId, async (tx) => {
-      const on = await tx.query(`SELECT 1 FROM learn_board_members WHERE org_id = $1 AND learner_id = $2 AND left_at IS NULL FOR UPDATE`, [orgId, learnerId]);
-      if (on.length === 0) return;
-      const days = [...points.keys()];
-      await tx.query(`DELETE FROM learn_board_points WHERE org_id = $1 AND learner_id = $2 AND day BETWEEN $3::date AND $4::date AND NOT (day = ANY($5::date[]))`, [orgId, learnerId, from, to, days]);
-      if (days.length > 0) {
-        await tx.query(
-          `INSERT INTO learn_board_points (org_id, learner_id, day, points) SELECT $1, $2, d, p FROM unnest($3::date[], $4::smallint[]) AS x(d, p)
-           ON CONFLICT (org_id, learner_id, day) DO UPDATE SET points = EXCLUDED.points`,
-          [orgId, learnerId, days, [...points.values()]],
-        );
-      }
-    });
+  /**
+   * What a learner did that may give points from `from` to `to` (days in India): their accepted answers to each problem
+   * they had accepted in those days, the lessons they finished in them, and the problems of those days. An answer less
+   * than a week after the one before it gives nothing (core `boardPoints`) and stays in the database, however many there are.
+   */
+  async #work(tx: SqlExecutor, orgId: OrgId, learnerId: string, from: string, to: string): Promise<BoardWork> {
+    const since = `($3::date::timestamp AT TIME ZONE 'Asia/Kolkata')`;
+    const until = `(($4::date + 1)::timestamp AT TIME ZONE 'Asia/Kolkata')`;
+    const passed = await tx.query<{ problem_id: string; at: (string | Date)[] }>(
+      `SELECT a.problem_id, array_agg(a.created_at ORDER BY a.created_at) AS at
+         FROM (SELECT s.problem_id, s.created_at, lag(s.created_at) OVER (PARTITION BY s.problem_id ORDER BY s.created_at) AS before
+                 FROM practice_submissions s
+                WHERE s.org_id = $1 AND s.learner_id = $2 AND s.status = 'passed' AND s.created_at < ${until}
+                  AND s.problem_id IN (SELECT x.problem_id FROM practice_submissions x
+                                        WHERE x.org_id = $1 AND x.learner_id = $2 AND x.status = 'passed' AND x.created_at >= ${since} AND x.created_at < ${until})) a
+        WHERE a.before IS NULL OR a.created_at - a.before >= $5::int * interval '1 day'
+        GROUP BY a.problem_id`,
+      [orgId, learnerId, from, to, REVISION_GAP_DAYS],
+    );
+    const problems = new Map(
+      passed.length === 0
+        ? []
+        : (
+            await tx.query<{ id: string; difficulty: "easy" | "medium" | "hard"; code: boolean }>(`SELECT p.id, p.difficulty, ${CODE_PROBLEM_SQL("p")} AS code FROM practice_problems p WHERE p.org_id = $1 AND p.id = ANY($2::text[])`, [
+              orgId,
+              passed.map((p) => p.problem_id),
+            ])
+          ).map((p) => [p.id, p]),
+    );
+    const lessons = await tx.query<{ done_at: string | Date }>(`SELECT done_at FROM prep_lessons_done WHERE org_id = $1 AND learner_id = $2 AND done_at >= ${since} AND done_at < ${until}`, [orgId, learnerId, from, to]);
+    const potd = await tx.query<{ day: string | Date; problem_id: string }>(`SELECT day::text AS day, problem_id FROM prep_potd WHERE org_id = $1 AND day BETWEEN $2::date AND $3::date`, [orgId, from, to]);
+    return {
+      solves: passed.flatMap((p) => {
+        const about = problems.get(p.problem_id);
+        return about === undefined ? [] : [{ problemId: p.problem_id, difficulty: about.difficulty, code: about.code, passedAt: p.at.map(iso) }];
+      }),
+      lessons: lessons.map((l) => iso(l.done_at)),
+      potd: Object.fromEntries(potd.map((p) => [dayOf(p.day), p.problem_id])),
+    };
+  }
+
+  async #setPoints(tx: SqlExecutor, orgId: OrgId, learnerId: string, from: string, to: string, points: ReadonlyMap<string, number>): Promise<void> {
+    const days = [...points.keys()];
+    await tx.query(`DELETE FROM learn_board_points WHERE org_id = $1 AND learner_id = $2 AND day BETWEEN $3::date AND $4::date AND NOT (day = ANY($5::date[]))`, [orgId, learnerId, from, to, days]);
+    if (days.length > 0) {
+      await tx.query(
+        `INSERT INTO learn_board_points (org_id, learner_id, day, points) SELECT $1, $2, d, p FROM unnest($3::date[], $4::smallint[]) AS x(d, p)
+         ON CONFLICT (org_id, learner_id, day) DO UPDATE SET points = EXCLUDED.points`,
+        [orgId, learnerId, days, [...points.values()]],
+      );
+    }
   }
 
   /** A period's places, best first, and how many members others may see at all. Every condition of who appears is here. */
@@ -256,7 +287,7 @@ export class LearnSocialStore {
                 ${UNDER_18("m.org_id", "m.learner_id")} AS under,
                 (SELECT coalesce(sum(points), 0)::int FROM learn_board_points p WHERE p.org_id = m.org_id AND p.learner_id = m.learner_id AND p.day BETWEEN $4::date AND $5::date) AS points
            FROM ${FROM_MEMBERS}
-          WHERE m.org_id = $1 AND l.erased_at IS NULL AND ($2::text IS NULL OR strpos(lower(m.name), lower($2)) > 0 OR strpos(lower(l.name), lower($2)) > 0) AND ($3::text IS NULL OR m.name_key > $3)
+          WHERE m.org_id = $1 AND l.erased_at IS NULL AND (m.left_at IS NULL OR m.hidden_at IS NOT NULL) AND ($2::text IS NULL OR strpos(lower(m.name), lower($2)) > 0 OR strpos(lower(l.name), lower($2)) > 0) AND ($3::text IS NULL OR m.name_key > $3)
           ORDER BY m.name_key LIMIT $6`,
         [orgId, options.q ?? null, options.after ?? null, options.from, options.to, options.limit + 1],
       );
@@ -285,9 +316,7 @@ export class LearnSocialStore {
         const rows = await tx.query(`UPDATE learn_board_members SET hidden_at = now(), hidden_by = $3, hidden_reason = $4 WHERE org_id = $1 AND learner_id = $2 RETURNING learner_id`, [orgId, learnerId, hide.by, hide.reason]);
         return rows.length > 0;
       }
-      // One who had left: nothing keeps their row once the hide is lifted.
-      const gone = await tx.query(`DELETE FROM learn_board_members WHERE org_id = $1 AND learner_id = $2 AND left_at IS NOT NULL RETURNING learner_id`, [orgId, learnerId]);
-      if (gone.length > 0) return true;
+      // The row of one who had left goes with the next `tidy`, unless their name's days still run.
       const rows = await tx.query(`UPDATE learn_board_members SET hidden_at = NULL, hidden_by = NULL, hidden_reason = NULL WHERE org_id = $1 AND learner_id = $2 RETURNING learner_id`, [orgId, learnerId]);
       return rows.length > 0;
     });
@@ -300,24 +329,28 @@ export class LearnSocialStore {
 
   // --- the hourly sweep --------------------------------------------------------------------------------------------
 
-  /** Members with an accepted answer or a finished lesson since a moment, for the sweep to work out again (what a failed step missed). */
-  activeMembers(orgId: OrgId, since: Date, limit: number): Promise<readonly string[]> {
+  /**
+   * Members with an accepted answer or a finished lesson since a moment, or who joined since it (`joined`), for the
+   * sweep to work out again: what a failed step or join missed. By id, `limit` at a time, from after `after` on.
+   */
+  activeMembers(orgId: OrgId, since: Date, after: string | null, limit: number): Promise<readonly { readonly learnerId: string; readonly joined: boolean }[]> {
     return this.#staff(orgId, async (tx) =>
       (
-        await tx.query<{ learner_id: string }>(
-          `SELECT m.learner_id FROM learn_board_members m WHERE m.org_id = $1 AND m.left_at IS NULL
-              AND (EXISTS (SELECT 1 FROM practice_submissions s WHERE s.org_id = $1 AND s.learner_id = m.learner_id AND s.created_at >= $2 AND s.status = 'passed')
+        await tx.query<{ learner_id: string; joined: boolean }>(
+          `SELECT m.learner_id, m.joined_at >= $2 AS joined FROM learn_board_members m WHERE m.org_id = $1 AND m.left_at IS NULL AND ($3::text IS NULL OR m.learner_id > $3)
+              AND (m.joined_at >= $2 OR EXISTS (SELECT 1 FROM practice_submissions s WHERE s.org_id = $1 AND s.learner_id = m.learner_id AND s.created_at >= $2 AND s.status = 'passed')
                 OR EXISTS (SELECT 1 FROM prep_lessons_done d WHERE d.org_id = $1 AND d.learner_id = m.learner_id AND d.done_at >= $2))
-            ORDER BY m.learner_id LIMIT $3`,
-          [orgId, since.toISOString(), limit],
+            ORDER BY m.learner_id LIMIT $4`,
+          [orgId, since.toISOString(), after, limit],
         )
-      ).map((r) => r.learner_id),
+      ).map((r) => ({ learnerId: r.learner_id, joined: r.joined })),
     );
   }
 
-  /** Deletes points of days before `day`, which no period shows any more; and what an account erased by an older server left here. */
-  async tidy(orgId: OrgId, day: string): Promise<void> {
+  /** Deletes points of days before `day`, which no period shows any more; rows of those who left that nothing needs now; and what an account erased by an older server left here. */
+  async tidy(orgId: OrgId, day: string, now: Date, renameDays: number): Promise<void> {
     await this.#staff(orgId, async (tx) => {
+      await tx.query(`DELETE FROM learn_board_members m WHERE m.org_id = $1 AND m.left_at IS NOT NULL AND NOT ${STILL_HELD("$2", "$3")}`, [orgId, now.toISOString(), renameDays]);
       await tx.query(`DELETE FROM learn_board_points WHERE org_id = $1 AND day < $2::date`, [orgId, day]);
       const left = await tx.query<{ id: string }>(
         `SELECT l.id FROM learners l WHERE l.org_id = $1 AND l.erased_at IS NOT NULL
@@ -365,7 +398,7 @@ export const LEARN_SOCIAL_DATA: LearnerDataPart = {
   },
   read: async (tx, orgId, learnerId) => {
     const at = [orgId, learnerId];
-    const board = await tx.query<{ name: string; joined_at: string | Date }>(`SELECT name, joined_at FROM learn_board_members WHERE org_id = $1 AND learner_id = $2 AND left_at IS NULL`, at);
+    const board = await tx.query<{ name: string; joined_at: string | Date; left_at: string | Date | null; name_changed_at: string | Date }>(`SELECT name, joined_at, left_at, name_changed_at FROM learn_board_members WHERE org_id = $1 AND learner_id = $2`, at);
     const points = await tx.query<{ day: string; points: number }>(`SELECT day::text AS day, points FROM learn_board_points WHERE org_id = $1 AND learner_id = $2 ORDER BY day`, at);
     const posts = await tx.query<{ problem: string | null; lesson: string | null; body: string; created_at: string | Date; edited_at: string | Date | null; hidden_reason: string | null }>(
       `SELECT p.slug AS problem, l.slug AS lesson, c.body, c.created_at, c.edited_at, c.hidden_reason FROM practice_comments c
@@ -377,7 +410,12 @@ export const LEARN_SOCIAL_DATA: LearnerDataPart = {
     const mutes = await tx.query<{ reason: string; starts_at: string | Date; ends_at: string | Date }>(`SELECT reason, starts_at, ends_at FROM learn_mutes WHERE org_id = $1 AND learner_id = $2 ORDER BY starts_at`, at);
     if (board.length + points.length + posts.length + reports.length + mutes.length === 0) return null;
     return {
-      leaderboard: board[0] === undefined ? null : { name: board[0].name, joinedAt: iso(board[0].joined_at), points },
+      leaderboard:
+        board[0] === undefined
+          ? null
+          : board[0].left_at !== null
+            ? { leftAt: iso(board[0].left_at), nameChosenAt: iso(board[0].name_changed_at) }
+            : { name: board[0].name, joinedAt: iso(board[0].joined_at), points },
       posts: posts.map((p) => ({ on: p.problem ?? p.lesson, body: p.body, at: iso(p.created_at), editedAt: p.edited_at === null ? null : iso(p.edited_at), hiddenBecause: p.hidden_reason })),
       reports: reports.map((r) => ({ reason: r.reason, note: r.note, at: iso(r.created_at) })),
       mutes: mutes.map((m) => ({ reason: m.reason, from: iso(m.starts_at), until: iso(m.ends_at) })),

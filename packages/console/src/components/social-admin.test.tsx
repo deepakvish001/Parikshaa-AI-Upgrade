@@ -9,6 +9,7 @@ import type { Allowed } from "./content-kit.tsx";
 import type { LaneTabProps } from "./lane-tabs.tsx";
 import { LeaderboardAdmin } from "./LeaderboardAdmin.tsx";
 import { Moderation } from "./Moderation.tsx";
+import { ReportsWaiting } from "./ReportsWaiting.tsx";
 
 /** The leaderboard's and the moderators' pages (TP2-PLAN §12.5, §12.7) against a stub of the console's client. axe as in PeerSolutions.test.tsx. */
 
@@ -21,7 +22,7 @@ async function violations(container: Element): Promise<string[]> {
   return result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 
-const SETTINGS = { minMembers: 10, readOnly: false, houseRules: "Be kind.", version: 2, updatedBy: "Mo", updatedAt: "2026-12-20T00:00:00Z", leaderboardOn: true, discussionOn: false, site: "nit" };
+const SETTINGS = { minMembers: 10, readOnly: false, houseRules: "Be kind.", version: 2, updatedBy: "Mo", updatedAt: "2026-12-20T00:00:00Z", leaderboardOn: true, achievementsOn: true, discussionOn: false, site: "nit" };
 const member = (learnerId: string, name: string, change: Partial<BoardMemberRow> = {}): BoardMemberRow => ({ learnerId, name, learner: "Asha Rao", points: 41, joinedAt: "2026-12-10T10:00:00.000Z", state: "shown", hiddenBy: null, hiddenReason: null, renameAsked: false, ...change });
 const POST: ModeratedPost = {
   id: "p1", kind: "problem", slug: "two-sum", title: "Two sum", threadId: "p1", isReply: false, author: { learnerId: "l1", name: "Asha Rao", team: false }, body: "<b>Call</b> me **now**", state: "held", spoiler: false,
@@ -35,7 +36,7 @@ function stub(routes: Record<string, Answer>) {
   const sent: { readonly call: string; readonly body: unknown }[] = [];
   const all: Record<string, Answer> = {
     "GET /practice-admin/social/settings": () => SETTINGS,
-    "GET /practice-admin/discussion/summary": () => ({ open: 1, held: 1, oldestAt: "2026-12-21T10:00:00.000Z" }),
+    "GET /practice-admin/discussion/summary": () => ({ on: true, open: 1, held: 1, oldestAt: "2026-12-21T10:00:00.000Z" }),
     "GET /practice-admin/discussion": (_, url) => ({ posts: url.searchParams.get("view") === "all" ? [] : [POST], next: null }),
     "GET /practice-admin/discussion/posts/p1": () => ({ post: POST, thread: [POST, { ...POST, id: "p2", isReply: true, body: "A reply", state: "up", reports: [] }], mutes: [] }),
     "GET /practice-admin/discussion/mutes": () => ({ mutes: [{ id: "m1", learnerId: "l1", name: "Asha Rao", reason: "Rude replies, again.", startsAt: "2026-12-20T00:00:00Z", endsAt: "2026-12-27T00:00:00Z", by: "Mo" }] }),
@@ -72,7 +73,68 @@ describe("who opens the moderators' pages", () => {
   });
 });
 
+describe("Home's line for a moderator", () => {
+  const line = (answer: object, onOpen = vi.fn()) => {
+    const { client, request } = stub({ "GET /practice-admin/discussion/summary": () => answer });
+    return { onOpen, request, ...render(<QueryClientProvider client={new QueryClient()}><ReportsWaiting client={client} onOpen={onOpen} /></QueryClientProvider>) };
+  };
+  it("says how many reported posts wait and since when, and opens them", async () => {
+    const { container, onOpen } = line({ on: true, open: 3, held: 1, oldestAt: new Date(Date.now() - 2 * 86_400_000).toISOString() });
+    expect(await screen.findByText("3 reported posts are waiting")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/oldest was reported .*2 days/);
+    expect(await violations(container)).toEqual([]);
+    await userEvent.click(screen.getByRole("button", { name: "Open Moderation" }));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+  it.each([["none wait", { on: true, open: 0, held: 0, oldestAt: null }], ["the discussion is off", { on: false, open: 2, held: 0, oldestAt: "2026-12-21T10:00:00.000Z" }]])("says nothing while %s", async (_, answer) => {
+    const { container, request } = line(answer);
+    await waitFor(() => expect(request).toHaveBeenCalled());
+    await waitFor(() => expect(container).toBeEmptyDOMElement());
+  });
+});
+
+describe("what else learners share", () => {
+  it("is on the Moderation page: reported write-ups, stories and peer solutions, from the problems that have them", async () => {
+    const { client, sent } = stub({
+      "GET /practice-admin/solutions/problems": () => ({ problems: [{ id: "p-1", slug: "two-sum", title: "Two sum", listed: 1 }] }),
+      "GET /practice-admin/solutions": () => ({ solutions: [{ id: "sh-1", problem: "two-sum", learner: "Asha Rao", language: "cpp", source: "int main(){}", createdAt: "2026-12-10T10:00:00.000Z", hiddenAt: null, hiddenBy: null }] }),
+    });
+    const decideStory = vi.fn(async () => undefined);
+    Object.assign(client, { flaggedExperiences: async () => [], stories: async () => [{ id: "st-1", company: "Acme", role: "SDE", authorName: "Asha", story: "It went well.", status: "pending" }], decideStory });
+    const { container } = show(Moderation, client);
+    await userEvent.click(await screen.findByRole("tab", { name: "Interview write-ups" }));
+    expect(await screen.findByText("No write-up is reported.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab", { name: "Success stories" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Don't publish" }));
+    await waitFor(() => expect(decideStory).toHaveBeenCalledWith("st-1", "rejected"));
+    await userEvent.click(screen.getByRole("tab", { name: "Peer solutions" }));
+    await userEvent.click(await screen.findByRole("button", { name: /Two sum/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "Hide: Asha Rao's solution" }));
+    expect(await violations(container)).toEqual([]);
+    const dialog = screen.getByRole("dialog", { name: "Hide this solution" });
+    await userEvent.type(within(dialog).getByLabelText("Reason"), "Copied from another site.");
+    await userEvent.click(within(dialog).getByRole("button", { name: /Hide/ }));
+    await waitFor(() => expect(sent).toEqual([{ call: "PUT /practice-admin/solutions/sh-1", body: { hidden: true, reason: "Copied from another site." } }]));
+  });
+
+  it("says when peer solutions are off, or cannot be read", async () => {
+    const { client } = stub({
+      "GET /practice-admin/solutions/problems": () => {
+        throw new ConsoleError(403, "off", [], "Peer solutions are not open on this site");
+      },
+    });
+    show(Moderation, client);
+    await userEvent.click(await screen.findByRole("tab", { name: "Peer solutions" }));
+    expect(await screen.findByText(/Peer solutions are off in Learn settings/)).toBeInTheDocument();
+  });
+});
+
 describe("LeaderboardAdmin", () => {
+  it("says that learners cannot open it while the Achievements page is off", async () => {
+    show(LeaderboardAdmin, stub({ "GET /practice-admin/social/settings": () => ({ ...SETTINGS, achievementsOn: false }) }).client);
+    expect(await screen.findByText(/Learners cannot open it yet: the Achievements page is off/)).toBeInTheDocument();
+  });
+
   it("lists members by both names, finds one, and hides, shows and asks for a name", async () => {
     const { client, sent, request } = stub({});
     const { container } = show(LeaderboardAdmin, client);

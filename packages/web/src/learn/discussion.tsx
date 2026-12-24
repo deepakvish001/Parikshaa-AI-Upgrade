@@ -141,6 +141,7 @@ function Talk({ kind, slug, level }: { readonly kind: PostTarget; readonly slug:
               onChange={setSort}
             />
           </div>
+          {threads.some((t) => NUMBERED.test(t.author.name)) ? <p className="ln-faint">Names start again in each thread: Learner 1 is whoever started it.</p> : null}
           <ol className="lb-threads">
             {threads.map((t) => (
               <li key={t.id}>
@@ -236,7 +237,7 @@ function ThreadView({ thread, about, whole = false, anchor = "post" }: { readonl
     button.current?.focus();
   };
   return (
-    <article className="lb-thread" aria-label={`Thread by ${thread.author.name}`}>
+    <article className="lb-thread" aria-label={threadLabel(thread)}>
       <PostView post={thread} about={about} onReply={reply} replyRef={button} anchor={anchor} />
       {replies.length + more === 0 && !replying ? null : (
         <div className="lb-replies">
@@ -282,8 +283,16 @@ function ThreadView({ thread, about, whole = false, anchor = "post" }: { readonl
   );
 }
 
+/** A private person's name in a thread, which is theirs in that thread alone. */
+const NUMBERED = /^Learner (\d+)$/;
+/** Told apart by its first words: the Learner 1 of one thread is not the next one's. */
+const threadLabel = (t: Thread): string => {
+  if (t.state === "deleted" || t.state === "gone") return "A thread whose first post is not here";
+  const words = (t.body ?? "").replace(/[`*_#>[\]]/g, "").replace(/\s+/g, " ").trim();
+  return `Thread by ${t.author.name}: ${words === "" ? "a solution" : words.length > 60 ? `${words.slice(0, 60).trimEnd()}…` : words}`;
+};
 const initials = (post: Post) => {
-  const n = /^Learner (\d+)$/.exec(post.author.name)?.[1];
+  const n = NUMBERED.exec(post.author.name)?.[1];
   return n === undefined ? [...post.author.name][0]!.toUpperCase() : `L${n}`;
 };
 
@@ -537,6 +546,8 @@ function Composer({
   const [preview, setPreview] = useState(false);
   // One press, one post: the same key until it is posted, so a second try after a lost answer finds the first.
   const press = useRef(newKey());
+  // What went out under that key before an answer was lost: the site may have kept it, and not what is typed now.
+  const sent = useRef<string | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     if (focus) box.current?.focus();
@@ -547,12 +558,19 @@ function Composer({
     if (edit === undefined) keepDraft(key, next);
   };
   const send = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       const api = new SocialApi(client);
-      return edit === undefined ? api.post(about.kind, about.slug, { body: text, spoiler, parentId, clientKey: press.current, asProfile: named }) : api.edit(edit.id, { body: text, spoiler });
+      if (edit !== undefined) return api.edit(edit.id, { body: text, spoiler });
+      const now = JSON.stringify([text, spoiler, named]);
+      const changed = sent.current !== null && sent.current !== now;
+      sent.current ??= now;
+      const post = await api.post(about.kind, about.slug, { body: text, spoiler, parentId, clientKey: press.current, asProfile: named });
+      const unname = !named && post.author.username !== null;
+      return changed && (post.body !== text.trim() || post.spoiler !== spoiler || unname) ? api.edit(post.id, { body: text, spoiler, unname }) : post;
     },
     onSuccess: async (post) => {
       press.current = newKey();
+      sent.current = null;
       type("");
       setChosen(null);
       setPreview(false);

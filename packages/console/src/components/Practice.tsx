@@ -96,11 +96,14 @@ export function PracticePanel({
   client,
   can,
   group,
+  at,
   onProctoredContests,
 }: {
   client: ConsoleClient;
   can: PracticeCan;
   group?: LearnGroup;
+  /** The tab to open on, when this person may see it. */
+  at?: Tab;
   onProctoredContests?: () => void;
 }) {
   const allowed: PracticeTabCan = {
@@ -126,7 +129,7 @@ export function PracticePanel({
     group === undefined
       ? ALL.filter((name) => tabAllowed(name, allowed) && tabShown(name, shown)).map((name): readonly [Tab, string] => [name, LABEL.get(name)!])
       : groupTabs(group, allowed, shown);
-  const [tab, setTab] = useState<Tab>(tabs[0]?.[0] ?? "site");
+  const [tab, setTab] = useState<Tab>((tabs.find(([name]) => name === at) ?? tabs[0])?.[0] ?? "site");
   const [content, setContent] = useState<ContentAt>(null);
   return (
     <>
