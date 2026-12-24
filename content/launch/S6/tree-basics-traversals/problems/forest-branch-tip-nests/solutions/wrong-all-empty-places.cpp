@@ -22,10 +22,10 @@ TreeNode* build(const vector<int>& a) {
     }
     return root;
 }
-void walk(TreeNode* node, vector<int>& tips) {
+void walk(TreeNode* node, int& tips) {
     if (!node) return;
     if (!node->left || !node->right) {
-        tips.push_back(node->val);  // viz: take
+        tips++;  // viz: take
     }
     walk(node->left, tips);
     walk(node->right, tips);
@@ -33,9 +33,9 @@ void walk(TreeNode* node, vector<int>& tips) {
 
 // Return the number of branch tips.
 int countTips(TreeNode* root) {
-    vector<int> tips;
+    int tips = 0;
     walk(root, tips);
-    return tips.size();
+    return tips;
 }
 
 int main() {

@@ -27,19 +27,19 @@ def build(a):
 
 def count_tips(root):
     # Return the number of branch tips.
-    tips = []
+    tips = 0
 
     def walk(node):
+        nonlocal tips
         if node is None:
             return
-        v = node.val
         if node.left is None or node.right is None:
-            tips.append(v)  # viz: take
+            tips += 1  # viz: take
         walk(node.left)
         walk(node.right)
 
     walk(root)
-    return len(tips)
+    return tips
 
 
 def main():

@@ -23,20 +23,21 @@ public class Main {
         }
         return root;
     }
-    static void walk(TreeNode node, List<Integer> tips) {
+    static int tips = 0;
+
+    static void walk(TreeNode node) {
         if (node == null) return;
         if (node.left == null && node.right == null) {
-            tips.add(node.val);  // viz: take
+            tips++;  // viz: take
         }
-        walk(node.left, tips);
-        walk(node.right, tips);
+        walk(node.left);
+        walk(node.right);
     }
 
     // Return the number of branch tips.
     static int countTips(TreeNode root) {
-        List<Integer> tips = new ArrayList<>();
-        walk(root, tips);
-        return tips.size();
+        walk(root);
+        return tips;
     }
 
     public static void main(String[] args) throws IOException {
