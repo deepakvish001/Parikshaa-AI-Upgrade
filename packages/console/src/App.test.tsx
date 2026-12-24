@@ -1091,7 +1091,7 @@ describe("administration", () => {
     await userEvent.click(within(nav).getByRole("button", { name: "Content" }));
     expect(within(nav).getByRole("button", { name: "Content" })).toHaveAttribute("aria-current", "page");
     const tabs = await screen.findByRole("tablist", { name: "Content" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog"]);
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog", "Landing and blog"]);
     // Practice contests are a group of one page: no strip, the page itself.
     await userEvent.click(within(nav).getByRole("button", { name: "Practice contests" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Practice contests" })).toBeInTheDocument();
@@ -1109,7 +1109,7 @@ describe("administration", () => {
     expect(within(nav).queryByRole("button", { name: "Practice" })).toBeNull();
     await userEvent.click(within(nav).getByRole("button", { name: "Commerce" }));
     const tabs = await screen.findByRole("tablist", { name: "Commerce" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Plus", "Coupons and sales", "Campus", "Coin store"]);
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Plus", "Coupons and sales", "Campus", "Coin store", "Referral"]);
     expect(screen.getByRole("heading", { level: 1, name: "Commerce" })).toBeInTheDocument();
     expect(screen.getByText("Plus, coupons and sales, campus seats and the coin store.")).toBeInTheDocument();
     expect(screen.queryByText(/A practice site for your learners/)).toBeNull();
@@ -1134,7 +1134,7 @@ describe("administration", () => {
     const nav = await screen.findByRole("navigation", { name: "Account" });
     await userEvent.click(await within(nav).findByRole("button", { name: "Commerce" }));
     const tabs = await screen.findByRole("tablist", { name: "Commerce" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Plus", "Coupons and sales", "Campus", "Coin store"]);
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Plus", "Coupons and sales", "Campus", "Coin store", "Referral"]);
     expect(document.body.textContent).not.toMatch(/[\u0900-\u097F]/);
   });
 

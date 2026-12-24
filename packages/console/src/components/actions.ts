@@ -171,6 +171,20 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   // ---- Lane F ----
   // ---- Lane G ----
   // ---- Lane H ----
+  "learn.public_page_saved": "saved the draft of an outside page",
+  "learn.public_page_published": "published an outside page",
+  "learn.public_page_unpublished": "took down an outside page",
+  "learn.blog_created": "wrote a blog post",
+  "learn.blog_saved": "saved a blog post's draft",
+  "learn.blog_published": "published a blog post",
+  "learn.blog_unpublished": "took down a blog post",
+  "learn.blog_deleted": "deleted a blog post",
+  "learn.hall_shown": "showed a story in the hall of fame",
+  "learn.hall_hidden": "hid a story in the hall of fame",
+  "learn.referral_paid": "recorded a referral reward as paid",
+  "learn.referral_voided": "cancelled a referral reward",
+  "learn.referral_stopped": "stopped a learner's invite code",
+  "learn.referral_resumed": "let a learner's invite code work again",
   // ---- end lanes ----
   // ---- TP1 L1 ----
   // ---- end L1 ----
