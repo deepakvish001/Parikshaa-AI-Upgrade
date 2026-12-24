@@ -166,7 +166,8 @@ export function launchRoute(route: string | null, config: LearnConfig = DEFAULT_
   if (route === null) return null;
   if (launchShows(route, config)) return route;
   // Below a lane's screen that is off: not Learn's yet, so the page offers the current site's (screens.ts LANE_ROUTE).
-  return LANE_ROUTE.test(route) && !SUB_ROUTE.test(route) ? null : homeOf(config);
+  // Not below Achievements: what coins buy is on Learn's page alone, so there is no other to offer.
+  return LANE_ROUTE.test(route) && !SUB_ROUTE.test(route) && !route.startsWith("achievements/") ? null : homeOf(config);
 }
 
 // TP1 lanes: each lane's launch-mode helpers in its own block (L2a may also edit COURSE_IDS, courseFromAddress, langOfCourse above: TP1-PLAN §5).

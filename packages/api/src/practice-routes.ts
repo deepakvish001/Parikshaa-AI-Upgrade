@@ -273,17 +273,6 @@ const staffContest = z.object({
   state: contestState,
 });
 const idParams = z.object({ id: z.string().min(1) });
-const staffComment = z.object({
-  id: z.string(),
-  problemId: z.string(),
-  problemTitle: z.string(),
-  problemSlug: z.string(),
-  authorName: z.string(),
-  fromStaff: z.boolean(),
-  body: z.string(),
-  createdAt: z.string(),
-  hidden: z.boolean(),
-});
 
 /**
  * Practice sites (ROADMAP §15): the learner's routes under `/practice/<site>`,
@@ -800,61 +789,6 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       const actor = await staff(request, reply, "attempt:read");
       if (actor === null) return;
       return reply.send({ learners: await practice.learners(actor.orgId) });
-    },
-  );
-
-  routes.get(
-    "/practice-admin/comments",
-    { schema: { tags: ADMIN, summary: "Discussion across every problem, newest first, hidden ones included", security: STAFF, response: { 200: z.object({ comments: z.array(staffComment).readonly() }), ...refusals } } },
-    async (request, reply) => {
-      const actor = await staff(request, reply, "community:moderate");
-      if (actor === null) return;
-      return reply.send({ comments: await practice.staffComments(actor.orgId) });
-    },
-  );
-
-  routes.post(
-    "/practice-admin/comments",
-    {
-      schema: {
-        tags: ADMIN,
-        summary: "Reply in a problem's discussion, as a member of staff",
-        security: STAFF,
-        body: z.object({ problemSlug: z.string().min(1), body: z.string().max(4000) }),
-        response: { 201: z.object({ id: z.string() }), ...refusals },
-      },
-    },
-    async (request, reply) => {
-      const actor = await staff(request, reply, "community:moderate");
-      if (actor === null) return;
-      if (actor.kind !== "user") return reply.code(403).send({ error: "forbidden", message: "Replies are written by people, not API keys" });
-      const c = await practice.replyAsStaff(actor.orgId, { id: actor.id, name: actor.name }, request.body.problemSlug, request.body.body);
-      return reply.code(201).send({ id: c.id });
-    },
-  );
-
-  routes.put(
-    "/practice-admin/comments/:id",
-    {
-      schema: {
-        tags: ADMIN,
-        summary: "Hide a comment from learners, or show it again",
-        security: STAFF,
-        params: idParams,
-        body: z.object({ hidden: z.boolean() }),
-        response: { 200: S.okResponse, ...refusals },
-      },
-    },
-    async (request, reply) => {
-      const actor = await staff(request, reply, "community:moderate");
-      if (actor === null) return;
-      const done = await socialRefusals(reply, async () => {
-        await practice.hideComment(actor.orgId, request.params.id, request.body.hidden, actor.kind === "user" ? actor.name : actor.id);
-        return true;
-      });
-      if (done === null) return;
-      await service.recordAudit(actor, request.body.hidden ? "practice.comment_hidden" : "practice.comment_shown", request.params.id);
-      return reply.send({ ok: true });
     },
   );
 }

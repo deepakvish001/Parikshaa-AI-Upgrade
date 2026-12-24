@@ -154,30 +154,24 @@ export interface ActivityDay {
   readonly lessons: number;
   readonly contests: number;
 }
+const DAY_MS = 86_400_000;
+
 export interface ActivityTotals {
   /** Everything counted in the window. */
   readonly contributions: number;
   readonly activeDays: number;
-  /** The longest run of active days in a row. */
-  readonly bestRun: number;
   readonly contests: number;
 }
-
-const DAY_MS = 86_400_000;
+/** With the learner's streak, as the flame and Achievements count it (a day off does not break it): not worked out from the days here. */
+export interface ProfileTotals extends ActivityTotals {
+  readonly bestRun: number;
+  readonly currentRun: number;
+}
 
 export function activityTotals(days: readonly ActivityDay[]): ActivityTotals {
-  const active = [...new Set(days.filter((d) => d.problems + d.quizzes + d.lessons + d.contests > 0).map((d) => d.day))].sort();
-  let run = 0;
-  let best = 0;
-  let last = Number.NaN;
-  for (const day of active) {
-    const at = Date.parse(`${day}T00:00:00Z`);
-    run = at - last === DAY_MS ? run + 1 : 1;
-    best = Math.max(best, run);
-    last = at;
-  }
+  const active = new Set(days.filter((d) => d.problems + d.quizzes + d.lessons + d.contests > 0).map((d) => d.day));
   const sum = (of: (d: ActivityDay) => number) => days.reduce((n, d) => n + of(d), 0);
-  return { contributions: sum((d) => d.problems + d.quizzes + d.lessons + d.contests), activeDays: active.length, bestRun: best, contests: sum((d) => d.contests) };
+  return { contributions: sum((d) => d.problems + d.quizzes + d.lessons + d.contests), activeDays: active.size, contests: sum((d) => d.contests) };
 }
 
 // --- smart lists ----------------------------------------------------------------------------------------

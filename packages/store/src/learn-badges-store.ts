@@ -735,7 +735,7 @@ export class BadgesTx {
   async cancel(id: string, who: { readonly learnerId: string } | { readonly by: string; readonly reason: string }, at: Date): Promise<boolean> {
     const learner = "learnerId" in who;
     const moved = learner
-      ? await this.#move(id, "o.status = 'placed' AND o.source = 'milestone' AND o.learner_id = $4", "status = 'cancelled', closed_at = $3, address = ''", [at, who.learnerId])
+      ? await this.#move(id, "o.status = 'placed' AND o.learner_id = $4", "status = 'cancelled', closed_at = $3, address = ''", [at, who.learnerId])
       : await this.#move(id, "o.status = 'placed'", "status = 'cancelled', refused = true, closed_at = $3, closed_by = $4, note = $5, address = ''", [at, who.by, who.reason]);
     if (moved === null) return false;
     await this.#returnStock(moved.itemId);

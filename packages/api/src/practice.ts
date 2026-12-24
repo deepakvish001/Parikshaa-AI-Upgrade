@@ -1728,24 +1728,4 @@ export class PracticeService {
       lastActiveAt,
     }));
   }
-
-  async staffComments(orgId: OrgId) {
-    // The older console's list: a lesson's posts are in the moderation page alone.
-    const comments = (await this.#store.comments(practiceStaff(orgId), null)).filter((c) => c.problemId !== null);
-    const titles = new Map((await this.#store.problemBriefsByIds(practiceStaff(orgId), comments.map((c) => c.problemId))).map((p) => [p.id, p]));
-    const names = await this.#store.learnerNames(orgId, [...new Set(comments.flatMap((c) => c.learnerId ?? []))]);
-    return comments.map((c) => ({ ...c, authorName: names.get(c.learnerId ?? "") ?? c.authorName, problemTitle: titles.get(c.problemId)?.title ?? "", problemSlug: titles.get(c.problemId)?.slug ?? "" }));
-  }
-
-  async replyAsStaff(orgId: OrgId, staff: { id: string; name: string }, problemSlug: string, body: string) {
-    const problem = await this.#store.problemBySlug(practiceStaff(orgId), problemSlug);
-    if (problem === null) throw new PracticeError("not_found", "No such problem");
-    const text = body.trim();
-    if (text.length < 1 || text.length > 4000) throw new PracticeError("invalid", "A comment is 1 to 4000 characters");
-    return this.#store.addComment(practiceStaff(orgId), { problemId: problem.id, authorName: staff.name, body: text, staffUserId: staff.id });
-  }
-
-  hideComment(orgId: OrgId, id: string, hidden: boolean, by: string): Promise<void> {
-    return this.#talking().hide(orgId, id, hidden, by);
-  }
 }

@@ -62,8 +62,9 @@ describe("the lanes' wiring", () => {
     const submit = (answer: string) => ok("POST", token, `${S}/problems/${problem.slug}/submit`, { answer });
     await submit("0");
     expect(steps).toEqual([]);
-    // Right only the second time, so no coins (COINS.mcq); it is a step all the same.
-    expect((await submit("1")).status).toBe("passed");
+    // Right only the second time, so no coins (the settings' `coins.mcq`); it is a step all the same.
+    expect(await submit("1")).toMatchObject({ status: "passed", firstSolve: true, reward: { coins: 0, reasons: [] } });
+    expect((await ok("GET", token, `${S}/coins`)).history).toEqual([]);
     await submit("1");
     expect((await ok("POST", token, `${S}/lessons/${lesson.slug}/done`)).coins).toBeGreaterThan(0);
     await ok("POST", token, `${S}/lessons/${lesson.slug}/done`);

@@ -110,6 +110,8 @@ describe("the addresses", () => {
     for (const path of ["/practice/demo/reminders", "/practice/demo/u/asha", "/practice/demo/plus", "/practice/demo/contests/weekly-12"]) {
       expect(routeOf("demo", path), path).toBeNull();
     }
+    // What coins buy is on no other page: hidden, it goes home rather than to the older site.
+    expect([launchRoute("achievements/rewards/coins"), launchRoute("achievements/rewards/coins", FULL_CONFIG), launchRoute("help/a")]).toEqual([LAUNCH_HOME, "achievements/rewards/coins", null]);
     expect(launchRoute(null)).toBeNull();
   });
 });

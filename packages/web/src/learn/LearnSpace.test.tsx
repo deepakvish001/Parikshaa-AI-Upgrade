@@ -422,7 +422,7 @@ describe("the profile", () => {
     at("/profile");
     const { container } = renderLearn();
     await heading("Aarav Sharma");
-    expect(screen.getByRole("img", { name: "6 things done on 4 days in the last 12 months; the longest run is 3 days." })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "6 things done on 4 days in the last 12 months; at most 3 days in a row." })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("radio", { name: "Contests" }));
     expect(screen.getByRole("img", { name: /^1 contest on 1 day / })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("radio", { name: "All" }));
@@ -438,6 +438,18 @@ describe("the profile", () => {
     await userEvent.click(screen.getByRole("button", { name: "Show all 7" }));
     expect(screen.getByText("greedy")).toBeVisible();
     await clean(container);
+  });
+
+  it("says the streak as the API counts it, days off and all, whatever the view; the view's own longest run has its own name", async () => {
+    at("/profile");
+    renderLearn();
+    await heading("Aarav Sharma");
+    const figure = (name: string) => screen.getByText(name).nextElementSibling?.textContent;
+    const all = () => ["Streak now, days", "Best streak, days", "Most in a row here"].map(figure);
+    expect(all()).toEqual(["12", "14", "3"]);
+    await userEvent.click(screen.getByRole("radio", { name: "Problems" }));
+    expect(all()).toEqual(["12", "14", "2"]);
+    expect(screen.queryByText(/Best run/)).toBeNull();
   });
 
   it("saves a part with the rest of what was written", async () => {

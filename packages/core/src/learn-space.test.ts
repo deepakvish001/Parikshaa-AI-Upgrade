@@ -70,14 +70,13 @@ describe("a smart list's rule", () => {
 
 describe("a year of activity", () => {
   const day = (at: string, over = {}) => ({ day: at, problems: 0, quizzes: 0, lessons: 0, contests: 0, ...over });
-  it("adds up, and finds the longest run across a month's end", () => {
+  it("adds up what was done, and the days it was done on", () => {
     expect(activityTotals([day("2026-11-30", { problems: 2 }), day("2026-12-01", { lessons: 1 }), day("2026-12-02", { contests: 1 }), day("2026-12-05", { quizzes: 1 }), day("2026-12-06")])).toEqual({
       contributions: 5,
       activeDays: 4,
-      bestRun: 3,
       contests: 1,
     });
-    expect(activityTotals([])).toEqual({ contributions: 0, activeDays: 0, bestRun: 0, contests: 0 });
+    expect(activityTotals([])).toEqual({ contributions: 0, activeDays: 0, contests: 0 });
   });
 });
 

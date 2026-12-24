@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Seg } from "@parikshaa/brand/kit";
-import type { ActivityDay } from "@parikshaa/core/browser";
+import type { ActivityDay, ProfileTotals } from "@parikshaa/core/browser";
 import { count } from "./space-parts.tsx";
 
 /**
  * A learner's year on this site (lane D; TUF-PARITY-PLAN §2 items 74 and 76): a square a day, darker for more done, a
  * ring round a contest's day; filtered to problems, lessons or contests, over 3, 6 or 12 months; and four totals of
- * what is shown. The picture has words beside it for who cannot see it.
+ * what is shown. The learner's streak, now and at its best, is the API's own, as the flame and Achievements have it (a
+ * day off does not break it); the longest run of days in the chosen view is worked out here, under a name of its own.
+ * The picture has words beside it for who cannot see it.
  */
 
 export type HeatKind = "all" | "problems" | "lessons" | "contests";
@@ -37,7 +39,7 @@ const CELL = 13;
 const LEFT = 28;
 const TOP = 16;
 
-export function Heat({ days, today }: { readonly days: readonly ActivityDay[]; readonly today: string }) {
+export function Heat({ days, today, streak }: { readonly days: readonly ActivityDay[]; readonly today: string; readonly streak: Pick<ProfileTotals, "bestRun" | "currentRun"> | null }) {
   const [kind, setKind] = useState<HeatKind>("all");
   const [months, setMonths] = useState<3 | 6 | 12>(12);
   const box = useRef<HTMLDivElement>(null);
@@ -70,7 +72,7 @@ export function Heat({ days, today }: { readonly days: readonly ActivityDay[]; r
   }
   const width = LEFT + weeks * CELL;
   const what = kind === "all" ? "things done" : kind;
-  const label = `${count(totals.done, kind === "all" ? "thing done" : kind.slice(0, -1), what)} on ${count(totals.active, "day", "days")} in the last ${months} months; the longest run is ${count(totals.best, "day", "days")}.`;
+  const label = `${count(totals.done, kind === "all" ? "thing done" : kind.slice(0, -1), what)} on ${count(totals.active, "day", "days")} in the last ${months} months; at most ${count(totals.best, "day", "days")} in a row.`;
   return (
     <>
       <div className="lds-tools">
@@ -124,6 +126,18 @@ export function Heat({ days, today }: { readonly days: readonly ActivityDay[]; r
         More
       </p>
       <dl className="lds-stats">
+        {streak === null ? null : (
+          <>
+            <div>
+              <dt>Streak now, days</dt>
+              <dd>{streak.currentRun}</dd>
+            </div>
+            <div>
+              <dt>Best streak, days</dt>
+              <dd>{streak.bestRun}</dd>
+            </div>
+          </>
+        )}
         <div>
           <dt>{kind === "all" ? "Done" : kind === "problems" ? "Problems solved" : kind === "lessons" ? "Lessons finished" : "Contests taken"}</dt>
           <dd>{totals.done}</dd>
@@ -133,7 +147,7 @@ export function Heat({ days, today }: { readonly days: readonly ActivityDay[]; r
           <dd>{totals.active}</dd>
         </div>
         <div>
-          <dt>Best run, days</dt>
+          <dt>Most in a row here</dt>
           <dd>{totals.best}</dd>
         </div>
         <div>

@@ -2,7 +2,7 @@ import { Suspense, useState } from "react";
 import { lazy } from "./lazy-chunk.ts";
 import { handOffPending, isContestPath } from "./contest/routes.ts";
 import { CHUNKS, fromChunk } from "./learn/screen-chunks.tsx";
-import { isPracticeContestPage } from "./practice/contest-path.ts";
+import { isLearnPage, isPracticeContestPage } from "./practice/contest-path.ts";
 
 /**
  * A practice site (ROADMAP §15) lives at /practice/<site>. It is loaded only
@@ -19,7 +19,8 @@ import { isPracticeContestPage } from "./practice/contest-path.ts";
  * which would land on Aaj, ever mounts.
  *
  * A practice contest's pages are still the older site's (practice/contest-path.ts): it opens for them with Learn on too,
- * for as long as the learner is on them, and nothing about the device's choice of shell changes.
+ * for as long as the learner is on them, and nothing about the device's choice of shell changes. The other way round,
+ * what coins buy is Learn's page alone, so Learn opens for it and for the coin store's old addresses.
  */
 const PracticeApp = lazy(() => import("./practice/PracticeApp.tsx").then((m) => ({ default: m.PracticeApp })));
 const LearnApp = fromChunk(CHUNKS.app, (m) => m.LearnApp);
@@ -29,9 +30,10 @@ export function PracticeRoot({ site, learnV2 }: { readonly site: string; readonl
   // Chosen once, at load: the contest app moves between its own pages by itself.
   const [contest] = useState(() => isContestPath(site, window.location.pathname) || handOffPending(site));
   const [older] = useState(() => isPracticeContestPage(site, window.location.pathname, window.location.search));
+  const [coins] = useState(() => isLearnPage(site, window.location.pathname));
   return (
     <Suspense fallback={null}>
-      {contest ? <ContestApp site={site} learn={learnV2} /> : learnV2 && !older ? <LearnApp site={site} /> : <PracticeApp site={site} learn={learnV2} />}
+      {contest ? <ContestApp site={site} learn={learnV2} /> : coins || (learnV2 && !older) ? <LearnApp site={site} /> : <PracticeApp site={site} learn={learnV2} />}
     </Suspense>
   );
 }

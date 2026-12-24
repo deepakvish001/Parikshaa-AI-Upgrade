@@ -10,3 +10,10 @@ export function isPracticeContestPage(site: string, pathname: string, search: st
   const rest = pathname.slice(base.length).replace(/\/+$/, "");
   return /^contests\/[^/]+$/.test(rest) || (/^problems\/[^/]+$/.test(rest) && new URLSearchParams(search).has("contest"));
 }
+
+/**
+ * Pages the older site no longer has: a learner's badges, rewards and what coins buy (`achievements…`), and the coin
+ * store's and the coins' old addresses, which Learn takes there (LearnApp.tsx). Learn opens for them whichever shell
+ * the site shows, and nothing about the device's choice changes.
+ */
+export const isLearnPage = (site: string, pathname: string): boolean => new RegExp(`^/practice/${site}/(?:store|coins|achievements(?:/.*)?)/*$`).test(pathname);

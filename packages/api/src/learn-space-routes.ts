@@ -74,7 +74,7 @@ const profileBody = z.object({
   keptBack: z.array(sectionId).max(PROFILE_SECTION_IDS.length).readonly().describe("Sections kept from others when the profile is open."),
 });
 const day = z.object({ day: z.string(), problems: z.number(), quizzes: z.number(), lessons: z.number(), contests: z.number() });
-const totals = z.object({ contributions: z.number(), activeDays: z.number(), bestRun: z.number(), contests: z.number() });
+const totals = z.object({ contributions: z.number(), activeDays: z.number(), bestRun: z.number().describe("The longest streak, as the flame counts it: a day off does not break it."), currentRun: z.number().describe("The streak now."), contests: z.number() });
 const share = z.object({ solved: z.number(), of: z.number() });
 const levels = z.object({ easy: share, medium: share, hard: share });
 const topics = z.array(z.object({ tag: z.string(), solved: z.number(), of: z.number() })).readonly();

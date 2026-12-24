@@ -59,6 +59,7 @@ export * from "./peer-solution-store.js";
 export * from "./learn-search-store.js";
 export * from "./learn-counts-store.js";
 // TP2-TP8's lanes (docs/learn/launch/tp-all/SEAM.md): a store each, and what they keep of a learner.
+export * from "./learn-answers-shown.js";
 export * from "./learn-badges-store.js";
 export * from "./learn-social-store.js";
 export * from "./learn-planner-store.js";

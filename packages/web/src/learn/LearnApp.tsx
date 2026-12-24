@@ -170,12 +170,15 @@ const isBare = (route: string | null): route is BareRoute => BARE.some((id) => i
 /** A problem's workspace is a focus screen (DESIGN-SYSTEM §7): its own bar and panes, no side bar (K2-5). */
 const FOCUS = /^problems\/([a-z0-9][a-z0-9-]{0,120})$/;
 
+/** What coins buy: also where the older site's coin store and coins pages were (`store`, `coins`). */
+const SPEND = "achievements/rewards/coins";
 /** The screen an address shows: "aaj" for the site's root, null for one Learn does not have. */
 export function routeOf(site: string, pathname: string): string | null {
   const base = `/practice/${site}`;
   if (pathname !== base && !pathname.startsWith(`${base}/`)) return null;
   const rest = pathname.slice(base.length).replace(/^\/+|\/+$/g, "");
   if (rest === "") return "aaj";
+  if (rest === "store" || rest === "coins") return SPEND;
   if (SUB_ROUTE.test(rest) || EDITORIAL_ROUTE.test(rest) || LANE_ROUTE.test(rest)) return rest;
   return screenById(rest) === undefined && !isBare(rest) ? null : rest;
 }
@@ -202,10 +205,11 @@ export function LearnApp({ site, launch, features = [] }: { readonly site: strin
 
 /**
  * Where Learn opens: a failed Google sign-in goes back to signing in (with
- * why), and a Google sign-in that set out from another screen comes back to it.
+ * why), and a Google sign-in that set out from another screen comes back to it. The old coin pages' addresses become
+ * the new page's.
  */
 function openingPath(site: string, arrived: ReturnType<typeof useLearnData>["arrived"], signedIn: boolean): string {
-  const to = arrived.signinError !== null && !signedIn ? "signin" : arrived.next;
+  const to = arrived.signinError !== null && !signedIn ? "signin" : (arrived.next ?? (/^\/practice\/[^/]+\/(store|coins)\/*$/.test(window.location.pathname) ? SPEND : null));
   if (to !== null) window.history.replaceState(null, "", `/practice/${site}/${to}${window.location.search}`);
   return window.location.pathname;
 }

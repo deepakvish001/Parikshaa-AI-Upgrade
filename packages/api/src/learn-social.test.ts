@@ -590,12 +590,12 @@ describe("a discussion", () => {
 
     it("are a Moderator or the owner, signed in with two steps, and nobody else", async () => {
       const post = await say(asha.token, "Hello");
-      const urls = [["GET", `${A}/discussion`], ["GET", `${A}/discussion/summary`], ["GET", `${A}/discussion/mutes`], ["GET", `${A}/board/members`], ["GET", `${A}/social/settings`], ["GET", `${A}/comments`], ["POST", `${A}/discussion/posts/${post.id}/keep`]] as const;
+      const urls = [["GET", `${A}/discussion`], ["GET", `${A}/discussion/summary`], ["GET", `${A}/discussion/mutes`], ["GET", `${A}/board/members`], ["GET", `${A}/social/settings`], ["POST", `${A}/discussion/posts/${post.id}/keep`]] as const;
       for (const [method, url] of urls) for (const token of [owner, mod]) expect((await call(method, token, url)).statusCode, url).toBe(200);
       for (const role of ["author", "recruiter", "viewer", "content_reviewer"] as const) {
         const token = await staffIn(`${role}@nit.test`, role, role);
         for (const [method, url] of urls) expect((await call(method, token, url)).statusCode, `${role} ${url}`).toBe(403);
-        expect((await call("PUT", token, `${A}/comments/${post.id}`, { hidden: true })).statusCode).toBe(403);
+        expect((await call("POST", token, `${A}/discussion/posts/${post.id}/hide`, { reason: "Not kind." })).statusCode).toBe(403);
       }
       // What learners share elsewhere is a moderator's to decide too, each with its line in the audit log.
       await ok("PUT", owner, `${A}/learn-config`, { config: { ...DEFAULT_LEARN_CONFIG, peerSolutions: "on" }, version: version++ });
@@ -641,7 +641,7 @@ describe("a learner's name", () => {
     const contest = await ok("POST", owner, `${A}/contests`, { title: "Past", description: "", startsAt: new Date(clock - 7_200_000).toISOString(), endsAt: new Date(clock - 3_600_000).toISOString(), problemIds: [problem.id] });
     await asOwner(`INSERT INTO practice_submissions (org_id, id, learner_id, problem_id, contest_id, language, answer, status, passed, total, created_at) VALUES ('org-a', 'in-contest', '${secret.id}', '${problem.id}', '${contest.id}', 'cpp', '{}', 'passed', 1, 1, '${new Date(clock - 5_400_000).toISOString()}')`);
     const other = await join("Someone Else");
-    const urls = ["/leaderboard", "/coins/leaders", "/rating", `/contests/${contest.slug}`, "/board", "/problems/two-sum/comments", "/discussion/problem/two-sum", "/problems", "/problems/two-sum", "/experiences", "/progress"];
+    const urls = ["/leaderboard", "/rating", `/contests/${contest.slug}`, "/board", "/problems/two-sum/comments", "/discussion/problem/two-sum", "/problems", "/problems/two-sum", "/experiences", "/progress"];
     for (const url of urls) {
       for (const who of [null, other.token]) {
         const { payload } = await call("GET", who, `${S}${url}`);

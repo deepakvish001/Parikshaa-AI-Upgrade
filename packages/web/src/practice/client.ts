@@ -854,10 +854,6 @@ export class PracticeClient {
     return this.#request(month === undefined ? "/potd" : `/potd?month=${encodeURIComponent(month)}`);
   }
 
-  coins(): Promise<Coins> {
-    return this.#request("/coins");
-  }
-
   // --- Plus and the tutor ----------------------------------------------------------------------
 
   plus(): Promise<PlusOverview> {
@@ -1049,14 +1045,6 @@ export class PracticeClient {
 
   async vote(id: string, on: boolean): Promise<void> {
     await this.#request(`/experiences/${encodeURIComponent(id)}/vote`, { method: on ? "PUT" : "DELETE" });
-  }
-
-  coinStore(options: ReadingOptions = {}): Promise<CoinStore> {
-    return this.#request(`/store${query({ textLang: options.textLang })}`);
-  }
-
-  redeem(itemId: string, address: string): Promise<{ readonly order: StoreOrder; readonly balance: number }> {
-    return this.#post(`/store/${encodeURIComponent(itemId)}/redeem`, { address });
   }
 
   rating(): Promise<RatingView> {
@@ -1417,12 +1405,6 @@ export interface Note {
   readonly updatedAt: string | null;
 }
 
-export interface Coins {
-  readonly balance: number;
-  readonly dailyCap: number;
-  readonly history: readonly { readonly rule: string; readonly amount: number; readonly at: string }[];
-}
-
 export interface PlusProduct {
   readonly id: string;
   readonly title: string;
@@ -1668,38 +1650,6 @@ export interface CompanyPage {
   readonly logo?: string | null;
   readonly difficulty: { readonly easy: number; readonly medium: number; readonly hard: number };
   readonly experiences: readonly InterviewExperience[];
-}
-
-export interface StoreOrder {
-  readonly id: string;
-  readonly title: string;
-  readonly priceCoins: number;
-  readonly status: "placed" | "fulfilled" | "cancelled";
-  readonly note: string;
-  readonly createdAt: string;
-  readonly closedAt: string | null;
-}
-
-export interface CoinStore {
-  readonly balance: number;
-  readonly opensAt: string | null;
-  /** The reading languages some item has; absent from an older server. */
-  readonly textLanguages?: readonly TextLanguage[];
-  readonly items: readonly {
-    readonly id: string;
-    readonly title: string;
-    readonly description: string;
-    readonly kind: "plus" | "coupon" | "digital" | "physical";
-    readonly plusDays: number;
-    readonly couponPercent: number;
-    readonly perMonth: number | null;
-    readonly priceCoins: number;
-    readonly soldOut: boolean;
-    readonly left: number | null;
-    readonly bought: number;
-    readonly perLearner: number;
-  }[];
-  readonly orders: readonly StoreOrder[];
 }
 
 export interface Achievement {

@@ -103,7 +103,7 @@ export const SPACE_PROFILE: MyProfile = {
   sections: ["consistency", "badges", "projects", "progress", "topics", "skills", "work", "education", "coding", "social", "other"],
   body: { headline: "Third year, CSE", about: "", cover: "leaf", skills: ["C++"], projects: [], work: [{ place: "Acme", role: "Intern", from: "2026-05", to: null, what: "" }], education: [], coding: [{ label: "Judge", url: "https://judge.example.com/aarav" }], social: [], other: [], keptBack: [] },
   days: [day("2026-10-25", { problems: 2 }), day("2026-10-26", { problems: 1, contests: 1 }), day("2026-10-27", { lessons: 1 }), day("2026-02-03", { problems: 1 })],
-  totals: { contributions: 6, activeDays: 4, bestRun: 3, contests: 1 },
+  totals: { contributions: 6, activeDays: 4, bestRun: 14, currentRun: 12, contests: 1 },
   levels: { easy: { solved: 3, of: 40 }, medium: { solved: 1, of: 60 }, hard: { solved: 0, of: 20 } },
   topics: ["arrays", "graphs", "strings", "trees", "dp", "math", "greedy"].map((tag, i) => ({ tag, solved: i === 0 ? 4 : 0, of: 10 })),
   badges: [

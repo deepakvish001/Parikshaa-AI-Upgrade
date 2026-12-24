@@ -6,6 +6,7 @@ import { LearnApp } from "./LearnApp.tsx";
 import type { LearnFeatureId } from "@parikshaa/core/browser";
 import { ACCOUNT_ROUTES } from "./fixtures-account.ts";
 import { BADGES_ROUTES } from "./fixtures-badges.ts";
+import { COINS_ROUTES } from "./fixtures-coins.ts";
 import { CONTESTS_ROUTES } from "./fixtures-contests.ts";
 import { PLANNER_ROUTES } from "./fixtures-planner.ts";
 import { PUBLIC_ROUTES } from "./fixtures-public.ts";
@@ -238,6 +239,7 @@ export function fakeApi(): FakeApi {
       "GET /practice/demo/progress": () => ({ body: PROGRESS }),
       // TP2 to TP8's lanes, each from its own file (docs/learn/launch/tp-all/SEAM.md).
       ...BADGES_ROUTES,
+    ...COINS_ROUTES,
       ...SOCIAL_ROUTES,
       ...PLANNER_ROUTES,
       ...SPACE_ROUTES,

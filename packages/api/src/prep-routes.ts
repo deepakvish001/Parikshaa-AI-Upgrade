@@ -1065,23 +1065,6 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
     },
   );
 
-  routes.get(
-    "/practice/:site/coins/leaders",
-    {
-      schema: {
-        tags: PREP,
-        summary: "Learners by coins: closed, always empty",
-        security: OPEN,
-        params: siteParams,
-        response: { 200: z.object({ leaders: z.array(z.object({ rank: z.number(), name: z.string(), title: z.string().nullable(), username: z.string().nullable(), coins: z.number(), you: z.boolean() })).readonly(), closed: z.boolean() }), ...refusals },
-      },
-    },
-    async (request, reply) => {
-      await siteOf(request);
-      return reply.send({ leaders: [], closed: true });
-    },
-  );
-
   // --- staff -------------------------------------------------------------------------------------------
 
   routes.get("/practice-admin/tracks", { schema: { tags: ADMIN, summary: "Tracks", security: STAFF, response: { 200: z.object({ tracks: z.array(staffTrack).readonly() }), ...refusals } } }, async (request, reply) => {
