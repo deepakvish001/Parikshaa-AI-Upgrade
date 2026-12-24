@@ -1,0 +1,616 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "checkup-bed-from-token-machine",
+  "version": 1,
+  "title": "A fair bed number from a small token machine",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1380,
+  "tags": {
+    "topics": [
+      "math",
+      "simulation"
+    ],
+    "patterns": [
+      "rejection-sampling",
+      "base-conversion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a hospital that picks ward beds for a free check-up with a token machine of fewer faces; making one uniform generator from another is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The data structure design round",
+      "position": 404
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `m`, `n` and `r`, where `r` is the number of tokens. The second line has the `r` tokens in the order the machine showed them.",
+  "output_format": "Print the number of chosen beds. If it is not 0, print the beds on the second line.",
+  "constraints": "- `2 ≤ m ≤ 100`\n- `2 ≤ n ≤ 10^9`\n- `1 ≤ r ≤ 2·10^5`\n- `1 ≤ token ≤ m`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 2,
+      "max": 100
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 1000000000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "tokens",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "at most m"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no bed is chosen, print only 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-every-group.py"
+      },
+      "expect": "WA",
+      "why": "Takes value % n for every group and throws nothing away, so some beds get a better chance."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-powers-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps m^k and the group value in 32-bit ints, which overflow when m^k passes 2^31."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cut-the-front-off.py"
+      },
+      "expect": "TLE",
+      "why": "Removes the used tokens by copying the rest of the list, which costs the list length for every group."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 10 11\n3 5 6 2 1 1 5 6 6 6 4\n",
+          "expected": "3\n7 1 10\n",
+          "explanation": "Here k = 2 and limit = 30. The pairs give 16, 31, 0, 29 and 35. The values 31 and 35 are thrown away, and the last single token is not used."
+        },
+        {
+          "input": "3 5 3\n3 3 1\n",
+          "expected": "0\n",
+          "explanation": "Here k = 2 and limit = 5. The only full pair gives 8, which is thrown away, so no bed is chosen."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 1\n2\n",
+          "note": "one token, two faces, two beds"
+        },
+        {
+          "input": "2 5 2\n1 1\n",
+          "note": "too few tokens for a group"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 10 4\n1 10 5 7\n",
+          "note": "m equals n"
+        },
+        {
+          "input": "100 3 4\n99 100 1 50\n",
+          "note": "m larger than n"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3 6\n2 2 2 2 2 2\n",
+          "note": "every group thrown away"
+        },
+        {
+          "input": "100 1000000000 10\n10 1 1 1 1 1 1 1 1 2\n",
+          "note": "group value passes 32 bits"
+        },
+        {
+          "input": "100 1000000000 5\n100 100 100 100 100\n",
+          "note": "the largest value is thrown away"
+        },
+        {
+          "input": "6 10 4\n6 1 5 6\n",
+          "note": "value exactly at the limit"
+        },
+        {
+          "input": "3 27 7\n3 3 3 1 1 1 2\n",
+          "note": "n is an exact power of m"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4 8\n1 1 1 2 2 1 2 2\n",
+          "note": "every group chosen"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          9,
+          "any"
+        ],
+        [
+          2,
+          2,
+          5,
+          12,
+          "any"
+        ],
+        [
+          3,
+          3,
+          4,
+          10,
+          "any"
+        ],
+        [
+          4,
+          4,
+          6,
+          11,
+          "any"
+        ],
+        [
+          5,
+          5,
+          7,
+          13,
+          "any"
+        ],
+        [
+          6,
+          6,
+          7,
+          14,
+          "any"
+        ],
+        [
+          7,
+          6,
+          10,
+          20,
+          "any"
+        ],
+        [
+          8,
+          7,
+          10,
+          15,
+          "any"
+        ],
+        [
+          9,
+          10,
+          11,
+          30,
+          "any"
+        ],
+        [
+          10,
+          2,
+          17,
+          40,
+          "any"
+        ],
+        [
+          11,
+          100,
+          101,
+          20,
+          "any"
+        ],
+        [
+          12,
+          100,
+          1000000000,
+          40,
+          "any"
+        ],
+        [
+          13,
+          8,
+          100,
+          30,
+          "high"
+        ],
+        [
+          14,
+          3,
+          100,
+          35,
+          "any"
+        ],
+        [
+          15,
+          50,
+          12345,
+          24,
+          "any"
+        ],
+        [
+          16,
+          97,
+          999999937,
+          45,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          1000000000,
+          200000,
+          "any"
+        ],
+        [
+          22,
+          2,
+          1000000000,
+          200000,
+          "any"
+        ],
+        [
+          23,
+          6,
+          10,
+          200000,
+          "high"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10,
+          7,
+          200000,
+          "any"
+        ],
+        [
+          32,
+          100,
+          90,
+          200000,
+          "any"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First find how many tokens make one group. How large can `m^k` become?",
+    "Read the tokens group by group with an index: `value = value * m + token - 1`.",
+    "`limit = m^k - m^k % n`. Keep `value % n + 1` only when `value < limit`. `m^k` can pass 2^31, so use 64 bits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · k)",
+      "space": "O(r)",
+      "summary": "Cut the tokens into groups, turn each group into a value by adding powers of m, and keep the ones below the limit."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r)",
+      "space": "O(r)",
+      "summary": "Walk through the tokens with an index, build each group's value, and keep it only when it is below the limit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "checkup-bed-from-token-machine-run",
+      "kind": "dry-run",
+      "alt": "With m = 6 and n = 10, tokens are read two at a time and values of 30 or more are thrown away.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "first",
+          "value",
+          "limit",
+          "group",
+          "whole",
+          "beds",
+          "tokens"
+        ],
+        "steps": {
+          "group": {
+            "caption": "The group at position {first} has value {value} and the limit is {limit}. Only a value below the limit picks a bed, so the count of beds goes from {len(beds)} to {len(beds) + (value < limit)}.",
+            "focus": {
+              "layer": "tokens",
+              "at": "first"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: 3 beds, then their numbers. The last single token was not used."
+        },
+        "view": [
+          {
+            "id": "tokens",
+            "layer": "array",
+            "label": "tokens from the machine",
+            "value": "tokens"
+          },
+          {
+            "id": "beds",
+            "layer": "array",
+            "label": "beds chosen so far",
+            "value": "beds"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "value",
+              "limit"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "You have only a fair 1..m source and need a fair 1..n. How?",
+    "back": "Take k draws with m^k at least n as one base m number. Accept it only below the largest multiple of n, then use value % n + 1."
+  },
+  "related": [
+    "min-flips-sorted-signal",
+    "reward-card-from-open-tab"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhoti token machine se fair bed number",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `m`, `n` aur `r` hain, jahan `r` tokens ki ginti hai. Doosri line me `r` tokens hain, usi order me jisme machine ne dikhaye.",
+      "output_format": "Chune gaye beds ki ginti print karo. Agar wo 0 nahi hai, to doosri line me beds print karo.",
+      "constraints": "- `2 ≤ m ≤ 100`\n- `2 ≤ n ≤ 10^9`\n- `1 ≤ r ≤ 2·10^5`\n- `1 ≤ token ≤ m`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi bed nahi chuna gaya, to sirf 0 print karo."
+      },
+      "hints": [
+        "Pehle nikalo ki ek group me kitne tokens hain. `m^k` kitna bada ho sakta hai?",
+        "Tokens ko index se group dar group padho: `value = value * m + token - 1`.",
+        "`limit = m^k - m^k % n`. `value % n + 1` tabhi rakho jab `value < limit`. `m^k` 2^31 se aage ja sakta hai, to 64 bit lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Tokens ko groups me kaato, har group ki value m ki powers jodkar nikalo, aur limit se chhoti values rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Index se tokens par chalo, har group ki value banao, aur limit se chhoti ho tabhi rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Yahan k = 2 aur limit = 30 hai. Pairs ki values 16, 31, 0, 29 aur 35 hain. 31 aur 35 phenk di jaati hain, aur aakhri akela token use nahi hota."
+            },
+            {
+              "explanation": "Yahan k = 2 aur limit = 5 hai. Ek hi poora pair hai jiski value 8 hai, wo phenk di jaati hai, to koi bed nahi chuna jaata."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "checkup-bed-from-token-machine-run",
+          "alt": "m = 6 aur n = 10 par tokens do do karke padhe jaate hain aur 30 ya usse badi values phenk di jaati hain.",
+          "data": {
+            "steps": {
+              "group": {
+                "caption": "Position {first} wale group ki value {value} hai aur limit {limit}. Limit se chhoti value hi bed chunti hai, to beds ki ginti {len(beds)} se {len(beds) + (value < limit)} hoti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: 3 beds, phir unke number. Aakhri akela token use nahi hua."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sirf fair 1..m source hai aur fair 1..n chahiye. Kaise?",
+        "back": "Itne k draws lo ki m^k kam se kam n ho, unhe base m number banao. n ke sabse bade multiple se chhota ho tabhi lo, phir value % n + 1."
+      }
+    }
+  }
+}
