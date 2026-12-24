@@ -58,7 +58,7 @@ async function seed(request: APIRequestContext) {
   await sql.end();
   const mine = { authorization: `Bearer ${String(learner)}` };
   await ok(request.post(`/api/practice/${site}/lessons/${String(lesson["slug"])}/done`, { headers: mine }));
-  return { site, owner, ownerCode: recoveryCodes[0]!, finance, financeCode: financeCodes[0]!, learner: String(learner), email };
+  return { site, staff, owner, ownerCode: recoveryCodes[0]!, finance, financeCode: financeCodes[0]!, learner: String(learner), email };
 }
 
 async function asLearner(page: Page, site: string, token: string, theme: "dark" | "light") {
@@ -68,6 +68,33 @@ async function asLearner(page: Page, site: string, token: string, theme: "dark" 
   }, [`parikshaa.practice.${site}.session`, token, theme]);
 }
 const nav = (page: Page) => page.getByRole("navigation", { name: "Account" });
+
+// On a real Postgres with a pool of connections: the unit tests' database runs one transaction at a time.
+test("what comes at once is paid once: the day's coin cap, and one day off", async ({ request }) => {
+  const s = await seed(request);
+  const { staff } = s;
+  const mine = { authorization: `Bearer ${s.learner}` };
+  const json = async (res: Awaited<ReturnType<APIRequestContext["get"]>>) => {
+    expect(res.status(), await res.text()).toBeLessThan(300);
+    return (await res.json()) as Record<string, never>;
+  };
+  const { config, version } = (await json(await request.get("/api/practice-admin/learn-config", { headers: staff }))) as unknown as { config: { coins: Record<string, number> }; version: number };
+  await json(await request.put("/api/practice-admin/learn-config", { headers: staff, data: { config: { ...config, coins: { ...config.coins, dailyCap: 22 } }, version } }));
+  const slugs: string[] = [];
+  for (let i = 0; i < 12; i += 1) slugs.push(String((await json(await request.post("/api/practice-admin/lessons", { headers: staff, data: { title: `At once ${i}`, body: "Read me.", estMinutes: 5, published: true } })))["slug"]));
+  // One lesson (5 coins) was finished in the seed.
+  const answers = await Promise.all(slugs.map((slug) => request.post(`/api/practice/${s.site}/lessons/${slug}/done`, { headers: mine })));
+  expect(answers.map((r) => r.status())).toEqual(slugs.map(() => 200));
+  const { history } = (await json(await request.get(`/api/practice/${s.site}/coins`, { headers: mine }))) as unknown as { history: { rule: string; amount: number }[] };
+  expect(history.filter((h) => h.rule === "lesson").reduce((n, h) => n + h.amount, 0)).toBe(22);
+
+  // Someone who did nothing today: four taps take one of the month's two.
+  const { token } = await json(await request.post(`/api/practice/${s.site}/signup`, { data: { name: "Ravi", email: `ravi.${unique()}@learners.e2e.test`, password: PASSWORD } }));
+  const his = { authorization: `Bearer ${String(token)}` };
+  const off = await Promise.all([1, 2, 3, 4].map(() => request.post(`/api/practice/${s.site}/streak/freeze`, { headers: his })));
+  expect(off.map((r) => r.status())).toEqual([200, 200, 200, 200]);
+  expect(await json(await request.get(`/api/practice/${s.site}/home`, { headers: his }))).toMatchObject({ freezesLeft: 1, todayKept: true, frozenToday: true });
+});
 
 test("a reward from the console to the learner: item, milestone, a corrected day, a claim, Finance, sent", async ({ browser, page, request }) => {
   test.setTimeout(150_000);

@@ -1,6 +1,9 @@
+import { cp, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { migrate } from "./migrate.js";
+import { migrate, MIGRATIONS_DIR } from "./migrate.js";
 import { pgliteExecutor, type SqlExecutor, type TransactionSettings } from "./sql.js";
 
 /** Migration 0101: streak days, badges, milestones, claims on the store's orders, "What's new", the desk roles (docs/learn/launch/tp2/TP2-PLAN.md §4.1). */
@@ -95,5 +98,36 @@ describe("migration 0101", () => {
       await db.exec(`INSERT INTO staff_users (id, org_id, email, name, role, password_hash) VALUES ('${role}', 'org-a', '${role}@example.com', 'N', '${role}', 'x')`);
     }
     await expect(db.exec(`INSERT INTO staff_users (id, org_id, email, name, role, password_hash) VALUES ('z', 'org-a', 'z@example.com', 'N', 'king', 'x')`)).rejects.toThrow();
+  });
+
+  it("runs after later numbers that went first, on a site already in use, and leaves its rows as they were", async () => {
+    const before = await mkdtemp(join(tmpdir(), "migrations-"));
+    const used = new PGlite();
+    try {
+      await cp(MIGRATIONS_DIR, before, { recursive: true });
+      await rm(join(before, "0101_learn_badges.sql"));
+      const old = pgliteExecutor(used);
+      expect((await migrate(old, before)).applied.at(-1)! > "0101").toBe(true);
+      await old.exec(`
+        INSERT INTO organisations (id, name) VALUES ('org-a', 'A');
+        INSERT INTO learners (org_id, id, email, name, password_hash) VALUES ('org-a', 'l-1', 'one@example.com', 'One', 'x');
+        INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty, position, published) VALUES ('org-a', 'p-1', 'p-1', 'P', '{"kind": "mcq"}', 'easy', 0, true);
+        INSERT INTO prep_potd (org_id, day, problem_id) VALUES ('org-a', '2026-10-05', 'p-1');
+        INSERT INTO prep_freezes (org_id, learner_id, day) VALUES ('org-a', 'l-1', '2026-10-06');
+        INSERT INTO prep_store_items (org_id, id, title, kind, price_coins) VALUES ('org-a', 'i-1', 'Sticker', 'digital', 10);
+        INSERT INTO prep_store_orders (org_id, id, learner_id, item_id, title, price_coins, status) VALUES ('org-a', 'o-1', 'l-1', 'i-1', 'Sticker', 10, 'placed');
+      `);
+      expect((await migrate(old)).applied).toEqual(["0101_learn_badges.sql"]);
+      // A day's problem set before is taken as it stands (set_at null); an older server's from now on has its time.
+      expect(await old.query(`SELECT set_at FROM prep_potd`)).toEqual([{ set_at: null }]);
+      await old.query(`INSERT INTO prep_potd (org_id, day, problem_id) VALUES ('org-a', '2026-10-07', 'p-1')`);
+      expect(await old.query(`SELECT set_at IS NOT NULL AS timed FROM prep_potd WHERE day = '2026-10-07'`)).toEqual([{ timed: true }]);
+      expect(await old.query(`SELECT extra FROM prep_freezes`)).toEqual([{ extra: false }]);
+      expect(await old.query(`SELECT translations, version, position, active FROM prep_store_items`)).toEqual([{ translations: {}, version: 1, position: 0, active: true }]);
+      expect(await old.query(`SELECT source, milestone_id, refused, approved_at FROM prep_store_orders`)).toEqual([{ source: "coins", milestone_id: null, refused: false, approved_at: null }]);
+    } finally {
+      await used.close();
+      await rm(before, { recursive: true, force: true });
+    }
   });
 });

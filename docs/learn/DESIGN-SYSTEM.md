@@ -365,6 +365,8 @@ lazy pages load karte). Learn ke hisse `.la-…` (`learn-badges.css`), console k
   padaav `--coin-line` + theek line, aage wale dashed + taala; gift ka nishaan sirf tab jab staff ne cheez jodi ho.
 - **Streak button:** `.ln-top-streak` ka hi dabba; aaj rakha to aag bhari hui, nahi to khaali; naya badge ya bachne layak kal = 8 px `--pen` bindu.
 - **Shabd:** streak, day off, badges, milestones, rewards. Naya badge **notice line** se bataya jaata, 7va Moment nahi; confetti nahi.
+- **Achievements ke tab:** Leaderboard, Badges, Rewards (§13 ka kram); bina tab ka pata hamesha Badges kholta. Band feature ka tab hota hi nahi.
+- **Home ka "Next goals" card:** agla milestone aur sabse paas ka badge (dashed mohar, 44 px), har ek `Meter` ke saath; jo na mile woh hissa nahi.
 - **"What's new":** beech ka Dialog (32 rem), blur nahi; upar `--pen` line wala label, drawing, 1–3 page, bindu + "Page n of m"; phone par
   neeche. Ek learner ko ek baar, kisi doosre dialog ke upar kabhi nahi.
 

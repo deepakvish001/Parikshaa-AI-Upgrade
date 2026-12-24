@@ -1,12 +1,14 @@
+import type { ComponentType } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ConsoleError, type ConsoleClient } from "../api.ts";
-import type { LearnerEngagement, Order, OrderDetail, RewardItem, StaffBadge, StaffMilestone, WhatsNewRow } from "../learn-badges-api.ts";
+import type { LearnerEngagement as Engagement, Order, OrderDetail, RewardItem, StaffBadge, StaffMilestone, WhatsNewRow } from "../learn-badges-api.ts";
 import type { Allowed } from "./content-kit.tsx";
-import { BadgesAdmin } from "./BadgesAdmin.tsx";
+import { BadgesAdmin, LearnerEngagement } from "./BadgesAdmin.tsx";
+import type { LaneTabProps } from "./lane-tabs.tsx";
 import type { PracticeCan } from "./Practice.tsx";
 import { RewardsAdmin } from "./RewardsAdmin.tsx";
 import { phaseOf, WhatsNewAdmin } from "./WhatsNewAdmin.tsx";
@@ -23,7 +25,7 @@ const milestone = (id: string, over: Partial<StaffMilestone> = {}): StaffMilesto
 const item: RewardItem = { id: "i-1", title: "Notebook", description: "", kind: "physical", plusDays: 0, couponPercent: 0, stock: 5, translations: {}, version: 1, milestoneOnly: true };
 const order = (over: Partial<Order> = {}): Order => ({ id: "o-1", learnerId: "l-1", title: "Notebook", kind: "physical", priceCoins: 0, source: "milestone", state: "checking", hasAddress: false, note: "", courier: null, tracking: null, createdAt: "2026-10-08T05:00:00.000Z", approvedBy: null, closedAt: null, closedBy: null, ...over });
 const detail = (o: Order): OrderDetail => ({ order: o, learner: { name: "Asha", joinedAt: "2026-08-01T00:00:00.000Z", verified: true }, streak: { current: 21, longest: 21, lastKeptOn: "2026-10-08" }, ways: { solve: 18, lesson: 3 }, otherOrders: [] });
-const engagement: LearnerEngagement = {
+const engagement: Engagement = {
   learner: { id: "l-1", name: "Asha", email: "asha@example.com", joinedAt: "2026-08-01T00:00:00.000Z" },
   streak: { current: 2, longest: 9 },
   today: "2026-10-08",
@@ -38,7 +40,7 @@ const engagement: LearnerEngagement = {
 };
 
 type Answer = unknown | ((body: unknown) => unknown);
-function show(Page: typeof BadgesAdmin, answers: Record<string, Answer>, can: { manage?: boolean; fulfil?: Allowed; write?: boolean } = {}) {
+function show(Page: ComponentType<LaneTabProps>, answers: Record<string, Answer>, can: { manage?: boolean; fulfil?: Allowed; write?: boolean } = {}) {
   const calls: { readonly method: string; readonly path: string; readonly body: unknown }[] = [];
   const client = {
     request: async (path: string, init: RequestInit = {}) => {
@@ -110,6 +112,17 @@ describe("badges", () => {
     await userEvent.click(screen.getByRole("button", { name: "Save rules" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Someone else saved this");
     expect(wrote()[0]!.body).toEqual({ rules: { ...RULES, lesson: false }, version: 4 });
+  });
+
+  it("opens one learner from their row in Learners, for the owner alone", async () => {
+    const at = `${E}/learners/l-1`;
+    const back = vi.fn();
+    const Page = (props: LaneTabProps) => <LearnerEngagement {...props} who={engagement.learner} onBack={back} />;
+    const { container } = show(Page, { ...BADGES, [`GET ${at}`]: engagement });
+    expect(await screen.findByRole("heading", { name: "2 days now, best 9" })).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+    await userEvent.click(screen.getByRole("button", { name: "← All learners" }));
+    expect(back).toHaveBeenCalled();
   });
 
   it("finds a learner, corrects a day and takes a badge back, each with a reason", async () => {

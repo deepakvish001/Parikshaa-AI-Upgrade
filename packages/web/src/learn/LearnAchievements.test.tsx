@@ -253,7 +253,7 @@ describe("home", () => {
     const card = await screen.findByRole("region", { name: "Next goals" });
     expect(await within(card).findByText("21 days in a row")).toBeInTheDocument();
     expect(await within(card).findByText("9 of 15 problems")).toBeInTheDocument();
-    expect(within(card).getByRole("meter", { name: "Toward the badge Fifteen down" })).toBeInTheDocument();
+    expect(within(card).getByRole("progressbar", { name: "Toward the badge Fifteen down" })).toBeInTheDocument();
     expect((await axe.run(card)).violations).toEqual([]);
     expect(within(card).getByRole("link", { name: "See badges" })).toHaveAttribute("href", "/practice/demo/achievements");
   });

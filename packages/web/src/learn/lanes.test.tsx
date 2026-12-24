@@ -107,9 +107,9 @@ describe("the slots", () => {
     unmount();
     const { container } = renderLearn(undefined, { features: ["rewards", "leaderboard"] });
     const tabs = await screen.findAllByRole("tab");
-    expect(tabs.map((tab) => tab.textContent)).toEqual(["Badges", "Rewards", "Leaderboard"]);
-    expect(tabs[2]).toHaveAttribute("aria-selected", "true");
-    await userEvent.click(tabs[1]!);
+    expect(tabs.map((tab) => tab.textContent)).toEqual(["Leaderboard", "Badges", "Rewards"]);
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+    await userEvent.click(tabs[2]!);
     expect(window.location.pathname).toBe("/practice/demo/achievements/rewards");
     await screen.findByRole("tab", { name: "Rewards", selected: true });
     expect(await serious(container)).toEqual([]);
