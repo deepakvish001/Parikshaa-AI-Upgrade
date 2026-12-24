@@ -134,6 +134,7 @@ export PUBLIC_URL=https://exam.example.ac.in   # where candidates open their lin
 #   (npx web-push generate-vapid-keys; docs/OPERATIONS.md)
 # Optional outside pages: ROOT_SITE=<a practice site's slug> puts its landing page and blog at PUBLIC_URL itself
 #   (docs/STAGING.md); unset, they are at PUBLIC_URL/site/<slug>/ and the address opens the exam app.
+#   ROBOTS=noindex on a staging copy keeps those pages and robots.txt out of search engines.
 docker compose up --build         # needs gVisor on the host for the runner: https://gvisor.dev
 
 # Once, per organisation: its first owner. Everyone after is added from the console.

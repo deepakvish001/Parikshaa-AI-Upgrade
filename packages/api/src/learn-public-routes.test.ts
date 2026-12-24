@@ -2,9 +2,10 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_LEARN_CONFIG, HALL_CONSENT, type LearnConfig, type LearnFeatureId, type LearnScreenId, type OrgId, type PublicPage } from "@parikshaa/core";
+import { DEFAULT_LEARN_CONFIG, HALL_CONSENT, unfilled, type LearnConfig, type LearnFeatureId, type LearnScreenId, type OrgId, type PublicPage } from "@parikshaa/core";
 import { pgliteExecutor, PracticeStore, readLearnerData } from "@parikshaa/store";
 import type { LearnLanes } from "./learn-lanes.js";
+import { LearnPublic } from "./learn-public.js";
 import { DEFAULT_PAGES } from "./learn-public-defaults.js";
 import { landsHere } from "./learn-public-routes.js";
 import { PUBLIC_LIMIT, SCREEN_LIMIT } from "./learn-public-routes.js";
@@ -99,11 +100,12 @@ const landing = (patch: Partial<PublicPage> = {}): PublicPage => ({ ...DEFAULT_P
 describe("while everything is off", () => {
   it("refuses each screen, sends /site/<site> to the practice site, and leaves the root to the exam app", async () => {
     for (const path of ["blog", "blog/x", "pricing", "hall-of-fame", "referral"]) expect(await refused("GET", null, `${S}/${path}`), path).toEqual([403, "off"]);
-    for (const path of ["/blog", "/pricing", "/hall-of-fame", `/site/${SITE}/blog`]) {
+    for (const path of ["/blog", "/pricing", "/hall-of-fame", "/terms", "/privacy-policy", "/refund-policy", `/site/${SITE}/blog`, `/site/${SITE}/terms`]) {
       const res = await html(path);
       expect(res.statusCode, path).toBe(404);
       expect(res.payload).toContain("There is no page here");
     }
+    expect(await ok("GET", null, `${S}/legal`)).toEqual({ links: [] });
     const site = await html(`/site/${SITE}`);
     expect([site.statusCode, site.headers["location"]]).toEqual([302, `/practice/${SITE}`]);
     expect((await html("/site-root")).statusCode).toBe(404);
@@ -123,12 +125,12 @@ describe("while everything is off", () => {
 });
 
 describe("the landing page", () => {
-  it("is a draft, then published, then at the address itself, in both languages, and gone when taken down", async () => {
+  it("is a draft, then published, then at the address itself, in English alone, and gone when taken down", async () => {
     await turnOn(["blog"], ["landing"]);
     // On, but nothing is published: the root is still the exam app's.
     expect((await html("/site-root")).statusCode).toBe(404);
     expect(await refused("PUT", owner, "/practice-admin/public/pages/landing", { draft: { sections: [{ id: "hero", on: true }] }, version: 0 })).toEqual([422, "invalid"]);
-    const words = landing({ seo: { title: { en: 'Learn </title><script>alert("x")</script>', hg: "" }, description: { en: "Words", hg: "" } } });
+    const words = landing({ seo: { title: { en: 'Learn </title><script>alert("x")</script>' }, description: { en: "Words" } } });
     await ok("PUT", owner, "/practice-admin/public/pages/landing", { draft: words, version: 0 });
     expect(await refused("PUT", owner, "/practice-admin/public/pages/landing", { draft: words, version: 0 })).toEqual([409, "stale"]);
     expect((await html("/site-root")).statusCode).toBe(404);
@@ -139,24 +141,24 @@ describe("the landing page", () => {
     expect(page.statusCode).toBe(200);
     expect(page.headers["content-type"]).toBe("text/html; charset=utf-8");
     expect(page.headers["cache-control"]).toBe("public, max-age=0, s-maxage=60");
-    expect(page.payload).toContain("<h1>Practise until the interview feels familiar</h1>");
+    expect(page.payload).toContain("<h1>Learn to code from zero, in C++ or Java</h1>");
     expect(page.payload.match(/<h1/g)).toHaveLength(1);
     expect(page.payload).not.toContain('<script>alert("x")');
     expect(page.payload).toContain('<link rel="canonical" href="https://exam.test/">');
-    expect(page.payload).toContain('hreflang="hi-Latn"');
+    expect(page.payload).not.toMatch(/hreflang|lang=hg|Hinglish/);
     expect(page.payload).toContain('"@type":"FAQPage"');
     expect(page.payload).toContain('<a href="/exam">I have an exam code</a>');
     expect(page.payload).toContain('<script src="/exam-return.js"></script>');
     // Sections that have nothing real to show are not there: no numbers below the floor, no company claims.
-    for (const id of ["proof", "companies", "stories", "note"]) expect(page.payload).not.toContain(`<section id="${id}"`);
+    for (const id of ["proof", "companies", "compare", "stories"]) expect(page.payload).not.toContain(`<section id="${id}"`);
     expect((await call("GET", null, "/", undefined, { "if-none-match": page.headers["etag"] as string })).statusCode).toBe(304);
-    const hinglish = await html("/?lang=hg");
-    expect(hinglish.payload).toContain('<html lang="hi-Latn">');
-    expect(hinglish.payload).toContain("Itni practice ki interview");
+    // Hinglish has no address of its own: on a page the query changes nothing, and at the root it is not the page's.
+    expect((await html(`/site/${SITE}?lang=hg`)).payload).toBe((await html(`/site/${SITE}`)).payload);
+    expect((await html("/?lang=hg")).payload).not.toContain("<h1>Learn to code");
     // A link to an exam is the exam app's, whatever is on.
-    expect((await html("/?invite=a.b.c")).payload).not.toContain("<h1>Practise");
-    expect(["/", "/?lang=hg", "/?utm_source=x"].map(landsHere)).toEqual([true, true, true]);
-    expect(["/?invite=1", "/?demo", "/?token=x&lang=hg"].map(landsHere)).toEqual([false, false, false]);
+    expect((await html("/?invite=a.b.c")).payload).not.toContain("<h1>Learn to code");
+    expect(["/", "/?utm_source=x"].map(landsHere)).toEqual([true, true]);
+    expect(["/?invite=1", "/?demo", "/?lang=hg"].map(landsHere)).toEqual([false, false, false]);
     // The same page from Vercel's root; and the other site cannot take the address.
     expect((await html("/site-root")).statusCode).toBe(200);
     expect((await html("/robots.txt")).payload).toContain("Sitemap: https://exam.test/sitemap.xml");
@@ -166,14 +168,14 @@ describe("the landing page", () => {
   });
 
   it("previews a draft without saving it", async () => {
-    const draft = landing({ sections: [{ ...DEFAULT_PAGES.landing.sections[0]!, title: { en: "Only a preview", hg: "" } }] });
+    const draft = landing({ sections: [{ ...DEFAULT_PAGES.landing.sections[0]!, title: { en: "Only a preview" } }] });
     expect((await ok("POST", editor, "/practice-admin/public/preview", { kind: "landing", draft })).html).toContain("<h1>Only a preview</h1>");
     expect((await ok("GET", editor, "/practice-admin/public/pages/landing")).draft.sections[0].title.en).not.toBe("Only a preview");
   });
 });
 
 describe("the blog", () => {
-  const post = { slug: "two-pointers", title: { en: "Two pointers", hg: "Do pointers" }, summary: { en: "When one loop is enough.", hg: "" }, body: { en: "## Idea\n\nMove **both** ends.\n\n<img src=x onerror=alert(1)>", hg: "" }, tags: ["arrays", "interview"], author: "Team", featured: true, seo: { title: { en: "", hg: "" }, description: { en: "", hg: "" } } };
+  const post = { slug: "two-pointers", title: { en: "Two pointers", hg: "Do sire" }, summary: { en: "When one loop is enough.", hg: "" }, body: { en: "## Idea\n\nMove **both** ends.\n\n<img src=x onerror=alert(1)>", hg: "" }, tags: ["arrays", "interview"], author: "Team", featured: true, seo: { title: { en: "", hg: "" }, description: { en: "", hg: "" } } };
 
   it("shows a published post in Learn and as a page, keeps its address, and counts readers through the floor", async () => {
     const made = await ok("POST", editor, "/practice-admin/blog", { draft: post });
@@ -186,6 +188,9 @@ describe("the blog", () => {
     expect(list).toMatchObject({ total: 1, tags: ["arrays", "interview"], posts: [{ slug: "two-pointers", featured: true, minutes: 1, views: null }] });
     expect(JSON.stringify(list.posts)).not.toContain("onerror");
     expect((await ok("GET", null, `${S}/blog?tag=graphs`)).total).toBe(0);
+    // Hinglish sent by an older console is not kept, found or served.
+    expect((await ok("GET", null, `${S}/blog?q=sire`)).total).toBe(0);
+    expect(JSON.stringify(list)).not.toContain("hg");
     expect((await ok("GET", null, `${S}/blog/two-pointers`)).body.en).toContain("## Idea");
     // Once per reader in six hours; two readers reach this site's floor of two.
     await ok("GET", null, `${S}/blog/two-pointers`);
@@ -210,7 +215,7 @@ describe("the blog", () => {
     asked.mockRestore();
 
     // Another address in a saved draft is not taken once it was published; the draft shows only after publishing.
-    const saved = await ok("PUT", editor, `/practice-admin/blog/${made.id}`, { draft: { ...post, slug: "other", title: { en: "Both ends", hg: "" } }, version: 1 });
+    const saved = await ok("PUT", editor, `/practice-admin/blog/${made.id}`, { draft: { ...post, slug: "other", title: { en: "Both ends" } }, version: 1 });
     expect(saved).toMatchObject({ slug: "two-pointers", changed: true, live: true });
     expect((await ok("GET", null, `${S}/blog/two-pointers`)).card.title.en).toBe("Two pointers");
     expect(await refused("DELETE", owner, `/practice-admin/blog/${made.id}`)).toEqual([404, "not_found"]);
@@ -271,7 +276,7 @@ describe("the hall of fame", () => {
 });
 
 describe("pricing", () => {
-  const callback = (on: boolean): PublicPage => ({ ...DEFAULT_PAGES.pricing, sections: DEFAULT_PAGES.pricing.sections.map((s) => ({ ...s, title: { ...s.title, hg: "Hinglish me" }, on: s.id === "callback" ? on : s.on })) });
+  const callback = (on: boolean): PublicPage => ({ ...DEFAULT_PAGES.pricing, sections: DEFAULT_PAGES.pricing.sections.map((s) => ({ ...s, on: s.id === "callback" ? on : s.on })) });
   const ask = { name: " Asha  V ", phone: "98765 43210", question: "Which plan?" };
 
   it("takes a number to ring only while staff offer it, for its learner and staff who may see it, and lets go of it", async () => {
@@ -305,12 +310,100 @@ describe("pricing", () => {
     expect((await ok("GET", owner, "/practice-admin/callbacks")).callbacks).toEqual([]);
   });
 
-  it("is in the sitemap in each language it is written in, as the page itself says", async () => {
+  it("is in the sitemap once, in English, as every page is", async () => {
     await turnOn(["pricing", "hall-of-fame"]);
     const xml = (await html("/sitemap.xml")).payload;
-    expect(xml).toContain("<loc>https://exam.test/pricing?lang=hg</loc>");
-    expect(xml).not.toContain("<loc>https://exam.test/hall-of-fame?lang=hg</loc>");
-    expect((await html("/pricing")).payload).toContain('hreflang="hi-Latn"');
+    expect(xml).toContain("<loc>https://exam.test/pricing</loc>");
+    expect(xml).toContain("<loc>https://exam.test/hall-of-fame</loc>");
+    expect(xml).not.toMatch(/lang=|hreflang/);
+    expect((await html("/pricing")).payload).not.toMatch(/hreflang|lang=hg/);
+  });
+
+  it("serves nothing of the Hinglish a row from before still holds", async () => {
+    await scoped(`UPDATE learn_public_pages SET live = jsonb_set(live, '{sections,0,title}', '{"en": "Upgrade your plan", "hg": "Plan badlo"}') WHERE org_id = $1 AND id = 'pricing'`, [org]);
+    await turnOn(["pricing"]);
+    expect((await html("/pricing?lang=hg")).payload).toContain("Upgrade your plan");
+    expect((await html("/pricing?lang=hg")).payload).not.toContain("Plan badlo");
+    expect((await call("GET", null, `${S}/pricing`)).payload).not.toMatch(/Plan badlo|"hg"/);
+    expect((await call("GET", owner, "/practice-admin/public/pages/pricing")).payload).not.toContain("Plan badlo");
+  });
+});
+
+describe("Terms, Privacy and Refunds", () => {
+  const filled = (page: PublicPage): PublicPage => JSON.parse(JSON.stringify(page).replaceAll(/\[to fill[^\]]*\]/g, "Something true")) as PublicPage;
+  const admin = "/practice-admin/public/pages";
+
+  it("are off, then open only while switched on and published, with links and a place in the sitemap", async () => {
+    // Switched on with nothing published: still nothing, and never the draft.
+    await turnOn(["blog"], ["termsPage"]);
+    expect((await html("/terms")).statusCode).toBe(404);
+    expect((await html("/blog")).payload).not.toContain(">Terms</a>");
+    expect((await html("/sitemap.xml")).payload).not.toContain("/terms");
+
+    const draft = await ok("GET", editor, `${admin}/terms`);
+    expect(draft).toMatchObject({ version: 0, live: null });
+    // The server refuses what is not filled in, and names each place; one left in a section that is off counts too.
+    await ok("PUT", editor, `${admin}/terms`, { draft: draft.draft, version: 0 });
+    const no = await call("POST", owner, `${admin}/terms/live`, { live: true, version: 1 });
+    expect([no.statusCode, no.json().error]).toEqual([422, "invalid"]);
+    expect(no.json().message).toContain("hero.body: still has [to fill]");
+    const almost = filled(draft.draft as PublicPage);
+    const off: PublicPage = { ...almost, sections: almost.sections.map((s) => (s.id === "clauses" ? { ...s, on: false, items: [{ ...s.items[0]!, body: { en: "By [To fill: date]" } }] } : s)) };
+    await ok("PUT", editor, `${admin}/terms`, { draft: off, version: 1 });
+    expect((await call("POST", owner, `${admin}/terms/live`, { live: true, version: 2 })).json().message).toBe("clauses.items.1.body: still has [to fill]; write it, then publish");
+    expect((await ok("GET", owner, `${admin}/terms`)).live).toBeNull();
+    expect((await html("/terms")).statusCode).toBe(404);
+
+    await ok("PUT", editor, `${admin}/terms`, { draft: almost, version: 2 });
+    expect((await call("POST", editor, `${admin}/terms/live`, { live: true, version: 3 })).statusCode).toBe(403);
+    await ok("POST", owner, `${admin}/terms/live`, { live: true, version: 3 });
+    const page = await html("/terms");
+    expect(page.statusCode).toBe(200);
+    expect(page.payload).toContain('<link rel="canonical" href="https://exam.test/terms">');
+    expect(page.payload).toContain("Fair use</h2>");
+    expect((await html("/blog")).payload).toContain('<a href="/terms">Terms</a>');
+    expect((await html("/sitemap.xml")).payload).toContain("<loc>https://exam.test/terms</loc>");
+    expect(await ok("GET", null, `${S}/legal`)).toEqual({ links: [{ id: "terms", label: "Terms", href: "/terms" }] });
+    // Its own switch alone: the others stay shut, and so does this one without it.
+    expect((await html("/privacy-policy")).statusCode).toBe(404);
+    await turnOn(["blog"], ["privacyPage"]);
+    expect((await html("/terms")).statusCode).toBe(404);
+    expect((await html("/blog")).payload).not.toContain(">Terms</a>");
+    expect(await ok("GET", null, `${S}/legal`)).toEqual({ links: [] });
+    expect((await ok("GET", other, `${admin}/terms`)).version).toBe(0);
+  });
+
+  it("keep a [to fill] out of the landing page and a post as well, and may be previewed with one", async () => {
+    const at = await ok("GET", owner, `${admin}/landing`);
+    const saved = await ok("PUT", owner, `${admin}/landing`, { draft: landing({ seo: { title: { en: "[to fill]" }, description: { en: "" } } }), version: at.version });
+    expect(await refused("POST", owner, `${admin}/landing/live`, { live: true, version: saved.version })).toEqual([422, "invalid"]);
+    const words = { en: "x" };
+    const made = await ok("POST", owner, "/practice-admin/blog", { draft: { slug: "unfinished", title: words, summary: words, body: { en: "Written by [to fill: name]" }, tags: [], author: "Team", featured: false, seo: { title: words, description: words } } });
+    expect((await call("POST", owner, `/practice-admin/blog/${made.id}/live`, { live: true, version: 1 })).json().message).toContain("body: still has [to fill]");
+    await ok("DELETE", owner, `/practice-admin/blog/${made.id}`);
+    expect(unfilled(DEFAULT_PAGES.refund).length).toBeGreaterThan(0);
+    expect((await ok("POST", editor, "/practice-admin/public/preview", { kind: "refund", draft: DEFAULT_PAGES.refund })).html).toContain("<h1");
+  });
+});
+
+describe("the address in the pages", () => {
+  it("is the server's own, whatever Host a request names", async () => {
+    await turnOn(["blog"]);
+    for (const path of ["/blog", "/sitemap.xml", "/robots.txt", `/site/${SITE}/blog`]) {
+      const res = await call("GET", null, path, undefined, { host: "evil.test", "x-forwarded-host": "evil.test", accept: "text/html" });
+      expect(res.statusCode, path).toBe(200);
+      expect(res.payload, path).not.toContain("evil.test");
+      expect(res.payload, path).toContain("https://exam.test");
+    }
+    const page = (await html("/blog")).payload;
+    for (const tag of ['<link rel="canonical" href="https://exam.test/blog">', '<meta property="og:url" content="https://exam.test/blog">', '"url":"https://exam.test/blog"']) expect(page).toContain(tag);
+  });
+
+  it("is kept out of search engines on a copy of the site: every page, and robots.txt", async () => {
+    const copy = new LearnPublic(lanes.public.base, { rootSite: SITE, noindex: true });
+    expect(copy.robots()).toBe("User-agent: *\nDisallow: /\n");
+    expect((await copy.html(await copy.base.practice.site(SITE), "/blog")).html).toContain('<meta name="robots" content="noindex, nofollow">');
+    expect(lanes.public.robots()).toContain("Sitemap: https://exam.test/sitemap.xml");
   });
 });
 

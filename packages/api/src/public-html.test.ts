@@ -1,16 +1,19 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { type PublicItem, type PublicPage, type PublicSection } from "@parikshaa/core";
+import { LEARN_SCREEN_IDS, unfilled, type PublicItem, type PublicPage, type PublicSection } from "@parikshaa/core";
 import { DEFAULT_PAGES } from "./learn-public-defaults.js";
-import { hallHtml, landingHtml, postHtml, pricingHtml, PUBLIC_CSS, sitemapXml, type LandingLive, type PublicFrame } from "./public-html.js";
+import { hallHtml, landingHtml, legalHtml, missingHtml, postHtml, pricingHtml, PUBLIC_CSS, sitemapXml, type LandingLive, type PublicFrame } from "./public-html.js";
 
 /** The outside pages' HTML (public-html.ts): what is drawn only when it is real, what is escaped, and the brand's own colours. */
 
-const f: PublicFrame = { origin: "https://x.test", siteTitle: "A & B", slug: "demo", lang: "en", path: "/", home: "/", nav: [{ label: "Blog", href: "/blog" }], foot: [{ title: "Learn", links: [{ label: "Courses", href: "/practice/demo/courses" }] }, { title: "Practice", links: [] }], examHref: "/exam", opens: (to) => to !== "sheet" };
-const live: LandingLive = { sheets: [], learners: null, problemsSolved: null, stories: [], now: Date.parse("2026-12-20T06:00:00Z") };
-const item = (tag: string, title: string, more: Partial<PublicItem> = {}): PublicItem => ({ tag: { en: tag, hg: "" }, title: { en: title, hg: "" }, body: { en: "", hg: "" }, to: "", code: "", free: "", plus: "", asked: "", ...more });
-const allOn = (patch: Partial<Record<string, Partial<PublicSection>>> = {}): PublicPage => ({ ...DEFAULT_PAGES.landing, sections: DEFAULT_PAGES.landing.sections.map((s) => ({ ...s, on: true, ...patch[s.id] })) });
+const f: PublicFrame = { origin: "https://x.test", siteTitle: "A & B", slug: "demo", noindex: false, path: "/", home: "/", nav: [{ label: "Blog", href: "/blog" }], foot: [{ title: "Learn", links: [{ label: "Courses", href: "/practice/demo/courses" }] }, { title: "Practice", links: [] }], examHref: "/exam", opens: (to) => to !== "sheet" };
+const live: LandingLive = { sheets: [], learners: null, problemsSolved: null, stories: [], free: true, now: Date.parse("2026-12-20T06:00:00Z") };
+const item = (tag: string, title: string, more: Partial<PublicItem> = {}): PublicItem => ({ tag: { en: tag }, title: { en: title }, body: { en: "" }, to: "", code: "", free: "", plus: "", asked: "", ...more });
+/** What the landing page of another site might have: a table and questions under two groups, which the starter has not. */
+const compareItems = DEFAULT_PAGES.pricing.sections.find((s) => s.id === "compare")!.items;
+const faqItems = [item("Getting started", "First?", { body: { en: "Yes" } }), item("Your account", "Second?", { body: { en: "No" } })];
+const allOn = (patch: Partial<Record<string, Partial<PublicSection>>> = {}): PublicPage => ({ ...DEFAULT_PAGES.landing, sections: DEFAULT_PAGES.landing.sections.map((s) => ({ ...s, on: true, ...(s.id === "compare" ? { items: compareItems } : s.id === "note" ? { body: { en: "" } } : {}), ...patch[s.id] })) });
 
 describe("the landing page", () => {
   it("leaves out a section with nothing real to show, even when it is on", () => {
@@ -28,6 +31,7 @@ describe("the landing page", () => {
       now: live.now,
       learners: 125_000,
       problemsSolved: null,
+      free: true,
       stories: [{ name: "Asha", company: "Acme", role: "SDE", story: '"><img src=x>' }],
     });
     expect(html).toContain("<strong>1,25,000</strong>learners have joined");
@@ -42,12 +46,44 @@ describe("the landing page", () => {
   });
 });
 
+describe("the starter landing page", () => {
+  const starter = DEFAULT_PAGES.landing;
+  const drawn = (on: readonly string[], more: Partial<LandingLive> = {}) =>
+    landingHtml({ ...f, nav: [], foot: [], opens: (to) => !(LEARN_SCREEN_IDS as readonly string[]).includes(to) || on.includes(to) }, starter, { ...live, ...more });
+  const all = ["courses", "practice", "sheet", "roadmap", "revision", "contests", "plan"];
+
+  it("can go out as it is, and speaks of Learn alone", () => {
+    expect(unfilled(starter)).toEqual([]);
+    const html = drawn(all);
+    // Not of what is shown later (owner, 24 Dec 2026), nor of anyone or anything we cannot show.
+    expect(html.replace(/<style>[\s\S]*?<\/style>/, "")).not.toMatch(/compan|pric|Plus\b|referr|invite|hall of fame|placement|callback|testimonial|founder|follower|₹|\bbest\b|#1/i);
+    for (const id of ["companies", "compare", "stories"]) expect(html).not.toContain(`<section id="${id}"`);
+    expect(html).toContain("Why we built this");
+    expect(html).toContain("<p>Team Parikshaa</p>");
+  });
+
+  it("says nothing of a part of Learn that is off", () => {
+    const words: Readonly<Record<string, RegExp>> = { practice: /Practice with a judge/, sheet: /<a[^>]*>Sheets<|See the sheets/, roadmap: /Roadmap/, revision: /revision/i, contests: /contest/i, plan: /Planner/ };
+    const html = drawn(all);
+    for (const [screen, said] of Object.entries(words)) {
+      expect(html, screen).toMatch(said);
+      expect(drawn(all.filter((s) => s !== screen)).replace(/<style>[\s\S]*?<\/style>/, ""), screen).not.toMatch(said);
+    }
+    expect(drawn([])).not.toContain('<section id="features"');
+  });
+
+  it("says Learn is free only while nothing is sold", () => {
+    expect(drawn(all)).toContain('<section id="free"');
+    expect(drawn(all, { free: false })).not.toMatch(/free now|costs nothing/i);
+  });
+});
+
 describe("tabs", () => {
   const between = (html: string, id: string) => html.slice(html.indexOf(`<section id="${id}"`)).split("</section>")[0]!;
 
   it("pick a kind of feature, a group of questions and a kind of sheet, without a script", () => {
     const sheet = (title: string, group: string) => ({ title, subtitle: "", href: "/x", group });
-    const html = landingHtml(f, allOn(), { ...live, sheets: [sheet("One", "beginner"), sheet("Two", "interview-prep")] });
+    const html = landingHtml(f, allOn({ faq: { items: faqItems } }), { ...live, sheets: [sheet("One", "beginner"), sheet("Two", "interview-prep")] });
     const compare = between(html, "compare");
     expect(compare.match(/<input type="radio" name="kind"/g)).toHaveLength(4);
     expect(compare).toContain("7 features");
@@ -78,7 +114,7 @@ describe("tabs", () => {
 describe("headings", () => {
   it("never skip a level", () => {
     const stories = [{ name: "A", company: "Acme", role: "SDE", story: "s1" }];
-    const text = (en: string) => ({ en, hg: "" });
+    const text = (en: string) => ({ en });
     const card = { slug: "a", title: text("A"), summary: text("s"), tags: [], author: "T", minutes: 1, featured: false, publishedAt: "2026-12-01T00:00:00Z", updatedAt: "2026-12-01T00:00:00Z", views: null };
     const pages = {
       landing: landingHtml(f, allOn({ companies: { items: [item("Acme", "Two sum")] } }), { ...live, stories, sheets: [{ title: "S", subtitle: "", href: "/x", group: "a" }] }),
@@ -109,9 +145,36 @@ describe("the other pages", () => {
     expect(one).not.toContain("B, SDE");
   });
 
-  it("list each address in each language it is written in", () => {
-    const xml = sitemapXml("https://x.test", [{ path: "/blog/a", langs: ["en", "hg"], at: "2026-12-01T00:00:00Z" }, { path: "/pricing", langs: ["en"], at: null }]);
-    expect(xml.match(/<loc>[^<]*<\/loc>/g)).toEqual(["<loc>https://x.test/blog/a</loc>", "<loc>https://x.test/blog/a?lang=hg</loc>", "<loc>https://x.test/pricing</loc>"]);
+  it("list each address once: these pages are in English alone", () => {
+    const xml = sitemapXml("https://x.test", [{ path: "/blog/a", at: "2026-12-01T00:00:00Z" }, { path: "/pricing", at: null }]);
+    expect(xml.match(/<loc>[^<]*<\/loc>/g)).toEqual(["<loc>https://x.test/blog/a</loc>", "<loc>https://x.test/pricing</loc>"]);
+    expect(xml).not.toContain("hreflang");
+  });
+
+  it("offer no other language, whatever an older row still holds", () => {
+    const both = (en: string, hg: string) => ({ en, hg });
+    const page: PublicPage = { ...DEFAULT_PAGES.landing, sections: [{ ...DEFAULT_PAGES.landing.sections[0]!, title: both("Learn it", "Seekho"), body: both("Words", "Baatein") }] };
+    const card = { slug: "a", title: both("A", "Ek"), summary: both("s", "saar"), tags: ["x"], author: "T", minutes: 1, featured: false, publishedAt: "2026-12-01T00:00:00Z", updatedAt: "2026-12-01T00:00:00Z", views: null };
+    for (const html of [landingHtml(f, page, live), postHtml(f, { card, body: both("Body", "Dono"), seo: { title: both("", "Khoj"), description: both("", "") }, next: [card], blogPath: "/blog" })]) {
+      expect(html).toContain('<html lang="en">');
+      expect(html).not.toMatch(/hreflang|lang=hg|hi-Latn|Hinglish|Seekho|Baatein|Ek<|saar|Dono|Khoj/);
+    }
+  });
+
+  it("are all kept out of search engines on a copy of the site", () => {
+    const copy = { ...f, noindex: true };
+    for (const html of [landingHtml(copy, allOn(), live), pricingHtml(copy, DEFAULT_PAGES.pricing, [], false), hallHtml(copy, DEFAULT_PAGES["hall-of-fame"], [], null), legalHtml(copy, DEFAULT_PAGES.terms, null), missingHtml(copy)]) {
+      expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
+    }
+    expect(landingHtml(f, allOn(), live)).not.toContain('name="robots"');
+  });
+
+  it("draw the legal pages' clauses in order, each under its heading", () => {
+    const html = legalHtml(f, { ...DEFAULT_PAGES.terms, sections: DEFAULT_PAGES.terms.sections.map((s) => (s.id === "clauses" ? { ...s, items: [item("", "One <b>", { body: { en: "- a\n- b" } }), item("", "Two")] } : s)) }, "2026-12-24T00:00:00Z");
+    expect(html).toContain("<h1");
+    expect(html).toContain("One &lt;b&gt;</h2><ul><li>a</li>");
+    expect(html.indexOf("One &lt;b&gt;")).toBeLessThan(html.indexOf("<h2>Two</h2>"));
+    expect(html).toContain('Published on <time datetime="2026-12-24T00:00:00Z">24 Dec 2026</time>');
   });
 
   it("take their colours from the brand's tokens", () => {

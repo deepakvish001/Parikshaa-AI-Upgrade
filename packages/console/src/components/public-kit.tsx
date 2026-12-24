@@ -5,34 +5,26 @@ import { ConsoleError, type ConsoleClient } from "../api.ts";
 import { LearnPublicApi } from "../learn-public-api.ts";
 import "./learn-public.css";
 
-/** What the page editor and the post editor share: words in two languages, the server's findings, the preview and the guard on leaving. */
+/** What the page editor and the post editor share: words, the server's findings, the preview and the guard on leaving. */
 
-export const NONE: PublicText = { en: "", hg: "" };
+export const NONE: PublicText = { en: "" };
 
-/** Words in English and Hinglish, side by side; Hinglish may wait, and then the English shows. */
-export function Pair({ label, value, max, rows = 1, onChange }: { readonly label: string; readonly value: PublicText; readonly max: number; readonly rows?: number; readonly onChange: (next: PublicText) => void }) {
+/** One field of a page's or a post's words, with how much of it is used. */
+export function Words({ label, value, max, rows = 1, onChange }: { readonly label: string; readonly value: PublicText; readonly max: number; readonly rows?: number; readonly onChange: (next: PublicText) => void }) {
   const count = useId();
-  const field = (lang: "en" | "hg", name: string) => {
-    const props = { "aria-label": `${label}, ${name}`, value: value[lang], maxLength: max, "aria-describedby": `${count}-${lang}`, onChange: (e: { target: { value: string } }) => onChange({ ...value, [lang]: e.target.value }) };
-    return (
-      <label>
-        {label}, {name}
-        {rows > 1 ? <textarea rows={rows} {...props} /> : <input type="text" {...props} />}
-        <small id={`${count}-${lang}`}>
-          {value[lang].length} / {max}
-        </small>
-      </label>
-    );
-  };
+  const props = { "aria-label": label, value: value.en, maxLength: max, "aria-describedby": count, onChange: (e: { target: { value: string } }) => onChange({ en: e.target.value }) };
   return (
-    <div className="lh-pair">
-      {field("en", "English")}
-      {field("hg", "Hinglish")}
-    </div>
+    <label>
+      {label}
+      {rows > 1 ? <textarea rows={rows} {...props} /> : <input type="text" {...props} />}
+      <small id={count}>
+        {value.en.length} / {max}
+      </small>
+    </label>
   );
 }
 
-/** What the server refused, one line each: it names the place ("hero.title.en: English is required"). */
+/** What the server refused, one line each: it names the place ("hero.title: write something here"). */
 export function Refusal({ error, fallback }: { readonly error: unknown; readonly fallback: string }) {
   if (error === null || error === undefined) return null;
   const stale = error instanceof ConsoleError && error.code === "stale";
@@ -48,30 +40,22 @@ export function Refusal({ error, fallback }: { readonly error: unknown; readonly
 
 /** The words on screen as a visitor would see them, saved or not: the server's own page in a frame that runs nothing. */
 export function Preview({ client, kind, draft }: { readonly client: ConsoleClient; readonly kind: PublicPageId | "post"; readonly draft: PublicPage | BlogDraft }) {
-  const [lang, setLang] = useState<"en" | "hg">("en");
   const [phone, setPhone] = useState(false);
-  const read = useMutation({ mutationFn: (as: "en" | "hg") => new LearnPublicApi(client).preview(kind, draft, as) });
-  const show = (as: "en" | "hg") => {
-    setLang(as);
-    read.mutate(as);
-  };
+  const read = useMutation({ mutationFn: () => new LearnPublicApi(client).preview(kind, draft) });
   return (
     <section className="card" aria-label="Preview">
       <div className="bar">
         <strong>Preview</strong>
         <span className="grow" />
-        <button type="button" className="secondary" disabled={read.isPending} onClick={() => show("en")}>
-          {read.data !== undefined && lang === "en" ? "Refresh English" : "English"}
-        </button>
-        <button type="button" className="secondary" disabled={read.isPending} onClick={() => show("hg")}>
-          {read.data !== undefined && lang === "hg" ? "Refresh Hinglish" : "Hinglish"}
+        <button type="button" className="secondary" disabled={read.isPending} onClick={() => read.mutate()}>
+          {read.data !== undefined ? "Refresh the preview" : "Show the preview"}
         </button>
         <label className="check">
           <input type="checkbox" checked={phone} onChange={(e) => setPhone(e.target.checked)} /> Phone width
         </label>
       </div>
       <Refusal error={read.error} fallback="The preview could not be drawn." />
-      {read.data === undefined ? <p className="notice">See the words as they are now, saved or not.</p> : <iframe title={`Preview, ${lang === "en" ? "English" : "Hinglish"}`} className={`lh-frame${phone ? " lh-phone" : ""}`} sandbox="" srcDoc={read.data} />}
+      {read.data === undefined ? <p className="notice">See the words as they are now, saved or not.</p> : <iframe title="Preview of the page" className={`lh-frame${phone ? " lh-phone" : ""}`} sandbox="" srcDoc={read.data} />}
     </section>
   );
 }

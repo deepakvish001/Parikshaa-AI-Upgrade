@@ -9,7 +9,7 @@ import { Failed, Loading, Offline, useOnline, useSettings, waitingForNetwork } f
 import { icon } from "./icons.tsx";
 import { screenOn } from "./screen-on.ts";
 import { screenById } from "./screens.ts";
-import { langOf, type TextLang } from "./text-lang.ts";
+import { LegalLinks } from "./legal-links.tsx";
 import "./learn-public.css";
 
 /**
@@ -20,10 +20,8 @@ import "./learn-public.css";
 const Check = icon("check", <path d="M20 6 9 17l-5-5" />);
 const Minus = icon("minus", <path d="M5 12h14" />);
 
-/** Learn's own pages are in English (the platform's language); a post is read in the learner's reading language. */
-export const inWords = (text: PublicText, lang: TextLang = "en"): string => (lang === "hi-Latn" && text.hg !== "" ? text.hg : text.en);
-export const servedLang = (text: PublicText, lang: TextLang): TextLang => (lang === "hi-Latn" && text.hg !== "" ? "hi-Latn" : "en");
-export const langAttr = langOf;
+/** These pages are in English whatever language a learner reads lessons in (owner, 24 Dec 2026). */
+export const inWords = (text: PublicText): string => text.en;
 
 export const rupees = (paise: number): string => `₹${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(paise / 100)}`;
 export const dayOf = (iso: string): string => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
@@ -232,6 +230,7 @@ export function PublicFrame({ children }: { readonly children: ReactNode }) {
     <div className="lh-page">
       {online ? null : <Offline />}
       {children}
+      <LegalLinks className="lh-legal" />
     </div>
   );
 }

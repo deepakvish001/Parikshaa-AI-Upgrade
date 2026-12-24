@@ -53,8 +53,9 @@ describe("the blog", () => {
     expect(asked).toEqual(["?tag=interview"]);
   });
 
-  it("opens a post, in Hinglish when asked, and shares its open address", async () => {
+  it("opens a post in English alone, whatever language lessons are read in, and shares its open address", async () => {
     at("/blog/two-pointers");
+    localStorage.setItem("parikshaa.learn.text", "hi-Latn");
     const writeText = vi.fn(async () => undefined);
     const user = userEvent.setup();
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
@@ -64,9 +65,8 @@ describe("the blog", () => {
     expect(await violations(container)).toEqual([]);
     await user.click(screen.getByRole("button", { name: "Share" }));
     expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/site/demo/blog/two-pointers`);
-    await user.click(screen.getByRole("button", { name: "Read in Hinglish" }));
-    expect(await screen.findByRole("heading", { name: "Baat kya hai" })).toBeInTheDocument();
-    await h1("Do pointers");
+    expect(screen.queryByRole("button", { name: /Read in/ })).toBeNull();
+    expect(document.querySelector('main [lang="hi-Latn"]')).toBeNull();
   });
 
   it("says when a post is not there, and when the blog is closed or fails", async () => {
@@ -82,6 +82,26 @@ describe("the blog", () => {
     api.routes["GET /practice/demo/blog"] = () => ({ status: 500, body: { error: "internal" } });
     renderLearn();
     expect(await screen.findByRole("button", { name: /try again/i })).toBeInTheDocument();
+  });
+});
+
+describe("Terms, Privacy and Refunds", () => {
+  it("are linked at the foot once one is switched on, and cost no request before", async () => {
+    at("/pricing");
+    const off = renderLearn();
+    await h1("Upgrade your plan");
+    expect(screen.queryByRole("navigation", { name: "Legal" })).toBeNull();
+    expect(api.calls.some((c) => c.path.endsWith("/legal"))).toBe(false);
+    off.unmount();
+    renderLearn(undefined, { features: ["termsPage"] });
+    expect(within(await screen.findByRole("navigation", { name: "Legal" })).getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/site/demo/terms");
+  });
+
+  it("are linked where someone makes an account", async () => {
+    localStorage.clear();
+    at("/signup");
+    renderLearn(undefined, { features: ["privacyPage"] });
+    expect(await screen.findByRole("navigation", { name: "Legal" })).toBeInTheDocument();
   });
 });
 

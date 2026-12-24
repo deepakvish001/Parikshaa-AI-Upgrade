@@ -135,6 +135,11 @@ describe("the Vercel output", () => {
     expect(JSON.parse(await readFile(join(out, "config.json"), "utf8"))).toEqual(vercelConfig(API));
     await writeVercelOutput({ web: join(dir, "web"), console: join(dir, "console"), out, apiOrigin: API, noindex: true });
     expect(JSON.parse(await readFile(join(out, "config.json"), "utf8"))).toEqual(vercelConfig(API, { noindex: true }));
+    // A copy of the site says so in robots.txt by itself, however the API is set; the real one leaves it to the API.
+    expect(await readFile(join(out, "static", "robots.txt"), "utf8")).toBe("User-agent: *\nDisallow: /\n");
+    const copy = vercelConfig(API, { noindex: true, rootSite: true }).routes;
+    expect(route(copy, "/robots.txt", new Set([...FILES, "/robots.txt"])).dest).toBe("/robots.txt");
+    expect(route(copy, "/sitemap.xml", FILES).dest).toBe(`${API}/api/sitemap.xml`);
     await expect(writeVercelOutput({ web: join(dir, "nothing"), console: join(dir, "console"), out, apiOrigin: API })).rejects.toThrow(/build:clients/);
   });
 });
@@ -150,8 +155,8 @@ describe("the outside pages (TP8, learn-public.ts)", () => {
   });
 
   it("with a site at the root, hands over its pages and asks for the landing page at / alone", () => {
-    for (const path of ["blog", "blog/two-pointers", "pricing", "hall-of-fame", "sitemap.xml", "robots.txt"]) expect(route(rooted, `/${path}`, FILES).dest, path).toBe(`${API}/api/${path}`);
-    for (const path of ["/", "/exam", "/blogs", "/practice/demo/blog"]) expect(route(rooted, path, FILES).dest, path).toBe("/index.html");
+    for (const path of ["blog", "blog/two-pointers", "pricing", "hall-of-fame", "terms", "privacy-policy", "refund-policy", "sitemap.xml", "robots.txt"]) expect(route(rooted, `/${path}`, FILES).dest, path).toBe(`${API}/api/${path}`);
+    for (const path of ["/", "/exam", "/blogs", "/privacy", "/practice/demo/blog"]) expect(route(rooted, path, FILES).dest, path).toBe("/index.html");
     expect(rooted.filter((r) => r.middlewarePath !== undefined)).toEqual([{ src: "^/$", middlewarePath: "_middleware", continue: true }]);
   });
 
@@ -168,12 +173,14 @@ describe("the outside pages (TP8, learn-public.ts)", () => {
     const goesOn = async (url: string, init?: RequestInit) => (await root(new Request(url, init))).headers.get("x-middleware-next") === "1";
     try {
       answers(page);
-      const shown = await root(new Request("https://x.test/?lang=hg&utm_source=a"));
+      const shown = await root(new Request("https://x.test/?utm_source=a"));
       expect(await shown.text()).toBe("<h1>Hello</h1>");
       expect(shown.headers.get("content-security-policy")).toBe(pagePolicy("/"));
-      expect(asked).toEqual(["https://x.test/api/site-root?lang=hg&utm_source=a"]);
+      expect(asked).toEqual(["https://x.test/api/site-root?utm_source=a"]);
       // An invitation is never held up, and nothing is asked.
       expect(await goesOn("https://x.test/?invite=a.b.c")).toBe(true);
+      // The landing page has no second language to ask for.
+      expect(await goesOn("https://x.test/?lang=hg")).toBe(true);
       expect(await goesOn("https://x.test/", { method: "POST" })).toBe(true);
       expect(asked).toHaveLength(1);
       for (const make of [() => new Response("{}", { status: 404 }), () => Response.json({}), () => Promise.reject(new Error("down"))]) {

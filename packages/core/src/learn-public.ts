@@ -1,5 +1,5 @@
 /**
- * Landing, blog, pricing, referral, hall of fame (TP8): the shapes and pure rules the API, the console and Learn share. Lane H's own file (migration 0109;
+ * Landing, blog, pricing, referral, hall of fame, terms, privacy, refunds (TP8): the shapes and pure rules the API, the console and Learn share. Lane H's own file (migration 0109;
  * docs/learn/launch/tp-all/SEAM.md). A client gets its types only (browser.ts), so nothing here reaches the web's
  * first load.
  *
@@ -9,24 +9,37 @@
  * in: staff cannot write a count or a price here.
  */
 
-/** Words in English and, where written, in Hinglish ("" shows the English). */
+/**
+ * Words on an outside page: English only (owner, 24 Dec 2026: the platform is in English; a course's lessons keep their
+ * own languages). An object, because that is how a page is stored; anything else a stored one holds is never read.
+ */
 export interface PublicText {
   readonly en: string;
-  readonly hg: string;
 }
-export const PUBLIC_LANGS = ["en", "hg"] as const;
-export type PublicLang = (typeof PUBLIC_LANGS)[number];
 
-export const PUBLIC_PAGE_IDS = ["landing", "blog", "pricing", "hall-of-fame", "referral"] as const;
+export const PUBLIC_PAGE_IDS = ["landing", "blog", "pricing", "hall-of-fame", "referral", "terms", "privacy", "refund"] as const;
 export type PublicPageId = (typeof PUBLIC_PAGE_IDS)[number];
+
+/** The pages with legal words (owner, 24 Dec 2026): each has its switch, off until staff turn it on, and shows only what is published. */
+export const LEGAL_PAGES = {
+  terms: { feature: "termsPage", path: "/terms", label: "Terms" },
+  // Not `/privacy` or `/refund`: the API already answers `/api/privacy`, and one name for each address is easier to keep.
+  privacy: { feature: "privacyPage", path: "/privacy-policy", label: "Privacy" },
+  refund: { feature: "refundPage", path: "/refund-policy", label: "Refunds" },
+} as const satisfies Partial<Record<PublicPageId, { readonly feature: string; readonly path: string; readonly label: string }>>;
+export type LegalPageId = keyof typeof LEGAL_PAGES;
+export const LEGAL_PAGE_IDS = Object.keys(LEGAL_PAGES) as readonly LegalPageId[];
 
 /** The sections each page has; staff turn them on and off, order and write them, and cannot add another kind. */
 export const PUBLIC_SECTIONS = {
-  landing: ["hero", "proof", "sheets", "demo", "companies", "compare", "stories", "note", "faq", "cta"],
+  landing: ["hero", "proof", "features", "demo", "sheets", "free", "companies", "compare", "stories", "note", "faq", "cta"],
   blog: ["hero", "promo"],
   pricing: ["plans", "compare", "faq", "callback", "cta"],
   "hall-of-fame": ["hero"],
   referral: ["hero", "example", "steps", "terms"],
+  terms: ["hero", "clauses"],
+  privacy: ["hero", "clauses"],
+  refund: ["hero", "clauses"],
 } as const satisfies Readonly<Record<PublicPageId, readonly string[]>>;
 export type PublicSectionId = (typeof PUBLIC_SECTIONS)[PublicPageId][number];
 
@@ -41,7 +54,7 @@ export interface PublicItem {
   readonly tag: PublicText;
   readonly title: PublicText;
   readonly body: PublicText;
-  /** Where it leads; "" for nowhere. As a button's. */
+  /** Where it leads; "" for nowhere. As a button's. On the landing page an item that names one of Learn's screens is drawn only while that screen is on. */
   readonly to: string;
   /** The demo's code. */
   readonly code: string;
@@ -156,8 +169,21 @@ export const publicLinkOk = (to: string): boolean => {
 export const BLOG_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const BLOG_TAG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** The words in a language, or in the other where that one is not written. */
-export const publicWords = (text: PublicText, lang: PublicLang): string => (text[lang] !== "" ? text[lang] : lang === "en" ? text.hg : text.en);
+/** What a writer leaves where a fact is not known yet: `[to fill]`, `[to fill: the company's name]`. */
+const TO_FILL = /\[\s*to(?:\s+be)?[\s_-]*fill/i;
+
+/**
+ * Where a page or a post still has a `[to fill]`, by the place (`hero.body`, `clauses.items.2.title`): every field, a
+ * section that is off too. The API publishes nothing while there is one.
+ */
+export function unfilled(value: unknown, at = ""): readonly string[] {
+  if (typeof value === "string") return TO_FILL.test(value) ? [at.replace(/\.en$/, "")] : [];
+  if (Array.isArray(value)) return value.flatMap((v: unknown, i) => unfilled(v, `${at}.${i + 1}`));
+  if (!isObject(value)) return [];
+  return Object.entries(value).flatMap(([key, v]) =>
+    key === "sections" && Array.isArray(v) ? v.flatMap((s: unknown, i) => unfilled(s, isObject(s) && typeof s["id"] === "string" ? s["id"] : `sections.${i + 1}`)) : unfilled(v, at === "" ? key : `${at}.${key}`),
+  );
+}
 
 /** Minutes to read a text, at 200 words a minute; at least one. */
 export const readingMinutes = (body: string): number => Math.max(1, Math.round(body.split(/\s+/).filter((w) => w !== "").length / 200));
@@ -171,20 +197,16 @@ class Reader {
   text(v: unknown, at: string, max: number, { required = false, lines = false }: { readonly required?: boolean; readonly lines?: boolean } = {}): PublicText {
     const from = isObject(v) ? v : {};
     if (!isObject(v)) this.problems.push(`${at}: words`);
-    const one = (lang: PublicLang): string => {
-      const raw = from[lang] ?? "";
-      if (typeof raw !== "string") {
-        this.problems.push(`${at}.${lang}: words`);
-        return "";
-      }
-      const s = raw.replace(/\r\n?/g, "\n").trim();
-      if (s.length > max) this.problems.push(`${at}.${lang}: at most ${max} characters`);
-      if (!lines && s.includes("\n")) this.problems.push(`${at}.${lang}: one line`);
-      return s;
-    };
-    const out = { en: one("en"), hg: one("hg") };
-    if (required && out.en === "") this.problems.push(`${at}.en: English is required`);
-    return out;
+    const raw = from["en"] ?? "";
+    if (typeof raw !== "string") {
+      this.problems.push(`${at}: words`);
+      return { en: "" };
+    }
+    const en = raw.replace(/\r\n?/g, "\n").trim();
+    if (en.length > max) this.problems.push(`${at}: at most ${max} characters`);
+    if (!lines && en.includes("\n")) this.problems.push(`${at}: one line`);
+    if (required && en === "") this.problems.push(`${at}: write something here`);
+    return { en };
   }
 
   line(v: unknown, at: string, max: number): string {
@@ -274,7 +296,7 @@ export function readPublicPage(id: PublicPageId, input: unknown): Checked<Public
       }),
     });
   });
-  const none = { en: "", hg: "" };
+  const none = { en: "" };
   for (const name of known) if (!seen.has(name)) sections.push({ id: name as PublicSectionId, on: false, eyebrow: none, title: none, body: none, buttons: [], items: [] });
   let referral: ReferralRules | null = null;
   if (id === "referral") {

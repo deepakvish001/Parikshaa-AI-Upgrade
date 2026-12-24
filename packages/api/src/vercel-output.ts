@@ -59,12 +59,15 @@ const uncached = { "x-vercel-enable-rewrite-caching": "0" };
  */
 export const NOINDEX_HEADERS: Readonly<Record<string, string>> = { "x-robots-tag": "noindex, nofollow" };
 
+/** A kept-out site's robots.txt: a file of the build, so that it never depends on how the API is set. */
+export const NOINDEX_ROBOTS = "User-agent: *\nDisallow: /\n";
+
 export interface VercelConfigOptions {
-  /** Keep the whole site out of search engines (staging and previews, never production). */
+  /** Keep the whole site out of search engines (staging and previews, never production): the header, and robots.txt. */
   readonly noindex?: boolean;
   /**
    * The server names a site whose outside pages are at this address itself (its `ROOT_SITE`; learn-public.ts): `/blog`,
-   * `/pricing`, `/hall-of-fame`, the sitemap and robots.txt are then the API's, and `/` asks it for a landing page
+   * `/pricing`, `/hall-of-fame`, the legal pages, the sitemap and robots.txt are then the API's, and `/` asks it for a landing page
    * first (`ROOT_FUNCTION`). Left out, every one of these addresses is what it was.
    */
   readonly rootSite?: boolean;
@@ -86,7 +89,7 @@ const next = () => new Response(null, { headers: { "x-middleware-next": "1" } })
 export default async function root(request) {
   const url = new URL(request.url);
   if (request.method !== "GET" && request.method !== "HEAD") return next();
-  for (const key of url.searchParams.keys()) if (key !== "lang" && !key.startsWith("utm_")) return next();
+  for (const key of url.searchParams.keys()) if (!key.startsWith("utm_")) return next();
   try {
     const page = await fetch(new URL("/api/site-root" + url.search, url), { headers: { accept: "text/html" }, redirect: "manual", signal: AbortSignal.timeout(${ROOT_WAIT_MS}) });
     if (page.status !== 200 || !(page.headers.get("content-type") ?? "").startsWith("text/html")) return next();
@@ -136,7 +139,7 @@ export function vercelConfig(apiOrigin: string, options: VercelConfigOptions = {
       ...(options.rootSite === true
         ? [
             { src: "^/$", middlewarePath: ROOT_FUNCTION, continue: true },
-            { src: "^/((?:blog|pricing|hall-of-fame)(?:/[^/]+)?|sitemap\\.xml|robots\\.txt)$", dest: `${origin}/api/$1`, transforms: edge, headers: { "x-vercel-enable-rewrite-caching": "1" } },
+            { src: `^/((?:blog|pricing|hall-of-fame|terms|privacy-policy|refund-policy)(?:/[^/]+)?|sitemap\\.xml${options.noindex === true ? "" : "|robots\\.txt"})$`, dest: `${origin}/api/$1`, transforms: edge, headers: { "x-vercel-enable-rewrite-caching": "1" } },
           ]
         : []),
       { handle: "filesystem" },
@@ -164,6 +167,7 @@ export async function writeVercelOutput(
   await mkdir(files, { recursive: true });
   await cp(options.web, files, { recursive: true });
   await cp(options.console, join(files, "console"), { recursive: true });
+  if (options.noindex === true) await writeFile(join(files, "robots.txt"), NOINDEX_ROBOTS);
   if (options.rootSite === true) {
     const root = join(options.out, "functions", `${ROOT_FUNCTION}.func`);
     await mkdir(root, { recursive: true });

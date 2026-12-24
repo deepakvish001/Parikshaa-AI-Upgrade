@@ -5,6 +5,7 @@ import { ApiError } from "../api.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { isNotFound, keepNext, safeNext, useLearnData, useSignInOptions } from "./data.tsx";
 import { ArrowRight, BookOpen } from "./icons.tsx";
+import { LegalLinks } from "./legal-links.tsx";
 import type { Tri } from "./screens.ts";
 import { fill } from "./text.ts";
 import "./learn-account.css";
@@ -182,6 +183,7 @@ export function AccountPage({ mode }: { readonly mode: "signin" | "signup" }) {
             {t(mode === "signup" ? W.haveOne : W.newHere)}{" "}
             <ScreenLink to={next === null ? other : `${other}?next=${encodeURIComponent(next)}`}>{t(mode === "signup" ? W.signIn : W.makeOne)}</ScreenLink>
           </p>
+          <LegalLinks className="la-legal" />
         </div>
       </div>
       <div className="la-art" aria-hidden="true">

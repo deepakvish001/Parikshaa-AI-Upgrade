@@ -38,6 +38,9 @@ const FEATURES: Readonly<Record<LearnFeatureId, FeatureWords>> = {
   moduleQuizzes: { name: "Module quizzes", what: "A short quiz after a module's last lesson." },
   // ---- Lane H ----
   landing: { name: "Landing page", what: "The page written in the console opens at the site's address in place of the present one.", first: "Changes the first page everyone sees." },
+  termsPage: { name: "Terms page", what: "The published Terms open to anyone, with a link at the foot of the outside pages and Learn's own.", first: "Have a lawyer read them before you publish." },
+  privacyPage: { name: "Privacy page", what: "The published Privacy policy opens to anyone, with a link at the foot of the outside pages and Learn's own.", first: "Have a lawyer read it before you publish." },
+  refundPage: { name: "Refund page", what: "The published Refund policy opens to anyone, with a link at the foot of the outside pages and Learn's own.", first: "Have a lawyer read it before you publish." },
   // ---- end lanes ----
 };
 

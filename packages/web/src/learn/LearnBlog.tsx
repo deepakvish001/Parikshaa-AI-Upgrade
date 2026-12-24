@@ -7,8 +7,7 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { isNotFound, useDebounced, useLearnData } from "./data.tsx";
 import { ArrowRight, icon, Search } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
-import { Buttons, dayOf, headingBaseOf, inWords, langAttr, Panel, PublicFrame, sectionOf, servedLang, useStart, Waiting } from "./public-parts.tsx";
-import { chooseTextLang, useReadingOn, useTextLang, type TextLang } from "./text-lang.ts";
+import { Buttons, dayOf, headingBaseOf, inWords, Panel, PublicFrame, sectionOf, useStart, Waiting } from "./public-parts.tsx";
 
 /**
  * The blog (TUF-PARITY-PLAN §2 row 88; `blog` and `blog/<post>`): a search and topics on top, the featured posts, then
@@ -61,7 +60,7 @@ function ShareButton({ path, title }: { readonly path: string; readonly title: s
   );
 }
 
-function Rows({ posts, lang }: { readonly posts: readonly BlogCard[]; readonly lang: TextLang }) {
+function Rows({ posts }: { readonly posts: readonly BlogCard[] }) {
   return (
     <ul className="lh-posts">
       {posts.map((c) => (
@@ -71,10 +70,10 @@ function Rows({ posts, lang }: { readonly posts: readonly BlogCard[]; readonly l
               <li key={tag}>{topicName(tag)}</li>
             ))}
           </ul>
-          <h3 className="lh-post-t" lang={langAttr(servedLang(c.title, lang))}>
-            <ScreenLink to={`blog/${c.slug}`}>{inWords(c.title, lang)}</ScreenLink>
+          <h3 className="lh-post-t">
+            <ScreenLink to={`blog/${c.slug}`}>{inWords(c.title)}</ScreenLink>
           </h3>
-          <p lang={langAttr(servedLang(c.summary, lang))}>{inWords(c.summary, lang)}</p>
+          <p>{inWords(c.summary)}</p>
           <Meta card={c} />
         </li>
       ))}
@@ -84,7 +83,6 @@ function Rows({ posts, lang }: { readonly posts: readonly BlogCard[]; readonly l
 
 function List() {
   const { site } = useLearnData();
-  const { textLang } = useTextLang();
   const [typed, setTyped] = useState("");
   const [tag, setTag] = useState<string | null>(null);
   const [offset, setOffset] = useState(0);
@@ -148,7 +146,7 @@ function List() {
               <h2 className="lh-h2" id={`${search}-f`}>
                 Featured
               </h2>
-              <Rows posts={featured} lang={textLang} />
+              <Rows posts={featured} />
             </section>
           )}
           <section aria-labelledby={`${search}-l`}>
@@ -159,7 +157,7 @@ function List() {
               {asked ? (total === 1 ? "1 post found" : `${total} posts found`) : ""}
             </p>
             {latest.length > 0 ? (
-              <Rows posts={latest} lang={textLang} />
+              <Rows posts={latest} />
             ) : asked ? (
               <Empty
                 title="Nothing matches"
@@ -210,11 +208,9 @@ function List() {
 
 function Post({ slug }: { readonly slug: string }) {
   const { setTitle, site } = useLearn();
-  const { textLang } = useTextLang();
-  const reading = useReadingOn();
   const post = useBlogPost(slug);
   const start = useStart();
-  const title = post.data === undefined ? null : inWords(post.data.card.title, textLang);
+  const title = post.data === undefined ? null : inWords(post.data.card.title);
   useEffect(() => {
     setTitle?.(title);
     return () => setTitle?.(null);
@@ -230,17 +226,16 @@ function Post({ slug }: { readonly slug: string }) {
     return <Waiting title="Blog" query={post} shape="doc" />;
   }
   const { card, body, next } = post.data;
-  const served = servedLang(body, textLang);
   return (
     <PublicFrame>
       <article className="lh-article">
         <ScreenLink to="blog" className="lh-back">
           Blog
         </ScreenLink>
-        <h1 className="ln-page-h1" lang={langAttr(servedLang(card.title, textLang))}>
-          {inWords(card.title, textLang)}
+        <h1 className="ln-page-h1">
+          {inWords(card.title)}
         </h1>
-        <p className="lh-lead">{inWords(card.summary, textLang)}</p>
+        <p className="lh-lead">{inWords(card.summary)}</p>
         <div className="lh-top">
           <div>
             <Meta card={card} />
@@ -251,22 +246,15 @@ function Post({ slug }: { readonly slug: string }) {
             </ul>
           </div>
           <div className="lh-acts">
-            {body.hg === "" || !reading ? null : (
-              <button type="button" className="ln-btn" onClick={() => chooseTextLang(served === "en" ? "hi-Latn" : "en")}>
-                {served === "en" ? "Read in Hinglish" : "Read in English"}
-              </button>
-            )}
-            <ShareButton path={`/site/${site}/blog/${card.slug}`} title={inWords(card.title, textLang)} />
+            <ShareButton path={`/site/${site}/blog/${card.slug}`} title={inWords(card.title)} />
           </div>
         </div>
-        <div lang={langAttr(served)}>
-          <Markdown source={inWords(body, textLang)} className="lh-text" headingBase={headingBaseOf(inWords(body, textLang))} />
-        </div>
+        <Markdown source={inWords(body)} className="lh-text" headingBase={headingBaseOf(inWords(body))} />
       </article>
       {next.length === 0 ? null : (
         <section aria-label="Read next" className="lh-article">
           <h2 className="lh-h2">Read next</h2>
-          <Rows posts={next} lang={textLang} />
+          <Rows posts={next} />
         </section>
       )}
       <div className="lh-acts">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canonicalEmail, HALL_CONSENT, indianMobile, PUBLIC_PAGE_IDS, publicLinkOk, readBlogDraft, readPublicPage, referralRefusal, referralReward } from "@parikshaa/core";
+import { canonicalEmail, HALL_CONSENT, indianMobile, PUBLIC_PAGE_IDS, publicLinkOk, readBlogDraft, readPublicPage, referralRefusal, referralReward, unfilled } from "@parikshaa/core";
 import { DEFAULT_PAGES } from "./learn-public-defaults.js";
 import { markdownHtml, plainText } from "./public-markdown.js";
 
@@ -16,13 +16,30 @@ describe("the outside pages' rules (core learn-public.ts)", () => {
         { id: "nope" },
       ],
     });
-    expect(bad).toEqual({ ok: false, problems: ["hero.title.en: English is required", expect.stringContaining("hero.buttons.1.to"), "hero: twice", "nope: not a section of this page"] });
+    expect(bad).toEqual({ ok: false, problems: ["hero.title: write something here", expect.stringContaining("hero.buttons.1.to"), "hero: twice", "nope: not a section of this page"] });
     for (const to of ["//evil.test", "/\\evil.test", "https://user@evil.test/", "http://plain.test", "data:text/html,x", "../x", "/a\"b"]) expect(publicLinkOk(to), to).toBe(false);
     for (const to of ["practice", "sheet/arrays", "/practice/demo", "https://example.com/a?b=1"]) expect(publicLinkOk(to), to).toBe(true);
   });
 
   it("has no words of guidance that could go out when a section is switched on", () => {
-    for (const id of ["proof", "companies", "note"]) expect(DEFAULT_PAGES.landing.sections.find((s) => s.id === id)).toMatchObject({ on: false, body: { en: "", hg: "" } });
+    for (const id of ["companies", "compare", "stories"]) expect(DEFAULT_PAGES.landing.sections.find((s) => s.id === id)).toMatchObject({ on: false, body: { en: "" }, items: [] });
+  });
+
+  it("takes English alone: Hinglish is neither asked for nor kept", () => {
+    const got = readPublicPage("blog", { seo: { title: { en: "Blog", hg: "Blog hai" } }, sections: [{ id: "hero", on: true, title: { en: "Blog", hg: "x".repeat(9999) } }] });
+    expect(got.ok).toBe(true);
+    expect(JSON.stringify(got)).not.toContain("hg");
+    expect(readPublicPage("blog", { sections: [{ id: "hero", on: true, title: { en: "", hg: "Blog" } }] })).toEqual({ ok: false, problems: ["hero.title: write something here"] });
+    expect(JSON.stringify(DEFAULT_PAGES)).not.toContain('"hg"');
+  });
+
+  it("finds a [to fill] in any field, however it is typed, and names the place", () => {
+    const page = { seo: { title: { en: "" }, description: { en: "By [To Fill]" } }, referral: null, sections: [{ id: "hero", on: false, title: { en: "x" }, body: { en: "a\\[to-fill: b\\]" }, buttons: [{ label: { en: "[ to fill ]" }, to: "practice" }], items: [{ title: { en: "ok" }, code: "// [to be filled]" }] }] };
+    expect(unfilled(page)).toEqual(["seo.description", "hero.body", "hero.buttons.1.label", "hero.items.1.code"]);
+    expect(unfilled({ en: "Things to fill in, and a[i] to fill" })).toEqual([]);
+    // Each legal page starts with some: none can go out before a person has read it.
+    for (const id of ["terms", "privacy", "refund"] as const) expect(unfilled(DEFAULT_PAGES[id]).length, id).toBeGreaterThan(3);
+    for (const id of ["landing", "blog", "pricing", "hall-of-fame", "referral"] as const) expect(unfilled(DEFAULT_PAGES[id]), id).toEqual([]);
   });
 
   it("takes a day for when a company asked, and an Indian mobile number however it is typed", () => {
@@ -37,9 +54,9 @@ describe("the outside pages' rules (core learn-public.ts)", () => {
     expect(readPublicPage("referral", page)).toEqual({ ok: false, problems: ["referral.rewardPercent: a whole number from 0 to 50"] });
   });
 
-  it("wants a post's address, English words and an author", () => {
+  it("wants a post's address, words and an author", () => {
     const got = readBlogDraft({ slug: "Two Pointers", title: { en: "T" }, summary: {}, body: { en: "x" }, tags: ["DSA", "dsa"], author: "" });
-    expect(got).toEqual({ ok: false, problems: ["slug: small letters, digits and single hyphens", "author: who wrote it", "summary.en: English is required"] });
+    expect(got).toEqual({ ok: false, problems: ["slug: small letters, digits and single hyphens", "author: who wrote it", "summary: write something here"] });
     expect(HALL_CONSENT.version).toBe(1);
   });
 });

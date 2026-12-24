@@ -576,3 +576,26 @@ describe("the validator's flags, as the nightly reads them", () => {
     expect(run.stderr.includes("unknown option --unsafe-local")).toBe(!named);
   });
 });
+
+describe("staging-admin.yml: the landing page's commands", () => {
+  const admin = workflow("staging-admin.yml");
+  const run = job(admin, "run").steps.find((s) => s.name === "Run on the machine");
+  const inputs = (admin.on["workflow_dispatch"] as { inputs: Record<string, { options?: string[]; default?: unknown }> }).inputs;
+  /** The step's own script up to where it would reach the machine, printing the command it made. */
+  const made = (env: Record<string, string>) =>
+    spawnSync("bash", ["-c", `${run!.run!.split("install -m 700")[0]}\necho "$cli"`], { encoding: "utf8", env: { PATH: process.env["PATH"], VM_USER: "ubuntu", VM_HOST: "vm.test", SITE: "demo", COMMAND: "landing-on", DRY_RUN: "true", ...env } });
+
+  it("offers them with a dry run ticked, and hands the script its inputs as settings alone", () => {
+    expect(inputs["command"]!.options).toEqual(expect.arrayContaining(["landing-on", "landing-off"]));
+    expect(inputs["dry_run"]!.default).toBe(true);
+    expect(run?.run).not.toContain("${{");
+  });
+
+  it("writes only when the dry run is unticked, and takes nothing but a site's name", () => {
+    expect(made({}).stdout.trim()).toBe("learn-landing-cli.js --site 'demo' --on --dry-run");
+    expect(made({ DRY_RUN: "false" }).stdout.trim()).toBe("learn-landing-cli.js --site 'demo' --on --confirm");
+    expect(made({ COMMAND: "landing-off", DRY_RUN: "false" }).stdout.trim()).toBe("learn-landing-cli.js --site 'demo' --off --confirm");
+    expect(made({ SITE: "demo'; id; '" }).status).toBe(1);
+    expect(made({ DRY_RUN: "maybe" }).status).toBe(1);
+  });
+});

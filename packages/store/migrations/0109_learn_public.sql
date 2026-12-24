@@ -1,6 +1,6 @@
 -- Learn's outside pages, blog, hall of fame and referral (TUF-PARITY-PLAN §2 rows 84-88, §4 TP8; Learn owns 0097-0111;
 -- docs/learn/launch/tp-all/SEAM.md, lane H). Everything here is behind a switch that is off (learn-config: the feature
--- `landing`, the screens `blog`, `pricing`, `referral`, `hall-of-fame`).
+-- `landing`, `termsPage`, `privacyPage` and `refundPage`, the screens `blog`, `pricing`, `referral`, `hall-of-fame`).
 --
 -- learn_public_pages: the words of the landing page and of the other pages staff write, as a draft and as published. The
 -- shape is @parikshaa/core learn-public.ts; the API checks it before saving. A row appears with the first save.
@@ -28,7 +28,7 @@ SET LOCAL lock_timeout = '5s';
 
 CREATE TABLE learn_public_pages (
   org_id       text        NOT NULL REFERENCES organisations (id),
-  id           text        NOT NULL CHECK (id IN ('landing', 'blog', 'pricing', 'hall-of-fame', 'referral')),
+  id           text        NOT NULL CHECK (id IN ('landing', 'blog', 'pricing', 'hall-of-fame', 'referral', 'terms', 'privacy', 'refund')),
   draft        jsonb       NOT NULL CHECK (jsonb_typeof(draft) = 'object' AND octet_length(draft::text) <= 400000),
   live         jsonb       CHECK (live IS NULL OR (jsonb_typeof(live) = 'object' AND octet_length(live::text) <= 400000)),
   -- Bumped by every save, publish and unpublish; `live_version`: the version that was published.
@@ -46,7 +46,7 @@ CREATE TABLE learn_blog_posts (
   org_id             text        NOT NULL REFERENCES organisations (id),
   id                 text        NOT NULL CHECK (length(id) BETWEEN 1 AND 64),
   slug               text        NOT NULL CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' AND length(slug) <= 80),
-  -- The draft without its body, and the body: {"en", "hg"}.
+  -- The draft without its body, and the body: {"en"}.
   draft              jsonb       NOT NULL CHECK (jsonb_typeof(draft) = 'object' AND octet_length(draft::text) <= 20000),
   draft_body         jsonb       NOT NULL CHECK (jsonb_typeof(draft_body) = 'object' AND octet_length(draft_body::text) <= 600000),
   -- As published: the same two, and what lists and filters read.

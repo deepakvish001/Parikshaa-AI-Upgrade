@@ -22,16 +22,16 @@ async function violations(container: Element): Promise<string[]> {
   return result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 
-const none = { en: "", hg: "" };
+const none = { en: "" };
 const LANDING: PublicPage = {
   seo: { title: none, description: none },
   referral: null,
   sections: [
-    { id: "hero", on: true, eyebrow: none, title: { en: "Hello", hg: "" }, body: none, buttons: [], items: [] },
+    { id: "hero", on: true, eyebrow: none, title: { en: "Hello" }, body: none, buttons: [], items: [] },
     { id: "faq", on: false, eyebrow: none, title: none, body: none, buttons: [], items: [] },
   ],
 };
-const POST: BlogDraft = { slug: "two-pointers", title: { en: "Two pointers", hg: "" }, summary: { en: "S", hg: "" }, body: { en: "B", hg: "" }, tags: ["arrays"], author: "Team", featured: false, seo: { title: none, description: none } };
+const POST: BlogDraft = { slug: "two-pointers", title: { en: "Two pointers" }, summary: { en: "S" }, body: { en: "B" }, tags: ["arrays"], author: "Team", featured: false, seo: { title: none, description: none } };
 const row = { id: "p1", slug: "two-pointers", title: POST.title, tags: ["arrays"], featured: false, live: false, changed: false, version: 1, views: 0, publishedAt: null, updatedBy: "Ravi", updatedAt: "2026-12-01T00:00:00Z" };
 
 type Answer = (body: Record<string, unknown>) => unknown;
@@ -74,17 +74,19 @@ describe("Landing and blog", () => {
     await screen.findByRole("heading", { name: "Landing page" });
     expect(screen.getByRole("button", { name: "Publish" })).toBeDisabled();
     await userEvent.click(screen.getByText("Edit Top"));
-    const heading = screen.getAllByRole("textbox", { name: "Heading, English" })[0]!;
+    const heading = screen.getAllByRole("textbox", { name: "Heading" })[0]!;
     await userEvent.clear(heading);
     await userEvent.type(heading, "Hi");
     await userEvent.click(screen.getByRole("checkbox", { name: "Show Questions" }));
     await userEvent.click(screen.getByRole("button", { name: "Move Questions up" }));
     // Before the frame is there: axe cannot enter a sandboxed one.
     expect(await violations(container)).toEqual([]);
-    await userEvent.click(within(screen.getByRole("region", { name: "Preview" })).getByRole("button", { name: "English" }));
-    const frame = await screen.findByTitle("Preview, English");
+    await userEvent.click(within(screen.getByRole("region", { name: "Preview" })).getByRole("button", { name: "Show the preview" }));
+    const frame = await screen.findByTitle("Preview of the page");
     expect(frame).toHaveAttribute("sandbox", "");
     expect(asked.some((a) => a.call.startsWith("PUT"))).toBe(false);
+    expect(asked.find((a) => a.call === "POST /public/preview")!.body).toEqual({ kind: "landing", draft: expect.anything() });
+    expect(document.body.textContent).not.toContain("Hinglish");
     await userEvent.click(screen.getByRole("button", { name: "Save draft" }));
     await screen.findByText(/Saved as a draft/);
     const put = asked.find((a) => a.call === "PUT /public/pages/landing")!.body as { draft: PublicPage; version: number };
@@ -96,10 +98,26 @@ describe("Landing and blog", () => {
     expect(asked.find((a) => a.call === "POST /public/pages/landing/live")!.body).toEqual({ live: true, version: 1 });
   });
 
+  it("says a lawyer must read a legal page, and shows where the server still found a [to fill]", async () => {
+    const saved = (more: object) => ({ id: "terms", draft: { ...LANDING, sections: [{ ...LANDING.sections[0]!, title: { en: "Terms" } }] }, live: null, version: 1, liveVersion: null, publishedAt: null, ...more });
+    const { container } = pages({
+      "GET /public/pages/terms": () => saved({}),
+      "POST /public/pages/terms/live": () => {
+        throw new ConsoleError(422, "invalid", [], "hero.body: still has [to fill]; write it, then publish");
+      },
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Open Terms" }));
+    expect(await screen.findByText("A lawyer must read this page before you publish it.")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+    await userEvent.click(screen.getByRole("button", { name: "Publish" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("hero.body: still has [to fill]");
+    expect(screen.getByText("Not published")).toBeInTheDocument();
+  });
+
   it("lists what the server refused, and says so when someone else saved", async () => {
     const { answers } = pages({
       "PUT /public/pages/landing": () => {
-        throw new ConsoleError(422, "invalid", [], "hero.title.en: English is required; faq.items.1.to: a screen");
+        throw new ConsoleError(422, "invalid", [], "hero.title: write something here; faq.items.1.to: a screen");
       },
     });
     await userEvent.click(await screen.findByRole("button", { name: "Open Landing page" }));
@@ -121,7 +139,7 @@ describe("Landing and blog", () => {
       "POST /blog/p1/live": (b) => (made = { ...row, live: b["live"] as boolean }),
     });
     await userEvent.click(await screen.findByRole("button", { name: "New post" }));
-    await userEvent.type(screen.getByRole("textbox", { name: "Title, English" }), "Two pointers");
+    await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "Two pointers");
     expect(screen.getByRole("textbox", { name: /^Address/ })).toHaveValue("two-pointers");
     await userEvent.type(screen.getByRole("textbox", { name: /^Topics/ }), "Arrays, Two pointers");
     await userEvent.click(screen.getByRole("button", { name: "Save draft" }));

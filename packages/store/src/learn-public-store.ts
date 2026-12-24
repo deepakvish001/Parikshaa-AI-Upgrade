@@ -43,7 +43,7 @@ export interface StoredPage {
 export type StoredPageRow = Omit<StoredPage, "draft" | "live">;
 
 /** A post's words without its body: what `draft` and `card` hold. */
-export type BlogHead = Omit<BlogDraft, "body"> & { readonly minutes: number; /** Its text is written in Hinglish too. */ readonly hinglish: boolean };
+export type BlogHead = Omit<BlogDraft, "body"> & { readonly minutes: number };
 
 export interface StoredPost {
   readonly id: string;
@@ -173,8 +173,8 @@ const toPost = (r: PostRow): StoredPost => ({
   updatedAt: iso(r.updated_at),
 });
 const headOf = (draft: BlogDraft, minutes: number): BlogHead => {
-  const { body, ...head } = draft;
-  return { ...head, minutes, hinglish: body.hg !== "" };
+  const { body: _, ...head } = draft;
+  return { ...head, minutes };
 };
 const isUnique = (error: unknown) => (error as { code?: string }).code === "23505";
 
