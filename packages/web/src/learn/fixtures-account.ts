@@ -63,11 +63,9 @@ export const HELP_PAGE: HelpPage = {
   updatedAt: "2026-12-20T06:00:00.000Z",
   more: [{ slug: "what-the-verdicts-mean", title: "What the results of a submission mean" }],
 };
-export const HELP_PAGE_HG: Partial<HelpPage> = { title: "Run ya Submit dabane par kuch nahi hota", body: "1. Page ke upar dekho.\n2. Reload karo.", textLanguage: "hi-Latn" };
 
 export const OUTAGE: LiveOutage = { id: "o1", level: "slow", title: "Running code is slow", body: "Your code waits longer than usual. Nothing you wrote is lost.", startedAt: "2026-12-23T05:00:00.000Z", updatedAt: "2026-12-23T05:20:00.000Z", fixedAt: null };
 
-const hinglish = (url: URL) => url.searchParams.get("textLang") === "hi-Latn";
 export const ACCOUNT_ROUTES: Readonly<Record<string, Handler>> = {
   "GET /practice/demo/account": () => ({ body: OVERVIEW }),
   "GET /practice/demo/account/preferences": () => ({ body: PREFERENCES }),
@@ -81,6 +79,6 @@ export const ACCOUNT_ROUTES: Readonly<Record<string, Handler>> = {
     const q = url.searchParams.get("q") ?? "";
     return { body: q === "" ? HELP : { ...HELP, articles: HELP.articles.filter((a) => a.title.toLowerCase().includes(q.toLowerCase())) } };
   },
-  "GET /practice/demo/help/code-does-not-run": (url) => ({ body: hinglish(url) ? { ...HELP_PAGE, ...HELP_PAGE_HG } : HELP_PAGE }),
+  "GET /practice/demo/help/code-does-not-run": () => ({ body: HELP_PAGE }),
   "GET /practice/demo/outages": () => ({ body: { outages: [] } }),
 };

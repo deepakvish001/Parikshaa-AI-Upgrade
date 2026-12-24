@@ -5,7 +5,6 @@ import { Empty } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import { BadgesApi, daysWord, gives, shortDay, useRewards, whyNot, type Claim, type ClaimAddress, type RewardMilestone, type RewardsView } from "./api-badges.ts";
 import { Failed, Loading, Offline, SignedOut, useLearnData, useOnline, waitingForNetwork } from "./data.tsx";
-import { useTextLang } from "./text-lang.ts";
 
 const CHECKED = "We check a streak before we send anything. A streak kept by a script or a second account is not approved.";
 
@@ -14,9 +13,8 @@ type Asked = { readonly kind: "claim" | "address" | "back"; readonly m: RewardMi
 /** Achievements, second tab: the streak path, what each stop gives, and the claims made at it. */
 export function Rewards() {
   const { signedIn, client, site } = useLearnData();
-  const { textLang } = useTextLang();
   const online = useOnline();
-  const query = useRewards(textLang);
+  const query = useRewards();
   const queryClient = useQueryClient();
   const [asked, setAsked] = useState<Asked | null>(null);
   const [said, setSaid] = useState("");

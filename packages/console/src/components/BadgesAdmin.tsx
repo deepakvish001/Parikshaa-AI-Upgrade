@@ -159,7 +159,7 @@ function Catalogue({ api, data, may }: { readonly api: LearnBadgesApi; readonly 
                 <li key={b.id} className={b.enabled ? undefined : "la-off"}>
                   <BadgeMark art={b.art} tone={b.tone} number={numberOf(b.rule)} earned={b.enabled} size={48} />
                   <div className="grow">
-                    <strong>{b.title}</strong> {b.enabled ? null : <span className="pill">Off</span>} {b.translations["hi-Latn"] === undefined ? <span className="pill">Hinglish missing</span> : null}
+                    <strong>{b.title}</strong> {b.enabled ? null : <span className="pill">Off</span>}
                     <p className="notice">
                       {ruleText(b.rule)} · {b.holders === 1 ? "1 learner has it" : `${b.holders} learners have it`}
                     </p>

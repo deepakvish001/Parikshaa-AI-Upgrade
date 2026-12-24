@@ -158,13 +158,13 @@ describe("starter packs", () => {
 });
 
 describe("the coin store", () => {
-  it("adds an item, changes one with its Hinglish, and puts them in order; what was bought is under Rewards", async () => {
+  it("adds an item, changes one, and puts them in order; what was bought is under Rewards", async () => {
     const items: StoreItem[] = [];
     const client = {
       storeItems: vi.fn(async () => [...items]),
       saveStoreItem: vi.fn(async (id: string | null, draft: StoreItemDraft) => {
         const saved = { ...draft, id: id ?? `i${items.length + 1}`, version: (draft.version ?? 0) + 1 };
-        if (id === null) items.push(saved);
+        if (id === null) items.push(draft.kind === "coupon" ? { ...saved, translations: { "hi-Latn": { title: "Plus par 25% kam", line: "" } } } : saved);
         else items[items.findIndex((i) => i.id === id)] = saved;
         return saved;
       }),
@@ -207,12 +207,13 @@ describe("the coin store", () => {
     await waitFor(() => expect(client.saveStoreItem).toHaveBeenLastCalledWith(null, expect.objectContaining({ kind: "coupon", couponPercent: 25, perMonth: 1, plusDays: 0 })));
     expect(await screen.findByText("(25% off Plus, for the buyer alone)")).toBeTruthy();
 
-    // Hinglish for the second, at the version it was opened at; and it goes first.
+    // The second again, at the version it was opened at: a Hinglish text stored before stays, though the form has no field for it. And it goes first.
     await user.click(screen.getByRole("button", { name: "Edit 25% off Plus" }));
     const edit = screen.getByRole("form", { name: "Edit 25% off Plus" });
-    await user.type(within(edit).getByLabelText("Item in Hinglish"), "Plus par 25% kam");
+    expect(within(edit).queryByLabelText(/Hinglish/)).toBeNull();
+    await user.type(within(edit).getByLabelText("Description"), "For you alone");
     await user.click(within(edit).getByRole("button", { name: "Save item" }));
-    await waitFor(() => expect(client.saveStoreItem).toHaveBeenLastCalledWith("i2", expect.objectContaining({ title: "25% off Plus", version: 1, translations: { "hi-Latn": { title: "Plus par 25% kam", line: "" } } })));
+    await waitFor(() => expect(client.saveStoreItem).toHaveBeenLastCalledWith("i2", expect.objectContaining({ title: "25% off Plus", description: "For you alone", version: 1, translations: { "hi-Latn": { title: "Plus par 25% kam", line: "" } } })));
     expect(await screen.findByText("Item saved.")).toBeTruthy();
     expect(screen.getByRole("form", { name: "New item" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Move Plus, a month up" })).toBeDisabled();

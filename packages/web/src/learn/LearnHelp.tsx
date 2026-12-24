@@ -10,15 +10,13 @@ import { BookOpen, CodeXml, Flag, icon, Lightbulb, Search, type LearnIcon } from
 import type { LanePageProps } from "./lane-pages.tsx";
 import { ReportProblem } from "./report-problem.tsx";
 import { screenOn } from "./screen-on.ts";
-import { TextLangSwitch } from "./TextLang.tsx";
 import { fill } from "./text.ts";
-import { langOf, useTextLang, type TextLang } from "./text-lang.ts";
 import "./learn-help.css";
 
 /**
  * The help centre (TP5, #83): the learner helps themselves first (search, then six or so topics as tiles, each topic's
  * questions opening in place), then reports, then a person. A page of its own at `help/<page>`, for a link. The pages
- * are staff's, in English and Hinglish (console "Help pages"); open to a visitor.
+ * are staff's, in English (console "Help pages"); open to a visitor.
  */
 const W = {
   title: "How can we help?",
@@ -46,7 +44,6 @@ const W = {
   all: "See all help",
 } as const;
 
-const BOTH: readonly TextLang[] = ["en", "hi-Latn"];
 const Wrench = icon("wrench", <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />);
 const ICONS: Record<HelpIcon, LearnIcon> = { start: Lightbulb, code: CodeXml, lesson: BookOpen, account: User, contest: Flag, fix: Wrench };
 
@@ -55,13 +52,12 @@ export function Help({ sub }: LanePageProps) {
 }
 
 function Centre() {
-  const { textLang } = useTextLang();
   const online = useOnline();
   const [q, setQ] = useState("");
   const words = useDebounced(q.trim(), SEARCH_DEBOUNCE_MS);
   // The topics stay in their place while a search shows its answers above them.
-  const index = useHelp("", textLang);
-  const found = useHelp(words, textLang);
+  const index = useHelp("");
+  const found = useHelp(words);
   const [topic, setTopic] = useState<string | null>(null);
   const id = useId();
   const chosen = index.data?.categories.find((c) => c.slug === topic) ?? index.data?.categories[0];
@@ -74,7 +70,6 @@ function Centre() {
           <Search aria-hidden="true" />
           <input type="search" className="ln-input" aria-label={W.search} placeholder={W.hint} maxLength={80} value={q} onChange={(event) => setQ(event.target.value)} />
         </div>
-        <TextLangSwitch languages={BOTH} />
       </header>
       {online ? null : <Offline waiting={index.data === undefined} />}
       {words === "" ? null : (
@@ -109,14 +104,14 @@ function Centre() {
                 <li key={c.slug}>
                   <button type="button" className="le-tile" aria-pressed={c === chosen} aria-controls={`${id}-answers`} onClick={() => setTopic(c.slug)}>
                     <Icon aria-hidden="true" />
-                    <span lang={langOf(textLang)}>{c.title}</span>
+                    <span>{c.title}</span>
                   </button>
                 </li>
               );
             })}
           </ul>
           <div id={`${id}-answers`} className="le-sec">
-            <h2 className="ln-h3" lang={langOf(textLang)}>
+            <h2 className="ln-h3">
               {chosen.title}
             </h2>
             <ByKind items={index.data.articles.filter((a) => a.category === chosen.slug)} />
@@ -157,14 +152,13 @@ function Questions({ items }: { readonly items: readonly Item[] }) {
 
 /** A question that opens to its answer, read only then. */
 function Question({ item }: { readonly item: Item }) {
-  const { textLang } = useTextLang();
   const id = useId();
   const [open, setOpen] = useState(false);
-  const page = useHelpPage(item.slug, textLang, open);
+  const page = useHelpPage(item.slug, open);
   return (
     <li>
       <button type="button" className="le-q" aria-expanded={open} aria-controls={`${id}-a`} onClick={() => setOpen(!open)}>
-        <span className="ln-grow" lang={langOf(textLang)}>
+        <span className="ln-grow">
           {item.title}
         </span>
         <Chevron aria-hidden="true" />
@@ -189,8 +183,7 @@ function Question({ item }: { readonly item: Item }) {
 
 function Page({ slug }: { readonly slug: string }) {
   const { setTitle } = useLearn();
-  const { textLang } = useTextLang();
-  const page = useHelpPage(slug, textLang);
+  const page = useHelpPage(slug);
   const title = page.data?.title ?? null;
   useEffect(() => {
     setTitle?.(title);
@@ -232,18 +225,17 @@ function Page({ slug }: { readonly slug: string }) {
       {back}
       <article className="le-article">
         <header>
-          <p className="ln-eyebrow" lang={langOf(p.textLanguage)}>
+          <p className="ln-eyebrow">
             {p.category.title}
           </p>
-          <h1 className="ln-page-h1" data-content lang={langOf(p.textLanguage)}>
+          <h1 className="ln-page-h1" data-content>
             {p.title}
           </h1>
           <p className="ln-faint">
             {W.updated} <Dated at={p.updatedAt} />
           </p>
-          <TextLangSwitch languages={p.textLanguages} served={p.textLanguage} />
         </header>
-        <div className="ln-md" data-content lang={langOf(p.textLanguage)}>
+        <div className="ln-md" data-content>
           <Markdown source={p.body} headingBase={2} />
         </div>
       </article>

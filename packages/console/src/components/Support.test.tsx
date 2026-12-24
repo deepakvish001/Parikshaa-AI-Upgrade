@@ -147,7 +147,7 @@ describe("the status notice", () => {
 });
 
 const CATEGORY: HelpCategory = { id: "c1", slug: "running-code", title: { en: "Running code", hg: "Code chalana" }, icon: "code", position: 1, version: 1 };
-const PAGE: HelpArticle = { id: "a1", slug: "time-limit", categoryId: "c1", kind: "fix", title: { en: "Time limit", hg: "" }, body: { en: "Too **slow**.", hg: "" }, keywords: "TLE", position: 1, published: false, version: 1, updatedBy: "Ravi", updatedAt: "2026-12-22T06:00:00.000Z" };
+const PAGE: HelpArticle = { id: "a1", slug: "time-limit", categoryId: "c1", kind: "fix", title: { en: "Time limit", hg: "Samay seema" }, body: { en: "Too **slow**.", hg: "Bahut dheema." }, keywords: "TLE", position: 1, published: false, version: 1, updatedBy: "Ravi", updatedAt: "2026-12-22T06:00:00.000Z" };
 const brief = ({ body: _, ...rest }: HelpArticle): HelpBrief => rest;
 
 describe("the help pages", () => {
@@ -166,7 +166,7 @@ describe("the help pages", () => {
     expect(await screen.findByRole("rowheader", { name: "Time limit" })).toBeInTheDocument();
   });
 
-  it("change a page in both languages with a preview, and publish one from the list", async () => {
+  it("change a page with a preview, keeping a Hinglish text stored before, and publish one from the list", async () => {
     const s = stub({ "GET /help": { categories: [CATEGORY], articles: [brief(PAGE)] }, "GET /help/articles/a1": PAGE, "PUT /help/articles/a1": (body: unknown) => ({ ...PAGE, ...(body as object) }) });
     const { container } = show(<HelpAdmin client={s.client} can={can("yes")} />);
     await userEvent.click(await screen.findByRole("button", { name: 'Publish "Time limit"' }));
@@ -175,11 +175,11 @@ describe("the help pages", () => {
     await userEvent.click(await screen.findByRole("button", { name: 'Change "Time limit"' }));
     const preview = await screen.findByRole("region", { name: "How learners see it" });
     expect(within(preview).getByText("slow").tagName).toBe("STRONG");
-    await userEvent.click(screen.getByRole("button", { name: "Hinglish" }));
-    await userEvent.type(screen.getByRole("textbox", { name: "Question or title, in Hinglish" }), "Time limit khatam");
+    expect(screen.queryByRole("button", { name: "Hinglish" })).toBeNull();
+    await userEvent.type(screen.getByRole("textbox", { name: "Question or title" }), " exceeded");
     expect(await serious(container)).toEqual([]);
     await userEvent.click(screen.getByRole("button", { name: "Save page" }));
-    await waitFor(() => expect(s.of("PUT /help/articles/a1")[1]?.body).toMatchObject({ title: { en: "Time limit", hg: "Time limit khatam" }, published: false }));
+    await waitFor(() => expect(s.of("PUT /help/articles/a1")[1]?.body).toMatchObject({ title: { en: "Time limit exceeded", hg: PAGE.title.hg }, body: PAGE.body, published: false }));
     expect(await screen.findByText("Page saved as a draft.")).toBeInTheDocument();
   });
 
@@ -192,8 +192,8 @@ describe("the help pages", () => {
     });
     show(<HelpAdmin client={s.client} can={can("yes")} />);
     await userEvent.click(await screen.findByRole("button", { name: 'New page in "Running code"' }));
-    await userEvent.type(screen.getByRole("textbox", { name: "Question or title, in English" }), "Why is it slow?");
-    await userEvent.type(screen.getByRole("textbox", { name: /Answer, in English/ }), "Because.");
+    await userEvent.type(screen.getByRole("textbox", { name: "Question or title" }), "Why is it slow?");
+    await userEvent.type(screen.getByRole("textbox", { name: /^Answer/ }), "Because.");
     await userEvent.click(screen.getByRole("button", { name: "Save page" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Another page already has this address");
     expect(s.of("POST /help/articles")[0]!.body).toMatchObject({ slug: "why-is-it-slow", categoryId: "c1", version: 0 });

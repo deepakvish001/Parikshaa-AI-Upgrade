@@ -3,7 +3,8 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeApi, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
-import { OUTAGE, REPORTS, THREAD } from "./fixtures-account.ts";
+import { HELP_PAGE, OUTAGE, REPORTS, THREAD } from "./fixtures-account.ts";
+import { TEXT_KEY } from "./text-lang.ts";
 
 /** Reports, the help centre and the status notice (TP5, lane E). */
 
@@ -134,12 +135,18 @@ describe("the help centre", () => {
     expect(screen.getByText("Still stuck?")).toBeInTheDocument();
   });
 
-  it("reads a page in Hinglish, and a missing one leads back", async () => {
+  it("is in English alone, for one who reads lessons in Hinglish too; a missing page leads back", async () => {
+    localStorage.setItem(TEXT_KEY, "hi-Latn");
+    const asked: (string | null)[] = [];
+    api.routes["GET /practice/demo/help/code-does-not-run"] = (url) => {
+      asked.push(url.searchParams.get("textLang"));
+      return { body: HELP_PAGE };
+    };
     at("/help/code-does-not-run");
     const { container, unmount } = renderLearn();
     expect(await screen.findByRole("heading", { level: 1, name: "Run or Submit does nothing" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("radio", { name: /Hinglish/ }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Run ya Submit dabane par kuch nahi hota" })).toHaveAttribute("lang", "en-IN");
+    expect(screen.queryByRole("radio", { name: /Hinglish/ })).toBeNull();
+    expect(asked).toEqual([null]);
     expect(await serious(container)).toEqual([]);
     unmount();
     at("/help/nowhere");

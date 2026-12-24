@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryObserverPlaceholderResult, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryObserverPlaceholderResult, type UseMutationResult, type UseQueryResult, type QueryClient } from "@tanstack/react-query";
 import { ErrorState, OfflineBanner, Skeleton, Empty, type SkeletonShape } from "@parikshaa/brand/kit";
 import {
   DEFAULT_LEARN_CONFIG,
@@ -92,6 +92,9 @@ export interface LearnData {
   /** Forget a session the server no longer knows. */
   readonly forget: () => void;
 }
+
+/** The signed-in learner's id, if this page has read who they are; asks nothing. */
+export const knownLearner = (queryClient: QueryClient, site: string): string | null => queryClient.getQueriesData<Learner | null>({ queryKey: ["practice", site, "me"] }).find(([, me]) => me !== undefined && me !== null)?.[1]?.id ?? null;
 
 const DataContext = createContext<LearnData | null>(null);
 
@@ -194,9 +197,10 @@ export function LearnDataProvider({ site, baseUrl = "/api", children }: { readon
     [site],
   );
   const signOut = useCallback(async () => {
+    const learner = knownLearner(queryClient, site);
     await client.signOut().catch(() => undefined);
     forget();
-    leaveDesks(site);
+    leaveDesks(site, learner);
     // Everything the learner read goes, but not the site's Learn settings, which are the same for everyone.
     queryClient.removeQueries({ queryKey: ["practice", site], predicate: (query) => query.queryKey[2] !== "learn-config" });
   }, [client, forget, queryClient, site]);

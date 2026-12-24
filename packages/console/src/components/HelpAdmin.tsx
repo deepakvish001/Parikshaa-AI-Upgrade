@@ -11,7 +11,7 @@ import "./learn-support.css";
 
 /**
  * The "Help pages" page (lane E, TUF-PARITY-PLAN #83; docs/learn/launch/tp-all/SEAM.md): the help centre's topics and pages, each in
- * English with Hinglish beside it, drafted, published one by one and put in order. The starter pages come in as drafts.
+ * English, drafted, published one by one and put in order. The starter pages come in as drafts.
  * The desk's (`support:manage`).
  */
 const KEY = ["practice", "learn-help"];
@@ -106,7 +106,7 @@ function HelpPages({ client }: { readonly client: ConsoleClient }) {
           <SkeletonRows rows={5} columns={4} label="Loading help pages…" />
         ) : categories.length === 0 ? (
           <EmptyState icon={LifeBuoy} compact action={{ label: "Add starter pages", onClick: () => starter.mutate() }}>
-            No help pages yet. Start with ours, as drafts in English and Hinglish, or make a topic of your own.
+            No help pages yet. Start with ours, as drafts, or make a topic of your own.
           </EmptyState>
         ) : (
           <>
@@ -185,7 +185,6 @@ function Topic({ category, articles, busy, onEdit, client }: { readonly category
               <tr>
                 <th scope="col">Page</th>
                 <th scope="col">Kind</th>
-                <th scope="col">Hinglish</th>
                 <th scope="col">Shown</th>
                 <th scope="col">Last saved</th>
                 <th scope="col">
@@ -198,7 +197,6 @@ function Topic({ category, articles, busy, onEdit, client }: { readonly category
                 <tr key={a.id}>
                   <th scope="row">{a.title.en}</th>
                   <td>{KIND_WORDS[a.kind]}</td>
-                  <td>{a.title.hg === "" ? "No" : "Yes"}</td>
                   <td>
                     <span className={a.published ? "pill tone-ok" : "pill"}>{a.published ? "Published" : "Draft"}</span>
                   </td>
@@ -259,12 +257,8 @@ function CategoryForm({ client, item, last, onClose }: { readonly client: Consol
       <fieldset disabled={save.isPending}>
         <div className="row">
           <label className="le-grow">
-            Name in English
+            Name
             <input type="text" required maxLength={140} value={draft.title.en} onChange={(event) => setDraft({ ...draft, title: { ...draft.title, en: event.target.value } })} />
-          </label>
-          <label className="le-grow">
-            Name in Hinglish (empty: English is shown)
-            <input type="text" maxLength={140} value={draft.title.hg} onChange={(event) => setDraft({ ...draft, title: { ...draft.title, hg: event.target.value } })} />
           </label>
         </div>
         <div className="row">
@@ -356,7 +350,6 @@ function ArticleForm({
   readonly onStale?: () => void;
 }) {
   const api = new LearnSupportApi(client);
-  const [lang, setLang] = useState<"en" | "hg">("en");
   const [draft, setDraft] = useState<ArticleDraft>(() => {
     if (article === null) return { slug: "", categoryId, kind: "fix", title: NONE, body: NONE, keywords: "", position: last + 1, published: false, version: 0 };
     const { id: _, updatedAt: __, updatedBy: ___, ...rest } = article;
@@ -367,8 +360,7 @@ function ArticleForm({
     onSuccess: (kept) => onClose(kept.published ? "Page saved. Learners see it now." : "Page saved as a draft."),
   });
   const name = article === null ? "New help page" : "Change help page";
-  const words = (field: "title" | "body", value: string) => setDraft({ ...draft, [field]: { ...draft[field], [lang]: value } });
-  const inWhat = lang === "en" ? "English" : "Hinglish";
+  const words = (field: "title" | "body", value: string) => setDraft({ ...draft, [field]: { ...draft[field], en: value } });
   return (
     <form
       className="card"
@@ -380,27 +372,19 @@ function ArticleForm({
     >
       <div className="bar">
         <strong>{name}</strong>
-        <span className="grow" />
-        <span role="group" aria-label="Language of the words below" className="row">
-          {(["en", "hg"] as const).map((l) => (
-            <button key={l} type="button" className={l === lang ? undefined : "secondary"} aria-pressed={l === lang} onClick={() => setLang(l)}>
-              {l === "en" ? "English" : "Hinglish"}
-            </button>
-          ))}
-        </span>
       </div>
       <fieldset disabled={save.isPending}>
         <label>
-          Question or title, in {inWhat}
-          <input type="text" required={lang === "en"} maxLength={140} value={draft.title[lang]} onChange={(event) => words("title", event.target.value)} />
+          Question or title
+          <input type="text" required maxLength={140} value={draft.title.en} onChange={(event) => words("title", event.target.value)} />
         </label>
         <div className="le-two">
           <label>
-            Answer, in {inWhat} (Markdown)
-            <textarea rows={14} required={lang === "en"} maxLength={20_000} value={draft.body[lang]} onChange={(event) => words("body", event.target.value)} />
+            Answer (Markdown)
+            <textarea rows={14} required maxLength={20_000} value={draft.body.en} onChange={(event) => words("body", event.target.value)} />
           </label>
           <div className="le-preview" role="region" aria-label="How learners see it" tabIndex={0}>
-            {draft.body[lang].trim() === "" ? <p className="notice">{lang === "en" ? "The answer shows here as learners will see it." : "Empty: learners read the English one."}</p> : <Markdown source={draft.body[lang]} />}
+            {draft.body.en.trim() === "" ? <p className="notice">The answer shows here as learners will see it.</p> : <Markdown source={draft.body.en} />}
           </div>
         </div>
         <div className="row">

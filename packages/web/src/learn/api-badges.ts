@@ -95,7 +95,6 @@ export interface WhatsNewWindow {
 }
 
 const body = (value: unknown): RequestInit => ({ body: JSON.stringify(value) });
-const lang = (textLang?: TextLanguage) => (textLang === undefined || textLang === "en" ? "" : `?textLang=${textLang}`);
 
 export class BadgesApi {
   readonly client: PracticeClient;
@@ -106,10 +105,10 @@ export class BadgesApi {
 
   streak = (): Promise<StreakPanel> => this.client.request("/streak");
   dayOff = (day: "today" | "yesterday"): Promise<{ readonly day: string; readonly freezesLeft: number; readonly moved: number }> => this.client.request("/streak/freeze", { method: "POST", ...body({ day }) });
-  achievements = (textLang?: TextLanguage): Promise<AchievementsView> => this.client.request(`/achievements${lang(textLang)}`);
-  nearest = (textLang?: TextLanguage): Promise<NearestBadge | null> => this.client.request<{ badge: NearestBadge | null }>(`/achievements/next${lang(textLang)}`).then((r) => r.badge);
+  achievements = (): Promise<AchievementsView> => this.client.request(`/achievements`);
+  nearest = (): Promise<NearestBadge | null> => this.client.request<{ badge: NearestBadge | null }>(`/achievements/next`).then((r) => r.badge);
   seen = (ids: readonly string[]): Promise<void> => this.client.request("/achievements/seen", { method: "POST", ...body({ ids }) });
-  rewards = (textLang?: TextLanguage): Promise<RewardsView> => this.client.request(`/rewards${lang(textLang)}`);
+  rewards = (): Promise<RewardsView> => this.client.request(`/rewards`);
   claim = (milestone: string): Promise<Claim> => this.client.request(`/rewards/${encodeURIComponent(milestone)}/claim`, { method: "POST" });
   address = (id: string, address: ClaimAddress): Promise<Claim> => this.client.request(`/rewards/claims/${encodeURIComponent(id)}/address`, { method: "PUT", ...body(address) });
   takeBack = (id: string): Promise<void> => this.client.request(`/rewards/claims/${encodeURIComponent(id)}`, { method: "DELETE" });
@@ -118,9 +117,9 @@ export class BadgesApi {
 }
 
 export const useStreak = (enabled = true): UseQueryResult<StreakPanel> => useLearnQuery(["streak"], (c) => new BadgesApi(c).streak(), { enabled });
-export const useAchievements = (textLang?: TextLanguage, enabled = true): UseQueryResult<AchievementsView> => useLearnQuery(["achievements", textLang ?? "en"], (c) => new BadgesApi(c).achievements(textLang), { enabled, keepAt: 1 });
-export const useNearestBadge = (textLang: TextLanguage, enabled: boolean): UseQueryResult<NearestBadge | null> => useLearnQuery(["achievements", "next", textLang], (c) => new BadgesApi(c).nearest(textLang), { enabled });
-export const useRewards = (textLang?: TextLanguage): UseQueryResult<RewardsView> => useLearnQuery(["rewards", textLang ?? "en"], (c) => new BadgesApi(c).rewards(textLang), { keepAt: 1 });
+export const useAchievements = (enabled = true): UseQueryResult<AchievementsView> => useLearnQuery(["achievements"], (c) => new BadgesApi(c).achievements(), { enabled, keepAt: 1 });
+export const useNearestBadge = (enabled: boolean): UseQueryResult<NearestBadge | null> => useLearnQuery(["achievements", "next"], (c) => new BadgesApi(c).nearest(), { enabled });
+export const useRewards = (): UseQueryResult<RewardsView> => useLearnQuery(["rewards"], (c) => new BadgesApi(c).rewards(), { keepAt: 1 });
 
 /** A refusal's own words (the server's are written for the learner), or ours when the network failed. */
 export function whyNot(error: unknown): string {

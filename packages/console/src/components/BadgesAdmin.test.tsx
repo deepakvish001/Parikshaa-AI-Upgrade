@@ -69,7 +69,7 @@ describe("badges", () => {
     const { container, wrote } = show(BadgesAdmin, { ...BADGES, [`PUT ${E}/badge-order`]: {} });
     const group = await screen.findByRole("region", { name: "Problem solving" });
     expect(group).toHaveTextContent("1 problem solved · 1 learner has it");
-    expect(group).toHaveTextContent("Hinglish missing");
+    expect(group).not.toHaveTextContent("Hinglish");
     expect(within(group).getByRole("button", { name: "Move First pass up" })).toBeDisabled();
     expect(await violations(container)).toEqual([]);
     await userEvent.click(within(group).getByRole("button", { name: "Move First pass down" }));
@@ -251,7 +251,7 @@ describe("What's new", () => {
     await userEvent.click(screen.getByRole("button", { name: "Write a window" }));
     await userEvent.type(screen.getByLabelText("Name, for our team"), "Badges");
     await userEvent.type(screen.getByLabelText("Title of page 1"), "Badges");
-    await userEvent.type(screen.getByLabelText(/Words, in English/), "Four groups of them.");
+    await userEvent.type(screen.getByLabelText(/^Words/), "Four groups of them.");
     expect(screen.getByRole("figure", { name: "Preview" })).toHaveTextContent("Four groups of them.");
     await userEvent.click(screen.getByRole("button", { name: "Add a page" }));
     await userEvent.type(screen.getByLabelText("Title of page 2"), "Milestones");

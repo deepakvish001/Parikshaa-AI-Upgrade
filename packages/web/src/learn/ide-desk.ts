@@ -5,14 +5,36 @@
 const prefix = (site: string) => `parikshaa.learn.${site}.ide`;
 export const deskKey = (site: string, learner: string | null): string => (learner === null ? prefix(site) : `${prefix(site)}.${learner}`);
 
+/** A tab as this file reads it. `unsaved` is the IDE's own word for it (it knows the languages' first programs); a tab kept before that says it by its text. */
+interface KeptTab {
+  readonly id: string;
+  readonly source: string;
+  readonly file: { readonly source: string } | null;
+  readonly unsaved?: boolean;
+}
 interface Kept {
-  readonly tabs: readonly { readonly id: string; readonly source: string; readonly file: { readonly source: string } | null }[];
+  readonly tabs: readonly KeptTab[];
   readonly active: string;
 }
+const isUnsaved = (t: KeptTab): boolean => t.unsaved ?? (t.file === null ? t.source.trim() !== "" : t.file.source !== t.source);
 
-/** Signing out: copies of files the account holds leave the device. Code not saved to the account stays, for its learner alone. */
-export function leaveDesks(site: string): void {
+/** The ids of a learner's tabs whose code is on this device alone. */
+export function unsavedTabs(site: string, learner: string): readonly string[] {
   try {
+    const desk = JSON.parse(localStorage.getItem(deskKey(site, learner)) ?? "null") as Kept | null;
+    return desk === null ? [] : desk.tabs.filter(isUnsaved).map((t) => t.id);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Signing out (after asking: sign-out.tsx) and deleting the account: the learner's code leaves the device, all of it.
+ * Another learner's, whose session ended by itself here, loses only its copies of files their account holds.
+ */
+export function leaveDesks(site: string, learner: string | null): void {
+  try {
+    if (learner !== null) localStorage.removeItem(deskKey(site, learner));
     for (const key of Object.keys(localStorage).filter((k) => k.startsWith(`${prefix(site)}.`))) {
       const desk = JSON.parse(localStorage.getItem(key)!) as Kept;
       const tabs = desk.tabs.filter((t) => t.file === null || t.file.source !== t.source);

@@ -7,12 +7,14 @@ import { ApiError } from "../api.ts";
 import { Chevron, Coins, Dated, Download, Info, Monitor, Sliders, Switch, User } from "./account-parts.tsx";
 import { AccountApi, useOverview, usePreferences, useSessions, type SavedPreferences, type Sessions } from "./api-account.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, learnKey, Loading, Offline, SignedOut, useAiSoon, useCredits, useLearnData, useLearnQuery, useOnline, usePlus, useSettings, waitingForNetwork } from "./data.tsx";
+import { Failed, knownLearner, learnKey, Loading, Offline, SignedOut, useAiSoon, useCredits, useLearnData, useLearnQuery, useOnline, usePlus, useSettings, waitingForNetwork } from "./data.tsx";
 import { applyPreferences, deviceSettings } from "./device-prefs.ts";
 import { FONT_SIZES, TAB_SIZES } from "./editor-sizes.ts";
+import { leaveDesks } from "./ide-desk.ts";
 import { Lock, type LearnIcon } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
 import { screenOn } from "./screen-on.ts";
+import { useSignOut } from "./sign-out.tsx";
 import { fill } from "./text.ts";
 import "./learn-help.css";
 
@@ -345,14 +347,17 @@ function Overview() {
 }
 
 function DeleteAccount({ email, onClose }: { readonly email: string; readonly onClose: () => void }) {
-  const { go, notify } = useLearn();
+  const { site, go, notify } = useLearn();
   const { client, forget } = useLearnData();
+  const queryClient = useQueryClient();
   const online = useOnline();
   const [typed, setTyped] = useState("");
   const remove = useMutation({
     mutationFn: () => client.deleteAccount(),
     onSuccess: () => {
+      const learner = knownLearner(queryClient, site);
       forget();
+      leaveDesks(site, learner);
       go("aaj");
       notify({ tone: "ok", text: W.delGone });
     },
@@ -561,7 +566,8 @@ function Devices() {
 
 function SignedInNow({ data }: { readonly data: Sessions }) {
   const { site, notify } = useLearn();
-  const { client, signOut } = useLearnData();
+  const { client } = useLearnData();
+  const { leave, dialog } = useSignOut();
   const online = useOnline();
   const queryClient = useQueryClient();
   const again = () => queryClient.invalidateQueries({ queryKey: learnKey(site, "account", "sessions") });
@@ -583,6 +589,7 @@ function SignedInNow({ data }: { readonly data: Sessions }) {
   const alone = data.sessions.length <= 1;
   return (
     <Card title={W.sessions}>
+      {dialog}
       <ul className="ln-card le-list">
         {data.sessions.map((s) => (
           <li key={s.id} className="le-row">
@@ -598,7 +605,7 @@ function SignedInNow({ data }: { readonly data: Sessions }) {
               className="ln-btn ln-btn-sm"
               disabled={busy}
               aria-label={s.current ? undefined : fill(W.endOf, { device: s.device ?? W.aDevice, when: new Date(s.startedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }) })}
-              onClick={() => (s.current ? void signOut() : end.mutate(s.id))}
+              onClick={() => (s.current ? leave() : end.mutate(s.id))}
             >
               {W.end}
             </button>

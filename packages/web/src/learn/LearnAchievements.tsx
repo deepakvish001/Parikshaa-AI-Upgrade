@@ -5,7 +5,6 @@ import { useLearn } from "./context.tsx";
 import { Loading, useLearnData, useSettings } from "./data.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
 import { useAchievements } from "./api-badges.ts";
-import { useTextLang } from "./text-lang.ts";
 import "@parikshaa/brand/engage.css";
 import "./learn-badges.css";
 
@@ -46,8 +45,7 @@ export function Achievements({ sub }: LanePageProps) {
   const id = useId();
   // Rewards switched off while a claim is under way: its tab stays for that learner, so an approved parcel gets its address.
   const { signedIn } = useLearnData();
-  const { textLang } = useTextLang();
-  const claims = useAchievements(textLang, signedIn && !config.features.rewards).data?.openClaims ?? 0;
+  const claims = useAchievements(signedIn && !config.features.rewards).data?.openClaims ?? 0;
   const tabs = TABS.filter((tab) => tab.on(config) || (tab.id === "rewards" && claims > 0));
   const tab = tabs.find((x) => x.id === sub) ?? tabs.find((x) => x.id === "badges")!;
   return (

@@ -544,8 +544,6 @@ export function CoinStore({ client, canManage }: { client: ConsoleClient; canMan
     const { id: _, ...rest } = item;
     setDraft(rest);
   };
-  const hinglish = draft.translations["hi-Latn"] ?? { title: "", line: "" };
-  const setHinglish = (next: { title: string; line: string }) => setDraft({ ...draft, translations: next.title === "" && next.line === "" ? {} : { "hi-Latn": next } });
   const save = useMutation({
     mutationFn: () =>
       client.saveStoreItem(open?.id ?? null, { ...draft, title: draft.title.trim(), plusDays: draft.kind === "plus" ? draft.plusDays : 0, couponPercent: draft.kind === "coupon" ? draft.couponPercent : 0 }),
@@ -622,7 +620,6 @@ export function CoinStore({ client, canManage }: { client: ConsoleClient; canMan
                     <span className="notice">({item.kind})</span>
                   )}
                   {(item.perMonth ?? null) === null ? null : <span className="notice"> · {item.perMonth} a month</span>}
-                  {item.translations["hi-Latn"] === undefined ? <span className="notice"> · Hinglish missing</span> : null}
                 </td>
                 <td>{item.priceCoins.toLocaleString("en-IN")} coins</td>
                 <td>{item.stock === null ? "No limit" : item.stock}</td>
@@ -699,14 +696,6 @@ export function CoinStore({ client, canManage }: { client: ConsoleClient; canMan
           <label>
             Description
             <input value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} maxLength={2000} />
-          </label>
-          <label>
-            Item in Hinglish
-            <input lang="en-IN" value={hinglish.title} onChange={(e) => setHinglish({ ...hinglish, title: e.target.value })} maxLength={120} />
-          </label>
-          <label>
-            Description in Hinglish
-            <input lang="en-IN" value={hinglish.line} onChange={(e) => setHinglish({ ...hinglish, line: e.target.value })} maxLength={2000} />
           </label>
           <div className="row">
             <button type="submit" disabled={save.isPending || draft.title.trim() === ""}>

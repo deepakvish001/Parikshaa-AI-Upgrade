@@ -130,7 +130,7 @@ test("a reward from the console to the learner: item, milestone, a corrected day
   await page.getByRole("button", { name: "Write a window" }).click();
   await page.getByLabel("Name, for our team").fill("Milestones");
   await page.getByLabel("Title of page 1").fill("Your streak now pays");
-  await page.getByLabel("Words, in English").fill("Reach a milestone and see what it gives.");
+  await page.getByLabel("Words", { exact: true }).fill("Reach a milestone and see what it gives.");
   await page.getByRole("checkbox", { name: "On" }).check();
   expect(await seriousOrCritical(page)).toEqual([]);
   await page.getByRole("button", { name: "Save", exact: true }).click();

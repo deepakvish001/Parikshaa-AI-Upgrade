@@ -4,7 +4,6 @@ import "@parikshaa/brand/engage.css";
 import { daysWord, gives, progressText, useNearestBadge, useStreak } from "./api-badges.ts";
 import { ScreenLink } from "./context.tsx";
 import { useLearnData } from "./data.tsx";
-import { langOf, useTextLang } from "./text-lang.ts";
 import "./learn-badges.css";
 
 /**
@@ -13,9 +12,8 @@ import "./learn-badges.css";
  */
 export function MilestoneCard() {
   const { signedIn } = useLearnData();
-  const { textLang } = useTextLang();
   const streak = useStreak(signedIn).data;
-  const badge = useNearestBadge(textLang, signedIn).data ?? null;
+  const badge = useNearestBadge(signedIn).data ?? null;
   const next = streak?.next ?? null;
   if (next === null && badge === null) return null;
   return (
@@ -39,7 +37,7 @@ export function MilestoneCard() {
           <BadgeMark art={badge.art} tone={badge.tone} number={badge.need > 1 ? badge.need : undefined} earned={false} size={44} />
           <div className="la-goal">
             <p>
-              <b lang={langOf(textLang)}>{badge.title}</b>
+              <b>{badge.title}</b>
               <span>{progressText(badge)}</span>
             </p>
             <Meter value={badge.have} max={badge.need} label={`Toward the badge ${badge.title}`} valueText={progressText(badge) ?? ""} />

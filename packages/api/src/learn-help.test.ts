@@ -155,13 +155,14 @@ describe("a report", () => {
 });
 
 describe("help", () => {
-  it("the starter pages are whole in both languages and fit their limits", () => {
+  it("the starter pages are whole, in English alone, and fit their limits", () => {
     const topics = new Set(STARTER_CATEGORIES.map((c) => c.slug));
     for (const a of STARTER_ARTICLES) {
       expect(a.slug).toMatch(HELP_SLUG);
       expect(topics.has(a.category), a.slug).toBe(true);
-      for (const text of [a.title.en, a.title.hg]) expect(text.length > 0 && text.length <= HELP_LIMITS.title, a.slug).toBe(true);
-      expect(a.body.en.length > 50 && a.body.hg.length > 50, a.slug).toBe(true);
+      expect(a.title.en.length > 0 && a.title.en.length <= HELP_LIMITS.title, a.slug).toBe(true);
+      expect(a.body.en.length, a.slug).toBeGreaterThan(50);
+      expect([a.title.hg, a.body.hg], a.slug).toEqual(["", ""]);
     }
     expect(new Set(STARTER_ARTICLES.map((a) => a.slug)).size).toBe(STARTER_ARTICLES.length);
   });
@@ -175,7 +176,9 @@ describe("help", () => {
     expect(await ok("GET", null, `${S}/help`)).toEqual({ categories: [], articles: [] });
     const { articles, categories } = await ok("GET", desk, `${ADMIN}/help`);
     const brief = articles.find((a: { slug: string }) => a.slug === "what-the-verdicts-mean");
-    const { id, version: at, updatedAt: _, updatedBy: __, ...page } = await ok("GET", desk, `${ADMIN}/help/articles/${brief.id}`);
+    const { id, version: at, updatedAt: _, updatedBy: __, ...english } = await ok("GET", desk, `${ADMIN}/help/articles/${brief.id}`);
+    // The API still keeps and serves a second language where there is one; Learn's pages ask for English alone.
+    const page = { ...english, title: { ...english.title, hg: "Result ka matlab" }, body: { ...english.body, hg: "Har result ka matlab yahan hai." } };
     const saved = await ok("PUT", desk, `${ADMIN}/help/articles/${id}`, { ...page, published: true, version: at });
     expect(saved.version).toBe(at + 1);
     expect((await call("PUT", desk, `${ADMIN}/help/articles/${id}`, { ...page, version: at })).json().error).toBe("stale");
@@ -183,7 +186,7 @@ describe("help", () => {
     expect((await call("POST", desk, `${ADMIN}/help/articles`, { ...page, slug: "Not A Slug", version: 0 })).statusCode).toBe(422);
 
     const index = await ok("GET", null, `${S}/help?textLang=hi-Latn`);
-    expect(index).toEqual({ categories: [{ slug: "running-code", title: "Code chalana", icon: "code", count: 1 }], articles: [{ slug: page.slug, title: page.title.hg, kind: "guide", category: "running-code" }] });
+    expect(index).toEqual({ categories: [{ slug: "running-code", title: "Running code", icon: "code", count: 1 }], articles: [{ slug: page.slug, title: page.title.hg, kind: "guide", category: "running-code" }] });
     expect(await ok("GET", null, `${S}/help/${page.slug}`)).toMatchObject({ title: page.title.en, textLanguage: "en", category: { slug: "running-code" }, more: [] });
     expect(await ok("GET", null, `${S}/help/${page.slug}?textLang=hi-Latn`)).toMatchObject({ body: page.body.hg, textLanguage: "hi-Latn" });
     expect((await ok("GET", null, `${S}/help?q=TLE`)).articles).toHaveLength(1);

@@ -11,6 +11,7 @@ import { deviceStore } from "./flag.ts";
 import { Search, Sparkles, Target } from "./icons.tsx";
 import { Placeholder } from "./placeholder.tsx";
 import { screenOn } from "./screen-on.ts";
+import { useSignOut } from "./sign-out.tsx";
 import { lanePage } from "./lane-pages.tsx";
 import { ShellSlot } from "./lane-slots.tsx";
 import { useCourseIdValid } from "./catalog-id.ts";
@@ -717,7 +718,8 @@ function TopBar({
 /** One ⋯ menu for what is not needed every minute: the theme, the way back to the current site, and signing out. */
 function MoreMenu() {
   const { t, theme, setTheme, site, go } = useLearn();
-  const { signedIn, signOut } = useLearnData();
+  const { signedIn } = useLearnData();
+  const { leave, dialog } = useSignOut(() => go("signin"));
   const config = useSettings();
   // The account area (a learner's) and help, while they are on in Learn's settings.
   const links = (["account", "help"] as const).filter((to) => screenOn(config, to) && (to === "help" || signedIn)).map((to) => screenById(to)!);
@@ -833,7 +835,7 @@ function MoreMenu() {
               className="ln-menu-item"
               onClick={() => {
                 close(false);
-                void signOut().then(() => go("signin"));
+                leave();
               }}
             >
               <LogOut aria-hidden="true" />
@@ -842,6 +844,7 @@ function MoreMenu() {
           ) : null}
         </div>
       ) : null}
+      {dialog}
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { fakeApi, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
 import { HUB } from "./fixtures-tp1.ts";
 import { attemptOf, doneAttempt, HUB_TOOLS, INTRO_TOOLS, TOPIC_TOOLS } from "./fixtures-tools.ts";
 import { leaveDesks } from "./ide-desk.ts";
-import { readDesk } from "./LearnIde.tsx";
+import { readDesk } from "./ide-tabs.ts";
 import { MathText, splitMaths } from "./maths.tsx";
 import { clock } from "./set-player.tsx";
 
@@ -323,14 +323,59 @@ describe("the IDE", () => {
     back.unmount();
   });
 
-  it("takes copies of saved files off the device on signing out, and keeps what is not saved for its learner", () => {
+  it("takes the learner's code off the device on signing out; another's there loses only its copies of saved files", () => {
     const tab = (id: string, source: string, saved: string | null) => ({ id, name: id, language: "c", source, input: "", file: saved === null ? null : { id, version: 1, folderId: null, source: saved } });
     const key = "parikshaa.learn.demo.ide.l1";
     localStorage.setItem(key, JSON.stringify({ tabs: [tab("a", "x", "x"), tab("b", "x2", "x"), tab("c", "own", null)], active: "a" }));
     localStorage.setItem("parikshaa.learn.demo.ide.l2", JSON.stringify({ tabs: [tab("a", "x", "x")], active: "a" }));
-    leaveDesks("demo");
+    localStorage.setItem("parikshaa.learn.demo.ide.l3", JSON.stringify({ tabs: [tab("a", "mine", null)], active: "a" }));
+    leaveDesks("demo", "l3");
     expect(readDesk(localStorage.getItem(key))).toMatchObject({ tabs: [{ id: "b" }, { id: "c" }], active: "b" });
     expect(localStorage.getItem("parikshaa.learn.demo.ide.l2")).toBeNull();
+    expect(localStorage.getItem("parikshaa.learn.demo.ide.l3")).toBeNull();
+  });
+
+  it("asks before signing out with unsaved code: cancel, save it to the account, or drop it", async () => {
+    const user = userEvent.setup();
+    const leave = async () => {
+      await user.click(screen.getByRole("button", { name: "More options" }));
+      await user.click(screen.getByRole("menuitem", { name: "Sign out" }));
+    };
+    const key = "parikshaa.learn.demo.ide.l1";
+    at("/ide");
+    const { unmount } = renderLearn();
+    fireEvent.change(await screen.findByRole("textbox", { name: "Your code" }), { target: { value: "// not saved" } });
+    await leave();
+    const dialog = await screen.findByRole("dialog", { name: "Save your code before you sign out?" });
+    expect(dialog).toHaveTextContent("Code 1");
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(localStorage.getItem(SESSION)).toBe("learner-token");
+    expect(localStorage.getItem(key)).toContain("// not saved");
+
+    // A save that fails keeps the learner here, with the code.
+    api.routes["POST /practice/demo/saved-code/files"] = () => ({ status: 500, body: { error: "internal" } });
+    await leave();
+    await user.click(await screen.findByRole("button", { name: "Save and sign out" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Not everything was saved");
+    expect(localStorage.getItem(SESSION)).toBe("learner-token");
+    api.routes["POST /practice/demo/saved-code/files"] = () => ({ status: 201, body: { id: "f-new", folderId: null, title: "Code 1", language: "cpp", version: 1, updatedAt: "2026-10-27T10:00:00Z" } });
+    await user.click(screen.getByRole("button", { name: "Save and sign out" }));
+    await waitFor(() => expect(localStorage.getItem(SESSION)).toBeNull());
+    expect(api.calls.filter((c) => c.method === "POST" && c.path.endsWith("/saved-code/files")).at(-1)!.body).toMatchObject({ title: "Code 1", source: "// not saved" });
+    expect(localStorage.getItem(key)).toBeNull();
+    unmount();
+
+    // Dropped: nothing of it stays, and nothing is sent.
+    localStorage.setItem(SESSION, "learner-token");
+    at("/ide");
+    renderLearn();
+    fireEvent.change(await screen.findByRole("textbox", { name: "Your code" }), { target: { value: "// drop me" } });
+    const before = api.calls.filter((c) => c.path.endsWith("/saved-code/files")).length;
+    await leave();
+    await user.click(await screen.findByRole("button", { name: "Sign out without saving" }));
+    await waitFor(() => expect(localStorage.getItem(SESSION)).toBeNull());
+    expect(JSON.stringify(localStorage)).not.toContain("drop me");
+    expect(api.calls.filter((c) => c.path.endsWith("/saved-code/files"))).toHaveLength(before);
   });
 
   it("lets a visitor write but not run, and says why a run was turned away", async () => {

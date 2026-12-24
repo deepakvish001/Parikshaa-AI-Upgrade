@@ -74,12 +74,9 @@ export interface Words {
   readonly translations: EngageTranslations;
 }
 
-/** A title and a line in English and, if there is one, in Hinglish: both of it or neither. */
+/** A title and a line. Learn's own pages are English only (owner, 24 Dec 2026); a Hinglish text saved before stays stored, unseen. */
 export function WordsFields({ value, onChange, lineLabel = "Line", titleMax = 60, lineMax = 200 }: { readonly value: Words; readonly onChange: (next: Words) => void; readonly lineLabel?: string; readonly titleMax?: number; readonly lineMax?: number }) {
-  const hg = value.translations["hi-Latn"] ?? { title: "", line: "" };
-  const setHg = (next: { title: string; line: string }) => onChange({ ...value, translations: next.title === "" && next.line === "" ? {} : { "hi-Latn": next } });
   return (
-    <>
       <div className="la-pair">
         <label>
           Title
@@ -90,18 +87,6 @@ export function WordsFields({ value, onChange, lineLabel = "Line", titleMax = 60
           <input value={value.line} maxLength={lineMax} onChange={(e) => onChange({ ...value, line: e.target.value })} />
         </label>
       </div>
-      <div className="la-pair">
-        <label>
-          Title in Hinglish
-          <input lang="en-IN" value={hg.title} maxLength={titleMax} onChange={(e) => setHg({ ...hg, title: e.target.value })} />
-        </label>
-        <label>
-          {lineLabel} in Hinglish
-          <input lang="en-IN" value={hg.line} maxLength={lineMax} onChange={(e) => setHg({ ...hg, line: e.target.value })} />
-        </label>
-      </div>
-      {value.translations["hi-Latn"] === undefined ? <p className="notice">Hinglish missing: learners who read in Hinglish see the English.</p> : null}
-    </>
   );
 }
 /** As the server takes them: without spaces at the ends. */

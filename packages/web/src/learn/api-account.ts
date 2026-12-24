@@ -141,11 +141,11 @@ export class AccountApi {
     return this.client.request(`/reports/${encodeURIComponent(id)}/messages`, json("POST", { body }));
   }
 
-  help(q: string, textLang: TextLanguage): Promise<HelpIndex> {
-    return this.client.request(`/help?${new URLSearchParams({ ...(q === "" ? {} : { q }), textLang }).toString()}`);
+  help(q: string): Promise<HelpIndex> {
+    return this.client.request(`/help?${new URLSearchParams({ ...(q === "" ? {} : { q }) }).toString()}`);
   }
-  helpPage(slug: string, textLang: TextLanguage): Promise<HelpPage> {
-    return this.client.request(`/help/${encodeURIComponent(slug)}?textLang=${textLang}`);
+  helpPage(slug: string): Promise<HelpPage> {
+    return this.client.request(`/help/${encodeURIComponent(slug)}`);
   }
   async outages(): Promise<readonly LiveOutage[]> {
     return (await this.client.request<{ outages: LiveOutage[] }>("/outages")).outages;
@@ -158,6 +158,6 @@ export const useSessions = (): UseQueryResult<Sessions> => useLearnQuery(["accou
 export const useReports = (): UseQueryResult<readonly Report[]> => useLearnQuery(["reports"], (c) => new AccountApi(c).reports());
 export const useReport = (id: string): UseQueryResult<ReportThread> => useLearnQuery(["reports", id], (c) => new AccountApi(c).report(id));
 /** The last answer stays while a new search or the other reading language loads. */
-export const useHelp = (q: string, textLang: TextLanguage): UseQueryResult<HelpIndex> => useLearnQuery(["help", textLang, q], (c) => new AccountApi(c).help(q, textLang), { session: false, keepAt: 2 });
-export const useHelpPage = (slug: string, textLang: TextLanguage, enabled = true): UseQueryResult<HelpPage> =>
-  useLearnQuery(["help-page", slug, textLang], (c) => new AccountApi(c).helpPage(slug, textLang), { session: false, enabled, keepAt: 2 });
+export const useHelp = (q: string): UseQueryResult<HelpIndex> => useLearnQuery(["help", q], (c) => new AccountApi(c).help(q), { session: false, keepAt: 2 });
+export const useHelpPage = (slug: string, enabled = true): UseQueryResult<HelpPage> =>
+  useLearnQuery(["help-page", slug], (c) => new AccountApi(c).helpPage(slug), { session: false, enabled, keepAt: 2 });

@@ -8,8 +8,6 @@ import { BadgesApi, shortDay, useAchievements, type BadgeGroup, type LearnerBadg
 import { ScreenLink } from "./context.tsx";
 import { Failed, Loading, Offline, SignedOut, useLearnData, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
 import { screenOn } from "./screen-on.ts";
-import { TextLangSwitch } from "./TextLang.tsx";
-import { langOf, useTextLang } from "./text-lang.ts";
 
 const GROUPS: Readonly<Record<BadgeCategory, readonly [string, string]>> = {
   consistency: ["Consistency", "For the days you keep coming back."],
@@ -23,9 +21,8 @@ const numberOf = (b: LearnerBadge) => (b.need > 1 && b.unit !== "steps" ? b.need
 /** Achievements, first tab: four long cards, one for each group of badges, each opening to all of its badges. */
 export function Badges() {
   const { signedIn, client, site } = useLearnData();
-  const { textLang } = useTextLang();
   const online = useOnline();
-  const query = useAchievements(textLang);
+  const query = useAchievements();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState<LearnerBadge | null>(null);
   const settings = useSettings();
@@ -42,7 +39,7 @@ export function Badges() {
   if (!signedIn) return <SignedOut title="Sign in to see your badges" />;
   if (waitingForNetwork(query)) return <Offline waiting />;
   if (query.data === undefined) return query.isError ? <Failed error={query.error} onRetry={() => void query.refetch()} retrying={query.isFetching} /> : <Loading />;
-  const { groups, textLanguages } = query.data;
+  const { groups } = query.data;
   const earned = groups.reduce((n, g) => n + g.earned, 0);
   return (
     <div className="la-badges">
@@ -53,7 +50,6 @@ export function Badges() {
           <EngageGlyph art="star" />
           {count(earned)}
         </span>
-        <TextLangSwitch className="la-end" languages={textLanguages} />
       </header>
       {earned > 0 ? null : (
         <p className="la-first">
@@ -120,16 +116,15 @@ function Group({ group: g, onOpen }: { readonly group: BadgeGroup; readonly onOp
 }
 
 function BadgeDialog({ badge: b, onClose }: { readonly badge: LearnerBadge; readonly onClose: () => void }) {
-  const { textLang } = useTextLang();
   const progress = progressText(b);
   return (
     <Dialog label={b.title} onClose={onClose} className="la-dialog">
       <div className="la-dialog-badge">
         <BadgeMark art={b.art} tone={b.tone} number={numberOf(b)} earned={b.state === "earned"} size={112} />
-        <h2 data-content="" lang={langOf(textLang)}>
+        <h2 data-content="">
           {b.title}
         </h2>
-        <p data-content="" lang={langOf(textLang)}>
+        <p data-content="">
           {b.line}
         </p>
         {b.state === "earned" ? (

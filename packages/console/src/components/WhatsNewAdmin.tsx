@@ -163,7 +163,7 @@ function Editor({ api, row, onClose }: { readonly api: LearnBadgesApi; readonly 
             <input value={slide.title} maxLength={80} onChange={(e) => setSlide({ title: e.target.value })} />
           </label>
           <label>
-            Words, in English
+            Words
             <textarea rows={4} maxLength={400} value={slide.body} onChange={(e) => setSlide({ body: e.target.value })} />
             <small>Three short sentences at most.</small>
           </label>
