@@ -695,6 +695,25 @@ export class PracticeStore {
     return rows.length > 0;
   }
 
+  /**
+   * Google says this person owns the address. An account whose address nobody had confirmed may have been opened by
+   * someone else, waiting for its owner: its password stops working, its sessions and its browsers' notices end, and
+   * the address is confirmed, all or nothing. An account already confirmed is left as it is. True: it was claimed now.
+   */
+  async claimAddress(orgId: OrgId, id: string, email: string): Promise<boolean> {
+    return this.#sql.transaction(async (tx) => {
+      const rows = await tx.query<{ id: string }>(
+        `UPDATE learners SET email_verified_at = now(), password_hash = '!'
+          WHERE org_id = $1 AND id = $2 AND lower(email) = lower($3) AND erased_at IS NULL AND email_verified_at IS NULL RETURNING id`,
+        [orgId, id, email],
+      );
+      if (rows.length === 0) return false;
+      await tx.query(`UPDATE learner_sessions SET revoked_at = now() WHERE learner_id = $1 AND revoked_at IS NULL`, [id]);
+      await tx.query(`DELETE FROM prep_push_subscriptions WHERE org_id = $1 AND learner_id = $2`, [orgId, id]);
+      return true;
+    }, { "parikshaa.org_id": orgId, "parikshaa.actor": "staff", "parikshaa.attempt_id": "", "parikshaa.learner_id": "" });
+  }
+
   /** Queue a verification email. The outbox row names the learner only; the message is built when sent. */
   async queueVerification(orgId: OrgId, learnerId: string, now: Date): Promise<void> {
     await enqueue(this.#sql, orgId, [{ kind: "learner_email", subject: { learnerId }, purpose: "verify_email", sendAfter: now }], this.#newId);

@@ -285,11 +285,19 @@ describe("signing in with Google", () => {
     expect((await call("POST", null, "/practice/nit-practice/signin", { email: "meera@gmail.test", password: "!" })).statusCode).toBe(401);
   });
 
-  it("verifies an existing account with the same address", async () => {
+  it("verifies an existing account with the same address, and ends the ways in of whoever opened it unconfirmed", async () => {
     const token = await signUp("meera@gmail.test", "Meera");
+    const { id } = (await call("GET", token, "/practice/nit-practice/me")).json();
     await enableGoogle();
+    const hers = decodeURIComponent((await roundTrip()).split("#session=")[1]!);
+    expect((await call("GET", hers, "/practice/nit-practice/me")).json()).toMatchObject({ id, emailVerified: true });
+    // The account may have been a stranger's, opened with her address: neither their session nor their password works now.
+    expect((await call("GET", token, "/practice/nit-practice/me")).statusCode).toBe(401);
+    expect((await call("POST", null, "/practice/nit-practice/signin", { email: "meera@gmail.test", password: "a long enough password" })).statusCode).toBe(401);
+
+    // Signing in with Google again takes nothing from the account, which is confirmed now.
     await roundTrip();
-    expect((await call("GET", token, "/practice/nit-practice/me")).json().emailVerified).toBe(true);
+    expect((await call("GET", hers, "/practice/nit-practice/me")).statusCode).toBe(200);
   });
 
   it("refuses an address Google does not vouch for", async () => {

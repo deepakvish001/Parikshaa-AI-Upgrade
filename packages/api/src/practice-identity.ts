@@ -233,7 +233,7 @@ export class PracticeIdentity {
       // No password: this account signs in with Google. "!" is no argon2 hash, so no password matches it.
       learner = await this.#store.createLearner({ orgId: site.orgId, email: claims.email, name, passwordHash: "!", verified: true });
     } else {
-      await this.#store.markVerified(site.orgId, existing.id, existing.email);
+      await this.#store.claimAddress(site.orgId, existing.id, existing.email);
       const { passwordHash: _, ...rest } = existing;
       learner = { ...rest, emailVerified: true };
     }
