@@ -226,9 +226,19 @@ export interface ProblemRun {
   readonly ahead?: number;
 }
 
-/** A copy the device kept has an old `now`: offline, its own clock is the better one. */
-const runClock = (problem: Problem): Problem =>
-  problem.run == null ? problem : { ...problem, run: { ...problem.run, ahead: navigator.onLine === false ? 0 : Date.parse(problem.run.now) - Date.now() } };
+/** Answers the service worker gave from the device's own copy, the network being out of reach (public/sw.js). */
+const keptCopies = new WeakSet<object>();
+/** How far the server's clock was ahead when it last answered with a run. */
+let lastAhead = 0;
+/**
+ * A copy the device kept has an old `now`, and counting by it would give back the time since: a laptop opened again
+ * before its network is. Such a copy counts by what the last answer from the server said, else by the device's clock.
+ */
+const runClock = (problem: Problem): Problem => {
+  if (problem.run == null) return problem;
+  if (navigator.onLine !== false && !keptCopies.has(problem)) lastAhead = Date.parse(problem.run.now) - Date.now();
+  return { ...problem, run: { ...problem.run, ahead: lastAhead } };
+};
 
 /** What a visual was made as: `table` is a one-frame doc made from a table's data, drawn as a grid. */
 export type VisualKind = "dry-run" | "array" | "grid" | "tree" | "graph" | "table";
@@ -494,6 +504,7 @@ export class PracticeClient {
     const response = await (early ?? fetch(url, { ...init, headers }));
     const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
     if (!response.ok) throw refused(response, body);
+    if (response.headers.get("x-parikshaa-kept") !== null) keptCopies.add(body);
     return body as T;
   }
 
