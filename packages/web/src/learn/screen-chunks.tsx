@@ -111,12 +111,16 @@ const WITH_SCREEN_MS = 300;
 export async function openLearn(site: string, at: Pick<Location, "pathname" | "search" | "hash"> = window.location): Promise<void> {
   startEarly(site, at);
   const app = CHUNKS.app.load();
-  const fetchScreen = () => chunkOf(screenPath(site, at.pathname), keptFull(site, at.search))?.load();
+  // A lane's screen is off on most sites, so it is fetched only where it was on at the last visit.
+  const fetchScreen = () => {
+    const path = screenPath(site, at.pathname);
+    const it = chunkOf(path, keptFull(site, at.search));
+    return it === undefined || (Object.values(laneChunks).includes(it) && !keptOn(site, at.search, path.split("/", 1)[0]!)) ? undefined : it.load();
+  };
   const settled = (p: Promise<unknown> | undefined): Promise<unknown> => (p ?? Promise.resolve()).catch(() => undefined);
   const screen = fetchScreen();
   const later = settled(screen);
   await settled(app);
-  // A lane's screen is known only now (knowChunks), and is off on most sites: only one that was on here is fetched.
-  const lane = screen === undefined && keptOn(site, at.search, screenPath(site, at.pathname).split("/", 1)[0]!) ? fetchScreen() : undefined;
-  await Promise.race([lane === undefined ? later : settled(lane), new Promise((done) => setTimeout(done, WITH_SCREEN_MS))]);
+  // A lane's screen is known only now (knowChunks).
+  await Promise.race([screen === undefined ? settled(fetchScreen()) : later, new Promise((done) => setTimeout(done, WITH_SCREEN_MS))]);
 }
