@@ -144,13 +144,13 @@ describe("a learner's forgotten password", () => {
   it("keeps only the token's hash, makes the token when the mail goes, and writes it in no log", async () => {
     await signUp();
     await ask();
-    expect(await raw("SELECT token_hash, expires_at FROM learner_password_resets")).toEqual([{ token_hash: null, expires_at: null }]);
+    expect(await raw("SELECT token_hash, expires_at FROM learn_password_resets")).toEqual([{ token_hash: null, expires_at: null }]);
     await worker.tick();
     const token = tokenIn(mails()[0]!);
     expect(token).toMatch(/^[0-9a-f]{64}$/);
     await use(token, "short");
     await use(token);
-    const kept = JSON.stringify([await raw("SELECT * FROM learner_password_resets"), await raw("SELECT * FROM outbox"), await raw("SELECT * FROM audit_log")]);
+    const kept = JSON.stringify([await raw("SELECT * FROM learn_password_resets"), await raw("SELECT * FROM outbox"), await raw("SELECT * FROM audit_log")]);
     expect(kept).not.toContain(token);
     expect(lines.join("")).not.toContain(token);
     expect(lines.join("")).not.toContain(ASHA);
@@ -229,7 +229,7 @@ describe("a learner's forgotten password", () => {
     await worker.tick();
     expect(mails()).toHaveLength(1);
     expect((await use(held)).statusCode).toBe(410);
-    expect(await raw("SELECT * FROM learner_password_resets")).toEqual([]);
+    expect(await raw("SELECT * FROM learn_password_resets")).toEqual([]);
 
     await signUp("ravi@example.com");
     await ask("ravi@example.com");
@@ -301,10 +301,10 @@ describe("a learner's forgotten password", () => {
     expect(file.more.passwordResets).toEqual([{ askedAt: new Date(clock).toISOString(), usedAt: null }]);
     clock += 23 * 60 * MIN;
     await lanes.sweep();
-    expect(await raw("SELECT id FROM learner_password_resets")).toHaveLength(1);
+    expect(await raw("SELECT id FROM learn_password_resets")).toHaveLength(1);
     clock += 2 * 60 * MIN;
     await lanes.sweep();
-    expect(await raw("SELECT id FROM learner_password_resets")).toHaveLength(0);
+    expect(await raw("SELECT id FROM learn_password_resets")).toHaveLength(0);
   });
 });
 
@@ -323,6 +323,6 @@ describe("whether it is offered", () => {
       const res = await ask(email);
       expect([res.statusCode, res.json().error]).toEqual([503, "mail_off"]);
     }
-    expect(await raw("SELECT id FROM learner_password_resets")).toHaveLength(0);
+    expect(await raw("SELECT id FROM learn_password_resets")).toHaveLength(0);
   }, 60_000);
 });

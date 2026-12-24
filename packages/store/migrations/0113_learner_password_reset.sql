@@ -7,7 +7,7 @@
 -- Locks: the foreign keys lock organisations and learners SHARE ROW EXCLUSIVE until the file commits. The table is new.
 SET LOCAL lock_timeout = '5s';
 
-CREATE TABLE learner_password_resets (
+CREATE TABLE learn_password_resets (
   org_id       text        NOT NULL REFERENCES organisations (id),
   id           text        NOT NULL CHECK (length(id) BETWEEN 1 AND 64),
   learner_id   text        NOT NULL REFERENCES learners (id),
@@ -22,19 +22,19 @@ CREATE TABLE learner_password_resets (
   CHECK ((token_hash IS NULL) = (expires_at IS NULL)),
   CHECK ((ended_at IS NULL) = (ended_by IS NULL))
 );
-CREATE UNIQUE INDEX learner_password_resets_token_idx ON learner_password_resets (token_hash) WHERE token_hash IS NOT NULL;
-CREATE INDEX learner_password_resets_learner_idx ON learner_password_resets (org_id, learner_id, requested_at DESC);
-CREATE INDEX learner_password_resets_age_idx ON learner_password_resets (requested_at);
+CREATE UNIQUE INDEX learn_password_resets_token_idx ON learn_password_resets (token_hash) WHERE token_hash IS NOT NULL;
+CREATE INDEX learn_password_resets_learner_idx ON learn_password_resets (org_id, learner_id, requested_at DESC);
+CREATE INDEX learn_password_resets_age_idx ON learn_password_resets (requested_at);
 -- Two asks at once cannot leave two links open.
-CREATE UNIQUE INDEX learner_password_resets_open_idx ON learner_password_resets (org_id, learner_id) WHERE ended_at IS NULL;
+CREATE UNIQUE INDEX learn_password_resets_open_idx ON learn_password_resets (org_id, learner_id) WHERE ended_at IS NULL;
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON learner_password_resets TO parikshaa_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON learn_password_resets TO parikshaa_app;
 
 -- The server alone reads and writes it, in the organisation's staff scope: no learner's or visitor's scope sees a row.
-ALTER TABLE learner_password_resets ENABLE ROW LEVEL SECURITY;
-CREATE POLICY tenant_isolation ON learner_password_resets AS RESTRICTIVE
+ALTER TABLE learn_password_resets ENABLE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON learn_password_resets AS RESTRICTIVE
   USING (org_id = current_setting('parikshaa.org_id', true))
   WITH CHECK (org_id = current_setting('parikshaa.org_id', true));
-CREATE POLICY learner_password_resets_server ON learner_password_resets
+CREATE POLICY learn_password_resets_server ON learn_password_resets
   USING (current_setting('parikshaa.actor', true) = 'staff')
   WITH CHECK (current_setting('parikshaa.actor', true) = 'staff');

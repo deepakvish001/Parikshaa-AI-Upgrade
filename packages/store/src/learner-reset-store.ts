@@ -14,7 +14,7 @@ const iso = (at: string | Date): string => new Date(at).toISOString();
 
 /** End every open link of the learner, in the caller's transaction (staff scope). */
 export async function endLearnerResets(tx: SqlExecutor, orgId: OrgId, learnerId: string, by: "newer" | "password_changed", at: Date): Promise<void> {
-  await tx.query(`UPDATE learner_password_resets SET ended_at = $3, ended_by = $4 WHERE org_id = $1 AND learner_id = $2 AND ended_at IS NULL`, [orgId, learnerId, at, by]);
+  await tx.query(`UPDATE learn_password_resets SET ended_at = $3, ended_by = $4 WHERE org_id = $1 AND learner_id = $2 AND ended_at IS NULL`, [orgId, learnerId, at, by]);
 }
 
 export interface ResetToMail {
@@ -47,11 +47,11 @@ export class LearnerResetStore {
     return learnScoped(this.#sql, practiceStaff(orgId), async (tx) => {
       const [learner] = await tx.query<{ id: string }>(`SELECT id FROM learners WHERE org_id = $1 AND lower(email) = lower($2) AND erased_at IS NULL FOR UPDATE`, [orgId, email.trim()]);
       if (learner === undefined) return false;
-      const [asked] = await tx.query<{ n: number | string }>(`SELECT count(*) AS n FROM learner_password_resets WHERE org_id = $1 AND learner_id = $2 AND requested_at > $3`, [orgId, learner.id, since]);
+      const [asked] = await tx.query<{ n: number | string }>(`SELECT count(*) AS n FROM learn_password_resets WHERE org_id = $1 AND learner_id = $2 AND requested_at > $3`, [orgId, learner.id, since]);
       if (Number(asked?.n ?? 0) >= most) return false;
       await endLearnerResets(tx, orgId, learner.id, "newer", at);
       const id = this.#newId();
-      await tx.query(`INSERT INTO learner_password_resets (org_id, id, learner_id, requested_at) VALUES ($1, $2, $3, $4)`, [orgId, id, learner.id, at]);
+      await tx.query(`INSERT INTO learn_password_resets (org_id, id, learner_id, requested_at) VALUES ($1, $2, $3, $4)`, [orgId, id, learner.id, at]);
       await enqueue(tx, orgId, [{ kind: "learner_email", subject: { resetId: id }, purpose: "password_reset", id: `learner-reset:${id}`, sendAfter: at }], this.#newId);
       return true;
     });
@@ -60,7 +60,7 @@ export class LearnerResetStore {
   /** The request a mail is about; null when it is gone or its link has ended. */
   async pending(orgId: OrgId, id: string): Promise<ResetToMail | null> {
     const rows = await learnScoped(this.#sql, practiceStaff(orgId), (tx) =>
-      tx.query<{ learner_id: string; requested_at: string | Date }>(`SELECT learner_id, requested_at FROM learner_password_resets WHERE org_id = $1 AND id = $2 AND ended_at IS NULL`, [orgId, id]),
+      tx.query<{ learner_id: string; requested_at: string | Date }>(`SELECT learner_id, requested_at FROM learn_password_resets WHERE org_id = $1 AND id = $2 AND ended_at IS NULL`, [orgId, id]),
     );
     return rows[0] === undefined ? null : { learnerId: rows[0].learner_id, requestedAt: iso(rows[0].requested_at) };
   }
@@ -68,7 +68,7 @@ export class LearnerResetStore {
   /** Give the request the link its mail carries, over any an earlier try of the mail carried. False: it ended meanwhile. */
   async issue(orgId: OrgId, id: string, tokenHash: string, expiresAt: Date): Promise<boolean> {
     const rows = await learnScoped(this.#sql, practiceStaff(orgId), (tx) =>
-      tx.query<{ id: string }>(`UPDATE learner_password_resets SET token_hash = $3, expires_at = $4 WHERE org_id = $1 AND id = $2 AND ended_at IS NULL RETURNING id`, [orgId, id, tokenHash, expiresAt]),
+      tx.query<{ id: string }>(`UPDATE learn_password_resets SET token_hash = $3, expires_at = $4 WHERE org_id = $1 AND id = $2 AND ended_at IS NULL RETURNING id`, [orgId, id, tokenHash, expiresAt]),
     );
     return rows.length > 0;
   }
@@ -76,7 +76,7 @@ export class LearnerResetStore {
   /** Whether a link would work now, before anything is spent on hashing a password for it. */
   async usable(orgId: OrgId, tokenHash: string, at: Date): Promise<boolean> {
     const rows = await learnScoped(this.#sql, practiceStaff(orgId), (tx) =>
-      tx.query<{ id: string }>(`SELECT id FROM learner_password_resets WHERE org_id = $1 AND token_hash = $2 AND ended_at IS NULL AND expires_at > $3`, [orgId, tokenHash, at]),
+      tx.query<{ id: string }>(`SELECT id FROM learn_password_resets WHERE org_id = $1 AND token_hash = $2 AND ended_at IS NULL AND expires_at > $3`, [orgId, tokenHash, at]),
     );
     return rows.length > 0;
   }
@@ -88,7 +88,7 @@ export class LearnerResetStore {
    */
   async complete(orgId: OrgId, tokenHash: string, passwordHash: string, at: Date): Promise<CompletedReset | null> {
     return learnScoped(this.#sql, practiceStaff(orgId), async (tx) => {
-      const [named] = await tx.query<{ learner_id: string }>(`SELECT learner_id FROM learner_password_resets WHERE org_id = $1 AND token_hash = $2`, [orgId, tokenHash]);
+      const [named] = await tx.query<{ learner_id: string }>(`SELECT learner_id FROM learn_password_resets WHERE org_id = $1 AND token_hash = $2`, [orgId, tokenHash]);
       if (named === undefined) return null;
       const [learner] = await tx.query<{ id: string; email: string; name: string; created_at: string | Date; email_verified_at: string | Date | null }>(
         `SELECT id, email, name, created_at, email_verified_at FROM learners WHERE org_id = $1 AND id = $2 AND erased_at IS NULL FOR UPDATE`,
@@ -96,7 +96,7 @@ export class LearnerResetStore {
       );
       if (learner === undefined) return null;
       const [used] = await tx.query<{ id: string }>(
-        `UPDATE learner_password_resets SET ended_at = $3, ended_by = 'used' WHERE org_id = $1 AND token_hash = $2 AND ended_at IS NULL AND expires_at > $3 RETURNING id`,
+        `UPDATE learn_password_resets SET ended_at = $3, ended_by = 'used' WHERE org_id = $1 AND token_hash = $2 AND ended_at IS NULL AND expires_at > $3 RETURNING id`,
         [orgId, tokenHash, at],
       );
       if (used === undefined) return null;
@@ -113,7 +113,7 @@ export class LearnerResetStore {
 
   /** Forget the requests from before `before`; how many went. */
   async forget(orgId: OrgId, before: Date): Promise<number> {
-    const rows = await learnScoped(this.#sql, practiceStaff(orgId), (tx) => tx.query<{ id: string }>(`DELETE FROM learner_password_resets WHERE org_id = $1 AND requested_at < $2 RETURNING id`, [orgId, before]));
+    const rows = await learnScoped(this.#sql, practiceStaff(orgId), (tx) => tx.query<{ id: string }>(`DELETE FROM learn_password_resets WHERE org_id = $1 AND requested_at < $2 RETURNING id`, [orgId, before]));
     return rows.length;
   }
 }
@@ -121,10 +121,10 @@ export class LearnerResetStore {
 /** What the table keeps of a learner, for the day it does (learner-data.ts). Never the link, nor its hash. */
 export const LEARNER_RESET_DATA: LearnerDataPart = {
   key: "passwordResets",
-  erase: (tx, orgId, learnerId) => tx.query(`DELETE FROM learner_password_resets WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]),
+  erase: (tx, orgId, learnerId) => tx.query(`DELETE FROM learn_password_resets WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]),
   read: async (tx, orgId, learnerId) => {
     const rows = await tx.query<{ requested_at: string | Date; ended_at: string | Date | null; ended_by: string | null }>(
-      `SELECT requested_at, ended_at, ended_by FROM learner_password_resets WHERE org_id = $1 AND learner_id = $2 ORDER BY requested_at`,
+      `SELECT requested_at, ended_at, ended_by FROM learn_password_resets WHERE org_id = $1 AND learner_id = $2 ORDER BY requested_at`,
       [orgId, learnerId],
     );
     return rows.length === 0 ? null : rows.map((r) => ({ askedAt: iso(r.requested_at), usedAt: r.ended_by === "used" && r.ended_at !== null ? iso(r.ended_at) : null }));

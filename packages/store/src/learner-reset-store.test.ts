@@ -31,14 +31,14 @@ beforeAll(async () => {
 afterAll(() => db.close());
 
 const seen = (org: string, actor: string, learner = "") =>
-  sql.transaction((tx) => tx.query<{ id: string; ended_by: string | null }>(`SELECT id, ended_by FROM learner_password_resets ORDER BY id`), {
+  sql.transaction((tx) => tx.query<{ id: string; ended_by: string | null }>(`SELECT id, ended_by FROM learn_password_resets ORDER BY id`), {
     "parikshaa.org_id": org,
     "parikshaa.actor": actor,
     "parikshaa.attempt_id": "",
     "parikshaa.learner_id": learner,
   });
 
-describe("learner_password_resets", () => {
+describe("learn_password_resets", () => {
   it("is the server's alone, one organisation at a time, with one open link a learner", async () => {
     expect(await store.request(A, " one@EXAMPLE.com ", T0, at(-60), 2)).toBe(true);
     expect(await store.request(A, "two@example.com", T0, at(-60), 2)).toBe(false);
