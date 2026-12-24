@@ -379,3 +379,103 @@ Three of the four visual shots I took were looked at (coin store, milestones, ne
 - The Hinglish badge lines have not been read by a person.
 
 **Shared files:** packages/core/src/learn-config.ts and its test (coins.mcq; a saved setting without it reads as 2), packages/api/src/learn-settings-routes.ts, learn-settings.test.ts, packages/api/src/prep.ts (coin cap, module and track waits, quiz coins, half coins, todayKept, problem of the day's time), packages/api/src/prep-routes.ts (todayKept), packages/api/src/prep-community.ts, prep-community-routes.ts (item order, Hinglish, version, orders without address), packages/api/src/learn-catalog.ts (one new method, contents()), packages/store/src/prep-store.ts (setPotd, awardCapped, paidKeys, begun, tries; earnedSince removed), packages/store/src/prep-community-store.ts, prep-engage-store.ts, packages/api/src/prep.test.ts, prep-plus.test.ts, prep-community.test.ts, learn-lanes.test.ts, packages/console/src/api.ts, components/Practice.tsx, CommunityAdmin.tsx, LearnSettings.tsx, actions.ts, styles.css, packages/web/src/learn/LearnPlan.tsx (LighterDialog only; lane C has not changed it), packages/web/src/practice/PrepPages.tsx, CommunityPages.tsx, client.ts, prep-text.ts, packages/web/src/learn/LearnAchievements.tsx, lanes.test.tsx (tab order), docs/OPERATIONS.md, docs/learn/DESIGN-SYSTEM.md (section 8b), docs/openapi.json
+
+## fix:B at 920640ef5e (final)
+
+**Checks:** Not one clean end-to-end pass. `npm run check` ran in full under the lock on 11b6-parent state (all code of this lane; only one test file changed after it) and exited 1: 5,088 tests passed, 2 failed, both in api.
+- learner-visuals.test.ts: a real result of this lane. The test expected a solved problem's dry run to open from its own page while a contest with it runs. TP2-PLAN 9.4 shuts the editorial on every page, so I changed that expectation (200 to 403, visuals empty). The file now passes 11 of 11.
+- content-kit.test.ts: a C++ reference hit the time limit on a loaded machine ("random_small-7 TLE"). This lane does not touch it, and the file passed when run again. I take it as load.
+I did not repeat the whole test run after the fix. Because `check` failed, the steps after it did not run then; I ran typecheck, build:clients, budget and lint:css afterwards under the lock on the final commit: exit 0. openapi leaves no diff.
+An earlier attempt at the full check was cut off by the 2 h background limit minutes after it got the lock.
+
+Also run:
+- e2e, Chromium only, private Postgres: community, practice and prep-flows, 14 passed. Firefox and WebKit not run.
+- Overlapping points on real Postgres: 60 rounds of 5 overlapping steps, no old total left. I did not run the same script against the old code.
+- Visual social shots: 6 passed in update mode; I looked at two images. No PNG baselines committed.
+
+**Notes:** New files: packages/api/src/learn-moderation-need.ts (a step asks for its old permission or community:moderate) and packages/console/src/components/ReportsWaiting.tsx.
+
+For the merge:
+- Migration 0102 changed again: learn_board_members has left_key and a new CHECK. A local database that already ran the earlier 0102 must be rebuilt.
+- LearnFeatures `ask` can be reused by other lanes, for example public profiles or sign-in history.
+- The merge notes from the first report still hold: conflicts are likely with speed-db in practice.ts, prep.ts and prep-community.ts; keep contestLocked.
+
+Existing tests changed on purpose: the learner-visuals case above; the store test where leaving deleted the row at once (it now stays nameless until the 30 days end); the thread label in the web and e2e tests; the "Needs:" wording in PeerSolutions.test.tsx; LearnSettings.test.tsx got a longer timeout, because its first lazy chunk loads slowly under load.
+
+If someone else takes a learner's old board name after they leave, that learner may choose another at once.
+
+The private Postgres used for e2e is stopped and removed.
+
+**Missing:** - Moderators cannot publish or reject a pending interview write-up: that pays coins and stays with exam:write. The plan gives them the reported ones only.
+- There are no notifications for replies or moderation decisions (not in the lane's spec).
+- Turning a feature on is confirmed in the console only; the API has no extra check.
+- The Home line counts reported discussion posts only, not reported write-ups or waiting stories.
+- On another API server, someone who left or was hidden can stay on the cached board for up to 60 s (the plan accepts this).
+- Points and the smallest-group rule have not been tried with real traffic.
+- Visual PNG baselines are not committed, so the visual job will report them missing.
+
+**Owner:** - Say yes to the visible change on the OLD practice site: its leaderboards say they are closed, and comments are closed until the discussion switch is on - DPDP review for learners under 18 before turning on the leaderboard or the discussion. Include that after leaving the board a hash of the name and its date are kept for up to 30 days, and whether an under-18 answer given for a contest may keep a learner off the board - Name a Moderator, and how fast a report must be answered, before turning on the discussion - Confirm or change the smallest group for the leaderboard (default 10) and the house rules text
+
+## fix:D at b6e55f6ec3 (final)
+
+**Checks:** There is no green full `npm run check` for this commit, so please run it on CI or an idle machine.
+- First try: it waited two hours behind other lanes for the shared lock and was stopped by the 2-hour limit on background commands before it started.
+- Second try: it got the lock late. Typecheck and build passed for all packages, then the same limit stopped it partway through the api tests, with no failure printed. Store, core and runner suites, and the full api, web and console suites, did not finish or run.
+
+What I ran outside the lock, all passing:
+- Web: all of src/learn, 657 tests.
+- API: every learn* and prep* test file, 221 tests, plus openapi.test.
+- Store: learn-space-store, 13 tests.
+- Console: SpaceAdmin, 4 tests.
+- Typecheck of all packages, build:clients, budget and lint:css.
+- E2E learn-space.spec: 3/3, chromium only, on a throwaway local Postgres (laptop flow, plus axe and no sideways scroll at 390 and 320 px). Firefox and WebKit were not run.
+
+docs/openapi.json was regenerated and committed. For the api and store runs I raised the test time limits on the command line because the machine was busy; no test was skipped or weakened.
+
+**Notes:** - The learn.css fix also brings the arrow back on menus outside this lane (Practice filters, Notes). Their visual baselines will change slightly and need regenerating.
+- The migration is unchanged: still only 0110_learn_space.sql.
+- A profile stays closed while the learner has any contest registration that says under 18, even if a later one says they are an adult. The check for opening a profile already worked this way.
+- Not changed: the older public page /practice/<site>/u/<username> has its own switch and does not check for under 18.
+- The shared lock does not serve lanes in order, and each check takes about 15 to 20 minutes, so waiting lanes can run past the 2-hour background limit. Checking lanes on CI would avoid this.
+
+**Missing:** Nothing else in rows 26, 54, 64, 65, 68, 74-77 and 89 is open, apart from these:
+- The profile's badges block shows milestones worked out from the learner's own numbers, and best run is a plain run of active days. Lane A's badges and freeze-aware streak are on another branch, so joining them belongs to integration.
+- Visual baselines are not made. The visual spec needs its images generated on CI.
+- Moderators cannot approve interview write-ups with the community role; this waits on the owner.
+- Left out as not in the spec: sync with outside coding sites, photo or cover upload, resume, sharing or hand-ordering lists, and editing a write-up after it is sent.
+
+**Owner:** - Public profiles: the DPDP / under-18 legal review before switching on "Public profiles". It ships off. - The older public profile page (/u/<username>) does not check for under 18. Decide whether to close it for them too, or switch that page off. - Decide when to turn on the Lists, Notes, Companies, Interview experiences, My posts and Profile screens and Smart lists (Notes needs your yes). All are off now. - Decide whether the moderator role should also approve interview write-ups. - Read and adjust the default page texts, round kinds, writing guide and five starter smart lists in the console's "Lists and profiles" tab.
+
+## fix:F at 5b6859d824 (final)
+
+**Checks:** The full check passed on the final commit (5b6859d8), through the shared lock: typecheck, every suite (api 2044, web 1304, console 623, store 506, core 362 and the rest), build:clients, budget and lint:css. A first run was cut off by its time limit after waiting about 90 minutes for the lock, so I ran it again from the start. openapi.json is regenerated and committed.
+
+Browser tests ran on Chromium against my own throwaway Postgres, since deleted. All 17 passed: contest-after (2, one new), contest-learner, practice and learn-shell. In this round I did not run contest-console, contest-eye, learn-launch, the visual shots, Firefox or WebKit.
+
+**Notes:** For the merge with lane B:
+- In prep-community.ts, take B's rating() (board always empty) and B's people() (public profiles only). Both are stricter than mine. My new tests should hold with B's version, but I did not run the branches together.
+- Keep mine in #standing (kind and slug), settleRatings, the seen guard, and rate() in the store.
+- B's latestRatings breaks a tie on rated_at by contest_id ascending, mine by descending. New ratings can no longer share a time, so this matters only for old rows.
+- In CommunityPages.tsx, keep my RatedContest links and B's closed table.
+
+Still open:
+- The home screen (Aaj.tsx) and Learn's "not here" page still link to a practice contest with learn_v2=0, which the device remembers. Existing tests hold those addresses, and they are not lane F's files. PracticeRoot no longer needs the query, so it can be dropped there.
+- Migration 0111 is unchanged in this round.
+- The contest visual shots have no baseline yet.
+
+**Missing:** In or near the spec, not done:
+- Practice contests are merged only in the learner's list, the rating and the page after a contest. They are still set up on their own console tab. While upcoming or live they open on the older site's page, whose scoreboard shows names as before (lane B's branch changes that).
+- ContestKit uses admin-kit's words but keeps its own Gate button.
+
+Left out on purpose:
+- The system check, lobby and contest stay full pages, so proctoring does not change.
+
+Limits that the spec does not ask to remove:
+- During a run there is no clock on the problem page; the clock is on the contest's page in the other tab.
+- A run covers code problems only, and an IOI problem counts whole or not at all.
+- Released editorials show pictures as their alt text on the contest's page.
+- Learners are not notified when problems are released.
+- Only the latest rated contest can be taken back; ratings after an older one are not recalculated.
+- Contest problems with no source in the practice bank cannot be released (none exist with today's setup).
+
+**Owner:** - Decide when to turn on the four contest switches (Learn settings > Features): contestRating, contestVirtual, contestOneList, contestShell. Turn on contestOneList with contestVirtual, or past practice contests cannot be found. - Turn contestShell on between contests, not during one: it changes the page learners register on. - Before turning contestRating on, check which past published contests are marked rated: all of them will then be rated and pay coins. Auto-rate can be switched off first under Rating and practice > Words and coins. - For each finished contest, press Release problems and editorials when its problems may be public. They should not be used in a rated contest afterwards.
