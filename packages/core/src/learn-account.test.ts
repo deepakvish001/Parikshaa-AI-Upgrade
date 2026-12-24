@@ -22,7 +22,7 @@ describe("normalizePreferences", () => {
       ...DEFAULT_PREFERENCES,
       textLang: "hi-Latn",
       codeLang: "java",
-      editor: { fontSize: 14, tabSize: 4 },
+      editor: { fontSize: 14, tabSize: 4, font: "learn", colours: "page" },
       hideDifficulty: true,
     });
   });

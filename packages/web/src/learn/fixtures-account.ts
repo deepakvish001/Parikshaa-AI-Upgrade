@@ -7,7 +7,7 @@ import type { Handler } from "./fake-api.tsx";
 export const OVERVIEW: AccountOverview = { name: "Aarav Sharma", email: "aarav@example.com", emailVerified: true, createdAt: "2026-10-01T06:00:00.000Z", hasPassword: true };
 
 export const PREFERENCES: SavedPreferences = {
-  preferences: { theme: "dark", textLang: null, codeLang: null, editor: { fontSize: 14, tabSize: null }, hideDifficulty: false, hideCompanies: false },
+  preferences: { theme: "dark", textLang: null, codeLang: null, editor: { fontSize: 14, tabSize: null, font: "learn", colours: "page" }, hideDifficulty: false, hideCompanies: false },
   updatedAt: "2026-12-20T06:00:00.000Z",
 };
 

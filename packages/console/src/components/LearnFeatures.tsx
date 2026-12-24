@@ -30,6 +30,7 @@ const FEATURES: Readonly<Record<LearnFeatureId, FeatureWords>> = {
   reportProblem: { name: "Report a problem", what: "A form on problems and lessons, with replies under My reports. It takes the place of the mail link." },
   outageCard: { name: "Status notice", what: "The notice above every page while something is not working." },
   loginHistory: { name: "Sign-in history", what: "A learner sees where their account was used: device and time.", first: "Keeps more about each sign-in: have the privacy review done first." },
+  oneDevice: { name: "One device at a time", what: "Signing in somewhere signs the learner out everywhere else.", first: "Someone studying on a phone and a laptop has to sign in again at each change." },
   // ---- Lane F ----
   contestRating: { name: "Contest rating", what: "Proctored contests change a rating learners can see." },
   contestVirtual: { name: "Practise a past contest", what: "Take a finished contest against its clock, and solve what was left." },

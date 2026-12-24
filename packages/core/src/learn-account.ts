@@ -14,7 +14,14 @@ export interface LearnerPreferences {
   readonly textLang: "en" | "hi-Latn" | null;
   /** The code language lessons and the editor open in; null: not chosen. */
   readonly codeLang: "cpp" | "java" | null;
-  readonly editor: { readonly fontSize: number; readonly tabSize: number | null };
+  readonly editor: {
+    readonly fontSize: number;
+    readonly tabSize: number | null;
+    /** `learn`: Learn's own code font; `system`: the device's. */
+    readonly font: (typeof PREFERENCE_EDITOR_FONTS)[number];
+    /** `page`: the theme's own; `dark`: dark on the paper theme too. */
+    readonly colours: (typeof PREFERENCE_EDITOR_COLOURS)[number];
+  };
   readonly hideDifficulty: boolean;
   readonly hideCompanies: boolean;
 }
@@ -23,7 +30,7 @@ export const DEFAULT_PREFERENCES: LearnerPreferences = {
   theme: null,
   textLang: null,
   codeLang: null,
-  editor: { fontSize: 14, tabSize: null },
+  editor: { fontSize: 14, tabSize: null, font: "learn", colours: "page" },
   hideDifficulty: false,
   hideCompanies: false,
 };
@@ -31,6 +38,8 @@ export const DEFAULT_PREFERENCES: LearnerPreferences = {
 /** The sizes the editor offers (web learn/editor-tools.tsx). */
 export const PREFERENCE_FONT_SIZES = [12, 13, 14, 15, 16, 18, 20] as const;
 export const PREFERENCE_TAB_SIZES = [2, 4, 8] as const;
+export const PREFERENCE_EDITOR_FONTS = ["learn", "system"] as const;
+export const PREFERENCE_EDITOR_COLOURS = ["page", "dark"] as const;
 
 const oneOf = <T>(value: unknown, of: readonly T[], fallback: T): T => (of.includes(value as T) ? (value as T) : fallback);
 
@@ -42,7 +51,12 @@ export function normalizePreferences(raw: unknown): LearnerPreferences {
     theme: oneOf(r["theme"], ["dark", "light", null] as const, null),
     textLang: oneOf(r["textLang"], ["en", "hi-Latn", null] as const, null),
     codeLang: oneOf(r["codeLang"], ["cpp", "java", null] as const, null),
-    editor: { fontSize: oneOf<number>(editor["fontSize"], PREFERENCE_FONT_SIZES, 14), tabSize: oneOf<number | null>(editor["tabSize"], [...PREFERENCE_TAB_SIZES, null], null) },
+    editor: {
+      fontSize: oneOf<number>(editor["fontSize"], PREFERENCE_FONT_SIZES, 14),
+      tabSize: oneOf<number | null>(editor["tabSize"], [...PREFERENCE_TAB_SIZES, null], null),
+      font: oneOf(editor["font"], PREFERENCE_EDITOR_FONTS, "learn"),
+      colours: oneOf(editor["colours"], PREFERENCE_EDITOR_COLOURS, "page"),
+    },
     hideDifficulty: r["hideDifficulty"] === true,
     hideCompanies: r["hideCompanies"] === true,
   };
@@ -56,7 +70,7 @@ export type SignInMethod = (typeof SIGN_IN_METHODS)[number];
 /** Days a sign-in's device is kept. */
 export const SIGN_IN_RETENTION_DAYS = 90;
 
-export type SignInEnd = "active" | "signed_out" | "removed" | "password_changed" | "expired";
+export type SignInEnd = "active" | "signed_out" | "removed" | "password_changed" | "new_sign_in" | "expired";
 
 const BROWSERS: readonly (readonly [RegExp, string])[] = [
   [/\bEdg(?:e|A|iOS)?\//, "Edge"],

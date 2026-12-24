@@ -1,6 +1,6 @@
 import type { FastifyReply } from "fastify";
 import { z } from "zod";
-import { PREFERENCE_FONT_SIZES, PREFERENCE_TAB_SIZES, SIGN_IN_METHODS, SIGN_IN_RETENTION_DAYS } from "@parikshaa/core";
+import { PREFERENCE_EDITOR_COLOURS, PREFERENCE_EDITOR_FONTS, PREFERENCE_FONT_SIZES, PREFERENCE_TAB_SIZES, SIGN_IN_METHODS, SIGN_IN_RETENTION_DAYS } from "@parikshaa/core";
 import type { LearnAccount } from "./learn-account.js";
 import { LANE_LEARNER, LANE_PRACTICE, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
 import { RateLimiter } from "./rate-limit.js";
@@ -17,7 +17,7 @@ const preferences = z.strictObject({
   theme: z.enum(["dark", "light"]).nullable(),
   textLang: z.enum(["en", "hi-Latn"]).nullable(),
   codeLang: z.enum(["cpp", "java"]).nullable(),
-  editor: z.strictObject({ fontSize: numberOf(PREFERENCE_FONT_SIZES), tabSize: numberOf(PREFERENCE_TAB_SIZES).nullable() }),
+  editor: z.strictObject({ fontSize: numberOf(PREFERENCE_FONT_SIZES), tabSize: numberOf(PREFERENCE_TAB_SIZES).nullable(), font: z.enum(PREFERENCE_EDITOR_FONTS), colours: z.enum(PREFERENCE_EDITOR_COLOURS) }),
   hideDifficulty: z.boolean(),
   hideCompanies: z.boolean(),
 });
@@ -37,18 +37,22 @@ const signInView = z.object({
   device: z.string(),
   method,
   at: z.string(),
-  end: z.enum(["active", "signed_out", "removed", "password_changed", "expired"]),
+  end: z.enum(["active", "signed_out", "removed", "password_changed", "new_sign_in", "expired"]),
   sameNetwork: z.boolean().nullable().describe("On the network this request came from; the address itself is never kept."),
 });
 const sessionId = z.object({ id: z.string().regex(/^[0-9a-f]{32}$/) });
 
+/** Downloads one process puts together at once. */
+const EXPORTS_AT_ONCE = 2;
 const tooMany = (reply: FastifyReply, seconds: number) => reply.header("retry-after", String(seconds)).code(429).send({ error: "too_many", message: "Try again a little later" });
 
 export function registerLearnAccountRoutes(routes: LaneRoutes, deps: LaneRouteDeps, lane: LearnAccount): void {
   const guard = laneGuards(deps);
   const { bearer, throttle } = deps;
-  // A download reads every table: three at once, then one in twenty minutes.
+  // A download reads every table: three, then one in twenty minutes; one at a time for a learner and two for this
+  // process, since each is held in memory until it is sent.
   const exports = new RateLimiter({ perSecond: 1 / 1200, burst: 3 }, lane.base.now);
+  const sending = new Set<string>();
   const saves = new RateLimiter({ perSecond: 1 / 2, burst: 30 }, lane.base.now);
   /** Signed in, with the area on. */
   const open = async (request: Parameters<typeof guard.signedIn>[0], reply: FastifyReply) => {
@@ -172,8 +176,8 @@ export function registerLearnAccountRoutes(routes: LaneRoutes, deps: LaneRouteDe
     {
       schema: {
         tags: LANE_PRACTICE,
-        summary: "Download everything this site keeps about me",
-        description: "One JSON document. Submissions: the newest 2,000. Three at once, then one in twenty minutes.",
+        summary: "Download my data",
+        description: "One JSON document; `leftOut` names what is not in it, `newestOnly` the lists cut to their newest rows (submissions: the newest 2,000, up to 20 MB). One at a time; three, then one in twenty minutes.",
         security: LANE_LEARNER,
         params: laneSite,
         response: { 200: z.record(z.string(), z.unknown()), ...laneRefusals },
@@ -182,8 +186,13 @@ export function registerLearnAccountRoutes(routes: LaneRoutes, deps: LaneRouteDe
     async (request, reply) => {
       const who = await open(request, reply);
       if (who === null) return;
-      const allowed = exports.take(who.learner.id);
+      const learner = who.learner.id;
+      if (sending.has(learner) || sending.size >= EXPORTS_AT_ONCE) return tooMany(reply, 30);
+      const allowed = exports.take(learner);
       if (!allowed.ok) return tooMany(reply, allowed.retryAfterSeconds);
+      sending.add(learner);
+      // Sent, or the learner left: either way the document is let go.
+      reply.raw.once("close", () => sending.delete(learner));
       const data = await lane.export(who.site, who.learner);
       return reply.header("cache-control", "private, no-store").header("content-disposition", `attachment; filename="my-data-${who.site.slug}.json"`).send(data);
     },

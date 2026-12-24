@@ -1,11 +1,11 @@
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { Empty, Seg } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import type { LearnerPreferences, SignInEnd, SignInMethod } from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
 import { Chevron, Coins, Dated, Download, Info, Monitor, Sliders, Switch, User } from "./account-parts.tsx";
-import { AccountApi, useOverview, usePreferences, useSessions, type Sessions } from "./api-account.ts";
+import { AccountApi, useOverview, usePreferences, useSessions, type SavedPreferences, type Sessions } from "./api-account.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, SignedOut, useAiSoon, useCredits, useLearnData, useLearnQuery, useOnline, usePlus, useSettings, waitingForNetwork } from "./data.tsx";
 import { applyPreferences, deviceSettings } from "./device-prefs.ts";
@@ -35,7 +35,7 @@ const W = {
     "": "Your plan, your purchases and the account itself.",
     preferences: "Saved as you change them, and the same on every device you sign in on.",
     devices: "Where you are signed in, and your password.",
-    privacy: "Who sees what, and a copy of everything kept about you.",
+    privacy: "Who sees what, and a copy of your data.",
     credits: "What Sahayak's answers used, and what is left.",
   },
   signIn: "Sign in to see your account",
@@ -68,7 +68,7 @@ const W = {
   delBody: "Your name, email, notes and study record are removed for good. This cannot be undone.",
   del: "Delete my account",
   delAsk: "Delete your account for good?",
-  delWhat: "Your name and email, notes, lists, plan, progress, coins and reports go now. Code you submitted stays without your name, so the counts on problems stay right. Invoices are kept, as the law asks.",
+  delWhat: "Your name and email, notes, lists, plan, progress, coins and reports go now. Code you submitted stays without your name, so the counts on problems stay right. Comments and interview write-ups stay too, without your name. Invoices are kept, as the law asks.",
   delFirst: "Want a copy? Download your data first, under Privacy and data.",
   delType: "Type {email} to go on",
   delGone: "Your account is deleted.",
@@ -95,6 +95,12 @@ const W = {
   tab: "Tab size",
   tabAuto: "Follow the code",
   spaces: "{n} spaces",
+  face: "Font",
+  faceLearn: "JetBrains Mono",
+  faceSystem: "This device's own",
+  colours: "Colours",
+  coloursPage: "Same as the page",
+  coloursDark: "Always dark",
   reminders: "Reminders",
   remind: "Daily reminder",
   remindHint: "Once a day, only when your plan or your revision has something for you.",
@@ -143,7 +149,7 @@ const W = {
   whoProfileOn: "Off until you turn it on",
   openProfile: "Open profile",
   download: "Download my data",
-  downloadBody: "One file with everything this site keeps about you: your code, notes, progress, orders and more.",
+  downloadBody: "One file with your code, notes, progress, orders, reports and more. It also names what is not in it, such as contest reviews, and why. To ask for that, write to us.",
   downloading: "Preparing…",
   downloaded: "Your data is downloaded.",
   downloadMany: "You downloaded it a few times just now. Try again in a while.",
@@ -155,7 +161,7 @@ const W = {
 } as const;
 
 const METHOD: Record<SignInMethod, string> = { password: "Password", google: "Google", signup: "New account" };
-const END: Record<SignInEnd, string> = { active: "Signed in", signed_out: "Signed out", removed: "Signed out from another device", password_changed: "Password changed", expired: "Ended by itself" };
+const END: Record<SignInEnd, string> = { active: "Signed in", signed_out: "Signed out", removed: "Signed out from another device", password_changed: "Password changed", new_sign_in: "Signed in on another device", expired: "Ended by itself" };
 const REASON = { monthly: "Monthly credits", purchase: "Bought", grant: "From this site", spend: "Sahayak", refund: "Given back", order_refund: "Order refunded" } as const;
 
 type PageId = keyof typeof W.pages;
@@ -175,6 +181,13 @@ export function MyAccount({ sub }: LanePageProps) {
   const page = sub ?? "";
   const pages = (Object.keys(W.pages) as PageId[]).filter((id) => id !== "credits" || soon === false || page === "credits");
   const known = isPage(page);
+  const menu = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // On a phone the menu is one row that scrolls: show where the learner is in it, without moving the page.
+    const row = menu.current;
+    const here = row?.querySelector<HTMLElement>("[aria-current]");
+    if (row != null && here != null) row.scrollLeft = here.offsetLeft - row.offsetLeft - (row.clientWidth - here.offsetWidth) / 2;
+  }, [page, signedIn]);
   return (
     <div className="le-page">
       <header>
@@ -186,7 +199,7 @@ export function MyAccount({ sub }: LanePageProps) {
         <SignedOut title={W.signIn} />
       ) : (
         <div className="le-cols">
-          <nav className="le-nav" aria-label={W.menu}>
+          <nav className="le-nav" aria-label={W.menu} ref={menu}>
             {pages.map((id) => {
               const Icon = ICONS[id];
               return (
@@ -387,23 +400,40 @@ function Preferences() {
   const wait = before(saved);
   if (wait !== null || saved.data === undefined) return wait;
   // First what this device is set to: a size changed in the editor, a language picked on a lesson.
-  return <PreferencesForm key={saved.data.updatedAt ?? "none"} start={deviceSettings(saved.data.preferences, theme)} />;
+  return <PreferencesForm at={saved.data.updatedAt} start={deviceSettings(saved.data.preferences, theme)} />;
 }
 
-function PreferencesForm({ start }: { readonly start: LearnerPreferences }) {
+/** `at`: when what `start` holds was saved. */
+function PreferencesForm({ at, start }: { readonly at: string | null; readonly start: LearnerPreferences }) {
   const { site, setTheme } = useLearn();
   const { client, token } = useLearnData();
   const config = useSettings();
   const online = useOnline();
   const queryClient = useQueryClient();
   const [now, setNow] = useState(start);
+  // What `now` was read from; "failed": a save was refused, so what is shown goes back to what is kept.
+  const [from, setFrom] = useState(at);
+  const key = learnKey(site, "account", "preferences", token);
   const save = useMutation({
     mutationFn: (next: LearnerPreferences) => new AccountApi(client).savePreferences(next),
     // One after the other, so the last change is the one that stands.
     scope: { id: "learn-preferences" },
-    onSuccess: (kept) => applyPreferences(site, kept.preferences, kept.updatedAt ?? "", setTheme),
-    onError: () => void queryClient.invalidateQueries({ queryKey: learnKey(site, "account", "preferences", token) }),
+    onSuccess: (kept) => {
+      // The cache first: every page asks it what to follow (prefs-sync.tsx). An older answer, there or on its way, would undo this.
+      void queryClient.cancelQueries({ queryKey: key });
+      queryClient.setQueryData<SavedPreferences>(key, kept);
+      applyPreferences(site, token, kept.preferences, kept.updatedAt ?? "", setTheme);
+    },
+    onError: () => {
+      setFrom("failed");
+      void queryClient.invalidateQueries({ queryKey: key });
+    },
   });
+  // Saved on another device since, or refused: once nothing is on its way, show what is kept.
+  if (from !== at && !save.isPending) {
+    setFrom(at);
+    setNow(start);
+  }
   const change = (part: Partial<LearnerPreferences>) => {
     const next = { ...now, ...part };
     setNow(next);
@@ -451,6 +481,8 @@ function PreferencesForm({ start }: { readonly start: LearnerPreferences }) {
           <div className="ln-card le-sets">
             <Pick label={W.font} value={String(now.editor.fontSize)} options={FONT_SIZES.map((n) => [String(n), fill(W.px, { n })])} onChange={(v) => change({ editor: { ...now.editor, fontSize: Number(v) } })} />
             <Pick label={W.tab} value={String(now.editor.tabSize ?? "")} options={[["", W.tabAuto], ...TAB_SIZES.map((n) => [String(n), fill(W.spaces, { n })] as const)]} onChange={(v) => change({ editor: { ...now.editor, tabSize: v === "" ? null : Number(v) } })} />
+            <Pick label={W.face} value={now.editor.font} options={[["learn", W.faceLearn], ["system", W.faceSystem]]} onChange={(v) => change({ editor: { ...now.editor, font: v === "system" ? "system" : "learn" } })} />
+            <Pick label={W.colours} value={now.editor.colours} options={[["page", W.coloursPage], ["dark", W.coloursDark]]} onChange={(v) => change({ editor: { ...now.editor, colours: v === "dark" ? "dark" : "page" } })} />
           </div>
         </Card>
       </fieldset>

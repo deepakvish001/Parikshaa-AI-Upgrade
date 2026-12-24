@@ -156,6 +156,22 @@ describe("the help centre", () => {
 });
 
 describe("the status notice", () => {
+  it("shows above a problem's panes too, in one line that opens, and once on a lesson", async () => {
+    at("/problems/two-sum");
+    api.routes["GET /practice/demo/outages"] = () => ({ body: { outages: [OUTAGE] } });
+    const { unmount } = renderLearn(undefined, { features: ["outageCard"] });
+    const card = await screen.findByRole("status", { name: "Status" });
+    const line = within(card).getByText("Running code is slow").closest("details")!;
+    expect(line).not.toHaveAttribute("open");
+    await userEvent.click(line.querySelector("summary")!);
+    expect(line).toHaveAttribute("open");
+    expect(await serious(card)).toEqual([]);
+    unmount();
+    at("/lessons/how-to-learn-coding");
+    renderLearn(undefined, { features: ["outageCard"] });
+    expect(await screen.findAllByRole("status", { name: "Status" })).toHaveLength(1);
+  });
+
   it("shows what is wrong, then that it is fixed; nothing when all is well or the feature is off", async () => {
     at("/courses");
     api.routes["GET /practice/demo/outages"] = () => ({ body: { outages: [OUTAGE, { ...OUTAGE, id: "o2", title: "Contests did not open", fixedAt: "2026-12-23T05:30:00.000Z" }] } });

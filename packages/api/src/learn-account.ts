@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { verify as argon2Verify } from "@node-rs/argon2";
 import { deviceFamily, normalizePreferences, DEFAULT_PREFERENCES, SIGN_IN_RETENTION_DAYS, type LearnerPreferences, type OrgId, type SignInEnd, type SignInMethod } from "@parikshaa/core";
-import { exportLearner, LearnAccountStore, type Learner, type PracticeSite, type PreferencesRow } from "@parikshaa/store";
+import { EXPORT_NOT_IN_IT, exportLearner, LearnAccountStore, type Learner, type PracticeSite, type PreferencesRow } from "@parikshaa/store";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
 import type { SignInFrom } from "./practice.js";
 import { digest, hashPassword, WeakPassword } from "./staff-auth.js";
@@ -14,6 +14,8 @@ import { digest, hashPassword, WeakPassword } from "./staff-auth.js";
  * sign-in history: kept only while the site's `loginHistory` feature is on (off by default until the privacy review),
  * as a browser and system family and a hash of the address salted per learner, for 90 days. Turned off, the hourly
  * sweep forgets every one.
+ *
+ * With the site's `oneDevice` feature on (off by default), a sign-in ends the learner's older sessions.
  */
 
 const DAY_MS = 86_400_000;
@@ -73,7 +75,12 @@ export class LearnAccount implements LaneService {
   }
 
   async #signedIn(learner: Learner, tokenHash: string, from: SignInFrom): Promise<void> {
-    if (!(await this.#historyOn(learner.orgId))) return;
+    const { loginHistory, oneDevice } = (await this.base.settings(learner.orgId)).features;
+    if (oneDevice) {
+      const ended = await this.store.endOlderSessions(learner.id, tokenHash);
+      await this.store.endSignIns(learner.orgId, learner.id, ended.map(sessionId), "new_sign_in");
+    }
+    if (!loginHistory) return;
     await this.store.recordSignIn(learner.orgId, learner.id, { id: sessionId(tokenHash), method: from.method, device: deviceFamily(from.userAgent), networkHash: this.#network(learner, from.address), at: new Date(this.base.now()) });
   }
 
@@ -155,11 +162,11 @@ export class LearnAccount implements LaneService {
 
   /* ---------------- the download ---------------- */
 
-  /** Everything the site keeps of the learner that is theirs to read, as one JSON document. */
+  /** What the site keeps of the learner that is theirs to read, as one JSON document that says what is not in it. */
   async export(site: PracticeSite, learner: Learner) {
     const [account, data] = await Promise.all([this.overview(learner), exportLearner(this.base.sql, learner.orgId, learner.id)]);
     return {
-      about: "Everything this site keeps about you. Times are in UTC.",
+      about: "What this site keeps about you. What is not in this file is named under leftOut, with why. Times are in UTC.",
       site: site.title,
       exportedAt: new Date(this.base.now()).toISOString(),
       account: { name: account.name, email: account.email, emailVerified: account.emailVerified, createdAt: account.createdAt },
@@ -167,6 +174,7 @@ export class LearnAccount implements LaneService {
       more: data.parts,
       // Named only when a list was cut: the newest rows are in it.
       ...(data.cut.length === 0 ? {} : { newestOnly: data.cut }),
+      leftOut: EXPORT_NOT_IN_IT,
     };
   }
 

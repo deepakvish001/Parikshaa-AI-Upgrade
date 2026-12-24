@@ -34,7 +34,7 @@ CREATE TABLE learn_sign_ins (
   device       text        NOT NULL CHECK (length(device) BETWEEN 1 AND 60),
   network_hash text        NOT NULL CHECK (length(network_hash) BETWEEN 8 AND 64),
   -- Why it ended, when that was not the learner signing out there.
-  ended_reason text        CHECK (ended_reason IS NULL OR ended_reason IN ('removed', 'password_changed')),
+  ended_reason text        CHECK (ended_reason IS NULL OR ended_reason IN ('removed', 'password_changed', 'new_sign_in')),
   created_at   timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (org_id, id)
 );

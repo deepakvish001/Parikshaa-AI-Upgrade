@@ -146,7 +146,8 @@ export class LearnHelp implements LaneService {
   async queue(actor: Actor, filter: { readonly status: ReportStatus | "waiting" | "done"; readonly kind?: ReportKind | undefined; readonly mine: boolean; readonly ref?: string | undefined; readonly q: string; readonly after?: string | undefined }, limit: number) {
     const statuses: readonly ReportStatus[] = filter.status === "waiting" ? ["open", "in_progress"] : filter.status === "done" ? ["fixed", "closed"] : [filter.status];
     const [at, id] = (filter.after ?? "").split("~");
-    const cursor = at !== undefined && id !== undefined && !Number.isNaN(Date.parse(at)) ? { at, id } : undefined;
+    // Only a time this wrote itself: Date reads more than Postgres does. Anything else is the first page.
+    const cursor = at !== undefined && id !== undefined && !Number.isNaN(Date.parse(at)) && new Date(at).toISOString() === at ? { at, id } : undefined;
     const words = filter.q.toLowerCase().split(/\s+/).filter((w) => w !== "").slice(0, 6);
     const [counts, rows] = await Promise.all([
       this.store.queueCounts(actor.orgId),

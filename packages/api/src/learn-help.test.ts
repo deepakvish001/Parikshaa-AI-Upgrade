@@ -135,6 +135,22 @@ describe("a report", () => {
     expect(late.headers["retry-after"]).toBeDefined();
     // The queue pages by the last one seen.
     expect((await ok("GET", desk, `${ADMIN}/reports?after=${encodeURIComponent("nonsense")}`)).reports).toHaveLength(5);
+    // A time Date reads and Postgres does not is no cursor of ours either.
+    for (const after of ["1~x", "2026-02-30T00:00:00.000Z~x"]) expect((await ok("GET", desk, `${ADMIN}/reports?after=${encodeURIComponent(after)}`)).reports, after).toHaveLength(5);
+  });
+
+  it("refuses what the database cannot hold, from the learner and from the desk", async () => {
+    await turnOn(["reports", "help"], ["reportProblem"]);
+    const token = await signUp("Asha");
+    const { id } = await ok("POST", token, `${S}/reports`, report("a"));
+    for (const [method, who, path, body] of [
+      ["POST", token, `${S}/reports`, report("b", { body: "a nul \u0000 here, ten" })],
+      ["POST", token, `${S}/reports/${id}/messages`, { body: "a \u0000 b" }],
+      ["GET", token, `${S}/help/a%00b`, undefined],
+      ["GET", desk, `${ADMIN}/reports?q=a%00b`, undefined],
+      ["POST", desk, `${ADMIN}/reports/${id}/messages`, { body: "a \u0000 b", internal: false }],
+      ["POST", desk, `${ADMIN}/outages`, { level: "slow", title: "Slow \u0000", body: "", fixed: false, version: 0 }],
+    ] as const) expect((await call(method, who, path, body)).statusCode, path).toBe(400);
   });
 });
 

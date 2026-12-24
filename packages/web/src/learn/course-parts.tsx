@@ -8,6 +8,7 @@ import { useCatalogIndex, useCourseRead } from "./catalog.ts";
 import { courseFromCard, followedCard, itemPath, rememberedCourse, type CourseDef, type CourseNext, type CoursesTrackView } from "./courses.ts";
 import { Failed, isNotFound, Loading, Offline, useSite, useTrack, waitingForNetwork } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
+import { useDifficultyHidden } from "./hidden-tags.ts";
 import { ArrowRight, BookOpen, CodeXml, icon } from "./icons.tsx";
 import { LAUNCH_TRACK } from "./launch.ts";
 import type { Tri } from "./screens.ts";
@@ -221,6 +222,7 @@ export function whereOf(next: CourseNext): string {
 /** The next lesson or problem, as a card with the way to open it (in course `at`, whose track is `track`). */
 export function NextCard({ next, at, track = LAUNCH_TRACK }: { readonly next: CourseNext; readonly at: string; readonly track?: string }) {
   const { t } = useLearn();
+  const noLevel = useDifficultyHidden();
   const id = useId();
   const { item } = next;
   return (
@@ -235,7 +237,7 @@ export function NextCard({ next, at, track = LAUNCH_TRACK }: { readonly next: Co
         <b className="lc-next-title">{item.title}</b>
         <span className="ln-faint">
           {whereOf(next)} · {t(item.kind === "lesson" ? C.lesson : C.problem)}
-          {item.difficulty === null ? "" : ` · ${t(LEVEL_WORD[item.difficulty])}`} · {fill(t(C.minutes), { n: item.estMinutes })}
+          {item.difficulty === null || noLevel ? "" : ` · ${t(LEVEL_WORD[item.difficulty])}`} · {fill(t(C.minutes), { n: item.estMinutes })}
         </span>
       </div>
       <ScreenLink to={itemPath(item, at, track)} className="ln-btn ln-btn-pri">

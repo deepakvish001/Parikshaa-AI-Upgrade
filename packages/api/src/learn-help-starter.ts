@@ -143,8 +143,8 @@ export const STARTER_ARTICLES: readonly Starter[] = [
     position: 2,
     published: true,
     body: {
-      en: "Both are under **Account**, then **Privacy and data**.\n\n- **Download my data** gives you one file with everything kept about you: your code, notes, progress and orders.\n- **Delete my account** removes your name, email, notes and study record. It cannot be undone, so download first.",
-      hg: "Dono **Account** me **Privacy and data** ke andar hain.\n\n- **Download my data** se ek file milti hai jisme aapke baare me rakha sab kuch hai: code, notes, progress aur orders.\n- **Delete my account** se naam, email, notes aur padhai ka record hat jaata hai. Ye wapas nahi hota, isliye pehle download karo.",
+      en: "Both are under **Account**, then **Privacy and data**.\n\n- **Download my data** gives you one file: your code, notes, progress, orders, reports and more. It also names what is not in it, such as contest reviews. For the rest, report a problem and ask.\n- **Delete my account** removes your name, email, notes and study record. It cannot be undone, so download first.",
+      hg: "Dono **Account** me **Privacy and data** ke andar hain.\n\n- **Download my data** se ek file milti hai: code, notes, progress, orders, reports aur baaki. Jo usme nahi hai (jaise contest reviews) uska naam bhi file me likha hota hai. Wo chahiye to **Report a problem** se maango.\n- **Delete my account** se naam, email, notes aur padhai ka record hat jaata hai. Ye wapas nahi hota, isliye pehle download karo.",
     },
   },
 ];

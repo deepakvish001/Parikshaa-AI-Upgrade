@@ -3,7 +3,7 @@ import type { EditorView } from "@codemirror/view";
 import type { RunOutcome } from "../api.ts";
 import type { Verdict } from "../practice/client.ts";
 import { useLearn } from "./context.tsx";
-import { FONT_SIZES, TAB_SIZES } from "./editor-sizes.ts";
+import { FONT_SIZES, readEditorSettings, TAB_SIZES, type EditorSettings } from "./editor-sizes.ts";
 import { icon } from "./icons.tsx";
 import { fill } from "./text.ts";
 
@@ -252,12 +252,7 @@ export function CodeTabStrip({ tabs, panel }: { readonly tabs: CodeTabs; readonl
 
 /* ---------------- the editor's settings, on this device ---------------- */
 
-export interface EditorSettings {
-  readonly fontSize: number;
-  /** Unset: the language's own. */
-  readonly tabSize?: number;
-}
-
+export type { EditorSettings };
 export { FONT_SIZES, TAB_SIZES };
 
 /**
@@ -278,10 +273,7 @@ const settingsKey = "parikshaa.learn.editor";
 
 function loadSettings(): EditorSettings {
   try {
-    const raw = JSON.parse(localStorage.getItem(settingsKey) ?? "null") as Partial<EditorSettings> | null;
-    const fontSize = (FONT_SIZES as readonly number[]).includes(raw?.fontSize ?? 0) ? raw!.fontSize! : 14;
-    const tabSize = (TAB_SIZES as readonly number[]).includes(raw?.tabSize ?? 0) ? raw!.tabSize : undefined;
-    return tabSize === undefined ? { fontSize } : { fontSize, tabSize };
+    return readEditorSettings(JSON.parse(localStorage.getItem(settingsKey) ?? "null"));
   } catch {
     return { fontSize: 14 };
   }
@@ -354,7 +346,10 @@ export function EditorSettingsButton({ settings, onChange }: { readonly settings
           <select
             className="lw-select"
             value={settings.tabSize ?? ""}
-            onChange={(event) => onChange(event.target.value === "" ? { fontSize: settings.fontSize } : { ...settings, tabSize: Number(event.target.value) })}
+            onChange={(event) => {
+              const { tabSize: _, ...rest } = settings;
+              onChange(event.target.value === "" ? rest : { ...rest, tabSize: Number(event.target.value) });
+            }}
           >
             <option value="">{ED.tabDefault}</option>
             {TAB_SIZES.map((n) => (

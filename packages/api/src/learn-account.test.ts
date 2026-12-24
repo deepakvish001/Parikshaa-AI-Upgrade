@@ -81,10 +81,11 @@ describe("the account area", () => {
     const token = await signUp("Asha");
     expect(await ok("GET", token, `${S}/account`)).toMatchObject({ name: "Asha", email: "asha@example.com", hasPassword: true });
     expect(await ok("GET", token, `${S}/account/preferences`)).toEqual({ preferences: DEFAULT_PREFERENCES, updatedAt: null });
-    const next = { ...DEFAULT_PREFERENCES, theme: "light", codeLang: "java", editor: { fontSize: 16, tabSize: 2 }, hideCompanies: true };
+    const next = { ...DEFAULT_PREFERENCES, theme: "light", codeLang: "java", editor: { fontSize: 16, tabSize: 2, font: "system", colours: "dark" }, hideCompanies: true };
     await ok("PUT", token, `${S}/account/preferences`, next);
+    await call("PUT", token, `${S}/account/preferences`, { ...next, editor: { ...next.editor, font: "comic" } }).then((r) => expect(r.statusCode).toBe(400));
     expect((await ok("GET", token, `${S}/account/preferences`)).preferences).toEqual(next);
-    for (const bad of [{ ...next, theme: "neon" }, { ...next, extra: true }, { ...next, editor: { fontSize: 100, tabSize: null } }]) expect((await call("PUT", token, `${S}/account/preferences`, bad)).statusCode).toBe(400);
+    for (const bad of [{ ...next, theme: "neon" }, { ...next, extra: true }, { ...next, editor: { ...next.editor, fontSize: 100 } }]) expect((await call("PUT", token, `${S}/account/preferences`, bad)).statusCode).toBe(400);
   });
 });
 
@@ -134,6 +135,21 @@ describe("sessions", () => {
     await signUp("Bina", PHONE);
     expect(new Set((await db.query<{ network_hash: string }>(`SELECT network_hash FROM learn_sign_ins WHERE method = 'signup'`)).rows.map((r) => r.network_hash)).size).toBe(2);
     await db.exec("SET ROLE parikshaa_app");
+  });
+
+  it("one device at a time, where the site asks for it: a sign-in ends the older ones, and says so there", async () => {
+    await turnOn(["account"], ["loginHistory"]);
+    const first = await signUp("Asha");
+    const second = await signInAs("Asha");
+    await ok("GET", first, `${S}/me`);
+    await turnOn(["account"], ["loginHistory", "oneDevice"]);
+    const bina = await signUp("Bina");
+    const third = await signInAs("Asha");
+    for (const token of [first, second]) expect((await call("GET", token, `${S}/me`)).statusCode).toBe(401);
+    await ok("GET", bina, `${S}/me`);
+    const { sessions, history } = await ok("GET", third, `${S}/account/sessions`);
+    expect(sessions).toHaveLength(1);
+    expect(history.map((h: { end: string }) => h.end)).toEqual(["active", "new_sign_in", "new_sign_in"]);
   });
 
   it("forgets sign-ins after their days, and every one once the history is turned off", async () => {
@@ -190,7 +206,11 @@ describe("the download", () => {
     expect(res.headers["content-disposition"]).toBe('attachment; filename="my-data-nit-practice.json"');
     expect(res.json()).toMatchObject({ account: { email: "asha@example.com" }, records: { notes: [{ body: "Mine alone" }] }, more: { account: { preferences: { theme: "light" } } } });
     expect(res.payload).not.toMatch(/Not Asha's|password|token/i);
-    await ok("GET", token, `${S}/account/export`);
+    // It says what is not in it, rather than that it is everything.
+    expect(res.json().leftOut.map((l: { what: string }) => l.what)).toContain("What a contest review looked at");
+    // One at a time: the second of two at once waits, and is not counted.
+    const both = await Promise.all([call("GET", token, `${S}/account/export`), call("GET", token, `${S}/account/export`)]);
+    expect(both.map((r) => r.statusCode).sort()).toEqual([200, 429]);
     await ok("GET", token, `${S}/account/export`);
     expect((await call("GET", token, `${S}/account/export`)).statusCode).toBe(429);
     await ok("DELETE", token, `${S}/me`);

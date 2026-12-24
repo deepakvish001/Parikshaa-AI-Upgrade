@@ -3,8 +3,10 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { chosenCodeLang } from "./code-language.ts";
+import { applyPreferences, isNewer } from "./device-prefs.ts";
 import { fakeApi, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
 import { OVERVIEW, PREFERENCES, SESSIONS_KNOWN } from "./fixtures-account.ts";
+import { hideTags } from "./hidden-tags.ts";
 
 /** The account area (TP5, lane E): its pages, what each saves, and its states. */
 
@@ -91,7 +93,7 @@ describe("Preferences", () => {
     await userEvent.selectOptions(screen.getByRole("combobox", { name: "Code language" }), "java");
     await userEvent.selectOptions(screen.getByRole("combobox", { name: "Font size" }), "18");
     await userEvent.click(screen.getByRole("radio", { name: "Paper" }));
-    await waitFor(() => expect(kept).toEqual({ ...PREFERENCES.preferences, theme: "light", codeLang: "java", hideCompanies: true, editor: { fontSize: 18, tabSize: null } }));
+    await waitFor(() => expect(kept).toEqual({ ...PREFERENCES.preferences, theme: "light", codeLang: "java", hideCompanies: true, editor: { ...PREFERENCES.preferences.editor, fontSize: 18 } }));
     await waitFor(() => expect(document.documentElement).toHaveAttribute("data-theme", "light"));
     expect(chosenCodeLang()).toBe("java");
     expect(JSON.parse(localStorage.getItem("parikshaa.learn.editor")!)).toEqual({ fontSize: 18 });
@@ -99,12 +101,46 @@ describe("Preferences", () => {
     expect(await serious(container)).toEqual([]);
   });
 
-  it("says when a change did not save", async () => {
+  it("a save stands when the next page opens, whatever was in the cache", async () => {
+    at("/account/preferences");
+    localStorage.setItem("parikshaa.learn.theme", "dark");
+    let n = 0;
+    let row: unknown = PREFERENCES;
+    api.routes["GET /practice/demo/account/preferences"] = () => ({ body: row });
+    api.routes["PUT /practice/demo/account/preferences"] = () => ({ body: (row = { preferences: api.calls.at(-1)!.body, updatedAt: `2026-12-23T06:00:0${n++}.000Z` }) });
+    renderLearn();
+    await userEvent.click(await screen.findByRole("radio", { name: "Paper" }));
+    await waitFor(() => expect(document.documentElement).toHaveAttribute("data-theme", "light"));
+    await userEvent.click(screen.getByRole("switch", { name: "Hide difficulty tags" }));
+    await waitFor(() => expect(document.documentElement).toHaveAttribute("data-hide-difficulty"));
+    await userEvent.click(screen.getByRole("link", { name: "Devices" }));
+    await screen.findByRole("heading", { level: 1, name: "Devices" });
+    await screen.findByText("Signed in now");
+    // The page's own check of the preferences has run by now: the cache has the save, so nothing is undone.
+    await new Promise((done) => setTimeout(done, 50));
+    expect(document.documentElement).toHaveAttribute("data-theme", "light");
+    expect(document.documentElement).toHaveAttribute("data-hide-difficulty");
+    await userEvent.click(screen.getByRole("link", { name: "Preferences" }));
+    expect(await screen.findByRole("switch", { name: "Hide difficulty tags" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Paper" })).toBeChecked();
+  });
+
+  it("offers the editor's font and colours", async () => {
+    at("/account/preferences");
+    api.routes["PUT /practice/demo/account/preferences"] = () => ({ body: { preferences: api.calls.at(-1)!.body, updatedAt: "2026-12-23T06:00:00.000Z" } });
+    renderLearn();
+    await userEvent.selectOptions(await screen.findByRole("combobox", { name: "Font" }), "This device's own");
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Colours" }), "Always dark");
+    await waitFor(() => expect(JSON.parse(localStorage.getItem("parikshaa.learn.editor")!)).toEqual({ fontSize: 14, font: "system", colours: "dark" }));
+  });
+
+  it("says when a change did not save, and shows what is kept", async () => {
     at("/account/preferences");
     api.routes["PUT /practice/demo/account/preferences"] = () => ({ status: 500, body: { error: "internal" } });
     renderLearn();
     await userEvent.click(await screen.findByRole("switch", { name: "Hide difficulty tags" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Nothing is lost");
+    await waitFor(() => expect(screen.getByRole("switch", { name: "Hide difficulty tags" })).not.toBeChecked());
   });
 
   it("turns the daily reminder on, with its hour", async () => {
@@ -136,6 +172,51 @@ describe("the account's preferences on another device", () => {
     renderLearn();
     await waitFor(() => expect(document.documentElement).toHaveAttribute("data-hide-difficulty"));
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+  });
+
+  it("are the next learner's own on a shared device, however old, and nothing is hidden once signed out", async () => {
+    applyPreferences("demo", "someone-else", { ...PREFERENCES.preferences, hideDifficulty: true }, "2026-12-23T06:00:00.000Z", () => undefined);
+    at("/courses");
+    api.routes["GET /practice/demo/account/preferences"] = () => ({ body: { preferences: { ...PREFERENCES.preferences, theme: "light" }, updatedAt: "2026-12-01T06:00:00.000Z" } });
+    const { unmount } = renderLearn();
+    await waitFor(() => expect(document.documentElement).toHaveAttribute("data-theme", "light"));
+    expect(document.documentElement).not.toHaveAttribute("data-hide-difficulty");
+    unmount();
+    hideTags({ hideDifficulty: true, hideCompanies: true });
+    localStorage.removeItem(SESSION);
+    renderLearn();
+    await waitFor(() => expect(document.documentElement).not.toHaveAttribute("data-hide-difficulty"));
+  });
+
+  it("only a later save is newer, for the same session", () => {
+    applyPreferences("demo", "t", PREFERENCES.preferences, "2026-12-23T06:00:01.000Z", () => undefined);
+    expect([isNewer("demo", "t", "2026-12-23T06:00:00.000Z"), isNewer("demo", "t", "2026-12-23T06:00:01.000Z"), isNewer("demo", "t", "2026-12-23T06:00:02.000Z"), isNewer("demo", "u", "2026-12-23T06:00:00.000Z")]).toEqual([false, false, true, true]);
+    expect(localStorage.getItem("parikshaa.learn.prefs.demo")).toBe("38 2026-12-23T06:00:01.000Z");
+  });
+});
+
+describe("hidden tags on the pages themselves", () => {
+  it("a problem's page says its level nowhere: not in the bar, and every tag is one the CSS hides", async () => {
+    at("/problems/two-sum");
+    const open = async () => {
+      const view = renderLearn();
+      await screen.findByRole("heading", { level: 1, name: /Two sum|Pair/i });
+      return view;
+    };
+    const { container, unmount } = await open();
+    const bar = () => document.querySelector(".kit-fbar")!.textContent;
+    const told = bar();
+    expect(told).toMatch(/Easy|Medium|Hard/);
+    const tags = [...container.querySelectorAll("span")].filter((el) => el.children.length === 0 && /^(Easy|Medium|Hard)$/.test(el.textContent ?? ""));
+    expect(tags.length).toBeGreaterThan(0);
+    // hidden-tags.css: the two names a level's tag has.
+    for (const el of tags) expect(el.className).toMatch(/-lvl?-(easy|medium|hard)/);
+    unmount();
+    // Kept from the last visit, before the account answers.
+    hideTags({ hideDifficulty: true, hideCompanies: false });
+    api.routes["GET /practice/demo/account/preferences"] = () => ({ body: { preferences: { ...PREFERENCES.preferences, hideDifficulty: true }, updatedAt: PREFERENCES.updatedAt } });
+    await open();
+    expect(bar()).not.toMatch(/Easy|Medium|Hard/);
   });
 });
 

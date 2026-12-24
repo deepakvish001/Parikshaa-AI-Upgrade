@@ -13,6 +13,9 @@ import type { SqlExecutor } from "./sql.js";
 
 const iso = (at: string | Date): string => new Date(at).toISOString();
 
+/** Why a session ended, when that was not the learner signing out there. */
+export type SignInEndReason = "removed" | "password_changed" | "new_sign_in";
+
 export interface SessionRow {
   readonly tokenHash: string;
   readonly createdAt: string;
@@ -25,7 +28,7 @@ export interface SignInRow {
   readonly method: SignInMethod;
   readonly device: string;
   readonly networkHash: string;
-  readonly endedReason: "removed" | "password_changed" | null;
+  readonly endedReason: SignInEndReason | null;
   readonly createdAt: string;
 }
 
@@ -92,6 +95,20 @@ export class LearnAccountStore {
     );
   }
 
+  /**
+   * End the learner's sessions older than this one; the hashes of those that were open. Older, not other: of two
+   * sign-ins at once each would end the other, and leave the learner with none.
+   */
+  async endOlderSessions(learnerId: string, than: string): Promise<readonly string[]> {
+    const rows = await this.sql.query<{ token_hash: string }>(
+      `UPDATE learner_sessions s SET revoked_at = now() FROM learner_sessions k
+        WHERE k.token_hash = $2 AND k.learner_id = $1 AND s.learner_id = $1 AND s.revoked_at IS NULL AND (s.created_at, s.token_hash) < (k.created_at, k.token_hash)
+        RETURNING s.token_hash`,
+      [learnerId, than],
+    );
+    return rows.map((r) => r.token_hash);
+  }
+
   /** The stored hash; "!" for an account that has no password (made with Google). */
   async passwordHash(orgId: OrgId, learnerId: string): Promise<{ readonly hash: string; readonly createdAt: string } | null> {
     const rows = await this.sql.query<{ password_hash: string; created_at: string | Date }>(`SELECT password_hash, created_at FROM learners WHERE org_id = $1 AND id = $2 AND erased_at IS NULL`, [orgId, learnerId]);
@@ -123,7 +140,7 @@ export class LearnAccountStore {
 
   async signIns(orgId: OrgId, learnerId: string, since: Date): Promise<readonly SignInRow[]> {
     const rows = await learnScoped(this.sql, practiceLearner(orgId, learnerId), (tx) =>
-      tx.query<{ id: string; method: SignInMethod; device: string; network_hash: string; ended_reason: "removed" | "password_changed" | null; created_at: string | Date }>(
+      tx.query<{ id: string; method: SignInMethod; device: string; network_hash: string; ended_reason: SignInEndReason | null; created_at: string | Date }>(
         `SELECT id, method, device, network_hash, ended_reason, created_at FROM learn_sign_ins WHERE org_id = $1 AND learner_id = $2 AND created_at >= $3 ORDER BY created_at DESC LIMIT 200`,
         [orgId, learnerId, since],
       ),
@@ -131,7 +148,7 @@ export class LearnAccountStore {
     return rows.map((r) => ({ id: r.id, method: r.method, device: r.device, networkHash: r.network_hash, endedReason: r.ended_reason, createdAt: iso(r.created_at) }));
   }
 
-  async endSignIns(orgId: OrgId, learnerId: string, ids: readonly string[], reason: "removed" | "password_changed"): Promise<void> {
+  async endSignIns(orgId: OrgId, learnerId: string, ids: readonly string[], reason: SignInEndReason): Promise<void> {
     if (ids.length === 0) return;
     await learnScoped(this.sql, practiceStaff(orgId), (tx) => tx.query(`UPDATE learn_sign_ins SET ended_reason = $4 WHERE org_id = $1 AND learner_id = $2 AND id = ANY($3::text[]) AND ended_reason IS NULL`, [orgId, learnerId, [...ids], reason]));
   }

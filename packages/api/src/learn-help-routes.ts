@@ -14,10 +14,12 @@ import * as S from "./schemas.js";
  * is on and read under the `reports` screen; help under the `help` screen; the notice while `outageCard` is on. Staff's
  * are the service desk's (`support:manage`).
  */
-const id = z.string().min(1).max(100);
+/** Words to store or look for: no NUL, which Postgres text cannot hold. */
+const text = () => z.string().regex(/^[^\u0000]*$/, "A character here cannot be kept");
+const id = text().min(1).max(100);
 const idParams = z.object({ id });
-const slug = z.string().min(1).max(200);
-const words = (max: number) => z.object({ en: z.string().trim().min(1).max(max), hg: z.string().max(max) });
+const slug = text().min(1).max(200);
+const words = (max: number) => z.object({ en: text().trim().min(1).max(max), hg: text().max(max) });
 
 const reportView = z.object({
   id: z.string(),
@@ -32,7 +34,7 @@ const reportView = z.object({
 });
 const messageView = z.object({ id: z.string(), author: z.enum(["learner", "staff"]), body: z.string(), at: z.string() });
 const thread = z.object({ report: reportView, messages: z.array(messageView).readonly() });
-const messageBody = z.string().min(1).max(REPORT_LIMITS.body);
+const messageBody = text().min(1).max(REPORT_LIMITS.body);
 
 const staffReport = reportView.omit({ unread: true }).extend({
   learner: z.object({ id: z.string(), name: z.string(), email: z.string() }),
@@ -64,14 +66,14 @@ const brief = z.object({ id: z.string(), slug: z.string(), categoryId: z.string(
 const article = brief.extend({ body: bothWords });
 const position = z.number().int().min(0).max(10_000);
 const version = z.number().int().min(0).describe("The version it was read at; 0 for a new one.");
-const categoryBody = z.strictObject({ slug: z.string().max(80), title: words(HELP_LIMITS.title), icon: z.enum(HELP_ICONS), position, version });
+const categoryBody = z.strictObject({ slug: text().max(80), title: words(HELP_LIMITS.title), icon: z.enum(HELP_ICONS), position, version });
 const articleBody = z.strictObject({
-  slug: z.string().max(80),
+  slug: text().max(80),
   categoryId: id,
   kind: z.enum(HELP_KINDS),
   title: words(HELP_LIMITS.title),
   body: words(HELP_LIMITS.body),
-  keywords: z.string().max(HELP_LIMITS.keywords),
+  keywords: text().max(HELP_LIMITS.keywords),
   position,
   published: z.boolean(),
   version,
@@ -79,7 +81,7 @@ const articleBody = z.strictObject({
 
 const liveOutage = z.object({ id: z.string(), level: z.enum(OUTAGE_LEVELS), title: z.string(), body: z.string(), startedAt: z.string(), updatedAt: z.string(), fixedAt: z.string().nullable() });
 const outage = liveOutage.extend({ version: z.number(), updatedBy: z.string() });
-const outageBody = z.strictObject({ level: z.enum(OUTAGE_LEVELS), title: z.string().trim().min(1).max(OUTAGE_LIMITS.title), body: z.string().max(OUTAGE_LIMITS.body), fixed: z.boolean(), version });
+const outageBody = z.strictObject({ level: z.enum(OUTAGE_LEVELS), title: text().trim().min(1).max(OUTAGE_LIMITS.title), body: text().max(OUTAGE_LIMITS.body), fixed: z.boolean(), version });
 
 const PAGE = 30;
 
@@ -235,9 +237,9 @@ export function registerLearnHelpRoutes(routes: LaneRoutes, deps: LaneRouteDeps,
           status: z.enum([...REPORT_STATUSES, "waiting", "done"]).default("waiting"),
           kind: z.enum(REPORT_KINDS).optional(),
           mine: z.enum(["true", "false"]).default("false"),
-          ref: z.string().max(200).optional().describe("Only reports on this problem or lesson (its id)."),
-          q: z.string().max(100).default(""),
-          after: z.string().max(160).optional(),
+          ref: text().max(200).optional().describe("Only reports on this problem or lesson (its id)."),
+          q: text().max(100).default(""),
+          after: text().max(160).optional(),
         }),
         response: { 200: z.object({ counts: z.object({ open: z.number(), in_progress: z.number(), fixed: z.number(), closed: z.number() }), reports: z.array(staffReport).readonly(), next: z.string().nullable() }), ...laneRefusals },
       },

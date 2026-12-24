@@ -1,6 +1,7 @@
 import type { LearnerPreferences } from "@parikshaa/core/browser";
-import { FONT_SIZES, TAB_SIZES } from "./editor-sizes.ts";
+import { editorSettings, readEditorSettings } from "./editor-sizes.ts";
 import { CODE_KEY } from "./code-language.ts";
+import { hideTags } from "./hidden-tags.ts";
 import { chooseTextLang, textChoice } from "./text-lang.ts";
 
 /**
@@ -28,35 +29,39 @@ const write = (key: string, value: string | null): void => {
   }
 };
 
-/** The tags hidden: attributes of the root, which learn-help.css follows on every page. */
-export function hideTags(p: Pick<LearnerPreferences, "hideDifficulty" | "hideCompanies">): void {
-  const root = document.documentElement;
-  root.toggleAttribute("data-hide-difficulty", p.hideDifficulty);
-  root.toggleAttribute("data-hide-companies", p.hideCompanies);
+/**
+ * Who the mark is of: a short check of the session, not the session. Another learner on this device, or a new sign-in,
+ * starts from their account's own.
+ */
+function whoOf(token: string | null): string {
+  let hash = 0;
+  for (const c of token ?? "") hash = (Math.imul(hash, 31) + c.charCodeAt(0)) | 0;
+  return (hash >>> 0).toString(36);
 }
 
-export function applyPreferences(site: string, p: LearnerPreferences, updatedAt: string, setTheme: (theme: "dark" | "light") => void): void {
+export function applyPreferences(site: string, token: string | null, p: LearnerPreferences, updatedAt: string, setTheme: (theme: "dark" | "light") => void): void {
   if (p.theme !== null) setTheme(p.theme);
   if (p.textLang !== null && p.textLang !== textChoice()) chooseTextLang(p.textLang);
   write(CODE_KEY, p.codeLang);
-  write(EDITOR_KEY, JSON.stringify({ fontSize: p.editor.fontSize, ...(p.editor.tabSize === null ? {} : { tabSize: p.editor.tabSize }) }));
+  write(EDITOR_KEY, JSON.stringify(editorSettings(p.editor)));
   hideTags(p);
-  write(appliedKey(site), updatedAt);
+  write(appliedKey(site), `${whoOf(token)} ${updatedAt}`);
 }
 
-/** Whether the account's preferences are newer than those this device follows. */
-export const isNewer = (site: string, updatedAt: string | null): boolean => updatedAt !== null && updatedAt !== read(appliedKey(site));
+/** Whether the account's preferences are newer than those this device follows; an older answer still in the cache never undoes a save. */
+export function isNewer(site: string, token: string | null, updatedAt: string): boolean {
+  const [who, at] = (read(appliedKey(site)) ?? "").split(" ");
+  return who !== whoOf(token) || at === undefined || !(Date.parse(updatedAt) <= Date.parse(at));
+}
 
 /** What this device is set to now, over what the account holds: a size changed in the editor, a language on a lesson. */
 export function deviceSettings(saved: LearnerPreferences, theme: "dark" | "light"): LearnerPreferences {
   let editor = saved.editor;
   try {
-    const raw = JSON.parse(read(EDITOR_KEY) ?? "null") as { fontSize?: unknown; tabSize?: unknown } | null;
+    const raw = JSON.parse(read(EDITOR_KEY) ?? "null") as unknown;
     if (raw !== null) {
-      editor = {
-        fontSize: (FONT_SIZES as readonly unknown[]).includes(raw.fontSize) ? (raw.fontSize as number) : saved.editor.fontSize,
-        tabSize: (TAB_SIZES as readonly unknown[]).includes(raw.tabSize) ? (raw.tabSize as number) : null,
-      };
+      const here = readEditorSettings(raw);
+      editor = { fontSize: here.fontSize, tabSize: here.tabSize ?? null, font: here.font ?? "learn", colours: here.colours ?? "page" };
     }
   } catch {
     // Not ours: keep the account's.

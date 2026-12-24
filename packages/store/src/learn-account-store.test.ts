@@ -72,6 +72,17 @@ describe("sessions and sign-ins", () => {
     expect(await store.endOtherSessions("l-2", "h-other")).toEqual([]);
   });
 
+  it("ends only the sessions older than a new one, so two sign-ins at once leave one", async () => {
+    const until = new Date(NOW.getTime() + 1000);
+    await session("h-1", "l-1", days(2), until);
+    await session("h-2", "l-1", NOW, until);
+    await session("h-3", "l-1", NOW, until);
+    await session("h-other", "l-2", days(3), until);
+    expect((await store.endOlderSessions("l-1", "h-3")).toSorted()).toEqual(["h-1", "h-2"]);
+    expect(await store.endOlderSessions("l-1", "h-2")).toEqual([]);
+    expect(await store.endOlderSessions("l-1", "h-other")).toEqual([]);
+  });
+
   it("changes a password only over the one checked, and ends the other sessions with it", async () => {
     await session("h-1", "l-1", days(1), new Date(NOW.getTime() + 1000));
     await session("h-2", "l-1", days(1), new Date(NOW.getTime() + 1000));
@@ -124,5 +135,25 @@ describe("a learner's rows", () => {
     const out = await exportLearner(sql, A, "l-1");
     expect(out).toMatchObject({ records: { notes: [{ kind: "topic", body: "Mine" }] }, parts: {}, cut: [] });
     expect(JSON.stringify(out)).not.toContain("Not mine");
+  });
+
+  it("stops at its size with the newest rows, and names each list it cut", async () => {
+    await sql.transaction(async (tx) => {
+      await tx.query(`INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty) VALUES ('org-a', 'p-1', 'two-sum', 'Two sum', '{"kind": "code"}', 'easy')`);
+      await tx.query(`INSERT INTO practice_submissions (org_id, id, learner_id, problem_id, answer, status, created_at)
+        SELECT 'org-a', 's-' || n, 'l-1', 'p-1', n || repeat('x', 1000), 'passed', timestamptz '2026-12-01' + n * interval '1 minute' FROM generate_series(1, 120) n`);
+      await tx.query(`INSERT INTO prep_notes (org_id, learner_id, ref_kind, ref_id, title, body, updated_at)
+        SELECT 'org-a', 'l-1', 'topic', 't-' || n, 'Note ' || n, repeat('y', 1000), timestamptz '2026-12-01' + n * interval '1 minute' FROM generate_series(1, 200) n`);
+    }, scope("org-a", "staff"));
+    const all = await exportLearner(sql, A, "l-1");
+    expect([all.records["submissions"]!.length, all.records["notes"]!.length, all.cut]).toEqual([120, 200, []]);
+    const out = await exportLearner(sql, A, "l-1", 60_000);
+    expect(out.cut).toEqual(["submissions", "notes"]);
+    const kept = out.records["submissions"]!;
+    expect(kept.length).toBeGreaterThan(40);
+    expect(String(kept[0]!["answer"])).toMatch(/^120x/);
+    expect(out.records["notes"]![0]).toMatchObject({ title: "Note 200" });
+    // Each list to the size, and all of them together to twice that.
+    for (const rows of Object.values(out.records)) expect(JSON.stringify(rows).length).toBeLessThan(62_000);
   });
 });
