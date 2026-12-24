@@ -166,7 +166,7 @@ function AfterContests({ api, view, may, say }: PartProps) {
                     />
                   ) : null}
                   <Step
-                    label={c.runsOpen ? "Close taking it again" : "Open taking it again"}
+                    label={c.runsOpen ? "Stop learners taking it again" : "Let learners take it again"}
                     may={may}
                     run={async () => {
                       await api.setRuns(c, !c.runsOpen);

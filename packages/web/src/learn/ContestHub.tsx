@@ -279,7 +279,8 @@ function Line({ history }: { readonly history: readonly RatingPoint[] }) {
     <svg className="lf-line" viewBox="0 0 320 96" role="img" aria-label={`Rating from ${points[0]} to ${points.at(-1)} over ${plural(history.length, "contest")}`} preserveAspectRatio="none">
       <path d={`${d} L${x.toFixed(1)} 96 L8 96 Z`} className="lf-line-area" />
       <path d={d} className="lf-line-path" vectorEffect="non-scaling-stroke" />
-      <circle cx={x} cy={y} r="4" className="lf-line-dot" />
+      {/* A dot that stays round however wide the picture is drawn. */}
+      <path d={`M${x.toFixed(1)} ${y.toFixed(1)} h0.01`} className="lf-line-dot" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

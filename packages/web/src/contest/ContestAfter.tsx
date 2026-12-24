@@ -104,14 +104,16 @@ function Body({ view }: { readonly view: ContestAfterView }) {
       {running === undefined ? <StartRun view={view} /> : <Running view={view} run={running} />}
 
       <section className="ct-card ct-card-flush" aria-labelledby="ct-after-problems">
-        <h2 className="ct-card-title ct-pad" id="ct-after-problems">
-          Problems
-        </h2>
-        {open === 0 ? null : (
-          <p className="ct-pad ct-small ct-muted ct-after-count">
-            {solved} of {open} solved
-          </p>
-        )}
+        <div className="ct-actions ct-pad">
+          <h2 className="ct-card-title" id="ct-after-problems">
+            Problems
+          </h2>
+          {open === 0 ? null : (
+            <span className="ct-small ct-muted">
+              {solved} of {open} solved
+            </span>
+          )}
+        </div>
         {open === 0 ? <p className="ct-pad ct-muted">Not in practice yet. Each problem and its editorial opens here once our team releases them.</p> : null}
         <ul className="ct-after-list">
           {view.problems.map((p) => (

@@ -83,7 +83,7 @@ describe("Rating and practice", () => {
     await userEvent.click(within(row).getByRole("button", { name: "Release problems and editorials" }));
     await userEvent.click(within(row).getByRole("button", { name: /^Yes/ }));
     expect(await within(row).findByRole("alert")).toHaveTextContent("Finals");
-    await userEvent.click(within(row).getByRole("button", { name: "Close taking it again" }));
+    await userEvent.click(within(row).getByRole("button", { name: "Stop learners taking it again" }));
     await waitFor(() => expect(sent("PUT")).toEqual([["/practice-admin/contest-learn/proctored/cup/runs", { open: false }]]));
   });
 

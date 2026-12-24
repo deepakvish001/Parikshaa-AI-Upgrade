@@ -216,7 +216,9 @@ export class LearnContestsStore {
           )
         ).map((r) => [r.learner_id, Number(r.after)]),
       );
-      const changes = compute(places.map((p) => ({ ...p, before: before.get(p.learnerId) ?? start })));
+      // An account deleted since has no rating to move, and none is written for it again.
+      const kept = new Set((await tx.query<{ id: string }>(`SELECT id FROM learners WHERE org_id = $1 AND id = ANY($2::text[]) AND erased_at IS NULL`, [orgId, places.map((p) => p.learnerId)])).map((r) => r.id));
+      const changes = compute(places.filter((p) => kept.has(p.learnerId)).map((p) => ({ ...p, before: before.get(p.learnerId) ?? start })));
       if (changes.length > 0) {
         await tx.query(
           `INSERT INTO prep_ratings (org_id, contest_id, proctored, learner_id, rank, before, after, rated_at)
