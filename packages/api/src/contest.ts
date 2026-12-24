@@ -1360,7 +1360,7 @@ export class ContestService {
         preset: c.preset,
         rated: c.rated,
         eligibilityKind: c.eligibilityKind,
-        mine: mine.has(c.id) ? { state: mine.get(c.id)!.state } : null,
+        mine: mine.has(c.id) ? { state: mine.get(c.id)!.state, entered: mine.get(c.id)!.attemptId !== null } : null,
       })),
     };
   }

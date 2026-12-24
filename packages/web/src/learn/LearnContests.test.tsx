@@ -43,7 +43,7 @@ describe("Contests", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Contests" })).toBeInTheDocument();
     expect(within(row("New Year Cup")).getByText("214 registered")).toBeInTheDocument();
     expect(within(row("New Year Cup")).getByRole("link", { name: "Rules" })).toHaveAttribute("href", `${S}/contest/new-year-cup`);
-    expect(within(row("Weekly 14")).getByRole("link", { name: "Details" })).toHaveAttribute("href", `${S}/contests/weekly-14?learn_v2=0`);
+    expect(within(row("Weekly 14")).getByRole("link", { name: "Details" })).toHaveAttribute("href", `${S}/contests/weekly-14`);
     await userEvent.click(screen.getByRole("radio", { name: "Past (2)" }));
     const cup = row("December Cup");
     expect(within(cup).getByText("+41 rating")).toBeInTheDocument();
@@ -82,6 +82,29 @@ describe("Contests", () => {
     renderLearn(undefined, { features: ["contestRating"] });
     expect(await screen.findByText(/You have none yet/)).toBeInTheDocument();
     expect(await screen.findByRole("heading", { level: 1, name: "Proctored contests" })).toBeInTheDocument();
+  });
+
+  it("sends who registered and never went in to the scoreboard, not to a result there is none of", async () => {
+    api.routes[`GET ${S}/contest-list`] = () => ({ body: { ...CONTEST_LIST, contests: CONTEST_LIST.contests.filter((c) => c.slug === "december-cup").map((c) => ({ ...c, entered: false, result: null })) } });
+    renderLearn(undefined, { features: ["contestOneList"] });
+    const cup = within((await screen.findByRole("link", { name: "December Cup" })).closest("li")!);
+    expect(cup.getByRole("link", { name: "Scoreboard" })).toHaveAttribute("href", `${S}/contest/december-cup/board`);
+    expect(cup.queryByRole("link", { name: "Result" })).toBeNull();
+  });
+
+  it("shows a run under way above the older list too, to who is signed in", async () => {
+    api.routes[`GET ${S}/proctored-contests`] = () => ({ body: { contests: [] } });
+    api.routes[`GET ${S}/contest-runs`] = () => ({ body: { runs: [{ id: "r1", kind: "proctored", slug: "december-cup", title: "December Cup", startedAt: "2026-12-24T10:00:00.000Z", endsAt: "2026-12-24T11:30:00.000Z" }] } });
+    const { unmount } = renderLearn(undefined, { features: ["contestVirtual"] });
+    expect(await screen.findByRole("link", { name: "Go on" })).toHaveAttribute("href", `${S}/contest/december-cup/practice`);
+    expect(await screen.findByRole("heading", { level: 1, name: "Proctored contests" })).toBeInTheDocument();
+    expect(await violations(screen.getByRole("main"))).toEqual([]);
+    unmount();
+    localStorage.removeItem(SESSION);
+    api.calls.length = 0;
+    renderLearn(undefined, { features: ["contestVirtual"] });
+    expect(await screen.findByRole("heading", { level: 1, name: "Proctored contests" })).toBeInTheDocument();
+    expect(api.calls.some((c) => c.path.endsWith("/contest-runs"))).toBe(false);
   });
 
   it("keeps a run under way at the top, says when there is nothing, and offers another try when it fails", async () => {

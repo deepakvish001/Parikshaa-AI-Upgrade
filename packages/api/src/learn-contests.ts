@@ -116,11 +116,15 @@ export class LearnContests implements LaneService {
     const who = new Map(entrants.map((e) => [e.attemptId, e.learnerId]));
     // Whoever only opened the contest is not rated: at least one judged submission, or marks (its MCQs).
     const tried = new Set(rows.filter((r) => r.verdict !== "pending").map((r) => r.attemptId));
-    const field = board.rows.flatMap((r) => {
+    const took = board.rows.flatMap((r) => {
       const learnerId = who.get(r.attemptId);
       if (r.setAside !== null || r.rank === null || learnerId === undefined || !(tried.has(r.attemptId) || (r.score ?? 0) > 0)) return [];
       return [{ attemptId: r.attemptId, learnerId, rank: r.rank, won: r.solved > 0 || (r.score ?? 0) > 0, name: r.displayName }];
     });
+    // An account deleted since takes no coins, no place and no part in the smallest field; those left close up.
+    const here = await this.#practice.learnerNames(orgId, took.map((r) => r.learnerId));
+    const left = took.filter((r) => here.has(r.learnerId));
+    const field = left.map((r) => ({ ...r, rank: 1 + left.filter((x) => x.rank < r.rank).length }));
     const rated = field.length >= settings.minField ? field : [];
     // Coins before the rating, as for a practice contest: each is once a contest, so a stop in between never skips them.
     if (await this.#ratable(orgId, contestId)) {
@@ -196,6 +200,7 @@ export class LearnContests implements LaneService {
           invited: c.eligibilityKind !== "open",
           resultsOut: c.state === "published",
           mine: c.mine === null || c.mine.state === "withdrawn" ? null : c.mine.state,
+          entered: c.mine?.entered ?? false,
           result: results.get(`proctored:${c.slug}`) ?? null,
           after: opens("proctored", c.slug, when === "past"),
         };
@@ -216,6 +221,7 @@ export class LearnContests implements LaneService {
           invited: false,
           resultsOut: when === "past",
           mine: c.mine ? ("took" as const) : null,
+          entered: c.mine,
           result: results.get(`practice:${c.slug}`) ?? null,
           after: opens("practice", c.slug, when === "past"),
         };
@@ -391,7 +397,8 @@ export class LearnContests implements LaneService {
     try {
       await this.store.startRun(site.orgId, learner.id, kind, contest.id, this.#minutes(contest), new Date(this.base.now()));
     } catch (error) {
-      if (error instanceof RunOpen) throw new ContestError(409, "run_open", error.message);
+      // With the one that is under way, so the page can go to it or end it.
+      if (error instanceof RunOpen) throw new ContestError(409, "run_open", error.message, { run: (await this.runsUnderWay(site, learner))[0] });
       throw error;
     }
     return this.after(site, learner, kind, slug);

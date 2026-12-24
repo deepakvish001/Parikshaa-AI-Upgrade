@@ -14,6 +14,7 @@ const listed = (over: Partial<ListedContest> & Pick<ListedContest, "slug" | "tit
   invited: false,
   resultsOut: false,
   mine: null,
+  entered: false,
   result: null,
   after: { released: false, practice: false },
   ...over,
@@ -24,8 +25,8 @@ export const CONTEST_LIST: ContestListView = {
   contests: [
     listed({ slug: "new-year-cup", title: "New Year Cup", people: 214, mine: "registered" }),
     listed({ slug: "weekly-14", title: "Weekly 14", kind: "practice", preset: null, startsAt: "2026-12-28T13:30:00.000Z", endsAt: "2026-12-28T15:00:00.000Z" }),
-    listed({ slug: "december-cup", title: "December Cup", when: "past", startsAt: "2026-12-20T10:00:00.000Z", endsAt: "2026-12-20T12:00:00.000Z", resultsOut: true, mine: "registered", people: 180, result: { rank: 12, field: 160, change: 41 }, after: { released: true, practice: true } }),
-    listed({ slug: "weekly-13", title: "Weekly 13", kind: "practice", preset: null, when: "past", startsAt: "2026-12-13T13:30:00.000Z", endsAt: "2026-12-13T15:00:00.000Z", resultsOut: true, mine: "took", result: { rank: 30, field: 90, change: -8 }, after: { released: false, practice: true } }),
+    listed({ slug: "december-cup", title: "December Cup", when: "past", startsAt: "2026-12-20T10:00:00.000Z", endsAt: "2026-12-20T12:00:00.000Z", resultsOut: true, mine: "registered", entered: true, people: 180, result: { rank: 12, field: 160, change: 41 }, after: { released: true, practice: true } }),
+    listed({ slug: "weekly-13", title: "Weekly 13", kind: "practice", preset: null, when: "past", startsAt: "2026-12-13T13:30:00.000Z", endsAt: "2026-12-13T15:00:00.000Z", resultsOut: true, mine: "took", entered: true, result: { rank: 30, field: 90, change: -8 }, after: { released: false, practice: true } }),
   ],
   runs: [],
 };
@@ -51,5 +52,6 @@ export const CONTEST_RATING: ContestRatingView = {
 };
 export const CONTESTS_ROUTES: Readonly<Record<string, Handler>> = {
   "GET /practice/demo/contest-list": () => ({ body: CONTEST_LIST }),
+  "GET /practice/demo/contest-runs": () => ({ body: { runs: [] } }),
   "GET /practice/demo/contest-rating": () => ({ body: CONTEST_RATING }),
 };

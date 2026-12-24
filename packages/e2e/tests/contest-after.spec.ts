@@ -36,9 +36,9 @@ async function finished(contest: SeededContest): Promise<void> {
   await expect.poll(async () => (await contest.owner.call("POST", `/contests/${contest.contestId}/results/publish`)).status, { timeout: 20_000 }).toBe(200);
 }
 
-async function switchOn(contest: SeededContest): Promise<void> {
+async function switchOn(contest: SeededContest, also: Record<string, boolean> = {}): Promise<void> {
   const { config, version } = await contest.owner.json<{ config: { features: Record<string, boolean> }; version: number }>("GET", "/practice-admin/learn-config");
-  await contest.owner.json("PUT", "/practice-admin/learn-config", { config: { ...config, features: { ...config.features, contestRating: true, contestVirtual: true, contestOneList: true, contestShell: true } }, version });
+  await contest.owner.json("PUT", "/practice-admin/learn-config", { config: { ...config, features: { ...config.features, contestRating: true, contestVirtual: true, contestOneList: true, contestShell: true, ...also } }, version });
 }
 
 test("a past contest: released, found in the one list, taken again against its clock", async ({ page, context, baseURL }) => {
@@ -116,4 +116,37 @@ test("a past contest: released, found in the one list, taken again against its c
   await expect(page.getByRole("timer", { name: "Time left" })).toBeVisible();
   await page.goto(`${S}/contests?learn_v2=1`);
   await expect(page.getByRole("link", { name: "Go on" })).toBeVisible();
+});
+
+test("with the other switches off: a past contest's page leads back to Learn, and a practice contest's never leaves it for good", async ({ page, context, baseURL }) => {
+  const contest = await seedContest(`${baseURL ?? "http://localhost:4173"}/api`, hashPassword, { preset: "standard" });
+  await finished(contest);
+  await switchOn(contest, { contestShell: false, contestOneList: false, contestRating: false });
+  const { token } = (await seedLearners(contest.org, 1, `Eva${contest.slug.slice(-6)}`, hashPassword))[0]!;
+  await context.addInitScript(([key, value]) => {
+    if (key !== undefined && value !== undefined) localStorage.setItem(key, value);
+  }, [`parikshaa.practice.${contest.site}.session`, token]);
+  const S = `/practice/${contest.site}`;
+  await page.goto(`${S}/contests?learn_v2=1`);
+  await page.goto(`${S}/contest/${contest.slug}/practice`);
+  await expect(page.getByRole("heading", { name: contest.title, level: 1 })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Contest pages" })).toBeVisible();
+  await page.getByRole("link", { name: "All contests" }).click();
+  await expect(page).toHaveURL(new RegExp(`${S}/contests$`));
+  await expect(page.getByRole("heading", { name: "Proctored contests", level: 1 })).toBeVisible();
+
+  // A practice contest's page is the older site's: open for as long as the learner is on it.
+  const problems = await contest.owner.json<{ problems: { id: string }[] }>("GET", "/practice-admin/problems");
+  const weekly = await contest.owner.json<{ slug: string; title: string }>("POST", "/practice-admin/contests", {
+    title: `Weekly ${contest.slug.slice(-6)}`,
+    description: "",
+    startsAt: new Date(Date.now() + 3_600_000).toISOString(),
+    endsAt: new Date(Date.now() + 7_200_000).toISOString(),
+    problemIds: [problems.problems[0]!.id],
+  });
+  await page.goto(`${S}/contests/${weekly.slug}`);
+  await expect(page.getByRole("heading", { name: weekly.title })).toBeVisible();
+  await page.getByRole("link", { name: "← Contests" }).click();
+  await expect(page.getByRole("navigation", { name: "Learn menu" })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("parikshaa.flag.learn_v2"))).toBe("1");
 });

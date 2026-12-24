@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
 import type { ContestAfterView, Run } from "./after-api.ts";
+import { screenOfRoute } from "../learn/screens.ts";
 import { ContestApp } from "./ContestApp.tsx";
 import { contestRouteOf, inShell, shell } from "./routes.ts";
 import { at, brief, fakeApi, renderApp, result, SESSION_KEY, setWidth, SITE, SLUG, violations, type Handler } from "./testing.tsx";
@@ -114,6 +115,37 @@ describe("a contest that is over", () => {
     expect(await screen.findByRole("button", { name: "See how it went" })).toBeInTheDocument();
   });
 
+  it("names the run that is under way, with its page, when a second is refused", async () => {
+    const other = { id: "r9", kind: "practice", slug: "weekly-12", title: "Weekly 12", startedAt: iso(-10), endsAt: iso(50) };
+    const { container } = show(view(), { [`POST ${AFTER}/runs`]: () => ({ status: 409, body: { error: "run_open", message: "…", run: other } }) });
+    await userEvent.click(await screen.findByRole("button", { name: "Start the clock" }));
+    expect(within(await screen.findByRole("alert")).getByRole("link", { name: "Weekly 12" })).toHaveAttribute("href", `/practice/${SITE}/contest/practice/weekly-12`);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("goes back to all contests by a load outside Learn's shell, whose address the contest app does not have", async () => {
+    show(view());
+    const all = await screen.findByRole("link", { name: "All contests" });
+    expect(all).toHaveAttribute("href", `/practice/${SITE}/contests`);
+    let taken = false;
+    const seen = (e: Event) => {
+      taken = e.defaultPrevented;
+      e.preventDefault();
+    };
+    window.addEventListener("click", seen, { once: true });
+    await userEvent.click(all);
+    expect(taken).toBe(false);
+    expect(window.location.pathname).toBe(`/practice/${SITE}/contest/${SLUG}/practice`);
+  });
+
+  it("says a learner who registered and never went in did not take it, not that the result failed", async () => {
+    at(`contest/${SLUG}/result`);
+    fakeApi({ [`GET /practice/${SITE}/proctored-contests/${SLUG}/result`]: () => ({ status: 404, body: { error: "not_entered", message: "…" } }) });
+    renderApp();
+    expect(await screen.findByText("You did not take this contest")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Scoreboard" })).toHaveAttribute("href", `/practice/${SITE}/contest/${SLUG}/board`);
+  });
+
   it("refuses a second run in words, and says why none can start", async () => {
     const { unmount } = show(view(), { [`POST ${AFTER}/runs`]: () => ({ status: 409, body: { error: "run_open", message: "…" } }) });
     await userEvent.click(await screen.findByRole("button", { name: "Start the clock" }));
@@ -159,8 +191,12 @@ describe("the addresses", () => {
     const of = (path: string) => contestRouteOf(SITE, `/practice/${SITE}/${path}`);
     expect(of("contest/weekly-13/practice")).toEqual({ screen: "after", kind: "proctored", slug: "weekly-13" });
     expect(of("contest/practice/weekly-13")).toEqual({ screen: "after", kind: "practice", slug: "weekly-13" });
-    expect(["contest/x1", "contest/x1/board", "contest/x1/result", "contest/x1/practice"].map((p) => inShell(of(p)))).toEqual([true, true, true, true]);
-    expect(["contest", "contest/x1/check", "contest/x1/live", "contest/x1/integrity/c1", "contest/guardian/aaaaaaaaaaaaaaaaaaaaaaaa", "nope"].map((p) => inShell(of(p)))).toEqual([false, false, false, false, false, false]);
+    const inside = ["contest/x1", "contest/x1/board", "contest/x1/result", "contest/x1/practice", "contest/x1/integrity/Case_1-a"];
+    expect(inside.map((p) => inShell(of(p)))).toEqual([true, true, true, true, true]);
+    // Learn has each of them, as the contests screen's; and nothing else in three parts.
+    expect(inside.map((p) => screenOfRoute(p)?.id)).toEqual(["contests", "contests", "contests", "contests", "contests"]);
+    expect([screenOfRoute("help/x1/integrity/c1"), screenOfRoute("contest/x1/other/c1")]).toEqual([undefined, undefined]);
+    expect(["contest", "contest/x1/check", "contest/x1/live", "contest/guardian/aaaaaaaaaaaaaaaaaaaaaaaa", "nope"].map((p) => inShell(of(p)))).toEqual([false, false, false, false, false]);
   });
 });
 

@@ -164,7 +164,11 @@ describe("contests, the rest", () => {
     expect(JSON.stringify(mine)).not.toContain("Bala");
     // The practice pages' own rating reads the same history: the first-contest badge comes with it.
     const old = await ok("GET", `${S}/rating`, token["Asha"]!);
-    expect(old.me).toMatchObject({ rating: 1532, history: [{ contest: "December Cup", rank: 1 }] });
+    expect(old.me).toMatchObject({ rating: 1532, history: [{ contest: "December Cup", kind: "proctored", slug: "december-cup", rank: 1 }] });
+    // Its table is open to anyone, with accounts' names: nobody a proctored contest rated is in it, and their title goes with no name.
+    for (const who of [null, token["Bala"]!]) expect((await ok("GET", `${S}/rating`, who)).board).toEqual([]);
+    const ids = (await asOwner(`SELECT id FROM learners WHERE name IN ('Asha', 'Bala')`)).map((r) => String(r["id"]));
+    expect([...(await lanes.contests.base.community.people(org, ids)).values()]).toEqual([{ title: null, username: null }, { title: null, username: null }]);
     expect(old.me.achievements.find((a: { id: string }) => a.id === "first_contest").earned).toBe(true);
   });
 
@@ -184,6 +188,26 @@ describe("contests, the rest", () => {
     await refused(409, "later_rated", "POST", `/practice-admin/contest-ratings/${cup}/undo`, owner);
     await asOwner(`DELETE FROM prep_ratings WHERE NOT proctored`);
     await asOwner(`UPDATE contests SET starts_at = now() + interval '900 days', ends_at = now() + interval '901 days' WHERE id = $1`, [weekly.id]);
+  });
+
+  it("counts a practice contest that ended before a proctored one was rated but is rated after it", async () => {
+    const T = now + 10 * MIN;
+    const late = await ok("POST", "/practice-admin/contests", owner, { title: "Late", description: "", startsAt: new Date(T).toISOString(), endsAt: new Date(T + 30 * MIN).toISOString(), problemIds: [problem["C"]] });
+    for (const [name, minute] of [["Bala", 1], ["Asha", 2]] as const) {
+      now = T + minute * MIN;
+      await ok("POST", `${S}/problems/chai/submit`, token[name]!, { answer: "print(1)", language: "python", contest: late.slug });
+    }
+    // As if the cup's rating had been written a minute after it ended.
+    await asOwner(`UPDATE prep_ratings SET rated_at = $1`, [new Date(T + 31 * MIN)]);
+    now = T + 32 * MIN;
+    const { history, rating } = await ok("GET", `${S}/contest-rating`, token["Bala"]!);
+    expect(history.map((h: { kind: string; before: number }) => [h.kind, h.before])).toEqual([["proctored", 1500], ["practice", 1468]]);
+    expect(rating).toBe(history[1].after);
+    expect(rating).toBeGreaterThan(1468);
+    await refused(409, "later_rated", "POST", `/practice-admin/contest-ratings/${cup}/undo`, owner);
+    await asOwner(`DELETE FROM prep_ratings WHERE NOT proctored`);
+    await asOwner(`DELETE FROM prep_coins WHERE key = $1`, [`contest_rank:${late.id}`]);
+    await asOwner(`UPDATE contests SET starts_at = now() + interval '900 days', ends_at = now() + interval '901 days' WHERE id = $1`, [late.id]);
   });
 
   it("lets staff take a rating back, hold it, and rate again; coins are never paid twice", async () => {
@@ -247,7 +271,11 @@ describe("contests, the rest", () => {
     const dev = token["Dev"]!;
     const started = await ok("POST", `${AFTER}/runs`, dev);
     expect(started.runs.mine).toMatchObject([{ solved: 0, of: 2, place: null, finishedAt: null }]);
-    await refused(409, "run_open", "POST", `${AFTER}/runs`, dev);
+    // The refusal names the run, and the older list's page reads it on its own.
+    expect((await call("POST", `${AFTER}/runs`, dev)).json()).toMatchObject({ error: "run_open", run: { id: started.runs.mine[0].id, kind: "proctored", slug: "december-cup", title: "December Cup" } });
+    expect((await ok("GET", `${S}/contest-runs`, dev)).runs).toMatchObject([{ slug: "december-cup" }]);
+    expect((await ok("GET", `${S}/contest-runs`, token["Asha"]!)).runs).toEqual([]);
+    await refused(401, "sign_in_required", "GET", `${S}/contest-runs`, null);
     await refused(409, "run_open", "GET", `${AFTER}/editorials/A`, dev);
     const from = now;
     // Outside a contest a submission is stamped by the database: set to the test's clock.
@@ -287,8 +315,8 @@ describe("contests, the rest", () => {
     const list = await ok("GET", `${S}/contest-list`, token["Asha"]!);
     expect(list).toMatchObject({ title: "Contests", lede: "Real rounds." });
     const by = Object.fromEntries(list.contests.map((c: { slug: string }) => [c.slug, c]));
-    expect(by["december-cup"]).toMatchObject({ kind: "proctored", when: "past", mine: "registered", people: 3, result: { rank: 1, field: 2, change: 32 }, after: { released: true, practice: true } });
-    expect(by["old-one"]).toMatchObject({ kind: "practice", when: "past", mine: null, people: null, result: null, after: { released: false, practice: true } });
+    expect(by["december-cup"]).toMatchObject({ kind: "proctored", when: "past", mine: "registered", entered: true, people: 3, result: { rank: 1, field: 2, change: 32 }, after: { released: true, practice: true } });
+    expect(by["old-one"]).toMatchObject({ kind: "practice", when: "past", mine: null, entered: false, people: null, result: null, after: { released: false, practice: true } });
     expect((await ok("GET", `${S}/contest-list`, null)).contests.every((c: { mine: unknown; result: unknown }) => c.mine === null && c.result === null)).toBe(true);
     // A practice contest over is taken again too: its problems are published already.
     expect(await ok("GET", `${S}/contest-after/practice/old-one`, null)).toMatchObject({ runs: { closed: null }, problems: [{ letter: "A", slug: "lift", editorial: false }] });
@@ -302,6 +330,25 @@ describe("contests, the rest", () => {
     expect((await read())["contests"]).toMatchObject({ runs: [{ contest: "December Cup" }, { contest: "December Cup" }], rating: [] });
     await practice.eraseLearner(org, id);
     expect((await read())["contests"]).toBeUndefined();
+  });
+
+  it("leaves an account deleted before the rating out of it: no coins, no place, no part in the smallest field", async () => {
+    const [{ id }] = (await asOwner(`SELECT id FROM learners WHERE name = 'Asha'`)) as [{ id: string }];
+    await ok("POST", `/practice-admin/contest-ratings/${cup}/undo`, owner);
+    await asOwner(`DELETE FROM prep_coins`);
+    await practice.eraseLearner(org, id);
+    // Bala alone is left of the two who submitted: too few.
+    expect(await ok("POST", `/practice-admin/contest-ratings/${cup}/rate`, owner)).toEqual({ field: 0 });
+    expect(await asOwner(`SELECT rule FROM prep_coins`)).toEqual([]);
+
+    // With Chitra's submission there are two, and Bala's second place is the first.
+    await asOwner(`INSERT INTO contest_submissions (org_id, id, contest_id, attempt_id, letter, question_id, at, language, code_sha256, verdict, passed, total, verdicts, judged_at)
+      SELECT s.org_id, 'chitra-1', s.contest_id, r.attempt_id, s.letter, s.question_id, s.at, s.language, s.code_sha256, s.verdict, s.passed, s.total, s.verdicts, s.judged_at
+        FROM contest_submissions s, contest_registrations r JOIN learners l ON l.id = r.learner_id WHERE l.name = 'Chitra' AND s.verdict = 'wrong_answer' LIMIT 1`);
+    await ok("POST", `/practice-admin/contest-ratings/${cup}/undo`, owner);
+    expect(await ok("POST", `/practice-admin/contest-ratings/${cup}/rate`, owner)).toEqual({ field: 2 });
+    expect((await ratings()).map(([name, rank]) => [name, rank])).toEqual([["Bala", 1], ["Chitra", 2]]);
+    expect([await coins("Bala"), await coins("Chitra")]).toEqual([[50], []]);
   });
 
   it("names a rating's bands as the practice pages do", () => {

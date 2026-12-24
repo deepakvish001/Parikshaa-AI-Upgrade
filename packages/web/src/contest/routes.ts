@@ -42,7 +42,7 @@ const PAGES: readonly [RegExp, (m: RegExpExecArray) => ContestRoute][] = [
 ];
 
 /** Pages drawn inside Learn's shell when the site has it so; never the check, the lobby, the contest or a guardian's page. */
-export const inShell = (route: ContestRoute | null): boolean => route !== null && ["brief", "board", "result", "after"].includes(route.screen);
+export const inShell = (route: ContestRoute | null): boolean => route !== null && ["brief", "board", "result", "after", "case"].includes(route.screen);
 
 /** The part of an address after `/practice/<site>/`, without slashes at its ends; null off the site. */
 function restOf(site: string, pathname: string): string | null {

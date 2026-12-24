@@ -64,12 +64,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function open(path: string) {
+function open(path: string, learn = false) {
   window.history.replaceState(null, "", path);
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
-      <PracticeApp site="nit-practice" />
+      <PracticeApp site="nit-practice" learn={learn} />
     </QueryClientProvider>,
   );
 }
@@ -307,6 +307,31 @@ describe("a problem", () => {
 });
 
 describe("contests", () => {
+  it("on a site that shows Learn, keeps a contest's own pages here and gives any other to Learn by a load", async () => {
+    routes["GET /practice/nit-practice/contests/weekly-1"] = () => ({
+      body: {
+        slug: "weekly-1",
+        title: "Weekly 1",
+        description: "",
+        startsAt: new Date(Date.now() - 600_000).toISOString(),
+        endsAt: new Date(Date.now() + 3_000_000).toISOString(),
+        state: "running",
+        problems: [{ label: "A", slug: "stable-sort", title: "Stable sort", difficulty: "easy", status: null }],
+        scoreboard: [],
+      },
+    });
+    open("/practice/nit-practice/contests/weekly-1", true);
+    const pushed = vi.spyOn(window.history, "pushState");
+    // A load, which jsdom only says it cannot do.
+    const said = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await userEvent.click(await screen.findByRole("link", { name: "← Contests" }));
+    expect(pushed).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("link", { name: "Stable sort" }));
+    expect(pushed).toHaveBeenCalledWith(null, "", "/practice/nit-practice/problems/stable-sort?contest=weekly-1");
+    pushed.mockRestore();
+    said.mockRestore();
+  });
+
   it("show a scoreboard, marking the learner's own row", async () => {
     routes["GET /practice/nit-practice/contests/weekly-1"] = () => ({
       body: {

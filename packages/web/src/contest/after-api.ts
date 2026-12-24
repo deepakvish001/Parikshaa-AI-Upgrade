@@ -1,5 +1,6 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { ContestKind, RunCell } from "@parikshaa/core/browser";
+import { ApiError } from "../api.ts";
 import type { PracticeClient } from "../practice/client.ts";
 import { contestKey, useContest } from "./context.tsx";
 
@@ -58,6 +59,11 @@ export const readAfter = (client: PracticeClient, kind: ContestKind, slug: strin
 export const readEditorial = (client: PracticeClient, kind: ContestKind, slug: string, letter: string, textLang: string | null): Promise<AfterEditorial> =>
   client.request(`${at(kind, slug)}/editorials/${letter}${textLang === null ? "" : `?textLang=${encodeURIComponent(textLang)}`}`);
 export const startRun = (client: PracticeClient, kind: ContestKind, slug: string): Promise<ContestAfterView> => client.request(`${at(kind, slug)}/runs`, { method: "POST" });
+/** The run under way that a 409 `run_open` names; null for any other failure. */
+export function openRunOf(error: unknown): { readonly kind: ContestKind; readonly slug: string; readonly title: string; readonly endsAt: string } | null {
+  const run = error instanceof ApiError && error.code === "run_open" ? error.detail["run"] : undefined;
+  return typeof run === "object" && run !== null && "slug" in run ? (run as { kind: ContestKind; slug: string; title: string; endsAt: string }) : null;
+}
 export const finishRun = (client: PracticeClient, id: string): Promise<void> => client.request(`/contest-runs/${encodeURIComponent(id)}/finish`, { method: "POST" });
 
 /** Learn's switches the contest pages go by, as Learn itself reads them: its settings, the last ones this device kept until they come. */

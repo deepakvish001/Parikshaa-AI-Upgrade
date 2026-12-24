@@ -22,6 +22,8 @@ export interface ListedContest {
   readonly invited: boolean;
   readonly resultsOut: boolean;
   readonly mine: "registered" | "disqualified" | "took" | null;
+  /** Went in: a result is there to see. */
+  readonly entered: boolean;
   readonly result: { readonly rank: number; readonly field: number; readonly change: number } | null;
   readonly after: { readonly released: boolean; readonly practice: boolean };
 }
@@ -58,10 +60,13 @@ export class ContestsApi {
   }
 
   readonly list = (): Promise<ContestListView> => this.client.request("/contest-list");
+  readonly runs = (): Promise<{ readonly runs: readonly RunUnderWay[] }> => this.client.request("/contest-runs");
   readonly rating = (): Promise<ContestRatingView> => this.client.request("/contest-rating");
 }
 
 /** Every contest in one list (`contestOneList`); signed in, with my own standing. */
 export const useContestList = (): UseQueryResult<ContestListView> => useLearnQuery(["contest-list"], (client) => new ContestsApi(client).list(), { session: false, staleTime: 30_000 });
+/** My run under way (`contestVirtual`); signed in only. The one list brings it with it. */
+export const useContestRuns = (enabled: boolean): UseQueryResult<{ readonly runs: readonly RunUnderWay[] }> => useLearnQuery(["contest-runs"], (client) => new ContestsApi(client).runs(), { enabled, staleTime: 30_000 });
 /** My contest rating (`contestRating`); signed in only. */
 export const useContestRating = (enabled: boolean): UseQueryResult<ContestRatingView> => useLearnQuery(["contest-rating"], (client) => new ContestsApi(client).rating(), { enabled, staleTime: 60_000 });

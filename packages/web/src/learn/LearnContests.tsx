@@ -8,10 +8,12 @@ import "./learn-contests.css";
 /**
  * The contests screen (TUF-PARITY-PLAN §2 row 73; docs/learn/CONTEST.md §8.4 #1), lane F's (docs/learn/launch/tp-all/SEAM.md): the
  * proctored contests' list, as the contest app draws it; with `contestOneList` on, one list of proctored and practice
- * contests (ContestHub.tsx); with `contestRating` on, the learner's rating above either.
+ * contests (ContestHub.tsx); with `contestRating` on, the learner's rating above either, and with `contestVirtual` their
+ * run under way.
  */
 const ContestHub = lazy(() => import("./ContestHub.tsx").then((m) => ({ default: m.ContestHub })));
 const RatingCard = lazy(() => import("./ContestHub.tsx").then((m) => ({ default: m.RatingCard })));
+const RunsUnderWay = lazy(() => import("./ContestHub.tsx").then((m) => ({ default: m.RunsUnderWay })));
 const ContestInShell = lazy(() => import("../contest/ContestApp.tsx").then((m) => ({ default: m.ContestInShell })));
 
 export function Contests() {
@@ -25,6 +27,11 @@ export function Contests() {
     );
   return (
     <div className="lf-page">
+      {features.contestVirtual && signedIn ? (
+        <Suspense fallback={null}>
+          <RunsUnderWay />
+        </Suspense>
+      ) : null}
       {features.contestRating && signedIn ? (
         <Suspense fallback={null}>
           <RatingCard />

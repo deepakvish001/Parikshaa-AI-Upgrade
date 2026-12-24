@@ -59,7 +59,7 @@ export function ContestResult({ slug }: { readonly slug: string }) {
       ) : query.isPending ? (
         <Loading label="Loading your result…" shape="doc" />
       ) : query.isError ? (
-        codeOf(query.error) === "not_registered" ? (
+        codeOf(query.error) === "not_registered" || codeOf(query.error) === "not_entered" ? (
           <Empty icon={<Trophy />} title="You did not take this contest" body="A result shows here for those who took part." action={<BoardLink slug={slug} />} />
         ) : codeOf(query.error) === "not_ended" ? (
           <Empty icon={<Trophy />} title="The contest has not ended yet" body="Your result shows here once it ends." action={<BoardLink slug={slug} />} />

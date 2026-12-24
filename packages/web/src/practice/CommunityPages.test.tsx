@@ -337,6 +337,16 @@ describe("rating", () => {
     expect(screen.getByText("First contest").closest("li")!.className).toBe("earned");
   });
 
+  it("links each contest to its own page: a proctored one's is the contest app's", async () => {
+    const point = { rank: 1, field: 6, before: 1500, after: 1520, at: "2026-09-01T00:00:00Z" };
+    routes["GET /practice/nit-practice/rating"] = () => ({
+      body: { board: [], me: { rating: 1520, title: "Coder", contests: 2, history: [{ contest: "Weekly 1", kind: "practice", slug: "cup", ...point }, { contest: "Cup", kind: "proctored", slug: "cup", ...point }], achievements: [] } },
+    });
+    open("/practice/nit-practice/rating");
+    expect((await screen.findByRole("link", { name: "Weekly 1" })).getAttribute("href")).toBe("/practice/nit-practice/contests/cup");
+    expect(screen.getByRole("link", { name: "Cup" }).getAttribute("href")).toBe("/practice/nit-practice/contest/cup");
+  });
+
   it("makes a card for an earned achievement, and sets the public profile", async () => {
     routes["GET /practice/nit-practice/rating"] = () => ({
       body: { board: [], me: { rating: null, title: "Unrated", contests: 0, history: [], achievements: [{ id: "first_solve", have: 1, need: 1, earned: true }, { id: "solved_10", have: 1, need: 10, earned: false }] } },

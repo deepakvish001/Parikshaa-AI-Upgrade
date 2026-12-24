@@ -3,6 +3,7 @@ import { z } from "zod";
 import { CONTEST_KINDS, RANK_COINS_MAX, RANK_COINS_MAX_PLACES } from "@parikshaa/core";
 import { ContestSettingsChanged } from "@parikshaa/store";
 import type { LearnContests } from "./learn-contests.js";
+import { errorResponse } from "./schemas.js";
 import { LANE_ADMIN, LANE_LEARNER, LANE_OPEN, LANE_PRACTICE, LANE_STAFF, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
 import { LoginThrottle } from "./staff-auth.js";
 
@@ -42,6 +43,7 @@ const listed = z.object({
   invited: z.boolean(),
   resultsOut: z.boolean(),
   mine: z.enum(["registered", "disqualified", "took"]).nullable(),
+  entered: z.boolean().describe("I went in (a proctored one) or submitted in it (a practice one)."),
   result: z.object({ rank: z.number(), field: z.number(), change: z.number() }).nullable().describe("My own, once it is rated and the rating is on."),
   after: z.object({ released: z.boolean(), practice: z.boolean().describe("Its practice page opens.") }),
 });
@@ -200,13 +202,23 @@ export function registerLearnContestsRoutes(routes: LaneRoutes, deps: LaneRouteD
         description: "One run at a time (409 `run_open`). What I submit on its problems' practice pages until the clock ends counts. It changes no rating.",
         security: LANE_LEARNER,
         params: contestAt,
-        response: { 201: after, ...laneRefusals },
+        response: { 201: after, ...laneRefusals, 409: errorResponse.extend({ run: underWay.optional().describe("With `run_open`: the run that is under way.") }) },
       },
     },
     async (request, reply) => {
       const who = await guards.signedIn(request, reply);
       if (who === null || !(await guards.feature(who.site.orgId, "contestVirtual", reply)) || !(await limited(reply, who.learner.id))) return;
       return reply.code(201).send(await lane.startRun(who.site, who.learner, request.params.kind, request.params.slug));
+    },
+  );
+
+  routes.get(
+    "/practice/:site/contest-runs",
+    { schema: { tags: LANE_PRACTICE, summary: "My run under way: none, or one", security: LANE_LEARNER, params: laneSite, response: { 200: z.object({ runs: z.array(underWay) }), ...laneRefusals } } },
+    async (request, reply) => {
+      const who = await guards.signedIn(request, reply);
+      if (who === null || !(await guards.feature(who.site.orgId, "contestVirtual", reply))) return;
+      return mine(reply).send({ runs: await lane.runsUnderWay(who.site, who.learner) });
     },
   );
 

@@ -778,7 +778,8 @@ export class PrepCommunityStore {
   /**
    * Record a contest's rating changes, once: a second call finds it rated and changes nothing. `seen` is how many
    * rating rows the changes were worked out from: a proctored contest rated since (0111; learn-contests-store.ts
-   * `rate`) moved the ratings they start from, so nothing is written and the caller works them out again.
+   * `rate`) moved the ratings they start from, so nothing is written and the caller works them out again. `at` is the
+   * contest's end, or just after the latest rating's when that is later: the history's order is the order ratings rest on.
    */
   async rate(orgId: OrgId, contestId: string, changes: readonly Omit<Rating, "contestId" | "ratedAt">[], at: Date, seen?: number): Promise<boolean> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
@@ -790,6 +791,8 @@ export class PrepCommunityStore {
       }
       const done = await tx.query(`SELECT 1 FROM prep_ratings WHERE org_id = $1 AND contest_id = $2 LIMIT 1`, [orgId, contestId]);
       if (done.length > 0) return false;
+      const [last] = await tx.query<{ at: string | Date | null }>(`SELECT max(rated_at) AS at FROM prep_ratings WHERE org_id = $1`, [orgId]);
+      const when = new Date(Math.max(at.getTime(), last?.at == null ? 0 : new Date(last.at).getTime() + 1));
       for (const c of changes) {
         await tx.query(`INSERT INTO prep_ratings (org_id, contest_id, learner_id, rank, before, after, rated_at) VALUES ($1, $2, $3, $4, $5, $6, $7)`, [
           orgId,
@@ -798,7 +801,7 @@ export class PrepCommunityStore {
           c.rank,
           c.before,
           c.after,
-          at,
+          when,
         ]);
       }
       return true;

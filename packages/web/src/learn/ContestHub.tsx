@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Empty, Meter, OfflineBanner, Seg } from "@parikshaa/brand/kit";
 import type { ContestKind, ContestWhen, RatingPoint } from "@parikshaa/core/browser";
-import { useContestList, useContestRating, type ContestRatingView, type ListedContest, type RunUnderWay } from "./api-contests.ts";
+import { useContestList, useContestRating, useContestRuns, type ContestRatingView, type ListedContest, type RunUnderWay } from "./api-contests.ts";
 import { useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, useLearnData, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
 
@@ -109,13 +109,19 @@ export function ContestHub() {
   );
 }
 
-/** A contest's page is the contest app's or the practice site's: a load of its address, never a move within Learn. */
+/** A contest's page is the contest app's or the older site's (PracticeRoot.tsx chooses at load): a load of its address, never a move within Learn. */
 function useAddress() {
   const { href } = useLearn();
   return {
-    page: (c: Pick<ListedContest, "kind" | "slug">) => (c.kind === "proctored" ? href(`contest/${c.slug}`) : `${href(`contests/${encodeURIComponent(c.slug)}`)}?learn_v2=0`),
+    page: (c: Pick<ListedContest, "kind" | "slug">) => (c.kind === "proctored" ? href(`contest/${c.slug}`) : href(`contests/${encodeURIComponent(c.slug)}`)),
     after: (c: Pick<ListedContest, "kind" | "slug">) => href(c.kind === "proctored" ? `contest/${c.slug}/practice` : `contest/practice/${c.slug}`),
   };
+}
+
+/** The learner's run under way above the older list, which has none of its own. Nothing while there is none, or it cannot be read. */
+export function RunsUnderWay() {
+  const query = useContestRuns(true);
+  return (query.data?.runs ?? []).map((run) => <UnderWay key={run.id} run={run} />);
 }
 
 function UnderWay({ run }: { readonly run: RunUnderWay }) {
@@ -195,8 +201,8 @@ function Row({ contest: c, rated }: { readonly contest: ListedContest; readonly 
       <div className="lf-acts">
         {main}
         {over ? (
-          <a className="ln-btn ln-btn-ghost ln-btn-sm" href={c.kind === "practice" ? page(c) : c.mine === null ? `${page(c)}/board` : `${page(c)}/result`}>
-            {c.kind === "practice" || c.mine === null ? "Scoreboard" : "Result"}
+          <a className="ln-btn ln-btn-ghost ln-btn-sm" href={c.kind === "practice" ? page(c) : c.entered ? `${page(c)}/result` : `${page(c)}/board`}>
+            {c.kind === "proctored" && c.entered ? "Result" : "Scoreboard"}
           </a>
         ) : null}
       </div>

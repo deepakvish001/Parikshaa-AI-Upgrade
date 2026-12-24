@@ -600,14 +600,19 @@ export class PrepCommunity {
     }
   }
 
-  /** The rating table, and the learner's own rating, history, title and achievements. */
+  /**
+   * The rating table, and the learner's own rating, history, title and achievements. The table has nobody a proctored
+   * contest was rated for: there they chose a scoreboard name, and this one has the account's (nothing here asked them).
+   */
   async rating(site: PracticeSite, learner: Learner | null) {
     await this.#rateEnded(site.orgId);
     const scope = practiceStaff(site.orgId);
     const [ratings, contests] = await Promise.all([this.#store.ratings(scope), this.#practice.contests(scope)]);
-    const names = await this.#practice.learnerNames(site.orgId, [...new Set(ratings.map((r) => r.learnerId))]);
+    const unlisted = new Set(ratings.filter((r) => r.proctored !== undefined).map((r) => r.learnerId));
+    const listed = ratings.filter((r) => !unlisted.has(r.learnerId));
+    const names = await this.#practice.learnerNames(site.orgId, [...new Set(listed.map((r) => r.learnerId))]);
     const latest = new Map<string, { rating: number; contests: number }>();
-    for (const r of ratings) latest.set(r.learnerId, { rating: r.after, contests: (latest.get(r.learnerId)?.contests ?? 0) + 1 });
+    for (const r of listed) latest.set(r.learnerId, { rating: r.after, contests: (latest.get(r.learnerId)?.contests ?? 0) + 1 });
     const board = [...latest.entries()]
       .filter(([id]) => names.has(id))
       .sort((a, b) => b[1].rating - a[1].rating || (names.get(a[0]) ?? "").localeCompare(names.get(b[0]) ?? ""))
@@ -619,14 +624,15 @@ export class PrepCommunity {
   }
 
   /** A learner's rating, title and contest history, from every contest's ratings. */
-  #standing(learnerId: string, ratings: readonly { contestId: string; learnerId: string; rank: number; before: number; after: number; ratedAt: string; proctored?: { readonly title: string } }[], contests: readonly { id: string; title: string; slug: string }[]) {
+  #standing(learnerId: string, ratings: readonly { contestId: string; learnerId: string; rank: number; before: number; after: number; ratedAt: string; proctored?: { readonly title: string; readonly slug: string } }[], contests: readonly { id: string; title: string; slug: string }[]) {
     const byContest = new Map(contests.map((c) => [c.id, c]));
     const mine = ratings.filter((r) => r.learnerId === learnerId);
     const rating = mine.at(-1)?.after ?? null;
     const history = mine.map((r) => ({
       contest: byContest.get(r.contestId)?.title ?? r.proctored?.title ?? "",
-      // A proctored contest has no page among the practice contests: "".
-      slug: byContest.get(r.contestId)?.slug ?? "",
+      // Its page is `contests/<slug>`, a proctored one's `contest/<slug>`.
+      kind: r.proctored === undefined ? ("practice" as const) : ("proctored" as const),
+      slug: byContest.get(r.contestId)?.slug ?? r.proctored?.slug ?? "",
       rank: r.rank,
       field: ratings.filter((x) => x.contestId === r.contestId).length,
       before: r.before,
@@ -636,14 +642,17 @@ export class PrepCommunity {
     return { rating, title: titleOf(rating), contests: mine.length, history };
   }
 
-  /** Each learner's title (by their latest rating) and public username: shown beside their name wherever it appears. */
+  /**
+   * Each learner's title (by their latest rating) and public username: shown beside their name wherever it appears. What
+   * a proctored contest made of their rating shows only once their profile is public.
+   */
   async people(orgId: OrgId, learnerIds: readonly string[]): Promise<ReadonlyMap<string, { readonly title: string | null; readonly username: string | null }>> {
     const ids = [...new Set(learnerIds)];
     if (ids.length === 0) return new Map();
     const [ratings, usernames] = await Promise.all([this.#store.ratings(practiceStaff(orgId)), this.#store.publicUsernames(orgId, ids)]);
     const wanted = new Set(ids);
     const latest = new Map<string, number>();
-    for (const r of ratings) if (wanted.has(r.learnerId)) latest.set(r.learnerId, r.after);
+    for (const r of ratings) if (wanted.has(r.learnerId) && (r.proctored === undefined || usernames.has(r.learnerId))) latest.set(r.learnerId, r.after);
     return new Map(ids.map((id) => [id, { title: latest.has(id) ? titleOf(latest.get(id)!) : null, username: usernames.get(id) ?? null }]));
   }
 

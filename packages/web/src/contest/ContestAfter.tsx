@@ -4,7 +4,7 @@ import { BookOpen, Circle, CircleCheck, Clock, Trophy, Users } from "lucide-reac
 import { Empty, Seg } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
 import type { ContestKind } from "@parikshaa/core/browser";
-import { finishRun, readEditorial, startRun, useAfter, type AfterProblem, type ContestAfterView, type Run } from "./after-api.ts";
+import { finishRun, openRunOf, readEditorial, startRun, useAfter, type AfterProblem, type ContestAfterView, type Run } from "./after-api.ts";
 import { contestKey, useContest } from "./context.tsx";
 import { Badge, codeOf, count, Failed, Frame, Loading, plural } from "./parts.tsx";
 import { clockOf, lengthOf, rangeOf, useServerNow, whenOf } from "./time.ts";
@@ -16,17 +16,23 @@ import "./contest-after.css";
  * pages, scored as the contest was and set beside its board. A run changes no rating, and nobody else sees it.
  */
 
+const practicePath = (kind: ContestKind, slug: string): string => (kind === "proctored" ? `contest/${slug}/practice` : `contest/practice/${slug}`);
 const minuteText = (minute: number): string => `${Math.floor(minute / 60)}:${String(minute % 60).padStart(2, "0")}`;
 
-export function ContestAfter({ kind, slug }: { readonly kind: ContestKind; readonly slug: string }) {
-  const { href, follow } = useContest();
-  const query = useAfter(kind, slug);
-  const code = query.isError ? codeOf(query.error) : null;
-  const all = (
-    <a className="ct-btn" href={href("contests")} onClick={follow("contests")}>
+/** To Learn's contests screen: a move inside its shell, a load from the contest app's own page (which has no such address). */
+function AllContests({ className }: { readonly className: string }) {
+  const { href, follow, embedded } = useContest();
+  return (
+    <a className={className} href={href("contests")} {...(embedded ? { onClick: follow("contests") } : {})}>
       All contests
     </a>
   );
+}
+
+export function ContestAfter({ kind, slug }: { readonly kind: ContestKind; readonly slug: string }) {
+  const query = useAfter(kind, slug);
+  const code = query.isError ? codeOf(query.error) : null;
+  const all = <AllContests className="ct-btn" />;
   return (
     <Frame>
       {query.isPending ? (
@@ -58,9 +64,7 @@ function Body({ view }: { readonly view: ContestAfterView }) {
   return (
     <div className="ct-page">
       <header className="ct-head">
-        <a className="ct-small" href={href("contests")} onClick={follow("contests")}>
-          All contests
-        </a>
+        <AllContests className="ct-small" />
         <h1 className="ct-title" data-content>
           {view.title}
         </h1>
@@ -206,8 +210,9 @@ function StartRun({ view }: { readonly view: ContestAfterView }) {
     mutationFn: () => startRun(practice, view.kind, view.slug),
     onSuccess: (next) => queryClient.setQueryData(contestKey(site, "after", view.kind, view.slug, token), next),
   });
-  const here = view.kind === "proctored" ? `contest/${view.slug}/practice` : `contest/practice/${view.slug}`;
+  const here = practicePath(view.kind, view.slug);
   const failed = start.isError ? codeOf(start.error) : null;
+  const other = start.isError ? openRunOf(start.error) : null;
   return (
     <section className="ct-card" aria-labelledby="ct-run-h">
       <h2 className="ct-card-title" id="ct-run-h">
@@ -235,7 +240,19 @@ function StartRun({ view }: { readonly view: ContestAfterView }) {
           </div>
           {start.isError ? (
             <p role="alert" className="ct-callout">
-              {failed === "run_open" ? "You have another contest under way. End it first: it is at the top of Contests." : "The clock did not start. Check the connection and try again."}
+              {failed !== "run_open" ? (
+                "The clock did not start. Check the connection and try again."
+              ) : other === null ? (
+                "You have another contest under way. End it first, then start this one."
+              ) : (
+                <>
+                  Your clock is running in{" "}
+                  <a href={href(practicePath(other.kind, other.slug))} data-content>
+                    {other.title}
+                  </a>{" "}
+                  until {whenOf(other.endsAt)}. End it there first, then start this one.
+                </>
+              )}
             </p>
           ) : null}
         </>
