@@ -78,10 +78,8 @@ const COIN_FIELDS: readonly (readonly [keyof CoinRules, string])[] = [
 ];
 
 const failure = (error: unknown, fallback: string) =>
-  error instanceof ConsoleError ? (error.code === "stale" ? "Someone else saved these settings since you opened them. Reload, then change them again." : (error.detail ?? fallback)) : fallback;
+  error instanceof ConsoleError ? (error.code === "stale" ? "Someone else saved these settings since you opened them. Reload and change them again." : (error.detail ?? fallback)) : fallback;
 
-/** A number box left empty is NaN in the draft, and an empty box again. */
-const shown = (value: number) => (Number.isNaN(value) ? "" : value);
 const whole = (value: string) => (value.trim() === "" ? Number.NaN : Number(value));
 
 const LEVEL_FIELDS: readonly (readonly [keyof LevelNames, string])[] = [
@@ -117,11 +115,12 @@ const ScreenRow = memo(function ScreenRow({ screen, index, last, onSet, onMove }
       </td>
       <td>
         <span className="row">
-          {([["up", -1, ArrowUp, index === 0], ["down", 1, ArrowDown, last]] as const).map(([way, by, Arrow, end]) => (
-            <button key={way} type="button" className="quiet icon" aria-label={`Move ${name} ${way}`} title={`Move ${way}`} disabled={end} onClick={() => onMove(index, by)}>
-              <Arrow aria-hidden="true" className="inline-icon" />
-            </button>
-          ))}
+          <button type="button" className="quiet icon" aria-label={`Move ${name} up`} title="Move up" disabled={index === 0} onClick={() => onMove(index, -1)}>
+            <ArrowUp aria-hidden="true" className="inline-icon" />
+          </button>
+          <button type="button" className="quiet icon" aria-label={`Move ${name} down`} title="Move down" disabled={last} onClick={() => onMove(index, 1)}>
+            <ArrowDown aria-hidden="true" className="inline-icon" />
+          </button>
         </span>
       </td>
     </tr>
@@ -236,11 +235,11 @@ export function LearnSettings({ client, canManage }: { readonly client: ConsoleC
           <div className="row">
             <label>
               Days off a month that keep the streak
-              <input type="number" min={0} max={31} step={1} value={shown(draft.freezesPerMonth)} onChange={(e) => setDraft({ ...draft, freezesPerMonth: whole(e.target.value) })} />
+              <input type="number" min={0} max={31} step={1} value={Number.isNaN(draft.freezesPerMonth) ? "" : draft.freezesPerMonth} onChange={(e) => setDraft({ ...draft, freezesPerMonth: whole(e.target.value) })} />
             </label>
             <label>
               Public counts shown from
-              <input type="number" min={0} max={1000000} step={1} value={shown(draft.socialProofFloor)} onChange={(e) => setDraft({ ...draft, socialProofFloor: whole(e.target.value) })} />
+              <input type="number" min={0} max={1000000} step={1} value={Number.isNaN(draft.socialProofFloor) ? "" : draft.socialProofFloor} onChange={(e) => setDraft({ ...draft, socialProofFloor: whole(e.target.value) })} />
             </label>
           </div>
           <div className="row">
@@ -252,7 +251,7 @@ export function LearnSettings({ client, canManage }: { readonly client: ConsoleC
                   min={0}
                   max={100000}
                   step={1}
-                  value={shown(draft.coins[key])}
+                  value={Number.isNaN(draft.coins[key]) ? "" : draft.coins[key]}
                   onChange={(e) => setDraft({ ...draft, coins: { ...draft.coins, [key]: whole(e.target.value) } })}
                 />
               </label>
