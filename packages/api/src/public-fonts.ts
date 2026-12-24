@@ -50,9 +50,10 @@ export function publicFont(file: string): Buffer | null {
 }
 
 /**
- * What stands in while a font loads: the phone's or computer's own, scaled so that a line takes the room it will take in
- * ours and nothing moves when ours arrives. Each number is our face's width over the other's for the pages' own words
- * at that weight, then moved by under one and a half percent to where the landing page's lines break alike at the most
+ * What stands in when a font is not there in time: the phone's or computer's own, scaled so that a line takes the room it
+ * takes in ours. The faces are `font-display: optional`: a view keeps what it was first drawn in, so nothing ever moves
+ * (scaling alone cannot promise that: machines round glyphs differently), and the next page has ours from the cache.
+ * Each number is our face's width over the other's for the pages' own words at that weight, then moved by under one and a half percent to where the landing page's lines break alike at the most
  * widths. learn-public.spec.ts (e2e) measures both against the real files in Chromium, so a wrong one is not missed.
  * Arial and Liberation Sans share their widths; Roboto is what a phone with Android has.
  */
@@ -64,7 +65,7 @@ export const STAND_INS = [
 
 const percent = (n: number) => `${Math.round(n * 10) / 10}%`;
 export const FONT_CSS: string = [
-  ...PUBLIC_FACES.map((f) => `@font-face{font-family:"${f.family}";font-style:normal;font-display:swap;font-weight:${f.weight};src:url("${address(f.name)}") format("woff2");unicode-range:${f.range}}`),
+  ...PUBLIC_FACES.map((f) => `@font-face{font-family:"${f.family}";font-style:normal;font-display:optional;font-weight:${f.weight};src:url("${address(f.name)}") format("woff2");unicode-range:${f.range}}`),
   ...STAND_INS.flatMap((s) =>
     ([400, 700] as const).flatMap((w) =>
       s.local[w].length === 0

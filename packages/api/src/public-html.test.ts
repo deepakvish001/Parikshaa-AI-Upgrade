@@ -198,7 +198,9 @@ describe("the typefaces", () => {
       expect(learn).toContain(`unicode-range: ${face.range};`);
     }
     const css = PUBLIC_CSS;
-    expect(css.match(/font-display:swap/g)).toHaveLength(PUBLIC_FACES.length);
+    // Never swapped in once the page is drawn: no line can break anew, whatever the machine.
+    expect(css.match(/font-display:optional/g)).toHaveLength(PUBLIC_FACES.length);
+    expect(css).not.toContain("font-display:swap");
     expect(css.match(/size-adjust:/g)!.length).toBeGreaterThan(3);
     expect(css).not.toMatch(/url\("(?!\/site\/-\/fonts\/)/);
     for (const [, file] of css.matchAll(/\/site\/-\/fonts\/([\w.-]+)/g)) expect(publicFont(file!)).not.toBeNull();

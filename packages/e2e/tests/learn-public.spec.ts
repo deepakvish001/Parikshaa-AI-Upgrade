@@ -7,7 +7,7 @@ import { expect, test, type APIRequestContext, type Browser, type Page } from "@
 import { hashPassword } from "@parikshaa/api/passwords";
 import { appUrl, seedPrepOrganisation } from "../src/database.js";
 import { hallStories } from "../src/hall-stories.js";
-import { consoleSignIn, turnOnTwoStep } from "./support.js";
+import { consoleSignIn, inPlex, turnOnTwoStep, visitAgain } from "./support.js";
 
 /**
  * Lane H end to end on a real Postgres: with every switch off nothing opens; an owner writes and publishes the landing
@@ -281,7 +281,8 @@ async function standIns(browser: Browser, at: string): Promise<void> {
   const baseURL = test.info().project.use.baseURL!;
   const context = await browser.newContext({ baseURL, reducedMotion: "reduce" });
   const page = await context.newPage();
-  await page.goto(at);
+  // In our own face, which is what the stand-in is held to.
+  await visitAgain(page, at);
   const css = await page.evaluate(() => document.querySelector("style")!.textContent);
   const said = (local: string) => Number(new RegExp(`src:local\\("${local}"\\)[^}]*size-adjust:([\\d.]+)%`).exec(css)?.[1]);
   const words = await page.evaluate(() => {
@@ -343,11 +344,11 @@ async function standIns(browser: Browser, at: string): Promise<void> {
   await context.close();
 }
 
-/** The starter landing page's finish: Learn's own fonts, nothing that moves as they come, and room for wider ones. */
+/** The starter landing page's finish: Learn's own fonts, nothing that moves when they are late, and room for wider ones. */
 async function finish(browser: Browser, at: string): Promise<void> {
   const baseURL = test.info().project.use.baseURL!;
-  // The fonts take a second and a half: the words are there first, and nothing shifts when ours replace the stand-in.
-  for (const width of [320, 390, 768, 1440]) {
+  // The fonts take a second and a half: the words are there first, in the stand-in, and stay in it, so no line breaks anew.
+  for (const width of [320, 356, 368, 390, 446, 768, 900, 1440]) {
     const context = await browser.newContext({ baseURL, viewport: { width, height: 900 } });
     const page = await context.newPage();
     await page.route("**/site/-/fonts/**", async (route) => {
@@ -365,7 +366,10 @@ async function finish(browser: Browser, at: string): Promise<void> {
       }).observe({ type: "largest-contentful-paint", buffered: true });
     });
     await page.goto(at);
-    await expect.poll(() => page.evaluate(() => document.fonts.check('700 40px "IBM Plex Sans"') && document.fonts.check('14px "JetBrains Mono"'))).toBe(true);
+    // Both files are here now, and too late for this view.
+    await expect.poll(() => page.evaluate(() => ["plex-sans.", "jetbrains-mono."].every((f) => performance.getEntriesByType("resource").some((r) => r.name.includes(f) && (r as PerformanceResourceTiming).responseEnd > 0)))).toBe(true);
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    expect(await inPlex(page), `${width}: the stand-in stays`).toBe(false);
     // The dry run plays once and rests on its last step, with its result.
     await expect(page.getByText("Sample passed")).toBeVisible();
     await expect(page.getByText("Prints 48", { exact: true })).toBeVisible();
@@ -375,6 +379,11 @@ async function finish(browser: Browser, at: string): Promise<void> {
     expect(seen.largest - seen.first, `${width}: the largest text is in the first paint`).toBeLessThan(50);
     await context.close();
   }
+  // The next visit has them from the cache.
+  const again = await browser.newContext({ baseURL });
+  const second = await again.newPage();
+  await visitAgain(second, at);
+  await again.close();
   // What the program prints is not there before the line that prints it: the dry run held at two of its steps, then let go.
   const run = await browser.newContext({ baseURL });
   const held = await run.newPage();
