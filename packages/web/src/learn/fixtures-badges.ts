@@ -1,5 +1,5 @@
 import type { Handler } from "./fake-api.tsx";
-import type { AchievementsView, LearnerBadge, RewardMilestone, RewardsView, StreakPanel, WhatsNewWindow } from "./api-badges.ts";
+import type { AchievementsView, LearnerBadge, RewardMilestone, RewardsView, StreakPanel, WhatsNewWindow, NearestBadge } from "./api-badges.ts";
 
 /** Lane A's answers in the tests' fake API (docs/learn/launch/tp-all/SEAM.md): `"GET /practice/demo/…"`. fake-api.tsx spreads them in. */
 export const STREAK: StreakPanel = {
@@ -60,6 +60,7 @@ export const REWARDS: RewardsView = {
     milestone({ id: "streak-45", days: 45, coins: 250, badge: { title: "Steady hand", art: "anchor", tone: "coin" } }),
   ],
 };
+export const NEAREST: NearestBadge = { id: "fifteen-down", title: "Fifteen down", line: "Solve 15 problems", art: "tick", tone: "pen", have: 9, need: 15, unit: "problems" };
 export const WHATS_NEW: WhatsNewWindow = {
   id: "w-1",
   slides: [
@@ -73,7 +74,7 @@ export const BADGES_ROUTES: Readonly<Record<string, Handler>> = {
   "GET /practice/demo/streak": () => ({ body: STREAK }),
   "POST /practice/demo/streak/freeze": () => ({ body: { day: "2026-10-08", freezesLeft: 1, moved: 0 } }),
   "GET /practice/demo/achievements": () => ({ body: ACHIEVEMENTS }),
-  "GET /practice/demo/achievements/next": () => ({ body: { badge: { id: "fifteen-down", title: "Fifteen down", line: "Solve 15 problems", art: "tick", tone: "pen", have: 9, need: 15, unit: "problems" } } }),
+  "GET /practice/demo/achievements/next": () => ({ body: { badge: NEAREST } }),
   "POST /practice/demo/achievements/seen": () => ({ status: 204, body: null }),
   "GET /practice/demo/rewards": () => ({ body: REWARDS }),
   "GET /practice/demo/whats-new": () => ({ body: { window: null } }),

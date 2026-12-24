@@ -11,7 +11,7 @@ import { consoleSignIn, turnOnTwoStep } from "../tests/support.js";
  */
 /** The component tests' answers. Loaded by name: the web's sources are another TypeScript project (JSX), not this one's to check. */
 const FIXTURES: string = "../../web/src/learn/fixtures-badges.js";
-let fixtures: Readonly<Record<"STREAK" | "ACHIEVEMENTS" | "REWARDS" | "WHATS_NEW", unknown>>;
+let fixtures: Readonly<Record<"STREAK" | "ACHIEVEMENTS" | "REWARDS" | "NEAREST" | "WHATS_NEW", unknown>>;
 let site = "";
 let token = "";
 let owner = { email: "", password: "", code: "" };
@@ -37,6 +37,9 @@ test.beforeAll(async ({ request }) => {
       data: { config: { ...config, screens: config.screens.map((s) => (s.id === "achievements" ? { ...s, state: "on" } : s)), features: { ...config.features, streakPanel: true, rewards: true, whatsNew: true } }, version },
     }),
   );
+  for (const [title, priceCoins, translations] of [["Sticker", 100, { "hi-Latn": { title: "Sticker", line: "Laptop ke liye" } }], ["A long poster for the wall", 900, undefined]] as const) {
+    await json(request.post("/api/practice-admin/store/items", { headers, data: { title, kind: "digital", priceCoins, ...(translations === undefined ? {} : { translations }) } }));
+  }
   token = String((await json(request.post(`/api/practice/${site}/signup`, { data: { name: "Asha Verma", email: "asha@students.achievements-visual.test", password: "a learner's password, long enough" } })))["token"]);
 });
 
@@ -46,7 +49,7 @@ async function open(page: Page, path: string, theme: "dark" | "light", window = 
     localStorage.setItem(key!, value!);
     localStorage.setItem("parikshaa.learn.theme", t!);
   }, [`parikshaa.practice.${site}.session`, token, theme]);
-  for (const [route, json] of [["streak", fixtures.STREAK], ["achievements", fixtures.ACHIEVEMENTS], ["rewards", fixtures.REWARDS], ["whats-new", { window: window ? fixtures.WHATS_NEW : null }]] as const) {
+  for (const [route, json] of [["streak", fixtures.STREAK], ["achievements", fixtures.ACHIEVEMENTS], ["achievements/next", { badge: fixtures.NEAREST }], ["rewards", fixtures.REWARDS], ["whats-new", { window: window ? fixtures.WHATS_NEW : null }]] as const) {
     await page.route(new RegExp(`/api/practice/${site}/${route}(\\?.*)?$`), (r) => r.fulfill({ json }));
   }
   await page.goto(`/practice/${site}/${path}?learn_v2=1`);
@@ -68,6 +71,13 @@ for (const [width, height] of [[1440, 1000], [390, 844]] as const) {
       await expect(page).toHaveScreenshot(`learn-rewards-${width}-${theme}.png`, { fullPage: true });
     });
   }
+  test(`home's next goals at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page, "", "dark");
+    const card = page.getByRole("region", { name: "Next goals" });
+    await expect(card.getByText("9 of 15 problems")).toBeVisible();
+    await expect(card).toHaveScreenshot(`learn-next-goals-${width}.png`);
+  });
   test(`the What's new window at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await open(page, "achievements", "dark", true);
@@ -95,4 +105,8 @@ test("the console's badges, a badge's editor and milestones", async ({ page }) =
   await rewards.getByRole("tab", { name: "Milestones" }).click();
   await expect(rewards.getByText("300 days", { exact: true })).toBeVisible();
   await expect(rewards).toHaveScreenshot("console-milestones-1440.png");
+  await page.getByRole("tab", { name: "Coin store", exact: true }).click();
+  const store = page.getByRole("region", { name: "Coin store" });
+  await expect(store.getByRole("form", { name: "New item" })).toBeVisible();
+  await expect(store).toHaveScreenshot("console-coin-store-1440.png");
 });
