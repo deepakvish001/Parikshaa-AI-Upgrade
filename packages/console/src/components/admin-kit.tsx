@@ -1,10 +1,10 @@
 /**
  * The console's admin kit: the words every gated step shares, whatever it
  * gates (TUF-PARITY-PLAN §3 Step 2). For now it holds only what content-kit.tsx
- * had (its NEEDS and the reasons beside it); ContestKit.tsx keeps its own copy
- * of NEEDS, TWO_STEP and Gate until the first test contest passes (the contest
- * freeze), and moves here after. No CSS and no React here, so any chunk may
- * import it without growing.
+ * had (its NEEDS and the reasons beside it); ContestKit.tsx takes its words from
+ * here too (TP6) and adds a contest's own roles. Each kit draws its own Gate:
+ * they differ in their icons and names. No CSS and no React here, so any chunk
+ * may import it without growing.
  */
 
 /**

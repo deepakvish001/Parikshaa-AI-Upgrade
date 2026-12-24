@@ -60,7 +60,7 @@ export const LANE_TABS = {
   support: { needs: "support", built: false },
   "help-pages": { needs: "support", built: false },
   // ---- Lane F ----
-  "contest-rating": { needs: "content", built: false },
+  "contest-rating": { needs: "content", built: true },
   // ---- Lane G ----
   "aptitude-sets": { needs: "content", built: false },
   // ---- Lane H ----

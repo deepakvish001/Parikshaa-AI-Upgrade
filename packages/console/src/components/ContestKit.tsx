@@ -4,6 +4,7 @@ import { Dialog } from "@parikshaa/brand/ui";
 import { ConsoleError, type ConsoleClient, type WhoAmI } from "../api.ts";
 import type { ContestGroup, Contest, ContestState, ProctoringPreset } from "../contest-api.ts";
 import type { ExamProblem, ProctoringPolicy } from "@parikshaa/core/browser";
+import { CONFIRMED_EMAIL, NEEDS as ADMIN_NEEDS, TWO_STEP, waitsOnTwoStep, type Allowed } from "./admin-kit.tsx";
 import { Banner } from "./kit.tsx";
 
 /**
@@ -183,8 +184,8 @@ export type ReviewTab = "similarity" | "integrity" | "identities" | "appeals";
 
 // --- who may do what (CONTEST.md §5.1) -------------------------------------------------------------------------------
 
-/** A step this account may take now; or once its address is confirmed; or once it uses two-step sign-in; or never. */
-export type Allowed = "yes" | "email" | "two-step" | "sign-in-again" | "no";
+// The admin kit's own words (admin-kit.tsx), said again here so the contest pages' imports keep working.
+export { TWO_STEP, waitsOnTwoStep, type Allowed };
 
 export const allowedOf = (me: WhoAmI | undefined, permission: string): Allowed => {
   if (me === undefined) return "no";
@@ -243,17 +244,14 @@ export function canOf(me: WhoAmI | undefined): ContestCan {
   };
 }
 
-export const waitsOnTwoStep = (a: Allowed) => a === "two-step" || a === "sign-in-again";
 /** The role that may, named when a step is not this role's (two at most, DESIGN-SYSTEM §1). */
 export const NEEDS = {
-  edit: "Content editor or Owner",
-  publish: "Content reviewer or Owner",
+  ...ADMIN_NEEDS,
   decide: "Reviewer or Owner",
   export: "Content reviewer, Reviewer or Owner",
   evidence: "Reviewer or Owner",
   identity: "Reviewer or Owner",
 } as const;
-export const TWO_STEP = "Needs two-step sign-in";
 
 /**
  * Whether this account records if a candidate's identity photos match their account (§2.4). Results wait on these
@@ -268,7 +266,7 @@ export function identityDecider(can: ContestCan): Allowed {
 export function IdentityWho({ can }: { readonly can: ContestCan }) {
   const may = identityDecider(can);
   if (may === "yes") return null;
-  const why = waitsOnTwoStep(may) ? TWO_STEP : may === "email" ? "Needs a confirmed email address" : `Needs: ${NEEDS.identity}`;
+  const why = waitsOnTwoStep(may) ? TWO_STEP : may === "email" ? CONFIRMED_EMAIL : `Needs: ${NEEDS.identity}`;
   return (
     <p className="notice small ct-identity-who">
       Recording whether the photos match: {why}.{may === "no" ? " Anyone who can open this may look." : ""}
@@ -289,7 +287,7 @@ export function Gate({ allowed, needs, children, className, type = "button", ...
       </button>
     );
   }
-  const why = waitsOnTwoStep(allowed) ? TWO_STEP : allowed === "email" ? "Needs a confirmed email address" : `Needs: ${needs}`;
+  const why = waitsOnTwoStep(allowed) ? TWO_STEP : allowed === "email" ? CONFIRMED_EMAIL : `Needs: ${needs}`;
   const title =
     allowed === "two-step"
       ? `${TWO_STEP}: turn it on in Account settings`

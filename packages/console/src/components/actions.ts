@@ -169,6 +169,11 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   // ---- Lane D ----
   // ---- Lane E ----
   // ---- Lane F ----
+  "contest.learn_settings_saved": "changed how contests show and rate in Learn",
+  "contest.problems_released": "released a past contest's problems and editorials",
+  "contest.runs_changed": "opened or closed practising a past contest",
+  "contest.rated": "rated a contest",
+  "contest.rating_undone": "took a contest's rating back",
   // ---- Lane G ----
   // ---- Lane H ----
   // ---- end lanes ----
