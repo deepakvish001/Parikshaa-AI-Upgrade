@@ -143,7 +143,8 @@ const W = {
   whoRows: [
     ["Your notes and lists", "Only you"],
     ["Your email and progress", "You, and this site's team"],
-    ["Your name with your rank", "Anyone who opens a contest's standings or the practice site's leaderboard"],
+    ["The name you give for a contest", "Anyone who opens that contest's standings"],
+    ["Your username", "Others see it on what you post only while your profile is public; until then it says Learner"],
     ["Code you submit", "You, and this site's team; other learners only when you list a solution yourself"],
     ["Reports you send us", "You, and this site's team"],
   ],

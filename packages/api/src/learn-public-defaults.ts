@@ -97,8 +97,8 @@ export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
           item("Do I need to know programming first?", "No. The first chapters start at printing a line and explain each word. If you know the basics, start at a later chapter."),
           item("Which language should I pick?", "The courses teach C++ and Java. Pick the one your college uses, or either one if you are free to choose: the ideas are the same in both."),
           item("Do I have to install anything?", "No. You write, run and submit code in the browser."),
-          item("What do others see of me?", "Your notes are yours alone, and other learners see your code only if you share it. Your name and how many problems you have solved can appear on the leaderboard, which is open to everyone, and a comment shows your name."),
-          item("What do other people see in a contest?", "The standings show your name, or the one you chose when you registered, and your score.", { to: "contests" }),
+          item("What do others see of me?", "Your notes are yours alone, and other learners see your code only if you share it. You are not on the leaderboard unless you join it, under a name you choose for it. A comment says “Learner”, or your username if you made your profile public."),
+          item("What do other people see in a contest?", "A contest you register for shows the name you give when you register, with your score. A practice contest shows your username if your profile is public, and “Learner” if it is not.", { to: "contests" }),
         ],
       }),
       section("cta", "Write your first program today", {

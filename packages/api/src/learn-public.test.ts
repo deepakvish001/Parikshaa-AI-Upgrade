@@ -35,11 +35,11 @@ describe("the outside pages' rules (core learn-public.ts)", () => {
 
   it("tells learners in the first words what of theirs is seen, kept and sent", () => {
     const words = (id: "landing" | "terms" | "privacy") => JSON.stringify(DEFAULT_PAGES[id]);
-    expect(words("landing")).toContain("can appear on the leaderboard, which is open to everyone, and a comment shows your name");
+    expect(words("landing")).toContain("You are not on the leaderboard unless you join it, under a name you choose for it.");
     // No guardian's link goes to a phone (contest.ts #sendGuardianLink).
     expect(words("terms")).toContain("a link sent to their email.");
     expect(words("terms")).not.toContain("email or phone");
-    for (const told of ["year of birth", "guardian's name and their email address or phone number", "postal address", "username and a short text", "comments you write", "like or dislike", "Sahayak", "microphone", "No sound is recorded or sent", "leaderboard", "push service", "[to fill: the company that sends text or WhatsApp messages", '\\"Deleted account\\"', "cohort, attendance or lab list"]) {
+    for (const told of ["year of birth", "guardian's name and their email address or phone number", "postal address", "a username, a short text", "A comment you write", "like or dislike", "Sahayak", "microphone", "No sound is recorded or sent", "leaderboard", "push service", "[to fill: the company that sends text or WhatsApp messages", "The text of the comments you wrote is deleted", "cohort, attendance or lab list", "sign-in history", "code editor and save", "badges and rewards", "claim a reward", "report a problem", "only if you join it", "stays closed", "download a copy"]) {
       expect(words("privacy"), told).toContain(told);
     }
   });
