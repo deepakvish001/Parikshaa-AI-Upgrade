@@ -6,7 +6,7 @@ import type { PlanDraft, PlanField, PlanNote, PlannerSetup, PlanPicks, PlanUnder
 import { PlannerApi, usePlannerDraft, usePlannerSetup, type DraftState } from "./api-planner.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, useDebounced, useLearnData, useLearnQuery, useOnline, waitingForNetwork } from "./data.tsx";
-import { icon, Sparkles } from "./icons.tsx";
+import { icon, Sparkles, Target } from "./icons.tsx";
 import { MinutesPick } from "./planner-fields.tsx";
 import { Close, daysFrom, duration, fullDay, plural, plusDays, saidBy, shortDay, today, useRefresh } from "./planner-parts.tsx";
 import { useTextLang } from "./text-lang.ts";
@@ -22,6 +22,13 @@ import "./planner-ask.css";
  */
 
 const ArrowUp = icon("arrow-up", <path d="M12 19V5m-7 7 7-7 7 7" />);
+const Day = icon("day", <path d="M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />);
+const Hours = icon("hours", <path d="M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />);
+const Again = icon("again", <path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3" />);
+const Down = icon("down", <path d="m6 9 6 6 6-6" />);
+const CHIP_ICON = { goal: Target, date: Day, time: Hours, days: Again } as const;
+/** What a chip shows on its button while nothing is chosen; its whole name is its label. */
+const CHIP_WORD = { goal: "Goal", date: "Date", time: "Time", days: "Days" } as const;
 const DAYS = [
   [1, "Mon", "Monday"],
   [2, "Tue", "Tuesday"],
@@ -247,11 +254,16 @@ function Write({
             />
             <div className="pa-foot">
               <div className="pa-chips" role="group" aria-label="Choose instead of writing">
-                {chips.map((c) => (
-                  <button key={c.id} type="button" id={`${id}-${c.id}`} className={c.value === null ? "pa-chip" : "pa-chip pa-on"} aria-haspopup="dialog" aria-expanded={open === c.id} {...(c.value === null ? {} : { "aria-label": `${c.label}: ${c.value}` })} onClick={() => setOpen(open === c.id ? null : c.id)}>
-                    {c.value ?? c.label}
-                  </button>
-                ))}
+                {chips.map((c) => {
+                  const Mark = CHIP_ICON[c.id];
+                  return (
+                    <button key={c.id} type="button" id={`${id}-${c.id}`} className={c.value === null ? "pa-chip" : "pa-chip pa-on"} aria-haspopup="dialog" aria-expanded={open === c.id} aria-label={c.value === null ? c.label : `${c.label}: ${c.value}`} onClick={() => setOpen(open === c.id ? null : c.id)}>
+                      <Mark aria-hidden="true" />
+                      {c.value ?? CHIP_WORD[c.id]}
+                      <Down className="pa-down" aria-hidden="true" />
+                    </button>
+                  );
+                })}
               </div>
               <button type="submit" className="pa-send" aria-label={busy ? "Reading what you wrote" : "Send"} disabled={busy}>
                 <ArrowUp aria-hidden="true" />
