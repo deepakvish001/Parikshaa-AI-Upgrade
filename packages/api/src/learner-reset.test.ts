@@ -6,6 +6,7 @@ import { DEFAULT_LEARN_CONFIG, type OrgId } from "@parikshaa/core";
 import { IdentityStore, InvitationStore, LearnerResetStore, LedgerStore, OutboxStore, pgliteExecutor } from "@parikshaa/store";
 import { DeliveryWorker, OutboxLog, type EmailMessage, type Mailer } from "./delivery.js";
 import type { LearnLanes } from "./learn-lanes.js";
+import { LearnerReset } from "./learner-reset.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /** A practice learner's forgotten password (learner-reset.ts, migration 0113), as `parikshaa_app`, on a clock of its own. */
@@ -151,17 +152,21 @@ describe("a learner's forgotten password", () => {
 
   it("a mailbox is not filled by asking all day, nor its learner shut out by it", async () => {
     await signUp();
+    // Below the routes, whose own limit is one server's memory and runs on the wall's clock.
+    const reset = new LearnerReset({ sql: pgliteExecutor(db), practice: { siteFor: async () => null, sessionFor: () => Promise.reject(new Error("not here")) }, settings: async () => DEFAULT_LEARN_CONFIG, publicUrl: "https://exam.test", mailer: mail, now: () => clock, pause: async () => undefined });
+    const site = { orgId: "org-a" } as Parameters<LearnerReset["request"]>[0];
     const sent: number[] = [];
-    for (let minute = 0; minute < 24 * 60; minute += 21) {
+    for (let minute = 0; minute < 24 * 60; minute += 20) {
       const before = mails().length;
-      expect((await ask(ASHA, `10.4.${minute / 21}.1`)).statusCode).toBe(202);
+      await reset.request(site, ASHA);
       await worker.tick();
       if (mails().length > before) sent.push(minute);
-      clock += 21 * MIN;
+      clock += 20 * MIN;
     }
-    expect(sent).toEqual([0, 21, 42, 63, 84, 105, 294, 483, 672, 861, 1050, 1239, 1428]);
+    expect(sent).toEqual([0, 20, 40, 60, 80, 100, 280, 460, 640, 820, 1000, 1180, 1360]);
+    clock = Date.parse("2026-11-04T06:30:00Z") + 1410 * MIN;
     // An ask that is not mailed ends nothing: the newest link works for its hour.
-    expect((await ask()).statusCode).toBe(202);
+    await reset.request(site, ASHA);
     await worker.tick();
     expect(mails()).toHaveLength(sent.length);
     expect((await use(tokenIn(mails().at(-1)!))).statusCode).toBe(200);
