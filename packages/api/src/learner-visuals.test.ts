@@ -195,8 +195,9 @@ describe("a problem's dry runs, behind its editorial's lock", () => {
     // Solved, but opened from the running contest: shut, as its editorial is.
     expect((await json(`${L}/problems/which-is-fifo?contest=${running}`, asha)).visuals).toEqual([]);
     expect((await doc("which-is-fifo", "walk", asha, `?contest=${running}`)).statusCode).toBe(403);
-    // Outside the contest, the solve opens it.
-    expect((await doc("which-is-fifo", "walk", asha)).statusCode).toBe(200);
+    // Nor from the problem's own page: the contest shuts its editorial whichever page it is opened from (practice.ts `contestLocked`).
+    expect((await json(`${L}/problems/which-is-fifo`, asha)).visuals).toEqual([]);
+    expect((await doc("which-is-fifo", "walk", asha)).statusCode).toBe(403);
 
     // Contest-only: unpublished, so reached only through its contest.
     expect((await doc("contest-only-fifo", "walk", asha)).statusCode).toBe(404);
