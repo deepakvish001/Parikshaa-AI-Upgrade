@@ -49,12 +49,13 @@ export async function tellLearners(tx: SqlExecutor, orgId: OrgId, learnerIds: re
   );
   if (told.length === 0) return;
   const window = Math.floor(at.getTime() / NOTICE_WINDOW_MS) + 1;
-  // One item for a learner and a window: its fixed id folds the rest of the window into it.
+  // One item for a learner and a window: its fixed id folds the rest of the window into it. Written in one order, or two
+  // answers to the same people at once could wait for each other.
   await tx.query(
     `INSERT INTO outbox (id, org_id, kind, subject, purpose, send_after)
      SELECT 'learn_notice:' || $1 || ':' || t.id || ':' || $3::text, $1, 'learner_email', jsonb_build_object('learnerId', t.id), 'learn_notice', $4::timestamptz FROM unnest($2::text[]) AS t (id)
      ON CONFLICT (id) DO NOTHING`,
-    [orgId, told.map((r) => r.learner_id), String(window), new Date(window * NOTICE_WINDOW_MS + WAIT_MS).toISOString()],
+    [orgId, told.map((r) => r.learner_id).sort(), String(window), new Date(window * NOTICE_WINDOW_MS + WAIT_MS).toISOString()],
   );
 }
 
