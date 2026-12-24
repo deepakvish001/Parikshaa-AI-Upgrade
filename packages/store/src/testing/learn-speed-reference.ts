@@ -71,12 +71,13 @@ export const reference = {
                 (SELECT count(*)::int FROM prep_lessons WHERE org_id = $1 AND published) AS lessons`,
     params: [org],
   }),
-  /** LearnCountsStore.topicCounts */
+  /** LearnCountsStore.topicCounts, by its rule since 24 Dec 2026: code problems, quiz questions only where there is nothing else. */
   topicCounts: (org: string, since: Date): ReferenceQuery => ({
     text: `WITH tagged AS (
            SELECT DISTINCT p.id, trim(both '-' from regexp_replace(lower(trim(t.tag)), '[^a-z0-9]+', '-', 'g')) AS tag
              FROM practice_problems p CROSS JOIN LATERAL unnest(p.tags) AS t(tag)
             WHERE p.org_id = $1 AND p.published
+              AND (p.question->>'kind' = 'code' OR NOT EXISTS (SELECT 1 FROM practice_problems c WHERE c.org_id = $1 AND c.published AND c.question->>'kind' = 'code'))
          ), solved AS (
            SELECT problem_id, count(DISTINCT learner_id)::int AS n
              FROM practice_submissions
