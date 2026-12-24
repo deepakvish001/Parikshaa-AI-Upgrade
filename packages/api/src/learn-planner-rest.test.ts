@@ -199,14 +199,15 @@ describe("the target companies' problems", () => {
     await db.exec(`SET ROLE parikshaa_app`);
 
     const review = await ok("POST", asha, `${S}/planner/review`, { draft: DRAFT, tree: true });
-    const found = [code[0]!, code[4]!, code[1]!, code[2]!];
+    const found = [code[4]!, code[1]!, code[2]!];
     expect(review.companies.map((c: { key: string; askedBy: string[] }) => [c.key, c.askedBy])).toEqual([
-      [`problem:${code[0]!.slug}`, ["Acme"]],
       [`problem:${code[4]!.slug}`, ["Beta"]],
       [`problem:${code[1]!.slug}`, ["Acme"]],
       [`problem:${code[2]!.slug}`, ["Acme", "Beta"]],
+      // In the plan by itself, so last, and never a second time.
+      [`problem:${code[0]!.slug}`, ["Acme"]],
     ]);
-    expect(review.estimate.companies).toEqual(found.slice(1).map((p) => `problem:${p.slug}`));
+    expect(review.estimate.companies).toEqual(found.map((p) => `problem:${p.slug}`));
     expect(review.estimate).toMatchObject({ fits: true, tasks: 11 });
 
     const plan = await makePlan(asha);

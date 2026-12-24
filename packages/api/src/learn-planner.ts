@@ -422,9 +422,13 @@ export class LearnPlanner implements LaneService {
     const reading = withTree ? textLang : undefined;
     const [subjects, companies] = await Promise.all([this.#subjects(site, learner, draft, reading), this.#companies(site, learner, config, reading)]);
     const codeLang = draft.codeLang ?? config.codeLangs[0]!;
+    // Those the subjects do not have come first: a company asks mostly what the sheet has already.
+    const has = new Set(subjects.flatMap((s) => s.work.map((w) => w.key)));
+    const offered = companies.filter((w) => inCode(w.languages, codeLang));
+    const listed = [...offered.filter((w) => !has.has(w.key)), ...offered.filter((w) => has.has(w.key))];
     return {
       subjects: withTree ? subjects.map((s) => s.view) : null,
-      companies: withTree ? companies.filter((w) => inCode(w.languages, codeLang)).slice(0, COMPANY_LISTED).map(({ key, title, kind, minutes, difficulty, askedBy }) => ({ key, title, kind, minutes, difficulty, askedBy })) : null,
+      companies: withTree ? listed.slice(0, COMPANY_LISTED).map(({ key, title, kind, minutes, difficulty, askedBy }) => ({ key, title, kind, minutes, difficulty, askedBy })) : null,
       estimate: this.#planOf(draft, config, subjects, companies).estimate,
     };
   }
