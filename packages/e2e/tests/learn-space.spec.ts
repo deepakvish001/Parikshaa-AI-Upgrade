@@ -48,6 +48,8 @@ test("lists, a company, a write-up and the profile on a laptop", async ({ page, 
   await expect(page.getByRole("heading", { level: 1, name: "Infosys round" })).toBeVisible();
   await page.getByRole("button", { name: "Add problems" }).click();
   await page.getByRole("dialog").getByRole("searchbox").fill(code.title);
+  // The list narrows a moment after the last key: pressed before that, a row moves away from under the press.
+  await expect(page.getByRole("dialog").getByRole("list", { name: "Problems found" }).getByRole("listitem")).toHaveCount(1);
   await page.getByRole("dialog").getByRole("button", { name: `Add ${code.title}` }).click();
   await expect(page.getByRole("dialog").getByText("In the list")).toBeVisible();
   await clean(page);

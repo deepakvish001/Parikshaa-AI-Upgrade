@@ -41,6 +41,8 @@ async function pairPhone(phone: Page, laptop: Page): Promise<void> {
   // Photos only after the laptop's yes (§6.6, §13.8): the laptop is asked first.
   await expect(laptop.getByText(/A phone joined: .*Is this yours\?/)).toBeVisible({ timeout: 15_000 });
   await laptop.getByRole("button", { name: "Yes, it is mine" }).click();
+  // Kept by the server, not only pressed: until then a photo is refused (409 eye_pending) and the phone asks for it again.
+  await expect(laptop.getByText(/A phone joined: .*Is this yours\?/)).toBeHidden({ timeout: 15_000 });
   for (let n = 1; n <= 4; n++) {
     await phone.getByRole("button", { name: `Take photo ${n} of 4` }).click();
     if (n < 4) await expect(phone.getByRole("button", { name: `Take photo ${n + 1} of 4` })).toBeVisible({ timeout: 15_000 });
