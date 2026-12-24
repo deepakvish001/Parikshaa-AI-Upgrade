@@ -1868,6 +1868,9 @@ describe("results and exports", () => {
     expect(chart).toHaveTextContent("Qualifies at 50%");
     // The band the mark falls in is kept, even if no one scored in it.
     expect(within(chart).getByLabelText("50–60%: 0")).toBeInTheDocument();
+    // Placed against every band, not the part in view: the line and the bands share the box that scrolls as one.
+    expect(chart.querySelector(".cutoff-line")!.parentElement).toBe(chart.querySelector("ol")!.parentElement);
+    expect(chart.querySelector(".histogram-plot > .histogram-bands > .cutoff-line")).not.toBeNull();
   });
 
   it("keeps the follow-up figures apart, as evidence about no one in particular", async () => {
