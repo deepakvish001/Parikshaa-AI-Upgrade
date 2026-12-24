@@ -509,7 +509,9 @@ Three checks in CI keep the detail from drifting:
 - **Lighthouse** (`packages/e2e/perf`): its mobile run — a mid-range phone
   on slow 4G — on the candidate's access page and the console's sign-in.
   Performance must stay at 85 or above, accessibility at 100, best practices
-  at 95.
+  at 95. Learn's front page, courses, a lesson, the plans and Aaj signed in
+  (`learn.perf.ts`) hold the same but for performance, whose floor is 45:
+  they score 50 to 60 today.
 - **Bundle budget** (`bundle-budget.json`, `npm run budget`): every built
   JavaScript and CSS file against a gzipped cap; a file with no budget fails
   too. The candidate's entry is about 136 KB of script (with React 19) and

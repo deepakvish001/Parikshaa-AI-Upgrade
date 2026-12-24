@@ -16,11 +16,11 @@ export interface Floors {
 /**
  * Opens `path` as a first visit and holds each category to its floor; the numbers are printed. `storage` is what the
  * device has already (a session, Learn's switch), put there from an answer that runs no code of ours, so nothing of the
- * page is in the browser's cache.
+ * page is in the browser's cache. PERF_CHROME runs a Chromium already on the machine instead of Playwright's own.
  */
 export async function holds(name: string, path: string, floors: Floors, storage?: Readonly<Record<string, string>>): Promise<void> {
   const chrome = await chromeLauncher.launch({
-    chromePath: chromium.executablePath(),
+    chromePath: process.env["PERF_CHROME"] || chromium.executablePath(),
     chromeFlags: ["--headless=new", "--no-sandbox", "--disable-gpu"],
   });
   try {

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
+import { lazy, Suspense, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
 import { tried } from "../lazy-chunk.ts";
 import { Drawer } from "@parikshaa/brand/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -335,18 +335,18 @@ export function LessonReader({ slug }: { readonly slug: string }) {
 }
 
 /** The track this lesson is read in: the sheet's from the address, else (in launch mode) its course's (the launch track without one), else the plan's, else the site's only one. */
-function useTrackOf(course: CourseDef | null): string | null {
+function useTrackOf(course: CourseDef | null): { readonly slug: string | null; /** Not known yet. */ readonly looking: boolean } {
   const { launch = false } = useLearn();
   const { signedIn } = useLearnData();
   const [fromAddress] = useState(trackFromAddress);
   const plan = usePlan();
   // Every track of the site only where neither the address nor the launch shell says which.
   const tracks = useTracks(fromAddress === null && !launch);
-  if (fromAddress !== null) return fromAddress;
-  if (launch) return trackOf(course);
+  if (fromAddress !== null) return { slug: fromAddress, looking: false };
+  if (launch) return { slug: trackOf(course), looking: false };
   const planned = signedIn ? (plan.data?.track.slug ?? null) : null;
-  if (planned !== null) return planned;
-  return tracks.data?.length === 1 ? tracks.data[0]!.slug : null;
+  if (planned !== null) return { slug: planned, looking: false };
+  return { slug: tracks.data?.length === 1 ? tracks.data[0]!.slug : null, looking: tracks.isLoading || (signedIn && plan.isLoading) };
 }
 
 /**
@@ -406,7 +406,8 @@ const sameEntries = (a: readonly TocEntry[], b: readonly TocEntry[]): boolean =>
  */
 export function useSections(box: RefObject<HTMLElement | null>): readonly TocEntry[] {
   const [entries, setEntries] = useState<readonly TocEntry[]>([]);
-  useEffect(() => {
+  // Before the first paint: the bar they make stands over the text, and would push it down a moment later.
+  useLayoutEffect(() => {
     const root = box.current;
     if (root === null) return undefined;
     // The section heading that has the focus ("On this page" gave it), so that a text drawn again (Run's chunk
@@ -489,7 +490,7 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
   // Read in a course: its language only, and its own contents and neighbours.
   const [courseId] = useState(courseFromAddress);
   const course = useCourseDef(courseId) ?? null;
-  const trackSlug = useTrackOf(course);
+  const { slug: trackSlug, looking } = useTrackOf(course);
   const track = useTrack(trackSlug);
   const inCourse = course?.id ?? null;
   // Before and next, in the order the lesson is read in (sequence.ts: the course's, else the track's).
@@ -566,7 +567,8 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
         <div className="ll-main">
           {online ? null : <Offline />}
           <WorkTopSlot kind="lesson" slug={lesson.slug} />
-          <div className="ll-top">
+          {/* On a phone the row grows to two once the course is known: room kept for it, so the text does not move. */}
+          <div className={`ll-top${looking || track.isLoading ? " ll-top-wait" : ""}`}>
             {back === null ? null : (
               <ScreenLink to={back.to} className="ln-btn ln-btn-ghost ln-btn-sm">
                 <ArrowLeft aria-hidden="true" />
