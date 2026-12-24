@@ -381,6 +381,27 @@ describe("pricing", () => {
     expect(page.slice(page.indexOf("<body"))).not.toMatch(/GST|upgrade|<table|renew|before you pay/i);
   });
 
+  it("does not say that all is free while Plus is on with no plan listed, and previews staff's words with a note", async () => {
+    await turnOn(["pricing"]);
+    const preview = (kind: string) => ok("POST", editor, "/practice-admin/public/preview", { kind, draft: DEFAULT_PAGES[kind as "pricing"] });
+    const before = await preview("pricing");
+    expect(before.html).toContain("<h1>Choose a plan</h1>");
+    expect(before.html.slice(before.html.indexOf("<body"))).not.toContain("₹");
+    expect(before.note).toContain("No plan is on sale");
+    expect((await preview("blog")).note).toBeNull();
+    await ok("PUT", owner, "/practice-admin/plus", { plusEnabled: true });
+    clock += 60_000;
+    const page = (await html("/pricing")).payload;
+    expect(page).toContain("<h1>No plan is on sale now</h1>");
+    expect(page).not.toContain("Everything open here is free");
+    const plan = { title: "Plus, a month", kind: "plus", days: 30, credits: 0, pricePaise: 49_900 };
+    const { id } = await ok("POST", owner, "/practice-admin/plus/products", { ...plan, active: true });
+    expect(await preview("pricing")).toMatchObject({ html: expect.stringContaining("₹499"), note: null });
+    await ok("PUT", owner, `/practice-admin/plus/products/${id}`, { ...plan, active: false });
+    await ok("PUT", owner, "/practice-admin/plus", { plusEnabled: false });
+    clock += 60_000;
+  });
+
   it("serves nothing of the Hinglish a row from before still holds", async () => {
     // The page's own words are shown once something is on sale.
     await ok("PUT", owner, "/practice-admin/plus", { plusEnabled: true });
@@ -491,6 +512,11 @@ describe("referral", () => {
     const product = (await ok("POST", owner, "/practice-admin/plus/products", { title: "Plus, 6 months", kind: "plus", days: 180, credits: 0, pricePaise: 118_000, active: true })).id as string;
     expect(await ok("GET", null, `${S}/referral`)).toMatchObject({ code: null, link: null, example: { listPaise: 118_000, friendPaysPaise: 106_200, withoutGstPaise: 90_000, rewardPaise: 9_000 } });
     expect(await refused("POST", null, `${S}/referral`)).toEqual([401, "sign_in_required"]);
+    // Plus off with its plan still listed: nothing can be bought, so nothing is promised and no link is made.
+    await ok("PUT", owner, "/practice-admin/plus", { plusEnabled: false });
+    expect((await ok("GET", asha.token, `${S}/referral`)).example).toBeNull();
+    expect(await refused("POST", asha.token, `${S}/referral`)).toEqual([404, "not_found"]);
+    await ok("PUT", owner, "/practice-admin/plus", { plusEnabled: true });
     const [one, two] = await Promise.all([ok("POST", asha.token, `${S}/referral`), ok("POST", asha.token, `${S}/referral`)]);
     expect(one.code).toMatch(/^INV-[A-Z2-9]{8}$/);
     expect(two.code).toBe(one.code);

@@ -144,7 +144,7 @@ export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
       }),
       // Off until someone is there to ring back.
       section("callback", "Talk to us first", { on: false, body: t("Have a question before you decide? Leave your number and our team will ring you.") }),
-      section("cta", "Try a chapter before you pay", { body: t("Read one and solve its problems first. What you finish stays in your account if you take a plan later."), buttons: [button("Open the first chapter", "courses")] }),
+      section("cta", "Try a chapter before you pay", { body: t("Read one and solve its problems first. What you finish stays in your account if you take a plan later."), buttons: [button("Open the lessons", "courses")] }),
     ],
   },
   "hall-of-fame": {

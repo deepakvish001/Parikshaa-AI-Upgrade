@@ -260,6 +260,12 @@ export class LearnPublic implements LaneService {
     return index.sheets.slice(0, 12).map((s) => ({ title: s.title, subtitle: s.subtitle, href: learnHref(site.slug, `sheet/${s.slug}`), group: s.group }));
   }
 
+  /** Whether Plus is sold here at all, and the site's plans (a credits pack is no plan). They are on sale only while it is. */
+  async #sale(site: PracticeSite) {
+    const { enabled, products } = await this.base.plus.overview(site, null);
+    return { enabled, plans: products.filter((p) => p.kind !== "credits") };
+  }
+
   /** What learners agreed to show, without who they are to the site. */
   async #stories(site: PracticeSite): Promise<readonly (HallCard & { readonly id: string })[]> {
     return (await this.store.hall(site.orgId, true)).map((h) => ({ id: h.storyId, name: h.shownName, company: h.company, role: h.role, story: h.story }));
@@ -283,8 +289,8 @@ export class LearnPublic implements LaneService {
       if (!screenIsOn(config, screen)) return missing;
       const page = await this.words(site.orgId, screen);
       if (path === "/pricing") {
-        const plus = await this.base.plus.overview(site, null);
-        return { status: 200, html: pricingHtml(f, page, plus.products.filter((p) => p.kind !== "credits"), plus.enabled) };
+        const { enabled, plans } = await this.#sale(site);
+        return { status: 200, html: pricingHtml(f, page, enabled ? plans : [], enabled ? "plans" : "free") };
       }
       if (path === "/hall-of-fame") return { status: 200, html: hallHtml(f, page, await this.#stories(site), asked.company === undefined || asked.company === "" ? null : asked.company) };
       if (asked.slug !== undefined) {
@@ -349,8 +355,18 @@ export class LearnPublic implements LaneService {
     return page;
   }
 
-  /** A draft as its visitors would see it; nothing is saved. */
-  async preview(site: PracticeSite, input: { readonly kind: PublicPageId | "post"; readonly draft: unknown }): Promise<string> {
+  /** A draft as its visitors would see it; nothing is saved. `note`: what the visitors see for now, where that is not this. */
+  async preview(site: PracticeSite, input: { readonly kind: PublicPageId | "post"; readonly draft: unknown }): Promise<{ readonly html: string; readonly note: string | null }> {
+    const { kind, draft } = input;
+    if (kind !== "pricing") return { html: await this.#previewed(site, { kind, draft }), note: null };
+    const page = checked(readPublicPage("pricing", draft));
+    const [config, { enabled, plans }] = await Promise.all([this.base.settings(site.orgId), this.#sale(site)]);
+    const html = pricingHtml(await this.#frame(site, config, true, this.#path(site.slug, "/pricing")), page, plans, "preview");
+    // Written before anything is sold, too: the words as they will stand then, not the short page there is until then.
+    return { html, note: enabled && plans.length > 0 ? null : "No plan is on sale, so visitors do not see these words yet: they see a short page that says so, with your callback section if it is on." };
+  }
+
+  async #previewed(site: PracticeSite, input: { readonly kind: Exclude<PublicPageId, "pricing"> | "post"; readonly draft: unknown }): Promise<string> {
     const config = await this.base.settings(site.orgId);
     const frame = (path: Path, below = "") => this.#frame(site, config, true, `${this.#path(site.slug, path)}${below}`);
     if (input.kind === "post") {
@@ -362,10 +378,6 @@ export class LearnPublic implements LaneService {
     if (input.kind === "landing") return this.#drawLanding(site, config, page);
     if (input.kind === "blog") return blogHtml(await frame("/blog"), page, { ...(await this.posts(site, {})), q: "", tag: null, page: 1, pages: 1 });
     if (input.kind === "hall-of-fame") return hallHtml(await frame("/hall-of-fame"), page, await this.#stories(site), null);
-    if (input.kind === "pricing") {
-      const plus = await this.base.plus.overview(site, null);
-      return pricingHtml(await frame("/pricing"), page, plus.products.filter((p) => p.kind !== "credits"), plus.enabled);
-    }
     if (input.kind !== "referral") return legalHtml(await frame(LEGAL_PAGES[input.kind].path), page, null);
     throw new PracticeError("invalid", "The referral page is inside Learn: publish it and open it there");
   }
@@ -525,8 +537,8 @@ export class LearnPublic implements LaneService {
     if (learner !== null && code !== null) await this.#sync(site.orgId, rules, learner.id);
     const rewards = learner === null ? [] : await this.store.rewards(site.orgId, learner.id);
     const total = (...states: readonly string[]) => rewards.filter((r) => states.includes(r.state)).reduce((sum, r) => sum + r.amountPaise, 0);
-    const plans = (await this.base.plus.overview(site, null)).products.filter((p) => p.kind !== "credits");
-    const sample = plans[0];
+    const { enabled, plans } = await this.#sale(site);
+    const sample = enabled ? plans[0] : undefined;
     const price = sample === undefined ? null : sample.pricePaise - Math.floor((sample.pricePaise * rules.friendPercent) / 100);
     return {
       page,
@@ -537,13 +549,15 @@ export class LearnPublic implements LaneService {
       pendingPaise: total("pending", "due"),
       paidPaise: total("paid"),
       history: rewards.map(({ orderId: _, ...r }) => r),
-      // On a plan the site really sells, worked out as a real reward is.
+      // On a plan the site sells now, worked out as a real reward is; null while it sells none, and nothing is promised.
       example: sample === undefined || price === null ? null : { plan: sample.title, listPaise: sample.pricePaise, friendPaysPaise: price, withoutGstPaise: price - taxIn(price), rewardPaise: referralReward(price, taxIn(price), rules.rewardPercent) },
     };
   }
 
   async makeCode(site: PracticeSite, learner: Learner): Promise<void> {
     if (!learner.emailVerified) throw new PracticeError("email_not_verified", "Confirm your email address first, then make your link");
+    const { enabled, plans } = await this.#sale(site);
+    if (!enabled || plans.length === 0) throw new PracticeError("not_found", "Invite links open when this site sells a plan");
     const rules = await this.#rules(site.orgId);
     for (let i = 0; i < 5; i++) if ((await this.store.makeReferralCode(site.orgId, learner.id, newCode(), rules.friendPercent)) !== null) return;
     throw new PracticeError("unavailable", "No link could be made just now; try again");

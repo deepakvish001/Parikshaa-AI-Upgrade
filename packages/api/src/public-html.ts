@@ -232,10 +232,18 @@ export interface LandingLive {
 const count = (n: number) => new Intl.NumberFormat("en-IN").format(n);
 const rupees = (paise: number) => `₹${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(paise / 100)}`;
 const initial = (name: string) => [...name.trim()][0]?.toUpperCase() ?? "";
-const storyCard = (s: HallCard, max: number, level: number) =>
-  `<li class="card"><div class="ini" aria-hidden="true">${e(initial(s.company))}</div><h${level}>${e(s.company)}</h${level}><p class="meta">${e(s.name)}, ${e(s.role)}</p>${
-    s.story.length <= max ? `<p>${e(s.story)}</p>` : `<p>${e(plainText(s.story, 160))}</p><details><summary>Read the story</summary><p>${e(s.story)}</p></details>`
-  }</li>`;
+/** Stories fill their rows as every set of cards does: one, two or many. */
+const storyCards = (all: readonly HallCard[], max: number, level: number) => {
+  const spans = widths(all.length);
+  return `<ul class="fill">${all
+    .map(
+      (s, i) =>
+        `<li class="card c${spans[i]}"><div class="who"><span class="ini" aria-hidden="true">${e(initial(s.company))}</span><div><h${level}>${e(s.company)}</h${level}><p class="meta">${e(s.name)}, ${e(s.role)}</p></div></div>${
+          s.story.length <= max ? `<p>${e(s.story)}</p>` : `<p>${e(plainText(s.story, 160))}</p><details><summary>Read the story</summary><p>${e(s.story)}</p></details>`
+        }</li>`,
+    )
+    .join("")}</ul>`;
+};
 
 /** The logo's own tick, large, on the closing section. */
 const TICK = '<svg class="tick" viewBox="0 0 40 34" fill="none" stroke="#ffd84d" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19 14.5 29 36 4.5"/></svg>';
@@ -299,14 +307,16 @@ export function landingHtml(f: PublicFrame, page: PublicPage, live: LandingLive)
     demo: (s, level) => {
       const it = openItems(f, s.items)[0];
       if (it === undefined) return null;
-      // The starter's program has its samples; of a program staff wrote nobody knows the input here, and none is made up.
+      // The starter's program has its samples; of a program staff wrote nobody knows them here, so neither an input nor a result is made up.
       const samples = DEMO_SAMPLES.get(it.code) ?? null;
       const name = languageOf(it.code);
       return `${headOf(s, level)}<div class="work"><div class="ask"><h${level + 1}>${e(it.title.en)}</h${level + 1}>${markdownHtml(it.body.en, level + 2)}${(samples ?? [])
         .map((x, i) => `<dl class="io"><div><dt>Input ${i + 1}</dt><dd>${e(x.input)}</dd></div><div><dt>Expected</dt><dd>${e(x.output)}</dd></div></dl>`)
-        .join("")}</div><div class="mine"><div class="bar"><span>${name === "" ? "Your code" : `Your code, ${name}`}</span><span>Sample tests</span></div><pre tabindex="0"><code>${numbered(it.code)}</code></pre></div><div class="result"><p>${icon("circle-check")}${samples === null ? "Samples passed" : `${samples.length} of ${samples.length} samples passed`}</p>${
-        samples === null ? "" : `<ul>${samples.map((x, i) => `<li><span>Sample ${i + 1}</span><span>Output <b>${e(x.output)}</b></span></li>`).join("")}</ul>`
-      }</div></div>${buttons(f, s.buttons)}`;
+        .join("")}</div><div class="mine"><div class="bar"><span>${name === "" ? "Your code" : `Your code, ${name}`}</span><span>Sample tests</span></div><pre tabindex="0"><code>${numbered(it.code)}</code></pre></div>${
+        samples === null
+          ? ""
+          : `<div class="result"><p>${icon("circle-check")}${samples.length} of ${samples.length} samples passed</p><ul>${samples.map((x, i) => `<li><span>Sample ${i + 1}</span><span>Output <b>${e(x.output)}</b></span></li>`).join("")}</ul></div>`
+      }</div>${buttons(f, s.buttons)}`;
     },
     companies: (s, level) => {
       const groups = grouped(s.items).filter(([tag]) => tag !== "").slice(0, TABS);
@@ -333,7 +343,7 @@ export function landingHtml(f: PublicFrame, page: PublicPage, live: LandingLive)
       }<div class="panels">${panels}</div></div>`;
     },
     compare: (s, level) => (s.items.length === 0 ? null : headOf(s, level) + compareHtml(s) + buttons(f, s.buttons)),
-    stories: (s, level) => (live.stories.length === 0 ? null : `${headOf(s, level)}<ul class="grid">${live.stories.slice(0, 6).map((x) => storyCard(x, 200, level + 1)).join("")}</ul>`),
+    stories: (s, level) => (live.stories.length === 0 ? null : `${headOf(s, level)}${storyCards(live.stories.slice(0, 6), 200, level + 1)}`),
     note: (s, level) => (s.body.en === "" ? null : `<div class="pair"><h${level}>${e(s.title.en)}</h${level}><div class="note">${markdownHtml(s.body.en, level + 1)}</div></div>`),
     faq: (s, level) => (openItems(f, s.items).length === 0 ? null : faqBlock(f, s, level)),
     cta: (s, level) => `<div>${headOf(s, level)}${buttons(f, s.buttons)}</div>${TICK}`,
@@ -476,11 +486,19 @@ export function postHtml(f: PublicFrame, v: PostView): string {
   );
 }
 
-/** With nothing on sale the page says so and no more: no table of limits, no tax, nothing about paying (screen review, tools 3). */
-const FREE_NOW = { title: "Everything open here is free", words: "There is no plan to buy now. Whatever is open on this site costs nothing to use, and your progress stays with your account." } as const;
+/**
+ * With nothing on sale the page says so and no more: no table of limits, no tax, nothing about paying (screen review,
+ * tools 3). While Plus is on with no plan listed, the later lessons are locked: then it does not say that all is free.
+ * Learn's own page says the same (web learn/LearnPricing.tsx).
+ */
+const NOT_SOLD = {
+  free: { title: "Everything open here is free", words: "There is no plan to buy now. Whatever is open on this site costs nothing to use, and your progress stays with your account." },
+  plans: { title: "No plan is on sale now", words: "The free lessons and problems stay free, and your progress stays with your account." },
+} as const;
 
-export function pricingHtml(f: PublicFrame, page: PublicPage, plans: readonly PlanCard[], onSale: boolean): string {
-  const sells = onSale && plans.length > 0;
+/** `mode`: `free` while the site sells no Plus, `plans` while it does, `preview` for staff: their words as they stand once a plan is on sale. */
+export function pricingHtml(f: PublicFrame, page: PublicPage, plans: readonly PlanCard[], mode: "free" | "plans" | "preview"): string {
+  const sells = mode === "preview" || (mode === "plans" && plans.length > 0);
   let first = sells;
   // Every second section stands on the other ground, as on the landing page; the words that all is free are the first.
   let band = !sells;
@@ -490,7 +508,10 @@ export function pricingHtml(f: PublicFrame, page: PublicPage, plans: readonly Pl
       const level = first ? 1 : 2;
       const inner =
         s.id === "plans"
-          ? `${headOf(s, level)}<ul class="fill">${plans
+          ? plans.length === 0
+            ? // Staff's preview alone gets here: no price is made up.
+              `${headOf(s, level)}<div class="empty"><p>Your plans and their prices show here once you make one.</p></div>`
+            : `${headOf(s, level)}<ul class="fill">${plans
               .map((p, i) => `<li class="card c${widths(plans.length)[i]}"><h${level + 1}>${e(p.title)}</h${level + 1}><p class="price">${rupees(p.pricePaise)}</p><p>For ${count(p.days)} days, GST included</p><div class="btns"><a class="btn main" href="/practice/${e(f.slug)}/plus">Choose<span class="vh"> ${e(p.title)}</span></a></div></li>`)
               .join("")}</ul>`
           : s.id === "compare"
@@ -511,8 +532,9 @@ export function pricingHtml(f: PublicFrame, page: PublicPage, plans: readonly Pl
     })
     .join("");
   if (sells) return shell(f, { ...seoOf(page, "Plans"), jsonLd: faqLd(f, page.sections) }, main);
-  const free = wrap("free", `<h1>${FREE_NOW.title}</h1><p class="lead">${FREE_NOW.words}</p><div class="btns">${openLearn(f)}</div>`);
-  return shell(f, { title: "Plans", description: FREE_NOW.words }, free + main);
+  const said = NOT_SOLD[mode === "plans" ? "plans" : "free"];
+  const free = wrap("free", `<h1>${said.title}</h1><p class="lead">${said.words}</p><div class="btns">${openLearn(f)}</div>`);
+  return shell(f, { title: "Plans", description: said.words }, free + main);
 }
 
 export function hallHtml(f: PublicFrame, page: PublicPage, stories: readonly HallCard[], company: string | null): string {
@@ -523,7 +545,7 @@ export function hallHtml(f: PublicFrame, page: PublicPage, stories: readonly Hal
     companies.length < 2
       ? ""
       : `<form class="find" action="${e(f.path)}"><label class="vh" for="company">Company</label><select id="company" name="company"><option value="">Every company</option>${companies.map((c) => `<option${c === company ? " selected" : ""}>${e(c)}</option>`).join("")}</select><button class="btn" type="submit">Show</button></form>`
-  }${shown.length === 0 ? `<p class="lead" style="margin-top:28px">${company === null ? "No story is up yet. Yours can be the first." : "No story from there yet."}</p>` : `<h2 class="vh">Stories</h2><ul class="grid">${shown.map((s) => storyCard(s, 260, 3)).join("")}</ul>`}`;
+  }${shown.length === 0 ? `<p class="lead" style="margin-top:28px">${company === null ? "No story is up yet. Yours can be the first." : "No story from there yet."}</p>` : `<h2 class="vh">Stories</h2>${storyCards(shown, 260, 3)}`}`;
   return shell(f, { ...seoOf(page, "Hall of fame"), noindex: company !== null }, wrap("hall", main));
 }
 
