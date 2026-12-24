@@ -292,6 +292,10 @@ export const useSite = (enabled = true): UseQueryResult<Site> => useLearnQuery([
 /** The API's answer for an address it does not have: a closed or missing site, or a missing thing on one. */
 export const isNotFound = (error: unknown): boolean => error instanceof ApiError && error.status === 404 && error.code === "not_found";
 
+/** The host wants to check the browser first (`practice/client.ts`): a reload passes it, "Try again" never does. */
+export const isSecurityCheck = (error: unknown): boolean => error instanceof ApiError && error.code === "security_check";
+export const reloadPage = () => window.location.reload();
+
 /** Where this device keeps the last settings it read for a site, to offer the same screens at once on the next visit. */
 const configKey = (site: string) => `parikshaa.learn.config.${site}`;
 
@@ -671,13 +675,14 @@ export function Failed({ error, onRetry, retrying = false, headingLevel = 2 }: {
   // A 404 may be one thing missing (a problem) or the whole site: the site's own address says which.
   const site = useSite(error instanceof ApiError && error.status === 404);
   if (isNotFound(site.error)) return <Empty title={t(D.siteMissingTitle)} body={t(D.siteMissingBody)} headingLevel={headingLevel} />;
+  const check = isSecurityCheck(error);
   const reference = error instanceof ApiError ? `${error.code} · ${error.status}` : "network";
   return (
     <ErrorState
-      title={t(D.failedTitle)}
-      body={t(D.failedBody)}
-      retryLabel={t(D.retry)}
-      onRetry={onRetry}
+      title={t(check ? D.checkTitle : D.failedTitle)}
+      body={t(check ? D.checkBody : D.failedBody)}
+      retryLabel={t(check ? D.reload : D.retry)}
+      onRetry={check ? reloadPage : onRetry}
       retrying={retrying}
       reference={`${t(D.reference)}: ${reference}`}
       headingLevel={headingLevel}

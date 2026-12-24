@@ -5,7 +5,7 @@ import { ApiError } from "../api.ts";
 import { LANGUAGE_NAMES } from "../components/code-meta.ts";
 import type { PeerSolution, Problem } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, learnKey, Loading, Offline, useLearnData, useOnline, useSolutions, useSubmissions, waitingForNetwork } from "./data.tsx";
+import { Failed, isSecurityCheck, learnKey, Loading, Offline, useLearnData, useOnline, useSolutions, useSubmissions, waitingForNetwork } from "./data.tsx";
 import { Lock, Users } from "./icons.tsx";
 import { fill } from "./text.ts";
 
@@ -187,7 +187,7 @@ function ShareMine({ problem }: { readonly problem: Problem }) {
     },
     // Already gone (taken back elsewhere, or hidden by staff), or not this account's: nothing left to take back here.
     onError: (error) => {
-      if (error instanceof ApiError && (error.status === 403 || error.status === 404)) {
+      if (error instanceof ApiError && !isSecurityCheck(error) && (error.status === 403 || error.status === 404)) {
         setShared(null);
         unshare.reset();
         void refresh();

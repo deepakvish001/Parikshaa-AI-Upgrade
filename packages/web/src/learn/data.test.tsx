@@ -412,4 +412,15 @@ describe("a server that answers 403 in a page of its own (an edge that is asked 
     expect(await screen.findByRole("button", { name: "Try again" }, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.queryByText(/a slow connection takes a few seconds/)).toBeNull();
   });
+
+  it("offers Reload, not Try again, when the host wants to check the browser first: only a page load passes that", async () => {
+    fakeApi();
+    localStorage.setItem(SESSION, "pl_good");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("<!doctype html><title>Checking</title>", { status: 403, headers: { "content-type": "text/html", "x-vercel-mitigated": "challenge" } })));
+    window.history.replaceState(null, "", `/practice/${SITE}/sheet/dsa`);
+    renderLearn();
+    expect(await screen.findByRole("heading", { name: D.checkTitle[0] }, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reload" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  });
 });

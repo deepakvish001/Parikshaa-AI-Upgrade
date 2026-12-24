@@ -6,7 +6,7 @@ import { Dialog } from "@parikshaa/brand/ui";
 import type { FlagReason } from "../practice/client.ts";
 import { PAGE_SIZE, refusal, SpaceApi, useExperience, useExperiences, type ExperienceFilter, type ExperienceView, type Verdict, type WriteUp } from "./api-space.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Offline, SignedOut, learnKey, useDebounced, useLearnData, useLearnQuery, useOnline, useProblems, useSettings } from "./data.tsx";
+import { isSecurityCheck, Offline, reloadPage, SignedOut, learnKey, useDebounced, useLearnData, useLearnQuery, useOnline, useProblems, useSettings } from "./data.tsx";
 import { Flag, Search } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
 import { screenOn } from "./screen-on.ts";
@@ -365,6 +365,8 @@ function Form({ draft, kinds, guide }: { readonly draft: Draft; readonly kinds: 
   const companies = useLearnQuery(["companies"], (c) => c.companies(), { session: false, enabled: true });
   const [w, setW] = useState<WriteUp>(() => start ?? { ...BLANK, company: companyAsked() });
   const [kept, setKept] = useState<"no" | "saving" | "yes" | "failed">(start === null || owed ? "no" : "yes");
+  // The last save was stopped by the host's check of the browser: only a reload helps, and the words are not kept yet.
+  const [stopped, setStopped] = useState(false);
   /** Written since it was last given to the server; and sent or thrown away, after which nothing is kept. */
   const touched = useRef(owed);
   const done = useRef(false);
@@ -390,7 +392,8 @@ function Form({ draft, kinds, guide }: { readonly draft: Draft; readonly kinds: 
       queryClient.setQueryData<Draft>(key, (now) => (now !== undefined && JSON.stringify(now.body) === JSON.stringify(body) ? { ...now, updatedAt } : now));
       setKept((k) => (k === "saving" ? "yes" : k));
       return true;
-    } catch {
+    } catch (error) {
+      setStopped(isSecurityCheck(error));
       setKept((k) => (k === "saving" ? "failed" : k));
       touched.current = true;
       return false;
@@ -542,7 +545,15 @@ function Form({ draft, kinds, guide }: { readonly draft: Draft; readonly kinds: 
             </label>
             <p className="ln-faint lds-hint">{w.anonymous ? "Others see “Anonymous”. Our team knows it is yours." : "Everyone who reads it sees the name on your account."}</p>
           </section>
-          {send.isError ? <Wrong>{refusal(send.error, kept === "yes" ? "It was not sent. Your draft is safe; try again." : "It was not sent. Your words stay on this page; try again.")}</Wrong> : null}
+          {(kept === "failed" && stopped) || (kept !== "saving" && isSecurityCheck(send.error)) ? (
+            <Wrong>
+              A quick security check is needed.{" "}
+              {kept === "yes" ? "Your draft is safe: reload the page, then send it." : "What you wrote last is not saved yet: copy it, then reload the page."}{" "}
+              <button type="button" className="ln-btn ln-btn-sm" onClick={reloadPage}>
+                Reload
+              </button>
+            </Wrong>
+          ) : send.isError && !isSecurityCheck(send.error) ? <Wrong>{refusal(send.error, kept === "yes" ? "It was not sent. Your draft is safe; try again." : "It was not sent. Your words stay on this page; try again.")}</Wrong> : null}
           <div className="lds-foot">
             <span className="ln-faint ln-grow" role="status">
               {kept === "saving" ? "Keeping your draft…" : kept === "yes" ? "Draft kept" : kept === "failed" ? "The draft was not kept. It stays on this page." : ""}

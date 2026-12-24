@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_LEARN_CONFIG, type PlanDraft } from "@parikshaa/core/browser";
-import { fakeApi, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
+import { CHECK, fakeApi, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
 import { BAR, DASHBOARD, ESTIMATE, plannerTask, REVIEW, SETUP, SPRINT } from "./fixtures-planner.ts";
 import { duration } from "./planner-parts.tsx";
 import { firstDraft, stepDone, subjectMinutes } from "./planner-wizard.tsx";
@@ -362,6 +362,20 @@ describe("the wizard", () => {
     await user.click(screen.getByRole("button", { name: "Delete this draft" }));
     await waitFor(() => expect(sent("DELETE", "/planner/draft")).toHaveLength(1));
     await waitFor(() => expect(window.location.pathname).toBe(`${S}/plan`));
+  });
+
+  it("says the last changes are not saved, and offers Reload, when the host checks the browser first", async () => {
+    const user = userEvent.setup();
+    withDraft({}, "hours");
+    api.routes[`PUT ${S}/planner/draft`] = () => CHECK;
+    at("/plan/new/hours");
+    show();
+    await user.click(await screen.findByRole("checkbox", { name: "Sunday" }));
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Your last changes are not saved yet");
+    expect(screen.getByRole("button", { name: "Reload" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Save again" })).toBeNull();
+    expect(screen.getByRole("checkbox", { name: "Sunday" })).toBeChecked();
   });
 
   it("asks to sign in, and says when a plan needs Plus or there is nothing to plan", async () => {
