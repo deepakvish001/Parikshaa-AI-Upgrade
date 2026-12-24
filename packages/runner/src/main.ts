@@ -47,7 +47,11 @@ if (isolation === "gvisor") {
 }
 
 const count = Number(process.env["RUNNER_SLOTS"] ?? Math.max(1, cpus().length));
-const slots = isRoot ? Array.from({ length: count }, (_, i) => ({ uid: 61000 + i, gid: 61000 + i })) : [];
+// Cleaning a slot kills everything its uid owns, so two runners on one machine must not share uids: each kills the
+// other's programs. Only a development machine has two (the content validator, run more than once at a time).
+const firstUid = isolation === "unsafe-none" ? Number(process.env["RUNNER_FIRST_UID"] ?? 61000) : 61000;
+if (!Number.isInteger(firstUid) || firstUid < 1000 || firstUid > 2 ** 31) fail("RUNNER_FIRST_UID must be a whole number from 1000");
+const slots = isRoot ? Array.from({ length: count }, (_, i) => ({ uid: firstUid + i, gid: firstUid + i })) : [];
 const workRoot = process.env["RUNNER_WORKDIR"] ?? "/tmp/parikshaa-runs";
 await mkdir(workRoot, { recursive: true, mode: 0o711 });
 

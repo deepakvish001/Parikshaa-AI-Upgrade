@@ -381,7 +381,7 @@ export class Runner {
     const port = await freePort();
     const workdir = mkdtempSync(join(tmpdir(), "content-runner-"));
     const child = spawn(process.execPath, [RUNNER_MAIN], {
-      env: { ...process.env, RUNNER_ISOLATION: "unsafe-none", RUNNER_TOKEN: token, PORT: String(port), RUNNER_WORKDIR: workdir },
+      env: { ...process.env, RUNNER_ISOLATION: "unsafe-none", RUNNER_TOKEN: token, PORT: String(port), RUNNER_WORKDIR: workdir, RUNNER_FIRST_UID: String(100_000 + port * 64) },
       stdio: ["ignore", "pipe", "pipe"],
     });
     let log = "";
@@ -453,8 +453,8 @@ export class Runner {
       if (checker !== undefined && checker.kind !== "exact") body.checker = checker;
       if (fullOutput) body.fullOutput = true;
       let r = await this.#slot(() => this.#post(body));
-      // The sandbox itself can fail to start under heavy load ("unshare: sigprocmask unblock failed"): that says
-      // nothing about the content, so the batch is run again (at most 3 more times).
+      // "unshare: sigprocmask unblock failed" says the program was killed from outside it (out of memory on a loaded
+      // machine): nothing about the content, so the batch is run again (at most 3 more times).
       for (let retry = 0; retry < 3 && sandboxFailed(r); retry++) {
         await new Promise((ok) => setTimeout(ok, 500 * (retry + 1)));
         r = await this.#slot(() => this.#post(body));
