@@ -472,6 +472,7 @@ describe("the dashboard", () => {
     await user.click(await screen.findByRole("button", { name: "Take a break" }));
     const dialog = await screen.findByRole("dialog", { name: "Take a break" });
     await user.click(within(dialog).getByRole("radio", { name: "5 days" }));
+    expect(dialog).toHaveTextContent("A break does not keep your streak.");
     expect(within(dialog).getByRole("status")).toHaveTextContent("Back on Sun, 1 Nov. 3 breaks left in this plan.");
     expect(await violations(dialog)).toEqual([]);
     await user.click(within(dialog).getByRole("button", { name: "Take a break" }));

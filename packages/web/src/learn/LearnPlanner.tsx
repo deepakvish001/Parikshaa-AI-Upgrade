@@ -457,6 +457,7 @@ function BreakDialog({ plan, onClose }: { readonly plan: PlannerDashboard; reado
       <div className="lc-dialog">
         <h2 className="lc-dialog-h">Take a break</h2>
         <p className="ln-faint">Starting today. Nothing is due while you are away, and every open task waits for you. You can come back early.</p>
+        <p>A break does not keep your streak. A day counts only when you learn or solve something, or take the day off.</p>
         <fieldset className="lc-pills">
           <legend>How long?</legend>
           {choices.map((d) => (
