@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { hashPassword } from "@parikshaa/api/passwords";
 import { seedPrepOrganisation } from "../src/database.js";
 import { hallStories } from "../src/hall-stories.js";
@@ -7,52 +7,65 @@ import { turnOnTwoStep } from "../tests/support.js";
 /**
  * Lane H's pages held to their images: the outside landing page and blog (the server's own HTML, light and dark by the
  * browser's scheme) and Learn's blog, pricing, referral and hall of fame, at 1440 and 390, on a site with their first
- * words and three stories whose captions differ in length. No date and no count is on them.
+ * words and three stories whose captions differ in length. Nothing is for sale on it and no post is up; a second site
+ * sells a plan, for the pages that say more then. No date and no count is on them.
  */
 
 const SITE = "visual-public";
-let token = "";
+const SELLS = "visual-public-sells";
+const tokens: Record<string, string> = {};
 
-test.beforeAll(async ({ request }) => {
+async function open(request: APIRequestContext, site: string): Promise<Record<string, string>> {
   const owner = await seedPrepOrganisation(hashPassword);
   const login = (await (await request.post("/api/auth/login", { data: { email: owner.email, password: owner.password } })).json()) as { token: string };
   const headers = { authorization: `Bearer ${login.token}` };
   await turnOnTwoStep(request, login.token, owner.password);
-  expect((await request.put("/api/practice-admin/site", { headers, data: { slug: SITE, title: "Open College", welcome: "", open: true } })).status()).toBe(200);
+  expect((await request.put("/api/practice-admin/site", { headers, data: { slug: site, title: "Open College", welcome: "", open: true } })).status()).toBe(200);
   const read = (await (await request.get("/api/practice-admin/learn-config", { headers })).json()) as { config: { screens: { id: string; state: string }[]; features: Record<string, boolean> }; version: number };
   const config = { ...read.config, screens: read.config.screens.map((s) => (["blog", "pricing", "hall-of-fame", "referral"].includes(s.id) ? { ...s, state: "on" } : s)), features: { ...read.config.features, landing: true } };
   expect((await request.put("/api/practice-admin/learn-config", { headers, data: { config, version: read.version } })).status()).toBe(200);
   const { draft } = (await (await request.get("/api/practice-admin/public/pages/landing", { headers })).json()) as { draft: object };
   expect((await request.put("/api/practice-admin/public/pages/landing", { headers, data: { draft, version: 0 } })).status()).toBe(200);
   expect((await request.post("/api/practice-admin/public/pages/landing/live", { headers, data: { live: true, version: 1 } })).status()).toBe(200);
-  const up = await request.post(`/api/practice/${SITE}/signup`, { data: { name: "Asha Verma", email: "asha.public@visual.test", password: "a long enough password" } });
-  ({ token } = (await up.json()) as { token: string });
-  await hallStories(request, SITE, headers);
+  const up = await request.post(`/api/practice/${site}/signup`, { data: { name: "Asha Verma", email: `asha.${site}@visual.test`, password: "a long enough password" } });
+  tokens[site] = ((await up.json()) as { token: string }).token;
+  return headers;
+}
+
+test.beforeAll(async ({ request }) => {
+  await hallStories(request, SITE, await open(request, SITE));
+  const headers = await open(request, SELLS);
+  expect((await request.put("/api/practice-admin/plus", { headers, data: { plusEnabled: true } })).status()).toBe(200);
+  for (const [title, days, pricePaise] of [["Plus, 1 month", 30, 49_900], ["Plus, 6 months", 180, 199_900]] as const)
+    expect((await request.post("/api/practice-admin/plus/products", { headers, data: { title, kind: "plus", days, credits: 0, pricePaise, active: true } })).ok()).toBe(true);
 });
 
-const shot = (page: Page, name: string) => expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true });
+const shot = async (page: Page, name: string) => {
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true });
+};
 
 for (const width of [1440, 390])
   for (const scheme of ["light", "dark"] as const) {
     test(`the outside pages, ${width} ${scheme}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ colorScheme: scheme });
-      for (const [path, name] of [["", "landing"], ["/blog", "blog"]] as const) {
-        await page.goto(`/site/${SITE}${path}`);
+      for (const [site, path, name] of [[SITE, "", "landing"], [SITE, "/blog", "blog"], [SITE, "/pricing", "pricing"], [SITE, "/hall-of-fame", "hall-of-fame"], [SELLS, "/pricing", "pricing-plans"]] as const) {
+        await page.goto(`/site/${site}${path}`);
         await shot(page, `public-${name}-${width}-${scheme}`);
       }
     });
     test(`Learn's own, ${width} ${scheme}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.addInitScript(([key, value, theme]) => {
-        localStorage.setItem(key!, value!);
-        localStorage.setItem("parikshaa.learn.theme", theme!);
-      }, [`parikshaa.practice.${SITE}.session`, token, scheme]);
-      for (const path of ["blog", "pricing", "referral", "hall-of-fame"]) {
-        await page.goto(`/practice/${SITE}/${path}?learn_v2=1`);
+      await page.addInitScript(([own, theme]) => {
+        for (const [site, token] of Object.entries(own)) localStorage.setItem(`parikshaa.practice.${site}.session`, token);
+        localStorage.setItem("parikshaa.learn.theme", theme);
+      }, [tokens, scheme] as const);
+      for (const [site, path, name] of [[SITE, "blog", "blog"], [SITE, "pricing", "pricing"], [SITE, "referral", "referral"], [SITE, "hall-of-fame", "hall-of-fame"], [SELLS, "pricing", "pricing-plans"], [SELLS, "referral", "referral-plans"]] as const) {
+        await page.goto(`/practice/${site}/${path}?learn_v2=1`);
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         await expect(page.locator(".kit-skel")).toHaveCount(0);
-        await shot(page, `learn-${path}-${width}-${scheme}`);
+        await shot(page, `learn-${name}-${width}-${scheme}`);
       }
     });
   }

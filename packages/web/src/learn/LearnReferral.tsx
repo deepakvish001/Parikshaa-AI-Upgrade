@@ -150,7 +150,7 @@ export function Referral(_: LanePageProps) {
     return (
       <PublicFrame>
         <h1 className="ln-page-h1">Bring a friend</h1>
-        <NothingYet title="Nothing to share yet" body="Invite links open when this site sells a plan. Until then everything open here is free, for you and for your friends." action="Open the lessons" />
+        <NothingYet title="Nothing to share yet" body="Invite links open when this site sells a plan. Until then everything open here is free, for you and for your friends." />
         {signedIn && view.history.length > 0 ? <Earnings view={view} /> : null}
       </PublicFrame>
     );

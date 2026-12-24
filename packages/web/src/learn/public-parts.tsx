@@ -204,17 +204,18 @@ export function Questions({ items }: { readonly items: readonly PublicItem[] }) 
   );
 }
 
-/** One thing to say and one button, in a page's place while there is nothing to buy, or nothing to read yet. */
-export function NothingYet({ title, body, action, headingLevel = 2 }: { readonly title: string; readonly body: string; readonly action: string; readonly headingLevel?: 2 | 3 }) {
-  const start = useStart();
+/** One thing to say and one button, to the lessons or else the problems, in a page's place while there is nothing to buy or to read yet. */
+export function NothingYet({ title, body }: { readonly title: string; readonly body: string }) {
+  const config = useSettings();
+  const [to, label] = addressOn(config, "courses") ? ["courses", "Open the lessons"] : addressOn(config, "practice") ? ["practice", "Open the problems"] : ["aaj", "Go home"];
   return (
     <Empty
       title={title}
       body={body}
-      headingLevel={headingLevel}
+      headingLevel={2}
       action={
-        <ScreenLink to={start} className="ln-btn ln-btn-pri">
-          {action}
+        <ScreenLink to={to} className="ln-btn ln-btn-pri">
+          {label}
         </ScreenLink>
       }
     />

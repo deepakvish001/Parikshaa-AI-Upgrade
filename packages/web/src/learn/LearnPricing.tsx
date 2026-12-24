@@ -140,7 +140,7 @@ export function Pricing(_: LanePageProps) {
       <PublicFrame>
         <h1 className="ln-page-h1">Plans</h1>
         <Active plus={plus.data} />
-        <NothingYet title="Everything open here is free" body="There is no plan to buy now. Whatever is open on this site costs nothing to use, and your progress stays with your account." action="Open the lessons" />
+        <NothingYet title="Everything open here is free" body="There is no plan to buy now. Whatever is open on this site costs nothing to use, and your progress stays with your account." />
         {call === undefined ? null : (
           <section aria-label={inWords(call.title)} className="lh-sec">
             <SectionHead section={call} />

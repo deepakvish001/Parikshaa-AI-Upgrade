@@ -32,7 +32,7 @@ export const BLOG: BlogList = {
 export const POST: BlogPost = { card: BLOG.posts[0]!, body: t("## The idea\n\nMove both ends."), next: [BLOG.posts[1]!] };
 
 export const PRICING: PublicPage = page([
-  section("plans", "Pick how long you want"),
+  section("plans", "Choose a plan"),
   section("compare", "What free covers, and what Plus adds", { items: [item("Problems", "Problems with hidden tests", { free: "yes", plus: "yes" }), item("Planning", "A study plan", { free: "no", plus: "yes" }), item("Planning", "Mock interviews", { free: "1 a month", plus: "yes" })] }),
   section("faq", "Before you pay", { items: [item("", "Does a plan renew by itself?", { body: t("No. It ends.") })] }),
   section("callback", "Talk to us first", { body: t("Leave your number.") }),

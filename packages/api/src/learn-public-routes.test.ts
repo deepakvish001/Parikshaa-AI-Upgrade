@@ -383,16 +383,17 @@ describe("pricing", () => {
 
   it("serves nothing of the Hinglish a row from before still holds", async () => {
     // The page's own words are shown once something is on sale.
-    await ok("PUT", owner, "/practice-admin/plus", { plusEnabled: true }, 200);
-    const { id } = await ok("POST", owner, "/practice-admin/plus/products", { title: "Plus, a month", kind: "plus", days: 30, credits: 0, pricePaise: 49_900, active: true });
+    await ok("PUT", owner, "/practice-admin/plus", { plusEnabled: true });
+    const plan = { title: "Plus, a month", kind: "plus", days: 30, credits: 0, pricePaise: 49_900 };
+    const { id } = await ok("POST", owner, "/practice-admin/plus/products", { ...plan, active: true });
     await scoped(`UPDATE learn_public_pages SET live = jsonb_set(live, '{sections,0,title}', '{"en": "Pick a plan", "hg": "Plan badlo"}') WHERE org_id = $1 AND id = 'pricing'`, [org]);
     await turnOn(["pricing"]);
     expect((await html("/pricing?lang=hg")).payload).toContain("Pick a plan");
     expect((await html("/pricing?lang=hg")).payload).not.toContain("Plan badlo");
     expect((await call("GET", null, `${S}/pricing`)).payload).not.toMatch(/Plan badlo|"hg"/);
     expect((await call("GET", owner, "/practice-admin/public/pages/pricing")).payload).not.toContain("Plan badlo");
-    await scoped(`DELETE FROM prep_products WHERE org_id = $1 AND id = $2`, [org, id]);
-    await ok("PUT", owner, "/practice-admin/plus", { plusEnabled: false }, 200);
+    await ok("PUT", owner, `/practice-admin/plus/products/${id}`, { ...plan, active: false });
+    await ok("PUT", owner, "/practice-admin/plus", { plusEnabled: false });
   });
 });
 
