@@ -250,10 +250,17 @@ export function useLearnQuery<T>(
   return query;
 }
 
+/**
+ * How long an answer read by several parts of one page serves the parts drawn after it (the side bar reads the learner
+ * and Plus first, the page's own parts once its content is in): without it each asked again. A write still asks again
+ * at once (it invalidates the site's queries).
+ */
+const PAGE_FRESH = 10_000;
+
 /** The signed-in learner; null data when the session has ended (and then it is forgotten). */
 export function useMe(): UseQueryResult<Learner | null> {
   const { token, forget } = useLearnData();
-  const me = useLearnQuery(["me"], (client) => client.me());
+  const me = useLearnQuery(["me"], (client) => client.me(), { staleTime: PAGE_FRESH });
   const gone = token !== null && me.isSuccess && me.data === null;
   useEffect(() => {
     if (gone) forget();
@@ -399,7 +406,7 @@ export function useReading<T>(parts: readonly unknown[], read: (client: Practice
 }
 
 /** The site's tracks, with the learner's progress in each, in the reading language. Open to anyone (no progress signed out). */
-export const useTracks = (): UseQueryResult<readonly TrackSummary[]> => useReading(["tracks"], (client, reading) => client.tracks(reading), { session: false });
+export const useTracks = (enabled = true): UseQueryResult<readonly TrackSummary[]> => useReading(["tracks"], (client, reading) => client.tracks(reading), { session: false, enabled });
 
 /** One track, module by module, with the learner's standing on each item (K2-4), in the reading language; nothing is read without a track. Open to anyone. */
 export const useTrack = (slug: string | null): UseQueryResult<TrackView> =>
@@ -441,7 +448,7 @@ export const useTutor = (slug: string, enabled = true): UseQueryResult<TutorHist
 /** The problem of the day and a month's calendar (`YYYY-MM`) up to today, with the learner's days off (K2-4). Open to anyone. */
 /** Sahayak (K2-6): the learner's credits, what the site has on (the tutor, Plus), and what Sahayak said about a lesson. */
 export const useCredits = (enabled = true): UseQueryResult<Credits> => useLearnQuery(["prep", "credits"], (client) => client.credits(), { enabled });
-export const usePlus = (): UseQueryResult<PlusOverview> => useLearnQuery(["plus"], (client) => client.plus(), { session: false });
+export const usePlus = (): UseQueryResult<PlusOverview> => useLearnQuery(["plus"], (client) => client.plus(), { session: false, staleTime: PAGE_FRESH });
 
 /**
  * Whether Sahayak and the other AI parts are "Coming soon in paid plan"
@@ -510,6 +517,9 @@ export const useSheet = (slug: string | null, lang?: CatalogCodeLang): UseQueryR
 
 /** How long a search waits after the last key before it asks. */
 export const SEARCH_DEBOUNCE_MS = 200;
+/** How long an answer serves the same words again without asking: this visit's searches (a solve, or signing in or out, asks again). */
+const SEARCH_FRESH = 5 * 60_000;
+const SEARCH_KEPT = 30 * 60_000;
 
 /** A value that follows `value` once it has not changed for `ms`. */
 export function useDebounced<T>(value: T, ms: number): T {
@@ -523,16 +533,18 @@ export function useDebounced<T>(value: T, ms: number): T {
 
 /**
  * Learn's search (Ctrl/⌘+K): asked SEARCH_DEBOUNCE_MS after the last key, the last answer kept on show while the next
- * comes; nothing is asked for an empty query (the dialog then lists screens). Open.
+ * comes; nothing is asked for an empty query (the dialog then lists screens). A request for words no longer in the box
+ * is given up (`signal`), so its answer never comes; an answer had is kept for the visit. Open.
  */
 export function useSearch(q: string, types: readonly SearchType[] = []): UseQueryResult<SearchResults> {
   const { site, client, token } = useLearnData();
   const settled = useDebounced(q.trim(), SEARCH_DEBOUNCE_MS);
   return useQuery({
     queryKey: learnKey(site, "search", settled, types.join(","), token),
-    queryFn: () => client.search(settled, types),
+    queryFn: ({ signal }) => client.search(settled, types, undefined, { signal }),
     enabled: settled.length > 0,
-    staleTime: 30_000,
+    staleTime: SEARCH_FRESH,
+    gcTime: SEARCH_KEPT,
     placeholderData: keepPreviousData,
   });
 }
@@ -612,9 +624,10 @@ export function useSearchIn(q: string, types: readonly SearchType[] = []): UseQu
   const settled = useDebounced(q.trim(), SEARCH_DEBOUNCE_MS);
   return useQuery({
     queryKey: learnKey(site, "search", settled, types.join(","), textLang, token),
-    queryFn: () => client.search(settled, types, undefined, { textLang }),
+    queryFn: ({ signal }) => client.search(settled, types, undefined, { textLang, signal }),
     enabled: settled.length > 0,
-    staleTime: 30_000,
+    staleTime: SEARCH_FRESH,
+    gcTime: SEARCH_KEPT,
     placeholderData: keepPreviousData,
   });
 }

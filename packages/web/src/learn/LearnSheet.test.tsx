@@ -290,6 +290,31 @@ describe("a catalog sheet (0099)", () => {
     expect(`${window.location.pathname}${window.location.search}`).toBe(`/practice/${SITE}/problems/exact-output?seq=dsa-cp`);
   });
 
+  it("with hundreds of rows open lays out only the sections near the screen, every row still there; a short sheet as ever", async () => {
+    const [first, ...rest] = SHEET.sections;
+    const sub = first!.subsections[0]!;
+    const rows = Array.from({ length: 220 }, (_, i) => ({ ...sub.items[0]!, slug: `row-${i}`, title: `Row ${i}`, status: null }));
+    const view = await openList();
+    await userEvent.click(screen.getByRole("button", { name: SH.more }));
+    await userEvent.click(screen.getByRole("menuitem", { name: SH.expandAll }));
+    expect(document.querySelectorAll(".ls-panel")).toHaveLength(2);
+    expect(document.querySelectorAll(".ls-long")).toHaveLength(0);
+    view.unmount();
+
+    api.routes["GET /practice/demo/catalog/sheets/dsa-cp"] = bilingual({ ...SHEET, sections: [{ ...first!, subsections: [{ ...sub, items: rows }] }, ...rest] });
+    renderLearn();
+    await screen.findByRole("heading", { level: 1, name: SHEET.title });
+    // One section of 220 rows open: past the mark, sized by its rows till it is laid out.
+    expect(document.querySelector<HTMLElement>(".ls-long")!.style.getPropertyValue("--ls-rows")).toBe("220");
+    expect(screen.getAllByRole("link", { name: /^Row \d+$/ })).toHaveLength(220);
+  });
+
+  it("asks for the site's tracks only when the catalog has no sheet to show", async () => {
+    await openList();
+    await act(async () => undefined);
+    expect(api.calls.filter((c) => c.path === "/practice/demo/tracks")).toEqual([]);
+  });
+
   it("a hand-picked sheet (its slug not its track's) keeps itself in every row, Next and Random unsolved", async () => {
     api.routes["GET /practice/demo/catalog"] = bilingual({ ...CATALOG, sheets: [...CATALOG.sheets, { ...SHEET_CARD, slug: "blind-75", title: "Blind 75" }] });
     api.routes["GET /practice/demo/catalog/sheets/blind-75"] = bilingual({ ...SHEET, slug: "blind-75", title: "Blind 75" });

@@ -253,7 +253,14 @@ function CoursesPage({ courses }: { readonly courses: readonly CourseCard[] }) {
         <p className="ln-eyebrow">{t(CS.eyebrow)}</p>
         <h1 className="ln-page-h1">{t(CS.title)}</h1>
         <p className="lc-courses-sub">{t(CS.sub)}</p>
-        <CountsLine counts={counts.data} />
+        {/* The line's room is kept while its numbers are on their way, so the courses do not move when they come. */}
+        {counts.isPending && counts.fetchStatus === "fetching" ? (
+          <div className="lc-counts" aria-hidden="true">
+            &nbsp;
+          </div>
+        ) : (
+          <CountsLine counts={counts.data} />
+        )}
       </header>
       {signedIn ? null : <SignedOutLine next="courses" text={CS.signedOut} />}
       {live.length === 0 ? (
@@ -337,13 +344,14 @@ type PageRead = Exclude<Read, { state: "ready" }> | { readonly state: "none" } |
 
 /** A course's page read: its catalog page (stages, About), then its track with the learner's standing (null: no track yet). */
 function useCoursePage(id: string): PageRead {
-  const { course, detail } = useCourseRead(id);
-  const trackSlug = detail.data?.track ?? null;
-  const track = useTrack(trackSlug);
+  const { course, detail, catalog } = useCourseRead(id);
+  // The course's track, read beside its page when the catalog already says which it is; the page's word then holds.
+  const trackSlug = detail.data === undefined ? (catalog.index?.courses.find((c) => c.slug === id)?.track ?? null) : detail.data.track;
+  const track = useTrack(detail.isError ? null : trackSlug);
   const none = isNotFound(detail.error);
-  const missing = isNotFound(track.error);
+  const missing = detail.data !== undefined && isNotFound(track.error);
   const site = useSite(none || missing);
-  if (waitingForNetwork(detail) || waitingForNetwork(track)) return { state: "waiting" };
+  if (waitingForNetwork(detail) || (detail.data !== undefined && waitingForNetwork(track))) return { state: "waiting" };
   // No site at all: said here, not by `Failed`, whose own read of the site would put this back to loading.
   if ((none || missing) && isNotFound(site.error)) return { state: "gone" };
   if (none) return site.isPending ? { state: "loading" } : { state: "none" };

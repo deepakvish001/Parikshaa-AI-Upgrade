@@ -1,5 +1,6 @@
 import { Suspense, lazy, useState } from "react";
 import { handOffPending, isContestPath } from "./contest/routes.ts";
+import { CHUNKS, fromChunk } from "./learn/screen-chunks.tsx";
 
 /**
  * A practice site (ROADMAP §15) lives at /practice/<site>. It is loaded only
@@ -16,7 +17,7 @@ import { handOffPending, isContestPath } from "./contest/routes.ts";
  * which would land on Aaj, ever mounts.
  */
 const PracticeApp = lazy(() => import("./practice/PracticeApp.tsx").then((m) => ({ default: m.PracticeApp })));
-const LearnApp = lazy(() => import("./learn/LearnApp.tsx").then((m) => ({ default: m.LearnApp })));
+const LearnApp = fromChunk(CHUNKS.app, (m) => m.LearnApp);
 const ContestApp = lazy(() => import("./contest/ContestApp.tsx").then((m) => ({ default: m.ContestApp })));
 
 export function PracticeRoot({ site, learnV2 }: { readonly site: string; readonly learnV2: boolean }) {

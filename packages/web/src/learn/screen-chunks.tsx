@@ -1,0 +1,122 @@
+import { lazy, useState, type ComponentType } from "react";
+import { keptFull, keptOn, screenPath, startEarly } from "./early.ts";
+
+/**
+ * Learn's screens, each a chunk of its own (K2-2), and when they are fetched (tracker row 144): the one an address
+ * opens is fetched with the shell, not after it (`openLearn`, main.tsx), and the one behind a link when the pointer
+ * comes to it (context.tsx `ScreenLink`). LearnApp draws them (`fromChunk`).
+ *
+ * In the site's first download, which is why it only names the chunks: nothing of Learn comes in it.
+ */
+
+/** A chunk fetched once: `now` is its module when it is here already. A fetch that failed may be tried again. */
+export interface Chunk<M> {
+  readonly load: () => Promise<M>;
+  readonly now: () => M | undefined;
+}
+
+export function chunk<M>(get: () => Promise<M>): Chunk<M> {
+  let here: M | undefined;
+  let coming: Promise<M> | undefined;
+  return {
+    now: () => here,
+    load: () =>
+      (coming ??= get().then(
+        (m) => (here = m),
+        (error: unknown) => {
+          coming = undefined;
+          throw error;
+        },
+      )),
+  };
+}
+
+/**
+ * A chunk's component. With the chunk here it draws at once; else through `lazy`, and the nearest Suspense shows its
+ * fallback. Not `lazy` alone: that shows the fallback for a chunk that is here too, and React then holds the page back
+ * for 300 ms after a fallback, so a page that was ready waited behind an empty one.
+ */
+export function fromChunk<M, P extends object = object>(from: Chunk<M>, pick: (m: M) => ComponentType<P>): ComponentType<P> {
+  const Later = lazy(() => from.load().then((m) => ({ default: pick(m) })));
+  return function FromChunk(props: P) {
+    // Settled for as long as it is drawn, so its state is never lost to a change of component.
+    const [Here] = useState<ComponentType<P>>(() => {
+      const m = from.now();
+      return m === undefined ? (Later as unknown as ComponentType<P>) : pick(m);
+    });
+    return <Here {...props} />;
+  };
+}
+
+export const CHUNKS = {
+  app: chunk(() => import("./LearnApp.tsx")),
+  aaj: chunk(() => import("./Aaj.tsx")),
+  today: chunk(() => import("./LearnToday.tsx")),
+  account: chunk(() => import("./LearnAccount.tsx")),
+  plan: chunk(() => import("./LearnPlan.tsx")),
+  revise: chunk(() => import("./LearnRevise.tsx")),
+  sheet: chunk(() => import("./LearnSheet.tsx")),
+  lesson: chunk(() => import("./LearnLesson.tsx")),
+  problems: chunk(() => import("./LearnProblems.tsx")),
+  potd: chunk(() => import("./LearnPotd.tsx")),
+  workspace: chunk(() => import("./LearnWorkspace.tsx")),
+  editorial: chunk(() => import("./LearnEditorial.tsx")),
+  course: chunk(() => import("./LearnCourse.tsx")),
+  hub: chunk(() => import("./LearnHub.tsx")),
+} as const;
+
+const OF: Readonly<Record<string, keyof typeof CHUNKS>> = {
+  signin: "account",
+  signup: "account",
+  onboarding: "plan",
+  revision: "revise",
+  sheet: "sheet",
+  lessons: "lesson",
+  practice: "problems",
+  sql: "problems",
+  potd: "potd",
+  courses: "course",
+  course: "course",
+  roadmap: "hub",
+};
+
+/** The lanes' screens' chunks (lane-pages.tsx), known once the shell's code is here: named here they would be in the site's first download. */
+let laneChunks: Readonly<Record<string, Chunk<unknown>>> = {};
+export const knowChunks = (chunks: Readonly<Record<string, Chunk<unknown>>>): void => {
+  laneChunks = chunks;
+};
+
+/** The chunk that draws an address (`lessons/<slug>?track=…`, `practice`); undefined for one that has none. `full`: Aaj out of the launch shell. */
+export function chunkOf(to: string, full = false): Chunk<unknown> | undefined {
+  const path = to.split(/[?#]/, 1)[0]!.replace(/\/+$/, "");
+  const head = path.split("/", 1)[0]!;
+  if (head === "aaj") return full ? CHUNKS.aaj : CHUNKS.today;
+  if (head === "problems") return path.endsWith("/editorial") ? CHUNKS.editorial : CHUNKS.workspace;
+  return Object.hasOwn(OF, head) ? CHUNKS[OF[head]!] : Object.hasOwn(laneChunks, head) ? laneChunks[head] : undefined;
+}
+
+/** Fetch the chunk behind a link, so that opening it waits only for its reads. Offline it is left: a failed fetch would help nobody. */
+export function readyScreen(to: string, full = false): void {
+  if (navigator.onLine) chunkOf(to, full)?.load().catch(() => undefined);
+}
+
+/** How long the first paint waits for the screen's chunk once the shell is here: what React would hold it back after a fallback. */
+const WITH_SCREEN_MS = 300;
+
+/**
+ * Open Learn at an address: its first reads (early.ts), the shell and the screen's chunk, all asked for at once.
+ * Settles when the shell can be drawn: with its screen, or without it if that is slow. Never fails: what did not come
+ * is asked for again when it is drawn.
+ */
+export async function openLearn(site: string, at: Pick<Location, "pathname" | "search" | "hash"> = window.location): Promise<void> {
+  startEarly(site, at);
+  const app = CHUNKS.app.load();
+  const fetchScreen = () => chunkOf(screenPath(site, at.pathname), keptFull(site, at.search))?.load();
+  const settled = (p: Promise<unknown> | undefined): Promise<unknown> => (p ?? Promise.resolve()).catch(() => undefined);
+  const screen = fetchScreen();
+  const later = settled(screen);
+  await settled(app);
+  // A lane's screen is known only now (knowChunks), and is off on most sites: only one that was on here is fetched.
+  const lane = screen === undefined && keptOn(site, at.search, screenPath(site, at.pathname).split("/", 1)[0]!) ? fetchScreen() : undefined;
+  await Promise.race([lane === undefined ? later : settled(lane), new Promise((done) => setTimeout(done, WITH_SCREEN_MS))]);
+}

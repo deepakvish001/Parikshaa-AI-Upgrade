@@ -1,4 +1,5 @@
-import { lazy, type ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
+import { chunk, fromChunk, knowChunks, type Chunk } from "./screen-chunks.tsx";
 import { LANE_ROUTE } from "./screens.ts";
 
 /**
@@ -10,34 +11,43 @@ export interface LanePageProps {
   readonly sub: string | null;
 }
 
+const chunks: Record<string, Chunk<unknown>> = {};
+/** A screen's page from its chunk, which is also fetched early: with the shell for its own address, and when the pointer comes to a link to it. */
+function page<M, P extends object>(id: string, get: () => Promise<M>, pick: (m: M) => ComponentType<P>): ComponentType<P> {
+  const from = chunk(get);
+  chunks[id] = from;
+  return fromChunk(from, pick);
+}
+
 // ---- Lane A ----
-const Achievements = lazy(() => import("./LearnAchievements.tsx").then((m) => ({ default: m.Achievements })));
+const Achievements = page("achievements", () => import("./LearnAchievements.tsx"), (m) => m.Achievements);
 // ---- Lane C ----
-const Planner = lazy(() => import("./LearnPlanner.tsx").then((m) => ({ default: m.Planner })));
+const Planner = page("plan", () => import("./LearnPlanner.tsx"), (m) => m.Planner);
 // ---- Lane D ----
-const Lists = lazy(() => import("./LearnLists.tsx").then((m) => ({ default: m.MyLists })));
-const Notes = lazy(() => import("./LearnMine.tsx").then((m) => ({ default: m.Notes })));
-const Profile = lazy(() => import("./LearnProfile.tsx").then((m) => ({ default: m.Profile })));
-const Companies = lazy(() => import("./LearnCompanies.tsx").then((m) => ({ default: m.Companies })));
-const Experiences = lazy(() => import("./LearnExperiences.tsx").then((m) => ({ default: m.Experiences })));
-const Posts = lazy(() => import("./LearnPosts.tsx").then((m) => ({ default: m.Posts })));
+const Lists = page("lists", () => import("./LearnLists.tsx"), (m) => m.MyLists);
+const Notes = page("notes", () => import("./LearnMine.tsx"), (m) => m.Notes);
+const Profile = page("profile", () => import("./LearnProfile.tsx"), (m) => m.Profile);
+const Companies = page("companies", () => import("./LearnCompanies.tsx"), (m) => m.Companies);
+const Experiences = page("experiences", () => import("./LearnExperiences.tsx"), (m) => m.Experiences);
+const Posts = page("posts", () => import("./LearnPosts.tsx"), (m) => m.Posts);
 // ---- Lane E ----
-const MyAccount = lazy(() => import("./LearnMyAccount.tsx").then((m) => ({ default: m.MyAccount })));
-const Help = lazy(() => import("./LearnHelp.tsx").then((m) => ({ default: m.Help })));
-const Reports = lazy(() => import("./LearnReports.tsx").then((m) => ({ default: m.Reports })));
+const MyAccount = page("account", () => import("./LearnMyAccount.tsx"), (m) => m.MyAccount);
+const Help = page("help", () => import("./LearnHelp.tsx"), (m) => m.Help);
+const Reports = page("reports", () => import("./LearnReports.tsx"), (m) => m.Reports);
 // ---- Lane F ----
-const Contests = lazy(() => import("./LearnContests.tsx").then((m) => ({ default: m.Contests })));
+const Contests = page("contests", () => import("./LearnContests.tsx"), (m) => m.Contests);
 // ---- Lane G ----
-const Aptitude = lazy(() => import("./LearnAptitudeTopics.tsx").then((m) => ({ default: m.AptitudeHome })));
-const CoreCs = lazy(() => import("./LearnCoreCs.tsx").then((m) => ({ default: m.CoreCs })));
-const Ide = lazy(() => import("./LearnIde.tsx").then((m) => ({ default: m.Ide })));
-const SavedCode = lazy(() => import("./LearnSavedCode.tsx").then((m) => ({ default: m.SavedCode })));
+const Aptitude = page("aptitude", () => import("./LearnAptitudeTopics.tsx"), (m) => m.AptitudeHome);
+const CoreCs = page("core-cs", () => import("./LearnCoreCs.tsx"), (m) => m.CoreCs);
+const Ide = page("ide", () => import("./LearnIde.tsx"), (m) => m.Ide);
+const SavedCode = page("saved-code", () => import("./LearnSavedCode.tsx"), (m) => m.SavedCode);
 // ---- Lane H ----
-const Blog = lazy(() => import("./LearnBlog.tsx").then((m) => ({ default: m.Blog })));
-const Pricing = lazy(() => import("./LearnPricing.tsx").then((m) => ({ default: m.Pricing })));
-const Referral = lazy(() => import("./LearnReferral.tsx").then((m) => ({ default: m.Referral })));
-const HallOfFame = lazy(() => import("./LearnHallOfFame.tsx").then((m) => ({ default: m.HallOfFame })));
+const Blog = page("blog", () => import("./LearnBlog.tsx"), (m) => m.Blog);
+const Pricing = page("pricing", () => import("./LearnPricing.tsx"), (m) => m.Pricing);
+const Referral = page("referral", () => import("./LearnReferral.tsx"), (m) => m.Referral);
+const HallOfFame = page("hall-of-fame", () => import("./LearnHallOfFame.tsx"), (m) => m.HallOfFame);
 // ---- end lanes ----
+knowChunks(chunks);
 
 const PAGES: Readonly<Record<string, (sub: string | null) => ReactNode>> = {
   // ---- Lane A ----

@@ -1,12 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Ellipsis, House, LayoutGrid, Library, LogOut, MailWarning, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Sun, Undo2, UserRound, X } from "lucide-react";
 import { LogoMark } from "@parikshaa/brand/react";
 import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import { LearnProvider, ScreenLink, useLearn, type LearnState, type Notice, type SahayakAbout } from "./context.tsx";
 import { DEFAULT_LEARN_CONFIG, type LearnConfig, type LearnFeatureId } from "@parikshaa/core/browser";
-import { ForcedConfig, LearnDataProvider, Loading, SignedOut, SoonTag, useAiSoon, useLearnConfig, useLearnData, useMe, useReadingGate, useSettings, useSignInOptions } from "./data.tsx";
+import { ForcedConfig, LearnDataProvider, learnKey, Loading, SignedOut, SoonTag, useAiSoon, useLearnConfig, useLearnData, useMe, useReadingGate, useSettings, useSignInOptions } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { Search, Sparkles, Target } from "./icons.tsx";
 import { Placeholder } from "./placeholder.tsx";
@@ -16,40 +16,43 @@ import { lanePage } from "./lane-pages.tsx";
 import { ShellSlot } from "./lane-slots.tsx";
 import { useCourseIdValid } from "./catalog-id.ts";
 import { courseFromAddress, FULL_CONFIG, homeOf, LAUNCH_HOME, launchRoute, launchShows, learnFullOn, placeQuery, screenSetting } from "./launch.ts";
+import { dropScreenEarly } from "./early.ts";
+import { CHUNKS, fromChunk } from "./screen-chunks.tsx";
 import { EDITORIAL_ROUTE, LANE_ROUTE, LEARN_GROUPS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen, type Tri } from "./screens.ts";
 import { A, AI, D, fill, T, useLearnLang } from "./text.ts";
 import { TopStreak } from "./top-streak.tsx";
 import "./learn.css";
 
-// Screens with more to them than the day come in chunks of their own (K2-2), so Aaj stays light.
+// Screens with more to them than the day come in chunks of their own (K2-2), so Aaj stays light. screen-chunks.tsx
+// fetches them: the address's with the shell, a link's when the pointer comes to it.
 // Aaj, the learner's own day, is the full app's (launch mode's Aaj is the course's, LaunchToday): off the shell's chunk.
-const AajBody = lazy(() => import("./Aaj.tsx").then((m) => ({ default: m.AajBody })));
-const AajRail = lazy(() => import("./Aaj.tsx").then((m) => ({ default: m.AajRail })));
-const AccountPage = lazy(() => import("./LearnAccount.tsx").then((m) => ({ default: m.AccountPage })));
-const Onboarding = lazy(() => import("./LearnPlan.tsx").then((m) => ({ default: m.Onboarding })));
+const AajBody = fromChunk(CHUNKS.aaj, (m) => m.AajBody);
+const AajRail = fromChunk(CHUNKS.aaj, (m) => m.AajRail);
+const AccountPage = fromChunk(CHUNKS.account, (m) => m.AccountPage);
+const Onboarding = fromChunk(CHUNKS.plan, (m) => m.Onboarding);
 // Revision (K2-3), on its own; lists and notes are a lane's (lane-pages.tsx).
-const Revision = lazy(() => import("./LearnRevise.tsx").then((m) => ({ default: m.Revision })));
+const Revision = fromChunk(CHUNKS.revise, (m) => m.Revision);
 // The sheet, a lesson, the problems and the problem of the day (K2-4): a chunk each.
-const Sheet = lazy(() => import("./LearnSheet.tsx").then((m) => ({ default: m.Sheet })));
-const LessonReader = lazy(() => import("./LearnLesson.tsx").then((m) => ({ default: m.LessonReader })));
-const Problems = lazy(() => import("./LearnProblems.tsx").then((m) => ({ default: m.Problems })));
-const Potd = lazy(() => import("./LearnPotd.tsx").then((m) => ({ default: m.Potd })));
+const Sheet = fromChunk(CHUNKS.sheet, (m) => m.Sheet);
+const LessonReader = fromChunk(CHUNKS.lesson, (m) => m.LessonReader);
+const Problems = fromChunk(CHUNKS.problems, (m) => m.Problems);
+const Potd = fromChunk(CHUNKS.potd, (m) => m.Potd);
 // A problem's workspace (K2-5): a focus screen of its own; the code editor is a further chunk it loads.
-const Workspace = lazy(() => import("./LearnWorkspace.tsx").then((m) => ({ default: m.Workspace })));
+const Workspace = fromChunk(CHUNKS.workspace, (m) => m.Workspace);
 // A problem's editorial on a page of its own (lane 2F), in the shell; the workspace's tab loads its short form from the same chunk.
-const EditorialPage = lazy(() => import("./LearnEditorial.tsx").then((m) => ({ default: m.EditorialPage })));
+const EditorialPage = fromChunk(CHUNKS.editorial, (m) => m.EditorialPage);
 // The courses (courses.ts): the Courses page and a course's page, one chunk; Aaj in launch mode its own (TP1 S0c).
-const Courses = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.Courses })));
+const Courses = fromChunk(CHUNKS.course, (m) => m.Courses);
 // Learn's announcement (migration 0098): the quiet line above the page, with its CSS; nothing shows until it comes.
 const LearnBanner = lazy(() => import("./LearnBanner.tsx").then((m) => ({ default: m.LearnBanner })));
-const Course = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.Course })));
-const LaunchToday = lazy(() => import("./LearnToday.tsx").then((m) => ({ default: m.LaunchToday })));
+const Course = fromChunk(CHUNKS.course, (m) => m.Course);
+const LaunchToday = fromChunk(CHUNKS.today, (m) => m.LaunchToday);
 // A screen marked "Soon" (rare, so off the shell's chunk): with the courses, where its way home usually leads.
-const SoonPage = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.SoonPage })));
+const SoonPage = fromChunk(CHUNKS.course, (m) => m.SoonPage);
 // Sahayak's panel (K2-6): its own chunk, loaded when the pane first opens.
 const SahayakPanel = lazy(() => import("./LearnSahayak.tsx").then((m) => ({ default: m.SahayakPanel })));
 // Roadmaps (TP1): the hub, the timeline of a roadmap's steps and their cards (LearnHub.tsx; lane L2a).
-const Hub = lazy(() => import("./LearnHub.tsx").then((m) => ({ default: m.Hub })));
+const Hub = fromChunk(CHUNKS.hub, (m) => m.Hub);
 // Search (Ctrl+K; lane L5b): its own chunk, loaded when it first opens.
 const SearchDialog = lazy(() => import("./search.tsx").then((m) => ({ default: m.SearchDialog })));
 // ---- TP1 L2a ----
@@ -218,6 +221,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
   const { lang, t } = useLearnLang();
   const [theme, setTheme] = useLearnTheme();
   const { signedIn, arrived, client } = useLearnData();
+  const queryClient = useQueryClient();
   const read = useLearnConfig(forced === null);
   // The site's `reading.hinglish`, read once for the whole page: off, every content read asks for English and no switch shows (TP1 L3).
   useReadingGate();
@@ -233,6 +237,8 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
   const route = settled ? launchRoute(asked, config) : asked;
   useEffect(() => {
     if (!settled || route === asked || route === null) return;
+    // What the hidden screen would have read was asked for with the settings (early.ts): nobody will take it.
+    dropScreenEarly();
     window.history.replaceState(null, "", `/practice/${site}/${route}${window.location.search}`);
     setPath(window.location.pathname);
   }, [route, asked, site, settled]);
@@ -242,7 +248,11 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
     if (arrived.verify === null) return;
     client
       .verify(arrived.verify)
-      .then(() => setNotice({ tone: "ok", text: t(D.verified) }))
+      .then(() => {
+        setNotice({ tone: "ok", text: t(D.verified) });
+        // The learner's address is confirmed now: what this page read of them before is not true any more.
+        return queryClient.invalidateQueries({ queryKey: learnKey(site, "me") });
+      })
       .catch(() => setNotice({ tone: "error", text: t(D.verifyFailed) }));
     // Once, on arrival.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -291,7 +301,8 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
   useEffect(() => {
     if (!moved.current) return;
     moved.current = false;
-    main.current?.focus({ preventScroll: true });
+    // Unless the new page gave it to a part of its own already (its box is new with the address): that is the better place.
+    if (main.current?.querySelector(".ln-page")?.contains(document.activeElement) !== true) main.current?.focus({ preventScroll: true });
   }, [path]);
 
   const screen = screenOfRoute(route);

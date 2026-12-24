@@ -15,6 +15,7 @@ import type {
 } from "@parikshaa/core/browser";
 import { ApiError, type RunOutcome, type SubmitOutcome } from "../api.ts";
 import type { ContestCard } from "../contest/client.ts";
+import { dropEarly, takeEarly } from "../learn/early.ts";
 import { keepQueued, ownerOf, queuedAnswers, queuedOffline } from "./offline-queue.ts";
 
 /**
@@ -429,13 +430,16 @@ export class PracticeClient {
   }
 
   async #request<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const response = await fetch(`${this.#base}${path}`, {
-      ...init,
-      headers: {
-        ...(this.#token === null ? {} : { authorization: `Bearer ${this.#token}` }),
-        ...(init.body === undefined ? {} : { "content-type": "application/json" }),
-      },
-    });
+    const url = `${this.#base}${path}`;
+    // Learn asks for a page's first reads before its code is here (learn/early.ts): this is that answer, if it is one.
+    // A write drops the others: they were given before it.
+    if (init.method !== undefined) dropEarly();
+    const early = init.method === undefined && init.signal === undefined ? takeEarly(url, this.#token) : undefined;
+    const headers = {
+      ...(this.#token === null ? {} : { authorization: `Bearer ${this.#token}` }),
+      ...(init.body === undefined ? {} : { "content-type": "application/json" }),
+    };
+    const response = await (early ?? fetch(url, { ...init, headers }));
     const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
     if (!response.ok) throw new ApiError(response.status, typeof body["error"] === "string" ? body["error"] : "request_failed", body);
     return body as T;
@@ -698,13 +702,13 @@ export class PracticeClient {
     return this.#request(`/catalog/sheets/${encodeURIComponent(slug)}${query({ textLang: options.textLang, lang: options.lang })}`);
   }
 
-  /** Learn's search, grouped by type; `types` none for all. Open. */
-  search(q: string, types: readonly SearchType[] = [], limit?: number, options: ReadingOptions = {}): Promise<SearchResults> {
+  /** Learn's search, grouped by type; `types` none for all. `signal` gives the request up (the words changed). Open. */
+  search(q: string, types: readonly SearchType[] = [], limit?: number, options: ReadingOptions & { readonly signal?: AbortSignal } = {}): Promise<SearchResults> {
     const query = new URLSearchParams({ q });
     if (types.length > 0) query.set("types", types.join(","));
     if (limit !== undefined) query.set("limit", String(limit));
     if (options.textLang !== undefined) query.set("textLang", options.textLang);
-    return this.#request(`/search?${query.toString()}`);
+    return this.#request(`/search?${query.toString()}`, options.signal === undefined ? {} : { signal: options.signal });
   }
 
   /** Learn's public counts, each null below the site's floor. Open. */

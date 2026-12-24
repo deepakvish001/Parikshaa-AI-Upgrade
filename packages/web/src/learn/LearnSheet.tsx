@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import type { CatalogFaq, SheetItem, SheetLevelView, SheetOpening, SheetSection, SheetView } from "@parikshaa/core/browser";
 import { Donut, Empty, Meter, Seg } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
@@ -129,6 +129,8 @@ type Show = "all" | "todo" | "done";
 type Tier = 1 | 2 | 3;
 const TIER_TONE = { 1: "tick", 2: "coin", 3: "red" } as const;
 const BOOKMARKS = "Bookmarks";
+/** Open rows past which the sections away from the screen are not laid out. */
+const LONG_ROWS = 200;
 /** Where the lesson reader keeps the lessons saved on this device (LearnLesson.tsx `SAVED_LESSONS`; read here without loading the reader). */
 const SAVED_LESSONS = "parikshaa.learn.lessons.saved";
 
@@ -387,13 +389,14 @@ export function Sheet({ track: asked }: { readonly track: string | null }) {
   const { signedIn } = useLearnData();
   const { config } = useLearnConfig();
   const catalog = useCatalog();
-  const tracks = useTracks();
   const plan = usePlan();
   // The catalog answers first; a site whose API has none (or fails it) gets its tracks as before.
   const catalogSettled = catalog.data !== undefined || catalog.isError || (catalog.isPending && catalog.fetchStatus === "idle");
   const sheets = catalog.data?.sheets ?? [];
   const planned = plan.data?.track.slug ?? null;
   const waitForPlan = asked === null && signedIn && plan.isPending && plan.fetchStatus !== "idle";
+  // The tracks only where the catalog has no sheet to show: a sheet of its own reads nothing of them.
+  const tracks = useTracks(catalogSettled && (asked === null ? !sheets.some((s) => s.live) : !sheets.some((s) => s.slug === asked)));
   let sheetSlug: string | null = null;
   let trackSlug: string | null = null;
   if (catalogSettled && !waitForPlan) {
@@ -608,6 +611,10 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
   const shown = model.sections.map((s) => s.subsections.map((x) => x.items.filter(keep)));
   const matches = shown.reduce((n, s) => n + s.reduce((m, x) => m + x.length, 0), 0);
   const hasAbout = model.body.trim() !== "" || model.faq.length > 0;
+  // With hundreds of rows open (every section, or a search on the whole sheet) the browser lays out only the sections
+  // near the screen; find in page, anchors and a screen reader still reach the rest (learn-sheet.css).
+  const openRows = model.sections.reduce((n, s, i) => (filtering || open.has(s.id) ? n + shown[i]!.reduce((m, x) => m + x.length, 0) : n), 0);
+  const long = openRows > LONG_ROWS;
 
   return (
     <div className="ln-stack ls-page">
@@ -827,7 +834,7 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
                   </h2>
                   <Meter className="ls-mod-meter" label={fill(SH.sectionProgress, { title: section.title, done: section.done, total: section.total })} value={section.done} max={Math.max(1, section.total)} size="thin" tone={complete ? "tick" : "pen"} />
                   {isOpen ? (
-                    <div className="ls-panel" id={panel}>
+                    <div className={`ls-panel${long ? " ls-long" : ""}`} id={panel} {...(long ? { style: { "--ls-rows": rows.reduce((n, x) => n + x.length, 0) } as CSSProperties } : {})}>
                       {section.subsections.map((sub, k) => {
                         const subRows = rows[k] ?? [];
                         if (subRows.length === 0) return null;
