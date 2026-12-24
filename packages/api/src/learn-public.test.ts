@@ -39,7 +39,8 @@ describe("the outside pages' rules (core learn-public.ts)", () => {
     // No guardian's link goes to a phone (contest.ts #sendGuardianLink).
     expect(words("terms")).toContain("a link sent to their email.");
     expect(words("terms")).not.toContain("email or phone");
-    for (const told of ["year of birth", "guardian's name and their email address or phone number", "postal address", "a username, a short text", "A comment you write", "like or dislike", "Sahayak", "microphone", "No sound is recorded or sent", "leaderboard", "push service", "[to fill: the company that sends text or WhatsApp messages", "The text of the comments you wrote is deleted", "cohort, attendance or lab list", "sign-in history", "code editor and save", "badges and rewards", "claim a reward", "report a problem", "only if you join it", "stays closed", "download a copy"]) {
+    expect(words("privacy")).not.toContain("address or phone number");
+    for (const told of ["year of birth", "guardian's name and their email address. We use", "postal address", "a username, a short text", "A comment you write", "like or dislike", "Sahayak", "microphone", "No sound is recorded or sent", "leaderboard", "push service", "[to fill: the company that sends text or WhatsApp messages", "The text of the comments you wrote is deleted", "cohort, attendance or lab list", "sign-in history", "code editor and save", "badges and rewards", "claim a reward", "report a problem", "only if you join it", "stays closed", "download a copy"]) {
       expect(words("privacy"), told).toContain(told);
     }
   });

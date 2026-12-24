@@ -1,7 +1,7 @@
 import { memo, startTransition, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Donut, Empty, Meter, Seg, Skel, useMedia } from "@parikshaa/brand/kit";
-import { DEFAULT_PATTERNS, patternsOfTags, tagSlug, topicsOfTags, type LevelNames, type PatternSetting } from "@parikshaa/core/browser";
+import { DEFAULT_PATTERNS, patternsOfTags, readableTags, tagSlug, topicsToRead, type LevelNames, type PatternSetting } from "@parikshaa/core/browser";
 import { progressOf, type CompanyCard, type Difficulty, type ProblemList, type ProblemSummary, type Standing } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, useCompanies, useLearnData, useLists, useOnline, useProblems, useProgress, useTracks, waitingForNetwork } from "./data.tsx";
@@ -270,8 +270,8 @@ export function Problems({ sql = false }: { readonly sql?: boolean }) {
   return sql ? <Bank all={problems.data.filter(isSqlProblem)} listIn={listIn} tracks={[]} sql /> : <Bank all={problems.data} listIn={listIn} tracks={tracks.data ?? []} />;
 }
 
-/** Whether a problem's tag is the `?topic=`: the tag itself, or its slug (the dashboard's popular topics link by slug). */
-export const sameTopic = (tag: string, topic: string): boolean => tag === topic || tagSlug(tag) === tagSlug(topic);
+/** Whether a problem's tag is the `?topic=`: the tag itself, or its slug (the dashboard's popular topics link by slug, and count the tag). A topic's name is another thing: `Math` has more problems than the tag `math`. */
+export const sameTopic = (tag: string, topic: string): boolean => tag === topic || tagSlug(tag) === topic;
 
 /** The problems a filter keeps, in the site's order. */
 export function filterProblems(
@@ -284,7 +284,7 @@ export function filterProblems(
       (words === "" || p.title.toLowerCase().includes(words)) &&
       (level === "all" || p.difficulty === level) &&
       (status === "all" || (status === "todo" ? p.status === null : p.status === status)) &&
-      (topic === null || p.tags.some((tag) => sameTopic(tag, topic)) || topicNames(p).some((name) => sameTopic(name, topic))) &&
+      (topic === null || p.tags.some((tag) => sameTopic(tag, topic)) || topicNames(p).includes(topic)) &&
       (pattern === "" || p.patterns.includes(pattern)) &&
       (company === "" || p.companies.some((c) => c.slug === company)),
   );
@@ -324,48 +324,48 @@ export const mostAsked = (shown: readonly ProblemSummary[]): readonly ProblemSum
 /** Names in the reader's order, as `localeCompare` puts them (one collator: a bank has thousands of topics). */
 const byName = new Intl.Collator().compare;
 
-/** Tags for whoever writes and plans the problems: a stage, a subject, a language, a kind of set. No topic a learner would look for. */
-const NOT_A_TOPIC = /^(?:s\d{1,2}|dsa|cp|sql|java|c|c\+\+|cpp|python|javascript|revision|stretch|ladder-.*)$/i;
-/** What a problem is about, as a learner reads it: its topics by name, else its tags without those. */
-export const topicNames = (p: Pick<ProblemSummary, "patterns" | "tags">): readonly string[] => {
-  const named = [...p.patterns, ...topicsOfTags(p.tags, [])];
-  return named.length > 0 ? named : p.tags.filter((tag) => !NOT_A_TOPIC.test(tag));
+/** What a problem is about, as a learner reads it: its topics by name, else its tags without those that name none. */
+export const topicNames = (p: Pick<ProblemSummary, "patterns" | "tags" | "languages">): readonly string[] => {
+  const topics = topicsToRead(p, p.patterns);
+  return topics.length > 0 ? topics : readableTags(p.tags);
 };
 
-/** The chips: the topics by name (of a bank without any, as SQL's, its tags), each with how many problems, most first. */
+/** The chips: the topics by name (of a bank without any, its tags), each with how many problems, most first. */
 export function topicsOf(all: readonly ProblemSummary[]): readonly (readonly [name: string, problems: number])[] {
-  const named = (p: ProblemSummary) => p.patterns.length > 0 || topicsOfTags(p.tags, []).length > 0;
-  const some = all.some(named);
   const count = new Map<string, number>();
-  for (const p of all) if (!some || named(p)) for (const name of topicNames(p)) count.set(name, (count.get(name) ?? 0) + 1);
+  const add = (names: readonly string[]) => names.forEach((name) => count.set(name, (count.get(name) ?? 0) + 1));
+  for (const p of all) add(topicsToRead(p, p.patterns));
+  if (count.size === 0) for (const p of all) add(readableTags(p.tags));
   return [...count].sort((a, b) => b[1] - a[1] || byName(a[0], b[0]));
 }
 
 const CHIPS = 12;
 
-/** The topics, each a filter that is on or off; the one an address asked for is there whatever its place. */
+/**
+ * The topics, each a filter that is on or off; the one an address asked for is there whatever its place. One that was on
+ * stays while the page is open: switched off, it is still there for the keyboard's focus, and to switch on again.
+ */
 const TopicChips = memo(function TopicChips({ topics, on, choose }: { readonly topics: ReturnType<typeof topicsOf>; readonly on: string | null; readonly choose: (topic: string | null) => void }) {
   const { t } = useLearn();
   const [whole, setWhole] = useState(false);
+  const [been, setBeen] = useState<readonly string[]>([]);
+  if (on !== null && !been.includes(on)) setBeen([...been, on]);
   if (topics.length === 0) return null;
-  const isOn = (name: string) => on !== null && sameTopic(name, on);
-  const first = whole ? topics : topics.filter(([name], i) => i < CHIPS || isOn(name));
+  const first = topics.filter(([name], i) => i < CHIPS || been.includes(name));
+  const hidden = topics.length - first.length;
+  const chip = (name: string, n?: number) => (
+    <button key={name} type="button" className="lp-chip" aria-pressed={name === on} onClick={() => choose(name === on ? null : name)}>
+      {name}
+      {n === undefined ? null : <span className="lp-chip-n">{n}</span>}
+    </button>
+  );
   return (
     <div className="lp-topics" role="group" aria-label={t(PB.topics)}>
-      {on === null || topics.some(([name]) => isOn(name)) ? null : (
-        <button type="button" className="lp-chip" aria-pressed onClick={() => choose(null)}>
-          {on}
-        </button>
-      )}
-      {first.map(([name, n]) => (
-        <button key={name} type="button" className="lp-chip" aria-pressed={isOn(name)} onClick={() => choose(isOn(name) ? null : name)}>
-          {name}
-          <span className="lp-chip-n">{n}</span>
-        </button>
-      ))}
-      {topics.length > CHIPS ? (
+      {been.filter((name) => !topics.some(([topic]) => topic === name)).map((name) => chip(name))}
+      {(whole ? topics : first).map(([name, n]) => chip(name, n))}
+      {hidden > 0 ? (
         <button type="button" className="lp-chip" aria-expanded={whole} onClick={() => setWhole((w) => !w)}>
-          {whole ? PV.fewerTopics : fill(PV.moreTopics, { n: topics.length - CHIPS })}
+          {whole ? PV.fewerTopics : fill(PV.moreTopics, { n: hidden })}
         </button>
       ) : null}
     </div>

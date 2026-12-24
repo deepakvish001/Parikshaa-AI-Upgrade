@@ -369,18 +369,28 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
   // Aaj's rail is the learner's own week; signed out there is none, and in launch mode Aaj is the course's, without one.
   const rail =
     route === "aaj" && signedIn && !launch ? (
-      <Suspense fallback={null}>
-        <AajRail />
-      </Suspense>
+      <Broken quiet at={path}>
+        <Suspense fallback={null}>
+          <AajRail />
+        </Suspense>
+      </Broken>
     ) : null;
   const toggle = held ? {} : { toggleAi: () => setAi((open) => !open) };
   const noticeLine = <NoticeLine notice={notice} onDismiss={() => setNotice(null)} />;
 
   // Ctrl+K opens the same search on a problem's focus screen as in the shell.
   const searchDialog = search ? (
-    <Suspense fallback={null}>
-      <SearchDialog nav={nav} onClose={() => setSearch(false)} />
-    </Suspense>
+    <Broken
+      quiet
+      onLost={() => {
+        setSearch(false);
+        setNotice({ tone: "error", text: t(D.lostPart) });
+      }}
+    >
+      <Suspense fallback={null}>
+        <SearchDialog nav={nav} onClose={() => setSearch(false)} />
+      </Suspense>
+    </Broken>
   ) : null;
 
   const focus = route === null ? null : FOCUS.exec(route);
@@ -1024,9 +1034,11 @@ function SahayakPane({ phone, about, onClose }: { readonly phone: boolean; reado
           <X aria-hidden="true" />
         </button>
       </div>
-      <Suspense fallback={<Loading />}>
-        <SahayakPanel about={about} />
-      </Suspense>
+      <Broken>
+        <Suspense fallback={<Loading />}>
+          <SahayakPanel about={about} />
+        </Suspense>
+      </Broken>
     </div>
   );
   if (phone) {

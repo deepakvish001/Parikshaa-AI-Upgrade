@@ -14,7 +14,8 @@ import {
   type ProfileBody,
   type ProfileSectionId,
   type SmartRule,
-  topicsOfTags,
+  patternsOfTags,
+  topicsToRead,
   type SpaceSettings,
 } from "@parikshaa/core";
 import {
@@ -320,7 +321,7 @@ export class LearnSpace implements LaneService {
     const levels = { easy: 0, medium: 0, hard: 0 };
     for (const { problem } of rows) {
       levels[problem.difficulty]++;
-      for (const name of topicsOfTags(problem.tags, patterns)) topics.set(name, (topics.get(name) ?? 0) + 1);
+      for (const name of topicsToRead(problem, patternsOfTags(problem.tags, patterns))) topics.set(name, (topics.get(name) ?? 0) + 1);
     }
     const shown = plus.active ? rows : rows.slice(0, FREE_COMPANY_PROBLEMS);
     const status = this.#rows(shown.map((r) => r.problem), standing);
@@ -426,7 +427,7 @@ export class LearnSpace implements LaneService {
       const has = solvedIds.has(p.id);
       levels[p.difficulty].of++;
       if (has) levels[p.difficulty].solved++;
-      for (const tag of topicsOfTags(p.tags, patterns)) {
+      for (const tag of topicsToRead(p, patternsOfTags(p.tags, patterns))) {
         const t = topics.get(tag) ?? { solved: 0, of: 0 };
         topics.set(tag, { solved: t.solved + (has ? 1 : 0), of: t.of + 1 });
       }

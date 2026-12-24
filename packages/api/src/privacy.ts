@@ -99,8 +99,6 @@ export const AUTOMATIC_HEADING = { en: "In this contest, these things happen by 
 
 /** The contest's settings its notice depends on, besides its proctoring policy. */
 export interface NoticeContest {
-  /** Rated: the notice says what becomes of a confirmed finding (it is kept, not published). */
-  readonly rated: boolean;
   /** Days after the results are published that photos are kept (exam_contests.media_keep_days). */
   readonly mediaKeepDays: number;
   /**
@@ -206,7 +204,7 @@ export function contestLines(policy: ProctoringPolicy, contest: NoticeContest): 
     en: "How your code was typed: a very large amount appearing at once is shown to a reviewer.",
     hi: "आपका कोड कैसे टाइप हुआ: एक साथ बहुत सारा कोड आ जाए तो समीक्षक को दिखाया जाता है।",
   });
-  if (contest.rated) lines.push(recordLine(contest.minReviewers));
+  lines.push(recordLine(contest.minReviewers));
   if (takesPhotos(policy)) {
     const n = contest.mediaKeepDays;
     lines.push({
@@ -344,13 +342,11 @@ export function guardianNoticeOf(settings: PrivacySettings, policy: ProctoringPo
     hi: "अगर उनका खाता मिटाया जाता है, तो प्रतियोगिता में उनके बारे में जो दर्ज हुआ वह इसकी समीक्षा पूरी होने तक रखा जाता है, पर प्रतियोगिता के 180 दिन से ज़्यादा कभी नहीं; फिर उसे मिटा दिया जाता है।",
     hiLatn: "Agar unka account mitaya jaata hai, to contest me unke baare me jo record hua woh iski review poori hone tak rakha jaata hai, par contest ke 180 din se zyada kabhi nahi; phir use mita diya jaata hai.",
   });
-  if (contest.rated) {
-    lines.push({
-      en: "If reviewers confirm that a rule was broken, they are told by email and can appeal. The finding is kept with this contest's records. It is not published.",
-      hi: "अगर समीक्षक पुष्टि करें कि नियम टूटा, तो उन्हें ईमेल से बताया जाता है और वे अपील कर सकते हैं। यह फ़ैसला इस प्रतियोगिता के रिकॉर्ड के साथ रखा जाता है। इसे प्रकाशित नहीं किया जाता।",
-      hiLatn: "Agar reviewers pakka karein ki niyam toota, to unhe email se bataya jaata hai aur woh appeal kar sakte hain. Yeh faisla is contest ke records ke saath rakha jaata hai. Ise publish nahi kiya jaata.",
-    });
-  }
+  lines.push({
+    en: "If reviewers confirm that a rule was broken, they are told by email and can appeal. The finding is kept with this contest's records. It is not published.",
+    hi: "अगर समीक्षक पुष्टि करें कि नियम टूटा, तो उन्हें ईमेल से बताया जाता है और वे अपील कर सकते हैं। यह फ़ैसला इस प्रतियोगिता के रिकॉर्ड के साथ रखा जाता है। इसे प्रकाशित नहीं किया जाता।",
+    hiLatn: "Agar reviewers pakka karein ki niyam toota, to unhe email se bataya jaata hai aur woh appeal kar sakte hain. Yeh faisla is contest ke records ke saath rakha jaata hai. Ise publish nahi kiya jaata.",
+  });
   lines.push({
     en: `You may withdraw this consent at any time by writing to the grievance officer, ${settings.grievanceName} (${settings.grievanceEmail}). Withdrawing stops the contest for them; it does not undo what was recorded before.`,
     hi: `आप शिकायत अधिकारी, ${settings.grievanceName} (${settings.grievanceEmail}), को लिखकर यह सहमति कभी भी वापस ले सकते हैं। वापस लेने से उनकी प्रतियोगिता रुक जाती है; पहले जो दर्ज हो चुका है वह नहीं बदलता।`,

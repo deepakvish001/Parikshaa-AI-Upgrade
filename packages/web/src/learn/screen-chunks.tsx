@@ -1,5 +1,5 @@
-import { lazy, useState, type ComponentType } from "react";
-import { tried } from "../lazy-chunk.ts";
+import { useState, type ComponentType } from "react";
+import { LOST_MS, renewed, tried } from "../lazy-chunk.ts";
 import { keptFull, keptOn, screenPath, startEarly } from "./early.ts";
 
 /**
@@ -15,8 +15,6 @@ export interface Chunk<M> {
   readonly load: () => Promise<M>;
   readonly now: () => M | undefined;
 }
-
-const LOST_MS = 3000;
 
 export function chunk<M>(get: () => Promise<M>): Chunk<M> {
   let here: M | undefined;
@@ -44,12 +42,12 @@ export function chunk<M>(get: () => Promise<M>): Chunk<M> {
  * for 300 ms after a fallback, so a page that was ready waited behind an empty one.
  */
 export function fromChunk<M, P extends object = object>(from: Chunk<M>, pick: (m: M) => ComponentType<P>): ComponentType<P> {
-  const Later = lazy(() => from.load().then((m) => ({ default: pick(m) })));
+  const Later = renewed<ComponentType<P>>(() => from.load().then((m) => ({ default: pick(m) })));
   return function FromChunk(props: P) {
     // Settled for as long as it is drawn, so its state is never lost to a change of component.
     const [Here] = useState<ComponentType<P>>(() => {
       const m = from.now();
-      return m === undefined ? (Later as unknown as ComponentType<P>) : pick(m);
+      return m === undefined ? (Later as ComponentType<P>) : pick(m);
     });
     return <Here {...props} />;
   };

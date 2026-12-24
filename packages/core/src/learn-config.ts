@@ -579,8 +579,22 @@ const PLAIN_TOPICS: readonly PatternSetting[] = [
   { name: "Simulation", words: ["simulation"] },
 ];
 
-/** A problem's topics by name, for a learner to read: tags also say its stage (`s1`), its types (`64-bit`) and what to watch for, which are none. */
-export const topicsOfTags = (tags: readonly string[], patterns: readonly PatternSetting[] = DEFAULT_PATTERNS): readonly string[] => [...new Set([...patternsOfTags(tags, patterns), ...patternsOfTags(tags, PLAIN_TOPICS)])];
+/** Tags for whoever writes and plans the problems: a stage, a subject, a language, a kind of set. No topic a learner would look for. */
+const NOT_A_TOPIC = /^(?:s\d{1,2}|dsa|cp|sql|java|c|c\+\+|cpp|python|javascript|revision|stretch|ladder-.*)$/i;
+/** A problem's tags without those. */
+export const readableTags = (tags: readonly string[]): readonly string[] => tags.filter((tag) => !NOT_A_TOPIC.test(tag));
+
+/**
+ * A problem's topics as every page says them, each once: `names` (its patterns, by staff's list) and the plain ones. An
+ * SQL problem's subjects (joins, grouping) are named by no list, so its tags stand beside the names. Of any other problem, tags also say its stage (`s1`), its types (`64-bit`) and
+ * what to watch for, which are no topics.
+ */
+export function topicsToRead(problem: { readonly tags: readonly string[]; readonly languages?: readonly string[] }, names: readonly string[]): readonly string[] {
+  const named = [...new Set([...names, ...patternsOfTags(problem.tags, PLAIN_TOPICS)])];
+  if (problem.languages?.includes("sql") !== true && !problem.tags.includes("sql")) return named;
+  const said = new Set(named.map(tagSlug));
+  return [...new Set([...named, ...readableTags(problem.tags).filter((tag) => !said.has(tagSlug(tag)))])];
+}
 
 /**
  * May a video play inside Learn: https, a host in `video.hosts` that is also one of `DEFAULT_VIDEO_HOSTS`; anything

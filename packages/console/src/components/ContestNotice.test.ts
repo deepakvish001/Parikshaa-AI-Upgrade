@@ -57,11 +57,10 @@ const POLICIES: readonly ProctoringPolicy[] = [
   { identity: false, snapshotEverySeconds: null, browserEvents: true },
 ];
 const CONTESTS = [
-  { rated: true, mediaKeepDays: 90 },
-  { rated: true, mediaKeepDays: 60, minReviewers: 1 },
-  { rated: true, mediaKeepDays: 45, minReviewers: 2 },
-  { rated: true, mediaKeepDays: 30, minReviewers: 3 },
-  { rated: false, mediaKeepDays: 30 },
+  { mediaKeepDays: 90 },
+  { mediaKeepDays: 60, minReviewers: 1 },
+  { mediaKeepDays: 45, minReviewers: 2 },
+  { mediaKeepDays: 30, minReviewers: 3 },
 ];
 const shown = POLICIES.flatMap((p) => CONTESTS.flatMap((c) => Object.values(noticeLines(p, c)).flat()));
 

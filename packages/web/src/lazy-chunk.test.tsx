@@ -49,6 +49,24 @@ describe("a chunk that fails", () => {
     expect(screen.getByText("Here")).toBeInTheDocument();
   });
 
+  it("is asked for again when it is opened again after recovery: a screen, and a part made with lazy", async () => {
+    for (const make of [(get: () => Promise<{ default: typeof Page }>) => lazy(get), (get: () => Promise<{ default: typeof Page }>) => fromChunk(chunk(get), (m) => m.default)]) {
+      const get = vi.fn(lost as () => Promise<{ default: typeof Page }>);
+      const Screen = make(get);
+      const at = (path: string, page: React.ReactNode) => <Broken at={path}><Suspense fallback="Loading">{page}</Suspense></Broken>;
+      const view = render(at("/a", <Screen />));
+      await later(60_000);
+      expect(screen.getByRole("alert")).toBeInTheDocument();
+      view.rerender(at("/b", <p>Another</p>));
+      get.mockResolvedValue({ default: Page });
+      await later(3000);
+      view.rerender(at("/a", <Screen />));
+      await later(0);
+      expect(screen.getByText("Here")).toBeInTheDocument();
+      view.unmount();
+    }
+  });
+
   it("leaves nothing in the place of a card the page is whole without", async () => {
     const Card = optional(vi.fn(lost));
     render(<Suspense fallback={null}><Card /><p>The page</p></Suspense>);
@@ -83,6 +101,6 @@ describe("the page itself", () => {
 
   it("has every lazy part tried again: nothing takes React's own `lazy`", () => {
     for (const [path, text] of Object.entries(import.meta.glob<string>("./**/*.{ts,tsx}", { query: "?raw", import: "default", eager: true })))
-      if (!/\.test\.|\/lazy-chunk\.ts$|optional\.ts$|CodeRun\.tsx$|LearnLesson\.tsx$|screen-chunks\.tsx$/.test(path)) expect(text, path).not.toMatch(/import \{[^}]*\blazy\b[^}]*\} from "react"/);
+      if (!/\.test\.|\/lazy-chunk\.ts$|CodeRun\.tsx$|LearnLesson\.tsx$/.test(path)) expect(text, path).not.toMatch(/import \{[^}]*\blazy\b[^}]*\} from "react"/);
   });
 });

@@ -1,10 +1,12 @@
-import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type ComponentProps, type ComponentType, type ReactNode } from "react";
 import { lazy } from "../lazy-chunk.ts";
 import { CircleCheck, CircleX, Lock, Maximize2, Minimize2, Minus, Moon, Play, Plus, RotateCcw, Send } from "lucide-react";
 import type { CandidateCodeQuestion } from "@parikshaa/core/browser";
 import { ApiError, type CodeSubmission, type RunOutcome, type SubmitOutcome } from "../api.ts";
 import { usePreferences, type MessageKey } from "../i18n.tsx";
 import { argumentsOf, LANGUAGE_NAMES, memory, readCodeAnswer, starterIn } from "./code-meta.ts";
+import type { CodeEditor as TheEditor } from "./CodeEditor.tsx";
+import { PlainCode } from "./PlainCode.tsx";
 import { SqlResult } from "./SqlTables.tsx";
 import { diffOp, type TimelineOp } from "../code-timeline.ts";
 import { ArgumentList, ProblemStatement } from "./ProblemStatement.tsx";
@@ -16,9 +18,11 @@ export { readCodeAnswer } from "./code-meta.ts";
  * The editor is loaded only for an exam that has a code question. Most papers
  * have none, and a candidate on a slow connection should not download an
  * editor and four grammars to answer multiple choice. Until it arrives, a plain
- * text area does the same job.
+ * text area does the same job; and if it never arrives, the text area stays: a lost
+ * download must not take the running exam away.
  */
-const CodeEditor = lazy(() => import("./CodeEditor.tsx").then((m) => ({ default: m.CodeEditor })));
+const Plain = (props: ComponentProps<typeof TheEditor>) => <PlainCode {...props} className="code" />;
+const CodeEditor = lazy<ComponentType<ComponentProps<typeof TheEditor>>>(() => import("./CodeEditor.tsx").then((m) => ({ default: m.CodeEditor })), Plain);
 
 interface Props {
   readonly question: CandidateCodeQuestion;

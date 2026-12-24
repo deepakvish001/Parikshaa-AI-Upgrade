@@ -35,7 +35,7 @@ describe("times and words", () => {
       `Photos and screen pictures are deleted ${n} days after the results are published. Those a reviewer is still looking at are kept until the review ends, and never more than 180 days after the contest. Your scores and confirmed findings stay.`;
     const erased =
       "If you delete your account, your name goes at once. What this contest recorded of you is kept until its review ends (its results published and every finding about you decided), and never more than 180 days after the contest; then it is deleted.";
-    expect(noticeLines(PROCTORING_PRESETS.strict, { rated: true, mediaKeepDays: 90 })).toEqual({
+    expect(noticeLines(PROCTORING_PRESETS.strict, { mediaKeepDays: 90 })).toEqual({
       lines: [
         "Your whole screen, shared for the whole contest. A picture of it is taken every few minutes and when you leave this page. Close anything personal before you start.",
         "Your camera's picture is checked on your own device for no face, more than one face, or a face turned away. When it finds one, a camera photo is taken and kept for a reviewer, with what it found and when.",
@@ -49,21 +49,21 @@ describe("times and words", () => {
       ],
       automatic: [],
     });
-    // Standard takes no photo and hears nothing: no word of deleting photos it never took, and an unrated contest says nothing of a finding.
-    expect(noticeLines(PROCTORING_PRESETS.standard, { rated: false, mediaKeepDays: 30 })).toEqual({ lines: [keys, network, typed, erased], automatic: [] });
-    const maximum = noticeLines(PROCTORING_PRESETS.maximum, { rated: true, mediaKeepDays: 60 });
+    // Standard takes no photo and hears nothing: no word of deleting photos it never took, but what becomes of a finding, as every contest does.
+    expect(noticeLines(PROCTORING_PRESETS.standard, { mediaKeepDays: 30 })).toEqual({ lines: [keys, network, typed, record, erased], automatic: [] });
+    const maximum = noticeLines(PROCTORING_PRESETS.maximum, { mediaKeepDays: 60 });
     expect(maximum.lines).toContain("A second camera: your phone, placed to see your desk, screen and hands. It takes a photo every half minute, and four photos of the room before you start.");
     expect(maximum.automatic).toEqual([
       "Automatic: if you leave full screen 5 times, your contest is submitted. An invigilator can reopen it.",
       "Automatic: the contest does not start while a second screen or a virtual camera is connected.",
     ]);
-    expect(noticeLines({ ...PROCTORING_PRESETS.maximum, thirdEye: { everySeconds: 20 } }, { rated: false, mediaKeepDays: 30 }).lines).toContain(
+    expect(noticeLines({ ...PROCTORING_PRESETS.maximum, thirdEye: { everySeconds: 20 } }, { mediaKeepDays: 30 }).lines).toContain(
       "A second camera: your phone, placed to see your desk, screen and hands. It takes a photo every 20 seconds, and four photos of the room before you start.",
     );
   });
 
   it("says who checks a finding as the organisation's number of reviewers makes it true (§12.1)", () => {
-    const recordOf = (minReviewers: number) => noticeLines(PROCTORING_PRESETS.standard, { rated: true, mediaKeepDays: 30, minReviewers }).lines.find((l) => l.includes("The finding is kept"));
+    const recordOf = (minReviewers: number) => noticeLines(PROCTORING_PRESETS.standard, { mediaKeepDays: 30, minReviewers }).lines.find((l) => l.includes("The finding is kept"));
     expect(recordOf(1)).toMatch(/^If the organisation's reviewer confirms that a rule was broken \(it has one reviewer, who decides and checks a finding alone/);
     expect(recordOf(1)).toContain("heard no sooner than a day after you make it");
     expect(recordOf(2)).toMatch(/^If a reviewer confirms that a rule was broken and a second reviewer agrees/);

@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Empty, Meter } from "@parikshaa/brand/kit";
 import type { PlanDraft, PlannerDashboard, PlannerSetup, PlanStep, ReviewModule, ReviewSubject } from "@parikshaa/core/browser";
@@ -718,7 +718,8 @@ function Making({ id, plan, onMade, onPlan }: { readonly id: string | null; read
     }, still ? 0 : STEP_MS);
     return () => window.clearTimeout(timer);
   }, [ticks, made, plan, create.isError, last, onPlan]);
-  useEffect(() => {
+  // With the heading, not a moment after it: nobody lands on the page before the focus does.
+  useLayoutEffect(() => {
     if (plan !== null) head.current?.focus();
   }, [plan]);
 

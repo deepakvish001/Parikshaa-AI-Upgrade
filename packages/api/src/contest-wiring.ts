@@ -202,9 +202,9 @@ export function contestServices(base: ContestBase): ContestServices {
     warn: base.warn,
     // C1c: the notice says what this contest's policy records, what happens by itself, and how many people review.
     notice: async (orgId, policy, contest) =>
-      base.privacy.contestNoticeFor(orgId, policy, { rated: contest.rated, mediaKeepDays: contest.mediaKeepDays, minReviewers: await reviewersOf(orgId) }),
+      base.privacy.contestNoticeFor(orgId, policy, { mediaKeepDays: contest.mediaKeepDays, minReviewers: await reviewersOf(orgId) }),
     guardianNotice: async (orgId, policy, contest) =>
-      base.privacy.guardianNoticeFor(orgId, policy, { rated: contest.rated, mediaKeepDays: contest.mediaKeepDays, minReviewers: await reviewersOf(orgId) }),
+      base.privacy.guardianNoticeFor(orgId, policy, { mediaKeepDays: contest.mediaKeepDays, minReviewers: await reviewersOf(orgId) }),
     identitiesPending: (orgId, contestId, top) => integrity().identitiesPending(orgId, contestId, top),
     // C1b: the whole contest's pauses for the board's minutes, the session lock's claim at entry, devices released at
     // a disqualification, and late entry as a server event the rules count.

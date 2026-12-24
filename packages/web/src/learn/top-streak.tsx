@@ -1,9 +1,11 @@
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { Broken } from "../Broken.tsx";
 import { lazy } from "../lazy-chunk.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { useLearnData, useLearnQuery, useSettings } from "./data.tsx";
 import { Flame } from "./icons.tsx";
 import { screenOn, useShownConfig } from "./screen-on.ts";
+import { D } from "./text.ts";
 import "./top-streak.css";
 
 const StreakPop = lazy(() => import("./streak-pop.tsx").then((m) => ({ default: m.StreakPop })));
@@ -73,7 +75,19 @@ function StreakButton() {
         <span aria-hidden="true">{current}</span>
         {newBadges.length > 0 || dayOff.yesterday !== null ? <i className="ln-streak-dot" aria-hidden="true" /> : null}
       </button>
-      <Suspense fallback={null}>{open ? <StreakPop anchor={button} onClose={() => setOpen(false)} /> : null}</Suspense>
+      {open ? (
+        <Broken
+          quiet
+          onLost={() => {
+            setOpen(false);
+            notify({ tone: "error", text: D.lostPart[0] });
+          }}
+        >
+          <Suspense fallback={null}>
+            <StreakPop anchor={button} onClose={() => setOpen(false)} />
+          </Suspense>
+        </Broken>
+      ) : null}
     </span>
   );
 }

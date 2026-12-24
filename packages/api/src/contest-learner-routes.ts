@@ -450,9 +450,9 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
 
   // --- a guardian's consent, for a learner under 18 (§12.2) ---------------------------------------------------------------
   //
-  // The learner asks; the guardian answers on their own page, from a one-time link sent to the email or phone the
+  // The learner asks; the guardian answers on their own page, from a one-time link sent to the email address the
   // learner gave. Nothing in the learner's session can agree for the guardian. A learner could still give an address of
-  // their own: the service refuses the learner's own email or phone and any other learner's on the site (422
+  // their own: the service refuses the learner's own email and any other learner's on the site (422
   // guardian_contact_is_learner), and the guardian's page asks them to say they are the learner's parent or guardian
   // and 18 or older. Whether more proof is due under DPDP s.9 is the lawyer's question (PREP-TRACKER "Ruka hua kaam").
 
@@ -484,7 +484,7 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
         tags: PRACTICE,
         summary: "Ask a guardian's consent",
         description:
-          "A one-time link goes to the guardian's email or phone; they read their notice and agree or refuse on its page. A request still pending is replaced. 409 not_needed for an adult's registration; 422 guardian_contact_is_learner when the contact is the learner's own email or phone, or another learner's on the site.",
+          "A one-time link goes to the guardian's email; they read their notice and agree or refuse on its page. A request still pending is replaced. 409 not_needed for an adult's registration; 422 guardian_contact_is_learner when the contact is the learner's own email, or another learner's on the site.",
         security: LEARNER,
         params: C.learnerContestParams,
         body: C.guardianAskBody,

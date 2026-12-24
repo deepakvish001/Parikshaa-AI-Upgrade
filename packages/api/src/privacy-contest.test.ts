@@ -21,11 +21,11 @@ const SETTINGS: PrivacySettings = {
   noticeVersion: 3,
   updatedAt: "2026-12-01T00:00:00.000Z",
 };
-const RATED = { rated: true, mediaKeepDays: 90 };
+const CONTEST = { mediaKeepDays: 90 };
 
 describe("contestNoticeOf", () => {
   it("says only what the policy turns on: Standard takes no photos and shows no screen", () => {
-    const notice = contestNoticeOf(SETTINGS, PROCTORING_PRESETS.standard, RATED);
+    const notice = contestNoticeOf(SETTINGS, PROCTORING_PRESETS.standard, CONTEST);
     const text = notice.contest.lines.join("\n");
     expect(text).toContain("Which keys and menus were blocked");
     expect(text).toContain("Your network address and your browser's name");
@@ -43,7 +43,7 @@ describe("contestNoticeOf", () => {
   });
 
   it("says Strict shares the screen, checks the face and keeps a photo when it finds something, for the days the contest keeps them", () => {
-    const notice = contestNoticeOf(SETTINGS, PROCTORING_PRESETS.strict, RATED);
+    const notice = contestNoticeOf(SETTINGS, PROCTORING_PRESETS.strict, CONTEST);
     const text = notice.contest.lines.join("\n");
     expect(text).toContain("Your whole screen, shared for the whole contest");
     expect(text).toContain("When it finds one, a camera photo is taken and kept for a reviewer");
@@ -54,7 +54,7 @@ describe("contestNoticeOf", () => {
   });
 
   it("says apart what happens by itself in Maximum: submitted after five exits, no start with a second screen", () => {
-    const notice = contestNoticeOf(SETTINGS, PROCTORING_PRESETS.maximum, RATED);
+    const notice = contestNoticeOf(SETTINGS, PROCTORING_PRESETS.maximum, CONTEST);
     expect(notice.contest.lines.join("\n")).toContain("It takes a photo every half minute");
     expect(notice.contest.automatic).toEqual([
       "Automatic: if you leave full screen 5 times, your contest is submitted. An invigilator can reopen it.",
@@ -64,21 +64,24 @@ describe("contestNoticeOf", () => {
     expect(AUTOMATIC_HEADING.en).toBe("In this contest, these things happen by themselves:");
   });
 
-  it("leaves what becomes of a finding out of an unrated contest's", () => {
-    expect(contestNoticeOf(SETTINGS, PROCTORING_PRESETS.strict, { rated: false, mediaKeepDays: 90 }).contest.lines.join("\n")).not.toContain("The finding is kept");
+  it("says what becomes of a finding in every contest, rated or not: each has cases, the email and appeals", () => {
+    for (const preset of ["standard", "strict", "maximum"] as const) {
+      expect(contestNoticeOf(SETTINGS, PROCTORING_PRESETS[preset], CONTEST).contest.lines.join("\n"), preset).toContain("The finding is kept");
+      expect(guardianNoticeOf(SETTINGS, PROCTORING_PRESETS[preset], CONTEST).lines.join("\n"), preset).toContain("The finding is kept");
+    }
   });
 
   it("changes its hash whenever what it says changes, and only then", () => {
-    const strict = contestNoticeOf(SETTINGS, PROCTORING_PRESETS.strict, RATED);
-    expect(contestNoticeOf(SETTINGS, { ...PROCTORING_PRESETS.strict }, { ...RATED }).hash).toBe(strict.hash);
+    const strict = contestNoticeOf(SETTINGS, PROCTORING_PRESETS.strict, CONTEST);
+    expect(contestNoticeOf(SETTINGS, { ...PROCTORING_PRESETS.strict }, { ...CONTEST }).hash).toBe(strict.hash);
     const hashes = new Set([
       strict.hash,
-      contestNoticeOf(SETTINGS, { ...PROCTORING_PRESETS.strict, faceCheck: false }, RATED).hash,
-      contestNoticeOf(SETTINGS, { ...PROCTORING_PRESETS.strict, screenSnapshotEverySeconds: null }, RATED).hash,
-      contestNoticeOf(SETTINGS, PROCTORING_PRESETS.strict, { rated: true, mediaKeepDays: 30 }).hash,
-      contestNoticeOf(SETTINGS, PROCTORING_PRESETS.strict, { rated: false, mediaKeepDays: 90 }).hash,
-      contestNoticeOf({ ...SETTINGS, noticeVersion: 4 }, PROCTORING_PRESETS.strict, RATED).hash,
-      contestNoticeOf(SETTINGS, PROCTORING_PRESETS.maximum, RATED).hash,
+      contestNoticeOf(SETTINGS, { ...PROCTORING_PRESETS.strict, faceCheck: false }, CONTEST).hash,
+      contestNoticeOf(SETTINGS, { ...PROCTORING_PRESETS.strict, screenSnapshotEverySeconds: null }, CONTEST).hash,
+      contestNoticeOf(SETTINGS, PROCTORING_PRESETS.strict, { mediaKeepDays: 30 }).hash,
+      contestNoticeOf(SETTINGS, PROCTORING_PRESETS.strict, { ...CONTEST, minReviewers: 1 }).hash,
+      contestNoticeOf({ ...SETTINGS, noticeVersion: 4 }, PROCTORING_PRESETS.strict, CONTEST).hash,
+      contestNoticeOf(SETTINGS, PROCTORING_PRESETS.maximum, CONTEST).hash,
     ]);
     expect(hashes.size).toBe(7);
   });
@@ -87,17 +90,17 @@ describe("contestNoticeOf", () => {
 describe("contestNoticeOf, what it promises", () => {
   it("names the microphone wherever the policy listens, and changes its hash with it", () => {
     for (const preset of ["strict", "maximum"] as const) {
-      const notice = contestNoticeOf(SETTINGS, PROCTORING_PRESETS[preset], RATED);
+      const notice = contestNoticeOf(SETTINGS, PROCTORING_PRESETS[preset], CONTEST);
       expect(notice.contest.lines.join("\n"), preset).toContain("Your microphone: how loud it is around you is measured on your own device. No sound is recorded or sent");
       expect(notice.contest.hi.lines.join("\n"), preset).toContain("माइक्रोफ़ोन");
     }
-    expect(contestNoticeOf(SETTINGS, PROCTORING_PRESETS.standard, RATED).contest.lines.join("\n")).not.toContain("microphone");
-    expect(contestNoticeOf(SETTINGS, { ...PROCTORING_PRESETS.strict, audio: false }, RATED).hash).not.toBe(contestNoticeOf(SETTINGS, PROCTORING_PRESETS.strict, RATED).hash);
+    expect(contestNoticeOf(SETTINGS, PROCTORING_PRESETS.standard, CONTEST).contest.lines.join("\n")).not.toContain("microphone");
+    expect(contestNoticeOf(SETTINGS, { ...PROCTORING_PRESETS.strict, audio: false }, CONTEST).hash).not.toBe(contestNoticeOf(SETTINGS, PROCTORING_PRESETS.strict, CONTEST).hash);
   });
 
   it("says who confirms a finding as the organisation's number of reviewers makes it true", () => {
     const line = (minReviewers?: number) => {
-      const notice = contestNoticeOf(SETTINGS, PROCTORING_PRESETS.strict, { ...RATED, ...(minReviewers === undefined ? {} : { minReviewers }) });
+      const notice = contestNoticeOf(SETTINGS, PROCTORING_PRESETS.strict, { ...CONTEST, ...(minReviewers === undefined ? {} : { minReviewers }) });
       return { en: notice.contest.lines.find((l) => l.includes("The finding is kept"))!, hash: notice.hash, hi: notice.contest.hi.lines.join("\n") };
     };
     const single = line(1);
@@ -112,15 +115,15 @@ describe("contestNoticeOf, what it promises", () => {
   });
 
   it("says that a deleted account's contest data waits for the review, never past 180 days", () => {
-    const notice = contestNoticeOf(SETTINGS, PROCTORING_PRESETS.standard, RATED);
+    const notice = contestNoticeOf(SETTINGS, PROCTORING_PRESETS.standard, CONTEST);
     expect(notice.contest.lines.join("\n")).toContain("If you delete your account, your name goes at once. What this contest recorded of you is kept until its review ends");
-    expect(guardianNoticeOf(SETTINGS, PROCTORING_PRESETS.standard, RATED).lines.join("\n")).toContain("never more than 180 days after the contest");
+    expect(guardianNoticeOf(SETTINGS, PROCTORING_PRESETS.standard, CONTEST).lines.join("\n")).toContain("never more than 180 days after the contest");
   });
 });
 
 describe("guardianNoticeOf", () => {
   it("tells a guardian, in English, Hindi and Hinglish, what the contest records, how to withdraw, and that no finding is published", () => {
-    const notice = guardianNoticeOf(SETTINGS, PROCTORING_PRESETS.maximum, RATED);
+    const notice = guardianNoticeOf(SETTINGS, PROCTORING_PRESETS.maximum, CONTEST);
     expect(notice.version).toBe(2);
     expect(notice.hi).toHaveLength(notice.lines.length);
     expect(notice.hiLatn).toHaveLength(notice.lines.length);
@@ -131,13 +134,13 @@ describe("guardianNoticeOf", () => {
     expect(text).not.toContain("public Parikshaa");
     expect(text).toContain("takes a photo every 30 seconds");
     expect(notice.hiLatn.join("\n")).toContain("sahmati");
-    expect(guardianNoticeOf(SETTINGS, PROCTORING_PRESETS.maximum, RATED).hash).toBe(notice.hash);
-    expect(guardianNoticeOf(SETTINGS, PROCTORING_PRESETS.standard, RATED).hash).not.toBe(notice.hash);
-    expect(guardianNoticeOf(SETTINGS, PROCTORING_PRESETS.standard, RATED).lines.join("\n")).not.toContain("camera");
+    expect(guardianNoticeOf(SETTINGS, PROCTORING_PRESETS.maximum, CONTEST).hash).toBe(notice.hash);
+    expect(guardianNoticeOf(SETTINGS, PROCTORING_PRESETS.standard, CONTEST).hash).not.toBe(notice.hash);
+    expect(guardianNoticeOf(SETTINGS, PROCTORING_PRESETS.standard, CONTEST).lines.join("\n")).not.toContain("camera");
   });
 
   it("says what Maximum does by itself, and does not say that no machine decides anything when something does", () => {
-    const max = guardianNoticeOf(SETTINGS, PROCTORING_PRESETS.maximum, RATED);
+    const max = guardianNoticeOf(SETTINGS, PROCTORING_PRESETS.maximum, CONTEST);
     const text = max.lines.join("\n");
     expect(text).not.toContain("never a machine");
     expect(text).toContain("By itself: if they leave full screen 5 times, their contest is submitted.");
@@ -147,21 +150,21 @@ describe("guardianNoticeOf", () => {
     expect(max.hi).toHaveLength(max.lines.length);
     expect(max.hiLatn).toHaveLength(max.lines.length);
     // Nothing happens by itself in Standard or Strict: the line stays.
-    expect(guardianNoticeOf(SETTINGS, PROCTORING_PRESETS.strict, RATED).lines.join("\n")).toContain("only people decide anything, never a machine");
+    expect(guardianNoticeOf(SETTINGS, PROCTORING_PRESETS.strict, CONTEST).lines.join("\n")).toContain("only people decide anything, never a machine");
   });
 
   it("speaks of a photo ID only when the contest asks for one, and of photos while working only when it takes them", () => {
-    const snapshotsOnly = guardianNoticeOf(SETTINGS, { ...PROCTORING_PRESETS.strict, identity: false }, RATED).lines.join("\n");
+    const snapshotsOnly = guardianNoticeOf(SETTINGS, { ...PROCTORING_PRESETS.strict, identity: false }, CONTEST).lines.join("\n");
     expect(snapshotsOnly).not.toContain("photo ID");
     expect(snapshotsOnly).toContain("Their camera while they work: a photo every few minutes.");
-    const identityOnly = guardianNoticeOf(SETTINGS, { ...PROCTORING_PRESETS.strict, snapshotEverySeconds: null }, RATED).lines.join("\n");
+    const identityOnly = guardianNoticeOf(SETTINGS, { ...PROCTORING_PRESETS.strict, snapshotEverySeconds: null }, CONTEST).lines.join("\n");
     expect(identityOnly).toContain("a photo of them and of a photo ID");
     expect(identityOnly).not.toContain("while they work");
   });
 
   it("never promises that cheating cannot happen", () => {
     for (const preset of ["standard", "strict", "maximum"] as const) {
-      const all = [contestNoticeOf(SETTINGS, PROCTORING_PRESETS[preset], RATED), guardianNoticeOf(SETTINGS, PROCTORING_PRESETS[preset], RATED)].map((n) => JSON.stringify(n)).join("\n");
+      const all = [contestNoticeOf(SETTINGS, PROCTORING_PRESETS[preset], CONTEST), guardianNoticeOf(SETTINGS, PROCTORING_PRESETS[preset], CONTEST)].map((n) => JSON.stringify(n)).join("\n");
       expect(all).not.toMatch(/cheat|impossible/i);
     }
   });

@@ -1,9 +1,11 @@
 import { Suspense, useState, type ReactNode } from "react";
+import { Broken } from "../Broken.tsx";
 import { lazy } from "../lazy-chunk.ts";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLearn } from "./context.tsx";
 import { knownLearner, learnKey, useLearnData } from "./data.tsx";
 import { unsavedTabs } from "./ide-desk.ts";
+import { D } from "./text.ts";
 
 const LeaveDialog = lazy(() => import("./leave-dialog.tsx").then((m) => ({ default: m.LeaveDialog })));
 
@@ -12,7 +14,7 @@ const LeaveDialog = lazy(() => import("./leave-dialog.tsx").then((m) => ({ defau
  * takes it off the device. `dialog` is drawn by whoever has the button, outside any menu that closes.
  */
 export function useSignOut(then?: () => void): { readonly leave: () => void; readonly dialog: ReactNode } {
-  const { site } = useLearn();
+  const { site, notify } = useLearn();
   const { client, token, signOut } = useLearnData();
   const queryClient = useQueryClient();
   /** The learner whose code is asked about. */
@@ -31,16 +33,25 @@ export function useSignOut(then?: () => void): { readonly leave: () => void; rea
     },
     dialog:
       asking === null ? null : (
-        <Suspense fallback={null}>
-          <LeaveDialog
-            learner={asking}
-            onLeave={() => {
-              setAsking(null);
-              out();
-            }}
-            onClose={() => setAsking(null)}
-          />
-        </Suspense>
+        // Not asked, not signed out: the code on this device stays.
+        <Broken
+          quiet
+          onLost={() => {
+            setAsking(null);
+            notify({ tone: "error", text: D.lostPart[0] });
+          }}
+        >
+          <Suspense fallback={null}>
+            <LeaveDialog
+              learner={asking}
+              onLeave={() => {
+                setAsking(null);
+                out();
+              }}
+              onClose={() => setAsking(null)}
+            />
+          </Suspense>
+        </Broken>
       ),
   };
 }

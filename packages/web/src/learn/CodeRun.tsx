@@ -7,6 +7,7 @@ import { Drawer } from "@parikshaa/brand/ui";
 import { ApiError, type RunOutcome } from "../api.ts";
 import type { CodeEditor as TheEditor } from "../components/CodeEditor.tsx";
 import { LANGUAGE_NAMES, memory } from "../components/code-meta.ts";
+import { PlainCode } from "../components/PlainCode.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, hereAsNext, useLearnData, useOnline } from "./data.tsx";
 import { icon } from "./icons.tsx";
@@ -141,23 +142,7 @@ const NAMES: Readonly<Record<string, string>> = { c: "C", cpp: "C++", java: "Jav
 type EditorProps = ComponentProps<typeof TheEditor>;
 type Editor = ComponentType<EditorProps>;
 
-/** The editor's stand-in: a plain text box, while the editor's chunk comes, and where it does not. Ctrl+Enter runs. */
-function PlainEditor({ value, label, onChange, onRunShortcut }: EditorProps) {
-  return (
-    <textarea
-      className="cr-plain"
-      aria-label={label}
-      spellCheck={false}
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      onKeyDown={(event) => {
-        if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey)) return;
-        event.preventDefault();
-        onRunShortcut?.();
-      }}
-    />
-  );
-}
+const PlainEditor = (props: EditorProps) => <PlainCode {...props} className="cr-plain" />;
 
 /**
  * The editor as a lazy component, from `load` (CodeEditor's chunk): the plain text box where the chunk does not come

@@ -15,6 +15,9 @@ import { expect, test, type Page } from "@playwright/test";
  */
 const SITE = "learn-shell";
 
+/** The older practice site is drawn: this address has no site behind it, and it says so. (#root is never empty: index.html has words in it.) */
+const olderSite = (page: Page) => expect(page.getByText("Check the address with your institution. A site that is closed is not shown.")).toBeVisible();
+
 async function seriousOrCritical(page: Page): Promise<string[]> {
   // Colours are scored at rest, not mid-fade.
   await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
@@ -26,7 +29,7 @@ async function seriousOrCritical(page: Page): Promise<string[]> {
 
 test("with the flag off, a practice site is today's, without Learn's shell", async ({ page }) => {
   await page.goto(`/practice/${SITE}`);
-  await expect(page.locator("#root")).not.toBeEmpty();
+  await olderSite(page);
   await expect(page.getByRole("navigation", { name: "Learn menu" })).toHaveCount(0);
   await expect(page.locator(".ln-app")).toHaveCount(0);
 });
@@ -99,9 +102,9 @@ test("the flag stays on through a reload, and the ⋯ menu turns it off", async 
   await page.getByRole("button", { name: "More options" }).click();
   await page.getByRole("menuitem", { name: "Current practice site" }).click();
   await expect(page).toHaveURL(new RegExp(`/practice/${SITE}\\?learn_v2=0$`));
-  await expect(page.locator("#root")).not.toBeEmpty();
+  await olderSite(page);
   await expect(page.locator(".ln-app")).toHaveCount(0);
   await page.goto(`/practice/${SITE}`);
-  await expect(page.locator("#root")).not.toBeEmpty();
+  await olderSite(page);
   await expect(page.locator(".ln-app")).toHaveCount(0);
 });

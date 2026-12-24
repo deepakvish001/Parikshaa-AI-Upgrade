@@ -325,7 +325,6 @@ export const AUTOMATIC_HEADING = "In this contest, these things happen by themse
 
 /** The contest's settings its notice depends on besides the policy (api/src/privacy.ts NoticeContest). */
 export interface NoticeContest {
-  readonly rated: boolean;
   readonly mediaKeepDays: number;
   /** The organisation's number of reviewers (§12.1): 1 makes the record line say it is a single review. Unknown: "reviewers". */
   readonly minReviewers?: number;
@@ -336,7 +335,7 @@ const AUDIO =
 const ERASURE =
   "If you delete your account, your name goes at once. What this contest recorded of you is kept until its review ends (its results published and every finding about you decided), and never more than 180 days after the contest; then it is deleted.";
 
-/** What becomes of a confirmed finding in a rated contest, as the organisation's number of reviewers makes it true. */
+/** What becomes of a confirmed finding, as the organisation's number of reviewers makes it true. */
 function recordLine(minReviewers: number | undefined): string {
   if (minReviewers === 1) {
     return "If the organisation's reviewer confirms that a rule was broken (it has one reviewer, who decides and checks a finding alone, and the record says it was a single review), you are told by email and can appeal. The finding is kept with this contest's records, where you, the reviewers and the contest's organisers can read it. It is not published. An appeal is heard no sooner than a day after you make it.";
@@ -378,7 +377,7 @@ export function noticeLines(policy: ProctoringPolicy, contest: NoticeContest): {
     "Your network address and your browser's name, kept locked with your other data and shown only to the reviewers, so the contest runs on one device at a time and a reviewer can see where it was taken from.",
   );
   lines.push("How your code was typed: a very large amount appearing at once is shown to a reviewer.");
-  if (contest.rated) lines.push(recordLine(contest.minReviewers));
+  lines.push(recordLine(contest.minReviewers));
   if (photos) {
     const n = contest.mediaKeepDays;
     lines.push(
@@ -957,7 +956,7 @@ function Proctoring({
   );
   const auto = automatic(policy, { mcq: hasMcqs });
   // The organisation's number of reviewers, once the draft is saved: before, the record line says "reviewers", true either way.
-  const told = noticeLines(policy, { rated: f.rated, mediaKeepDays: whole(f.mediaKeepDays) || 90, ...(minReviewers === undefined ? {} : { minReviewers }) });
+  const told = noticeLines(policy, { mediaKeepDays: whole(f.mediaKeepDays) || 90, ...(minReviewers === undefined ? {} : { minReviewers }) });
   return (
     <>
       <fieldset className="field">
