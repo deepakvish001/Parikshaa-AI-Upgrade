@@ -29,6 +29,7 @@ const PAGES: readonly Listed[] = [
   page("plan", "My plan", { path: "plan/new", feature: "planWizard" }),
   page("achievements", "Achievements"),
   page("achievements", "Achievements", { path: "achievements/rewards", feature: "rewards" }),
+  page("achievements", "Achievements", { path: "achievements/rewards/coins", feature: "rewards" }),
   page("achievements", "Achievements", { path: "achievements/leaderboard", feature: "leaderboard" }),
   page("aptitude", "Aptitude"),
   page("contests", "Contests"),
@@ -90,7 +91,7 @@ for (const target of PAGES) {
       if (local) await p.addInitScript(() => localStorage.setItem("parikshaa.flag.learn_v2", "1"));
       const { faults, loadMs } = await visit(p, { url: `${BASE}/practice/${SITE}/${target.path}`, name: target.name, widths: [1440, 390] });
       metric("learn.loadMs", loadMs, info);
-      await info.attach(`${target.path.replace("/", "-")}-390.jpg`, { body: await p.screenshot({ type: "jpeg", quality: 60 }), contentType: "image/jpeg" });
+      await info.attach(`${target.path.replaceAll("/", "-")}-390.jpg`, { body: await p.screenshot({ type: "jpeg", quality: 60 }), contentType: "image/jpeg" });
       for (const [what, list] of Object.entries(faults)) {
         if (list.length > 0) finding(`${target.path}, ${what}:\n${sample([...list], 8)}`, info);
         expect.soft(list, what).toEqual([]);
