@@ -1,4 +1,5 @@
 import type { CatalogCodeLang } from "./learn-catalog.js";
+import type { LearnConfig } from "./learn-config.js";
 
 /**
  * Planner (TP3): the shapes and pure rules the API, the console and Learn share. Lane C's own file (migration 0103;
@@ -27,6 +28,9 @@ export const PLANNER_LIMITS = {
   minDays: 6,
   maxDays: 1_095,
 } as const;
+
+/** The demo's screens (web planner-landing.tsx): one name and line each. */
+export const DEMO_STEPS = 7;
 
 export interface PlannerQuestion {
   readonly id: string;
@@ -90,7 +94,8 @@ export interface BreakPolicy {
 }
 
 export interface PlannerConfig {
-  readonly landing: { readonly headline: string; readonly line: string; readonly cta: string };
+  /** The page of a learner with no plan: its words, whether the demo is on it, and the words of the demo's screens in their order (their pictures are Learn's). */
+  readonly landing: { readonly headline: string; readonly line: string; readonly cta: string; readonly demo: boolean; readonly steps: readonly { readonly title: string; readonly line: string }[] };
   readonly questions: readonly PlannerQuestion[];
   /** Code languages a plan may be made in, first the default. */
   readonly codeLangs: readonly CatalogCodeLang[];
@@ -278,9 +283,19 @@ const DSA_ALL = ["easy", "medium", "hard"] as const;
 /** What a site that never saved its planner uses. A subject whose sheet or track is not published is not offered. */
 export const DEFAULT_PLANNER_CONFIG: PlannerConfig = {
   landing: {
-    headline: "A roadmap built around your goal",
-    line: "Answer a few questions about your goal, your level and your week. You get a plan for every day, and it moves with you when a day does not go to plan.",
-    cta: "Create my plan",
+    headline: "A study plan that fits your week",
+    line: "Say what you want, what you know and when you are free. We lay the work out day by day, and move it when life gets in the way.",
+    cta: "Make my plan",
+    demo: true,
+    steps: [
+      { title: "Your answers", line: "A few questions, one tap each." },
+      { title: "The plan is made", line: "What you said becomes work with dates on it." },
+      { title: "Week by week", line: "Seven days at a time, each with its topics." },
+      { title: "A day's work", line: "What to read and what to solve, with the time each takes." },
+      { title: "The clock", line: "Your task and its time stay above your code." },
+      { title: "Where you stand", line: "What is done, what is left and the day it ends." },
+      { title: "A day that slips", line: "Lay the work out again, or rest for a few days." },
+    ],
   },
   questions: [
     {
@@ -310,7 +325,7 @@ export const DEFAULT_PLANNER_CONFIG: PlannerConfig = {
         { id: "campus", label: "Campus recruiters" },
         { id: "startups", label: "Startups" },
         { id: "product", label: "Product companies" },
-        { id: "open", label: "Open to all" },
+        { id: "open", label: "Any of these" },
       ],
     },
     {
@@ -339,10 +354,10 @@ export const DEFAULT_PLANNER_CONFIG: PlannerConfig = {
       recommended: true,
       source: { type: "sheet", slug: "dsa-cp" },
       levels: [
-        { id: "zero", label: "Start from zero", hint: "From your first program, with every lesson", from: 1, to: 9, difficulties: DSA_ALL, lessons: true, perModule: null, pace: 125 },
+        { id: "zero", label: "New to coding", hint: "From your first program, with every lesson", from: 1, to: 9, difficulties: DSA_ALL, lessons: true, perModule: null, pace: 125 },
         { id: "basics", label: "I know a language", hint: "DSA from array techniques on, with lessons", from: 5, to: 9, difficulties: DSA_ALL, lessons: true, perModule: null, pace: 100 },
         { id: "patterns", label: "Practise patterns", hint: "Medium and hard problems, no lessons", from: 5, to: 9, difficulties: ["medium", "hard"], lessons: false, perModule: 6, pace: 100 },
-        { id: "revise", label: "Quick revision", hint: "A few problems from each topic", from: 5, to: 9, difficulties: ["medium"], lessons: false, perModule: 3, pace: 75 },
+        { id: "revise", label: "A short refresher", hint: "A few problems from each topic", from: 5, to: 9, difficulties: ["medium"], lessons: false, perModule: 3, pace: 75 },
       ],
     },
     {
@@ -374,6 +389,9 @@ export const DEFAULT_PLANNER_CONFIG: PlannerConfig = {
   note: "System design is not covered yet.",
   breaks: { on: true, maxDays: 14, perPlan: 3 },
 };
+
+/** Whether the planner is open on a site: its feature, on the "My plan" screen. Off, a plan it made goes on as the older ones do. */
+export const plannerOn = (config: Pick<LearnConfig, "features" | "screens">): boolean => config.features.planWizard && config.screens.some((s) => s.id === "plan" && s.state === "on");
 
 const twice = (ids: readonly string[]): readonly string[] => [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
 

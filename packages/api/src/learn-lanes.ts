@@ -64,6 +64,8 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
       }
     }
   });
+  // Lane C: a plan of the planner's, changed from the older plan page while the planner is off.
+  base.prep.useSprintPlans((site, learner, change) => planner.adjust(site, learner, change, false, true));
   return {
     base,
     badges,

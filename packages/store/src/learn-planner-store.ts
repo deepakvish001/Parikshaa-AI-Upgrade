@@ -102,7 +102,8 @@ export interface NewPlannerPlan {
 /** What a change of a plan's days writes, worked out from the state read under the lock. */
 export interface PlanChange {
   readonly settings?: { readonly deadline: string; readonly dailyMinutes: number; readonly weekendMinutes: number | null; readonly offDays: readonly number[] };
-  readonly moves: readonly { readonly id: string; readonly day: string; readonly sprint: number; readonly position: number; readonly missed: boolean }[];
+  /** `done`: as it was read; a task finished (or opened again) since then stays where it is. */
+  readonly moves: readonly { readonly id: string; readonly day: string; readonly sprint: number; readonly position: number; readonly done: boolean; readonly missed: boolean }[];
   readonly drop: readonly string[];
   readonly add: readonly NewTask[];
   readonly startBreak?: { readonly from: string; readonly to: string };
@@ -384,8 +385,8 @@ export class LearnPlannerStore {
       if (write.moves.length > 0) {
         await tx.query(
           `UPDATE prep_tasks t SET rescheduled_from = CASE WHEN x.missed THEN coalesce(t.rescheduled_from, t.day) ELSE t.rescheduled_from END, day = x.day, sprint = x.sprint, position = x.position
-             FROM jsonb_to_recordset($4::jsonb) AS x(id text, day date, sprint int, position int, missed boolean)
-            WHERE t.org_id = $1 AND t.learner_id = $2 AND t.plan_id = $3 AND t.id = x.id AND t.done_at IS NULL`,
+             FROM jsonb_to_recordset($4::jsonb) AS x(id text, day date, sprint int, position int, done boolean, missed boolean)
+            WHERE t.org_id = $1 AND t.learner_id = $2 AND t.plan_id = $3 AND t.id = x.id AND (t.done_at IS NOT NULL) = x.done`,
           [scope.orgId, scope.learnerId, r.id, JSON.stringify(write.moves)],
         );
       }
@@ -398,12 +399,14 @@ export class LearnPlannerStore {
     });
   }
 
-  /** Keep a sprint's numbers as its learner wraps it up; wrapped already, the first stands. */
+  /** Keep a sprint's numbers as its learner wraps it up. Wrapped already, the first stands, unless the sprint has other tasks since. */
   async wrapSprint(scope: LearnerScope, planId: string, wrap: Omit<SprintWrap, "on">, at: Date): Promise<void> {
     await learnScoped(this.sql, scope, (tx) =>
       tx.query(
         `INSERT INTO learn_plan_sprints (org_id, plan_id, sprint, learner_id, tasks, spent_minutes, planned_minutes, wrapped_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-         ON CONFLICT (org_id, plan_id, sprint) DO NOTHING`,
+         ON CONFLICT (org_id, plan_id, sprint) DO UPDATE
+           SET tasks = EXCLUDED.tasks, spent_minutes = EXCLUDED.spent_minutes, planned_minutes = EXCLUDED.planned_minutes, wrapped_at = EXCLUDED.wrapped_at
+         WHERE learn_plan_sprints.tasks <> EXCLUDED.tasks`,
         [scope.orgId, planId, wrap.sprint, scope.learnerId, wrap.tasks, wrap.spentMinutes, wrap.plannedMinutes, at],
       ),
     );
@@ -414,7 +417,7 @@ export class LearnPlannerStore {
   /**
    * The clock of one of the active plan's tasks. `start` goes on with a session heard from lately, else opens one (and
    * ends any other: one clock at a time); `beat` says it still runs, and starts it again when it was lost; `pause` ends
-   * it. False when there is no such task in the plan.
+   * this task's and no other: a page left late does not stop the clock of the one opened after it. False when there is no such task in the plan.
    */
   async timer(scope: LearnerScope, taskId: string, action: "start" | "beat" | "pause", at: Date): Promise<boolean> {
     return this.#locked(scope, async (tx) => {
@@ -424,13 +427,13 @@ export class LearnPlannerStore {
         [scope.orgId, scope.learnerId, taskId],
       );
       if (found.length === 0) return false;
-      const live = action === "pause" ? "false" : `(task_id = $3 AND seen_at > $4::timestamptz - make_interval(secs => ${TIMER_GRACE_SECONDS}))`;
-      // End what is no longer live: at its last sign of life when that is long ago, else now.
+      const ends = action === "pause" ? "task_id = $3" : `NOT coalesce(task_id = $3 AND seen_at > $4::timestamptz - make_interval(secs => ${TIMER_GRACE_SECONDS}), false)`;
+      // A pause ends its own task's clock; a start or a beat ends every other, and its own when it was lost: at its last sign of life when that is long ago, else now.
       await tx.query(
         `UPDATE prep_focus SET ended_at = e.at, seconds = greatest(0, least(${SESSION_CAP}, extract(epoch FROM (e.at - started_at))::int))
            FROM (SELECT id AS fid, CASE WHEN seen_at IS NULL OR seen_at > $4::timestamptz - make_interval(secs => ${TIMER_GRACE_SECONDS}) THEN $4::timestamptz ELSE seen_at END AS at
                    FROM prep_focus WHERE org_id = $1 AND learner_id = $2 AND ended_at IS NULL) e
-          WHERE org_id = $1 AND learner_id = $2 AND id = e.fid AND ended_at IS NULL AND ($3::text IS NOT NULL) AND NOT coalesce(${live}, false)`,
+          WHERE org_id = $1 AND learner_id = $2 AND id = e.fid AND ended_at IS NULL AND ${ends}`,
         [scope.orgId, scope.learnerId, taskId, at],
       );
       if (action === "pause") return true;

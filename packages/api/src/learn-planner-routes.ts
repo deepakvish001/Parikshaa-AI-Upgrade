@@ -1,6 +1,7 @@
 import type { FastifyReply } from "fastify";
 import { z } from "zod";
-import { CODE_LANGS } from "@parikshaa/core";
+import { CODE_LANGS, type OrgId } from "@parikshaa/core";
+import { textLang } from "./content-view.js";
 import { LearnSettingsChanged } from "@parikshaa/store";
 import type { LearnPlanner } from "./learn-planner.js";
 import { isoDay, planDraftSchema, plannerConfigSchema, planStep } from "./learn-planner-config.js";
@@ -11,14 +12,16 @@ import { LoginThrottle } from "./staff-auth.js";
 /**
  * The planner (TP3): the learner's routes under `/practice/:site/planner`, staff's under `/practice-admin/planner`.
  * Lane C's own file; `laneGuards` (learn-lane-base.ts) has the site, the learner and the switches: the wizard and the
- * dashboard are the feature `planWizard`, the task bar and its clock `taskBar`.
+ * dashboard are the feature `planWizard` on the screen `plan`, the task bar and its clock the feature `taskBar`.
  */
 
 const refusals = { ...laneRefusals, 402: S.errorResponse } as const;
 const difficulty = z.enum(["easy", "medium", "hard"]);
+/** Content's titles in the learner's reading language. */
+const reading = z.object({ textLang: textLang.optional() });
 
 const setupView = z.object({
-  landing: z.object({ headline: z.string(), line: z.string(), cta: z.string() }),
+  landing: z.object({ headline: z.string(), line: z.string(), cta: z.string(), demo: z.boolean(), steps: z.array(z.object({ title: z.string(), line: z.string() })).readonly() }),
   questions: z.array(z.object({ id: z.string(), text: z.string(), options: z.array(z.object({ id: z.string(), label: z.string() })).readonly() })).readonly(),
   codeLangs: z.array(z.enum(CODE_LANGS)).readonly().describe("The languages a plan's code may be in, the default first."),
   templates: z
@@ -183,6 +186,8 @@ const settingsView = z.object({ config: plannerConfigSchema, version: z.number()
 export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDeps, planner: LearnPlanner): void {
   const guards = laneGuards(deps);
   const { staff, base } = deps;
+  /** The planner is part of the "My plan" screen: with the screen off, so is it. */
+  const open = async (orgId: OrgId, reply: FastifyReply): Promise<boolean> => (await guards.feature(orgId, "planWizard", reply)) && (await guards.screen(orgId, "plan", reply));
   // Laying a plan out reads a whole sheet: so many a learner in ten minutes, far past anyone's wizard.
   const heavy = new LoginThrottle({ limit: 120, windowMs: 10 * 60_000, now: base.now });
   const starts = new LoginThrottle({ limit: 20, windowMs: 60 * 60_000, now: base.now });
@@ -200,7 +205,7 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
     { schema: { tags: LANE_PRACTICE, summary: "What the plan wizard asks and offers", security: LANE_OPEN, params: laneSite, response: { 200: setupView, ...refusals } } },
     async (request, reply) => {
       const site = await guards.site(request);
-      if (!(await guards.feature(site.orgId, "planWizard", reply))) return;
+      if (!(await open(site.orgId, reply))) return;
       return reply.send(await planner.setup(site));
     },
   );
@@ -210,7 +215,7 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
     { schema: { tags: LANE_PRACTICE, summary: "My unfinished plan", security: LANE_LEARNER, params: laneSite, response: { 200: draftView, ...refusals } } },
     async (request, reply) => {
       const who = await guards.signedIn(request, reply);
-      if (who === null || !(await guards.feature(who.site.orgId, "planWizard", reply))) return;
+      if (who === null || !(await open(who.site.orgId, reply))) return;
       return reply.send(await planner.draft(who.site, who.learner));
     },
   );
@@ -232,7 +237,7 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
     },
     async (request, reply) => {
       const who = await guards.signedIn(request, reply);
-      if (who === null || !(await guards.feature(who.site.orgId, "planWizard", reply))) return;
+      if (who === null || !(await open(who.site.orgId, reply))) return;
       return reply.send(await planner.saveDraft(who.site, who.learner, request.body.step, request.body.draft));
     },
   );
@@ -242,7 +247,7 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
     { schema: { tags: LANE_PRACTICE, summary: "Discard my unfinished plan", security: LANE_LEARNER, params: laneSite, response: { 200: S.okResponse, ...refusals } } },
     async (request, reply) => {
       const who = await guards.signedIn(request, reply);
-      if (who === null || !(await guards.feature(who.site.orgId, "planWizard", reply))) return;
+      if (who === null || !(await open(who.site.orgId, reply))) return;
       await planner.dropDraft(who.site, who.learner);
       return reply.send({ ok: true });
     },
@@ -257,14 +262,15 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
         summary: "What a draft would plan: its topics with their hours, and when it ends",
         security: LANE_LEARNER,
         params: laneSite,
+        querystring: reading,
         body: z.strictObject({ draft: planDraftSchema, tree: z.boolean() }),
         response: { 200: reviewView, ...refusals },
       },
     },
     async (request, reply) => {
       const who = await guards.signedIn(request, reply);
-      if (who === null || !(await guards.feature(who.site.orgId, "planWizard", reply)) || !(await within(heavy, who.learner.id, reply))) return;
-      return reply.send(await planner.review(who.site, who.learner, request.body.draft, request.body.tree));
+      if (who === null || !(await open(who.site.orgId, reply)) || !(await within(heavy, who.learner.id, reply))) return;
+      return reply.send(await planner.review(who.site, who.learner, request.body.draft, request.body.tree, request.query.textLang));
     },
   );
 
@@ -276,14 +282,15 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
         summary: "My plan's dashboard",
         security: LANE_LEARNER,
         params: laneSite,
+        querystring: reading,
         response: { 200: z.object({ mode: z.enum(["sprints", "track"]).nullable().describe("track: a plan made before the planner, read at GET /plan. null: no plan."), plan: dashboardView.nullable() }), ...refusals },
       },
     },
     async (request, reply) => {
       const who = await guards.signedIn(request, reply);
-      if (who === null || !(await guards.feature(who.site.orgId, "planWizard", reply))) return;
+      if (who === null || !(await open(who.site.orgId, reply))) return;
       const mode = await planner.mode(who.site, who.learner);
-      return reply.send({ mode, plan: mode === "sprints" ? await planner.dashboard(who.site, who.learner) : null });
+      return reply.send({ mode, plan: mode === "sprints" ? await planner.dashboard(who.site, who.learner, request.query.textLang) : null });
     },
   );
 
@@ -302,7 +309,7 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
     },
     async (request, reply) => {
       const who = await guards.signedIn(request, reply);
-      if (who === null || !(await guards.feature(who.site.orgId, "planWizard", reply)) || !(await within(starts, who.learner.id, reply))) return;
+      if (who === null || !(await open(who.site.orgId, reply)) || !(await within(starts, who.learner.id, reply))) return;
       const { plan, created } = await planner.create(who.site, who.learner, request.body.draft);
       return reply.code(created ? 201 : 200).send({ plan });
     },
@@ -311,11 +318,11 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
   const sprintParams = laneSite.extend({ sprint: z.coerce.number().int().min(1).max(1_000) });
   routes.get(
     "/practice/:site/planner/sprints/:sprint",
-    { schema: { tags: LANE_PRACTICE, summary: "A sprint of my plan, day by day", security: LANE_LEARNER, params: sprintParams, response: { 200: sprintDetail, ...refusals } } },
+    { schema: { tags: LANE_PRACTICE, summary: "A sprint of my plan, day by day", security: LANE_LEARNER, params: sprintParams, querystring: reading, response: { 200: sprintDetail, ...refusals } } },
     async (request, reply) => {
       const who = await guards.signedIn(request, reply);
-      if (who === null || !(await guards.feature(who.site.orgId, "planWizard", reply))) return;
-      return reply.send(await planner.sprint(who.site, who.learner, request.params.sprint));
+      if (who === null || !(await open(who.site.orgId, reply))) return;
+      return reply.send(await planner.sprint(who.site, who.learner, request.params.sprint, request.query.textLang));
     },
   );
 
@@ -324,7 +331,7 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
     { schema: { tags: LANE_PRACTICE, summary: "Wrap up a sprint whose tasks are all done", security: LANE_LEARNER, params: sprintParams, response: { 200: sprintDetail, ...refusals } } },
     async (request, reply) => {
       const who = await guards.signedIn(request, reply);
-      if (who === null || !(await guards.feature(who.site.orgId, "planWizard", reply))) return;
+      if (who === null || !(await open(who.site.orgId, reply))) return;
       return reply.send(await planner.wrapSprint(who.site, who.learner, request.params.sprint));
     },
   );
@@ -350,7 +357,7 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
     },
     async (request, reply) => {
       const who = await guards.signedIn(request, reply);
-      if (who === null || !(await guards.feature(who.site.orgId, "planWizard", reply)) || !(await within(heavy, who.learner.id, reply))) return;
+      if (who === null || !(await open(who.site.orgId, reply)) || !(await within(heavy, who.learner.id, reply))) return;
       const { preview, ...change } = request.body;
       return reply.send(await planner.adjust(who.site, who.learner, change, preview));
     },
@@ -371,7 +378,7 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
     },
     async (request, reply) => {
       const who = await guards.signedIn(request, reply);
-      if (who === null || !(await guards.feature(who.site.orgId, "planWizard", reply)) || !(await within(heavy, who.learner.id, reply))) return;
+      if (who === null || !(await open(who.site.orgId, reply)) || !(await within(heavy, who.learner.id, reply))) return;
       return reply.send(await planner.takeBreak(who.site, who.learner, request.body.days, request.body.preview));
     },
   );
@@ -381,7 +388,7 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
     { schema: { tags: LANE_PRACTICE, summary: "End my break and go on from today", security: LANE_LEARNER, params: laneSite, response: { 200: changeView, ...refusals } } },
     async (request, reply) => {
       const who = await guards.signedIn(request, reply);
-      if (who === null || !(await guards.feature(who.site.orgId, "planWizard", reply))) return;
+      if (who === null || !(await open(who.site.orgId, reply))) return;
       return reply.send(await planner.endBreak(who.site, who.learner));
     },
   );
@@ -396,14 +403,14 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
         summary: "The task of my plan a problem or a lesson is",
         security: LANE_LEARNER,
         params: laneSite,
-        querystring: z.object({ kind: z.enum(["problem", "lesson"]), slug: z.string().min(1).max(160) }),
+        querystring: reading.extend({ kind: z.enum(["problem", "lesson"]), slug: z.string().min(1).max(160) }),
         response: { 200: z.object({ bar: z.object({ current: taskView, tasks: z.array(taskView).readonly(), running: z.string().nullable(), dayMinutes: z.number() }).nullable() }), ...refusals },
       },
     },
     async (request, reply) => {
       const who = await guards.signedIn(request, reply);
       if (who === null || !(await guards.feature(who.site.orgId, "taskBar", reply))) return;
-      return reply.send({ bar: await planner.taskBar(who.site, who.learner, request.query.kind, request.query.slug) });
+      return reply.send({ bar: await planner.taskBar(who.site, who.learner, request.query.kind, request.query.slug, request.query.textLang) });
     },
   );
 
@@ -413,7 +420,7 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
       schema: {
         tags: LANE_PRACTICE,
         summary: "The clock of a task: start, still going, pause",
-        description: "One clock at a time: starting one ends any other. A clock not heard from for three minutes ends where it was last heard.",
+        description: "One clock at a time: starting one ends any other; a pause ends its own task's only. A clock not heard from for three minutes ends where it was last heard.",
         security: LANE_LEARNER,
         params: laneSite,
         body: z.strictObject({ task: z.string().min(1).max(80), action: z.enum(["start", "beat", "pause"]) }),

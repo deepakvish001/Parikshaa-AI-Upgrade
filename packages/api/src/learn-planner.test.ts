@@ -47,8 +47,9 @@ async function refused(method: Method, token: string | null, url: string, status
   return res.json() as { error: string; message: string };
 }
 const signUp = async (name: string) => (await ok("POST", null, `${S}/signup`, { name, email: `${name.toLowerCase()}@example.com`, password: PASSWORD })).token as string;
-async function features(on: Partial<LearnFeatures>) {
-  await ok("PUT", owner, "/practice-admin/learn-config", { config: { ...DEFAULT_LEARN_CONFIG, features: { ...DEFAULT_LEARN_CONFIG.features, ...on } }, version: configVersion++ });
+async function features(on: Partial<LearnFeatures>, plan: "on" | "off" = "on") {
+  const screens = DEFAULT_LEARN_CONFIG.screens.map((s) => (s.id === "plan" ? { ...s, state: plan } : s));
+  await ok("PUT", owner, "/practice-admin/learn-config", { config: { ...DEFAULT_LEARN_CONFIG, screens, features: { ...DEFAULT_LEARN_CONFIG.features, ...on } }, version: configVersion++ });
   clock += 31_000; // past the settings' 30 s cache
 }
 
@@ -162,6 +163,17 @@ describe("the switches", () => {
     expect((await call("GET", null, `${S}/planner/setup`)).statusCode).toBe(200);
     expect((await call("GET", null, `${S}/planner`)).statusCode).toBe(401);
   });
+
+  it("close the planner with the My plan screen, its feature on or not", async () => {
+    await makePlan(asha);
+    clock += DAY;
+    await features({ planWizard: true, taskBar: true }, "off");
+    for (const path of ["/planner/setup", "/planner", "/planner/draft", "/planner/sprints/1"]) expect((await refused("GET", asha, `${S}${path}`, 403)).error, path).toBe("off");
+    // The bar is not part of that screen.
+    expect((await call("GET", asha, `${S}/planner/task?kind=problem&slug=x`)).statusCode).toBe(200);
+    // And a plan nobody can adjust moves on by itself.
+    expect((await ok("GET", asha, `${S}/plan`)).plan.moved).toBe(2);
+  });
 });
 
 describe("what the wizard offers", () => {
@@ -221,6 +233,38 @@ describe("the draft and its review", () => {
     const cut = await ok("POST", asha, `${S}/planner/review`, { draft: { ...tight, onlyFits: true }, tree: false });
     expect(cut.estimate).toMatchObject({ fits: true, tasks: estimate.tasksThatFit });
     expect(cut.estimate.finishOn <= "2027-01-10").toBe(true);
+  });
+
+  it("offers no longer day where none would do", async () => {
+    // Four lessons of ten hours, and one Thursday till the date.
+    await db.exec(`RESET ROLE`);
+    await db.query(`UPDATE prep_lessons SET est_minutes = 600 WHERE org_id = $1`, [org]);
+    await db.exec(`SET ROLE parikshaa_app`);
+    const { estimate } = await ok("POST", asha, `${S}/planner/review`, { draft: { ...DRAFT, dailyMinutes: 720, offDays: [0, 1, 2, 3, 5, 6], deadline: "2027-01-10" }, tree: false });
+    expect(estimate).toMatchObject({ fits: false, minutesToFit: null });
+  });
+
+  it("keeps a draft as large as a request may be", async () => {
+    const removed = Array.from({ length: 4000 }, (_, i) => `lesson:${String(i).padStart(4, "0")}${"x".repeat(130)}`);
+    await save(asha, { ...DRAFT, removed });
+    expect((await ok("GET", asha, `${S}/planner/draft`)).draft.draft.removed).toHaveLength(4000);
+    const more = removed.map((r) => `${r}${"y".repeat(20)}`);
+    expect([400, 413]).toContain((await call("PUT", asha, `${S}/planner/draft`, { step: "review", draft: { ...DRAFT, removed: more } })).statusCode);
+  });
+
+  it("names its items in the reading language, as the plan does, a title only in English as it is", async () => {
+    await db.exec(`RESET ROLE`);
+    await db.query(`UPDATE prep_lessons SET translations = $2::jsonb, updated_at = now() WHERE id = $1`, [lessons[0]!.id, JSON.stringify({ "hi-Latn": { title: "Pehla paath", body: "Text." } })]);
+    await db.exec(`SET ROLE parikshaa_app`);
+    const { subjects } = await ok("POST", asha, `${S}/planner/review?textLang=hi-Latn`, { draft: DRAFT, tree: true });
+    expect(subjects[0].sections[0].modules[0].items.map((i: { title: string }) => i.title).slice(0, 1)).toEqual(["Pehla paath"]);
+    await makePlan(asha);
+    const shown = (await ok("GET", asha, `${S}/planner?textLang=hi-Latn`)).plan as PlannerDashboard;
+    expect(shown.today.tasks[0]!.title).toBe("Pehla paath");
+    expect(shown.today.tasks[1]!.title).toBe((await dashboard(asha)).today.tasks[1]!.title);
+    expect((await dashboard(asha)).today.tasks[0]!.title).toBe("Lesson 0");
+    expect((await ok("GET", asha, `${S}/planner/sprints/1?textLang=hi-Latn`)).days[0].tasks[0].title).toBe("Pehla paath");
+    expect((await ok("GET", asha, `${S}/planner/task?kind=lesson&slug=${lessons[0]!.slug}&textLang=hi-Latn`)).bar.current.title).toBe("Pehla paath");
   });
 
   it("refuses what cannot be planned, in words", async () => {
@@ -309,6 +353,34 @@ describe("the plan", () => {
     await features({ planWizard: false });
     expect((await ok("GET", asha, `${S}/plan`)).plan.moved).toBe(2);
   });
+
+  it("is changed from the older page while the planner is off, a break ended with it", async () => {
+    const plan = await makePlan(asha);
+    await ok("POST", asha, `${S}/planner/break`, { days: 5, preview: false });
+    clock += DAY;
+    await features({ planWizard: false });
+    // Less a day, as "Make today lighter" asks; then the whole form of "Plan settings", its date as it was.
+    const light = (await ok("PATCH", asha, `${S}/plan`, { dailyMinutes: 45 })).plan;
+    expect(light).toMatchObject({ dailyMinutes: 45, track: { title: "Campus placement" } });
+    expect(light.today.length).toBeGreaterThan(0);
+    const quick = (await ok("PATCH", asha, `${S}/plan`, { deadline: "2027-03-01", dailyMinutes: 300, weekendMinutes: null, offDays: [] })).plan;
+    expect(quick.finishOn < light.finishOn).toBe(true);
+    expect(quick.total).toBe(plan.overall.total);
+    expect((await refused("PATCH", asha, `${S}/plan`, 422, { deadline: "2027-01-06" })).message).toMatch(/a week away/);
+  });
+
+  it("calls a question with one answer a quiz, in the day home shows too", async () => {
+    await makePlan(asha);
+    const all = async () => {
+      const { plan } = await ok("GET", asha, `${S}/plan`);
+      return [...plan.today, ...plan.upcoming] as { title: string; quiz: boolean; difficulty: string | null }[];
+    };
+    expect((await all()).filter((t) => t.quiz)).toEqual([expect.objectContaining({ difficulty: null })]);
+    // A plan of before the planner says so of its own.
+    await ok("DELETE", asha, `${S}/plan`);
+    await ok("POST", asha, `${S}/plan`, { track: "dsa", level: "intermediate", deadline: "2027-03-01", dailyMinutes: 75, offDays: [] });
+    expect((await all()).filter((t) => t.quiz)).toHaveLength(1);
+  });
 });
 
 describe("a day that did not go to plan", () => {
@@ -332,6 +404,52 @@ describe("a day that did not go to plan", () => {
     expect(quick).toMatchObject({ dailyMinutes: 240, offDays: [4] });
     expect(quick.finishOn < now.finishOn).toBe(true);
     expect(quick.days.find((d) => d.day === "2027-01-07")).toMatchObject({ state: "off", total: 0 });
+  });
+
+  it("brings later work forward for a learner who is ahead, and opens a finished sprint again with it", async () => {
+    // Fifteen minutes a day: a task a day, so the plan is more than one sprint.
+    await makePlan(asha, { ...DRAFT, dailyMinutes: 15 });
+    const first = (await ok<SprintDetail>("GET", asha, `${S}/planner/sprints/1`)).days.flatMap((d) => d.tasks);
+    for (const t of first) await done(asha, t.id);
+    expect((await ok<SprintDetail>("POST", asha, `${S}/planner/sprints/1/wrap`)).wrap).toMatchObject({ tasks: first.length });
+    const before = await dashboard(asha);
+    const open = before.overall.total - before.overall.done;
+    expect(open).toBeGreaterThan(0);
+    const look = await ok("POST", asha, `${S}/planner/adjust`, { preview: true });
+    expect(look.was).toBe(before.finishOn);
+    // What was finished today fills today alone: the open work starts tomorrow, not a week from now.
+    await ok("POST", asha, `${S}/planner/adjust`, { preview: false });
+    const now = await dashboard(asha);
+    expect(now).toMatchObject({ finishOn: look.finishOn, missedTotal: 0 });
+    expect(now.finishOn < "2027-01-11").toBe(true);
+    expect(now.today.tasks.filter((t) => t.done)).toHaveLength(first.length);
+    expect(now.days[1]).toMatchObject({ day: "2027-01-05", state: "next", done: 0 });
+    // The sprint has work again: open, no longer wrapped up, with a revision to close it.
+    const again = await ok<SprintDetail>("GET", asha, `${S}/planner/sprints/1`);
+    expect(again).toMatchObject({ sprint: { state: "now", wrapped: false }, wrap: null });
+    const left = again.days.flatMap((d) => d.tasks).filter((t) => !t.done);
+    expect(left.at(-1)).toMatchObject({ kind: "revise", title: "Sprint 1 revision" });
+    for (const t of left) await done(asha, t.id);
+    // Wrapped up again, with the numbers it has now.
+    const { wrap, sprint } = await ok<SprintDetail>("POST", asha, `${S}/planner/sprints/1/wrap`);
+    expect(wrap).toMatchObject({ tasks: first.length + left.length });
+    expect(sprint).toMatchObject({ state: "done", wrapped: true, total: first.length + left.length });
+    expect((await dashboard(asha)).finished).toBe(true);
+  });
+
+  it("ends when its last open task does, and carries a sprint's missed revision on", async () => {
+    await makePlan(asha, { ...DRAFT, dailyMinutes: 15 });
+    const first = (await ok<SprintDetail>("GET", asha, `${S}/planner/sprints/1`)).days.flatMap((d) => d.tasks);
+    for (const t of first.filter((x) => x.kind !== "revise")) await done(asha, t.id);
+    clock += 8 * DAY;
+    expect((await dashboard(asha)).missed.map((t) => t.title)).toContain("Sprint 1 revision");
+    await ok("POST", asha, `${S}/planner/adjust`, { preview: false });
+    await ok("POST", asha, `${S}/planner/adjust`, { preview: false }); // twice is as once
+    const now = await dashboard(asha);
+    expect(now.missedTotal).toBe(0);
+    expect(now.today.tasks[0]).toMatchObject({ title: "Sprint 1 revision", sprint: 2 });
+    const second = (await ok<SprintDetail>("GET", asha, `${S}/planner/sprints/2`)).days.flatMap((d) => d.tasks).map((t) => t.title);
+    expect(second.filter((t) => /revision/.test(t))).toEqual(["Sprint 1 revision", "Sprint 2 revision"]);
   });
 
   it("keeps the learner's own task on its day", async () => {
@@ -426,6 +544,34 @@ describe("the task bar and its clock", () => {
     await db.exec(`SET ROLE parikshaa_app`);
     expect((await dashboard(asha)).today.spentMinutes).toBe(4);
     await refused("POST", asha, `${S}/planner/timer`, 404, { task: "nothing", action: "start" });
+  });
+
+  it("pauses its own task's clock and no other: a page left late does not stop the one opened after it", async () => {
+    const plan = await makePlan(asha);
+    const [one, two] = plan.today.tasks.map((t) => t.id) as [string, string];
+    await timer(one, "start");
+    clock += 20_000;
+    await timer(two, "start");
+    await timer(one, "pause");
+    clock += 30_000;
+    expect(await bar("lesson", lessons[0]!.slug)).toMatchObject({ running: two, tasks: [{ spentSeconds: 20 }, { spentSeconds: 30 }] });
+  });
+
+  it("takes over from the older focus timer, whose stop then says what it counted, and gives way to it", async () => {
+    const plan = await makePlan(asha);
+    const one = plan.today.tasks[0]!.id;
+    const focus = await ok("POST", asha, `${S}/focus`, {});
+    clock += 5 * 60_000;
+    await timer(one, "start");
+    clock += 60_000;
+    await timer(one, "beat");
+    // The five minutes are its own; the sixth is the task's.
+    expect(await ok("POST", asha, `${S}/focus/${focus.id}/stop`)).toEqual({ seconds: 300 });
+    await refused("POST", await signUp("Vikram"), `${S}/focus/${focus.id}/stop`, 404);
+    // A clock left an hour ago ends where it was last heard, not when the older timer starts.
+    clock += 60 * 60_000;
+    await ok("POST", asha, `${S}/focus`, {});
+    expect((await ok("GET", asha, `${S}/focus`)).days.at(-1).minutes).toBe(6);
   });
 
   it("opens one clock when two tabs start it at once", async () => {

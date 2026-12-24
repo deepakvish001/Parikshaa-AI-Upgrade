@@ -53,7 +53,8 @@ CREATE TABLE learn_plan_drafts (
   learner_id text        NOT NULL REFERENCES learners (id),
   id         text        NOT NULL CHECK (length(id) BETWEEN 1 AND 80),
   step       text        NOT NULL CHECK (step IN ('about', 'goal', 'subjects', 'hours', 'known', 'review', 'ready')),
-  draft      jsonb       NOT NULL CHECK (jsonb_typeof(draft) = 'object' AND octet_length(draft::text) <= 600000),
+  -- Above the 600,000 bytes a request may send: as text, jsonb puts a space after each comma and colon.
+  draft      jsonb       NOT NULL CHECK (jsonb_typeof(draft) = 'object' AND octet_length(draft::text) <= 700000),
   updated_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (org_id, learner_id)
 );

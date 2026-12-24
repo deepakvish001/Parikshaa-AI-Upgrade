@@ -1,4 +1,4 @@
-import { addDays, countStudyDays, dayCapacity, daysBetween, minutesOn, SPRINT_DAYS, weekday } from "./prep-plan.js";
+import { addDays, dayCapacity, daysBetween, minutesOn, SPRINT_DAYS, weekday } from "./prep-plan.js";
 
 /**
  * The planner's calendar (TP3), pure so it can be tested exactly: which day belongs to which sprint, and how work is
@@ -145,10 +145,26 @@ export function interleave<T extends { readonly minutes: number }>(subjects: rea
   return out;
 }
 
-/** Minutes a day that would finish `minutes` of work by `deadline`, in fives; null when no day is left. */
-export function minutesToFinish(minutes: number, from: string, deadline: string, week: Week, breaks: readonly Span[]): number | null {
-  let days = countStudyDays(from, deadline, week.offDays);
-  for (let d = from; d <= deadline && breaks.length > 0; d = addDays(d, 1)) if (onBreak(d, breaks) !== null && !week.offDays.includes(weekday(d))) days--;
-  if (days <= 0) return null;
-  return Math.min(720, Math.max(week.dailyMinutes + 5, Math.ceil(minutes / days / 0.8 / 5) * 5));
+/** The longest day the planner offers. */
+const MOST_MINUTES = 720;
+
+/**
+ * The fewest minutes a day, in fives and the same every day, that finish `items` by `deadline`: found by laying them
+ * out, since a whole item must fit a day. Null when even the longest day is not enough. More minutes never end later,
+ * so the search halves.
+ */
+export function minutesToFinish<T extends { readonly minutes: number }>(items: readonly T[], from: string, deadline: string, week: Week, breaks: readonly Span[]): number | null {
+  const ends = (dailyMinutes: number) => {
+    const { finishOn } = layOut({ items, start: from, from, week: { ...week, dailyMinutes, weekendMinutes: null }, breaks });
+    return finishOn === null || finishOn <= deadline;
+  };
+  if (!ends(MOST_MINUTES)) return null;
+  let low = Math.floor(week.dailyMinutes / 5) + 1;
+  let high = MOST_MINUTES / 5;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (ends(middle * 5)) high = middle;
+    else low = middle + 1;
+  }
+  return high * 5;
 }

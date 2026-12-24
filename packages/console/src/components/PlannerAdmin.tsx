@@ -183,6 +183,17 @@ function Words({ config, set }: { readonly config: PlannerConfig; readonly set: 
       <Text label="Headline" value={landing.headline} max={120} required onChange={(headline) => set({ landing: { ...landing, headline } })} />
       <Text label="Line under it" value={landing.line} max={300} onChange={(line) => set({ landing: { ...landing, line } })} />
       <Text label="Button" value={landing.cta} max={40} required onChange={(cta) => set({ landing: { ...landing, cta } })} />
+      <Box label="Show the demo" on={landing.demo} onChange={(demo) => set({ landing: { ...landing, demo } })} />
+      {!landing.demo ? null : (
+        <ol className="lc-options" aria-label="The demo's screens">
+          {landing.steps.map((step, i) => (
+            <li key={i}>
+              <Text label={`Screen ${i + 1}`} value={step.title} max={40} required onChange={(title) => set({ landing: { ...landing, steps: swap(landing.steps, i, { title }) } })} />
+              <Text label={`Line of screen ${i + 1}`} value={step.line} max={120} onChange={(line) => set({ landing: { ...landing, steps: swap(landing.steps, i, { line }) } })} />
+            </li>
+          ))}
+        </ol>
+      )}
       <Text label="Note under the subjects (what is not covered yet)" value={config.note} max={400} onChange={(note) => set({ note })} />
       <fieldset className="lc-row">
         <legend>Code languages a plan may be in</legend>

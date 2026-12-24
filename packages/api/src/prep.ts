@@ -1,6 +1,6 @@
 import { fitsRole, ROLE_SLUGS, type PrepRole } from "./prep-roles.js";
 import { randomBytes } from "node:crypto";
-import { candidateQuestion, DEFAULT_LEARN_CONFIG, scoreDeterministic, socialProof, type LearnConfig, type OrgId, type TextLanguage } from "@parikshaa/core";
+import { candidateQuestion, DEFAULT_LEARN_CONFIG, plannerOn, scoreDeterministic, socialProof, type LearnConfig, type OrgId, type TextLanguage } from "@parikshaa/core";
 import {
   practiceLearner,
   practiceStaff,
@@ -171,6 +171,9 @@ const servedIn = (problem: PracticeProblem, want: TextLanguage | undefined): Tex
   return want !== undefined && languagesOf(base, problem.translations).includes(want) ? want : base;
 };
 
+/** A change of a plan the planner made: new hours, days off or a finish date, its open tasks laid out again (learn-planner.ts). */
+type SprintPlanChange = (site: PracticeSite, learner: Learner, change: { deadline?: string; dailyMinutes?: number; weekendMinutes?: number | null; offDays?: readonly number[] }) => Promise<unknown>;
+
 export class PrepService {
   readonly #practice: PracticeStore;
   readonly #store: PrepStore;
@@ -194,6 +197,8 @@ export class PrepService {
 
   /** Told what a learner finishes (learn-lanes.ts), until `useSteps`: nobody. */
   #steps: ((step: LearnerStep) => Promise<void>) | null = null;
+  /** Changes a plan the planner made, from the older plan page while the planner is off (learn-lanes.ts, Lane C), until `useSprintPlans`: nobody. */
+  #sprintPlan: SprintPlanChange | null = null;
 
   constructor(options: {
     practice: PracticeStore;
@@ -632,6 +637,17 @@ export class PrepService {
     this.#steps = told;
   }
 
+  /** Who changes a plan the planner made (Lane C). */
+  useSprintPlans(change: SprintPlanChange): void {
+    this.#sprintPlan = change;
+  }
+
+  /** Items' titles in a reading language, for the planner's tasks: the title given where an item has none in it. */
+  async titlesIn(site: PracticeSite, want: TextLanguage): Promise<(kind: "problem" | "lesson", id: string, title: string) => string> {
+    const [problems, lessons] = await Promise.all([this.#problemTitles.of(site.orgId), this.#lessonTitles.of(site.orgId)]);
+    return (kind, id, title) => titleIn((kind === "problem" ? problems : lessons).get(id), title, want);
+  }
+
   // --- rewards ------------------------------------------------------------------------------------
 
   async #pay(site: PracticeSite, learner: Learner, rule: string, amount: number, key: string): Promise<Reward> {
@@ -1060,7 +1076,11 @@ export class PrepService {
     const plan = await this.#store.activePlan(scope);
     if (plan === null) throw new PracticeError("not_found", "There is no plan to change");
     // The planner's own (learn-planner.ts): its subjects are not one track's, so laying a track out again would lose them.
-    if (plan.mode === "sprints") throw new PracticeError("invalid", "This plan is changed from its own page");
+    if (plan.mode === "sprints") {
+      if (this.#sprintPlan === null || plannerOn(await this.#rules(site))) throw new PracticeError("invalid", "This plan is changed from its own page");
+      await this.#sprintPlan(site, learner, change);
+      return (await this.plan(site, learner))!;
+    }
     const settings = this.#settings({
       deadline: change.deadline ?? plan.deadline,
       dailyMinutes: change.dailyMinutes ?? plan.dailyMinutes,
@@ -1101,7 +1121,7 @@ export class PrepService {
     const today = this.#today();
     let tasks = await this.#store.tasks(scope, plan.id);
     // The planner's plan keeps what was missed until the learner adjusts it or takes a break (learn-planner.ts); with the planner off, it moves on by itself as every plan did.
-    const waits = plan.mode === "sprints" && (await this.#rules(site)).features.planWizard;
+    const waits = plan.mode === "sprints" && plannerOn(await this.#rules(site));
     const { moves } = waits ? { moves: [] } : reschedule(tasks, today, plan.dailyMinutes, plan.offDays, plan.weekendMinutes);
     if (moves.length > 0) {
       await this.#store.moveTasks(scope, moves);
@@ -1152,17 +1172,20 @@ export class PrepService {
     return tasks.map((t) => {
       const p = t.itemId === null ? undefined : problemOf.get(t.itemId);
       const l = t.itemId === null ? undefined : lessonOf.get(t.itemId);
+      // A question with one answer is a quiz in every plan, one of before the planner too.
+      const quiz = t.quiz || (p !== undefined && (p.question.kind === "mcq" || p.question.kind === "numeric"));
       return {
         id: t.id,
         day: t.day,
         sprint: t.sprint,
         kind: t.kind,
+        quiz,
         title: t.title,
         estMinutes: t.estMinutes,
         done: t.doneAt !== null,
         movedFrom: t.rescheduledFrom,
         link: p !== undefined ? { kind: "problem" as const, slug: p.slug } : l !== undefined ? { kind: "lesson" as const, slug: l.slug } : null,
-        difficulty: p?.difficulty ?? null,
+        difficulty: quiz ? null : (p?.difficulty ?? null),
       };
     });
   }
@@ -1194,8 +1217,11 @@ export class PrepService {
 
   async stopFocus(site: PracticeSite, learner: Learner, id: string) {
     const seconds = await this.#store.stopFocus(practiceLearner(site.orgId, learner.id), id, new Date(this.#now()));
-    if (seconds === null) throw new PracticeError("not_found", "No such focus session");
-    return { seconds };
+    if (seconds !== null) return { seconds };
+    // Ended already: a task's clock started since (learn-planner-store.ts `timer`), and the time counts there from then on.
+    const counted = await this.#store.endedFocus(practiceLearner(site.orgId, learner.id), id);
+    if (counted === null) throw new PracticeError("not_found", "No such focus session");
+    return { seconds: counted };
   }
 
   async focusWeek(site: PracticeSite, learner: Learner) {

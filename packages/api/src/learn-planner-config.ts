@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CODE_LANGS, DEFAULT_PLANNER_CONFIG, PLAN_STEPS, PLANNER_LIMITS as L, plannerConfigProblems, type PlanDraft, type PlannerConfig } from "@parikshaa/core";
+import { CODE_LANGS, DEFAULT_PLANNER_CONFIG, DEMO_STEPS, PLAN_STEPS, PLANNER_LIMITS as L, plannerConfigProblems, type PlanDraft, type PlannerConfig } from "@parikshaa/core";
 
 /** The planner's shapes as the API checks them (TP3; core learn-planner.ts has what each part means). */
 
@@ -25,7 +25,7 @@ export const levelSchema = z.strictObject({
 });
 
 export const plannerConfigSchema = z.strictObject({
-  landing: z.strictObject({ headline: words(120), line: text(300), cta: words(40) }),
+  landing: z.strictObject({ headline: words(120), line: text(300), cta: words(40), demo: z.boolean(), steps: z.array(z.strictObject({ title: words(40), line: text(120) })).length(DEMO_STEPS).readonly() }),
   questions: z.array(z.strictObject({ id: slugId, text: words(160), options: z.array(z.strictObject({ id: slugId, label: words(60) })).min(1).max(L.options).readonly() })).max(L.questions).readonly(),
   codeLangs: z.array(z.enum(CODE_LANGS)).min(1).max(CODE_LANGS.length).readonly(),
   templates: z
