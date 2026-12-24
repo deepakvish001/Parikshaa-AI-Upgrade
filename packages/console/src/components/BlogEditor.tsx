@@ -6,9 +6,9 @@ import type { ConsoleClient } from "../api.ts";
 import { LearnPublicApi, type PostEdit } from "../learn-public-api.ts";
 import { Gate, NEEDS, TwoStepBanner, type ContentCan } from "./content-kit.tsx";
 import { SkeletonRows } from "./kit.tsx";
-import { mayLeave, NONE, Pair, Preview, Refusal, useUnsaved } from "./public-kit.tsx";
+import { mayLeave, NONE, Preview, Refusal, useUnsaved, Words } from "./public-kit.tsx";
 
-/** One blog post's editor (lane H): a draft in English and, if written, Hinglish; its address, topics and search words; preview, publish, take down. */
+/** One blog post's editor (lane H): a draft, its address, topics and search words; preview, publish, take down. */
 
 const EMPTY: BlogDraft = { slug: "", title: NONE, summary: NONE, body: NONE, tags: [], author: "", featured: false, seo: { title: NONE, description: NONE } };
 export const slugOf = (title: string): string =>
@@ -115,7 +115,7 @@ function Loaded({ start, client, can, onBack, onMade }: Props & { readonly start
           {said !== "" ? said : dirty ? "Not saved yet." : ""}
         </p>
         <Refusal error={save.error ?? live.error} fallback="That did not go through. Try again." />
-        <Pair
+        <Words
           label="Title"
           value={draft.title}
           max={140}
@@ -130,8 +130,8 @@ function Loaded({ start, client, can, onBack, onMade }: Props & { readonly start
           <input type="text" value={draft.slug} maxLength={80} readOnly={row?.everPublished === true} onChange={(e) => change({ slug: e.target.value })} />
           <small>{row?.everPublished === true ? "Links to it are out: the address stays." : "Small letters, digits and hyphens. It stays once the post is published."}</small>
         </label>
-        <Pair label="Summary" value={draft.summary} max={300} rows={2} onChange={(summary) => change({ summary })} />
-        <Pair label="Text, in Markdown" value={draft.body} max={60_000} rows={18} onChange={(body) => change({ body })} />
+        <Words label="Summary" value={draft.summary} max={300} rows={2} onChange={(summary) => change({ summary })} />
+        <Words label="Text, in Markdown" value={draft.body} max={60_000} rows={18} onChange={(body) => change({ body })} />
         <div className="lh-pair">
           <label>
             Topics, with commas between
@@ -156,8 +156,8 @@ function Loaded({ start, client, can, onBack, onMade }: Props & { readonly start
         </label>
         <fieldset className="field">
           <legend>Search and link previews</legend>
-          <Pair label="Search title" value={draft.seo.title} max={70} onChange={(title) => change({ seo: { ...draft.seo, title } })} />
-          <Pair label="Search description" value={draft.seo.description} max={180} rows={2} onChange={(description) => change({ seo: { ...draft.seo, description } })} />
+          <Words label="Search title" value={draft.seo.title} max={70} onChange={(title) => change({ seo: { ...draft.seo, title } })} />
+          <Words label="Search description" value={draft.seo.description} max={180} rows={2} onChange={(description) => change({ seo: { ...draft.seo, description } })} />
           <small>Empty: the title and the summary.</small>
         </fieldset>
       </section>

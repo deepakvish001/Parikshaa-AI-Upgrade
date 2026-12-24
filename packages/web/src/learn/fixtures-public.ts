@@ -4,7 +4,7 @@ import type { Handler } from "./fake-api.tsx";
 
 /** Lane H's answers in the tests' fake API (docs/learn/launch/tp-all/SEAM.md): `"GET /practice/demo/…"`. fake-api.tsx spreads them in. */
 
-const t = (en: string, hg = ""): PublicText => ({ en, hg });
+const t = (en: string): PublicText => ({ en });
 const section = (id: PublicSectionId, title: string, more: Partial<PublicSection> = {}): PublicSection => ({ id, on: true, eyebrow: t(""), title: t(title), body: t(""), buttons: [], items: [], ...more });
 const item = (tag: string, title: string, more: Partial<PublicItem> = {}): PublicItem => ({ tag: t(tag), title: t(title), body: t(""), to: "", code: "", free: "", plus: "", asked: "", ...more });
 const page = (sections: readonly PublicSection[], referral: PublicPage["referral"] = null): PublicPage => ({ seo: { title: t(""), description: t("") }, sections, referral });
@@ -25,11 +25,11 @@ const card = (slug: string, title: PublicText, more: Partial<BlogCard> = {}): Bl
 
 export const BLOG: BlogList = {
   page: page([section("hero", "Blog", { body: t("Guides on practice and interviews.") }), section("promo", "Read, then solve one", { buttons: [{ label: t("Open the problems"), to: "practice" }] })]),
-  posts: [card("two-pointers", t("Two pointers", "Do pointers"), { featured: true, tags: ["arrays", "interview"], views: 1240 }), card("prefix-sums", t("Prefix sums"))],
+  posts: [card("two-pointers", t("Two pointers"), { featured: true, tags: ["arrays", "interview"], views: 1240 }), card("prefix-sums", t("Prefix sums"))],
   total: 2,
   tags: ["arrays", "interview"],
 };
-export const POST: BlogPost = { card: BLOG.posts[0]!, body: t("## The idea\n\nMove both ends.", "## Baat kya hai\n\nDono sire chalao."), next: [BLOG.posts[1]!] };
+export const POST: BlogPost = { card: BLOG.posts[0]!, body: t("## The idea\n\nMove both ends."), next: [BLOG.posts[1]!] };
 
 export const PRICING: PublicPage = page([
   section("plans", "Upgrade your plan"),
@@ -66,6 +66,7 @@ export const REFERRAL: ReferralView = {
 export const PUBLIC_ROUTES: Readonly<Record<string, Handler>> = {
   "GET /practice/demo/blog": () => ({ body: BLOG }),
   "GET /practice/demo/blog/two-pointers": () => ({ body: POST }),
+  "GET /practice/demo/legal": () => ({ body: { links: [{ id: "terms", label: "Terms", href: "/site/demo/terms" }] } }),
   "GET /practice/demo/pricing": () => ({ body: { page: PRICING, callback: null } }),
   "GET /practice/demo/hall-of-fame": () => ({ body: HALL }),
   "GET /practice/demo/referral": () => ({ body: REFERRAL }),

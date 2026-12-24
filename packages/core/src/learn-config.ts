@@ -107,6 +107,9 @@ export const LEARN_FEATURE_IDS = [
   "moduleQuizzes",
   // ---- Lane H ----
   "landing",
+  "termsPage",
+  "privacyPage",
+  "refundPage",
   // ---- end lanes ----
 ] as const;
 

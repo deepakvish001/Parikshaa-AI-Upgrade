@@ -6,7 +6,7 @@ import type { ConsoleClient } from "../api.ts";
 import { LearnPublicApi, type SavedPage } from "../learn-public-api.ts";
 import { Gate, NEEDS, TwoStepBanner, type ContentCan } from "./content-kit.tsx";
 import { SkeletonRows } from "./kit.tsx";
-import { mayLeave, NONE, Pair, Preview, Refusal, useUnsaved } from "./public-kit.tsx";
+import { mayLeave, NONE, Preview, Refusal, useUnsaved, Words } from "./public-kit.tsx";
 
 /**
  * One outside page's editor (lane H): its sections in order, each on or off, with a heading, words, up to two buttons and
@@ -19,8 +19,14 @@ export const PAGE_WORDS: Readonly<Record<PublicPageId, { readonly name: string; 
   blog: { name: "Blog front page", note: "The words above the posts, and the card beside them." },
   pricing: { name: "Pricing", note: "Plans and prices come from Commerce, Plus. Here are the words around them and the comparison." },
   "hall-of-fame": { name: "Hall of fame", note: "The words above the stories. Which stories show is in Community, Hall of fame." },
+  terms: { name: "Terms", note: "The first words are a draft. Fill in every [to fill]: the page cannot be published while one is left." },
+  privacy: { name: "Privacy policy", note: "The first words are a draft of what Learn keeps today. Fill in every [to fill]: the page cannot be published while one is left. When a new part of Learn is switched on, read this page again." },
+  refund: { name: "Refund policy", note: "The first words are a draft. Fill in every [to fill]: the page cannot be published while one is left." },
   referral: { name: "Referral", note: "The words and the numbers. Publishing changes every invite code's discount; rewards already counted stay." },
 };
+
+/** The pages whose words bind the company: a lawyer reads them before they go out. */
+const LEGAL: ReadonlySet<PublicPageId> = new Set(["terms", "privacy", "refund"]);
 
 interface SectionWords {
   readonly name: string;
@@ -30,15 +36,18 @@ interface SectionWords {
   readonly buttons?: boolean;
 }
 const SECTION: Readonly<Record<PublicSectionId, SectionWords>> = {
-  hero: { name: "Top", what: "The main heading. On the landing page, four small cards below it.", buttons: true, items: { one: "Card", body: "Words" } },
+  hero: { name: "Top", what: "The main heading. On the landing page, four small cards below it; one that opens a Learn screen shows only while that screen is on.", buttons: true, items: { one: "Card", body: "Words", to: "Screen it is about" } },
   proof: { name: "Numbers", what: "Learners and problems solved, counted from the site and hidden while small (Learn settings). Items are links to your channels.", items: { one: "Link", to: "Address" } },
   sheets: { name: "Sheets", what: "The site's published sheets, live.", buttons: true },
-  demo: { name: "Workspace", what: "One small problem beside its code. Only the first item shows.", buttons: true, items: { one: "Problem", body: "Statement", code: true } },
+  demo: { name: "Workspace", what: "One small problem beside its code. Only the first item shows.", buttons: true, items: { one: "Problem", body: "Statement", to: "Screen it is about", code: true } },
   companies: { name: "Companies", what: "Questions under each company. List one only with a source for it. With the day it was asked, visitors can pick the last 30, 60 or 90 days. No question: no section.", items: { one: "Question", tag: "Company", body: "Where it is from", to: "Problem it opens", asked: true } },
   compare: { name: "Free and Plus", what: "What each has: yes, no, or a few words.", items: { one: "Feature", tag: "Kind", cells: true }, buttons: true },
   stories: { name: "Stories", what: "From the hall of fame: only learners who agreed." },
-  note: { name: "Founder's note", what: "Write it yourself, in your own words, and sign it. Empty: no section." },
-  faq: { name: "Questions", what: "Each opens its answer. Search engines read these.", items: { one: "Question", tag: "Group", body: "Answer" } },
+  features: { name: "Parts of Learn", what: "One card for each part. A card that opens a Learn screen shows only while that screen is on.", items: { one: "Part", body: "Words", to: "Screen it opens" }, buttons: true },
+  free: { name: "Free now", what: "Shown only while no plan is sold (Commerce, Plus).", buttons: true },
+  note: { name: "Why we built this", what: "Your own words, signed by the team. Write only what is true. Empty: no section." },
+  clauses: { name: "Clauses", what: "Each heading with its words below it, in Markdown, in this order.", items: { one: "Clause", body: "Text" } },
+  faq: { name: "Questions", what: "Each opens its answer. Search engines read these.", items: { one: "Question", tag: "Group", body: "Answer", to: "Screen it is about" } },
   cta: { name: "Closing", what: "The last call, with buttons.", buttons: true },
   callback: { name: "Callback", what: "A signed-in learner leaves their number. Turn it on only when someone rings back: the numbers are in Callback requests." },
   promo: { name: "Side card", what: "Beside the posts.", buttons: true },
@@ -95,9 +104,9 @@ function Items({ section, words, onChange }: { readonly section: PublicSection; 
                 <Trash2 aria-hidden="true" className="inline-icon" />
               </button>
             </span>
-            {words.tag === undefined ? null : <Pair label={words.tag} value={item.tag} max={60} onChange={(tag) => set({ tag })} />}
-            <Pair label={words.one} value={item.title} max={160} onChange={(title) => set({ title })} />
-            {words.body === undefined ? null : <Pair label={words.body} value={item.body} max={1200} rows={3} onChange={(body) => set({ body })} />}
+            {words.tag === undefined ? null : <Words label={words.tag} value={item.tag} max={60} onChange={(tag) => set({ tag })} />}
+            <Words label={words.one} value={item.title} max={160} onChange={(title) => set({ title })} />
+            {words.body === undefined ? null : <Words label={words.body} value={item.body} max={1200} rows={3} onChange={(body) => set({ body })} />}
             {words.to === undefined ? null : (
               <label>
                 {words.to}
@@ -154,15 +163,15 @@ function Section({ section, i, n, onChange, onMove }: { readonly section: Public
       <p className="notice">{words.what}</p>
       <details>
         <summary>Edit {words.name}</summary>
-        <Pair label="Line above" value={section.eyebrow} max={60} onChange={(eyebrow) => onChange({ ...section, eyebrow })} />
-        <Pair label="Heading" value={section.title} max={140} onChange={(title) => onChange({ ...section, title })} />
-        <Pair label="Words, in Markdown" value={section.body} max={3000} rows={4} onChange={(body) => onChange({ ...section, body })} />
+        <Words label="Line above" value={section.eyebrow} max={60} onChange={(eyebrow) => onChange({ ...section, eyebrow })} />
+        <Words label="Heading" value={section.title} max={140} onChange={(title) => onChange({ ...section, title })} />
+        <Words label="Words, in Markdown" value={section.body} max={3000} rows={4} onChange={(body) => onChange({ ...section, body })} />
         {words.buttons === true ? (
           <div className="lh-items">
             {section.buttons.map((b, k) => (
               <fieldset key={k} className="field">
                 <legend>Button {k + 1}</legend>
-                <Pair label="Label" value={b.label} max={40} onChange={(label) => onChange({ ...section, buttons: put(section.buttons, k, { ...b, label }) })} />
+                <Words label="Label" value={b.label} max={40} onChange={(label) => onChange({ ...section, buttons: put(section.buttons, k, { ...b, label }) })} />
                 <label>
                   Opens
                   <input type="text" value={b.to} maxLength={300} onChange={(e) => onChange({ ...section, buttons: put(section.buttons, k, { ...b, to: e.target.value }) })} />
@@ -260,6 +269,11 @@ function Loaded({ start, client, can, onBack }: { readonly start: SavedPage; rea
           ) : null}
         </div>
         <p className="notice">{PAGE_WORDS[id].note}</p>
+        {LEGAL.has(id) ? (
+          <p className="notice">
+            <strong>A lawyer must read this page before you publish it.</strong> The draft was not written by one.
+          </p>
+        ) : null}
         <p className="notice" role="status">
           {said !== "" ? said : dirty ? "Not saved yet." : ""}
         </p>
@@ -289,8 +303,8 @@ function Loaded({ start, client, can, onBack }: { readonly start: SavedPage; rea
         </ol>
         <fieldset className="field">
           <legend>Search and link previews</legend>
-          <Pair label="Title" value={draft.seo.title} max={70} onChange={(title) => change({ ...draft, seo: { ...draft.seo, title } })} />
-          <Pair label="Description" value={draft.seo.description} max={180} rows={2} onChange={(description) => change({ ...draft, seo: { ...draft.seo, description } })} />
+          <Words label="Title" value={draft.seo.title} max={70} onChange={(title) => change({ ...draft, seo: { ...draft.seo, title } })} />
+          <Words label="Description" value={draft.seo.description} max={180} rows={2} onChange={(description) => change({ ...draft, seo: { ...draft.seo, description } })} />
           <small>Empty: the page's own heading and first words.</small>
         </fieldset>
       </section>

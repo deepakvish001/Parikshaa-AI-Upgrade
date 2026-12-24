@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
-import { PUBLIC_PAGE_IDS, type BlogDraft, type PublicLang, type PublicPage } from "@parikshaa/core";
+import { LEGAL_PAGE_IDS, LEGAL_PAGES, PUBLIC_PAGE_IDS, type BlogDraft, type LegalPageId, type PublicPage } from "@parikshaa/core";
 import { BlogSlugTaken, HallEntryChanged, PublicChanged, type PracticeSite } from "@parikshaa/store";
 import { POSTS_PER_PAGE, type HtmlAnswer, type LearnPublic } from "./learn-public.js";
 import { LANE_ADMIN, LANE_LEARNER, LANE_OPEN, LANE_PRACTICE, LANE_STAFF, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
@@ -13,7 +13,8 @@ import { can } from "./staff-auth.js";
  * (learn-lane-base.ts) has the site, the learner and the switches.
  *
  * Beside them, the pages the server writes as HTML (public-html.ts), which are not the API's and not in its document:
- * `/site/<site>`, its `/blog`, `/blog/<post>`, `/pricing`, `/hall-of-fame` and `/sitemap.xml`; and, on a server whose
+ * `/site/<site>`, its `/blog`, `/blog/<post>`, `/pricing`, `/hall-of-fame`, `/terms`, `/privacy-policy`,
+ * `/refund-policy` and `/sitemap.xml`; and, on a server whose
  * `ROOT_SITE` names a site, the same at the address itself with `/robots.txt`. Vercel hands these paths to the API
  * (vercel-output.ts); a server that serves the clients itself answers them here.
  */
@@ -23,7 +24,7 @@ export const PUBLIC_LIMIT = { perSecond: 5, burst: 60 } as const;
 /** What Learn's own screens read, per address: a whole campus may stand behind one, and a search asks as it is typed. */
 export const SCREEN_LIMIT = { perSecond: 20, burst: 200 } as const;
 
-const text = z.object({ en: z.string(), hg: z.string() });
+const text = z.object({ en: z.string() });
 const seo = z.object({ title: text, description: text });
 const pageSchema = z.object({
   seo,
@@ -90,7 +91,7 @@ const postRow = z.object({
 const blogDraft = z.object({ slug: z.string(), title: text, summary: text, body: text, tags: z.array(z.string()), author: z.string(), featured: z.boolean(), seo });
 const rewardState = z.enum(["pending", "due", "paid", "void"]);
 const reward = { amountPaise: z.number(), state: rewardState, earnedAt: z.string(), dueAt: z.string(), note: z.string() };
-/** Large enough for a page's words in two languages; the exact limits are core's (readPublicPage, readBlogDraft). */
+/** Large enough for a page's words; the exact limits are core's (readPublicPage, readBlogDraft). */
 const BODY_LIMIT = 700_000;
 
 export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDeps, lane: LearnPublic): void {
@@ -145,7 +146,7 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       schema: {
         tags: LANE_PRACTICE,
         summary: "One published post",
-        description: "Open, limited per address. Markdown in English and, where written, Hinglish; up to three more to read. Counts a reader once in six hours. 403 `off` while the screen `blog` is off.",
+        description: "Open, limited per address. Markdown; up to three more to read. Counts a reader once in six hours. 403 `off` while the screen `blog` is off.",
         security: LANE_OPEN,
         params: laneSite.extend({ slug: z.string().min(1).max(80) }),
         response: { 200: z.object({ card, body: text, next: z.array(card) }), ...laneRefusals },
@@ -180,6 +181,24 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       if (!(await guard.screen(site.orgId, "pricing", reply))) return;
       const { page, callback } = await lane.pricing(site, await guard.visitor(site, request));
       return reply.header("cache-control", "private, no-store").send({ page: sent(page), callback });
+    },
+  );
+
+  routes.get(
+    "/practice/:site/legal",
+    {
+      schema: {
+        tags: LANE_PRACTICE,
+        summary: "The site's legal pages that are open",
+        description: "Open, limited per address. Terms, Privacy and Refunds, each only while its switch is on and it is published; `href` is a page of its own. An empty list, never an error, while there is none.",
+        security: LANE_OPEN,
+        params: laneSite,
+        response: { 200: z.object({ links: z.array(z.object({ id: z.enum(LEGAL_PAGE_IDS as [LegalPageId, ...LegalPageId[]]), label: z.string(), href: z.string() })) }), ...laneRefusals },
+      },
+    },
+    async (request, reply) => {
+      if (!(await screenAllowed(request, reply))) return;
+      return reply.header("cache-control", "public, max-age=60").send({ links: [...(await lane.legalLinks(await guard.site(request)))] });
     },
   );
 
@@ -433,7 +452,7 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       schema: {
         tags: LANE_ADMIN,
         summary: "Publish an outside page's draft, or take the page down",
-        description: "`content:publish`. The draft as saved at `version`. Its switch in Learn settings still decides whether anyone sees it. Publishing the referral page sets every invite code's discount. Audit logged.",
+        description: "`content:publish`. The draft as saved at `version`. Its switch in Learn settings still decides whether anyone sees it. 422 while a `[to fill]` stands in any field, naming each. Publishing the referral page sets every invite code's discount. Audit logged.",
         security: LANE_STAFF,
         params: pageParams,
         body: z.object({ live: z.boolean(), version }),
@@ -459,7 +478,7 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
         summary: "A page or a post as its visitors would see it",
         description: "The words sent, as a whole HTML document; nothing is saved.",
         security: LANE_STAFF,
-        body: z.object({ kind: z.enum([...PUBLIC_PAGE_IDS, "post"]), draft: z.unknown(), lang: z.enum(["en", "hg"]).default("en") }),
+        body: z.object({ kind: z.enum([...PUBLIC_PAGE_IDS, "post"]), draft: z.unknown() }),
         response: { 200: z.object({ html: z.string() }), ...laneRefusals },
       },
     },
@@ -468,7 +487,7 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       if (actor === null) return;
       const site = await base.practice.siteFor(actor.orgId);
       if (site === null) return reply.code(404).send({ error: "not_found", message: "Open the practice site first" });
-      return reply.send({ html: await lane.preview(site, request.body, request.body.lang) });
+      return reply.send({ html: await lane.preview(site, request.body) });
     },
   );
 
@@ -506,7 +525,7 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       const actor = await staff(request, reply, "content:read");
       if (actor === null) return;
       const { post, body } = await lane.staffPost(actor.orgId, request.params.id);
-      const { minutes: _, hinglish: __, ...head } = post.draft;
+      const { minutes: _, ...head } = post.draft;
       return reply.send({ ...rowOf(post), draft: { ...(head as Omit<BlogDraft, "body">), tags: [...head.tags], body }, everPublished: post.firstPublishedAt !== null });
     },
   );
@@ -557,7 +576,7 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       schema: {
         tags: LANE_ADMIN,
         summary: "Publish a post's draft, or take the post down",
-        description: "`content:publish`. The draft as saved at `version`. Audit logged.",
+        description: "`content:publish`. The draft as saved at `version`. 422 while a `[to fill]` stands in any field. Audit logged.",
         security: LANE_STAFF,
         params: postParams,
         body: z.object({ live: z.boolean(), version }),
@@ -746,7 +765,7 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
 }
 
 const HIDDEN = { hide: true };
-const pageQuery = z.object({ lang: z.enum(["en", "hg"]).catch("en"), q: z.string().max(80).catch(""), tag: z.string().max(30).optional().catch(undefined), page: z.coerce.number().int().min(1).max(60).catch(1), company: z.string().max(120).optional().catch(undefined) });
+const pageQuery = z.object({ q: z.string().max(80).catch(""), tag: z.string().max(30).optional().catch(undefined), page: z.coerce.number().int().min(1).max(60).catch(1), company: z.string().max(120).optional().catch(undefined) });
 
 /** The pages themselves, as HTML. A GET is public and keeps no cookie, so a CDN may hold it a short while. */
 function registerPublicHtml(routes: LaneRoutes, deps: LaneRouteDeps, lane: LearnPublic, allowed: (request: FastifyRequest, reply: FastifyReply) => Promise<boolean>): void {
@@ -757,19 +776,18 @@ function registerPublicHtml(routes: LaneRoutes, deps: LaneRouteDeps, lane: Learn
     if (status === 200 && request.headers["if-none-match"] === tag) return reply.code(304).send();
     return reply.code(status).type("text/html; charset=utf-8").send(html);
   };
-  const langOf = (request: FastifyRequest): PublicLang => pageQuery.parse(request.query).lang;
   const siteFrom = (request: FastifyRequest) => practice.site((request.params as { site?: string }).site ?? lane.rootSite!);
 
   const register = (prefix: string) => {
-    for (const path of ["/blog", "/pricing", "/hall-of-fame"] as const)
+    for (const path of ["/blog", "/pricing", "/hall-of-fame", ...LEGAL_PAGE_IDS.map((id) => LEGAL_PAGES[id].path)] as const)
       routes.get(`${prefix}${path}`, { schema: HIDDEN }, async (request, reply) => {
         if (!(await allowed(request, reply))) return;
-        const { lang, q, tag, page, company } = pageQuery.parse(request.query);
-        return answer(request, reply, await lane.html(await siteFrom(request), path, lang, path === "/blog" ? { q, page, ...(tag === undefined ? {} : { tag }) } : company === undefined ? {} : { company }));
+        const { q, tag, page, company } = pageQuery.parse(request.query);
+        return answer(request, reply, await lane.html(await siteFrom(request), path, path === "/blog" ? { q, page, ...(tag === undefined ? {} : { tag }) } : company === undefined ? {} : { company }));
       });
     routes.get(`${prefix}/blog/:slug`, { schema: HIDDEN }, async (request, reply) => {
       if (!(await allowed(request, reply))) return;
-      return answer(request, reply, await lane.html(await siteFrom(request), "/blog", langOf(request), { slug: (request.params as { slug: string }).slug.slice(0, 80) }));
+      return answer(request, reply, await lane.html(await siteFrom(request), "/blog", { slug: (request.params as { slug: string }).slug.slice(0, 80) }));
     });
     routes.get(`${prefix}/sitemap.xml`, { schema: HIDDEN }, async (request, reply) => {
       if (!(await allowed(request, reply))) return;
@@ -781,35 +799,35 @@ function registerPublicHtml(routes: LaneRoutes, deps: LaneRouteDeps, lane: Learn
   routes.get("/site/:site", { schema: HIDDEN }, async (request, reply) => {
     if (!(await allowed(request, reply))) return;
     const site = await siteFrom(request);
-    const html = await lane.landing(site, langOf(request));
+    const html = await lane.landing(site);
     // Off or not published: the site's own first page is its practice site.
     return html === null ? reply.header("cache-control", "no-store").redirect(`/practice/${encodeURIComponent(site.slug)}`) : answer(request, reply, { status: 200, html });
   });
 
   // What Vercel's root asks first (vercel-output.ts): 200 with the page, or 404, and then the exam app opens as before.
-  const root = async (request: FastifyRequest): Promise<string | null> => {
+  const root = async (): Promise<string | null> => {
     if (lane.rootSite === null) return null;
     try {
-      return await lane.landing(await practice.site(lane.rootSite), langOf(request));
+      return await lane.landing(await practice.site(lane.rootSite));
     } catch {
       // A closed or missing site, or the database down: the address still opens the exam app.
       return null;
     }
   };
   routes.get("/site-root", { schema: HIDDEN }, async (request, reply) => {
-    const html = await root(request);
+    const html = await root();
     return html === null ? reply.code(404).header("cache-control", "no-store").send({ error: "not_found" }) : answer(request, reply, { status: 200, html });
   });
 
   if (lane.rootSite === null) return;
   register("");
   routes.get("/robots.txt", { schema: HIDDEN }, async (_request, reply) =>
-    reply.type("text/plain; charset=utf-8").send(`User-agent: *\nDisallow: /console/\nDisallow: /api/\n\nSitemap: ${deps.base.publicUrl.replace(/\/$/, "")}/sitemap.xml\n`),
+    reply.type("text/plain; charset=utf-8").send(lane.robots()),
   );
   // A server that serves the clients itself (server.ts `clients`). An address with a query is a link to an exam, a
   // report or an offer: the exam app's, always.
   routes.get("/", { schema: HIDDEN }, async (request, reply) => {
-    const html = landsHere(request.url) ? await root(request) : null;
+    const html = landsHere(request.url) ? await root() : null;
     if (html !== null) return answer(request, reply, { status: 200, html });
     // As before this route was here: the client's shell, whatever the asker says it accepts.
     request.headers.accept = "text/html";
@@ -817,5 +835,5 @@ function registerPublicHtml(routes: LaneRoutes, deps: LaneRouteDeps, lane: Learn
   });
 }
 
-/** Whether an address at the root is for its first page: no query, or only a language and what a campaign's link carries. Vercel's root asks the same (vercel-output.ts). */
-export const landsHere = (url: string): boolean => [...new URL(url, "http://here").searchParams.keys()].every((k) => k === "lang" || k.startsWith("utm_"));
+/** Whether an address at the root is for its first page: no query, or only what a campaign's link carries. Vercel's root asks the same (vercel-output.ts). */
+export const landsHere = (url: string): boolean => [...new URL(url, "http://here").searchParams.keys()].every((k) => k.startsWith("utm_"));

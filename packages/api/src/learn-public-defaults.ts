@@ -1,88 +1,120 @@
 import type { PublicButton, PublicItem, PublicPage, PublicPageId, PublicSection, PublicSectionId, PublicText } from "@parikshaa/core";
+import { LEGAL_DRAFTS } from "./learn-public-legal.js";
 
 /**
- * The outside pages' first words (TP8): what the console's editor opens with before staff save anything, and what
- * Learn's own Blog, Pricing, Referral and Hall of fame say until staff publish theirs. The landing page is never served
- * from here: nothing opens at the site's address until a person publishes it.
+ * The outside pages' first words (TP8), in English only: what the console's editor opens with before staff save
+ * anything, and what Learn's own Blog, Pricing, Referral and Hall of fame say until staff publish theirs. The landing
+ * page is never served from here: nothing opens at the site's address until it is published, by a person or by the
+ * operator's command that loads these words (learn-landing-cli.ts). Nor are the legal pages (learn-public-legal.ts).
  *
- * No number, no price, no person: those are read from the site itself or not shown. A section that needs something only
- * the site's team can say (a founder's note, what companies asked) starts off and empty: what belongs in it is told in
- * the console's editor (PublicPageEditor.tsx), never in words that could go out.
+ * The landing page speaks of Learn alone (owner, 24 Dec 2026), and each sentence is something Learn does today. What
+ * depends on a screen names it (`to`) and is drawn only while that screen is on; that Learn is free is said by a section
+ * that goes away once the site sells a plan. No number, no price, no person: those are read from the site itself or not
+ * shown. A section only the site's team can fill (companies) starts off and empty.
  */
 
-const t = (en: string, hg = ""): PublicText => ({ en, hg });
+const t = (en: string): PublicText => ({ en });
 const none = t("");
-const button = (label: PublicText, to: string): PublicButton => ({ label, to });
-const item = (title: PublicText, body: PublicText = none, more: Partial<PublicItem> = {}): PublicItem => ({ tag: none, title, body, to: "", code: "", free: "", plus: "", asked: "", ...more });
-const section = (id: PublicSectionId, title: PublicText, more: Partial<PublicSection> = {}): PublicSection => ({ id, on: true, eyebrow: none, title, body: none, buttons: [], items: [], ...more });
+const button = (label: string, to: string): PublicButton => ({ label: t(label), to });
+const item = (title: string, body = "", more: Partial<PublicItem> = {}): PublicItem => ({ tag: none, title: t(title), body: t(body), to: "", code: "", free: "", plus: "", asked: "", ...more });
+const section = (id: PublicSectionId, title: string, more: Partial<PublicSection> = {}): PublicSection => ({ id, on: true, eyebrow: none, title: t(title), body: none, buttons: [], items: [], ...more });
 
 const COMPARE: readonly PublicItem[] = [
-  item(t("Problems with hidden tests", "Hidden tests ke saath problems"), none, { tag: t("Practise", "Practice"), free: "yes", plus: "yes" }),
-  item(t("Hints, one step at a time", "Hints, ek ek karke"), none, { tag: t("Practise", "Practice"), free: "yes", plus: "yes" }),
-  item(t("Problem of the day and streak", "Roz ka problem aur streak"), none, { tag: t("Practise", "Practice"), free: "yes", plus: "yes" }),
-  item(t("Lessons with runnable code", "Lessons, jinka code wahin chalta hai"), none, { tag: t("Learn with clarity", "Saaf samajh"), free: "First modules", plus: "yes" }),
-  item(t("Dry runs, line by line", "Line by line dry run"), none, { tag: t("Learn with clarity", "Saaf samajh"), free: "First modules", plus: "yes" }),
-  item(t("A study plan around your date", "Aapki taareekh ke hisaab se plan"), none, { tag: t("Your plan", "Aapka plan"), free: "no", plus: "yes" }),
-  item(t("Revision that comes back on time", "Sahi din par wapas aata revision"), none, { tag: t("Your plan", "Aapka plan"), free: "yes", plus: "yes" }),
+  item("Problems with hidden tests", "", { tag: t("Practise"), free: "yes", plus: "yes" }),
+  item("Hints, one step at a time", "", { tag: t("Practise"), free: "yes", plus: "yes" }),
+  item("Problem of the day and streak", "", { tag: t("Practise"), free: "yes", plus: "yes" }),
+  item("Lessons with runnable code", "", { tag: t("Learn with clarity"), free: "First modules", plus: "yes" }),
+  item("Dry runs, line by line", "", { tag: t("Learn with clarity"), free: "First modules", plus: "yes" }),
+  item("A study plan around your date", "", { tag: t("Your plan"), free: "no", plus: "yes" }),
+  item("Revision that comes back on time", "", { tag: t("Your plan"), free: "yes", plus: "yes" }),
 ];
 
-const FAQ: readonly PublicItem[] = [
-  item(t("Do I need to know programming first?", "Kya pehle se programming aani chahiye?"), t("No. The first lessons start at printing a line and explain each word. If you know the basics, open the sheet and start at your level.", "Nahi. Pehle lessons ek line print karne se shuru hote hain. Basics aate hain to seedha sheet kholiye."), { tag: t("Getting started", "Shuruaat") }),
-  item(t("Which languages can I write in?", "Kaunsi language me likh sakte hain?"), t("Each problem lists the languages it accepts beside the editor. Lessons can be read in English or in Hinglish.", "Har problem ke editor ke paas uski languages likhi hain. Lessons English ya Hinglish me padh sakte hain."), { tag: t("Getting started", "Shuruaat") }),
-  item(t("Is my work private?", "Kya mera kaam private hai?"), t("Yes. Your answers, notes and progress are yours. Nothing of yours is shown to another learner unless you choose to share it.", "Haan. Aapke jawab, notes aur progress sirf aapke hain. Aapki marzi ke bina kisi aur ko nahi dikhte."), { tag: t("Your account", "Aapka account") }),
-  item(t("Can I delete my account?", "Kya account delete kar sakte hain?"), t("Yes, from your profile, at any time. What you wrote goes with it.", "Haan, profile se, kabhi bhi. Aapka likha hua bhi saath me jaata hai."), { tag: t("Your account", "Aapka account") }),
-];
+const DEMO_CODE = `import java.util.Scanner;
 
-const CLOSING = section("cta", t("Open the first problem", "Pehla problem kholiye"), {
-  body: t("It takes a minute to start, and what you do today counts tomorrow.", "Shuru karne me ek minute lagta hai, aur aaj ka kaam kal kaam aata hai."),
-  buttons: [button(t("Start practising", "Practice shuru karein"), "courses"), button(t("See the sheets", "Sheets dekhein"), "sheet")],
-});
+class Main {
+  public static void main(String[] args) {
+    Scanner in = new Scanner(System.in);
+    int n = in.nextInt();
+    long total = 0;
+    for (int i = 0; i < n; i++) {
+      total += in.nextInt();
+    }
+    System.out.println(total);
+  }
+}`;
 
 export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
   landing: {
     seo: {
-      title: t("Practise coding and get ready for placements", "Coding practice aur placement ki taiyari"),
-      description: t("Coding problems with hidden tests, lessons with code you can run, and sheets in the right order. In English and Hinglish.", "Hidden tests wale coding problems, chalne wale code ke saath lessons, aur sahi order me sheets. English aur Hinglish me."),
+      title: t("Learn C++ or Java from zero"),
+      description: t("Chapters with line-by-line dry runs, coding problems checked by a judge, and code you write and run in your browser. Start from your first program."),
     },
     referral: null,
     sections: [
-      section("hero", t("Practise until the interview feels familiar", "Itni practice ki interview jaana-pehchaana lage"), {
-        eyebrow: t("Learn, practise, revise", "Seekho, practice karo, dohrao"),
-        body: t("Read a lesson, solve the problem it leads to, and see it again on the day you would forget it.", "Lesson padho, uska problem solve karo, aur jis din bhoolne wale ho us din dobara dekho."),
-        buttons: [button(t("Start learning", "Seekhna shuru karein"), "courses"), button(t("See the sheets", "Sheets dekhein"), "sheet")],
+      section("hero", "Learn to code from zero, in C++ or Java", {
+        eyebrow: t("Read, trace, write, check"),
+        body: t("Start with your first program. Read a short chapter, follow its dry run line by line, then write the code yourself and let the judge check it."),
+        buttons: [button("Start learning", "courses"), button("See the sheets", "sheet")],
         items: [
-          item(t("Your goal", "Aapka goal"), t("Pick a date and the hours you have.", "Taareekh aur apne ghante chuno.")),
-          item(t("Today's tasks", "Aaj ke kaam"), t("A lesson, two problems, one revision.", "Ek lesson, do problems, ek revision.")),
-          item(t("Your progress", "Aapki progress"), t("Solved by level and by topic.", "Level aur topic ke hisaab se.")),
-          item(t("Revise on time", "Sahi din revision"), t("Cards come back before you forget.", "Bhoolne se pehle cards wapas aate hain.")),
+          item("Short chapters", "One idea at a time, from printing a line.", { to: "courses" }),
+          item("Dry runs", "See each variable change, step by step.", { to: "courses" }),
+          item("A real judge", "Your code runs on tests you cannot see.", { to: "courses" }),
+          item("Revision", "Solved problems return on a later day.", { to: "revision" }),
         ],
       }),
-      section("proof", t("Learning here now", "Yahan seekh rahe hain"), { on: false }),
-      section("sheets", t("Sheets in the order that works", "Sheets, sahi order me"), { body: t("Each problem builds on the one before it.", "Har problem pichhle par tika hai."), buttons: [button(t("All sheets", "Saari sheets"), "sheet")] }),
-      section("demo", t("The statement, your code and the verdict in one place", "Sawaal, code aur nateeja ek hi jagah"), {
-        body: t("Run the samples, then submit to the hidden tests.", "Pehle samples chalao, phir hidden tests par submit karo."),
+      section("proof", "Learning here now"),
+      section("features", "What you get in Learn", {
+        body: t("Each part leads to the next: read an idea, trace it, then solve a problem on it."),
         items: [
-          item(t("Total of the marks", "Marks ka total"), t("Read `n`, then `n` marks. Print their total.", "`n` padho, phir `n` marks. Unka total print karo."), {
-            code: "n = int(input())\nmarks = list(map(int, input().split()))\nprint(sum(marks))",
-          }),
+          item("Chapters with dry runs", "C++ and Java from the first program: input and output, conditions, loops, then arrays, strings and more. A dry run shows what the code does at each line.", { to: "courses" }),
+          item("Practice with a judge", "Write in the browser, run the sample tests, then submit. The judge runs your code on hidden tests and tells you the result.", { to: "practice" }),
+          item("Sheets", "Lists of lessons and problems in an order you can follow, with your progress marked.", { to: "sheet" }),
+          item("Roadmap", "See which courses and sheets come first and what follows them.", { to: "roadmap" }),
+          item("Revision", "Problems you solved come back as cards. Say how well you remembered, and that sets the day you see the card again.", { to: "revision" }),
+          item("Contests", "Solve a set of problems against the clock. The rules, and any proctoring, are shown before you agree to start.", { to: "contests" }),
+          item("Planner", "Tell it what you want to learn and how much time you have. It lays the work out day by day.", { to: "plan" }),
         ],
       }),
-      section("companies", t("Practise what interviews ask", "Wahi practice jo interview me poochha jaata hai"), { on: false }),
-      section("compare", t("What is free and what Plus adds", "Kya free hai aur Plus me kya milta hai"), { on: false, items: COMPARE }),
-      section("stories", t("From learners who agreed to share", "Un learners se jinhone share karne ki haan ki"), { on: false }),
-      section("note", t("A note before you begin", "Shuru karne se pehle ek baat"), { on: false }),
-      section("faq", t("Questions people ask first", "Pehle poochhe jaane wale sawaal"), { items: FAQ }),
-      CLOSING,
+      section("demo", "The question, your code and the result together", {
+        body: t("Try the samples first. When they pass, submit to the hidden tests."),
+        items: [item("Total of the marks", "Read `n`, then `n` marks. Print their total.", { to: "courses", code: DEMO_CODE })],
+      }),
+      section("sheets", "Sheets to work through", { body: t("Pick one and go in order. Your progress stays with your account."), buttons: [button("All sheets", "sheet")] }),
+      section("free", "Free now", {
+        body: t("Everything open here costs nothing to use. Make an account to submit code and keep your progress."),
+        buttons: [button("Start learning", "courses")],
+      }),
+      section("companies", "", { on: false }),
+      section("compare", "", { on: false }),
+      section("stories", "", { on: false }),
+      section("note", "Why we built this", {
+        body: t(
+          "We built Learn so that a beginner can go from a first program to harder problems in one place. First the idea in plain words. Then a dry run, so you can see what the code does. Then a problem, so you know whether you understood it.\n\nWe want the explanation to come before the test, and the practice to come right after the explanation.\n\nTeam Parikshaa",
+        ),
+      }),
+      section("faq", "Questions people ask first", {
+        items: [
+          item("Do I need to know programming first?", "No. The first chapters start at printing a line and explain each word. If you know the basics, start at a later chapter."),
+          item("Which language should I pick?", "The courses teach C++ and Java. Pick the one your college uses, or either one if you are free to choose: the ideas are the same in both."),
+          item("Do I have to install anything?", "No. You write, run and submit code in the browser."),
+          item("What do others see of me?", "Your notes are yours alone, and other learners see your code only if you share it. Your name and how many problems you have solved can appear on the leaderboard, which is open to everyone, and a comment shows your name."),
+          item("What do other people see in a contest?", "The standings show your name, or the one you chose when you registered, and your score.", { to: "contests" }),
+        ],
+      }),
+      section("cta", "Write your first program today", {
+        body: t("Open the first chapter and go at your own pace."),
+        buttons: [button("Start learning", "courses")],
+      }),
     ],
   },
   blog: {
-    seo: { title: t("Blog"), description: t("Guides on coding practice, interviews and placements, in English and Hinglish.") },
+    seo: { title: t("Blog"), description: t("Guides on learning to code, practice and interviews.") },
     referral: null,
     sections: [
-      section("hero", t("Blog"), { body: t("Guides on practice, interviews and placements.", "Practice, interview aur placement par guides.") }),
-      section("promo", t("Read, then solve one", "Padho, phir ek solve karo"), {
-        body: t("Reading helps most when you try it the same day.", "Padha hua usi din karke dekho, tab yaad rehta hai."),
-        buttons: [button(t("Start with a course", "Course se shuru karein"), "courses")],
+      section("hero", "Blog", { body: t("Guides on learning to code, practice and interviews.") }),
+      section("promo", "Read, then solve one", {
+        body: t("Reading helps most when you try it the same day."),
+        buttons: [button("Start with a course", "courses")],
       }),
     ],
   },
@@ -90,39 +122,40 @@ export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
     seo: { title: t("Plans and pricing"), description: t("What is free, and what each plan adds.") },
     referral: null,
     sections: [
-      section("plans", t("Upgrade your plan"), { body: t("Prices include GST. A plan starts the moment it is paid for and ends by itself: nothing renews.") }),
-      section("compare", t("Free and Plus, side by side"), { items: COMPARE }),
-      section("faq", t("About payments"), {
+      section("plans", "Upgrade your plan", { body: t("Prices include GST. A plan starts the moment it is paid for and ends by itself: nothing renews.") }),
+      section("compare", "Free and Plus, side by side", { items: COMPARE }),
+      section("faq", "About payments", {
         items: [
-          item(t("Does a plan renew by itself?"), t("No. It runs for the days it says and then ends. Buying again adds days to the end.")),
-          item(t("Do I get an invoice?"), t("Yes, a GST invoice for every payment, on the Plus page.")),
-          item(t("I already have Plus. What if I buy again?"), t("The new days start when the current ones end, so none are lost.")),
+          item("Does a plan renew by itself?", "No. It runs for the days it says and then ends. Buying again adds days to the end."),
+          item("Do I get an invoice?", "Yes, a GST invoice for every payment, on the Plus page."),
+          item("I already have Plus. What if I buy again?", "The new days start when the current ones end, so none are lost."),
         ],
       }),
       // Off until someone is there to ring back.
-      section("callback", t("Request a callback"), { on: false, body: t("Not sure which plan fits? Leave your number and our team will ring you.") }),
-      section("cta", t("Not sure yet?"), { body: t("Start free. Your progress stays when you upgrade."), buttons: [button(t("Start for free"), "courses")] }),
+      section("callback", "Request a callback", { on: false, body: t("Not sure which plan fits? Leave your number and our team will ring you.") }),
+      section("cta", "Not sure yet?", { body: t("Start free. Your progress stays when you upgrade."), buttons: [button("Start for free", "courses")] }),
     ],
   },
   "hall-of-fame": {
     seo: { title: t("Hall of fame"), description: t("Placement stories from learners who agreed to share them.") },
     referral: null,
     sections: [
-      section("hero", t("Got placed? Take your place here"), { body: t("Tell the next learner how you did it. Your story goes up only after you agree and our team has read it, and you can take it down at any time.") }),
+      section("hero", "Got placed? Take your place here", { body: t("Tell the next learner how you did it. Your story goes up only after you agree and our team has read it, and you can take it down at any time.") }),
     ],
   },
   referral: {
     seo: { title: t("Invite friends"), description: t("Invite a friend and earn when they take their first plan.") },
     referral: { friendPercent: 10, rewardPercent: 10, holdDays: 15, newAccountDays: 30, monthlyCap: 20 },
     sections: [
-      section("hero", t("Invite friends, earn together"), { body: t("Your friend pays less for their first plan, and you earn a share of it.") }),
-      section("example", t("How the sum works"), { body: t("The share is counted on what your friend pays, without its GST.") }),
-      section("steps", t("How it works"), {
-        items: [item(t("Share your link")), item(t("A friend takes their first plan"), t("With your link, on a new account.")), item(t("Your reward is paid"), t("After the waiting days, by our team."))],
+      section("hero", "Invite friends, earn together", { body: t("Your friend pays less for their first plan, and you earn a share of it.") }),
+      section("example", "How the sum works", { body: t("The share is counted on what your friend pays, without its GST.") }),
+      section("steps", "How it works", {
+        items: [item("Share your link"), item("A friend takes their first plan", "With your link, on a new account."), item("Your reward is paid", "After the waiting days, by our team.")],
       }),
-      section("terms", t("The rules"), {
+      section("terms", "The rules", {
         body: t("- Your own accounts do not count, and neither does a second plan.\n- A refunded payment earns nothing.\n- We may stop a link that is misused, and cancel what it has not yet been paid."),
       }),
     ],
   },
+  ...LEGAL_DRAFTS,
 };

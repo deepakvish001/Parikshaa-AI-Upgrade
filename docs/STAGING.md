@@ -81,7 +81,7 @@ Do naam chahiye, jaise `staging.example.in` (pages, Vercel) aur `api.staging.exa
 | secret | `VERCEL_TOKEN` | 1.4.4 |
 | variable | `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | Vercel project → Settings → General |
 | variable | `API_ORIGIN` | `https://api.staging.<domain>` |
-| variable, optional | `ROOT_SITE` | the practice site (its slug) whose landing page, blog, pricing and hall of fame open at the address itself; set the same `ROOT_SITE` in the API's settings (`put-secrets.sh`). Unset: `/` opens the exam app, and each site's pages are at `/site/<slug>/`. Even when set, `/` stays the exam app until that site's landing page is published and switched on in Learn settings |
+| variable, optional | `ROOT_SITE` | the practice site (its slug; staging: `demo`) whose landing page, blog, pricing, hall of fame, Terms, Privacy and Refund pages open at the address itself. Set the same `ROOT_SITE` in the API's settings too (the VM: once, `sudo ROOT_SITE=demo ROBOTS=noindex ./scripts/setup-server.sh`, kept on every later deploy; AWS: `put-secrets.sh`). Unset: `/` opens the exam app, and each site's pages are at `/site/<slug>/`. Even when set, `/` stays the exam app until that site's landing page is published and switched on: see 2c |
 | variable | `APP_URL` | `https://staging.<domain>` |
 | secret | `MIGRATE_DATABASE_URL` | 1.2.2 |
 | secret | `VM_SSH_KEY` | deploy ke liye ek naya SSH key (private half) |
@@ -100,6 +100,22 @@ Jab tak ye set nahi, dono workflows kuch nahi karte aur "Not deployed: set …" 
 - Production: Actions → *Deploy API (VM)* → Run → `production`, phir *Deploy pages (Vercel)* → `production`. Pehle API, phir pages.
 - Purane photos (Storage se pehle ke) ek baar: VM par `docker compose … exec api npm run media-move -w @parikshaa/api`. Dobara chalane par jahan ruka tha wahin se.
 - Purane bade tests (database me rakhe hue) ek baar: `npm run tests-move -w @parikshaa/api`, pehle dry run, phir `-- --move`, phir `VACUUM FULL` (2a, "Tests storage me").
+
+## 2c. Landing page aur bahar wale pages
+
+- **Pata (canonical):** har page ka canonical, sitemap, JSON-LD aur social tags API ke `PUBLIC_URL` se bante hain, request
+  ke Host se kabhi nahi. Staging: staging ka host. Production: `PUBLIC_URL=https://www.parikshaa.org`
+  (`setup-server.sh` ka `APP_DOMAIN=www.parikshaa.org`), aur bina `www` wala domain usi par redirect.
+- **Search engines:** staging ki VM par `ROBOTS=noindex` (`sudo ROOT_SITE=demo ROBOTS=noindex ./scripts/setup-server.sh`, ek baar; production me khaali): har page par `noindex`
+  aur `robots.txt` me `Disallow: /`. Vercel ka staging build ye apne aap bhi karta hai (`x-robots-tag` header aur apni
+  `robots.txt`), API ki setting chhoot jaaye tab bhi.
+- **Starter landing page lagana:** Actions → *Staging admin* → `command: landing-on`, `site: demo`. Pehle `dry_run` par
+  tick rehne dein: log batata hai kya hoga. Phir tick hata kar dobara. Page save aur publish hota, sirf landing ka switch
+  on hota, audit log me likha jaata. (`dry_run` sirf landing ke do commands maante hain; baaki sab turant chalte hain.)
+  Courses band ho to starter page khud nahi dikhta, Courses on hote hi wapas aata hai. Staff ka badla hua text kabhi nahi badalta; log me "LEFT AS IT IS" aata.
+- **Wapas:** `command: landing-off` (sirf switch off; text console me rehta).
+- **Terms, Privacy, Refund:** draft console me (Content → Landing and blog). Jab tak kisi field me `[to fill]` hai, server
+  publish nahi karta. Pehle vakeel padhe, phir publish, phir Learn settings → Features me us page ka switch.
 
 ## 2a. Content import (Learn ka course repo se staging par)
 

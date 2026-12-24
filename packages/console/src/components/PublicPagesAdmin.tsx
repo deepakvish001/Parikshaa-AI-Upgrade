@@ -12,12 +12,12 @@ import { BlogEditor } from "./BlogEditor.tsx";
 import "./learn-public.css";
 
 /**
- * "Landing and blog" (lane H; docs/learn/launch/tp-all/SEAM.md): the words of the five outside pages and the blog's posts, each a draft that
- * changes nothing until it is published, with a preview in both languages. A page's switch is in Learn settings: a
+ * "Landing and blog" (lane H; docs/learn/launch/tp-all/SEAM.md): the words of the outside pages and the blog's posts, each a draft that
+ * changes nothing until it is published, with a preview. A page's switch is in Learn settings: a
  * published page still shows to no one while it is off.
  */
 
-const PAGE_IDS: readonly PublicPageId[] = ["landing", "blog", "pricing", "hall-of-fame", "referral"];
+const PAGE_IDS: readonly PublicPageId[] = ["landing", "blog", "pricing", "terms", "privacy", "refund", "hall-of-fame", "referral"];
 export const failure = (error: unknown, fallback: string): string => (error instanceof ConsoleError ? (error.detail ?? fallback) : fallback);
 const when = (iso: string | null) => (iso === null ? "" : new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }));
 
@@ -142,7 +142,7 @@ function Pages({ client, onOpen, onCallbacks }: { readonly client: LaneTabProps[
   return (
     <section className="card" aria-labelledby={id}>
       <h2 id={id}>Pages</h2>
-      <p className="notice">Each opens only while it is switched on in Learn settings: the landing page under Features, the others under Screens.</p>
+      <p className="notice">Each opens only while it is switched on in Learn settings: the landing page, Terms, Privacy and Refunds under Features, the others under Screens. All are in English.</p>
       {pages.isError ? (
         <>
           <p className="error" role="alert">
@@ -216,7 +216,7 @@ function Posts({ client, can, onOpen, onDeleted }: LaneTabProps & { readonly onO
     },
   });
   const words = find.trim().toLowerCase();
-  const shown = (posts.data ?? []).filter((p) => `${p.title.en} ${p.title.hg} ${p.slug} ${p.tags.join(" ")}`.toLowerCase().includes(words));
+  const shown = (posts.data ?? []).filter((p) => `${p.title.en} ${p.slug} ${p.tags.join(" ")}`.toLowerCase().includes(words));
   return (
     <section className="card" aria-labelledby={id}>
       <div className="bar">

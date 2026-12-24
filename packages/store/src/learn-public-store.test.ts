@@ -16,9 +16,9 @@ let store: LearnPublicStore;
 const scope = (org: string, actor: string, learner = ""): TransactionSettings => ({ "parikshaa.org_id": org, "parikshaa.actor": actor, "parikshaa.attempt_id": "", "parikshaa.learner_id": learner });
 const run = (q: string, s: TransactionSettings) => sql.transaction((tx) => tx.query(q), s);
 
-const none = { en: "", hg: "" };
+const none = { en: "" };
 const page = { seo: { title: none, description: none }, sections: [], referral: null } as PublicPage;
-const post = (slug: string): BlogDraft => ({ slug, title: { en: slug, hg: "" }, summary: none, body: { en: "words", hg: "" }, tags: ["a"], author: "Team", featured: false, seo: { title: none, description: none } });
+const post = (slug: string): BlogDraft => ({ slug, title: { en: slug }, summary: none, body: { en: "words" }, tags: ["a"], author: "Team", featured: false, seo: { title: none, description: none } });
 const at = new Date("2026-12-10T00:00:00Z");
 
 beforeEach(async () => {
@@ -88,7 +88,7 @@ describe("versions", () => {
     await store.setPostLive(A, "p-1", true, 1, "Ravi", at);
     expect(await store.livePosts(A)).toMatchObject([{ card: { slug: "one", tags: ["a"], minutes: 1 }, firstPublishedAt: at.toISOString() }]);
     expect(JSON.stringify(await store.livePosts(A))).not.toContain("words");
-    expect(await store.liveBody(A, "one")).toEqual({ en: "words", hg: "" });
+    expect(await store.liveBody(A, "one")).toEqual({ en: "words" });
     expect(await store.liveBody(A, "two")).toBeNull();
     // Taken down and saved again, it still keeps the address readers have.
     await store.setPostLive(A, "p-1", false, 1, "Ravi", at);

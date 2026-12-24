@@ -1,21 +1,25 @@
 import { randomInt } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import {
   BLOG_LIMITS,
   HALL_CONSENT,
   indianMobile,
   LEARN_SCREEN_IDS,
+  LEGAL_PAGE_IDS,
+  LEGAL_PAGES,
   readBlogDraft,
   readingMinutes,
   readPublicPage,
   referralRefusal,
   referralReward,
   socialProof,
+  unfilled,
   type BlogCard,
   type BlogDraft,
   type LearnConfig,
   type LearnScreenId,
+  type LegalPageId,
   type OrgId,
-  type PublicLang,
   type PublicPage,
   type PublicPageId,
   type PublicText,
@@ -25,10 +29,11 @@ import { LearnCatalogStore, LearnCountsStore, LearnPublicStore, PracticeStore, t
 import { LearnCatalog } from "./learn-catalog.js";
 import { LearnHome } from "./learn-home.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
+import { LANDING_BY } from "./learn-landing.js";
 import { DEFAULT_PAGES } from "./learn-public-defaults.js";
 import { PracticeError } from "./practice.js";
 import { taxIn } from "./prep-plus.js";
-import { blogHtml, hallHtml, landingHtml, learnHref, missingHtml, pageLangs, postHtml, pricingHtml, sitemapXml, type HallCard, type PublicFrame, type SitemapEntry } from "./public-html.js";
+import { blogHtml, hallHtml, landingHtml, learnHref, legalHtml, missingHtml, postHtml, pricingHtml, sitemapXml, type HallCard, type PublicFrame, type SitemapEntry } from "./public-html.js";
 
 /**
  * Landing, blog, pricing, referral, hall of fame (TP8). Lane H's own file (docs/learn/launch/tp-all/SEAM.md): built once in learn-lanes.ts, its routes in
@@ -39,8 +44,13 @@ import { blogHtml, hallHtml, landingHtml, learnHref, missingHtml, pageLangs, pos
  * is the operator's to say, not one organisation's to take. Without `ROOT_SITE` nothing at the root changes.
  *
  * Each page opens only while its switch is on: the feature `landing` and a published landing page; the screens `blog`,
- * `pricing`, `hall-of-fame`. A finished page is kept PAGE_CACHE_MS in memory and as long by a CDN; a save on this
+ * `pricing`, `hall-of-fame`; the features `termsPage`, `privacyPage` and `refundPage`, each with its page published.
+ * Nothing is published while a `[to fill]` stands in it. Their words are in English alone. A finished page is kept PAGE_CACHE_MS in memory and as long by a CDN; a save on this
  * server forgets its copies at once.
+ *
+ * Every address in a page (canonical, social tags, JSON-LD, sitemap, robots.txt) starts with the server's `PUBLIC_URL`,
+ * whatever Host a request names. `ROBOTS=noindex` (staging; the pages' build reads the same setting, vercel-output-cli.ts)
+ * keeps every page of it, and robots.txt, out of search engines.
  *
  * Referral. A learner's invite code is a coupon (prep-plus.ts), so `?ref=` works as for any affiliate; `useCouponRule`
  * adds what an invite code asks for on top (core `referralRefusal`). Rewards are worked out from the paid orders, once
@@ -57,7 +67,7 @@ const VIEW_AGAIN_MS = 6 * 60 * 60_000;
 const VIEWS_KEPT = 20_000;
 
 export type PublicScreen = Extract<LearnScreenId, "blog" | "pricing" | "referral" | "hall-of-fame">;
-type Path = "" | "/blog" | "/pricing" | "/hall-of-fame";
+type Path = "" | "/blog" | "/pricing" | "/hall-of-fame" | (typeof LEGAL_PAGES)[LegalPageId]["path"];
 
 export interface HtmlAnswer {
   readonly status: 200 | 404;
@@ -85,6 +95,8 @@ export class LearnPublic implements LaneService {
   readonly store: LearnPublicStore;
   /** The site whose pages are at the address itself; null: none, and the root is the exam app's as before. */
   readonly rootSite: string | null;
+  /** A copy of the real site: nothing of it is for a search engine. */
+  readonly noindex: boolean;
   readonly #catalog: LearnCatalog;
   readonly #home: LearnHome;
   readonly #learners: PracticeStore;
@@ -92,10 +104,11 @@ export class LearnPublic implements LaneService {
   readonly #posts = new Map<OrgId, { readonly at: number; readonly rows: Promise<LivePosts> }>();
   readonly #viewed = new Map<string, number>();
 
-  constructor(base: LaneBase, options: { readonly rootSite?: string | null } = {}) {
+  constructor(base: LaneBase, options: { readonly rootSite?: string | null; readonly noindex?: boolean } = {}) {
     this.base = base;
     this.store = new LearnPublicStore(base.sql);
     this.rootSite = options.rootSite === undefined ? process.env["ROOT_SITE"] || null : options.rootSite;
+    this.noindex = options.noindex ?? process.env["ROBOTS"] === "noindex";
     this.#catalog = new LearnCatalog({ prep: base.prep, store: new LearnCatalogStore(base.sql) });
     this.#home = new LearnHome({ store: new LearnCountsStore(base.sql), settings: base.settings, now: base.now });
     this.#learners = new PracticeStore(base.sql);
@@ -108,7 +121,28 @@ export class LearnPublic implements LaneService {
     return slug === this.rootSite ? (path === "" ? "/" : path) : `/site/${slug}${path}`;
   }
 
-  #frame(site: PracticeSite, config: LearnConfig, landing: boolean, path: string, lang: PublicLang): PublicFrame {
+  /** The server's own address, which every link in a page and the sitemap start with. */
+  get origin(): string {
+    return this.base.publicUrl.replace(/\/+$/, "");
+  }
+
+  /** The legal pages a visitor may open: switched on, and published. */
+  async #legal(site: PracticeSite, config: LearnConfig): Promise<readonly { readonly id: LegalPageId; readonly label: string; readonly href: string; readonly publishedAt: string }[]> {
+    const on = LEGAL_PAGE_IDS.filter((id) => config.features[LEGAL_PAGES[id].feature]);
+    if (on.length === 0) return [];
+    const pages = await this.store.pages(site.orgId);
+    return on.flatMap((id) => {
+      const publishedAt = pages.find((p) => p.id === id)?.publishedAt ?? null;
+      return publishedAt === null ? [] : [{ id, label: LEGAL_PAGES[id].label, href: this.#path(site.slug, LEGAL_PAGES[id].path), publishedAt }];
+    });
+  }
+
+  /** The same for Learn's own screens. */
+  async legalLinks(site: PracticeSite): Promise<readonly { readonly id: LegalPageId; readonly label: string; readonly href: string }[]> {
+    return (await this.#legal(site, await this.base.settings(site.orgId))).map(({ id, label, href }) => ({ id, label, href }));
+  }
+
+  async #frame(site: PracticeSite, config: LearnConfig, landing: boolean, path: string): Promise<PublicFrame> {
     const nav = [
       ...(screenIsOn(config, "sheet") ? [{ label: "Sheets", href: learnHref(site.slug, "sheet") }] : []),
       ...(screenIsOn(config, "practice") ? [{ label: "Practice", href: learnHref(site.slug, "practice") }] : []),
@@ -127,16 +161,17 @@ export class LearnPublic implements LaneService {
           ...known(this.#path(site.slug, "/pricing")),
           ...known(this.#path(site.slug, "/hall-of-fame")),
           ...(screenIsOn(config, "help") ? [{ label: "Help", href: learnHref(site.slug, "help") }] : []),
-          { label: "Open the practice site", href: `/practice/${site.slug}` },
+          { label: "Open Learn", href: `/practice/${site.slug}` },
           ...(examHref === null ? [] : [{ label: "I have an exam code", href: examHref }]),
         ],
       },
+      { title: "Legal", links: (await this.#legal(site, config)).map(({ label, href }) => ({ label, href })) },
     ];
     return {
-      origin: this.base.publicUrl.replace(/\/$/, ""),
+      origin: this.origin,
       siteTitle: site.title,
       slug: site.slug,
-      lang,
+      noindex: this.noindex,
       path,
       home: landing ? this.#path(site.slug, "") : `/practice/${site.slug}`,
       nav,
@@ -183,34 +218,42 @@ export class LearnPublic implements LaneService {
     return rows;
   }
 
-  async #landingOn(site: PracticeSite, config: LearnConfig): Promise<PublicPage | null> {
+  /**
+   * The landing page that is up. The starter's words (the operator's command, or staff publishing them as they were) are
+   * about the courses from the first line, so they are down while Courses is off; words staff wrote are theirs to judge.
+   */
+  async #landingOn(site: PracticeSite, config: LearnConfig): Promise<{ readonly page: PublicPage; readonly publishedAt: string } | null> {
     if (!config.features.landing) return null;
-    return (await this.store.livePage(site.orgId, "landing"))?.page ?? null;
+    const live = await this.store.livePage(site.orgId, "landing");
+    if (live === null || screenIsOn(config, "courses")) return live;
+    return live.publishedBy === LANDING_BY || isDeepStrictEqual(live.page, DEFAULT_PAGES.landing) ? null : live;
   }
 
   /** The landing page of a site, or null while it is off or not published (the address is then whatever it was). */
-  async landing(site: PracticeSite, lang: PublicLang): Promise<string | null> {
-    const answer = await this.#kept(`${site.slug}|landing|${lang}`, async () => {
+  async landing(site: PracticeSite): Promise<string | null> {
+    const answer = await this.#kept(`${site.slug}|landing`, async () => {
       const config = await this.base.settings(site.orgId);
-      const page = await this.#landingOn(site, config);
-      return page === null ? { status: 404, html: "" } : { status: 200, html: await this.#drawLanding(site, config, page, lang) };
+      const live = await this.#landingOn(site, config);
+      return live === null ? { status: 404, html: "" } : { status: 200, html: await this.#drawLanding(site, config, live.page) };
     });
     return answer.status === 200 ? answer.html : null;
   }
 
-  async #drawLanding(site: PracticeSite, config: LearnConfig, page: PublicPage, lang: PublicLang): Promise<string> {
+  async #drawLanding(site: PracticeSite, config: LearnConfig, page: PublicPage): Promise<string> {
     const wants = (id: string) => page.sections.some((s) => s.on && s.id === id);
-    const [sheets, counts, stories] = await Promise.all([
-      wants("sheets") ? this.#sheets(site, config, lang) : [],
+    const [frame, sheets, counts, stories, free] = await Promise.all([
+      this.#frame(site, config, true, this.#path(site.slug, "")),
+      wants("sheets") ? this.#sheets(site, config) : [],
       wants("proof") ? this.#home.counts(site) : null,
       wants("stories") ? this.#stories(site) : [],
+      wants("free") ? this.base.plus.settings(site.orgId).then((p) => !p.plusEnabled) : false,
     ]);
-    return landingHtml(this.#frame(site, config, true, this.#path(site.slug, ""), lang), page, { sheets, learners: counts?.learners ?? null, problemsSolved: counts?.problemsSolved ?? null, stories, now: this.base.now() });
+    return landingHtml(frame, page, { sheets, free, learners: counts?.learners ?? null, problemsSolved: counts?.problemsSolved ?? null, stories, now: this.base.now() });
   }
 
-  async #sheets(site: PracticeSite, config: LearnConfig, lang: PublicLang) {
+  async #sheets(site: PracticeSite, config: LearnConfig) {
     if (!screenIsOn(config, "sheet")) return [];
-    const index = await this.#catalog.index(site, null, lang === "hg" ? { textLang: "hi-Latn" } : { textLang: "en" });
+    const index = await this.#catalog.index(site, null, { textLang: "en" });
     return index.sheets.slice(0, 12).map((s) => ({ title: s.title, subtitle: s.subtitle, href: learnHref(site.slug, `sheet/${s.slug}`), group: s.group }));
   }
 
@@ -219,15 +262,20 @@ export class LearnPublic implements LaneService {
     return (await this.store.hall(site.orgId, true)).map((h) => ({ id: h.storyId, name: h.shownName, company: h.company, role: h.role, story: h.story }));
   }
 
-  /** The blog's list, a post, the plans or the hall of fame as a page; 404's page when it is off or not there. */
-  async html(site: PracticeSite, path: "/blog" | "/pricing" | "/hall-of-fame", lang: PublicLang, asked: { readonly slug?: string; readonly q?: string; readonly tag?: string; readonly page?: number; readonly company?: string } = {}): Promise<HtmlAnswer> {
-    const key = [site.slug, path, lang, asked.slug ?? "", asked.q ?? "", asked.tag ?? "", asked.page ?? 1, asked.company ?? ""].join("|");
+  /** The blog's list, a post, the plans, the hall of fame or a legal page as a page; 404's page when it is off or not there. */
+  async html(site: PracticeSite, path: Exclude<Path, "">, asked: { readonly slug?: string; readonly q?: string; readonly tag?: string; readonly page?: number; readonly company?: string } = {}): Promise<HtmlAnswer> {
+    const key = [site.slug, path, asked.slug ?? "", asked.q ?? "", asked.tag ?? "", asked.page ?? 1, asked.company ?? ""].join("|");
     return this.#kept(key, async () => {
       const config = await this.base.settings(site.orgId);
       const landing = (await this.#landingOn(site, config)) !== null;
       const here = `${this.#path(site.slug, path)}${asked.slug === undefined ? "" : `/${asked.slug}`}`;
-      const f = this.#frame(site, config, landing, here, lang);
+      const f = await this.#frame(site, config, landing, here);
       const missing: HtmlAnswer = { status: 404, html: missingHtml(f) };
+      const legal = LEGAL_PAGE_IDS.find((id) => LEGAL_PAGES[id].path === path);
+      if (legal !== undefined) {
+        const live = config.features[LEGAL_PAGES[legal].feature] ? await this.store.livePage(site.orgId, legal) : null;
+        return live === null ? missing : { status: 200, html: legalHtml(f, live.page, live.publishedAt) };
+      }
       const screen = path.slice(1) as PublicScreen;
       if (!screenIsOn(config, screen)) return missing;
       const page = await this.words(site.orgId, screen);
@@ -249,20 +297,27 @@ export class LearnPublic implements LaneService {
   async sitemap(site: PracticeSite): Promise<string> {
     const config = await this.base.settings(site.orgId);
     const entries: SitemapEntry[] = [];
-    const landing = config.features.landing ? await this.store.livePage(site.orgId, "landing") : null;
-    if (landing !== null) entries.push({ path: this.#path(site.slug, ""), langs: pageLangs(landing.page), at: landing.publishedAt });
+    const landing = await this.#landingOn(site, config);
+    if (landing !== null) entries.push({ path: this.#path(site.slug, ""), at: landing.publishedAt });
     if (screenIsOn(config, "blog")) {
-      entries.push({ path: this.#path(site.slug, "/blog"), langs: ["en", "hg"], at: null });
-      for (const p of await this.#livePosts(site.orgId)) entries.push({ path: `${this.#path(site.slug, "/blog")}/${p.card.slug}`, langs: p.card.hinglish ? ["en", "hg"] : ["en"], at: p.publishedAt });
+      entries.push({ path: this.#path(site.slug, "/blog"), at: null });
+      for (const p of await this.#livePosts(site.orgId)) entries.push({ path: `${this.#path(site.slug, "/blog")}/${p.card.slug}`, at: p.publishedAt });
     }
-    for (const id of ["pricing", "hall-of-fame"] as const) if (screenIsOn(config, id)) entries.push({ path: this.#path(site.slug, `/${id}`), langs: pageLangs(await this.words(site.orgId, id)), at: null });
-    return sitemapXml(this.base.publicUrl.replace(/\/$/, ""), entries);
+    for (const id of ["pricing", "hall-of-fame"] as const) if (screenIsOn(config, id)) entries.push({ path: this.#path(site.slug, `/${id}`), at: null });
+    for (const { href, publishedAt } of await this.#legal(site, config)) entries.push({ path: href, at: publishedAt });
+    return sitemapXml(this.origin, entries);
+  }
+
+  /** What a search engine may read at this address. A copy of the site: nothing. */
+  robots(): string {
+    if (this.noindex) return "User-agent: *\nDisallow: /\n";
+    return `User-agent: *\nDisallow: /console/\nDisallow: /api/\n\nSitemap: ${this.origin}/sitemap.xml\n`;
   }
 
   // --- the pages' words --------------------------------------------------------------------------------
 
   /** A page's published words, or the first ones while staff have published none. */
-  async words(orgId: OrgId, id: Exclude<PublicPageId, "landing">): Promise<PublicPage> {
+  async words(orgId: OrgId, id: Exclude<PublicPageId, "landing" | LegalPageId>): Promise<PublicPage> {
     return (await this.store.livePage(orgId, id))?.page ?? DEFAULT_PAGES[id];
   }
 
@@ -282,6 +337,8 @@ export class LearnPublic implements LaneService {
   }
 
   async setPageLive(orgId: OrgId, id: PublicPageId, live: boolean, version: number, by: string) {
+    // The draft at a version never changes, so what is checked here is what `setPageLive` puts out, or it puts out nothing.
+    if (live) refuseUnfilled((await this.store.page(orgId, id))?.draft);
     const page = await this.store.setPageLive(orgId, id, live, version, by, new Date(this.base.now()));
     if (page === null) throw new PracticeError("not_found", "Save the page first");
     if (id === "referral") await this.store.setFriendPercent(orgId, (page.live ?? DEFAULT_PAGES.referral).referral!.friendPercent);
@@ -290,22 +347,23 @@ export class LearnPublic implements LaneService {
   }
 
   /** A draft as its visitors would see it; nothing is saved. */
-  async preview(site: PracticeSite, input: { readonly kind: PublicPageId | "post"; readonly draft: unknown }, lang: PublicLang): Promise<string> {
+  async preview(site: PracticeSite, input: { readonly kind: PublicPageId | "post"; readonly draft: unknown }): Promise<string> {
     const config = await this.base.settings(site.orgId);
-    const frame = (path: Path, below = "") => this.#frame(site, config, true, `${this.#path(site.slug, path)}${below}`, lang);
+    const frame = (path: Path, below = "") => this.#frame(site, config, true, `${this.#path(site.slug, path)}${below}`);
     if (input.kind === "post") {
       const draft = checked(readBlogDraft(input.draft));
       const now = new Date(this.base.now()).toISOString();
-      return postHtml(frame("/blog", `/${draft.slug}`), { card: { ...draft, minutes: readingMinutes(draft.body.en), publishedAt: now, updatedAt: now, views: null }, body: draft.body, seo: draft.seo, next: [], blogPath: this.#path(site.slug, "/blog") });
+      return postHtml(await frame("/blog", `/${draft.slug}`), { card: { ...draft, minutes: readingMinutes(draft.body.en), publishedAt: now, updatedAt: now, views: null }, body: draft.body, seo: draft.seo, next: [], blogPath: this.#path(site.slug, "/blog") });
     }
     const page = checked(readPublicPage(input.kind, input.draft));
-    if (input.kind === "landing") return this.#drawLanding(site, config, page, lang);
-    if (input.kind === "blog") return blogHtml(frame("/blog"), page, { ...(await this.posts(site, {})), q: "", tag: null, page: 1, pages: 1 });
-    if (input.kind === "hall-of-fame") return hallHtml(frame("/hall-of-fame"), page, await this.#stories(site), null);
+    if (input.kind === "landing") return this.#drawLanding(site, config, page);
+    if (input.kind === "blog") return blogHtml(await frame("/blog"), page, { ...(await this.posts(site, {})), q: "", tag: null, page: 1, pages: 1 });
+    if (input.kind === "hall-of-fame") return hallHtml(await frame("/hall-of-fame"), page, await this.#stories(site), null);
     if (input.kind === "pricing") {
       const plus = await this.base.plus.overview(site, null);
-      return pricingHtml(frame("/pricing"), page, plus.products.filter((p) => p.kind !== "credits"), plus.enabled);
+      return pricingHtml(await frame("/pricing"), page, plus.products.filter((p) => p.kind !== "credits"), plus.enabled);
     }
+    if (input.kind !== "referral") return legalHtml(await frame(LEGAL_PAGES[input.kind].path), page, null);
     throw new PracticeError("invalid", "The referral page is inside Learn: publish it and open it there");
   }
 
@@ -321,7 +379,7 @@ export class LearnPublic implements LaneService {
     const wants = (asked.q ?? "").toLowerCase().split(/\s+/).filter((w) => w !== "");
     const found = live.filter(({ card }) => {
       if (asked.tag !== undefined && !card.tags.includes(asked.tag)) return false;
-      const text = [card.title.en, card.title.hg, card.summary.en, card.summary.hg, card.tags.join(" ").replace(/-/g, " "), card.tags.join(" ")].join(" ").toLowerCase();
+      const text = [card.title.en, card.summary.en, card.tags.join(" ").replace(/-/g, " "), card.tags.join(" ")].join(" ").toLowerCase();
       return wants.every((w) => text.includes(w));
     });
     const often = new Map<string, number>();
@@ -373,6 +431,10 @@ export class LearnPublic implements LaneService {
   }
 
   async setPostLive(orgId: OrgId, id: string, live: boolean, version: number, by: string): Promise<StoredPost> {
+    if (live) {
+      const draft = await this.store.post(orgId, id);
+      refuseUnfilled(draft === null ? null : { ...draft.post.draft, body: draft.body });
+    }
     const post = await this.store.setPostLive(orgId, id, live, version, by, new Date(this.base.now()));
     if (post === null) throw new PracticeError("not_found", "No such post");
     this.#forget();
@@ -467,7 +529,7 @@ export class LearnPublic implements LaneService {
       page,
       code: code === null ? null : code.code,
       stopped: code !== null && code.stoppedAt !== null,
-      link: code === null ? null : `${this.base.publicUrl.replace(/\/$/, "")}/practice/${site.slug}?ref=${code.code}`,
+      link: code === null ? null : `${this.origin}/practice/${site.slug}?ref=${code.code}`,
       earnedPaise: total("pending", "due", "paid"),
       pendingPaise: total("pending", "due"),
       paidPaise: total("paid"),
@@ -515,6 +577,12 @@ const monthStart = (now: number) => {
   const india = new Date(now + 330 * 60_000);
   return new Date(Date.UTC(india.getUTCFullYear(), india.getUTCMonth(), 1) - 330 * 60_000);
 };
+
+/** 422, naming each place, while a `[to fill]` is left anywhere in what would go out. */
+function refuseUnfilled(draft: unknown): void {
+  const left = unfilled(draft);
+  if (left.length > 0) throw new PracticeError("invalid", left.slice(0, 20).map((at) => `${at}: still has [to fill]; write it, then publish`).join("; "));
+}
 
 function checked<T>(read: { readonly ok: true; readonly value: T } | { readonly ok: false; readonly problems: readonly string[] }): T {
   if (!read.ok) throw new PracticeError("invalid", read.problems.slice(0, 20).join("; "));

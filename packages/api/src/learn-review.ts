@@ -25,6 +25,9 @@ export const REVIEW_LEFT_OUT: Readonly<Partial<Record<LearnScreenId | LearnFeatu
   pricing: "the owner opens it later",
   referral: "the owner opens it later",
   "hall-of-fame": "the owner opens it later",
+  termsPage: "the owner publishes the legal pages later",
+  privacyPage: "the owner publishes the legal pages later",
+  refundPage: "the owner publishes the legal pages later",
   oneDevice: "it would sign the reviewers' other devices out",
   contestRating: "turned on only with rating by itself off",
 };

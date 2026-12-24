@@ -577,21 +577,41 @@ describe("the validator's flags, as the nightly reads them", () => {
   });
 });
 
-describe("staging-admin.yml: opening the new pages for review", () => {
+describe("staging-admin.yml: Learn's commands", () => {
   const admin = workflow("staging-admin.yml");
   const run = job(admin, "run").steps.find((s) => s.name === "Run on the machine");
   const inputs = (admin.on["workflow_dispatch"] as { inputs: Record<string, { options?: string[]; default?: unknown }> }).inputs;
   /** The step's own script up to where it would reach the machine, printing the command it made. */
   const made = (env: Record<string, string>) =>
-    spawnSync("bash", ["-c", `${run!.run!.split("install -m 700")[0]}\necho "$cli"`], { encoding: "utf8", env: { PATH: process.env["PATH"], VM_USER: "ubuntu", VM_HOST: "vm.test", SITE: "demo", COMMAND: "open-for-review", DRY_RUN: "true", ...env } });
+    spawnSync("bash", ["-c", `${run!.run!.split("install -m 700")[0]}\necho "$cli"`], { encoding: "utf8", env: { PATH: process.env["PATH"], VM_USER: "ubuntu", VM_HOST: "vm.test", SITE: "demo", DRY_RUN: "true", ...env } });
+  const COMMANDS = {
+    "landing-on": "learn-landing-cli.js --site 'demo' --on",
+    "landing-off": "learn-landing-cli.js --site 'demo' --off",
+    "open-for-review": "learn-review-cli.js --site 'demo' --open",
+    "close-for-review": "learn-review-cli.js --site 'demo' --close",
+    "streak-backfill": "learn-streak-cli.js backfill --site 'demo'",
+  };
 
-  it("offers it with a dry run ticked, writes only when that is unticked, and takes nothing but a site's name", () => {
-    expect(inputs["command"]!.options).toEqual(expect.arrayContaining(["open-for-review", "close-for-review"]));
+  it("offers them with a dry run ticked, and hands the script its inputs as settings alone", () => {
+    expect(inputs["command"]!.options).toEqual(expect.arrayContaining(Object.keys(COMMANDS)));
     expect(inputs["dry_run"]!.default).toBe(true);
-    expect(made({}).stdout.trim()).toBe("learn-review-cli.js --site 'demo' --open --dry-run");
-    expect(made({ DRY_RUN: "false" }).stdout.trim()).toBe("learn-review-cli.js --site 'demo' --open --confirm");
-    expect(made({ COMMAND: "close-for-review", DRY_RUN: "false" }).stdout.trim()).toBe("learn-review-cli.js --site 'demo' --close --confirm");
-    expect(made({ SITE: "demo'; id; '" }).status).toBe(1);
-    expect(made({ DRY_RUN: "maybe" }).status).toBe(1);
+    expect(run?.run).not.toContain("${{");
+  });
+
+  it.each(Object.entries(COMMANDS))("%s writes only when the dry run is unticked, and takes nothing but a site's name", (COMMAND, cli) => {
+    expect(made({ COMMAND }).stdout.trim()).toBe(`${cli} --dry-run`);
+    expect(made({ COMMAND, DRY_RUN: "false" }).stdout.trim()).toBe(`${cli} --confirm`);
+    expect(made({ COMMAND, SITE: "demo'; id; '" }).status).toBe(1);
+    expect(made({ COMMAND, DRY_RUN: "maybe" }).status).toBe(1);
+  });
+
+  it("refuses a command that has no dry run while the box is ticked, and says why", () => {
+    const others = inputs["command"]!.options!.filter((c) => !(c in COMMANDS));
+    expect(others).toEqual(["pack-hide", "pack-show", "contest-seed", "confirm-email"]);
+    for (const COMMAND of others) {
+      const ticked = made({ COMMAND, PACK: "cs-fundamentals", LEARNER_EMAIL: "asha@example.com" });
+      expect([ticked.status, ticked.stdout]).toEqual([1, `::error::${COMMAND} has no dry run, so it did nothing: untick dry_run to run it.\n`]);
+    }
+    expect(made({ COMMAND: "confirm-email", LEARNER_EMAIL: "asha@example.com", DRY_RUN: "false" }).stdout.trim()).toBe("learner-email-cli.js --site 'demo' --email 'asha@example.com' --confirm");
   });
 });
