@@ -181,3 +181,30 @@ describe.skipIf(!isRoot)("the runner's start under gVisor, as root", () => {
     }
   }, 30_000);
 });
+
+describe.skipIf(!isRoot)("two development runners on one machine", () => {
+  it("run programs under the uids each was given, so that cleaning up one never kills the other's", async () => {
+    const start = async (firstUid: number) => {
+      const port = await freePort();
+      const workdir = await mkdtemp(join(tmpdir(), "runner-uid-"));
+      const child = spawn(process.execPath, [MAIN], { env: { ...process.env, RUNNER_ISOLATION: "unsafe-none", RUNNER_TOKEN: TOKEN, RUNNER_SLOTS: "1", RUNNER_WORKDIR: workdir, PORT: String(port), RUNNER_FIRST_UID: String(firstUid) }, stdio: "ignore" });
+      const run = async (source: string) => {
+        const res = await fetch(`http://127.0.0.1:${port}/run`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${TOKEN}` }, body: JSON.stringify({ language: "python", source, tests: [{ id: "a", input: "", expected: "" }], limits: { timeMs: 10_000, memoryMb: 256 }, fullOutput: true }) });
+        return ((await res.json()) as { tests: { stdout: string }[] }).tests[0]!.stdout.trim();
+      };
+      await expect.poll(() => fetch(`http://127.0.0.1:${port}/health`).then((r) => r.status, () => 0), { timeout: 20_000 }).toBe(200);
+      return { run, stop: () => (child.kill(), rm(workdir, { recursive: true, force: true })) };
+    };
+    const [one, two] = await Promise.all([start(130_000), start(130_064)]);
+    try {
+      const uid = "import os\nprint(os.getuid())";
+      // The first sleeps while the second runs and cleans up after itself, several times over.
+      const slow = one.run("import time\ntime.sleep(2)\nprint('whole')");
+      for (let i = 0; i < 3; i++) expect(await two.run(uid)).toBe("130064");
+      expect(await slow).toBe("whole");
+      expect(await one.run(uid)).toBe("130000");
+    } finally {
+      await Promise.all([one.stop(), two.stop()]);
+    }
+  }, 60_000);
+});
