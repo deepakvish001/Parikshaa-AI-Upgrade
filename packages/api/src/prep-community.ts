@@ -15,6 +15,7 @@ import {
   type PracticeStore,
   type PrepCommunityStore,
   type PrepStore,
+  type StoreOrder,
   type FlagReason,
   StoreItemChanged,
   type StoreItemDraft,
@@ -24,6 +25,7 @@ import { patternCounts } from "./patterns.js";
 import { PracticeError, istDay, scoreboard, slugOf, streaks, type ProblemCompanyEntry } from "./practice.js";
 import { addDays } from "./prep-plan.js";
 import type { PrepPlus } from "./prep-plus.js";
+import { RateLimiter } from "./rate-limit.js";
 
 /**
  * Prep, together (ROADMAP §16): which companies ask what, what learners say
@@ -49,6 +51,9 @@ export const READINESS_TOP = 50;
 /** Problems from target companies a study plan puts in its last days, at most. */
 export const PLAN_COMPANY_PROBLEMS = 10;
 export const EXPERIENCE_COINS = 100;
+/** A learner's orders on the store's page: the newest. */
+const ORDERS_SHOWN = 100;
+const orderView = ({ id, title, priceCoins, status, note, courier, tracking, createdAt, closedAt }: StoreOrder) => ({ id, title, priceCoins, status, note, courier, tracking, createdAt, closedAt });
 /** Coins for a contest's first ten, in prize order (see `prizeOrder`), once it has ended. Only for those who solved something. */
 export const CONTEST_RANK_COINS: readonly number[] = [100, 75, 50, 30, 30, 20, 20, 20, 20, 20];
 
@@ -534,6 +539,9 @@ export class PrepCommunity {
 
   // --- the store -------------------------------------------------------------------------------------
 
+  /** A purchase, or its taking back, writes a handful of rows. */
+  readonly #buys = new RateLimiter({ perSecond: 0.1, burst: 10 });
+
   #mayShopFrom(learner: Learner): string {
     return new Date(Date.parse(learner.createdAt) + STORE_MIN_AGE_DAYS * 86_400_000).toISOString();
   }
@@ -561,24 +569,25 @@ export class PrepCommunity {
         perLearner,
       })),
       textLanguages: ["en" as const, ...(items.some((i) => i.active && i.translations["hi-Latn"] !== undefined) ? ["hi-Latn" as const] : [])],
-      orders: orders.map(({ id, title, priceCoins, status, note, createdAt, closedAt }) => ({ id, title, priceCoins, status, note, createdAt, closedAt })),
+      orders: orders.slice(0, ORDERS_SHOWN).map(orderView),
     };
   }
 
-  async redeem(site: PracticeSite, learner: Learner, itemId: string, address: string) {
+  async redeem(site: PracticeSite, learner: Learner, itemId: string, address: string, key: string | null = null) {
     const from = this.#mayShopFrom(learner);
     if (Date.parse(from) > this.#now()) throw new PracticeError("too_new", `The store opens to new accounts after ${STORE_MIN_AGE_DAYS} days: from ${from.slice(0, 10)}`);
     const item = (await this.#store.items(practiceLearner(site.orgId, learner.id))).find((i) => i.id === itemId);
     if (item === undefined) throw new PracticeError("not_found", "No such item");
     if (item.kind === "physical" && address.trim().length < 10) throw new PracticeError("invalid", "Where should it go? Give a full postal address.");
-    const result = await this.#store.redeem(site.orgId, learner.id, itemId, item.kind === "physical" ? address.trim() : "", new Date(this.#now()));
+    const taken = this.#buys.take(learner.id);
+    if (!taken.ok) throw new PracticeError("busy", `Too many at once: try again in ${taken.retryAfterSeconds}s`);
+    const result = await this.#store.redeem(site.orgId, learner.id, itemId, item.kind === "physical" ? address.trim() : "", new Date(this.#now()), key);
     if (result === "no_item") throw new PracticeError("not_found", "No such item");
     if (result === "sold_out") throw new PracticeError("sold_out", "That is all gone");
     if (result === "limit") throw new PracticeError("limit_reached", "You have bought as many of these as one learner may");
     if (result === "month_limit") throw new PracticeError("limit_reached", `You may buy ${item.perMonth === 1 ? "one of these" : `${item.perMonth} of these`} a month; try again next month`);
     if (result === "coins") throw new PracticeError("no_coins", "Not enough coins for that yet");
-    const { id, title, priceCoins, status, note, createdAt, closedAt } = result;
-    return { order: { id, title, priceCoins, status, note, createdAt, closedAt }, balance: (await this.#prep.coins(practiceLearner(site.orgId, learner.id), 0)).balance };
+    return { order: orderView(result), balance: (await this.#prep.coins(practiceLearner(site.orgId, learner.id), 0)).balance };
   }
 
   // --- ratings -------------------------------------------------------------------------------------------
@@ -895,12 +904,5 @@ export class PrepCommunity {
 
   async orderItems(orgId: OrgId, ids: readonly string[]): Promise<void> {
     if (!(await this.#store.orderItems(orgId, ids))) throw new PracticeError("limit_reached", "The items changed since you opened them. Reload and order them again");
-  }
-
-  /** What was bought, never where it goes: an address is read one at a time, and recorded (learn-rewards.ts `address`). */
-  async storeOrders(orgId: OrgId) {
-    const [orders, learners] = await Promise.all([this.#store.storeOrders(practiceStaff(orgId)), this.#practice.learners(orgId)]);
-    const who = new Map(learners.map((l) => [l.id, l]));
-    return orders.map(({ address, ...o }) => ({ ...o, hasAddress: address !== "", learnerName: who.get(o.learnerId)?.name ?? "" }));
   }
 }

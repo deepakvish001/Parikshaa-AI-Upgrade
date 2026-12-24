@@ -52,7 +52,7 @@ const learnerBadge = z.object({
   isNew: z.boolean(),
 });
 const achievements = z.object({
-  openClaims: z.number().describe("Claims under way while rewards are off."),
+  openClaims: z.number().describe("Claims and orders under way while rewards are off."),
   tabs: z.object({ rewards: z.boolean(), leaderboard: z.boolean() }),
   groups: z.array(z.object({ id: z.enum(BADGE_CATEGORIES), earned: z.number(), total: z.number(), badges: z.array(learnerBadge) })),
   textLanguages: z.array(z.enum(["en", "hi-Latn"])).readonly(),
@@ -343,7 +343,7 @@ export function registerLearnBadgesRoutes(routes: LaneRoutes, deps: LaneRouteDep
 
   routes.delete(
     "/practice/:site/rewards/claims/:id",
-    { schema: { tags: LANE_PRACTICE, summary: "Take a claim back, before it is sent", security: LANE_LEARNER, params: laneSite.extend({ id }), response: { 204: z.null(), ...laneRefusals } } },
+    { schema: { tags: LANE_PRACTICE, summary: "Take a claim or an order back, before it is sent", description: "What was paid in coins, and the stock, go back once. 409 when it was sent or closed first.", security: LANE_LEARNER, params: laneSite.extend({ id }), response: { 204: z.null(), ...laneRefusals } } },
     async (request, reply) => {
       const who = await guards.signedIn(request, reply);
       if (who === null) return;

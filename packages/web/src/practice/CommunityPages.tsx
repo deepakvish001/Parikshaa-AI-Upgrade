@@ -1,20 +1,18 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Award, Building2, CircleCheck, Coins, Crown, Download, Flag, Lock, MessageSquareText, PartyPopper, Plus, Share2, ShoppingBag, ThumbsUp, Trophy, UserRound } from "lucide-react";
+import { Award, Building2, CircleCheck, Crown, Download, Flag, Lock, MessageSquareText, PartyPopper, Plus, Share2, ThumbsUp, Trophy, UserRound } from "lucide-react";
 import { Markdown } from "@parikshaa/brand/markdown";
 import { usePreferences } from "../i18n.tsx";
 import type { CompanyWindow, FlagReason, InterviewExperience, InterviewRound, PracticeClient } from "./client.ts";
-import { useTextLang } from "../learn/text-lang.ts";
 import { useCommunityText, type CommunityKey } from "./community-text.ts";
 import { DifficultyPill, Link, messageOf, SignInNeeded, useWhen, Who, type Context, type Nav } from "./parts.tsx";
 import "./prep.css";
 import "./community.css";
 
 /**
- * Companies, interview experiences, the coin store and ratings (ROADMAP §16).
+ * Companies, interview experiences and ratings (ROADMAP §16).
  * What a company asks is counted by the server from reports; this page only
- * shows it. Nothing here is written without the server's say: an experience
- * waits for staff, and coins are spent by the server alone.
+ * shows it. An experience waits for staff.
  */
 
 const key = (site: string, ...rest: readonly unknown[]) => ["practice", site, "community", ...rest];
@@ -522,115 +520,6 @@ function ExperienceForm({
         </button>
       </div>
     </form>
-  );
-}
-
-// --- the store -------------------------------------------------------------------------------------
-
-export function StorePage({ client, nav, learner, site }: Context) {
-  const c = useCommunityText();
-  const when = useWhen();
-  const queryClient = useQueryClient();
-  // The learner's one reading language, as Learn keeps it.
-  const { textLang, setTextLang } = useTextLang();
-  const store = useQuery({ queryKey: key(site, "store", learner?.id ?? null, textLang), queryFn: () => client.coinStore({ textLang }), placeholderData: (last) => last });
-  const [choosing, setChoosing] = useState<string | null>(null);
-  const [address, setAddress] = useState("");
-  const buy = useMutation({
-    mutationFn: (id: string) => client.redeem(id, address),
-    onSuccess: async () => {
-      setChoosing(null);
-      setAddress("");
-      await queryClient.invalidateQueries({ queryKey: ["practice", site] });
-    },
-  });
-  if (store.isPending) return <Loading />;
-  if (store.isError) return <Failed error={store.error} />;
-  const data = store.data;
-  return (
-    <div className="prep-page">
-      <header className="prep-head">
-        <div>
-          <h1>{c("store.title")}</h1>
-          <p className="notice">{c("store.lead")}</p>
-        </div>
-        {learner === null ? null : (
-          <span className="coin-balance" aria-label={c("store.balance")}>
-            <Coins aria-hidden="true" /> {data.balance.toLocaleString("en-IN")}
-          </span>
-        )}
-      </header>
-      {data.textLanguages?.includes("hi-Latn") === true ? (
-        <button type="button" className="link-button" onClick={() => setTextLang(textLang === "hi-Latn" ? "en" : "hi-Latn")}>
-          {textLang === "hi-Latn" ? "Read in English" : "Read in Hinglish"}
-        </button>
-      ) : null}
-      {learner === null ? <SignInNeeded nav={nav} next="/store" /> : null}
-      {data.opensAt === null ? null : <p className="alert store-opens">{c("store.opens", { day: when(data.opensAt, false) })}</p>}
-      {buy.isSuccess ? <p role="status">{c("store.done", { balance: buy.data.balance })}</p> : null}
-      {buy.isError ? <Failed error={buy.error} /> : null}
-      {data.items.length === 0 ? (
-        <p className="notice">{c("store.none")}</p>
-      ) : (
-        <div className="track-cards">
-          {data.items.map((item) => {
-            const done = item.bought >= item.perLearner;
-            const closed = learner === null || data.opensAt !== null || item.soldOut || done;
-            return (
-              <article key={item.id} className="card store-item" aria-label={item.title}>
-                <strong>
-                  {item.kind === "plus" ? <Crown aria-hidden="true" /> : <ShoppingBag aria-hidden="true" />} {item.title}
-                </strong>
-                {item.kind === "plus" ? <span className="notice">{c("store.plus", { days: item.plusDays })}</span> : null}
-                {item.kind === "coupon" ? <span className="notice">{c("store.coupon", { percent: item.couponPercent })}</span> : null}
-                {item.perMonth === null ? null : <span className="notice">{c("store.perMonth", { n: item.perMonth })}</span>}
-                {item.description === "" ? null : <p>{item.description}</p>}
-                <span className="notice">{item.soldOut ? c("store.soldOut") : item.left === null ? "" : c("store.left", { n: item.left })}</span>
-                {done ? <span className="stat-chip">{c("store.bought")}</span> : null}
-                {choosing === item.id ? (
-                  <form
-                    className="inline-form"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      buy.mutate(item.id);
-                    }}
-                  >
-                    {item.kind === "physical" ? (
-                      <label>
-                        {c("store.address")}
-                        <textarea value={address} onChange={(e) => setAddress(e.target.value)} rows={3} required minLength={10} maxLength={1000} />
-                      </label>
-                    ) : null}
-                    <button type="submit" disabled={buy.isPending || data.balance < item.priceCoins}>
-                      {c("store.confirm", { price: item.priceCoins })}
-                    </button>
-                  </form>
-                ) : (
-                  <button type="button" disabled={closed || data.balance < item.priceCoins} onClick={() => setChoosing(item.id)}>
-                    <Coins aria-hidden="true" /> {c("store.buy", { price: item.priceCoins.toLocaleString("en-IN") })}
-                  </button>
-                )}
-              </article>
-            );
-          })}
-        </div>
-      )}
-      {data.orders.length === 0 ? null : (
-        <section className="card">
-          <h2>{c("store.orders")}</h2>
-          <ul className="coin-history">
-            {data.orders.map((o) => (
-              <li key={o.id}>
-                <span>{o.title}</span>
-                <span className="notice">{when(o.createdAt)}</span>
-                <span className={`order-status ${o.status}`}>{c(`store.status.${o.status}` as CommunityKey)}</span>
-                {o.note === "" ? null : <span className="notice">{o.note}</span>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </div>
   );
 }
 

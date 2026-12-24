@@ -194,6 +194,8 @@ export interface StoreOrder {
   readonly address: string;
   readonly status: "placed" | "fulfilled" | "cancelled";
   readonly note: string;
+  readonly courier: string | null;
+  readonly tracking: string | null;
   readonly createdAt: string;
   readonly closedAt: string | null;
 }
@@ -288,10 +290,12 @@ interface OrderRow {
   address: string;
   status: StoreOrder["status"];
   note: string;
+  courier: string | null;
+  tracking: string | null;
   created_at: string | Date;
   closed_at: string | Date | null;
 }
-const ORDER_COLUMNS = "id, learner_id, item_id, title, price_coins, address, status, note, created_at, closed_at";
+const ORDER_COLUMNS = "id, learner_id, item_id, title, price_coins, address, status, note, courier, tracking, created_at, closed_at";
 const toOrder = (r: OrderRow): StoreOrder => ({
   id: r.id,
   learnerId: r.learner_id,
@@ -301,6 +305,8 @@ const toOrder = (r: OrderRow): StoreOrder => ({
   address: r.address,
   status: r.status,
   note: r.note,
+  courier: r.courier,
+  tracking: r.tracking,
   createdAt: iso(r.created_at),
   closedAt: r.closed_at === null ? null : iso(r.closed_at),
 });
@@ -748,9 +754,13 @@ export class PrepCommunityStore {
    * Spend coins on an item, all at once or not at all: the coins, the order,
    * the stock, and — for Plus — the days of Plus.
    */
-  async redeem(orgId: OrgId, learnerId: string, itemId: string, address: string, at: Date): Promise<StoreOrder | RedeemRefusal> {
+  async redeem(orgId: OrgId, learnerId: string, itemId: string, address: string, at: Date, key: string | null = null): Promise<StoreOrder | RedeemRefusal> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
       await tx.query(`SELECT id FROM learners WHERE id = $1 FOR UPDATE`, [learnerId]);
+      if (key !== null) {
+        const [had] = await tx.query<OrderRow>(`SELECT ${ORDER_COLUMNS} FROM prep_store_orders WHERE org_id = $1 AND learner_id = $2 AND request_key = $3`, [orgId, learnerId, key]);
+        if (had !== undefined) return toOrder(had);
+      }
       const items = await tx.query<ItemRow>(`SELECT ${ITEM_COLUMNS} FROM prep_store_items WHERE org_id = $1 AND id = $2 FOR UPDATE`, [orgId, itemId]);
       const item = items[0] === undefined ? undefined : toItem(items[0]);
       if (item === undefined || !item.active) return "no_item";
@@ -774,9 +784,9 @@ export class PrepCommunityStore {
 
       const orderId = this.#newId();
       const rows = await tx.query<OrderRow>(
-        `INSERT INTO prep_store_orders (org_id, id, learner_id, item_id, title, price_coins, address, status, created_at, closed_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING ${ORDER_COLUMNS}`,
-        [orgId, orderId, learnerId, item.id, item.title, item.priceCoins, address, item.kind === "plus" || item.kind === "coupon" ? "fulfilled" : "placed", at, item.kind === "plus" || item.kind === "coupon" ? at : null],
+        `INSERT INTO prep_store_orders (org_id, id, learner_id, item_id, title, price_coins, address, status, created_at, closed_at, request_key)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING ${ORDER_COLUMNS}`,
+        [orgId, orderId, learnerId, item.id, item.title, item.priceCoins, address, item.kind === "plus" || item.kind === "coupon" ? "fulfilled" : "placed", at, item.kind === "plus" || item.kind === "coupon" ? at : null, key],
       );
       await tx.query(`INSERT INTO prep_coins (org_id, id, learner_id, rule, amount, key, created_at) VALUES ($1, $2, $3, 'store', $4, $5, $6)`, [
         orgId,
@@ -803,29 +813,6 @@ export class PrepCommunityStore {
         )
       ).map(toOrder),
     );
-  }
-
-  /** Fulfil or cancel a placed order. A cancelled one's coins and stock go back. Null when it was not placed. */
-  async closeOrder(orgId: OrgId, id: string, status: "fulfilled" | "cancelled", note: string, at: Date): Promise<StoreOrder | null> {
-    return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
-      const rows = await tx.query<OrderRow>(
-        `UPDATE prep_store_orders SET status = $3, note = $4, closed_at = $5 WHERE org_id = $1 AND id = $2 AND source = 'coins' AND status = 'placed' RETURNING ${ORDER_COLUMNS}`,
-        [orgId, id, status, note, at],
-      );
-      const order = rows[0] === undefined ? null : toOrder(rows[0]);
-      if (order !== null && status === "cancelled") {
-        await tx.query(`INSERT INTO prep_coins (org_id, id, learner_id, rule, amount, key, created_at) VALUES ($1, $2, $3, 'store_refund', $4, $5, $6) ON CONFLICT DO NOTHING`, [
-          orgId,
-          this.#newId(),
-          order.learnerId,
-          order.priceCoins,
-          `store-refund:${order.id}`,
-          at,
-        ]);
-        await tx.query(`UPDATE prep_store_items SET stock = stock + 1, version = version + 1 WHERE org_id = $1 AND id = $2 AND stock IS NOT NULL`, [orgId, order.itemId]);
-      }
-      return order;
-    });
   }
 
   // --- ratings ---------------------------------------------------------------------------------

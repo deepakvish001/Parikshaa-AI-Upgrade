@@ -341,7 +341,7 @@ describe("solving", () => {
 
     // The boards that listed everyone's name are closed: signed in or not (TP2-PLAN.md §8.4).
     for (const who of [null, token]) {
-      for (const board of ["leaderboard", "coins/leaders"]) expect((await call("GET", who, `/practice/nit-practice/${board}`)).json()).toEqual({ leaders: [], closed: true });
+      expect((await call("GET", who, "/practice/nit-practice/leaderboard")).json()).toEqual({ leaders: [], closed: true });
       expect((await call("GET", who, "/practice/nit-practice/rating")).json()).toMatchObject({ board: [], closed: true });
     }
   });
@@ -549,13 +549,11 @@ describe("a site past 2000 problems (staging, 3 Dec 2026: 2,839 problems)", () =
       ["B", sum.slug],
     ]);
 
-    // A learner's progress counts it; staff see what is said about it and compare answers to the code problem.
+    // A learner's progress counts it; staff compare answers to the code problem.
     const token = await signUp();
     expect((await submit(token, late.slug, "1")).json().status).toBe("passed");
     const progress = (await call("GET", token, "/practice/nit-practice/progress")).json();
     expect(progress).toMatchObject({ solved: { easy: 1, total: 1 }, available: { easy: 2100, medium: 1, total: 2101 }, recent: [{ slug: late.slug }] });
-    expect((await call("POST", owner, "/practice-admin/comments", { problemSlug: late.slug, body: "Look at the last line." })).statusCode).toBe(201);
-    expect((await call("GET", owner, "/practice-admin/comments")).json().comments).toEqual([expect.objectContaining({ problemSlug: late.slug, problemTitle: "The last question" })]);
     const similar = await call("GET", owner, `/practice-admin/problems/${sum.id}/similarity`);
     expect(similar.statusCode, similar.payload).toBe(200);
     expect(similar.json()).toMatchObject({ problem: { id: sum.id }, compared: 0 });
@@ -586,7 +584,7 @@ describe("discussion", () => {
     expect(mine.statusCode, mine.payload).toBe(201);
     expect((await call("POST", token, talk, { body: "   " })).statusCode).toBe(422);
 
-    const reply = await call("POST", owner, "/practice-admin/comments", { problemSlug: sum.slug, body: "Look at the limits." });
+    const reply = await call("POST", owner, `/practice-admin/discussion/posts/${mine.json().id}/reply`, { body: "Look at the limits." });
     expect(reply.statusCode, reply.payload).toBe(201);
 
     expect((await call("GET", null, talk)).statusCode).toBe(401);
@@ -596,13 +594,14 @@ describe("discussion", () => {
       ["NIT Practice team", true],
     ]);
 
-    expect((await call("PUT", viewer, `/practice-admin/comments/${mine.json().id}`, { hidden: true })).statusCode).toBe(403);
-    expect((await call("PUT", owner, `/practice-admin/comments/${mine.json().id}`, { hidden: true })).statusCode).toBe(200);
+    const hide = (token: string) => call("POST", token, `/practice-admin/discussion/posts/${mine.json().id}/hide`, { reason: "Asked before." });
+    expect((await hide(viewer)).statusCode).toBe(403);
+    expect((await hide(owner)).statusCode).toBe(200);
     expect((await read()).map((c: { authorName: string }) => c.authorName)).toEqual(["NIT Practice team"]);
-    const staffView = (await call("GET", owner, "/practice-admin/comments")).json().comments;
-    expect(staffView.find((c: { id: string }) => c.id === mine.json().id)).toMatchObject({ hidden: true, problemSlug: sum.slug, authorName: "Asha" });
+    const staffView = (await call("GET", owner, "/practice-admin/discussion?view=all")).json().posts;
+    expect(staffView.find((c: { id: string }) => c.id === mine.json().id)).toMatchObject({ state: "hidden" });
     // Another organisation sees none of it.
-    expect((await call("GET", otherOwner, "/practice-admin/comments")).json().comments).toEqual([]);
+    expect((await call("GET", otherOwner, "/practice-admin/discussion?view=all")).json().posts).toEqual([]);
   });
 
   it("lists learners for staff with what each has done", async () => {

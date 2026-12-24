@@ -1,17 +1,51 @@
-import { useId, useRef, useState, type FormEvent } from "react";
+import { Suspense, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { BadgeMark, EngageGlyph, MilestonePath } from "@parikshaa/brand/engage";
-import { Empty } from "@parikshaa/brand/kit";
+import { Empty, Seg } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
-import { BadgesApi, daysWord, gives, shortDay, useRewards, whyNot, type Claim, type ClaimAddress, type RewardMilestone, type RewardsView } from "./api-badges.ts";
+import { lazy } from "../lazy-chunk.ts";
+import { AddressDialog } from "./achievements-address.tsx";
+import { BadgesApi, daysWord, gives, shortDay, useRewards, whyNot, type ClaimAddress, type RewardMilestone, type RewardsView } from "./api-badges.ts";
+import { useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, SignedOut, useLearnData, useOnline, waitingForNetwork } from "./data.tsx";
 
 const CHECKED = "We check a streak before we send anything. A streak kept by a script or a second account is not approved.";
 
 type Asked = { readonly kind: "claim" | "address" | "back"; readonly m: RewardMilestone } | { readonly kind: "about" };
 
-/** Achievements, second tab: the streak path, what each stop gives, and the claims made at it. */
-export function Rewards() {
+// Read only by who opens it: the shop, its orders and the coins' history are a page of their own (`achievements/rewards/coins`).
+const Spend = lazy(() => import("./achievements-spend.tsx").then((m) => ({ default: m.Spend })));
+type Part = "milestones" | "coins";
+
+/** Achievements, second tab: the streak's milestones, or what coins buy; each at its own address. */
+export function Rewards({ part }: { readonly part: string | null }) {
+  const { go } = useLearn();
+  const shown: Part = part === "coins" ? "coins" : "milestones";
+  return (
+    <div className="la-rewards">
+      <Seg<Part>
+        label="Rewards"
+        className="la-parts"
+        items={[
+          { id: "milestones", label: "Milestones" },
+          { id: "coins", label: "Spend coins" },
+        ]}
+        value={shown}
+        onChange={(next) => go(next === "coins" ? "achievements/rewards/coins" : "achievements/rewards", true)}
+      />
+      {shown === "coins" ? (
+        <Suspense fallback={<Loading />}>
+          <Spend />
+        </Suspense>
+      ) : (
+        <Milestones />
+      )}
+    </div>
+  );
+}
+
+/** The streak path, what each stop gives, and the claims made at it. */
+function Milestones() {
   const { signedIn, client, site } = useLearnData();
   const online = useOnline();
   const query = useRewards();
@@ -60,7 +94,7 @@ export function Rewards() {
       {asked === null ? null : asked.kind === "about" ? (
         <About onClose={() => setAsked(null)} />
       ) : asked.kind === "address" ? (
-        <AddressDialog m={asked.m} claim={asked.m.claim!} api={api} onClose={() => setAsked(null)} onDone={() => done("Address saved. We will send it soon.")} />
+        <ClaimAddressDialog m={asked.m} api={api} onClose={() => setAsked(null)} onDone={() => done("Address saved. We will send it soon.")} />
       ) : (
         <Confirm kind={asked.kind} m={asked.m} api={api} onClose={() => setAsked(null)} onDone={() => done(asked.kind === "back" ? "Claim taken back." : "Claimed. You can follow it here.")} />
       )}
@@ -184,99 +218,10 @@ function Confirm({ kind, m, api, onClose, onDone }: { readonly kind: "claim" | "
   );
 }
 
-const FIELDS = [
-  ["name", "Name on the parcel", "name", 80, 2],
-  ["lines", "House, street, area", "street-address", 300, 5],
-  ["city", "City", "address-level2", 60, 2],
-  ["state", "State", "address-level1", 60, 2],
-  ["pin", "PIN code", "postal-code", 6, 6],
-  ["phone", "Phone for the courier (optional)", "tel", 16, 0],
-] as const;
-type Field = (typeof FIELDS)[number][0];
-const EMPTY: Record<Field, string> = { name: "", lines: "", city: "", state: "", pin: "", phone: "" };
-
-function wrong(values: Record<Field, string>): Partial<Record<Field, string>> {
-  const out: Partial<Record<Field, string>> = {};
-  for (const [id, label, , , min] of FIELDS) if (values[id].trim().length < min) out[id] = `${label.replace(" (optional)", "")} is needed`;
-  if (values.pin.trim() !== "" && !/^[1-9]\d{5}$/.test(values.pin.trim())) out.pin = "A PIN code has six digits";
-  if (values.phone.trim() !== "" && !/^\+?[0-9][0-9 -]{7,15}$/.test(values.phone.trim())) out.phone = "Digits only, or leave it empty";
-  return out;
-}
-
-/** Where to send it: what is typed is kept when saving fails, and never stored on the device. */
-function AddressDialog({ m, claim, api, onClose, onDone }: { readonly m: RewardMilestone; readonly claim: Claim; readonly api: BadgesApi; readonly onClose: () => void; readonly onDone: () => void }) {
-  const id = useId();
-  const [values, setValues] = useState(EMPTY);
-  const [agrees, setAgrees] = useState(false);
-  const [tried, setTried] = useState(false);
-  const form = useRef<HTMLFormElement>(null);
-  const problems = tried ? wrong(values) : {};
-  const save = useMutation({ mutationFn: (address: ClaimAddress) => api.address(claim.id, address), onSuccess: onDone });
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    setTried(true);
-    const bad = Object.keys(wrong(values))[0] ?? (agrees ? undefined : "agrees");
-    if (bad !== undefined) {
-      form.current?.querySelector<HTMLElement>(`[name="${bad}"]`)?.focus();
-      return;
-    }
-    const v = Object.fromEntries(Object.entries(values).map(([k, x]) => [k, x.trim()])) as Record<Field, string>;
-    save.mutate({ ...v, agrees: true });
-  };
-  return (
-    <Dialog label="Where should we send it?" onClose={onClose} dismissable={values === EMPTY} className="la-address">
-      <form ref={form} className="la-ask" onSubmit={submit} noValidate>
-        <h2>Where should we send it?</h2>
-        <p>
-          <b data-content="">{m.item!.title}</b>
-        </p>
-        <p className="la-quiet">Only the people who pack and send it see this address. We delete it soon after the parcel goes.</p>
-        {FIELDS.map(([name, label, autoComplete, max]) => (
-          <label key={name} className="ln-field">
-            <span>{label}</span>
-            {name === "lines" ? (
-              <textarea className="ln-input" name={name} rows={3} maxLength={max} autoComplete={autoComplete} value={values.lines} onChange={(e) => setValues({ ...values, lines: e.target.value })} aria-invalid={problems[name] !== undefined} aria-describedby={problems[name] === undefined ? undefined : `${id}-${name}`} />
-            ) : (
-              <input
-                className="ln-input"
-                name={name}
-                maxLength={max}
-                autoComplete={autoComplete}
-                inputMode={name === "pin" ? "numeric" : name === "phone" ? "tel" : undefined}
-                value={values[name]}
-                onChange={(e) => setValues({ ...values, [name]: e.target.value })}
-                aria-invalid={problems[name] !== undefined}
-                aria-describedby={problems[name] === undefined ? undefined : `${id}-${name}`}
-              />
-            )}
-            {problems[name] === undefined ? null : (
-              <small id={`${id}-${name}`} className="la-wrong">
-                {problems[name]}
-              </small>
-            )}
-          </label>
-        ))}
-        <label className="la-check">
-          <input type="checkbox" name="agrees" checked={agrees} onChange={(e) => setAgrees(e.target.checked)} aria-invalid={tried && !agrees} />
-          <span>I am 18 or older, or my parent or guardian agrees to this delivery.</span>
-        </label>
-        {tried && !agrees ? <p className="la-wrong">Tick this to go on</p> : null}
-        {save.isError ? (
-          <p className="la-wrong" role="alert">
-            {whyNot(save.error)}
-          </p>
-        ) : null}
-        <div className="la-form-acts">
-          <button type="button" className="ln-btn" onClick={onClose}>
-            Cancel
-          </button>
-          <button type="submit" className="ln-btn ln-btn-pri" disabled={save.isPending}>
-            Save address
-          </button>
-        </div>
-      </form>
-    </Dialog>
-  );
+/** The address of a claim that was approved. */
+function ClaimAddressDialog({ m, api, onClose, onDone }: { readonly m: RewardMilestone; readonly api: BadgesApi; readonly onClose: () => void; readonly onDone: () => void }) {
+  const save = useMutation({ mutationFn: (address: ClaimAddress) => api.address(m.claim!.id, address), onSuccess: onDone });
+  return <AddressDialog title="Where should we send it?" item={m.item!.title} submit="Save address" busy={save.isPending} problem={save.isError ? whyNot(save.error) : null} onSend={(address) => save.mutate(address)} onClose={onClose} />;
 }
 
 const About = ({ onClose }: { readonly onClose: () => void }) => (

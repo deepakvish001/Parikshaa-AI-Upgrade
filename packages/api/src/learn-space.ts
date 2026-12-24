@@ -419,7 +419,7 @@ export class LearnSpace implements LaneService {
       this.store.posts(orgId, learnerId, "experience", 100, 0),
       this.#badgesOf(orgId, learnerId),
     ]);
-    const totals = { ...activityTotals(days), bestRun: badges.longest };
+    const totals = { ...activityTotals(days), bestRun: badges.longest, currentRun: badges.current };
     const solvedIds = new Set(standing.flatMap((s) => (s.solved ? [s.problemId] : [])));
     const levels = { easy: { solved: 0, of: 0 }, medium: { solved: 0, of: 0 }, hard: { solved: 0, of: 0 } };
     const topics = new Map<string, { solved: number; of: number }>();
@@ -445,8 +445,8 @@ export class LearnSpace implements LaneService {
 
   /** The streak first: it works out a learner nobody has yet, and the badges with it. */
   async #badgesOf(orgId: OrgId, learnerId: string) {
-    const { longest } = await this.#badges.streak.shown(orgId, learnerId);
-    return { longest, earned: await this.#badges.earned(orgId, learnerId) };
+    const { current, longest } = await this.#badges.streak.shown(orgId, learnerId);
+    return { current, longest, earned: await this.#badges.earned(orgId, learnerId) };
   }
 
   /** The sections staff show, without the badges while Achievements is off. */

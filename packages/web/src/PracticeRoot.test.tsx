@@ -76,6 +76,19 @@ describe("a practice site's root", () => {
     }
   });
 
+  it("is Learn where only Learn has the page: what coins buy, and the coin store's old addresses, with the flag off too", async () => {
+    for (const path of ["/practice/demo/store", "/practice/demo/coins/", "/practice/demo/achievements/rewards/coins"]) {
+      window.history.replaceState(null, "", path);
+      const { unmount } = render(<PracticeRoot site="demo" learnV2={false} />);
+      expect(await screen.findByText("learn shell for demo")).toBeInTheDocument();
+      unmount();
+    }
+    window.history.replaceState(null, "", "/practice/demo/stories");
+    render(<PracticeRoot site="demo" learnV2={false} />);
+    expect(await screen.findByText("practice app for demo")).toBeInTheDocument();
+    expect(localStorage.getItem("parikshaa.flag.learn_v2")).toBeNull();
+  });
+
   it("is the contest app at the site's root when Google's sign-in comes back for it", async () => {
     sessionStorage.setItem("parikshaa.contest.demo.return", "/practice/demo/contest/weekly-13");
     window.history.replaceState(null, "", "/practice/demo#session=pl_fresh");

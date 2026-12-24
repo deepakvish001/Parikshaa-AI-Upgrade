@@ -455,8 +455,6 @@ Prep, as a learner sees it, and as the institution runs it:
 | 10 | [Companies](screenshots/prep-10-companies.png) | | |
 | 11 | [A company](screenshots/prep-11-company.png) | | |
 | 12 | [Interview experiences](screenshots/prep-12-experiences.png) | | |
-| 13 | [Coin store](screenshots/prep-13-store.png) | | |
-| 14 | [Coins](screenshots/prep-14-coins.png) | | |
 | 15 | [Plus](screenshots/prep-15-plus.png) | | |
 | 16 | [Rating and achievements](screenshots/prep-16-rating.png) | | |
 | 17 | [On a phone: home](screenshots/prep-17-phone-home.png) | | |

@@ -116,7 +116,7 @@ export class LearnBadges implements LaneService {
     const catalogue = await this.streak.badges(orgId);
     const facts = await this.streak.facts(orgId, learner.id, new Set(TYPES_ALL.filter((type) => catalogue.some((b) => b.enabled && b.rule.type === type))), { site, learner });
     const progress = new Map(catalogue.map((b) => [b.id, badgeProgress(b.rule, facts, patterns)]));
-    const read = () => this.store.run(orgId, async (t) => ({ awards: await t.awards(learner.id), orders: await t.ordersOf(learner.id, "milestone") }));
+    const read = () => this.store.run(orgId, async (t) => ({ awards: await t.awards(learner.id), orders: await t.ordersOf(learner.id) }));
     let { awards, orders } = await read();
     const all = new Set(awards.map((a) => a.badgeId));
     const missed = [...new Set(catalogue.filter((b) => b.enabled && !all.has(b.id) && progress.get(b.id)!.earned).map((b) => b.rule.type))];

@@ -31,7 +31,7 @@ import {
   type Verdict,
 } from "./client.ts";
 import { approachesOf } from "./editorial.ts";
-import { isPracticeContestPage } from "./contest-path.ts";
+import { isLearnPage, isPracticeContestPage } from "./contest-path.ts";
 import { DifficultyPill, Link, messageOf, SignInNeeded, useWhen, Who, type Context, type Nav } from "./parts.tsx";
 import { navWord } from "./prep-nav.ts";
 import { FORGOT, resetOffer } from "../learn/reset-link.ts";
@@ -47,7 +47,6 @@ const RevisePage = lazy(() => prep().then((m) => ({ default: m.RevisePage })));
 const ListsPage = lazy(() => prep().then((m) => ({ default: m.ListsPage })));
 const NotesPage = lazy(() => prep().then((m) => ({ default: m.NotesPage })));
 const PotdPage = lazy(() => prep().then((m) => ({ default: m.PotdPage })));
-const CoinsPage = lazy(() => prep().then((m) => ({ default: m.CoinsPage })));
 const SharedCodePage = lazy(() => prep().then((m) => ({ default: m.SharedCodePage })));
 const MySharesPage = lazy(() => prep().then((m) => ({ default: m.MySharesPage })));
 const NoteEditor = lazy(() => prep().then((m) => ({ default: m.NoteEditor })));
@@ -69,7 +68,6 @@ const community = () => import("./CommunityPages.tsx");
 const CompaniesPage = lazy(() => community().then((m) => ({ default: m.CompaniesPage })));
 const CompanyPage = lazy(() => community().then((m) => ({ default: m.CompanyPage })));
 const ExperiencesPage = lazy(() => community().then((m) => ({ default: m.ExperiencesPage })));
-const StorePage = lazy(() => community().then((m) => ({ default: m.StorePage })));
 const RatingPage = lazy(() => community().then((m) => ({ default: m.RatingPage })));
 const ProfilePage = lazy(() => community().then((m) => ({ default: m.ProfilePage })));
 const StoriesPage = lazy(() => community().then((m) => ({ default: m.StoriesPage })));
@@ -103,7 +101,6 @@ export type Route =
   | { readonly page: "notes" }
   | { readonly page: "notebook"; readonly track: string | undefined }
   | { readonly page: "potd" }
-  | { readonly page: "coins" }
   | { readonly page: "plus" }
   | { readonly page: "invoice"; readonly number: string }
   | { readonly page: "reminders"; readonly token: string | undefined }
@@ -113,7 +110,6 @@ export type Route =
   | { readonly page: "companies" }
   | { readonly page: "company"; readonly slug: string }
   | { readonly page: "experiences"; readonly company: string | undefined }
-  | { readonly page: "store" }
   | { readonly page: "rating" }
   | { readonly page: "profile"; readonly username: string }
   | { readonly page: "stories" }
@@ -162,8 +158,6 @@ export function parseRoute(pathname: string, search: string): Route {
       return second === "print" ? { page: "notebook", track: query.get("track") ?? undefined } : { page: "notes" };
     case "potd":
       return { page: "potd" };
-    case "coins":
-      return { page: "coins" };
     case "plus":
       return { page: "plus" };
     case "sprints":
@@ -178,8 +172,6 @@ export function parseRoute(pathname: string, search: string): Route {
       return second === undefined ? { page: "companies" } : { page: "company", slug: second };
     case "experiences":
       return { page: "experiences", company: query.get("company") ?? undefined };
-    case "store":
-      return { page: "store" };
     case "rating":
       return { page: "rating" };
     case "stories":
@@ -260,6 +252,8 @@ function Shell({ site, baseUrl, learn }: { readonly site: string; readonly baseU
       go: (path) => {
         const url = `/practice/${site}${path}`;
         const [p, s] = url.split("?");
+        // What coins buy, and their history, are Learn's page whichever shell the site shows: a load opens it.
+        if (isLearnPage(site, p!)) return window.location.assign(url);
         // Opened for a practice contest on a site that shows Learn: anywhere else is Learn's, by a load. Signing in is not.
         if (learn && !isPracticeContestPage(site, p!, s ?? "") && !/^\/(signin|signup)\b/.test(path)) return window.location.assign(url);
         window.history.pushState(null, "", url);
@@ -467,8 +461,6 @@ function Shell({ site, baseUrl, learn }: { readonly site: string; readonly baseU
           <CompanyPage {...context} slug={route.slug} />
         ) : route.page === "experiences" ? (
           <ExperiencesPage {...context} company={route.company} />
-        ) : route.page === "store" ? (
-          <StorePage {...context} />
         ) : route.page === "rating" ? (
           <RatingPage {...context} />
         ) : route.page === "stories" ? (
@@ -477,7 +469,7 @@ function Shell({ site, baseUrl, learn }: { readonly site: string; readonly baseU
           <SharedCodePage {...context} id={route.id} />
         ) : route.page === "profile" ? (
           <ProfilePage {...context} username={route.username} />
-        ) : route.page === "home" || route.page === "plan" || route.page === "sprint" || route.page === "revise" || route.page === "lists" || route.page === "notes" || route.page === "notebook" || route.page === "placement" || route.page === "coins" || route.page === "shares" ? (
+        ) : route.page === "home" || route.page === "plan" || route.page === "sprint" || route.page === "revise" || route.page === "lists" || route.page === "notes" || route.page === "notebook" || route.page === "placement" || route.page === "shares" ? (
           learner === null ? (
             <SignInNeeded nav={nav} next={location.path.replace(nav.href(""), "") + location.search} />
           ) : route.page === "home" ? (
@@ -500,10 +492,8 @@ function Shell({ site, baseUrl, learn }: { readonly site: string; readonly baseU
             <NotesPage {...context} learner={learner} />
           ) : route.page === "notebook" ? (
             <NoteBookPage {...context} learner={learner} track={route.track} />
-          ) : route.page === "shares" ? (
-            <MySharesPage {...context} learner={learner} />
           ) : (
-            <CoinsPage {...context} learner={learner} />
+            <MySharesPage {...context} learner={learner} />
           )
         ) : route.page === "progress" ? (
           learner === null ? (

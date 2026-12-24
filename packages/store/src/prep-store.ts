@@ -1,6 +1,7 @@
 import type { OrgId, TextLanguage } from "@parikshaa/core";
 import { z } from "zod";
 import { moveTimeout } from "./inline-tests.js";
+import { ANSWER_SHOWN, markAnswersShown } from "./learn-answers-shown.js";
 import { hasSeoColumn, practiceStaff, readSeo, readTextTitles, type PageSeo, type PracticeScope, type TextTitles } from "./practice-store.js";
 import type { SqlExecutor, TransactionSettings } from "./sql.js";
 import { readTranslations, storedTranslations, translationsOf, type Translations } from "./translations.js";
@@ -981,34 +982,24 @@ export class PrepStore {
     });
   }
 
-  /** What a learner sent for a problem: how many were wrong, and whether the accepted one counted in a contest. */
-  async tries(orgId: OrgId, learnerId: string, problemId: string): Promise<{ readonly wrong: number; readonly inContest: boolean }> {
+  /**
+   * What a learner sent for a problem: how many were wrong, and whether the accepted one counted in a contest; and
+   * whether they were told its answer somewhere else first (learn-answers-shown.ts).
+   */
+  async tries(orgId: OrgId, learnerId: string, problemId: string): Promise<{ readonly wrong: number; readonly inContest: boolean; readonly shown: boolean }> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
-      const [r] = await tx.query<{ wrong: string; in_contest: boolean | null }>(
-        `SELECT count(*) FILTER (WHERE status <> 'passed') AS wrong, bool_or(contest_id IS NOT NULL) FILTER (WHERE status = 'passed') AS in_contest
+      const [r] = await tx.query<{ wrong: string; in_contest: boolean | null; shown: boolean }>(
+        `SELECT count(*) FILTER (WHERE status <> 'passed') AS wrong, bool_or(contest_id IS NOT NULL) FILTER (WHERE status = 'passed') AS in_contest, ${ANSWER_SHOWN} AS shown
            FROM practice_submissions WHERE org_id = $1 AND learner_id = $2 AND problem_id = $3`,
         [orgId, learnerId, problemId],
       );
-      return { wrong: Number(r!.wrong), inContest: r!.in_contest === true };
+      return { wrong: Number(r!.wrong), inContest: r!.in_contest === true, shown: r!.shown };
     });
   }
 
-  /** Learners by coins earned (spending in the store does not lower a place). Read in the staff scope; published as names and totals. */
-  async coinLeaders(orgId: OrgId, limit = 100): Promise<readonly { readonly learnerId: string; readonly name: string; readonly coins: number }[]> {
-    return scoped(this.#sql, practiceStaff(orgId), async (tx) =>
-      (
-        await tx.query<{ learner_id: string; name: string; coins: string }>(
-          `SELECT c.learner_id, l.name, sum(c.amount) AS coins
-             FROM prep_coins c JOIN learners l ON l.id = c.learner_id
-            WHERE c.org_id = $1 AND l.erased_at IS NULL AND c.rule NOT IN ('store', 'store_refund')
-            GROUP BY c.learner_id, l.name
-           HAVING sum(c.amount) > 0
-            ORDER BY coins DESC, min(c.created_at)
-            LIMIT $2`,
-          [orgId, limit],
-        )
-      ).map((r) => ({ learnerId: r.learner_id, name: r.name, coins: Number(r.coins) })),
-    );
+  /** The learner is about to be told these questions' answers (a quiz handed in): kept before they are. */
+  async answersShown(scope: PracticeScope, problemIds: readonly string[], at: Date): Promise<void> {
+    await scoped(this.#sql, scope, (tx) => markAnswersShown(tx, scope.orgId, own(scope), problemIds, at));
   }
 
   // --- the plan ---------------------------------------------------------------------------------------

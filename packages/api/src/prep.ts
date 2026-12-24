@@ -620,6 +620,7 @@ export class PrepService {
       }
       results.push({ slug: p.slug, right, ...(await this.#checked(site, p, reading.textLang)) });
     }
+    await this.#store.answersShown(scope, quiz.map((p) => p.id), new Date(this.#now()));
     return { score: results.filter((r) => r.right).length, total: results.length, results, revise };
   }
 
@@ -721,7 +722,8 @@ export class PrepService {
    * After a submission is judged: a first solve pays coins (and the day's
    * problem a bonus), completes its plan task and becomes a revision card.
    * A solve that came once the solution was open pays half: the tutor's worked one, or the editorial after enough
-   * wrong tries. A question with one answer pays a little, and only when its first answer is right.
+   * wrong tries. A question with one answer pays a little, and only when its first answer is right and nothing told the learner
+   * that answer before (a lesson's or a sprint's quiz, a set handed in, a contest's result, the tutor's worked one).
    */
   async afterSubmit(site: PracticeSite, learner: Learner, problemSlug: string, verdict: { readonly status: string; readonly firstSolve: boolean }): Promise<Reward> {
     if (verdict.status !== "passed") return NONE;
@@ -744,9 +746,11 @@ export class PrepService {
     const { coins } = await this.#rules(site);
     const full = { easy: coins.solveEasy, medium: coins.solveMedium, hard: coins.solveHard }[problem.difficulty];
     const solve = shown ? Math.floor(full / 2) : full;
-    const rewards = [quiz ? (tries.wrong > 0 ? NONE : await this.#pay(site, learner, "mcq", coins.mcq, `solve:${problem.id}`)) : await this.#pay(site, learner, shown ? "solve_after_solution" : "solve", solve, `solve:${problem.id}`)];
+    // What the learner was told is marked right like any other, and pays nothing: not as the day's problem either.
+    const told = quiz && (tries.shown || shown);
+    const rewards = [quiz ? (told || tries.wrong > 0 ? NONE : await this.#pay(site, learner, "mcq", coins.mcq, `solve:${problem.id}`)) : await this.#pay(site, learner, shown ? "solve_after_solution" : "solve", solve, `solve:${problem.id}`)];
     const [potd] = await this.#store.potd(scope, today, today);
-    if (potd?.problemId === problem.id) rewards.push(await this.#pay(site, learner, "potd", coins.potd, `potd:${today}`));
+    if (potd?.problemId === problem.id && !told) rewards.push(await this.#pay(site, learner, "potd", coins.potd, `potd:${today}`));
     rewards.push(...(await this.#milestones(site, learner)));
     await this.#steps?.({ ...step, first: true, potd: potd?.problemId === problem.id });
     return merge(rewards);
@@ -945,6 +949,8 @@ export class PrepService {
     const passed = isPass(score, asked.length);
     const first = !sprints || !(await this.#store.sprintQuizzes(scope, plan.id)).some((q) => q.sprint === sprint);
     await this.#store.addSprintQuiz(scope, plan.id, { sprint, score, total: asked.length, results }, new Date(this.#now()));
+    // It names the ones got wrong, and may be taken again: which answer is right is known from here.
+    await this.#store.answersShown(scope, asked.map((p) => p.id), new Date(this.#now()));
     const wrong = asked.filter((p) => !results[p.id]);
     let revise = 0;
     if (wrong.length > 0 && (sprints || !passed)) {

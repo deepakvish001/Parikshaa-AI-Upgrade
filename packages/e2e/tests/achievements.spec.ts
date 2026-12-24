@@ -3,7 +3,7 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 // The password hash alone: the whole API would load Fastify into the test runner.
 import { hashPassword } from "@parikshaa/api/passwords";
 import { connect } from "@parikshaa/store";
-import { ownerUrl, seedPrepOrganisation } from "../src/database.js";
+import { ownerUrl, ripenLearner, seedPrepOrganisation } from "../src/database.js";
 import { consoleSignIn, turnOnTwoStep } from "./support.js";
 
 /**
@@ -94,6 +94,155 @@ test("what comes at once is paid once: the day's coin cap, and one day off", asy
   const off = await Promise.all([1, 2, 3, 4].map(() => request.post(`/api/practice/${s.site}/streak/freeze`, { headers: his })));
   expect(off.map((r) => r.status())).toEqual([200, 200, 200, 200]);
   expect(await json(await request.get(`/api/practice/${s.site}/home`, { headers: his }))).toMatchObject({ freezesLeft: 1, todayKept: true, frozenToday: true });
+});
+
+/** Learners with coins to spend and a milestone reached, on a site where both may be claimed and bought. */
+async function buyers(request: APIRequestContext, names: readonly string[], coins = 500) {
+  const s = await seed(request);
+  const call = async (method: "GET" | "POST" | "PUT" | "DELETE", token: string, path: string, data?: object) => {
+    const res = await request.fetch(`/api${path}`, { method, headers: { authorization: `Bearer ${token}` }, ...(data === undefined ? {} : { data }) });
+    const text = await res.text();
+    // A refusal is said as one; a deadlock or a broken rule would be a fault of ours.
+    expect(res.status(), `${method} ${path}: ${text}`).toBeLessThan(500);
+    return { status: res.status(), body: text === "" ? null : (JSON.parse(text) as Record<string, unknown>) };
+  };
+  const people = [];
+  for (const name of names) {
+    const email = `${name.toLowerCase()}.${unique()}@learners.e2e.test`;
+    const { body } = await call("POST", "", `/practice/${s.site}/signup`, { name, email, password: PASSWORD });
+    await ripenLearner(s.owner.id, email, coins);
+    people.push({ email, token: String(body!["token"]) });
+  }
+  const sql = connect(ownerUrl, { max: 1 });
+  await sql.query("UPDATE learners SET email_verified_at = now() WHERE email = ANY($1::text[])", [people.map((p) => p.email)]);
+  const staff = s.staff.authorization.slice("Bearer ".length);
+  const shop = (who: { token: string }) => call("GET", who.token, `/practice/${s.site}/store`).then(({ body }) => body as unknown as { balance: number; items: { id: string; left: number }[]; orders: { id: string; status: string }[] });
+  const stock = async (item: string) => Number((await sql.query<{ stock: number }>("SELECT stock FROM prep_store_items WHERE id = $1", [item]))[0]!.stock);
+  const add = async (over: object = {}) => String((await call("POST", staff, "/practice-admin/store/items", { title: `Sticker ${unique()}`, kind: "digital", priceCoins: 100, stock: 1, perLearner: 5, ...over })).body!["id"]);
+  const buy = (who: { token: string }, item: string, key?: string) => call("POST", who.token, `/practice/${s.site}/store/${item}/redeem`, key === undefined ? {} : { key });
+  const takeBack = (who: { token: string }, order: string) => call("DELETE", who.token, `/practice/${s.site}/rewards/claims/${order}`);
+  const refuse = (order: string) => call("POST", staff, `/practice-admin/orders/${order}/refuse`, { reason: "It was damaged" });
+  return { ...s, staffToken: staff, sql, people, call, shop, stock, add, buy, takeBack, refuse };
+}
+
+test("the last one is sold once, however many ask at once, and only its buyer pays", async ({ request }) => {
+  const s = await buyers(request, ["Meera", "Ravi", "Zoya"]);
+  try {
+    let bought = 0;
+    for (let round = 0; round < 6; round += 1) {
+      const item = await s.add();
+      const before = await Promise.all(s.people.map(async (p) => (await s.shop(p)).balance));
+      // Another one first each time.
+      const asking = s.people.map((_, i) => s.people[(i + round) % s.people.length]!);
+      const answers = await Promise.all(asking.map((p) => s.buy(p, item)));
+      expect(answers.map((a) => a.status).sort()).toEqual([201, 409, 409]);
+      expect(answers.filter((a) => a.status === 409).map((a) => a.body!["error"])).toEqual(["sold_out", "sold_out"]);
+      const winner = s.people.indexOf(asking[answers.findIndex((a) => a.status === 201)]!);
+      expect(await Promise.all(s.people.map(async (p) => (await s.shop(p)).balance))).toEqual(before.map((b, i) => (i === winner ? b - 100 : b)));
+      expect(await s.stock(item)).toBe(0);
+      bought += 1;
+    }
+    expect((await Promise.all(s.people.map((p) => s.shop(p)))).flatMap((x) => x.orders)).toHaveLength(bought);
+    // One tap sent four times is one purchase.
+    const item = await s.add({ stock: 5 });
+    const taps = await Promise.all([1, 2, 3, 4].map(() => s.buy(s.people[0]!, item, "one-tap-0001")));
+    expect(new Set(taps.map((t) => (t.body!["order"] as { id: string }).id)).size).toBe(1);
+    expect(await s.stock(item)).toBe(4);
+  } finally {
+    await s.sql.end();
+  }
+});
+
+test("an order taken back while staff refuse it, and while it is bought again: coins and stock right whoever is first", async ({ request }) => {
+  const s = await buyers(request, ["Meera"]);
+  const [meera] = s.people as [{ token: string; email: string }];
+  try {
+    const item = await s.add();
+    for (let round = 0; round < 4; round += 1) {
+      const { body } = await s.buy(meera, item);
+      const id = (body!["order"] as { id: string }).id;
+      expect([(await s.shop(meera)).balance, await s.stock(item)]).toEqual([400, 0]);
+      const steps = [() => s.takeBack(meera, id), () => s.refuse(id)];
+      const answers = await Promise.all((round % 2 === 0 ? steps : steps.reverse()).map((step) => step()));
+      expect(answers.filter((a) => a.status < 300)).toHaveLength(1);
+      expect([(await s.shop(meera)).balance, await s.stock(item)]).toEqual([500, 1]);
+    }
+    // Taken back while the same learner buys it again: whichever is first, what is paid is what is held.
+    for (let round = 0; round < 3; round += 1) {
+      const { body } = await s.buy(meera, item);
+      const id = (body!["order"] as { id: string }).id;
+      const steps = [() => s.takeBack(meera, id), () => s.buy(meera, item)];
+      await Promise.all((round % 2 === 0 ? steps : steps.reverse()).map((step) => step()));
+      const now = await s.shop(meera);
+      const held = now.orders.filter((o) => o.status === "placed");
+      expect(held.length).toBeLessThanOrEqual(1);
+      expect([now.balance, await s.stock(item)]).toEqual([500 - 100 * held.length, 1 - held.length]);
+      for (const o of held) expect((await s.takeBack(meera, o.id)).status).toBe(204);
+    }
+    const paid = await s.sql.query<{ total: string }>("SELECT sum(amount) AS total FROM prep_coins c JOIN learners l ON l.id = c.learner_id WHERE l.email = $1 AND c.rule IN ('store', 'store_refund')", [meera.email]);
+    expect(Number(paid[0]!.total)).toBe(0);
+  } finally {
+    await s.sql.end();
+  }
+});
+
+test("a milestone's last item goes to one of two, and a claim taken back while staff refuse it puts it back once", async ({ request }) => {
+  const s = await buyers(request, ["Meera", "Ravi"]);
+  try {
+    const item = String((await s.call("POST", s.staffToken, "/practice-admin/engagement/items", { title: "Notebook", description: "", kind: "digital", stock: 1, plusDays: 0 })).body!["id"]);
+    const milestone = String((await s.call("POST", s.staffToken, "/practice-admin/engagement/milestones", { milestone: { days: 2, title: "Two days", line: "", translations: {}, coins: 0, daysOff: 0, badgeId: null, itemId: item, claimDays: null, enabled: true } })).body!["id"]);
+    await s.sql.query("INSERT INTO learn_milestones_reached (org_id, learner_id, milestone_id, reached_on, source, coins_paid, days_off_paid) SELECT org_id, id, $2, current_date, 'streak', 0, 0 FROM learners WHERE email = ANY($1::text[])", [s.people.map((p) => p.email), milestone]);
+    const claim = (who: { token: string }) => s.call("POST", who.token, `/practice/${s.site}/rewards/${milestone}/claim`);
+    for (let round = 0; round < 4; round += 1) {
+      const answers = await Promise.all(s.people.map((p) => claim(p)));
+      expect(answers.map((a) => a.status).sort()).toEqual([201, 409]);
+      expect(await s.stock(item)).toBe(0);
+      const winner = answers.findIndex((a) => a.status === 201);
+      const id = String(answers[winner]!.body!["id"]);
+      const steps = [() => s.takeBack(s.people[winner]!, id), () => s.refuse(id)];
+      const moves = await Promise.all((round % 2 === 0 ? steps : steps.reverse()).map((step) => step()));
+      expect(moves.filter((m) => m.status < 300)).toHaveLength(1);
+      expect(await s.stock(item)).toBe(1);
+      // A refused claim may not be made again until it is opened again: this round starts from the shelf.
+      await s.sql.query("UPDATE prep_store_orders SET refused = false WHERE id = $1", [id]);
+    }
+    expect((await Promise.all(s.people.map((p) => s.shop(p)))).map((x) => x.balance)).toEqual([500, 500]);
+  } finally {
+    await s.sql.end();
+  }
+});
+
+test("what coins buy fits a laptop and phones on both themes, and passes axe, with its dialogs", async ({ browser, request }) => {
+  test.setTimeout(120_000);
+  const s = await buyers(request, ["Meera"]);
+  await s.sql.end();
+  const [meera] = s.people as [{ token: string; email: string }];
+  const sold = await s.add({ title: "Sticker pack", stock: 9 });
+  await s.add({ title: "A very long poster for the wall beside your desk", kind: "physical", priceCoins: 250 });
+  await s.add({ title: "Bag", priceCoins: 9000 });
+  expect((await s.buy(meera, sold)).status).toBe(201);
+  for (const [width, theme] of [[1440, "light"], [390, "dark"], [320, "light"]] as const) {
+    const page = await (await browser.newContext({ viewport: { width, height: 800 } })).newPage();
+    await asLearner(page, s.site, meera.token, theme);
+    await page.goto(`/practice/${s.site}/achievements/rewards/coins?learn_v2=1`);
+    await expect(page.getByRole("heading", { name: "My orders" })).toBeVisible();
+    await page.getByRole("button", { name: "Coin history" }).click();
+    await expect(page.getByText("Bought with coins")).toBeVisible();
+    await fits(page);
+    expect(await seriousOrCritical(page), `at ${width}`).toEqual([]);
+    // By the keyboard: the address form opens, says what is missing, and gives the focus back.
+    const buy = page.getByRole("listitem", { name: /^A very long poster/ }).getByRole("button", { name: "Buy" });
+    await buy.focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog", { name: "Where should we send it?" });
+    await dialog.getByRole("button", { name: "Buy for 250 coins" }).press("Enter");
+    await expect(dialog.getByText("PIN code is needed")).toBeVisible();
+    await expect(dialog.getByLabel("Name on the parcel")).toBeFocused();
+    await fits(page);
+    expect(await seriousOrCritical(page), `the form at ${width}`).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(buy).toBeFocused();
+  }
 });
 
 test("a reward from the console to the learner: item, milestone, a corrected day, a claim, Finance, sent", async ({ browser, page, request }) => {
