@@ -170,6 +170,8 @@ export class LearnAptitude implements LaneService {
 
   async hub(site: PracticeSite, learner: Learner | null, lang?: TextLanguage): Promise<AptitudeHub> {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
+    // Papers left behind with the page closed count from the moment their time ended, not from when they are opened again.
+    if (learner !== null) for (const attempt of await this.store.overdue(site.orgId, learner.id, new Date(this.base.now() - SET_GRACE_MS))) await this.#settle(site, learner, attempt);
     const [{ aptitude }, topics, sets, standings] = await Promise.all([
       this.settings(site.orgId), this.store.topics(scope), this.store.sets(scope, { topicSets: true }), learner === null ? null : this.store.standings(site.orgId, learner.id),
     ]);

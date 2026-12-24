@@ -166,6 +166,10 @@ describe("aptitude: a timed set", () => {
     expect(done).toMatchObject({ state: "done", submittedAt: a.endsAt, result: { score: 2, right: 1, skipped: 1, seconds: 600 } });
     // Starting again is a new attempt.
     expect((await ok("POST", asha, `${S}/sets/${setId}/attempts`)).id).not.toBe(a.id);
+    // Left behind with the page closed: the hub counts it once its time is over, without opening it.
+    expect((await ok("GET", asha, `${S}/aptitude`)).topics[0].sets[0].standing).toMatchObject({ open: true, taken: 1 });
+    clock += 700_000;
+    expect((await ok("GET", asha, `${S}/aptitude`)).topics[0].sets[0].standing).toMatchObject({ open: false, taken: 2 });
   });
 
   it("holds back a question of a contest running now", async () => {

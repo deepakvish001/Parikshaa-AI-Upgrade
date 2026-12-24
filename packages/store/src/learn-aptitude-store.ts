@@ -466,6 +466,14 @@ export class LearnAptitudeStore {
     return row === undefined ? null : toAttempt(row);
   }
 
+  /** The learner's papers still open though their time ended before `at` (closed pages): to be handed in as they stood. */
+  async overdue(orgId: OrgId, learnerId: string, at: Date): Promise<readonly AttemptRow[]> {
+    const rows = await learnScoped(this.sql, practiceLearner(orgId, learnerId), (tx) =>
+      tx.query<AttemptSql>(`SELECT ${ATTEMPT} FROM learn_set_attempts WHERE org_id = $1 AND learner_id = $2 AND submitted_at IS NULL AND ends_at < $3 ORDER BY ends_at LIMIT 20`, [orgId, learnerId, at]),
+    );
+    return rows.map(toAttempt);
+  }
+
   /** Start one, or the open one there is: starts at the same moment share it. */
   async start(orgId: OrgId, learnerId: string, setId: string, make: (id: string) => readonly PaperItem[], at: Date, endsAt: Date | null): Promise<AttemptRow> {
     const id = this.#newId();
