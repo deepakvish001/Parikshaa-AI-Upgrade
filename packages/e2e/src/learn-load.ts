@@ -13,7 +13,8 @@ import { seedLearnSite } from "./learn-site.js";
  *
  *   npm run learn-load -w @parikshaa/e2e -- [--learners 100] [--minutes 1] [--spread 10] [--p95 1500] [--requests]
  *     its own server on this machine, with a site of its own (learn-site.ts) in the e2e database, which it empties first;
- *     `--spread`: they arrive over so many seconds; `--requests` prints each request's numbers as well
+ *     `--spread`: they arrive over so many seconds; `--think`: about how long each stays on a page, in ms;
+ *     `--requests` prints each request's numbers as well
  *
  *   npm run learn-load -w @parikshaa/e2e -- --target https://learn.example.org --host learn.example.org --site demo --tokens sessions.txt
  *     a server that is up. Anything but this machine is refused unless `--host` names the same host. It makes nobody an

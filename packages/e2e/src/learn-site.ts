@@ -32,7 +32,7 @@ export interface LearnSite {
 const WORDS = ["arrays", "strings", "stacks", "queues", "trees", "graphs", "sorting", "searching"] as const;
 const PROSE = "One look at the middle of a sorted array tells which half cannot hold the key, so that half is never read again. ";
 
-export async function seedLearnSite(base: string, hash: (password: string) => Promise<string>, options: { readonly learners: number; readonly modules?: number; readonly lessons?: number } ): Promise<LearnSite> {
+export async function seedLearnSite(base: string, hash: (password: string) => Promise<string>, options: { readonly learners: number; readonly modules?: number; readonly lessons?: number }): Promise<LearnSite> {
   const tag = `${Date.now().toString(36)}${randomBytes(3).toString("hex")}`;
   const org = `e2e-learn-${tag}`;
   const site = `learn-${tag}`;
@@ -46,10 +46,10 @@ export async function seedLearnSite(base: string, hash: (password: string) => Pr
   const modules = options.modules ?? 6;
   const perModule = options.lessons ?? 4;
   const lessons: { slug: string; quiz: Record<string, string> }[] = [];
-  const built = [];
+  const built: { title: string; items: { lessonId?: string; problemId?: string }[] }[] = [];
   for (let m = 0; m < modules; m += 1) {
     const topic = WORDS[m % WORDS.length]!;
-    const items = [];
+    const items: { lessonId?: string; problemId?: string }[] = [];
     for (let l = 0; l < perModule; l += 1) {
       const name = `${topic} ${m + 1}.${l + 1}`;
       const lesson = await owner.json<{ id: string; slug: string }>("POST", "/practice-admin/lessons", {
@@ -82,7 +82,7 @@ export async function seedLearnSite(base: string, hash: (password: string) => Pr
     tags: ["input"],
   });
   const problem = await owner.json<{ id: string; slug: string }>("POST", "/practice-admin/problems", { bankQuestionId: filed.id, editorial: "Read it, then print it.", hint: "`input()` reads a line." });
-  built[0]!.items.push({ problemId: problem.id } as never);
+  built[0]!.items.push({ problemId: problem.id });
   // The built-in catalog's own track, so its courses open.
   const course = await owner.json<{ slug: string }>("POST", "/practice-admin/tracks", { slug: "dsa-cp", title: "DSA for placements", description: "Arrays to graphs.", published: true, modules: built });
 

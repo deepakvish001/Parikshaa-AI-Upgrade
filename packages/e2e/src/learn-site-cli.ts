@@ -2,7 +2,7 @@ import { hashPassword } from "@parikshaa/api";
 import { seedLearnSite } from "./learn-site.js";
 
 /**
- * A Learn site on a local e2e server (`npm run serve`'s, database.ts), for a run of staging's page visits here:
+ * A Learn site on a local e2e server (`node dist/server.js`) and its database (database.ts), for a run of staging's page visits here:
  *
  *   node dist/learn-site-cli.js http://localhost:4173     prints STAGING_SITE and STAGING_LEARNER_* for playwright.staging.config.ts
  */
