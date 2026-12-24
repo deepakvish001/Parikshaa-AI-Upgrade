@@ -21,6 +21,12 @@ describe("the first line of what somebody wrote", () => {
     expect(firstLine("> see [the notes](https://evil.example/x) and http://a.example/b?c")).toBe("see the notes and (link)");
     expect(firstLine("- first\n- second")).toBe("first");
     expect(firstLine("---\n\nपहले छाँटो, फिर देखो")).toBe("पहले छाँटो, फिर देखो");
+    // A site or an address typed plainly: a mail program makes a link of those too, under our name.
+    expect(firstLine("Your account is blocked, go to parikshaa-verify.com/login now")).toBe("Your account is blocked, go to (link) now");
+    expect(firstLine("ask help.desk@evil.example.org or Evil.IN, or t.me/evil, or stack.top/x")).toBe("ask (link) or (link), or (link), or (link)");
+    expect(firstLine("[evil.co.in](https://fine.example)")).toBe("(link)");
+    // Code that only looks like one stays.
+    for (const code of ["Read it with new Scanner(System.in) once", "java.io and java.net and java.io.File", "use stack.top() and arr.length/2, node.js too", "mid = lo.next/2, 3.5 or a.b.c"]) expect(firstLine(code)).toBe(code);
     // A mark that turns the text around says something else than it shows.
     expect(firstLine("pay\u202Eevil")).toBe("pay evil");
   });

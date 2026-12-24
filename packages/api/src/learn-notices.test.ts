@@ -237,6 +237,32 @@ describe("the message", () => {
     expect((await news(chitra.token)).reports).toBe(1);
   });
 
+  it("still tells of an answer that came while the learner was opening the report: what was on the page is read, no more", async () => {
+    const asha = await join("Asha");
+    const mine = await report(asha.token);
+    clock += MINUTE;
+    await answer(mine, "Which browser is it?");
+    clock += MINUTE;
+    const shown = (await ok("GET", asha.token, `${S}/reports/${mine}`)).report;
+    clock += 1000;
+    await answer(mine, "Never mind, found it");
+    clock += 1000;
+    await ok("POST", asha.token, `${S}/reports/${mine}/seen`, { upTo: shown.updatedAt });
+    expect((await news(asha.token)).reports).toBe(1);
+    await tick();
+    expect(sent.map((m) => m.subject)).toEqual(["Our reply to your report on Two Sum"]);
+    expect(sent[0]!.text).toContain("Never mind, found it");
+    // A time to come reads nothing that is not there yet, and an older page, which sends none, reads what is there.
+    await ok("POST", asha.token, `${S}/reports/${mine}/seen`, { upTo: "2030-01-01T00:00:00.000Z" });
+    expect((await news(asha.token)).reports).toBe(0);
+    clock += MINUTE;
+    await answer(mine, "One more thing");
+    expect((await news(asha.token)).reports).toBe(1);
+    await ok("POST", asha.token, `${S}/reports/${mine}/seen`);
+    expect((await news(asha.token)).reports).toBe(0);
+    expect((await call("POST", asha.token, `${S}/reports/${mine}/seen`, { upTo: "soon" })).statusCode).toBe(400);
+  });
+
   it("goes to the browsers that take the reminder too, and there alone while the address is not confirmed", async () => {
     const asha = await join("Asha", { unverified: true });
     await ok("POST", asha.token, `${S}/push`, { endpoint: "https://fcm.googleapis.com/fcm/send/abc", keys: { p256dh: "B".repeat(87), auth: "a".repeat(22) } });

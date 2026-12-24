@@ -4,6 +4,7 @@ import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { IdentityStore, InvitationStore, LedgerStore, OutboxStore, pgliteExecutor, type PushSubscriptionRecord } from "@parikshaa/store";
 import { DeliveryWorker, OutboxLog, type Mailer } from "./delivery.js";
+import type { PracticeService } from "./practice.js";
 import type { PrepEngage } from "./prep-engage.js";
 import { androidAppFromEnv } from "./android-app.js";
 import { isPushEndpoint, type PushMessage, type PushSender } from "./push.js";
@@ -31,11 +32,14 @@ let owner: string;
 let started = false;
 let pushed: { endpoint: string; message: PushMessage }[];
 let gone: Set<string>;
+let down: Set<string>;
+let practice: PracticeService;
 
 const fakePush: PushSender = {
   publicKey: "BFakePublicKey",
   async send(sub: PushSubscriptionRecord, message: PushMessage) {
     if (gone.has(sub.endpoint)) return "gone";
+    if (down.has(sub.endpoint)) throw new Error("503");
     pushed.push({ endpoint: sub.endpoint, message });
     return "sent";
   },
@@ -57,17 +61,20 @@ async function start(options: { push: boolean; mailer: Mailer | null }) {
   clock = at("2026-10-05T09:30:00");
   pushed = [];
   gone = new Set();
+  down = new Set();
   db = await freshDatabase();
   started = true;
   const sql = pgliteExecutor(db);
   let identity;
   let handlers;
-  ({ app, identity, prepEngage: engage, handlers } = await wire(sql, {
+  let learnLanes;
+  ({ app, identity, learnLanes, prepEngage: engage, handlers } = await wire(sql, {
     client: {} as unknown as Anthropic,
     ...(options.mailer === null ? {} : { mailer: options.mailer }),
     ...(options.push ? { push: fakePush } : {}),
     now: () => clock,
   }));
+  practice = learnLanes.notices.base.practice;
   const org = await addOrganisation(identity, "org-a", "NIT Trichy");
   await addStaff(identity, org, "owner@nit.test", "owner", "Ravi Kumar");
   await db.exec(`SET ROLE parikshaa_app`);
@@ -192,6 +199,41 @@ describe("notifications", () => {
       },
     ]);
     expect((await ok("GET", asha, `${S}/reminders`)).devices).toBe(1);
+  });
+
+  it("stop in a browser that signed out, or whose session was ended from another device", async () => {
+    const phone = await signUp("asha@example.com", "Asha");
+    const laptop = (await ok("POST", null, `${S}/signin`, { email: "asha@example.com", password: PASSWORD }, 200)).token as string;
+    const learner = (await practice.learner(await practice.site("nit-practice"), laptop))!;
+    const message = { title: "NIT", body: "Our reply", url: "/", tag: "t" };
+    await ok("POST", phone, `${S}/push`, { endpoint: `${FCM}phone`, keys });
+    await ok("POST", laptop, `${S}/push`, { endpoint: `${FCM}laptop`, keys });
+    // One kept from before a subscription knew its session goes on.
+    await engage.subscribe(await practice.site("nit-practice"), learner, { endpoint: `${FCM}older`, ...keys }, null);
+    expect(await engage.notify(learner, message)).toBe(3);
+    pushed = [];
+    await ok("POST", phone, `${S}/signout`, undefined, 200);
+    expect(await engage.notify(learner, message)).toBe(2);
+    expect(pushed.map((p) => p.endpoint)).toEqual([`${FCM}laptop`, `${FCM}older`]);
+    expect((await ok("GET", laptop, `${S}/reminders`)).devices).toBe(2);
+    // Signed in there again and turned on again: it takes them again.
+    const again = (await ok("POST", null, `${S}/signin`, { email: "asha@example.com", password: PASSWORD }, 200)).token as string;
+    await ok("POST", again, `${S}/push`, { endpoint: `${FCM}phone`, keys });
+    expect(await engage.notify(learner, message)).toBe(3);
+  });
+
+  it("go once to each browser, though the push service fails for one of them", async () => {
+    const asha = await signUp("asha@example.com", "Asha");
+    const learner = (await practice.learner(await practice.site("nit-practice"), asha))!;
+    const message = { title: "NIT", body: "Our reply", url: "/", tag: "t" };
+    for (const name of ["one", "two", "three"]) await ok("POST", asha, `${S}/push`, { endpoint: `${FCM}${name}`, keys });
+    down.add(`${FCM}two`);
+    // No error, which would send the whole message again to the two that have it.
+    expect(await engage.notify(learner, message)).toBe(2);
+    expect(pushed.map((p) => p.endpoint)).toEqual([`${FCM}one`, `${FCM}three`]);
+    // With none reached there is nothing to send twice: the try is made again.
+    for (const name of ["one", "three"]) down.add(`${FCM}${name}`);
+    await expect(engage.notify(learner, message)).rejects.toThrow("503");
   });
 
   it("go when the account does", async () => {

@@ -288,6 +288,7 @@ export class LearnHelpStore {
     });
   }
 
+  /** Read, up to `at`: news after it stays new. */
   async markSeen(orgId: OrgId, learnerId: string, id: string, at: Date): Promise<boolean> {
     const rows = await learnScoped(this.sql, practiceStaff(orgId), (tx) =>
       tx.query<{ id: string }>(`UPDATE learn_reports SET seen_at = greatest(seen_at, $4) WHERE org_id = $1 AND learner_id = $2 AND id = $3 RETURNING id`, [orgId, learnerId, id, at]),

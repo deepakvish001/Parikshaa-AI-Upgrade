@@ -39,6 +39,9 @@ export interface PushSubscriptionRecord {
   readonly auth: string;
 }
 
+/** The session a subscription (`t`) was made in has been signed out. One kept from before 0112 names none, and goes on. */
+const ENDED = `EXISTS (SELECT 1 FROM learner_sessions s WHERE s.token_hash = t.session_hash AND s.revoked_at IS NOT NULL)`;
+
 export interface PrepAnalytics {
   readonly from: string;
   readonly to: string;
@@ -86,15 +89,16 @@ export class PrepEngageStore {
 
   // --- push subscriptions --------------------------------------------------------------
 
-  /** Keep a browser's subscription for a learner; the same browser subscribing again replaces it. */
-  async addPush(scope: PracticeScope, learnerId: string, sub: PushSubscriptionRecord): Promise<void> {
+  /** Keep a browser's subscription for a learner, for as long as `session` (its token's hash) is not ended; the same browser subscribing again replaces it. */
+  async addPush(scope: PracticeScope, learnerId: string, sub: PushSubscriptionRecord, session: string | null): Promise<void> {
     await scoped(this.#sql, scope, async (tx) => {
+      await tx.query(`DELETE FROM prep_push_subscriptions t WHERE t.org_id = $1 AND t.learner_id = $2 AND ${ENDED}`, [scope.orgId, learnerId]);
       // An endpoint belongs to one browser: if another learner on it had it, theirs ends here.
       await tx.query(`DELETE FROM prep_push_subscriptions WHERE org_id = $1 AND endpoint = $2 AND learner_id <> $3`, [scope.orgId, sub.endpoint, learnerId]);
       await tx.query(
-        `INSERT INTO prep_push_subscriptions (org_id, learner_id, endpoint, p256dh, auth) VALUES ($1, $2, $3, $4, $5)
-         ON CONFLICT (org_id, endpoint) DO UPDATE SET p256dh = $4, auth = $5`,
-        [scope.orgId, learnerId, sub.endpoint, sub.p256dh, sub.auth],
+        `INSERT INTO prep_push_subscriptions (org_id, learner_id, endpoint, p256dh, auth, session_hash) VALUES ($1, $2, $3, $4, $5, $6)
+         ON CONFLICT (org_id, endpoint) DO UPDATE SET p256dh = $4, auth = $5, session_hash = $6`,
+        [scope.orgId, learnerId, sub.endpoint, sub.p256dh, sub.auth, session],
       );
     });
   }
@@ -103,9 +107,10 @@ export class PrepEngageStore {
     await scoped(this.#sql, scope, (tx) => tx.query(`DELETE FROM prep_push_subscriptions WHERE org_id = $1 AND learner_id = $2 AND endpoint = $3`, [scope.orgId, learnerId, endpoint]));
   }
 
+  /** The learner's browsers that take notifications: not one signed out since, by its own button or from another device. */
   async pushes(scope: PracticeScope, learnerId: string): Promise<readonly PushSubscriptionRecord[]> {
     return scoped(this.#sql, scope, (tx) =>
-      tx.query<PushSubscriptionRecord>(`SELECT endpoint, p256dh, auth FROM prep_push_subscriptions WHERE org_id = $1 AND learner_id = $2 ORDER BY created_at`, [scope.orgId, learnerId]),
+      tx.query<PushSubscriptionRecord>(`SELECT t.endpoint, t.p256dh, t.auth FROM prep_push_subscriptions t WHERE t.org_id = $1 AND t.learner_id = $2 AND NOT ${ENDED} ORDER BY t.created_at`, [scope.orgId, learnerId]),
     );
   }
 

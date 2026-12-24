@@ -18,6 +18,13 @@ export async function currentPush(): Promise<PushSubscription | null> {
   return registration === undefined ? null : registration.pushManager.getSubscription();
 }
 
+/** Nobody is signed in here now: this browser takes no more notifications, and whoever is next chooses for themselves. */
+export async function endPush(): Promise<void> {
+  await currentPush()
+    .then((subscription) => subscription?.unsubscribe())
+    .catch(() => undefined);
+}
+
 /** Ask the learner, then subscribe; null when they said no. */
 export async function startPush(key: string): Promise<{ endpoint: string; keys: { p256dh: string; auth: string } } | null> {
   if ((await Notification.requestPermission()) !== "granted") return null;

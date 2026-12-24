@@ -7,7 +7,7 @@
 -- day are counted here. learn_thread_follows: a discussion a learner wrote in that somebody else has replied in, with when
 -- they last read it.
 --
--- New tables only. Their foreign keys lock organisations, learners and practice_comments SHARE ROW EXCLUSIVE until the
+-- New tables, and one nullable column. The foreign keys lock organisations, learners and practice_comments SHARE ROW EXCLUSIVE until the
 -- file commits; no lock is waited for over 5 s.
 SET LOCAL lock_timeout = '5s';
 
@@ -65,6 +65,10 @@ CREATE TABLE learn_thread_follows (
   FOREIGN KEY (org_id, thread_id) REFERENCES practice_comments (org_id, id)
 );
 CREATE INDEX learn_thread_follows_news ON learn_thread_follows (org_id, learner_id) WHERE news_at > seen_at;
+
+-- A notification now carries the first line of an answer, so a browser gets none after its session is signed out: which
+-- session asked for it (learner_sessions.token_hash). Null: a subscription from before this file, which goes on.
+ALTER TABLE prep_push_subscriptions ADD COLUMN session_hash text;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON learn_notice_prefs, learn_notice_mails, learn_notices, learn_thread_follows TO parikshaa_app;
 

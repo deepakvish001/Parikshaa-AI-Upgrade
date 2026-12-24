@@ -70,8 +70,11 @@ export class LearnHelp implements LaneService {
     return found;
   }
 
-  async seen(learner: Learner, id: string): Promise<void> {
-    if (!(await this.store.markSeen(learner.orgId, learner.id, id, this.#now()))) throw new PracticeError("not_found", "No such report");
+  /** `upTo`: the report's `updatedAt` on the page that was read, so an answer that came after it stays new; without it, all there is now. */
+  async seen(learner: Learner, id: string, upTo?: string): Promise<void> {
+    const now = this.#now();
+    const at = upTo === undefined ? now : new Date(Math.min(now.getTime(), Date.parse(upTo)));
+    if (!(await this.store.markSeen(learner.orgId, learner.id, id, at))) throw new PracticeError("not_found", "No such report");
   }
 
   async reply(learner: Learner, id: string, text: string) {

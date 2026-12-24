@@ -206,6 +206,25 @@ describe("what a learner is told of", () => {
     }
   });
 
+  it("ends this browser's notifications when the learner signs out, for whoever uses it next", async () => {
+    const sub = { endpoint: "https://fcm.googleapis.com/fcm/send/abc", unsubscribe: vi.fn(async () => true) };
+    const registration = { pushManager: { getSubscription: async () => sub } };
+    Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: { ready: Promise.resolve(registration), getRegistration: async () => registration, addEventListener: () => undefined, removeEventListener: () => undefined } });
+    vi.stubGlobal("PushManager", class {});
+    vi.stubGlobal("Notification", { requestPermission: async () => "granted" });
+    try {
+      at("/account/preferences");
+      renderLearn();
+      await screen.findByRole("heading", { name: "Reminders" });
+      expect(sub.unsubscribe).not.toHaveBeenCalled();
+      await userEvent.click(screen.getByRole("button", { name: "More options" }));
+      await userEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
+      await waitFor(() => expect(sub.unsubscribe).toHaveBeenCalledTimes(1));
+    } finally {
+      Reflect.deleteProperty(navigator, "serviceWorker");
+    }
+  });
+
   it("is stopped from a message's link in one click, whichever shell the device shows", () => {
     expect(isPracticeContestPage("demo", "/practice/demo/reminders", "?off=a.help.b")).toBe(true);
     expect(isPracticeContestPage("demo", "/practice/demo/reminders", "")).toBe(false);

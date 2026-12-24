@@ -135,16 +135,17 @@ function Thread({ id }: { readonly id: string }) {
   const queryClient = useQueryClient();
   const thread = useReport(id);
   const [text, setText] = useState("");
-  const unread = thread.data?.report.unread === true;
+  /** The news on the page is as of then; null, nothing new. */
+  const upTo = thread.data?.report.unread === true ? thread.data.report.updatedAt : null;
   useWhileReading(thread.data !== undefined, () => thread.refetch());
   // Once shown, it is read: the list says so from then on.
   useEffect(() => {
-    if (!unread) return;
+    if (upTo === null) return;
     void new AccountApi(client)
-      .seen(id)
+      .seen(id, upTo)
       .then(() => Promise.all([queryClient.invalidateQueries({ queryKey: learnKey(site, "reports") }), queryClient.invalidateQueries({ queryKey: learnKey(site, "me") })]))
       .catch(() => undefined);
-  }, [unread, client, id, queryClient, site]);
+  }, [upTo, client, id, queryClient, site]);
   const name = thread.data === undefined ? null : nameOf(thread.data.report);
   useEffect(() => {
     setTitle?.(name);
