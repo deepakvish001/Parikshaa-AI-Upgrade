@@ -241,7 +241,7 @@ function Rows({ what, p, onClose }: { readonly what: keyof typeof KINDS; readonl
 
 const SHOWN: Readonly<Record<ProfileSectionId, string>> = {
   consistency: "Consistency",
-  badges: "Milestones",
+  badges: "Badges",
   projects: "Projects",
   progress: "Problems solved",
   topics: "By topic",

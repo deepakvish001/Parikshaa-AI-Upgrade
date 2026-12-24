@@ -648,6 +648,7 @@ export class PrepCommunity {
     if (!USERNAME.test(username)) throw new PracticeError("invalid", "A username is 3 to 30 small letters, digits, - and _, starting with a letter or digit");
     const bio = (input.bio ?? "").trim();
     if (bio.length > 200) throw new PracticeError("invalid", "A bio is at most 200 characters");
+    if (input.public && (await this.#store.saidUnder18(site.orgId, learner.id))) throw new PracticeError("invalid", "You told a contest that you are under 18, so your profile stays private");
     try {
       await this.#store.saveProfile(site.orgId, { learnerId: learner.id, username, public: input.public, bio });
     } catch (error) {
@@ -699,7 +700,7 @@ export class PrepCommunity {
       contests: standing.history.slice(-10).reverse(),
       solved,
       streak: { current: streak.current, longest: streak.longest },
-      achievements: (await this.#achievements(site, learner.id, standing.history)).filter((a) => a.earned).map((a) => a.id),
+      achievements: (await this.#achievements(site, learner.id, standing.history, true)).filter((a) => a.earned).map((a) => a.id),
       url: this.#profileUrl(site, profile.username),
     };
   }
@@ -728,7 +729,8 @@ export class PrepCommunity {
     });
   }
 
-  async #achievements(site: PracticeSite, learnerId: string, history: readonly { rank: number; field: number; after: number }[]): Promise<Achievement[]> {
+  /** `visitor`: for others to see, so an anonymous write-up counts for nothing: it would say who wrote it. */
+  async #achievements(site: PracticeSite, learnerId: string, history: readonly { rank: number; field: number; after: number }[], visitor = false): Promise<Achievement[]> {
     const scope = practiceLearner(site.orgId, learnerId);
     const [progress, experiences] = await Promise.all([this.#practice.progress(scope), this.#store.experiences(scope, { status: "published" })]);
     const problems = await this.#practice.problemsByIds(practiceLearner(site.orgId, null), progress.solved.map((s) => s.problemId));
@@ -737,7 +739,7 @@ export class PrepCommunity {
     const { longest } = await this.#streakOf(site.orgId, learnerId);
     const best = Math.max(0, ...history.map((h) => h.after));
     const podium = history.some((h) => h.rank <= 3 && h.field >= 3) ? 1 : 0;
-    const wrote = experiences.filter((e) => e.learnerId === learnerId).length;
+    const wrote = experiences.filter((e) => e.learnerId === learnerId && !(visitor && e.authorName === "Anonymous")).length;
     const badge = (id: string, have: number, need: number): Achievement => ({ id, have: Math.min(have, need), need, earned: have >= need });
     return [
       badge("first_solve", solved, 1),

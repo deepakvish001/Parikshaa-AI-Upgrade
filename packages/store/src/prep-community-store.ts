@@ -323,6 +323,9 @@ const toStory = (r: StoryRow): Story => ({
   publishedAt: r.published_at === null ? null : iso(r.published_at),
 });
 
+/** `p` is open to others: its owner said so, and has told no contest that they are under 18 (the same rule as Learn's profile, learn-space-store.ts). */
+const PROFILE_OPEN = "(p.public AND NOT EXISTS (SELECT 1 FROM contest_registrations c WHERE c.org_id = p.org_id AND c.learner_id = p.learner_id AND NOT c.adult_declared))";
+
 export class PrepCommunityStore {
   readonly #sql: SqlExecutor;
   readonly #newId: () => string;
@@ -334,16 +337,21 @@ export class PrepCommunityStore {
 
   // --- profiles ----------------------------------------------------------------------
 
-  /** A learner's profile, by learner or by username; null when they have none. */
+  /** A learner's profile, by learner or by username; null when they have none. `public` is false for one who told a contest they are under 18. */
   async profile(orgId: OrgId, by: { readonly learnerId: string } | { readonly username: string }): Promise<Profile | null> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
       const rows = await tx.query<{ learner_id: string; username: string; public: boolean; bio: string }>(
-        `SELECT learner_id, username, public, bio FROM prep_profiles WHERE org_id = $1 AND ${"learnerId" in by ? "learner_id" : "username"} = $2`,
+        `SELECT p.learner_id, p.username, ${PROFILE_OPEN} AS public, p.bio FROM prep_profiles p WHERE p.org_id = $1 AND p.${"learnerId" in by ? "learner_id" : "username"} = $2`,
         [orgId, "learnerId" in by ? by.learnerId : by.username],
       );
       const r = rows[0];
       return r === undefined ? null : { learnerId: r.learner_id, username: r.username, public: r.public, bio: r.bio };
     });
+  }
+
+  /** The learner told a contest, in its registration, that they are under 18. */
+  async saidUnder18(orgId: OrgId, learnerId: string): Promise<boolean> {
+    return scoped(this.#sql, practiceStaff(orgId), async (tx) => (await tx.query(`SELECT 1 FROM contest_registrations WHERE org_id = $1 AND learner_id = $2 AND NOT adult_declared LIMIT 1`, [orgId, learnerId])).length > 0);
   }
 
   /** Make or change a learner's profile. */
@@ -368,7 +376,7 @@ export class PrepCommunityStore {
     if (learnerIds.length === 0) return new Map();
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
       const rows = await tx.query<{ learner_id: string; username: string }>(
-        `SELECT learner_id, username FROM prep_profiles WHERE org_id = $1 AND public AND learner_id = ANY($2::text[])`,
+        `SELECT p.learner_id, p.username FROM prep_profiles p WHERE p.org_id = $1 AND ${PROFILE_OPEN} AND p.learner_id = ANY($2::text[])`,
         [orgId, [...learnerIds]],
       );
       return new Map(rows.map((r) => [r.learner_id, r.username]));

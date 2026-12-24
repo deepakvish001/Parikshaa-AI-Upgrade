@@ -1,5 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { ActivityDay, ActivityTotals, CompanyWindow, ProfileBody, ProfileSectionId, SmartRule } from "@parikshaa/core/browser";
+import type { ActivityDay, ActivityTotals, BadgeArt, BadgeTone, CompanyWindow, ProfileBody, ProfileSectionId, SmartRule } from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
 import type { Difficulty, PracticeClient } from "../practice/client.ts";
 import { useLearnQuery } from "./data.tsx";
@@ -158,10 +158,13 @@ export interface LevelShare {
   readonly solved: number;
   readonly of: number;
 }
-export interface Milestone {
-  readonly id: "problems" | "streak" | "contests" | "writing";
-  readonly have: number;
-  readonly steps: readonly number[];
+/** A badge the learner holds, from Achievements (lane A's rules; api-badges.ts has their progress). */
+export interface ProfileBadge {
+  readonly id: string;
+  readonly title: string;
+  readonly line: string;
+  readonly art: BadgeArt;
+  readonly tone: BadgeTone;
 }
 export interface OpenState {
   readonly allowed: boolean;
@@ -183,7 +186,7 @@ export interface ProfileView {
   readonly totals: ActivityTotals | null;
   readonly levels: Readonly<Record<Difficulty, LevelShare>> | null;
   readonly topics: readonly { readonly tag: string; readonly solved: number; readonly of: number }[];
-  readonly milestones: readonly Milestone[];
+  readonly badges: readonly ProfileBadge[];
 }
 export interface MyProfile extends ProfileView {
   readonly intro: string;

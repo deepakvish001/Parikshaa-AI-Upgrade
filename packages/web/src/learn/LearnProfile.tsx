@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { BadgeMark } from "@parikshaa/brand/engage";
 import { Donut } from "@parikshaa/brand/kit";
 import type { ProfileBody, ProfileLink, ProfileSectionId } from "@parikshaa/core/browser";
-import { useMyProfile, useOpenProfile, type Milestone, type MyProfile, type ProfileView } from "./api-space.ts";
+import { useMyProfile, useOpenProfile, type MyProfile, type ProfileBadge, type ProfileView } from "./api-space.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Offline, SignedOut, useLearnData, useOnline, useSettings } from "./data.tsx";
 import { ArrowRight } from "./icons.tsx";
@@ -10,11 +11,13 @@ import { Heat } from "./profile-heat.tsx";
 import { screenOn } from "./screen-on.ts";
 import { count, Head, initials, LinkMark, monthOf, Nothing, Pen, pending, PlusMark } from "./space-parts.tsx";
 
+import "@parikshaa/brand/engage.css";
+
 const Editor = lazy(() => import("./profile-edit.tsx").then((m) => ({ default: m.ProfileEditor })));
 
 /**
  * The learner's profile (lane D; TUF-PARITY-PLAN §2 items 74 to 77): a cover, who they are, a year of activity with its
- * contests, milestones, projects, and beside them what they solved by level and topic, skills, work, studies and
+ * contests, badges, projects, and beside them what they solved by level and topic, skills, work, studies and
  * links. Their own shows it all, with a way to fill each part; `profile/<username>` is another learner's, only while the
  * site lets profiles open and its owner opened it, and holds only what they show. Numbers are the site's own; what
  * the learner wrote about themselves is marked as theirs.
@@ -142,7 +145,7 @@ function Card({ p, handle, facts, actions }: { readonly p: ProfileView; readonly
 
 const TITLES: Readonly<Record<ProfileSectionId, string>> = {
   consistency: "Consistency",
-  badges: "Milestones",
+  badges: "Badges",
   projects: "Projects",
   progress: "Problems solved",
   topics: "By topic",
@@ -182,6 +185,7 @@ function Section({ id, p, edit }: { readonly id: ProfileSectionId; readonly p: P
   const empty = written && p.body[id].length === 0;
   // Another learner's page says nothing of what is not there.
   if (empty && edit === null) return null;
+  if (id === "badges" && p.badges.length === 0 && edit === null) return null;
   if (id === "topics" && p.topics.length === 0) return null;
   return (
     <section className="ln-card ln-card-pad" aria-labelledby={`lds-${id}`}>
@@ -203,7 +207,7 @@ function Section({ id, p, edit }: { readonly id: ProfileSectionId; readonly p: P
       ) : id === "consistency" ? (
         <Heat days={p.days} today={p.today} />
       ) : id === "badges" ? (
-        <Stones of={p.milestones} own={edit !== null} />
+        <BadgeRow badges={p.badges} own={edit !== null} />
       ) : id === "progress" ? (
         <Levels p={p} />
       ) : id === "topics" ? (
@@ -215,36 +219,32 @@ function Section({ id, p, edit }: { readonly id: ProfileSectionId; readonly p: P
   );
 }
 
-const STONE: Readonly<Record<Milestone["id"], { readonly name: string; readonly next: (n: number) => string }>> = {
-  problems: { name: "Problem solving", next: (n) => count(n, "problem", "problems") },
-  streak: { name: "Consistency", next: (n) => `${n} days in a row` },
-  contests: { name: "Contests", next: (n) => count(n, "contest", "contests") },
-  writing: { name: "Helping others", next: (n) => count(n, "write-up", "write-ups") },
-};
-
-function Stones({ of, own }: { readonly of: readonly Milestone[]; readonly own: boolean }) {
+/** Shown before "Show all": two rows on a laptop. */
+const FIRST_BADGES = 8;
+/** The badges held, as Achievements draws them. */
+function BadgeRow({ badges, own }: { readonly badges: readonly ProfileBadge[]; readonly own: boolean }) {
   const config = useSettings();
+  const [all, setAll] = useState(false);
   return (
     <>
-      <ul className="lds-stones">
-        {of.map((m) => {
-          const got = m.steps.filter((s) => m.have >= s).length;
-          const next = m.steps.find((s) => m.have < s);
-          return (
-            <li key={m.id} className={got > 0 ? "lds-got" : ""}>
-              <svg viewBox="0 0 52 58" aria-hidden="true" focusable="false">
-                <path d="M26 2 48 14v30L26 56 4 44V14z" />
-                <path d={["M18 30h16", "M18 29l6 6 11-12", "M17 27l6 6 11-12M17 35l6 6 11-12"][Math.min(2, got)]!} />
-              </svg>
-              <b>{STONE[m.id].name}</b>
-              <span className="ln-faint">
-                {got} of {m.steps.length}
-              </span>
-              {own && next !== undefined ? <span className="ln-faint">Next: {STONE[m.id].next(next)}</span> : null}
+      {badges.length === 0 ? (
+        <p className="ln-faint">No badge yet. The first is one solved problem away.</p>
+      ) : (
+        <ul className="lds-badges">
+          {(all ? badges : badges.slice(0, FIRST_BADGES)).map((b) => (
+            <li key={b.id}>
+              <BadgeMark art={b.art} tone={b.tone} earned size={56} />
+              <b>{b.title}</b>
+              <span className="ln-faint">{b.line}</span>
             </li>
-          );
-        })}
-      </ul>
+          ))}
+        </ul>
+      )}
+      {badges.length <= FIRST_BADGES ? null : (
+        <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" aria-expanded={all} onClick={() => setAll(!all)}>
+          {all ? "Show fewer" : `Show all ${badges.length}`}
+        </button>
+      )}
       {own && screenOn(config, "achievements") ? (
         <ScreenLink to="achievements" className="ln-btn ln-btn-ghost ln-btn-sm">
           All achievements

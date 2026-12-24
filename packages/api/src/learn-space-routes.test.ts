@@ -17,6 +17,9 @@ let app: FastifyInstance;
 let owner: string;
 let org: OrgId;
 let clock: number;
+let sweep: () => Promise<void>;
+/** Lane A's badge for a first published write-up (learn-badges-defaults.ts). */
+const WRITER = "told-the-story";
 
 type Method = "GET" | "POST" | "PUT" | "DELETE";
 const call = async (method: Method, token: string | null, url: string, payload?: object, remoteAddress = "10.0.0.1") => {
@@ -57,6 +60,7 @@ beforeEach(async () => {
   db = await freshDatabase();
   const wired = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic });
   ({ app } = wired);
+  sweep = wired.learnLanes.sweep;
   (wired.learnLanes.base as { now: () => number }).now = () => clock;
   org = await addOrganisation(wired.identity, "org-a", "NIT");
   await addStaff(wired.identity, org, "owner@nit.test", "owner");
@@ -285,7 +289,13 @@ describe("the profile", () => {
     const mine = await ok("GET", token, `${S}/space/profile`);
     expect(mine).toMatchObject({ name: "Asha", today: "2026-12-20", totals: { contributions: 2, activeDays: 2, bestRun: 2, contests: 0 }, levels: { easy: { solved: 1, of: 1 }, medium: { solved: 1, of: 1 }, hard: { solved: 0, of: 0 } }, open: { allowed: false, on: false, username: null } });
     expect(mine.topics[0]).toMatchObject({ solved: 1, of: 1 });
-    expect(mine.milestones.find((m: { id: string }) => m.id === "problems")).toMatchObject({ have: 2 });
+    // Badges are Achievements' own, and not a section while that screen is off.
+    expect(mine.sections).not.toContain("badges");
+    await open([...ALL, "achievements"]);
+    const shown = await ok("GET", token, `${S}/space/profile`);
+    expect(shown.sections).toContain("badges");
+    expect(shown.badges.map((b: { id: string }) => b.id)).toEqual((await ok("GET", token, `${S}/achievements`)).groups.flatMap((g: { badges: { id: string; state: string }[] }) => g.badges.filter((b) => b.state === "earned").map((b) => b.id)));
+    expect(shown.badges.map((b: { id: string }) => b.id)).toEqual(["first-pass"]);
     const saved = await ok("PUT", token, `${S}/space/profile`, BODY);
     expect(saved.other).toEqual([]);
     expect((await ok("GET", token, `${S}/space/profile`)).body).toEqual(saved);
@@ -339,8 +349,14 @@ describe("the profile", () => {
     expect((await ok("GET", young.token, `${S}/space/profile`)).open).toMatchObject({ on: false, username: null });
     // Opened first and said after: closed from then on, and its owner is told.
     await ok("PUT", token, `${S}/space/profile/open`, { on: true, username: "asha", adult: true });
+    await ok("PUT", token, `${S}/profile`, { username: "asha", public: true });
+    await ok("GET", null, `${S}/u/asha`);
     await rows(`INSERT INTO contest_registrations (org_id, id, contest_id, learner_id, display_name, adult_declared, birth_year, rules_version, eligibility_basis) VALUES ('${org}', 'g-2', 'ct-1', '${id}', 'Asha', false, 2010, '${"a".repeat(64)}', 'open')`);
     await refused("not_found", "GET", null, `${S}/space/profiles/asha`);
+    // The older page has the same rule, and cannot be opened again.
+    await refused("not_found", "GET", null, `${S}/u/asha`);
+    expect(await ok("GET", token, `${S}/profile`)).toMatchObject({ username: "asha", public: false });
+    await refused("invalid", "PUT", token, `${S}/profile`, { username: "asha", public: true });
     expect((await ok("GET", token, `${S}/space/profile`)).open).toMatchObject({ on: false, under18: true });
     expect((await ok("GET", owner, "/practice-admin/space/profiles")).profiles).toEqual([]);
     expect(await ok("PUT", token, `${S}/space/profile/open`, { on: false })).toMatchObject({ on: false, under18: true });
@@ -359,19 +375,20 @@ describe("the profile", () => {
   });
 });
 
-describe("an open profile's milestones", () => {
-  it("count the write-ups that carry the learner's name; the owner's own page counts all of them", async () => {
-    await open(ALL, ["publicProfile"]);
+describe("an open profile's badges", () => {
+  it("leave out one that only an anonymous write-up earned; the owner's own page has it", async () => {
+    await open([...ALL, "achievements"], ["publicProfile"]);
     const { token } = await learner("Ravi");
     await ok("PUT", token, `${S}/space/profile/open`, { on: true, username: "ravi", adult: true });
-    const have = async (who: string | null) => {
+    const has = async (who: string | null) => {
       const page = await ok("GET", who, who === null ? `${S}/space/profiles/ravi` : `${S}/space/profile`);
-      return page.milestones.find((m: { id: string }) => m.id === "writing").have as number;
+      return page.badges.some((b: { id: string }) => b.id === WRITER);
     };
     for (const anonymous of [true, false]) {
       const sent = await ok("POST", token, `${S}/experiences`, { company: "acme", role: "SDE 1", interviewed: "2026-11", verdict: "offer", rounds: [{ kind: "Coding", asked: "Two sum", problemSlugs: [] }], tips: "", anonymous });
       await ok("POST", owner, `/practice-admin/experiences/${sent.id}/decision`, { status: "published" });
-      expect([await have(null), await have(token)]).toEqual(anonymous ? [0, 1] : [1, 2]);
+      await sweep();
+      expect([await has(null), await has(token)]).toEqual([!anonymous, true]);
     }
   });
 });

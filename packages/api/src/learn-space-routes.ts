@@ -1,6 +1,6 @@
 import type { FastifyReply } from "fastify";
 import { z } from "zod";
-import { COMPANY_WINDOWS, PROFILE_COVERS, PROFILE_LIMITS, PROFILE_SECTION_IDS, SMART_LIMIT, SMART_ORDERS, SMART_STATUS } from "@parikshaa/core";
+import { BADGE_ARTS, BADGE_TONES, COMPANY_WINDOWS, PROFILE_COVERS, PROFILE_LIMITS, PROFILE_SECTION_IDS, SMART_LIMIT, SMART_ORDERS, SMART_STATUS } from "@parikshaa/core";
 import { SpaceSettingsChanged } from "@parikshaa/store";
 import type { LearnSpace } from "./learn-space.js";
 import { LANE_ADMIN, LANE_LEARNER, LANE_OPEN, LANE_PRACTICE, LANE_STAFF, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
@@ -78,7 +78,7 @@ const totals = z.object({ contributions: z.number(), activeDays: z.number(), bes
 const share = z.object({ solved: z.number(), of: z.number() });
 const levels = z.object({ easy: share, medium: share, hard: share });
 const topics = z.array(z.object({ tag: z.string(), solved: z.number(), of: z.number() })).readonly();
-const milestones = z.array(z.object({ id: z.enum(["problems", "streak", "contests", "writing"]), have: z.number(), steps: z.array(z.number()).readonly() })).readonly();
+const badges = z.array(z.object({ id: z.string(), title: z.string(), line: z.string(), art: z.enum(BADGE_ARTS), tone: z.enum(BADGE_TONES) })).readonly().describe("Badges earned (Achievements), newest first. To others, none that only an anonymous write-up earned.");
 const openState = z.object({ allowed: z.boolean(), on: z.boolean().describe("Others can open it, unless staff hid it."), under18: z.boolean().describe("They told a contest they are under 18: it stays closed."), username: z.string().nullable(), views: z.number(), closedByStaff: z.string().nullable().describe("Staff's reason, when they hid it."), noticeOld: z.boolean() });
 
 const settings = z.object({
@@ -481,7 +481,7 @@ export function registerLearnSpaceRoutes(routes: LaneRoutes, deps: LaneRouteDeps
 
   // --- the profile ---------------------------------------------------------------------------------------
 
-  const record = z.object({ today: z.string().describe("India's date, the last day of the year shown."), days: z.array(day).readonly(), topics, milestones });
+  const record = z.object({ today: z.string().describe("India's date, the last day of the year shown."), days: z.array(day).readonly(), topics, badges });
   routes.get(
     "/practice/:site/space/profile",
     {

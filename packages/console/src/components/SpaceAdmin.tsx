@@ -18,7 +18,7 @@ import "./learn-space.css";
 
 const SECTIONS: Readonly<Record<ProfileSectionId, string>> = {
   consistency: "Consistency: the year's days, contests ringed",
-  badges: "Milestones",
+  badges: "Badges",
   projects: "Projects",
   progress: "Problems solved, by level",
   topics: "Problems solved, by topic",
@@ -128,7 +128,7 @@ function Pages({ view, api, canManage }: { readonly view: SpaceView; readonly ap
           </div>
           <p className="notice">
             A learner always sees their own profile alone. Others see it only while Public profiles is on in Learn settings and the learner opened it. A section off
-            here shows to nobody. Consistency, milestones and projects stand in the wide column; the rest beside them.
+            here shows to nobody. Consistency, badges (while Achievements is on) and projects stand in the wide column; the rest beside them.
           </p>
           <label>
             Line at the top

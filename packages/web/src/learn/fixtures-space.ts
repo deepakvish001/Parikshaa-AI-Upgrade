@@ -106,11 +106,9 @@ export const SPACE_PROFILE: MyProfile = {
   totals: { contributions: 6, activeDays: 4, bestRun: 3, contests: 1 },
   levels: { easy: { solved: 3, of: 40 }, medium: { solved: 1, of: 60 }, hard: { solved: 0, of: 20 } },
   topics: ["arrays", "graphs", "strings", "trees", "dp", "math", "greedy"].map((tag, i) => ({ tag, solved: i === 0 ? 4 : 0, of: 10 })),
-  milestones: [
-    { id: "problems", have: 4, steps: [1, 10, 50] },
-    { id: "streak", have: 3, steps: [7, 30] },
-    { id: "contests", have: 1, steps: [1, 5] },
-    { id: "writing", have: 0, steps: [1, 3] },
+  badges: [
+    { id: "first-pass", title: "First pass", line: "Your first problem accepted", art: "tick", tone: "tick" },
+    { id: "warm-start", title: "Warm start", line: "Three days in a row", art: "sprout", tone: "coin" },
   ],
   open: { allowed: false, on: false, under18: false, username: null, views: 0, closedByStaff: null, noticeOld: false },
 };

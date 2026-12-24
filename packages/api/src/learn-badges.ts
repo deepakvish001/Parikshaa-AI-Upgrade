@@ -180,7 +180,8 @@ export class LearnBadges implements LaneService {
     return awards
       .flatMap((a) => {
         const b = badges.get(a.badgeId);
-        return b === undefined || a.revokedAt !== null ? [] : [{ id: b.id, ...engageText(b, textLang), art: b.art, tone: b.tone, earnedAt: a.earnedAt }];
+        // `writeUps`: how many published write-ups earn it, null for any other badge. An anonymous one counts too, so a page others see must check.
+        return b === undefined || a.revokedAt !== null ? [] : [{ id: b.id, ...engageText(b, textLang), art: b.art, tone: b.tone, earnedAt: a.earnedAt, writeUps: b.rule.type === "experiences" ? b.rule.count : null }];
       })
       .reverse();
   }

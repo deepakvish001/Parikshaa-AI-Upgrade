@@ -46,7 +46,7 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
   const badges = new LearnBadges(base);
   const social = new LearnSocial(base);
   const planner = new LearnPlanner(base);
-  const space = new LearnSpace(base);
+  const space = new LearnSpace(base, badges);
   const account = new LearnAccount(base);
   const help = new LearnHelp(base);
   const contests = new LearnContests(base);

@@ -9,6 +9,7 @@ import {
   PROFILE_NOTICE_VERSION,
   smartPick,
   type CompanyWindow,
+  type LearnConfig,
   type OrgId,
   type ProfileBody,
   type ProfileSectionId,
@@ -30,6 +31,7 @@ import {
   type StoredProfile,
   type StoredRecipe,
 } from "@parikshaa/store";
+import type { LearnBadges } from "./learn-badges.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
 import { PracticeError } from "./practice.js";
 import { FREE_COMPANY_PROBLEMS } from "./prep-community.js";
@@ -52,9 +54,9 @@ const COMPANY_LIST = 100;
 /** A username that may be an address of Learn's: no `_`, unlike the older pages (LANE_ROUTE, web screens.ts). */
 const USERNAME = /^[a-z0-9][a-z0-9-]{2,29}$/;
 const RESERVED = new Set(["admin", "administrator", "staff", "support", "help", "moderator", "owner", "parikshaa", "official", "team", "root", "system", "null", "undefined", "me", "edit", "settings"]);
-/** What each family of milestones asks for, in order. */
-const MILESTONES = { problems: [1, 10, 50, 100, 250], streak: [7, 30, 100], contests: [1, 5, 10], writing: [1, 3, 5] } as const;
-export type MilestoneFamily = keyof typeof MILESTONES;
+
+/** The site's one source of streaks and badges (lane A's, learn-badges.ts), as the profile reads it. */
+export type ProfileBadges = Pick<LearnBadges, "earned"> & { readonly streak: Pick<LearnBadges["streak"], "shown"> };
 
 /**
  * A list's address: made from its name, so an older list, which has no id, has one too. From the exact name: the older
@@ -110,8 +112,11 @@ export class LearnSpace implements LaneService {
   /** Who was counted as a profile's reader today: a keyed hash, kept in memory for the day and nowhere else. */
   #seen: { day: string; keys: Set<string> } = { day: "", keys: new Set() };
 
-  constructor(base: LaneBase) {
+  readonly #badges: ProfileBadges;
+
+  constructor(base: LaneBase, badges: ProfileBadges) {
     this.base = base;
+    this.#badges = badges;
     this.store = new LearnSpaceStore(base.sql);
     const problems = new PracticeStore(base.sql);
     this.#pool = new Kept(base.now, async (orgId) => {
@@ -396,14 +401,20 @@ export class LearnSpace implements LaneService {
 
   /**
    * The year's activity and what was solved: read for the owner, and for a visitor of an open profile. A visitor's
-   * counts only the write-ups that carry the learner's name: a number alone would tell who wrote the anonymous ones.
+   * badges leave out one that only an anonymous write-up earned: it would tell who wrote it.
    */
   async #record(orgId: OrgId, learnerId: string, visitor = false) {
     const today = this.#today();
     // Whole India days, back to the same date a year ago.
     const from = new Date(Date.parse(`${today}T00:00:00+05:30`) - 364 * DAY_MS);
-    const [days, standing, pool, posts] = await Promise.all([this.store.activity(orgId, learnerId, from), this.store.standing(orgId, learnerId), this.#pool.get(orgId), this.store.posts(orgId, learnerId, "experience", 100, 0)]);
-    const totals = activityTotals(days);
+    const [days, standing, pool, posts, badges] = await Promise.all([
+      this.store.activity(orgId, learnerId, from),
+      this.store.standing(orgId, learnerId),
+      this.#pool.get(orgId),
+      this.store.posts(orgId, learnerId, "experience", 100, 0),
+      this.#badgesOf(orgId, learnerId),
+    ]);
+    const totals = { ...activityTotals(days), bestRun: badges.longest };
     const solvedIds = new Set(standing.flatMap((s) => (s.solved ? [s.problemId] : [])));
     const levels = { easy: { solved: 0, of: 0 }, medium: { solved: 0, of: 0 }, hard: { solved: 0, of: 0 } };
     const topics = new Map<string, { solved: number; of: number }>();
@@ -416,16 +427,27 @@ export class LearnSpace implements LaneService {
         topics.set(tag, { solved: t.solved + (has ? 1 : 0), of: t.of + 1 });
       }
     }
-    const solved = levels.easy.solved + levels.medium.solved + levels.hard.solved;
-    const have: Record<MilestoneFamily, number> = { problems: solved, streak: totals.bestRun, contests: totals.contests, writing: posts.posts.filter((p) => p.status === "published" && !(visitor && p.anonymous)).length };
+    const named = posts.posts.filter((p) => p.status === "published" && !p.anonymous).length;
     return {
       today,
       days,
       totals,
       levels,
       topics: [...topics].map(([tag, t]) => ({ tag, ...t })).sort((a, b) => b.solved - a.solved || b.of - a.of || a.tag.localeCompare(b.tag)).slice(0, 40),
-      milestones: (Object.keys(MILESTONES) as MilestoneFamily[]).map((id) => ({ id, have: have[id], steps: MILESTONES[id] })),
+      badges: badges.earned.filter((b) => !visitor || b.writeUps === null || b.writeUps <= named).map(({ id, title, line, art, tone }) => ({ id, title, line, art, tone })),
     };
+  }
+
+  /** The streak first: it works out a learner nobody has yet, and the badges with it. */
+  async #badgesOf(orgId: OrgId, learnerId: string) {
+    const { longest } = await this.#badges.streak.shown(orgId, learnerId);
+    return { longest, earned: await this.#badges.earned(orgId, learnerId) };
+  }
+
+  /** The sections staff show, without the badges while Achievements is off. */
+  #shown(settings: SpaceSettings, config: LearnConfig): ProfileSectionId[] {
+    const badges = config.screens.some((s) => s.id === "achievements" && s.state === "on");
+    return settings.profile.sections.filter((s) => s.on && (s.id !== "badges" || badges)).map((s) => s.id);
   }
 
   async profile(site: PracticeSite, learner: Learner) {
@@ -434,7 +456,7 @@ export class LearnSpace implements LaneService {
       name: learner.name,
       joinedAt: learner.createdAt,
       intro: settings.profile.intro,
-      sections: settings.profile.sections.filter((s) => s.on).map((s) => s.id),
+      sections: this.#shown(settings, config),
       body: stored === null ? EMPTY_PROFILE : normalizeProfile(stored.body),
       ...record,
       open: this.#open(stored, account.username, config.features.publicProfile, under18),
@@ -481,9 +503,9 @@ export class LearnSpace implements LaneService {
   async publicProfile(site: PracticeSite, username: string, reader: { readonly learner: Learner | null; readonly ip: string }) {
     const stored = await this.store.openProfile(site.orgId, username.toLowerCase());
     if (stored === null) throw new PracticeError("not_found", "No such profile");
-    const [record, settings] = await Promise.all([this.#record(site.orgId, stored.learnerId, true), this.settings(site.orgId)]);
+    const [record, settings, config] = await Promise.all([this.#record(site.orgId, stored.learnerId, true), this.settings(site.orgId), this.base.settings(site.orgId)]);
     const body = normalizeProfile(stored.body);
-    const sections = settings.profile.sections.filter((s) => s.on && !body.keptBack.includes(s.id)).map((s) => s.id);
+    const sections = this.#shown(settings, config).filter((id) => !body.keptBack.includes(id));
     const shows = (id: ProfileSectionId) => sections.includes(id);
     if (reader.learner?.id !== stored.learnerId && this.#firstToday(stored.learnerId, reader.learner?.id ?? reader.ip)) await this.store.addView(site.orgId, stored.learnerId);
     return {
@@ -497,7 +519,7 @@ export class LearnSpace implements LaneService {
       totals: shows("consistency") ? record.totals : null,
       levels: shows("progress") ? record.levels : null,
       topics: shows("topics") ? record.topics : [],
-      milestones: shows("badges") ? record.milestones : [],
+      badges: shows("badges") ? record.badges : [],
       body: {
         headline: body.headline,
         about: body.about,
