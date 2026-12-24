@@ -260,8 +260,8 @@ const list = (text) => (text ?? "").split(",").map((x) => x.trim()).filter(Boole
 const number = (text, where) => (/^-?\d+$/.test(text) ? Number(text) : /^-?\d+(\.\d+)?e\d+$/i.test(text) ? Number(text) : bad(`${where}: ${text} is not a number (write 100000 or 1e5)`));
 
 const EDITORIAL = {
-  en: { h: ["Problem", "Understand The Problem", "Coming Up With The Solution", "Writing The Solution", "Testing / Reflection"], why: "**Why this example?**", write: (fn) => `Read the input, call \`${fn}\`, and print what it returns.`, cost: (t, s) => `The time complexity is ${t} and the extra space is ${s}.`, slow: "Common mistake:" },
-  hg: { h: ["Samasya", "Samasya samjho", "Hal tak pahuncho", "Code likho", "Jaancho aur seekho"], why: "**Kyun ye example?**", write: (fn) => `Input padho, \`${fn}\` ko call karo, aur jo wo lautaye use print karo.`, cost: (t, s) => `Time complexity ${t} hai aur extra space ${s} hai.`, slow: "Aam galti:" },
+  en: { h: ["Problem", "Understand The Problem", "Coming Up With The Solution", "Writing The Solution", "Testing / Reflection"], why: "**Why this example?**", write: (fn) => (/^[A-Z]/.test(fn) ? `Make one \`${fn}\`, run the operations of the input on it in order, and print each answer.` : `Read the input, call \`${fn}\`, and print what it returns.`), cost: (t, s) => `The time complexity is ${t} and the extra space is ${s}.`, slow: "Common mistake:" },
+  hg: { h: ["Samasya", "Samasya samjho", "Hal tak pahuncho", "Code likho", "Jaancho aur seekho"], why: "**Kyun ye example?**", write: (fn) => (/^[A-Z]/.test(fn) ? `Ek \`${fn}\` banao, input ke operations kram se us par chalao, aur har jawab print karo.` : `Input padho, \`${fn}\` ko call karo, aur jo wo lautaye use print karo.`), cost: (t, s) => `Time complexity ${t} hai aur extra space ${s} hai.`, slow: "Aam galti:" },
 };
 
 function editorial(lang, e, { fn, sample, cost, visual }) {
