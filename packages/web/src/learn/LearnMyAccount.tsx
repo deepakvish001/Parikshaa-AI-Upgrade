@@ -4,13 +4,13 @@ import { Empty, Seg } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import type { LearnerPreferences, SignInEnd, SignInMethod } from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
-import { Chevron, Coins, Dated, Download, Info, Monitor, Shield, Sliders, Switch, User } from "./account-parts.tsx";
+import { Chevron, Coins, Dated, Download, Info, Monitor, Sliders, Switch, User } from "./account-parts.tsx";
 import { AccountApi, useOverview, usePreferences, useSessions, type Sessions } from "./api-account.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, SignedOut, useAiSoon, useCredits, useLearnData, useLearnQuery, useOnline, usePlus, useSettings, waitingForNetwork } from "./data.tsx";
 import { applyPreferences, deviceSettings } from "./device-prefs.ts";
 import { FONT_SIZES, TAB_SIZES } from "./editor-sizes.ts";
-import type { LearnIcon } from "./icons.tsx";
+import { Lock, type LearnIcon } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
 import { screenOn } from "./screen-on.ts";
 import { fill } from "./text.ts";
@@ -159,7 +159,7 @@ const END: Record<SignInEnd, string> = { active: "Signed in", signed_out: "Signe
 const REASON = { monthly: "Monthly credits", purchase: "Bought", grant: "From this site", spend: "Sahayak", refund: "Given back", order_refund: "Order refunded" } as const;
 
 type PageId = keyof typeof W.pages;
-const ICONS: Record<PageId, LearnIcon> = { "": User, preferences: Sliders, devices: Monitor, privacy: Shield, credits: Coins };
+const ICONS: Record<PageId, LearnIcon> = { "": User, preferences: Sliders, devices: Monitor, privacy: Lock, credits: Coins };
 const isPage = (id: string): id is PageId => Object.hasOwn(W.pages, id);
 
 /** What a failed save says: the few refusals with words of their own, else that it may be tried again. */
