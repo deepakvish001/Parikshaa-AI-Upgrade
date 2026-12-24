@@ -188,7 +188,7 @@ describe("Learn v2's shell", () => {
     at(`/practice/${SITE}/contests/weekly-12`);
     renderLearn();
     expect(screen.getByRole("heading", { level: 1, name: en(T.notHereTitle) })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: en(T.openOld) })).toHaveAttribute("href", `/practice/${SITE}/contests/weekly-12?learn_v2=0`);
+    expect(screen.getByRole("link", { name: en(T.openOld) })).toHaveAttribute("href", `/practice/${SITE}/contests/weekly-12`);
   });
 
   it("narrows the side bar at 1180 px and below; every link keeps its name, shown as a tooltip", () => {
