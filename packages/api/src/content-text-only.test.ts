@@ -140,7 +140,7 @@ describe("each language's time limit in the published question (plan P35g, its d
         problems++;
       }
     }
-    expect(problems).toBe(1672);
+    expect(problems).toBe(2346);
     // Not one limit for all: C and C++ the tightest, Python the loosest, in every problem.
     for (const shape of shapes.keys()) {
       const t = JSON.parse(shape) as Record<string, number>;
