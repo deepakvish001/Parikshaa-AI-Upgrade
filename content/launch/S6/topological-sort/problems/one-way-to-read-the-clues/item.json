@@ -1,0 +1,596 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "one-way-to-read-the-clues",
+  "version": 1,
+  "title": "Only one way to read the clues",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "graphs",
+      "topological-sort"
+    ],
+    "patterns": [
+      "topological-sort",
+      "kahn",
+      "unique-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of treasure hunt notes that must be read in order, with our own numbers and tests; checking whether a topological order is the only one is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graph basics",
+      "position": 504
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has two integers `u` and `v`: one rule.",
+  "output_format": "If there is no valid order, print `IMPOSSIBLE`. If there is exactly one, print `UNIQUE` and on the next line the `n` notes in order. Otherwise print `MANY k`, where `k` is the first step with a choice.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ m ≤ 6·10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- no rule appears twice",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 60000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one note and no rules, print UNIQUE and then 1.",
+    "no_answer": "Print IMPOSSIBLE when the rules contain a circle, even if a choice appears before the circle is met."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-choice-before-circle.py"
+      },
+      "expect": "WA",
+      "why": "Answers MANY as soon as it sees a choice, without checking later that a circle makes every order impossible."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-start-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Looks for a choice only among the notes that are free at the start."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-every-step.py"
+      },
+      "expect": "TLE",
+      "why": "Finds the free notes by scanning every rule at every step, which is billions of operations on a long chain."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4\n2 4\n4 1\n1 3\n2 1\n",
+          "expected": "UNIQUE\n2 4 1 3\n",
+          "explanation": "Note 2 is the only free note, then only 4, then only 1, then only 3. The rule `2 1` adds nothing new."
+        },
+        {
+          "input": "4 3\n1 2\n2 3\n2 4\n",
+          "expected": "MANY 3\n",
+          "explanation": "Steps 1 and 2 are forced. At step 3 both note 3 and note 4 can be read."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n",
+          "note": "one note"
+        },
+        {
+          "input": "2 0\n",
+          "note": "two free notes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4\n1 2\n2 3\n3 4\n4 5\n",
+          "note": "a full chain"
+        },
+        {
+          "input": "2 2\n1 2\n2 1\n",
+          "note": "smallest circle"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n3 4\n4 3\n",
+          "note": "a choice and later a circle"
+        },
+        {
+          "input": "4 3\n1 2\n2 3\n2 4\n",
+          "note": "the choice is at the very end"
+        },
+        {
+          "input": "5 7\n5 4\n4 3\n3 2\n2 1\n5 3\n5 1\n4 1\n",
+          "note": "a chain with shortcuts is still unique"
+        },
+        {
+          "input": "3 3\n1 2\n2 3\n3 1\n",
+          "note": "no start at all"
+        },
+        {
+          "input": "5 4\n2 1\n2 3\n2 4\n2 5\n",
+          "note": "many sinks under one source"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 5\n6 5\n5 4\n4 3\n3 2\n2 1\n",
+          "note": "unique order that runs backwards"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          4,
+          "chain"
+        ],
+        [
+          2,
+          5,
+          3,
+          "gap"
+        ],
+        [
+          3,
+          5,
+          6,
+          "random"
+        ],
+        [
+          4,
+          6,
+          7,
+          "any"
+        ],
+        [
+          5,
+          6,
+          0,
+          "ring"
+        ],
+        [
+          6,
+          7,
+          12,
+          "chain"
+        ],
+        [
+          7,
+          7,
+          0,
+          "gap"
+        ],
+        [
+          8,
+          8,
+          8,
+          "random"
+        ],
+        [
+          9,
+          9,
+          12,
+          "any"
+        ],
+        [
+          10,
+          10,
+          9,
+          "chain"
+        ],
+        [
+          11,
+          10,
+          0,
+          "gap"
+        ],
+        [
+          12,
+          12,
+          0,
+          "ring"
+        ],
+        [
+          13,
+          14,
+          20,
+          "random"
+        ],
+        [
+          14,
+          20,
+          30,
+          "chain"
+        ],
+        [
+          15,
+          25,
+          0,
+          "gap"
+        ],
+        [
+          16,
+          30,
+          35,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100000,
+          60000,
+          "random"
+        ],
+        [
+          22,
+          60000,
+          60000,
+          "chain"
+        ],
+        [
+          23,
+          50000,
+          60000,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          60000,
+          "chain"
+        ],
+        [
+          32,
+          50000,
+          0,
+          "gap"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "At any moment, which notes could be read next?",
+    "If two notes could be read next, you can swap their turns, so there are many orders.",
+    "Run the usual order-building loop, remember the first time two notes wait together, and check at the end that all notes were read."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · (n + m))",
+      "space": "O(n + m)",
+      "summary": "At each step, collect by scanning all rules the notes that may be read now; note the first step with two of them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "Kahn's method. The waiting list size before each step tells whether there is a choice; reading fewer than n notes means a circle."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "one-way-to-read-the-clues-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Only one note is free at every step, so the order 2 4 1 3 is the only one.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "note",
+          "order",
+          "ready",
+          "choice",
+          "waiting"
+        ],
+        "steps": {
+          "read": {
+            "caption": "Note {note} is read. First step with a choice so far: {choice} (0 means none).",
+            "focus": {
+              "layer": "order",
+              "at": "len(order) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: there was never a second note to choose."
+        },
+        "view": [
+          {
+            "id": "order",
+            "layer": "array",
+            "label": "notes read so far",
+            "value": "order"
+          },
+          {
+            "id": "ready",
+            "layer": "array",
+            "label": "notes that may be read now",
+            "value": "ready"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "note",
+              "choice"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you know whether a topological order is the only one?",
+    "back": "In Kahn's method the ready list must never hold two nodes. Also check that all n nodes come out, or there is a cycle and no order."
+  },
+  "related": [
+    "treasure-clues-day-by-day",
+    "canal-gates-smallest-number-first",
+    "longest-rule-list-that-works"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Clues padhne ka ek hi tareeka",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me se har ek me do integers `u` aur `v` hain: ek rule.",
+      "output_format": "Koi valid order na ho to `IMPOSSIBLE` print karo. Theek ek ho to `UNIQUE` aur agli line me `n` notes order me. Warna `MANY k` print karo, jahan `k` choice wala pehla step hai.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ m ≤ 6·10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- koi rule do baar nahi aata",
+      "statement_rules": {
+        "output_when_empty": "Ek note ho aur koi rule na ho to UNIQUE aur phir 1 print karo.",
+        "no_answer": "Rules me circle ho to IMPOSSIBLE print karo, chahe circle se pehle koi choice dikhi ho."
+      },
+      "hints": [
+        "Kisi bhi waqt agla note kaun kaun sa ho sakta hai?",
+        "Agar do notes agle ho sakte hain to unki baari badal sakte ho, yaani kai orders hain.",
+        "Order banane wala loop chalao, pehli baar yaad rakho jab do notes saath intezaar karein, aur aakhir me check karo ki saare notes padhe gaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har step par saare rules dekh kar abhi padhe ja sakne wale notes ikattha karo; do wale pehle step ko yaad rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kahn ka tareeka. Har step se pehle waiting list ka size batata hai ki choice hai ya nahi; n se kam notes padhe jaayein to circle hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle sirf note 2 free hai, phir sirf 4, phir sirf 1, phir sirf 3. Rule `2 1` se kuch naya nahi judta."
+            },
+            {
+              "explanation": "Step 1 aur 2 majboori ke hain. Step 3 par note 3 aur note 4 dono padhe ja sakte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "one-way-to-read-the-clues-run",
+          "alt": "Pehla sample. Har step par ek hi note free hai, isliye order 2 4 1 3 akela hai.",
+          "data": {
+            "steps": {
+              "read": {
+                "caption": "Note {note} padha gaya. Ab tak choice wala pehla step: {choice} (0 matlab koi nahi)."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: kabhi doosra note chunne ko tha hi nahi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kaise pata chale ki topological order akela hai?",
+        "back": "Kahn me ready list me kabhi do nodes nahi hone chahiye. Ye bhi check karo ki saare n nodes niklein, warna cycle hai aur koi order nahi."
+      }
+    }
+  }
+}
