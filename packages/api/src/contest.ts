@@ -304,6 +304,9 @@ export class ContestService {
    */
   readonly #runMs = new Map<string, number>();
 
+  /** Each released problem's practice page by letter (learn-contests.ts sets it): a result links them once results are out. */
+  released: ((orgId: OrgId, contestId: string) => Promise<ReadonlyMap<string, string>>) | null = null;
+
   constructor(options: ContestServiceOptions) {
     this.#o = options;
     this.#now = options.now ?? (() => Date.now());
@@ -1357,7 +1360,7 @@ export class ContestService {
         preset: c.preset,
         rated: c.rated,
         eligibilityKind: c.eligibilityKind,
-        mine: mine.has(c.id) ? { state: mine.get(c.id)!.state } : null,
+        mine: mine.has(c.id) ? { state: mine.get(c.id)!.state, entered: mine.get(c.id)!.attemptId !== null } : null,
       })),
     };
   }
@@ -2019,6 +2022,7 @@ export class ContestService {
     const board = await this.#publicStandings(orgId, contest, registration.attemptId);
     const own = board.rows.find((s) => s.attemptId === registration.attemptId) ?? null;
     const cases = await this.#contests.casesOf(scope, registration.attemptId);
+    const pages = contest.state === "published" ? await this.released?.(orgId, contest.id) : undefined;
     const mcq = await this.#mcqResult(orgId, contest, registration.attemptId);
     return {
       slug: contest.slug,
@@ -2033,7 +2037,7 @@ export class ContestService {
       score: own?.score ?? null,
       problems: problems.map((p) => {
         const cell = own?.cells.find((c) => c.letter === p.letter);
-        return { letter: p.letter, title: textsOf(p).title, points: p.points, solved: cell?.solved ?? false, minute: cell?.minute ?? null, wrong: cell?.wrong ?? 0, score: cell?.score ?? null, editorial: null };
+        return { letter: p.letter, title: textsOf(p).title, points: p.points, solved: cell?.solved ?? false, minute: cell?.minute ?? null, wrong: cell?.wrong ?? 0, score: cell?.score ?? null, editorial: pages?.get(p.letter) ?? null };
       }),
       inReview: cases.open,
       integrity: cases.told.map((c) => ({ id: c.id, kind: c.kind as IntegrityKind, state: c.state as CaseState, appealDeadline: c.appealDeadline })),

@@ -704,7 +704,7 @@ export const candidateProbeParams = z.object({ probeId: z.string().min(1) });
 
 // --- accounts and administration --------------------------------------------
 
-const staffRole = z.enum(["owner", "author", "invigilator", "reviewer", "viewer", "recruiter", "hiring_manager", "content_editor", "content_reviewer"]);
+const staffRole = z.enum(["owner", "author", "invigilator", "reviewer", "viewer", "recruiter", "hiring_manager", "content_editor", "content_reviewer", "finance", "moderator", "support"]);
 // No key reviews or publishes Learn content: that is a person (D31).
 const apiKeyRole = z.enum(["author", "invigilator", "reviewer", "viewer", "recruiter", "content_editor"]);
 

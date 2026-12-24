@@ -242,3 +242,34 @@ export async function submitAttempt(page: Page): Promise<void> {
  * every browser's tests seed their learners from this one machine.
  */
 export const ownAddress = (): Record<string, string> => ({ "x-forwarded-for": `198.${18 + randomInt(2)}.${randomInt(256)}.${1 + randomInt(254)}` });
+
+/**
+ * Whether an outside page is drawn in IBM Plex Sans. Its face is `font-display: optional`: when the file comes too late
+ * the page keeps the stand-in for that whole view, although the file is loaded by then, so `document.fonts` cannot tell.
+ * Words asked for in that face alone are as wide as the bare fallback exactly when it is not in use.
+ */
+export const inPlex = (page: Page): Promise<boolean> =>
+  page.evaluate(() => {
+    const wide = (fontFamily: string) => {
+      const span = document.createElement("span");
+      Object.assign(span.style, { position: "absolute", visibility: "hidden", whiteSpace: "nowrap", font: "400 40px monospace", letterSpacing: "0" });
+      span.style.fontFamily = fontFamily;
+      span.textContent = "Will it fit in";
+      document.body.append(span);
+      const { width } = span.getBoundingClientRect();
+      span.remove();
+      return width;
+    };
+    return Math.abs(wide('"IBM Plex Sans", monospace') - wide("monospace")) > 1;
+  });
+
+/** Open an outside page as a second visit draws it: its fonts are in the browser's cache, so it is in IBM Plex Sans. */
+export async function visitAgain(page: Page, at: string): Promise<void> {
+  await page.goto(at);
+  // A busy machine may read even its cache too late for one view: then the next one, for a few seconds.
+  await expect(async () => {
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await page.goto(at);
+    expect(await inPlex(page), `${at} is drawn in IBM Plex Sans`).toBe(true);
+  }).toPass({ intervals: [0, 100, 250, 500], timeout: 15_000 });
+}

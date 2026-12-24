@@ -161,11 +161,14 @@ OPTIONAL=(MSG91_AUTH_KEY MSG91_TEMPLATE_ID WHATSAPP_TOKEN WHATSAPP_PHONE_NUMBER_
   RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET
   PARIKSHAA_SUPPLIER_NAME PARIKSHAA_SUPPLIER_GSTIN PARIKSHAA_SUPPLIER_ADDRESS PARIKSHAA_SUPPLIER_SAC PARIKSHAA_BANK_ACCOUNT_NAME PARIKSHAA_BANK_ACCOUNT PARIKSHAA_BANK_IFSC PARIKSHAA_BANK_NAME LEVER_API_URL
   SUPABASE_URL SUPABASE_SECRET_KEY MEDIA_BUCKET LEARN_TESTS_BUCKET TESTS_CACHE_MB PARIKSHAA_OPERATORS RUNNER_BACKEND JUDGE0_URL JUDGE0_TOKEN
-  EXPORT_PART_MB EXPORT_TMP_DIR)
+  EXPORT_PART_MB EXPORT_TMP_DIR ROOT_SITE ROBOTS)
 for name in "${OPTIONAL[@]}"; do
   printf -v "$name" '%s' "$(value "$name")"
   [[ "${!name}" != *"'"* && "${!name}" != *$'\n'* ]] || die "$name cannot contain a single quote or a line break."
 done
+# The practice site at the address itself, and a staging copy kept out of search engines (docs/STAGING.md, 2c).
+[[ "$ROOT_SITE" =~ ^([a-z0-9][a-z0-9-]*)?$ ]] || die "ROOT_SITE should be a practice site's name, such as demo, not $ROOT_SITE."
+[[ "$ROBOTS" == "" || "$ROBOTS" == noindex ]] || die "ROBOTS is noindex or empty, not $ROBOTS."
 
 secret POSTGRES_PASSWORD 24
 secret PARIKSHAA_APP_PASSWORD 24

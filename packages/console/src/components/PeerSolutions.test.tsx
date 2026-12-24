@@ -133,7 +133,7 @@ describe("PeerSolutions", () => {
     await pick("Two sum");
     const button = await screen.findByRole("button", { name: /Hide: Asha Rao's solution/ });
     expect(button).toBeDisabled();
-    expect(button).toHaveAccessibleName(/Needs: Content reviewer or Owner/);
+    expect(button).toHaveAccessibleName(/Needs: Content reviewer, Moderator or Owner/);
   });
 
   it("a reviewer still waiting on two-step sign-in sees why", async () => {

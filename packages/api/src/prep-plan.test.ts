@@ -88,6 +88,7 @@ const task = (id: string, day: string, est: number, done = false, sprint = 1): T
   estMinutes: est,
   doneAt: done ? `${day}T10:00:00.000Z` : null,
   rescheduledFrom: null,
+  quiz: false,
 });
 
 describe("reschedule", () => {

@@ -1,8 +1,8 @@
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { memo, startTransition, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Donut, Empty, Meter, Seg, Skel, useMedia } from "@parikshaa/brand/kit";
 import { DEFAULT_PATTERNS, patternsOfTags, tagSlug, type LevelNames, type PatternSetting } from "@parikshaa/core/browser";
-import type { CompanyCard, Difficulty, ProblemList, ProblemSummary, Standing } from "../practice/client.ts";
+import { progressOf, type CompanyCard, type Difficulty, type ProblemList, type ProblemSummary, type Standing } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, useCompanies, useLearnData, useLists, useOnline, useProblems, useProgress, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Bookmark, Building2, icon, ListChecks, Search, Target } from "./icons.tsx";
@@ -64,7 +64,6 @@ export const PB = {
   topics: ["Topics"],
   clear: ["Clear the filters"],
   count: ["{shown} of {n} problems"],
-  more: ["Show {n} more"],
   colStatus: ["Standing"],
   colTitle: ["Problem"],
   colLevel: ["Level"],
@@ -320,6 +319,35 @@ export const mostAsked = (shown: readonly ProblemSummary[]): readonly ProblemSum
     .sort((a, b) => (b[0].asked ?? 0) - (a[0].asked ?? 0) || a[1] - b[1])
     .map(([p]) => p);
 
+/** Names in the reader's order, as `localeCompare` puts them (one collator: a bank has thousands of topics). */
+const byName = new Intl.Collator().compare;
+
+/** Every topic of the bank by name, with how many of its problems have it. */
+export function topicsOf(all: readonly ProblemSummary[]): readonly (readonly [name: string, problems: number])[] {
+  const count = new Map<string, number>();
+  for (const p of all) for (const tag of new Set(p.tags)) count.set(tag, (count.get(tag) ?? 0) + 1);
+  return [...count].sort((a, b) => byName(a[0], b[0]));
+}
+
+/** The topics, each a filter that is on or off. */
+const TopicChips = memo(function TopicChips({ topics, topic, choose }: { readonly topics: ReturnType<typeof topicsOf>; readonly topic: string | null; readonly choose: (topic: string | null) => void }) {
+  const { t } = useLearn();
+  if (topics.length === 0) return null;
+  return (
+    <div className="lp-topics" role="group" aria-label={t(PB.topics)}>
+      {topics.map(([name, n]) => {
+        const on = topic !== null && sameTopic(name, topic);
+        return (
+          <button key={name} type="button" className="lp-chip" aria-pressed={on} onClick={() => choose(on ? null : name)}>
+            {name}
+            <span className="lp-chip-n">{n}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+});
+
 /** Names after the first `n` as "+N more", the rest in its title. */
 function Names({ names, lead = "" }: { readonly names: readonly string[]; readonly lead?: string }) {
   if (names.length === 0) return null;
@@ -382,12 +410,17 @@ function Bank({
     if (search !== window.location.search) window.history.replaceState(window.history.state, "", `${window.location.pathname}${search}`);
   };
 
-  const topics = [...new Set(all.flatMap((p) => p.tags))].sort((a, b) => a.localeCompare(b));
-  const patterns = [...new Set(all.flatMap((p) => p.patterns))].sort((a, b) => a.localeCompare(b));
-  const companies = [...new Map(all.flatMap((p) => p.companies).map((c) => [c.slug, c.name])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
-  const shown = filterProblems(all, { text, level, status, topic, pattern, company });
+  // What the filters offer is read from the whole bank (thousands of problems and topics) once a list, not on each key.
+  const topics = useMemo(() => topicsOf(all), [all]);
+  const patterns = useMemo(() => [...new Set(all.flatMap((p) => p.patterns))].sort(byName), [all]);
+  const companies = useMemo(() => [...new Map(all.flatMap((p) => p.companies).map((c) => [c.slug, c.name])).entries()].sort((a, b) => byName(a[1], b[1])), [all]);
+  const shown = useMemo(() => filterProblems(all, { text, level, status, topic, pattern, company }), [all, text, level, status, topic, pattern, company]);
   const filtered = text.trim() !== "" || level !== "all" || status !== "all" || topic !== null || pattern !== "" || company !== "";
   const unsolved = all.filter((p) => p.status !== "solved");
+  // The chips are drawn again only when the topic changes: the newest `update`, behind a callback that stays the same.
+  const change = useRef(update);
+  change.current = update;
+  const chooseTopic = useCallback((next: string | null) => change.current({ topic: next }), []);
   const clear = () => {
     setText("");
     setStatus("all");
@@ -395,12 +428,13 @@ function Bank({
   };
 
   // What the view lists, a page at a time: rows, or sections.
-  const grouped = view === "company" || view === "pattern" ? groupProblems(shown, view) : null;
-  const rows = view === "asked" ? mostAsked(shown) : shown;
+  const grouped = useMemo(() => (view === "company" || view === "pattern" ? groupProblems(shown, view) : null), [shown, view]);
+  const rows = useMemo(() => (view === "asked" ? mostAsked(shown) : shown), [shown, view]);
   const total = grouped === null ? rows.length : grouped.groups.length;
   const pages = Math.max(1, Math.ceil(total / size));
   const at = Math.min(page, pages - 1);
-  const slice = <T,>(list: readonly T[]) => list.slice(at * size, at * size + size);
+  const listed = useMemo(() => rows.slice(at * size, at * size + size), [rows, at, size]);
+  const groups = useMemo(() => grouped?.groups.slice(at * size, at * size + size) ?? [], [grouped, at, size]);
 
   const panelOn = !sql && screenOn(config, "companies");
   return (
@@ -437,20 +471,26 @@ function Bank({
             {t(PB.sheets)}
           </h2>
           <ul className="lp-sheets">
-            {tracks.map((x) => (
-              <li key={x.slug}>
-                <ScreenLink to={`sheet/${encodeURIComponent(x.slug)}`} className="ln-card lp-sheet">
-                  <span className="lp-sheet-ic" aria-hidden="true">
-                    <ListChecks />
-                  </span>
-                  <b lang={langOf(x.textLanguage)}>{x.title}</b>
-                  <span className="lp-num ln-faint">
-                    {x.done} / {x.items}
-                  </span>
-                  <Meter label={fill(t(PB.sheetProgress), { title: x.title, done: x.done, items: x.items })} value={x.done} max={Math.max(1, x.items)} size="thin" />
-                </ScreenLink>
-              </li>
-            ))}
+            {tracks.map((x) => {
+              const { done, total } = progressOf(x);
+              return (
+                <li key={x.slug}>
+                  <ScreenLink to={`sheet/${encodeURIComponent(x.slug)}`} className="ln-card lp-sheet">
+                    <span className="lp-sheet-ic" aria-hidden="true">
+                      <ListChecks />
+                    </span>
+                    <b lang={langOf(x.textLanguage)}>{x.title}</b>
+                    {/* As its own page counts it; a sheet of quizzes alone has nothing to count. */}
+                    {total === 0 ? null : (
+                      <>
+                        <span className="lp-num ln-faint">{`${done} / ${total}`}</span>
+                        <Meter label={fill(t(PB.sheetProgress), { title: x.title, done, items: total })} value={done} max={total} size="thin" />
+                      </>
+                    )}
+                  </ScreenLink>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
@@ -567,16 +607,7 @@ function Bank({
                   </label>
                 )}
               </div>
-              {topics.length === 0 ? null : (
-                <div className="lp-topics" role="group" aria-label={t(PB.topics)}>
-                  {topics.map((name) => (
-                    <button key={name} type="button" className="lp-chip" aria-pressed={topic !== null && sameTopic(name, topic)} onClick={() => update({ topic: topic !== null && sameTopic(name, topic) ? null : name })}>
-                      {name}
-                      <span className="lp-chip-n">{all.filter((p) => p.tags.includes(name)).length}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
+              <TopicChips topics={topics} topic={topic} choose={chooseTopic} />
               <div className="lp-count">
                 <p className="ln-faint" role="status">
                   {fill(t(PB.count), { shown: shown.length, n: all.length })}
@@ -590,11 +621,11 @@ function Bank({
               {shown.length === 0 ? (
                 <p className="lp-none">{t(PB.noMatch)}</p>
               ) : grouped !== null ? (
-                <Groups groups={slice(grouped.groups)} without={grouped.without} by={view as "company" | "pattern"} listIn={listIn} levels={levels} first={at === 0} />
+                <Groups groups={groups} without={grouped.without} by={view as "company" | "pattern"} listIn={listIn} levels={levels} first={at === 0} />
               ) : rows.length === 0 ? (
                 <p className="lp-none">{PV.noCompanyReports}</p>
               ) : (
-                <ProblemTable problems={slice(rows)} listIn={listIn} levels={levels} asked={view === "asked"} labelledBy={`${id}-bank`} />
+                <ProblemTable problems={listed} listIn={listIn} levels={levels} asked={view === "asked"} labelledBy={`${id}-bank`} />
               )}
               {total > PAGE_SIZES[0] ? <Pager at={at} pages={pages} size={size} setAt={setPage} setSize={(n) => (setSize(n), setPage(0))} /> : null}
               {signedIn && unsolved.length === 0 ? <p className="ln-notice ln-notice-ok">{t(PB.allSolved)}</p> : null}
@@ -661,7 +692,7 @@ function ProgressCard({ levels }: { readonly levels: LevelNames }) {
   );
 }
 
-function ProblemTable({
+const ProblemTable = memo(function ProblemTable({
   problems,
   listIn,
   levels,
@@ -760,7 +791,7 @@ function ProblemTable({
       </table>
     </div>
   );
-}
+});
 
 /** The learner's bookmarks (the list "Bookmarks", GET /lists) and a way to add or take one away; null signed out. */
 function useBookmarks(signedIn: boolean): { has: (slug: string) => boolean; toggle: (slug: string) => void } | null {
@@ -810,23 +841,48 @@ function Groups({
   readonly levels: LevelNames;
   readonly first: boolean;
 }) {
+  // A closed section's rows (hundreds a pattern) are drawn after the page, one section at a time while the browser is
+  // idle, so choosing the view or typing in the search never waits for them; they are drawn all the same, so that the
+  // browser's find in page opens the section it finds a problem in.
+  const [drawn, setDrawn] = useState<{ readonly of: readonly ProblemGroup[]; readonly n: number }>({ of: groups, n: 0 });
+  const n = drawn.of === groups ? drawn.n : 0;
+  useEffect(() => (n >= groups.length ? undefined : whenIdle(() => startTransition(() => setDrawn({ of: groups, n: n + 1 })))), [n, groups]);
   if (groups.length === 0) return <p className="lp-none">{by === "company" ? PV.noCompanyReports : PV.noPatterns}</p>;
   return (
     <div className="lp-groups">
       {groups.map((g, i) => (
-        <details key={g.key} className="lp-group" open={first && i === 0}>
-          <summary>
-            <span className="lp-group-name">
-              {by === "company" ? <Building2 aria-hidden="true" /> : <ListChecks aria-hidden="true" />}
-              <b>{g.name}</b>
-            </span>
-            <span className="ln-faint lp-num">{fill(PV.groupLine, { n: g.problems.length, done: g.problems.filter((p) => p.status === "solved").length })}</span>
-          </summary>
-          <ProblemTable problems={g.problems} listIn={listIn} levels={levels} asked={false} />
-        </details>
+        <Group key={g.key} group={g} by={by} start={first && i === 0} draw={i < n} listIn={listIn} levels={levels} />
       ))}
       {without === 0 ? null : <p className="ln-faint lp-without">{fill(by === "company" ? PV.withoutCompany : PV.withoutPattern, { n: without })}</p>}
     </div>
+  );
+}
+
+/** Run once the browser has nothing better to do (soon, where it cannot say); the way to call it off. */
+function whenIdle(run: () => void): () => void {
+  if (typeof window.requestIdleCallback !== "function") {
+    const timer = setTimeout(run, 0);
+    return () => clearTimeout(timer);
+  }
+  const id = window.requestIdleCallback(run, { timeout: 500 });
+  return () => window.cancelIdleCallback(id);
+}
+
+/** One section; `draw`: its rows, though it is closed. */
+function Group({ group: g, by, start, draw, listIn, levels }: { readonly group: ProblemGroup; readonly by: "company" | "pattern"; readonly start: boolean; readonly draw: boolean; readonly listIn: TextLang; readonly levels: LevelNames }) {
+  const [open, setOpen] = useState(start);
+  return (
+    <details className="lp-group" open={start} onToggle={(event) => setOpen(event.currentTarget.open)}>
+      {/* Pressed: its rows are here before it opens. */}
+      <summary onClick={() => setOpen(true)}>
+        <span className="lp-group-name">
+          {by === "company" ? <Building2 aria-hidden="true" /> : <ListChecks aria-hidden="true" />}
+          <b>{g.name}</b>
+        </span>
+        <span className="ln-faint lp-num">{fill(PV.groupLine, { n: g.problems.length, done: g.problems.filter((p) => p.status === "solved").length })}</span>
+      </summary>
+      {open || draw ? <ProblemTable problems={g.problems} listIn={listIn} levels={levels} asked={false} /> : null}
+    </details>
   );
 }
 

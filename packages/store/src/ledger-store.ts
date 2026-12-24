@@ -868,7 +868,8 @@ export class LedgerStore {
     );
   }
 
-  async listAudit(scope: Scope, limit = 100): Promise<readonly AuditRecord[]> {
+  /** `target`: only what was done to it, the newest first (audit_log_target_idx). */
+  async listAudit(scope: Scope, limit = 100, target: string | null = null): Promise<readonly AuditRecord[]> {
     return this.#scoped(scope, async (tx) => {
       const rows = await tx.query<{
         at: string | Date;
@@ -879,8 +880,8 @@ export class LedgerStore {
         detail: Record<string, unknown>;
       }>(
         `SELECT at, actor_kind, actor_id, action, target, detail
-           FROM audit_log WHERE org_id = $1 ORDER BY at DESC, id DESC LIMIT $2`,
-        [scope.orgId, limit],
+           FROM audit_log WHERE org_id = $1 ${target === null ? "" : "AND target = $3 "}ORDER BY at DESC, id DESC LIMIT $2`,
+        target === null ? [scope.orgId, limit] : [scope.orgId, limit, target],
       );
       return rows.map((row) => ({
         at: new Date(row.at).toISOString(),

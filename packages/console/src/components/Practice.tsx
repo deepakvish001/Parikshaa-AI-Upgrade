@@ -1,6 +1,6 @@
 import { Fragment, lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpen, ExternalLink, EyeOff, Eye, MessageSquare, Trophy, Users } from "lucide-react";
+import { BookOpen, ExternalLink, Trophy, Users } from "lucide-react";
 import {
   ConsoleError,
   type ConsoleClient,
@@ -10,6 +10,7 @@ import {
   type PracticeSiteSettings,
   type PracticeSimilarity,
 } from "../api.ts";
+import { moreEdges } from "@parikshaa/brand/edges";
 import { DifficultyBadge, KIND_NAME } from "./Bank.tsx";
 import { EmptyState, SkeletonRows } from "./kit.tsx";
 import { Gate, NEEDS, showingNote, TwoStepBanner, type Allowed, type ContentCan } from "./content-kit.tsx";
@@ -17,7 +18,8 @@ import { CoinStore, Companies, Experiences, StarterPacks, Stories } from "./Comm
 import { Lessons, PlusAdmin, ProblemOfTheDay, Tracks, TutorEvals } from "./PrepAdmin.tsx";
 // Learn's button, card and eyebrow, in this lazy chunk only (TUF-PARITY-PLAN §3 Step 2).
 import "./learn-kit.css";
-import { CONTENT_TABS, groupTabs, LEARN_GROUPS, tabAllowed, tabShown, type LearnGroup, type PracticeTab, type PracticeTabCan, type PracticeTabShown } from "../learn-nav.ts";
+import { LanePage, type DeskCan } from "./lane-tabs.tsx";
+import { CONTENT_TABS, groupTabs, isLaneTab, LANE_TABS, LEARN_GROUPS, tabAllowed, tabShown, type LearnGroup, type LaneTab, type PracticeTab, type PracticeTabCan, type PracticeTabShown } from "../learn-nav.ts";
 import type { ContentRef } from "./Content.tsx";
 
 // Coupons and sales are a manager's, and seldom opened: a chunk of their own.
@@ -62,7 +64,7 @@ type Tab = PracticeTab;
 
 export interface PracticeCan {
   readonly manage: boolean;
-  /** Change the site's other pages: companies, experiences, stories, the discussion (`exam:write`). Contests are Learn content's (P06). */
+  /** Change the site's other pages: companies, experiences, stories (`exam:write`). Contests are Learn content's (P06). */
   readonly write: boolean;
   /** Read the site's other pages (`exam:read`): a content role has Learn content only (F4 §3.8). */
   readonly read: boolean;
@@ -73,13 +75,15 @@ export interface PracticeCan {
   readonly bank: boolean;
   /** Learn content: problems, tracks, lessons, uploads and the problem of the day (P06). */
   readonly content: ContentCan;
+  /** The service desk's steps: moderation, rewards, support. Absent: none is given. */
+  readonly desk?: DeskCan;
 }
 
 const failure = (error: unknown, fallback: string) =>
   error instanceof ConsoleError ? (error.detail ?? (error.problems[0]?.message ?? fallback)) : fallback;
 
 // Every page in one strip, where no group is chosen (the panel on its own, in tests and the gallery).
-const ALL: readonly Tab[] = ["site", "learn", "announcements", "analytics", "problems", "tracks", "lessons", "upload", "potd", "items", "catalog", "pictures", "solutions", "plus", "evals", "sales", "campus", "companies", "experiences", "stories", "store", "contests", "learners", "discussion"];
+const ALL: readonly Tab[] = ["site", "learn", "announcements", "analytics", "problems", "tracks", "lessons", "upload", "potd", "items", "catalog", "pictures", "solutions", "plus", "evals", "sales", "campus", "companies", "experiences", "stories", "store", "contests", "learners", ...(Object.keys(LANE_TABS) as LaneTab[])];
 
 /** Where the content manager's tab is: its list, an item, or an item's editor (`item` null: a new one). */
 type ContentAt = null | { readonly view: "item"; readonly item: ContentRef } | { readonly view: "edit"; readonly item: ContentRef | null };
@@ -93,11 +97,14 @@ export function PracticePanel({
   client,
   can,
   group,
+  at,
   onProctoredContests,
 }: {
   client: ConsoleClient;
   can: PracticeCan;
   group?: LearnGroup;
+  /** The tab to open on, when this person may see it. */
+  at?: Tab;
   onProctoredContests?: () => void;
 }) {
   const allowed: PracticeTabCan = {
@@ -106,6 +113,9 @@ export function PracticePanel({
     manage: can.manage,
     learners: can.readLearners,
     review: (can.content.review ?? "no") !== "no",
+    moderate: (can.desk?.moderate ?? "no") !== "no",
+    fulfil: (can.desk?.fulfil ?? "no") !== "no",
+    support: (can.desk?.support ?? "no") !== "no",
   };
   // Peer solutions show to their moderators while Learn's settings let learners list them. Those settings are read with
   // the site's other pages (`exam:read`); a moderator without them sees the tab, and the page says when listing is off
@@ -120,12 +130,12 @@ export function PracticePanel({
     group === undefined
       ? ALL.filter((name) => tabAllowed(name, allowed) && tabShown(name, shown)).map((name): readonly [Tab, string] => [name, LABEL.get(name)!])
       : groupTabs(group, allowed, shown);
-  const [tab, setTab] = useState<Tab>(tabs[0]?.[0] ?? "site");
+  const [tab, setTab] = useState<Tab>((tabs.find(([name]) => name === at) ?? tabs[0])?.[0] ?? "site");
   const [content, setContent] = useState<ContentAt>(null);
   return (
     <>
       {group !== undefined && tabs.length < 2 ? null : (
-        <div className="tabs" role="tablist" aria-label={group === undefined ? "Practice" : (LEARN_GROUPS.find((g) => g.id === group)?.label ?? "Practice")}>
+        <div ref={moreEdges} className="tabs" role="tablist" aria-label={group === undefined ? "Practice" : (LEARN_GROUPS.find((g) => g.id === group)?.label ?? "Practice")}>
           {tabs.map(([name, label]) => (
             <button key={name} type="button" role="tab" aria-selected={tab === name} className={tab === name ? "tab on" : "tab"} onClick={() => setTab(name)}>
               {label}
@@ -220,8 +230,8 @@ export function PracticePanel({
       {tab === "stories" ? <Stories client={client} canWrite={can.write} /> : null}
       {tab === "store" ? <CoinStore client={client} canManage={can.manage} /> : null}
       {tab === "contests" ? <Contests client={client} can={can.content} {...(onProctoredContests === undefined ? {} : { onProctoredContests })} /> : null}
-      {tab === "learners" ? <Learners client={client} /> : null}
-      {tab === "discussion" ? <Discussion client={client} canWrite={can.write} /> : null}
+      {tab === "learners" ? <Learners client={client} can={can} /> : null}
+      {isLaneTab(tab) ? <LanePage tab={tab} client={client} can={can} /> : null}
     </>
   );
 }
@@ -967,9 +977,18 @@ function ContestForm({
 
 // --- learners ----------------------------------------------------------------------------
 
-function Learners({ client }: { client: ConsoleClient }) {
+const LearnerEngagement = lazy(() => import("./BadgesAdmin.tsx").then((m) => ({ default: m.LearnerEngagement })));
+
+function Learners({ client, can }: { client: ConsoleClient; can: PracticeCan }) {
+  const [open, setOpen] = useState<{ readonly id: string; readonly name: string; readonly email: string } | null>(null);
   const learners = useQuery({ queryKey: ["practice", "learners"], queryFn: () => client.practiceLearners() });
   const list = learners.data ?? [];
+  if (open !== null)
+    return (
+      <Suspense fallback={<p className="notice">Loading…</p>}>
+        <LearnerEngagement client={client} can={can} who={open} onBack={() => setOpen(null)} />
+      </Suspense>
+    );
   return (
     <section className="card" aria-label="Learners">
       <div className="bar">
@@ -996,6 +1015,7 @@ function Learners({ client }: { client: ConsoleClient }) {
                 Submissions
               </th>
               <th scope="col">Last active</th>
+              {can.manage ? <th scope="col">Streak and badges</th> : null}
             </tr>
           </thead>
           <tbody>
@@ -1007,95 +1027,17 @@ function Learners({ client }: { client: ConsoleClient }) {
                 <td className="num">{l.solved}</td>
                 <td className="num">{l.submissions}</td>
                 <td>{l.lastActiveAt === null ? "—" : when(l.lastActiveAt)}</td>
+                {can.manage ? (
+                  <td>
+                    <button type="button" className="secondary" aria-label={`Open ${l.name}'s streak and badges, ${l.email}`} onClick={() => setOpen({ id: l.id, name: l.name, email: l.email })}>
+                      Open
+                    </button>
+                  </td>
+                ) : null}
               </tr>
             ))}
           </tbody>
         </table>
-      )}
-    </section>
-  );
-}
-
-// --- discussion ------------------------------------------------------------------------------
-
-function Discussion({ client, canWrite }: { client: ConsoleClient; canWrite: boolean }) {
-  const queryClient = useQueryClient();
-  const comments = useQuery({ queryKey: ["practice", "comments"], queryFn: () => client.practiceComments() });
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["practice", "comments"] });
-  const hide = useMutation({ mutationFn: ({ id, hidden }: { id: string; hidden: boolean }) => client.hideComment(id, hidden), onSuccess: refresh });
-  const [replyTo, setReplyTo] = useState<string | null>(null);
-  const [text, setText] = useState("");
-  const reply = useMutation({
-    mutationFn: (problemSlug: string) => client.replyInPractice(problemSlug, text),
-    onSuccess: async () => {
-      setText("");
-      setReplyTo(null);
-      await refresh();
-    },
-  });
-  const list = comments.data ?? [];
-  return (
-    <section className="card" aria-label="Discussion">
-      <div className="bar">
-        <strong>Discussion</strong>
-      </div>
-      <p className="notice">
-        Every comment on every problem, newest first. Hide one that gives an answer away or does not belong; it is kept, and can be shown again. A reply from staff
-        is marked as such.
-      </p>
-      {comments.isPending ? (
-        <SkeletonRows rows={3} columns={2} label="Loading comments…" />
-      ) : list.length === 0 ? (
-        <EmptyState icon={MessageSquare} compact>
-          Learners' comments on problems appear here, newest first.
-        </EmptyState>
-      ) : (
-        <ul className="comment-list">
-          {list.map((c) => (
-            <li key={c.id} className={c.hidden ? "hidden-comment" : undefined}>
-              <p className="comment-head">
-                <strong>{c.authorName}</strong>
-                {c.fromStaff ? <span className="pill brand">Staff</span> : null}
-                {c.hidden ? <span className="pill warn">Hidden</span> : null}
-                <span className="notice small">
-                  on {c.problemTitle} · {when(c.createdAt)}
-                </span>
-              </p>
-              <p className="comment-body">{c.body}</p>
-              {canWrite ? (
-                <div className="row">
-                  <button type="button" className="secondary" onClick={() => hide.mutate({ id: c.id, hidden: !c.hidden })}>
-                    {c.hidden ? <Eye aria-hidden="true" className="inline-icon" /> : <EyeOff aria-hidden="true" className="inline-icon" />}
-                    {c.hidden ? "Show again" : "Hide"}
-                  </button>
-                  {c.fromStaff ? null : (
-                    <button type="button" className="secondary" onClick={() => setReplyTo(replyTo === c.id ? null : c.id)}>
-                      Reply
-                    </button>
-                  )}
-                </div>
-              ) : null}
-              {replyTo === c.id ? (
-                <form
-                  className="reply-form"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    reply.mutate(c.problemSlug);
-                  }}
-                >
-                  <label className="visually-hidden" htmlFor={`reply-${c.id}`}>
-                    Your reply
-                  </label>
-                  <textarea id={`reply-${c.id}`} rows={2} value={text} maxLength={4000} onChange={(e) => setText(e.target.value)} />
-                  {reply.isError ? <p className="error">{failure(reply.error, "Not posted.")}</p> : null}
-                  <button type="submit" disabled={text.trim() === "" || reply.isPending}>
-                    Post reply
-                  </button>
-                </form>
-              ) : null}
-            </li>
-          ))}
-        </ul>
       )}
     </section>
   );

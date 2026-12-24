@@ -85,8 +85,10 @@ export const SIGNAL_ICON: Readonly<Record<SignalKey, ReactNode>> = {
 
 /** A contest page's frame: the top bar (home, Contests, theme, who is signed in) and the page below it. */
 export function Frame({ children, wide = false }: { readonly children: ReactNode; readonly wide?: boolean }) {
-  const { href, follow, theme, setTheme, signedIn, signOut } = useContest();
+  const { href, follow, theme, setTheme, signedIn, signOut, embedded } = useContest();
   const { me } = useMe();
+  // Learn's shell has the bars, the page's landmark and its width.
+  if (embedded) return <>{children}</>;
   return (
     <div className="ct-app">
       <a className="ct-skip" href="#ct-main">

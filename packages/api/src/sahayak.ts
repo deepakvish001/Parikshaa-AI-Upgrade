@@ -12,7 +12,9 @@ import type { PrepPlus } from "./prep-plus.js";
  * learner's code, and answers to doubts about a problem or a lesson.
  *
  * What it is never given: a hidden test (the same problem may be set in an
- * exam), or a problem while a contest that includes it is running. A hint
+ * exam), or a problem while a contest that includes it is running. While the
+ * learner's own timed set runs the model answers nothing, and the author's
+ * hint is not given on a problem of its paper. A hint
  * ladder goes one rung at a time; the whole solution is on the last rung, and
  * only after three wrong submissions. Where the problem's author wrote a
  * first hint, rung 1 is that hint: no model, no credits. The learner's code is text to read,
@@ -200,6 +202,7 @@ export class Sahayak {
   readonly #plus: PrepPlus;
   readonly #now: () => number;
   readonly #lessonOpen: (site: PracticeSite, learner: Learner, slug: string) => Promise<boolean>;
+  readonly #runningPaper: (site: PracticeSite, learner: Learner) => Promise<ReadonlySet<string> | null>;
   /** The AI is coming soon (TUTOR_COMING_SOON): every ask that would call the model is refused. */
   readonly soon: boolean;
 
@@ -212,6 +215,8 @@ export class Sahayak {
     now?: () => number;
     /** Whether a lesson is open to the learner: one that needs Plus is not read to the tutor for them. */
     lessonOpen?: (site: PracticeSite, learner: Learner, slug: string) => Promise<boolean>;
+    /** The problems on the learner's timed set running now, or null when none is. */
+    runningPaper?: (site: PracticeSite, learner: Learner) => Promise<ReadonlySet<string> | null>;
     /** The AI is coming soon; TUTOR_COMING_SOON when absent. False only for a server that opens it on purpose, and for tests of the AI itself. */
     soon?: boolean;
   }) {
@@ -223,6 +228,7 @@ export class Sahayak {
     this.#plus = options.plus;
     this.#now = options.now ?? (() => Date.now());
     this.#lessonOpen = options.lessonOpen ?? (async () => true);
+    this.#runningPaper = options.runningPaper ?? (async () => null);
   }
 
   async #lesson(site: PracticeSite, learner: Learner, slug: string) {
@@ -235,6 +241,12 @@ export class Sahayak {
   /** Refuses an ask that would call the model while the AI is coming soon: before anything is read, spent or sent. */
   #notSoon(): void {
     if (this.soon) throw new PracticeError("coming_soon", COMING_SOON_MESSAGE);
+  }
+
+  /** Refuses help while the learner's timed set runs: any, or (`problemId`) only on a problem of its paper. */
+  async #notInSet(site: PracticeSite, learner: Learner, problemId?: string): Promise<void> {
+    const paper = await this.#runningPaper(site, learner);
+    if (paper !== null && (problemId === undefined || paper.has(problemId))) throw new PracticeError("in_timed_set", "Sahayak is closed while your timed set runs. Hand it in first, or wait for its time to end.");
   }
 
   async #open(site: PracticeSite): Promise<Anthropic> {
@@ -307,6 +319,7 @@ export class Sahayak {
     shape?: Shape<unknown>,
   ): Promise<TutorAnswer> {
     const client = await this.#open(site);
+    await this.#notInSet(site, learner);
     const key = `tutor:${entry.mode}:${crypto.randomUUID()}`;
     await this.#plus.spend(site, learner, cost, key);
     let answer: string;
@@ -377,6 +390,7 @@ export class Sahayak {
     if (nextHint.level === 1 && authored(problem)) {
       // The author's own first hint: given as written (in the reading language asked for, where it has one), without
       // the model or credits.
+      await this.#notInSet(site, learner, problem.id);
       if (!(await this.#plus.settings(site.orgId)).tutorEnabled) throw new PracticeError("unavailable", "The tutor is not available on this site");
       const own = problem.hint.trim();
       const read = input.textLang === undefined ? own : localizeProblem(problem, input.textLang).value.hint.trim();

@@ -206,10 +206,10 @@ describe("content in another language", () => {
         [plain.id, { textLanguage: "en", titles: {} }],
       ]),
     );
-    const stamp = await store.lessonTitleStamp(visitor);
-    expect(await store.lessonTitleStamp(visitor)).toBe(stamp);
+    const stamp = await store.publishedStamp(visitor);
+    expect(await store.publishedStamp(visitor)).toBe(stamp);
     expect(await store.setLessonTranslations(A, plain.id, await seenOf(plain.id), { "hi-Latn": { title: "Saada", body: "# Saada" } })).toBe(true);
-    expect(await store.lessonTitleStamp(visitor)).not.toBe(stamp);
+    expect(await store.publishedStamp(visitor)).not.toBe(stamp);
     expect((await store.lessonTitles(visitor)).get(plain.id)).toEqual({ textLanguage: "en", titles: { "hi-Latn": "Saada" } });
   });
 
@@ -354,7 +354,10 @@ describe("coins", () => {
     await store.award(A, asha.id, { rule: "checkin", amount: 1, key: "checkin:2026-10-01" });
     const scope = practiceLearner(A, asha.id);
     expect((await store.coins(scope)).balance).toBe(11);
-    expect(await store.earnedSince(A, asha.id, new Date(0), ["checkin"])).toBe(10);
+    // Under a day's cap of 15, visits apart: what is left of it, once per key, and then nothing.
+    const capped = (key: string) => store.awardCapped(A, asha.id, { rule: "lesson", amount: 9, key }, new Date(), { since: new Date(0), max: 15, except: ["checkin"] });
+    expect([await capped("lesson:1"), await capped("lesson:1"), await capped("lesson:2")]).toEqual([5, 0, 0]);
+    expect((await store.coins(scope)).balance).toBe(16);
     await expect(
       sql.transaction((tx) => tx.query(`INSERT INTO prep_coins (org_id, id, learner_id, rule, amount, key) VALUES ($1, 'x', $2, 'solve', 999, 'free')`, [A, asha.id]), {
         "parikshaa.org_id": A,
@@ -363,7 +366,7 @@ describe("coins", () => {
         "parikshaa.learner_id": asha.id,
       }),
     ).rejects.toThrow();
-    expect((await store.coinLeaders(A))[0]).toMatchObject({ name: "asha", coins: 11 });
+    expect((await store.coinLeaders(A))[0]).toMatchObject({ name: "asha", coins: 16 });
   });
 });
 

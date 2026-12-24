@@ -188,7 +188,7 @@ describe("Learn v2's shell", () => {
     at(`/practice/${SITE}/contests/weekly-12`);
     renderLearn();
     expect(screen.getByRole("heading", { level: 1, name: en(T.notHereTitle) })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: en(T.openOld) })).toHaveAttribute("href", `/practice/${SITE}/contests/weekly-12?learn_v2=0`);
+    expect(screen.getByRole("link", { name: en(T.openOld) })).toHaveAttribute("href", `/practice/${SITE}/contests/weekly-12`);
   });
 
   it("narrows the side bar at 1180 px and below; every link keeps its name, shown as a tooltip", () => {
@@ -343,7 +343,7 @@ describe("Learn v2's shell", () => {
     button.focus();
     await userEvent.keyboard("{ArrowDown}");
     const items = menuItems();
-    expect(items.map((i) => i.textContent)).toEqual([en(T.toLight), en(T.oldSite), en(D.signOut)]);
+    expect(items.map((i) => i.textContent)).toEqual([en(T.toLight), "Account", "Help", en(T.oldSite), en(D.signOut)]);
     expect(items[0]).toHaveFocus();
     await userEvent.keyboard("{ArrowUp}");
     expect(items.at(-1)).toHaveFocus();
@@ -373,6 +373,38 @@ describe("Learn v2's shell", () => {
 
     renderLearn();
     expect(document.documentElement).toHaveAttribute("data-theme", "light");
+  });
+
+  it("brings the item on show into the side bar's list by moving that list alone, and marks the edges that hide more", async () => {
+    const box = (top: number, bottom: number) => ({ top, bottom, left: 0, right: 200, width: 200, height: bottom - top, x: 0, y: top, toJSON: () => ({}) });
+    // A list 400 px high over 1,000 px of items; the one on show is at 600.
+    const rects = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const nav = this.closest(".ln-side-nav");
+      return this === nav || nav === null ? box(100, 500) : box(700 - nav.scrollTop, 734 - nav.scrollTop);
+    });
+    const sizes = [vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(1000), vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(400)];
+    const into = vi.fn();
+    Element.prototype.scrollIntoView = into;
+    at("/practice/demo/lists");
+    renderLearn();
+    const list = document.querySelector<HTMLElement>(".ln-side-nav")!;
+    expect(list.scrollTop).toBe(274);
+    fireEvent.scroll(list);
+    expect(list).toHaveAttribute("data-more", "start end");
+    list.scrollTop = 600;
+    fireEvent.scroll(list);
+    expect(list).toHaveAttribute("data-more", "start");
+    list.scrollTop = 0;
+    fireEvent.scroll(list);
+    expect(list).toHaveAttribute("data-more", "end");
+    // The page neither moved nor lost the focus to the bar.
+    expect(into).not.toHaveBeenCalled();
+    expect(list.contains(document.activeElement)).toBe(false);
+    sizes[0]!.mockReturnValue(400);
+    fireEvent.scroll(list);
+    expect(list).toHaveAttribute("data-more", "");
+    expect(list.style.maskImage).toBe("");
+    for (const spy of [rects, ...sizes]) spy.mockRestore();
   });
 
   it("opens Sahayak beside the page, by its buttons and by Ctrl+J", async () => {

@@ -62,6 +62,16 @@ if setup badhops DOMAIN=exam.college.in TRUST_PROXY_HOPS='2; rm -rf /'; then fai
   check "a hop count that is not 1 to 9 is refused" 'grep -q "TRUST_PROXY_HOPS should be how many proxies" "$work/badhops.log"'
 fi
 
+# --- the site at the address itself, and a copy kept out of search engines ------
+check "one machine: neither is set unless asked for" '[[ -z "$(get one ROOT_SITE)" && -z "$(get one ROBOTS)" ]]'
+setup split DOMAIN=api.staging.example.in ROOT_SITE=demo ROBOTS=noindex
+setup split DOMAIN=api.staging.example.in
+check "outside pages: set once, kept on the next run (a deploy)" '[[ "$(get split ROOT_SITE)" == demo && "$(get split ROBOTS)" == noindex ]]'
+check "outside pages: the API's container is given both" 'grep -q "ROOT_SITE: \${ROOT_SITE:-}" "$REPO/docker-compose.yml" && grep -q "ROBOTS: \${ROBOTS:-}" "$REPO/docker-compose.yml"'
+if setup badrobots DOMAIN=exam.college.in ROBOTS=nofollow; then fail "ROBOTS other than noindex is refused"; else
+  check "ROBOTS other than noindex is refused" 'grep -q "ROBOTS is noindex or empty" "$work/badrobots.log"'
+fi
+
 # --- the commit: what the deploy says, else the checkout's; never kept -------
 sha=0123456789abcdef0123456789abcdef01234567
 setup split DOMAIN=api.staging.example.in GIT_SHA="$sha"

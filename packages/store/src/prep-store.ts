@@ -1,7 +1,7 @@
 import type { OrgId, TextLanguage } from "@parikshaa/core";
 import { z } from "zod";
 import { moveTimeout } from "./inline-tests.js";
-import { hasSeoColumn, practiceStaff, readSeo, readTextTitles, readTitleStamp, type PageSeo, type PracticeScope, type TextTitles } from "./practice-store.js";
+import { hasSeoColumn, practiceStaff, readSeo, readTextTitles, type PageSeo, type PracticeScope, type TextTitles } from "./practice-store.js";
 import type { SqlExecutor, TransactionSettings } from "./sql.js";
 import { readTranslations, storedTranslations, translationsOf, type Translations } from "./translations.js";
 
@@ -90,6 +90,8 @@ export interface Lesson {
   readonly seo?: PageSeo | null;
 }
 export type LessonDraft = Omit<Lesson, "id" | "updatedAt" | "seo">;
+/** A lesson as a list, a track or a plan shows it, without its body (lessonBriefs). */
+export type LessonBrief = Pick<Lesson, "id" | "slug" | "title" | "estMinutes" | "published">;
 
 export interface TrackItem {
   readonly id: string;
@@ -185,7 +187,10 @@ export interface CoinEntry {
 export type PlanLevel = "beginner" | "intermediate" | "advanced";
 export interface Plan {
   readonly id: string;
-  readonly trackId: string;
+  /** "sprints": made by the planner (learn-planner-store.ts, migration 0103), from several subjects, so with no track. */
+  readonly mode: "track" | "sprints";
+  readonly name: string;
+  readonly trackId: string | null;
   readonly level: PlanLevel;
   readonly deadline: string;
   readonly dailyMinutes: number;
@@ -197,7 +202,7 @@ export interface Plan {
   readonly role: string | null;
   readonly createdAt: string;
 }
-export type PlanDraft = Omit<Plan, "id" | "createdAt" | "role"> & { readonly role?: string | null };
+export type PlanDraft = Omit<Plan, "id" | "createdAt" | "role" | "mode" | "name"> & { readonly role?: string | null };
 /** What a learner may change in a plan already running. */
 export type PlanSettings = Pick<Plan, "deadline" | "dailyMinutes" | "weekendMinutes" | "offDays">;
 
@@ -214,8 +219,10 @@ export interface Task {
   readonly estMinutes: number;
   readonly doneAt: string | null;
   readonly rescheduledFrom: string | null;
+  /** A question with one answer (the planner's plans say so, migration 0103): never named a problem. */
+  readonly quiz: boolean;
 }
-export type TaskDraft = Omit<Task, "id" | "doneAt" | "rescheduledFrom">;
+export type TaskDraft = Omit<Task, "id" | "doneAt" | "rescheduledFrom" | "quiz">;
 
 interface LessonRow {
   id: string;
@@ -250,9 +257,10 @@ interface TaskRow {
   est_minutes: number;
   done_at: string | Date | null;
   rescheduled_from: string | null;
+  quiz: boolean;
 }
 const TASK_COLUMNS = `id, to_char(day, 'YYYY-MM-DD') AS day, sprint, position, kind, item_id, title, est_minutes, done_at,
-  to_char(rescheduled_from, 'YYYY-MM-DD') AS rescheduled_from`;
+  to_char(rescheduled_from, 'YYYY-MM-DD') AS rescheduled_from, quiz`;
 const toTask = (r: TaskRow): Task => ({
   id: r.id,
   day: r.day,
@@ -264,6 +272,7 @@ const toTask = (r: TaskRow): Task => ({
   estMinutes: Number(r.est_minutes),
   doneAt: r.done_at === null ? null : iso(r.done_at),
   rescheduledFrom: r.rescheduled_from,
+  quiz: r.quiz,
 });
 
 interface CardRow {
@@ -306,6 +315,44 @@ export class PrepStore {
   }
 
   /**
+   * Every lesson the scope may read, in lessons()' order, without its body: what a track, a plan, a notes list or a
+   * check of ids needs. lessons() reads every body (staging: 7.5 MB for 156 lessons, some 50 ms, on every page that
+   * shows a track, until 23 Dec 2026).
+   */
+  async lessonBriefs(scope: PracticeScope): Promise<readonly LessonBrief[]> {
+    return scoped(this.#sql, scope, async (tx) =>
+      (await tx.query<Omit<LessonRow, "body" | "video_url" | "updated_at">>(`SELECT id, slug, title, est_minutes, published FROM prep_lessons WHERE org_id = $1 ORDER BY title LIMIT 5000`, [scope.orgId])).map(
+        (r) => ({ id: r.id, slug: r.slug, title: r.title, estMinutes: Number(r.est_minutes), published: r.published }),
+      ),
+    );
+  }
+
+  /** Whether a lesson is published; null when the scope may read none with this id. */
+  async lessonPublished(scope: PracticeScope, id: string): Promise<boolean | null> {
+    return scoped(this.#sql, scope, async (tx) => (await tx.query<{ published: boolean }>(`SELECT published FROM prep_lessons WHERE org_id = $1 AND id = $2`, [scope.orgId, id]))[0]?.published ?? null);
+  }
+
+  /**
+   * Where everything a track is made of stands, for the scope: its tracks (with their modules and items), problems,
+   * lessons and lesson quizzes. One small query, so what is read of them may be kept while it stays the same
+   * (packages/api published-content.ts). Each part is the count and the exact sum of `updated_at` of the rows the scope
+   * may read, which every write moves (`readTitleStamp`): a module or an item is only ever written with its track, whose
+   * `updated_at` moves with it (saveTrack, setTrackContentPublished, content-store.ts). A quiz has no date of its own:
+   * its part is a hash of its rows.
+   */
+  async publishedStamp(scope: PracticeScope): Promise<string> {
+    const at = (table: string) => `(SELECT count(*) || ':' || coalesce(sum(extract(epoch FROM updated_at)::numeric), 0) FROM ${table} WHERE org_id = $1)`;
+    const rows = await scoped(this.#sql, scope, (tx) =>
+      tx.query<{ stamp: string }>(
+        `SELECT concat_ws('|', ${at("prep_tracks")}, ${at("practice_problems")}, ${at("prep_lessons")},
+                (SELECT count(*) || ':' || coalesce(sum(hashtextextended(lesson_id || ' ' || position || ' ' || problem_id, 0)::numeric), 0) FROM prep_lesson_quiz WHERE org_id = $1)) AS stamp`,
+        [scope.orgId],
+      ),
+    );
+    return rows[0]!.stamp;
+  }
+
+  /**
    * A lesson; with `withTranslations`, its language and its texts in other languages too (plan P09); with `withSeo`,
    * its page's search fields (`seo`: null for none, and on a database before migration 0090).
    */
@@ -326,16 +373,11 @@ export class PrepStore {
 
   /**
    * The titles (TextTitles) of every lesson the scope may read (a learner's: the published ones), by id: a track's
-   * lesson titles in another language (plan P21). Reads every row's `translations` whole, bodies and all, so a caller
-   * keeps them while `lessonTitleStamp` stays the same (packages/api content-view.ts `TitleCache`).
+   * lesson titles in another language (plan P21). A caller keeps them while `publishedStamp` stays the same
+   * (packages/api published-content.ts).
    */
   async lessonTitles(scope: PracticeScope): Promise<ReadonlyMap<string, TextTitles>> {
     return scoped(this.#sql, scope, (tx) => readTextTitles(tx, "prep_lessons", scope.orgId));
-  }
-
-  /** Where the lessons the scope may read stand (lessonTitles): it moves when any of their titles could have. */
-  async lessonTitleStamp(scope: PracticeScope): Promise<string> {
-    return scoped(this.#sql, scope, (tx) => readTitleStamp(tx, "prep_lessons", scope.orgId));
   }
 
   async saveLesson(orgId: OrgId, id: string | null, draft: LessonDraft): Promise<Lesson | null> {
@@ -566,15 +608,16 @@ export class PrepStore {
     );
   }
 
-  async setPotd(orgId: OrgId, day: string, problemId: string | null): Promise<void> {
+  /** `at`: from when the day has it (a badge counts only who solved it after; 0101). */
+  async setPotd(orgId: OrgId, day: string, problemId: string | null, at: Date = new Date()): Promise<void> {
     await scoped(this.#sql, practiceStaff(orgId), async (tx) => {
       if (problemId === null) await tx.query(`DELETE FROM prep_potd WHERE org_id = $1 AND day = $2`, [orgId, day]);
       else
-        await tx.query(`INSERT INTO prep_potd (org_id, day, problem_id) VALUES ($1, $2, $3) ON CONFLICT (org_id, day) DO UPDATE SET problem_id = $3`, [
-          orgId,
-          day,
-          problemId,
-        ]);
+        await tx.query(
+          `INSERT INTO prep_potd AS p (org_id, day, problem_id, set_at) VALUES ($1, $2, $3, $4)
+           ON CONFLICT (org_id, day) DO UPDATE SET problem_id = $3, set_at = CASE WHEN p.problem_id = $3 THEN p.set_at ELSE $4 END`,
+          [orgId, day, problemId, at],
+        );
     });
   }
 
@@ -765,7 +808,7 @@ export class PrepStore {
         `SELECT q.lesson_id, count(*)::int AS n
            FROM prep_lesson_quiz q
            JOIN practice_problems p ON p.org_id = q.org_id AND p.id = q.problem_id
-          WHERE q.org_id = $1 AND p.published AND p.question->>'kind' IN ('mcq', 'numeric')
+          WHERE q.org_id = $1 AND p.published AND p.question_kind IN ('mcq', 'numeric')
           GROUP BY q.lesson_id`,
         [scope.orgId],
       ),
@@ -877,14 +920,63 @@ export class PrepStore {
     });
   }
 
-  /** Coins earned since a moment, not counting the rules named: the daily cap's measure. */
-  async earnedSince(orgId: OrgId, learnerId: string, since: Date, except: readonly string[]): Promise<number> {
+  /**
+   * Pay a reward up to a day's cap: what was paid (0: that key was paid already, or the cap is reached). The day's sum
+   * and the payment are one step under the learner's lock, so two at once cannot both take the last of it.
+   */
+  async awardCapped(orgId: OrgId, learnerId: string, reward: { rule: string; amount: number; key: string }, at: Date, cap: { readonly since: Date; readonly max: number; readonly except: readonly string[] }): Promise<number> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
+      // Most calls are a visit paid already today: no lock for those.
+      const paid = await tx.query(`SELECT 1 FROM prep_coins WHERE org_id = $1 AND learner_id = $2 AND key = $3`, [orgId, learnerId, reward.key]);
+      if (paid.length > 0) return 0;
+      await tx.query(`SELECT 1 FROM learners WHERE org_id = $1 AND id = $2 FOR NO KEY UPDATE`, [orgId, learnerId]);
       const rows = await tx.query<{ total: string | null }>(
         `SELECT sum(amount) AS total FROM prep_coins WHERE org_id = $1 AND learner_id = $2 AND created_at >= $3 AND amount > 0 AND NOT (rule = ANY($4))`,
-        [orgId, learnerId, since, [...except]],
+        [orgId, learnerId, cap.since, [...cap.except]],
       );
-      return Number(rows[0]?.total ?? 0);
+      const amount = Math.min(reward.amount, cap.max - Number(rows[0]?.total ?? 0));
+      if (amount <= 0) return 0;
+      const made = await tx.query(
+        `INSERT INTO prep_coins (org_id, id, learner_id, rule, amount, key, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)
+         ON CONFLICT (org_id, learner_id, key) DO NOTHING RETURNING id`,
+        [orgId, this.#newId(), learnerId, reward.rule, amount, reward.key, at],
+      );
+      return made.length > 0 ? amount : 0;
+    });
+  }
+
+  /** Which of these keys were paid already. */
+  async paidKeys(orgId: OrgId, learnerId: string, keys: readonly string[]): Promise<ReadonlySet<string>> {
+    if (keys.length === 0) return new Set();
+    return scoped(this.#sql, practiceStaff(orgId), async (tx) =>
+      new Set((await tx.query<{ key: string }>(`SELECT key FROM prep_coins WHERE org_id = $1 AND learner_id = $2 AND key = ANY($3::text[])`, [orgId, learnerId, [...keys]])).map((r) => r.key)),
+    );
+  }
+
+  /** When the first of these was done (a problem solved, a lesson finished), and on how many days since then (in India) the learner did something for the first time. */
+  async begun(orgId: OrgId, learnerId: string, items: { readonly problems: readonly string[]; readonly lessons: readonly string[] }): Promise<{ readonly at: string; readonly days: number } | null> {
+    return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
+      const [r] = await tx.query<{ at: string | Date | null; days: string }>(
+        `WITH done AS (
+           SELECT problem_id AS id, min(created_at) AS at, problem_id = ANY($3::text[]) AS mine FROM practice_submissions WHERE org_id = $1 AND learner_id = $2 AND status = 'passed' GROUP BY problem_id
+           UNION ALL SELECT lesson_id, done_at, lesson_id = ANY($4::text[]) FROM prep_lessons_done WHERE org_id = $1 AND learner_id = $2),
+         first AS (SELECT min(at) AS at FROM done WHERE mine)
+         SELECT first.at, count(DISTINCT (done.at AT TIME ZONE 'Asia/Kolkata')::date) AS days FROM first JOIN done ON done.at >= first.at GROUP BY first.at`,
+        [orgId, learnerId, [...items.problems], [...items.lessons]],
+      );
+      return r === undefined || r.at === null ? null : { at: iso(r.at), days: Number(r.days) };
+    });
+  }
+
+  /** What a learner sent for a problem: how many were wrong, and whether the accepted one counted in a contest. */
+  async tries(orgId: OrgId, learnerId: string, problemId: string): Promise<{ readonly wrong: number; readonly inContest: boolean }> {
+    return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
+      const [r] = await tx.query<{ wrong: string; in_contest: boolean | null }>(
+        `SELECT count(*) FILTER (WHERE status <> 'passed') AS wrong, bool_or(contest_id IS NOT NULL) FILTER (WHERE status = 'passed') AS in_contest
+           FROM practice_submissions WHERE org_id = $1 AND learner_id = $2 AND problem_id = $3`,
+        [orgId, learnerId, problemId],
+      );
+      return { wrong: Number(r!.wrong), inContest: r!.in_contest === true };
     });
   }
 
@@ -913,7 +1005,9 @@ export class PrepStore {
     return scoped(this.#sql, scope, async (tx) => {
       const rows = await tx.query<{
         id: string;
-        track_id: string;
+        mode: "track" | "sprints";
+        name: string;
+        track_id: string | null;
         level: PlanLevel;
         deadline: string;
         daily_minutes: number;
@@ -923,7 +1017,7 @@ export class PrepStore {
         role: string | null;
         created_at: string | Date;
       }>(
-        `SELECT id, track_id, level, to_char(deadline, 'YYYY-MM-DD') AS deadline, daily_minutes, weekend_minutes, off_days, goal, role, created_at
+        `SELECT id, mode, name, track_id, level, to_char(deadline, 'YYYY-MM-DD') AS deadline, daily_minutes, weekend_minutes, off_days, goal, role, created_at
            FROM prep_plans WHERE org_id = $1 AND learner_id = $2 AND status = 'active'`,
         [scope.orgId, own(scope)],
       );
@@ -932,6 +1026,8 @@ export class PrepStore {
         ? null
         : {
             id: r.id,
+            mode: r.mode,
+            name: r.name,
             trackId: r.track_id,
             level: r.level,
             deadline: r.deadline,
@@ -1078,10 +1174,12 @@ export class PrepStore {
   async startFocus(scope: PracticeScope, taskId: string | null, at: Date): Promise<string> {
     return scoped(this.#sql, scope, async (tx) => {
       const who = own(scope);
-      // One session at a time: starting another ends any left open.
+      // One session at a time: starting another ends any left open; a task's clock not heard from for 3 minutes (learn-planner-store.ts), where it was last heard.
       await tx.query(
-        `UPDATE prep_focus SET ended_at = $3, seconds = greatest(0, extract(epoch FROM ($3 - started_at))::int)
-          WHERE org_id = $1 AND learner_id = $2 AND ended_at IS NULL`,
+        `UPDATE prep_focus SET ended_at = e.at, seconds = greatest(0, extract(epoch FROM (e.at - started_at))::int)
+           FROM (SELECT id AS fid, CASE WHEN seen_at < $3::timestamptz - interval '3 minutes' THEN seen_at ELSE $3::timestamptz END AS at
+                   FROM prep_focus WHERE org_id = $1 AND learner_id = $2 AND ended_at IS NULL) e
+          WHERE id = e.fid AND org_id = $1 AND learner_id = $2 AND ended_at IS NULL`,
         [scope.orgId, who, at],
       );
       const id = this.#newId();
@@ -1099,6 +1197,14 @@ export class PrepStore {
         [scope.orgId, own(scope), id, at],
       );
       return rows[0] === undefined ? null : Number(rows[0].seconds);
+    });
+  }
+
+  /** What a session that has ended counted. Null when there is no such one. */
+  async endedFocus(scope: PracticeScope, id: string): Promise<number | null> {
+    return scoped(this.#sql, scope, async (tx) => {
+      const rows = await tx.query<{ seconds: number | null }>(`SELECT seconds FROM prep_focus WHERE org_id = $1 AND learner_id = $2 AND id = $3 AND ended_at IS NOT NULL`, [scope.orgId, own(scope), id]);
+      return rows[0] === undefined ? null : Number(rows[0].seconds ?? 0);
     });
   }
 

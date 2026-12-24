@@ -237,6 +237,13 @@ references are sealed under those keys, so:
 Retention runs in every instance, hourly: closed attempts whose last entry is
 older than the organisation's retention period are erased. Set
 `RETENTION_WORKER=off` on API-only nodes, as with the delivery worker.
+
+The same hourly job works out Learn's streaks and badges for learners who have
+not opened the site since they came, and repairs what a failure or an older
+release missed. If that loads the database, set `ENGAGE_WORKER=off` and
+restart: pages still work a learner out when they open them, and addresses are
+still deleted on time. After a rollback and going forward again, run
+`node packages/api/dist/learn-streak-cli.js repair <org> <YYYY-MM-DD>`.
 Nothing is erased for an organisation that has not set its privacy notice.
 
 ## Checking a deployment

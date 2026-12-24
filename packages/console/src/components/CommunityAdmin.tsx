@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Building2, Flag, MessageSquareText, Package, PartyPopper, Store, Trash2 } from "lucide-react";
-import { ConsoleError, type ConsoleClient, type StaffCompany, type StaffExperience, type StarterPack, type StoreItem, type SuccessStory } from "../api.ts";
+import { Building2, Flag, MessageSquareText, PartyPopper, Store, Trash2 } from "lucide-react";
+import { ConsoleError, type ConsoleClient, type StaffCompany, type StaffExperience, type StarterPack, type StoreItem, type StoreItemDraft, type SuccessStory } from "../api.ts";
 import { EmptyState, SkeletonRows } from "./kit.tsx";
 import { Gate, NEEDS, type ContentCan } from "./content-kit.tsx";
 
@@ -349,13 +349,33 @@ function CompanyReports({
 const FLAG_WORDS = { fake: "Looks made up", offensive: "Rude or hurtful", wrong_company: "About another company", other: "Something else" } as const;
 
 /** Write-ups learners reported: three reports hold one out of sight until staff keep or remove it. */
-function FlaggedExperiences({ client, canWrite }: { client: ConsoleClient; canWrite: boolean }) {
+export function FlaggedExperiences({ client, canWrite, always = false }: { client: ConsoleClient; canWrite: boolean; /** Say so when there are none, as a page of its own must. */ always?: boolean }) {
   const queryClient = useQueryClient();
   const flagged = useQuery({ queryKey: ["prep", "experience-flags"], queryFn: () => client.flaggedExperiences() });
   const resolve = useMutation({
     mutationFn: ({ id, keep }: { id: string; keep: boolean }) => client.resolveFlags(id, keep),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["prep"] }),
   });
+  if (always && flagged.isPending) return <SkeletonRows rows={3} columns={3} label="Loading reported write-ups…" />;
+  if (always && flagged.isError) {
+    return (
+      <div>
+        <p className="error" role="alert">
+          {failure(flagged.error, "The reported write-ups could not be read.")} Nothing is lost.
+        </p>
+        <button type="button" onClick={() => void flagged.refetch()}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+  if (always && flagged.data?.length === 0) {
+    return (
+      <EmptyState icon={Flag} compact>
+        No write-up is reported.
+      </EmptyState>
+    );
+  }
   if ((flagged.data ?? []).length === 0) return null;
   return (
     <section className="card prep-card" aria-label="Reported write-ups">
@@ -423,7 +443,14 @@ export function Stories({ client, canWrite }: { client: ConsoleClient; canWrite:
       </div>
       <p className="notice">How learners got placed, in their words. Anything with someone else&apos;s name, contact details or a salary they may not share should not be published.</p>
       {decide.isError ? <p className="error">{failure(decide.error, "That could not be saved")}</p> : null}
-      {list.isPending ? (
+      {list.isError ? (
+        <p className="error" role="alert">
+          {failure(list.error, "The stories could not be read.")} Nothing is lost.{" "}
+          <button type="button" className="secondary" onClick={() => void list.refetch()}>
+            Try again
+          </button>
+        </p>
+      ) : list.isPending ? (
         <SkeletonRows rows={3} columns={3} />
       ) : (list.data ?? []).length === 0 ? (
         <EmptyState icon={PartyPopper} compact>
@@ -528,190 +555,192 @@ export function Experiences({ client, canWrite }: { client: ConsoleClient; canWr
 
 // --- the coin store -----------------------------------------------------------------------------------
 
-const blank: Omit<StoreItem, "id"> = { title: "", description: "", kind: "digital", plusDays: 0, couponPercent: 0, perMonth: null, priceCoins: 500, stock: null, perLearner: 1, active: true };
+const blank: StoreItemDraft = { title: "", description: "", kind: "digital", plusDays: 0, couponPercent: 0, perMonth: null, priceCoins: 500, stock: null, perLearner: 1, active: true, translations: {} };
 
+/** What coins buy: its words, price, stock and limits, and its order. What was bought is sent from Rewards, where each address read is recorded. */
 export function CoinStore({ client, canManage }: { client: ConsoleClient; canManage: boolean }) {
   const queryClient = useQueryClient();
   const items = useQuery({ queryKey: ["prep", "store-items"], queryFn: () => client.storeItems() });
-  const orders = useQuery({ queryKey: ["prep", "store-orders"], queryFn: () => client.storeOrders(), enabled: canManage });
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["prep"] });
   const [draft, setDraft] = useState(blank);
-  const add = useMutation({
+  const [open, setOpen] = useState<StoreItem | null>(null);
+  const [said, setSaid] = useState("");
+  const start = (item: StoreItem | null) => {
+    setOpen(item);
+    if (item === null) return setDraft(blank);
+    const { id: _, ...rest } = item;
+    setDraft(rest);
+  };
+  const save = useMutation({
     mutationFn: () =>
-      client.saveStoreItem(null, { ...draft, title: draft.title.trim(), plusDays: draft.kind === "plus" ? draft.plusDays : 0, couponPercent: draft.kind === "coupon" ? draft.couponPercent : 0 }),
+      client.saveStoreItem(open?.id ?? null, { ...draft, title: draft.title.trim(), plusDays: draft.kind === "plus" ? draft.plusDays : 0, couponPercent: draft.kind === "coupon" ? draft.couponPercent : 0 }),
     onSuccess: () => {
-      setDraft(blank);
+      setSaid(open === null ? "Item added." : "Item saved.");
+      start(null);
       void refresh();
     },
   });
-  const toggle = useMutation({ mutationFn: (item: StoreItem) => client.saveStoreItem(item.id, { ...item, active: !item.active }), onSuccess: refresh });
-  const close = useMutation({
-    mutationFn: ({ id, to }: { id: string; to: "fulfilled" | "cancelled" }) => client.closeStoreOrder(id, to, ""),
-    onSuccess: refresh,
+  const toggle = useMutation({
+    mutationFn: ({ id, ...item }: StoreItem) => client.saveStoreItem(id, { ...item, active: !item.active }),
+    onSettled: refresh,
   });
+  const order = useMutation({ mutationFn: (ids: readonly string[]) => client.orderStoreItems(ids), onSuccess: () => setSaid("Order saved."), onSettled: refresh });
+  const list = items.data ?? [];
+  const move = (from: number, by: number) => {
+    const ids = list.map((i) => i.id);
+    const [id] = ids.splice(from, 1);
+    ids.splice(from + by, 0, id!);
+    order.mutate(ids);
+  };
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    add.mutate();
+    save.mutate();
   };
+  const wrong = toggle.error ?? order.error;
   return (
-    <>
-      <section className="card prep-card" aria-label="Coin store">
-        <div className="bar">
-          <strong>Coin store</strong>
-        </div>
-        <p className="notice">What learners may spend coins on. A Plus item gives its days of Plus at once; others you send and mark sent here. Accounts spend from 14 days old.</p>
-        {items.isPending ? (
-          <SkeletonRows rows={3} columns={4} />
-        ) : (items.data ?? []).length === 0 ? (
-          <EmptyState icon={Store} compact>
-            Nothing for sale yet.
-          </EmptyState>
-        ) : (
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Item</th>
-                <th scope="col">Price</th>
-                <th scope="col">Stock</th>
-                <th scope="col">Each</th>
-                <th scope="col">On sale</th>
+    <section className="card prep-card" aria-label="Coin store">
+      <div className="bar">
+        <strong>Coin store</strong>
+      </div>
+      <p className="notice">What learners may spend coins on, in this order. A Plus item gives its days of Plus at once; others you send. Accounts spend from 14 days old.</p>
+      <p className="notice">What learners bought, and where it goes, is under Commerce, Rewards, Orders.</p>
+      <p role="status" className="notice">
+        {said}
+      </p>
+      {wrong === null ? null : (
+        <p className="error" role="alert">
+          {failure(wrong, "That could not be saved")}
+        </p>
+      )}
+      {items.isPending ? (
+        <SkeletonRows rows={3} columns={4} />
+      ) : items.isError ? (
+        <p className="error" role="alert">
+          {failure(items.error, "The items could not be read. Reload the page to try again.")}
+        </p>
+      ) : list.length === 0 ? (
+        <EmptyState icon={Store} compact>
+          Nothing for sale yet.
+        </EmptyState>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Price</th>
+              <th scope="col">Stock</th>
+              <th scope="col">Each</th>
+              <th scope="col">On sale</th>
+              {canManage ? <th scope="col">Change</th> : null}
+            </tr>
+          </thead>
+          <tbody>
+            {list.map((item, i) => (
+              <tr key={item.id}>
+                <td>
+                  {item.title}{" "}
+                  {item.kind === "plus" ? (
+                    <span className="notice">({item.plusDays} days of Plus)</span>
+                  ) : item.kind === "coupon" ? (
+                    <span className="notice">({item.couponPercent}% off Plus, for the buyer alone)</span>
+                  ) : (
+                    <span className="notice">({item.kind})</span>
+                  )}
+                  {(item.perMonth ?? null) === null ? null : <span className="notice"> · {item.perMonth} a month</span>}
+                </td>
+                <td>{item.priceCoins.toLocaleString("en-IN")} coins</td>
+                <td>{item.stock === null ? "No limit" : item.stock}</td>
+                <td>{item.perLearner}</td>
+                <td>
+                  <input type="checkbox" aria-label={`${item.title} on sale`} checked={item.active} disabled={!canManage || toggle.isPending} onChange={() => toggle.mutate(item)} />
+                </td>
+                {canManage ? (
+                  <td>
+                    <div className="row">
+                      <button type="button" className="quiet" aria-label={`Move ${item.title} up`} disabled={i === 0 || order.isPending} onClick={() => move(i, -1)}>
+                        ↑
+                      </button>
+                      <button type="button" className="quiet" aria-label={`Move ${item.title} down`} disabled={i === list.length - 1 || order.isPending} onClick={() => move(i, 1)}>
+                        ↓
+                      </button>
+                      <button type="button" className="secondary" aria-label={`Edit ${item.title}`} onClick={() => start(item)}>
+                        Edit
+                      </button>
+                    </div>
+                  </td>
+                ) : null}
               </tr>
-            </thead>
-            <tbody>
-              {(items.data ?? []).map((item) => (
-                <tr key={item.id}>
-                  <td>
-                    {item.title}{" "}
-                    {item.kind === "plus" ? (
-                      <span className="notice">({item.plusDays} days of Plus)</span>
-                    ) : item.kind === "coupon" ? (
-                      <span className="notice">({item.couponPercent}% off Plus, for the buyer alone)</span>
-                    ) : (
-                      <span className="notice">({item.kind})</span>
-                    )}
-                    {(item.perMonth ?? null) === null ? null : <span className="notice"> · {item.perMonth} a month</span>}
-                  </td>
-                  <td>{item.priceCoins.toLocaleString("en-IN")} coins</td>
-                  <td>{item.stock === null ? "No limit" : item.stock}</td>
-                  <td>{item.perLearner}</td>
-                  <td>
-                    <input type="checkbox" aria-label={`${item.title} on sale`} checked={item.active} disabled={!canManage || toggle.isPending} onChange={() => toggle.mutate(item)} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-        {canManage ? (
-          <form className="stack" aria-label="New item" onSubmit={submit}>
-            <div className="row">
-              <label>
-                Item
-                <input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} required maxLength={120} />
-              </label>
-              <label>
-                Kind
-                <select value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as StoreItem["kind"] })}>
-                  <option value="plus">Days of Plus</option>
-                  <option value="coupon">Coupon for Plus</option>
-                  <option value="digital">Digital</option>
-                  <option value="physical">Posted</option>
-                </select>
-              </label>
-              {draft.kind === "plus" ? (
-                <label>
-                  Days of Plus
-                  <input type="number" min={1} max={400} value={draft.plusDays} onChange={(e) => setDraft({ ...draft, plusDays: Number(e.target.value) })} />
-                </label>
-              ) : null}
-              {draft.kind === "coupon" ? (
-                <label>
-                  Percent off
-                  <input type="number" min={1} max={90} value={draft.couponPercent} onChange={(e) => setDraft({ ...draft, couponPercent: Number(e.target.value) })} />
-                </label>
-              ) : null}
-              <label>
-                Price in coins
-                <input type="number" min={1} value={draft.priceCoins} onChange={(e) => setDraft({ ...draft, priceCoins: Number(e.target.value) })} />
-              </label>
-              <label>
-                Stock (blank: no limit)
-                <input type="number" min={0} value={draft.stock ?? ""} onChange={(e) => setDraft({ ...draft, stock: e.target.value === "" ? null : Number(e.target.value) })} />
-              </label>
-              <label>
-                Each learner may buy
-                <input type="number" min={1} max={100} value={draft.perLearner} onChange={(e) => setDraft({ ...draft, perLearner: Number(e.target.value) })} />
-              </label>
-              <label>
-                A month (blank: no limit)
-                <input type="number" min={1} max={100} value={draft.perMonth ?? ""} onChange={(e) => setDraft({ ...draft, perMonth: e.target.value === "" ? null : Number(e.target.value) })} />
-              </label>
-            </div>
-            <label>
-              Description
-              <input value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} maxLength={2000} />
-            </label>
-            <div className="row">
-              <button type="submit" disabled={add.isPending || draft.title.trim() === ""}>
-                Add item
-              </button>
-            </div>
-            {add.isError ? <p className="error">{failure(add.error, "That item could not be added")}</p> : null}
-          </form>
-        ) : null}
-      </section>
+            ))}
+          </tbody>
+        </table>
+      )}
       {canManage ? (
-        <section className="card prep-card" aria-label="Store orders">
-          <div className="bar">
-            <strong>Orders</strong>
+        <form key={open?.id ?? "new"} className="stack" aria-label={open === null ? "New item" : `Edit ${open.title}`} onSubmit={submit}>
+          <strong>{open === null ? "New item" : `Edit ${open.title}`}</strong>
+          <div className="row">
+            <label>
+              Item
+              <input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} required maxLength={120} autoFocus={open !== null} />
+            </label>
+            <label>
+              Kind
+              <select value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as StoreItem["kind"] })}>
+                <option value="plus">Days of Plus</option>
+                <option value="coupon">Coupon for Plus</option>
+                <option value="digital">Digital</option>
+                <option value="physical">Posted</option>
+              </select>
+            </label>
+            {draft.kind === "plus" ? (
+              <label>
+                Days of Plus
+                <input type="number" min={1} max={400} value={draft.plusDays} onChange={(e) => setDraft({ ...draft, plusDays: Number(e.target.value) })} />
+              </label>
+            ) : null}
+            {draft.kind === "coupon" ? (
+              <label>
+                Percent off
+                <input type="number" min={1} max={90} value={draft.couponPercent} onChange={(e) => setDraft({ ...draft, couponPercent: Number(e.target.value) })} />
+              </label>
+            ) : null}
+            <label>
+              Price in coins
+              <input type="number" min={1} value={draft.priceCoins} onChange={(e) => setDraft({ ...draft, priceCoins: Number(e.target.value) })} />
+            </label>
+            <label>
+              Stock (blank: no limit)
+              <input type="number" min={0} value={draft.stock ?? ""} onChange={(e) => setDraft({ ...draft, stock: e.target.value === "" ? null : Number(e.target.value) })} />
+            </label>
+            <label>
+              Each learner may buy
+              <input type="number" min={1} max={100} value={draft.perLearner} onChange={(e) => setDraft({ ...draft, perLearner: Number(e.target.value) })} />
+            </label>
+            <label>
+              A month (blank: no limit)
+              <input type="number" min={1} max={100} value={draft.perMonth ?? ""} onChange={(e) => setDraft({ ...draft, perMonth: e.target.value === "" ? null : Number(e.target.value) })} />
+            </label>
           </div>
-          {orders.isPending ? (
-            <SkeletonRows rows={3} columns={4} />
-          ) : (orders.data ?? []).length === 0 ? (
-            <EmptyState icon={Package} compact>
-              No orders yet.
-            </EmptyState>
-          ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Learner</th>
-                  <th scope="col">Item</th>
-                  <th scope="col">Send to</th>
-                  <th scope="col">State</th>
-                  <th scope="col" />
-                </tr>
-              </thead>
-              <tbody>
-                {(orders.data ?? []).map((o) => (
-                  <tr key={o.id}>
-                    <td>
-                      {o.learnerName} <span className="notice">{o.learnerEmail}</span>
-                    </td>
-                    <td>
-                      {o.title} <span className="notice">({o.priceCoins} coins)</span>
-                    </td>
-                    <td>{o.address === "" ? "—" : o.address}</td>
-                    <td>{o.status === "placed" ? "To send" : o.status === "fulfilled" ? "Sent" : "Cancelled, coins returned"}</td>
-                    <td>
-                      {o.status === "placed" ? (
-                        <div className="row">
-                          <button type="button" disabled={close.isPending} onClick={() => close.mutate({ id: o.id, to: "fulfilled" })}>
-                            Mark sent
-                          </button>
-                          <button type="button" className="secondary" disabled={close.isPending} onClick={() => close.mutate({ id: o.id, to: "cancelled" })}>
-                            Cancel
-                          </button>
-                        </div>
-                      ) : null}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </section>
+          <label>
+            Description
+            <input value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} maxLength={2000} />
+          </label>
+          <div className="row">
+            <button type="submit" disabled={save.isPending || draft.title.trim() === ""}>
+              {open === null ? "Add item" : "Save item"}
+            </button>
+            {open === null ? null : (
+              <button type="button" className="secondary" onClick={() => start(null)}>
+                Cancel
+              </button>
+            )}
+          </div>
+          {save.isError ? (
+            <p className="error" role="alert">
+              {failure(save.error, "That item could not be saved")}
+            </p>
+          ) : null}
+        </form>
       ) : null}
-    </>
+    </section>
   );
 }

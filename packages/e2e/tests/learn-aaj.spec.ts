@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { seedLearnDay, type LearnDay } from "./learn-day.js";
+import { istDay, seedLearnDay, type LearnDay } from "./learn-day.js";
 
 /**
  * Learn's Aaj on the real API (tracker row 140, K2-1), flag `learn_v2` on: a
@@ -33,6 +33,8 @@ for (const [name, viewport] of [
     const day = await seedLearnDay(request, { org: `e2e-learn-${unique()}`, site, learner: { name: "Asha Verma", email: `asha.${unique()}@learners.e2e.test` } });
     await signedIn(page, site, day);
     await page.setViewportSize(viewport);
+    // Seven in the evening in India, whatever the hour of the run: late at night Learn greets in other words.
+    await page.clock.setFixedTime(new Date(`${istDay()}T13:30:00Z`));
     const home = page.waitForResponse((r) => r.url().endsWith(`/api/practice/${site}/home`) && r.status() === 200);
     await page.goto(`/practice/${site}?learn_v2=1&learn_full=1`);
     await home;
@@ -46,7 +48,9 @@ for (const [name, viewport] of [
     // The task at hand: the problem after the done lesson, with its wrong answer from the judge.
     const now = page.getByRole("region", { name: day.now.title });
     await expect(now).toBeVisible();
-    await expect(now).toContainText("Wrong answer · 0 of 1 tests");
+    // A quiz: one answer, no tests to count.
+    await expect(now).toContainText("Wrong answer");
+    await expect(now).not.toContainText("tests");
     await expect(now.getByRole("progressbar", { name: "Today's tasks" })).toHaveAttribute("aria-valuenow", "1");
     await expect(now.getByRole("button", { name: "Ask why it fails" })).toBeVisible();
 

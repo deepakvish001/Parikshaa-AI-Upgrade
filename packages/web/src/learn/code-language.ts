@@ -8,6 +8,18 @@
 
 export type CodeLang = "cpp" | "java";
 
+/** Where the learner's own code language is kept (Preferences, device-prefs.ts). */
+export const CODE_KEY = "parikshaa.learn.code";
+/** The language the learner chose in Preferences, for a problem opened outside a course; null while they chose none. */
+export function chosenCodeLang(): CodeLang | null {
+  try {
+    const value = localStorage.getItem(CODE_KEY);
+    return value === "cpp" || value === "java" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 /** The brand renderer's fence (packages/brand/src/markdown.tsx); it closes at the first line that starts with the same marker. */
 const FENCE = /^\s*(```|~~~)\s*([\w+-]*)\s*$/;
 /** Every name a fence gives a language the judge runs (content-publish.ts writes c, cpp, java, python and javascript). */

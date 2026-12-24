@@ -230,7 +230,7 @@ export function ContestResults({
             {failureText(refusal)}
           </Banner>
         )}
-        <p className="notice small">Ratings from contests come later; this board is what learners will see.</p>
+        <p className="notice small">This board is what learners will see. Its rating, and releasing its problems and editorials: Learn, Practice contests, Rating and practice, once the results are out.</p>
       </section>
       <section className="card" aria-label="The board">
         <BoardPages api={api} contest={contest} refetchMs={contest.state === "live" ? 10_000 : false} onOpen={onOpenCandidate === null ? null : (row) => onOpenCandidate(row.attemptId)} />

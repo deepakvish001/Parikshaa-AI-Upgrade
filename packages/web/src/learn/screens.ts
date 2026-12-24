@@ -5,20 +5,27 @@ import {
   Bug,
   CalendarCheck,
   CalendarRange,
+  Cpu,
   Database,
+  FolderCode,
+  Gift,
   GraduationCap,
   Hammer,
   House,
   Library,
+  LifeBuoy,
   Mic,
+  Newspaper,
   NotebookPen,
   RotateCcw,
   Route,
+  SquareTerminal,
   Trophy,
+  UserCog,
   UserRound,
   Zap,
 } from "lucide-react";
-import { Bookmark, BookOpen, BriefcaseBusiness, Building2, CodeXml, ListChecks, MessagesSquare, Target, Users, type LearnIcon } from "./icons.tsx";
+import { Award, Bookmark, BookOpen, BriefcaseBusiness, Building2, CodeXml, FileText, Flag, ListChecks, Medal, MessagesSquare, Tag, Target, Users, type LearnIcon } from "./icons.tsx";
 import type { LearnConfig } from "@parikshaa/core/browser";
 
 /**
@@ -34,11 +41,13 @@ import type { LearnConfig } from "@parikshaa/core/browser";
  */
 export type Tri = readonly [en: string];
 
-export type GroupId = "today" | "learn" | "practice" | "career" | "mine";
+export type GroupId = "today" | "learn" | "practice" | "career" | "extra" | "mine";
 
 export interface LearnGroup {
   readonly id: GroupId;
   readonly name: Tri;
+  /** The side bar can fold it away (its heading is a button); the device remembers. */
+  readonly folds?: boolean;
 }
 
 export interface LearnScreen {
@@ -59,7 +68,8 @@ export const LEARN_GROUPS: readonly LearnGroup[] = [
   { id: "learn", name: ["Learn"] },
   { id: "practice", name: ["Practice"] },
   { id: "career", name: ["Career"] },
-  { id: "mine", name: ["Mine"] },
+  { id: "extra", name: ["Extras"], folds: true },
+  { id: "mine", name: ["My space"], folds: true },
 ];
 
 const s = (screen: LearnScreen) => screen;
@@ -73,7 +83,9 @@ export const LEARN_SCREENS: readonly LearnScreen[] = [
   // learn
   s({ id: "courses", group: "learn", icon: Library, title: ["Courses"], desc: ["Every course by goal and subject"] }),
   s({ id: "roadmap", group: "learn", icon: Route, title: ["Roadmaps"], desc: ["Role roadmap you can follow"] }),
+  s({ id: "core-cs", group: "learn", icon: Cpu, title: ["Core CS"], desc: ["Operating systems, databases, networks, OOP"] }),
   s({ id: "ai-track", group: "learn", icon: Bot, title: ["Working with AI"], desc: ["Skill track: context, plan, diff, tests, when not to use AI"] }),
+  s({ id: "blog", group: "learn", icon: Newspaper, title: ["Blog"], desc: ["Articles on interviews, topics and how to prepare"] }),
   // practice
   s({ id: "practice", group: "practice", icon: Target, title: ["Practice"], desc: ["Tracks, sheets, today's problem"] }),
   s({ id: "sheet", group: "practice", icon: ListChecks, title: ["DSA sheet"], desc: ["Step-by-step problem sheet"] }),
@@ -90,10 +102,21 @@ export const LEARN_SCREENS: readonly LearnScreen[] = [
   s({ id: "pramaan", group: "career", icon: BadgeCheck, title: ["Pramaan"], desc: ["Proctored skill certificates"] }),
   s({ id: "profile", group: "career", icon: UserRound, title: ["Profile"], desc: ["Verified vs self-declared"] }),
   s({ id: "jobs", group: "career", icon: BriefcaseBusiness, title: ["Jobs & resume"], desc: ["Jobs, applications, resume check"] }),
+  // extra
+  s({ id: "achievements", group: "extra", icon: Award, title: ["Achievements"], desc: ["Badges, rewards and the leaderboard"] }),
+  s({ id: "ide", group: "extra", icon: SquareTerminal, title: ["Code editor"], desc: ["Write and run code in any language, without a problem"] }),
+  s({ id: "hall-of-fame", group: "extra", icon: Medal, title: ["Hall of fame"], desc: ["Learners who told us where they got to"] }),
+  s({ id: "pricing", group: "extra", icon: Tag, title: ["Plans"], desc: ["What each plan has"] }),
+  s({ id: "referral", group: "extra", icon: Gift, title: ["Refer a friend"], desc: ["Your link, and what it earned"] }),
+  s({ id: "help", group: "extra", icon: LifeBuoy, title: ["Help"], desc: ["Answers, troubleshooting and how to reach us"] }),
   // mine
   s({ id: "lists", group: "mine", icon: Bookmark, title: ["My lists"], desc: ["Problem lists"] }),
   s({ id: "notes", group: "mine", icon: NotebookPen, title: ["Notes"], desc: ["Notes from your own mistakes"] }),
+  s({ id: "saved-code", group: "mine", icon: FolderCode, title: ["Saved code"], desc: ["Programs you kept, in folders"] }),
+  s({ id: "reports", group: "mine", icon: Flag, title: ["My reports"], desc: ["Problems you reported, and our replies"] }),
+  s({ id: "posts", group: "mine", icon: FileText, title: ["My posts"], desc: ["Interview experiences and discussion you wrote"] }),
   s({ id: "community", group: "mine", icon: Users, title: ["Community"], desc: ["Discussions and study groups"] }),
+  s({ id: "account", group: "mine", icon: UserCog, title: ["Account"], desc: ["Preferences, sign-in and your data"] }),
 ];
 
 /**
@@ -160,12 +183,24 @@ export const editorialPath = (slug: string, query = ""): string => `problems/${s
 /** Addresses below a screen: `sheet/<track>` and `lessons/<lesson>` (K2-4), `problems/<problem>` (K2-5), `aptitude/<topic>` and `aptitude/misses` (K2-8), `course/<course>` (courses.ts), `roadmap/<hub>` (TP1). */
 export const SUB_ROUTE = /^(sheet|lessons|problems|aptitude|course|roadmap)\/([a-z0-9][a-z0-9-]{0,120})$/;
 
+/**
+ * Addresses below a lane's screen (docs/learn/launch/tp-all/SEAM.md), one or two parts: `achievements/rewards`,
+ * `aptitude/<topic>/<set>`. The page gets what follows the screen (lane-pages.tsx). While the screen is off such an
+ * address is not Learn's, as before the lanes: the current site may have it (`companies/<company>`; launch.ts).
+ * `contest/<contest>` and its pages are the contests screen's (lane F): the contest app opens Learn for them while
+ * `contestShell` is on (contest/ContestApp.tsx). A finding's page has three parts: `contest/<contest>/integrity/<case>`.
+ */
+export const LANE_ROUTE = /^(achievements|plan|lists|notes|profile|companies|experiences|posts|account|help|reports|aptitude|core-cs|ide|saved-code|blog|pricing|referral|hall-of-fame|contest)\/([a-z0-9][a-z0-9-]{0,120}(?:\/[a-z0-9][a-z0-9-]{0,120})?|(?<=^contest\/)[a-z0-9][a-z0-9-]{0,120}\/integrity\/[A-Za-z0-9_-]{1,64})$/;
+
 /** The screen a route belongs to: its own, the sheet's for `sheet/<track>` (aptitude's for `aptitude/<topic>`, a course's page for `course/<course>`), a lesson's for `lessons/<slug>`, the workspace for `problems/<slug>`, the editorial's for `problems/<slug>/editorial`. */
 export function screenOfRoute(route: string | null): LearnScreen | undefined {
   if (route === null) return undefined;
   if (EDITORIAL_ROUTE.test(route)) return EDITORIAL_SCREEN;
   const sub = SUB_ROUTE.exec(route);
-  if (sub === null) return screenById(route);
+  if (sub === null) {
+    const lane = LANE_ROUTE.exec(route)?.[1];
+    return screenById(lane === "contest" ? "contests" : (lane ?? route));
+  }
   return sub[1] === "lessons" ? LESSON_SCREEN : sub[1] === "problems" ? PROBLEM_SCREEN : screenById(sub[1]!);
 }
 

@@ -74,6 +74,12 @@ test("a learner signs up in Learn, makes a plan on the API, changes it, and sign
   await expect(page.getByRole("region", { name: "Target companies" })).toContainText("Infosys");
   await expect(page.getByRole("region", { name: /Seven days/ }).getByRole("link", { name: "Stable sorting" }).first()).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
+  // Nothing done yet today, so a day off can still be taken.
+  await page.getByRole("button", { name: "Make today lighter" }).click();
+  await expect(page.getByRole("dialog", { name: "Make today lighter" })).toContainText("2 days off left this month");
+  expect(await seriousOrCritical(page)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Make today lighter" })).toBeHidden();
   await page.getByRole("button", { name: "Plan settings" }).click();
   const dialog = page.getByRole("dialog", { name: "Plan settings" });
   await dialog.getByLabel("Minutes on a weekday").fill("90");
@@ -117,6 +123,6 @@ test("on a phone, signing in and the seeded learner's plan read well, dark and o
   await expect(page.getByRole("region", { name: /Seven days/ })).toContainText(day.now.title);
   expect(await seriousOrCritical(page)).toEqual([]);
   await page.getByRole("button", { name: "Make today lighter" }).click();
-  await expect(page.getByRole("dialog", { name: "Make today lighter" })).toContainText("2 days off left this month");
+  await expect(page.getByRole("dialog", { name: "Make today lighter" })).toContainText("Today counts already, so it needs no day off.");
   expect(await seriousOrCritical(page)).toEqual([]);
 });

@@ -17,11 +17,14 @@ name: Deploy API (VM)
 #   variable VM_KNOWN_HOSTS        the machine's line from `ssh-keyscan <host>`
 #   variable APP_URL               the site on Vercel, e.g. https://staging.example.in, for
 #                                  the server check (the machine answers only through Vercel)
+#   variable ROOT_SITE, optional   the practice site whose landing page and blog open at the address itself
+#                                  (deploy-web.yml takes the same); staging without it: demo
 # The repository is cloned at ~/parikshaa on the machine, and setup-server.sh
 # was run there once by hand (it asks for what only you know). Until these are
 # set this does nothing and says so. The machine is told the commit (GIT_SHA),
 # which /api/health then reports: staging's acceptance suite checks it is main's
-# (docs/learn/launch/STAGING-ACCEPTANCE.md), and runs after this deploy.
+# (docs/learn/launch/STAGING-ACCEPTANCE.md), and runs after this deploy. Staging's machine is also told
+# ROOT_SITE and ROBOTS=noindex; production's is told ROOT_SITE only when its variable is set, else it keeps its own.
 
 on:
   push:
@@ -98,8 +101,15 @@ jobs:
         env:
           SHA: ${{ github.sha }}
           FETCH_TOKEN: ${{ github.token }}
+          ROOT_SITE: ${{ vars.ROOT_SITE || (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'demo' || '' }}
+          ROBOTS: ${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'noindex' || '' }}
         run: |
           set -euo pipefail
+          # Only what has a value, and only in the form setup-server.sh takes: a setting left out keeps the machine's own.
+          [[ "$ROOT_SITE" =~ ^([a-z0-9][a-z0-9-]*)?$ ]] || { echo "::error::ROOT_SITE must be a practice site's name, such as demo."; exit 1; }
+          pages=""
+          [[ -z "$ROOT_SITE" ]] || pages+=" ROOT_SITE='$ROOT_SITE'"
+          [[ "$ROBOTS" != noindex ]] || pages+=" ROBOTS=noindex"
           install -m 700 -d ~/.ssh
           printf '%s\n' "$VM_SSH_KEY" >~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
           printf '%s\n' "$VM_KNOWN_HOSTS" >~/.ssh/known_hosts
@@ -110,7 +120,7 @@ jobs:
               git fetch --quiet origin '$SHA'
             unset token
             git checkout --quiet --detach '$SHA'
-            sudo GIT_SHA='$SHA' ./scripts/setup-server.sh </dev/null"
+            sudo GIT_SHA='$SHA'$pages ./scripts/setup-server.sh </dev/null"
 
       - name: The server check
         if: steps.settings.outputs.ready == 'true' && env.APP_URL != ''

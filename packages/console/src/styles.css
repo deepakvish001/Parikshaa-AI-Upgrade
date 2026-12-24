@@ -673,8 +673,14 @@ textarea.mono {
 }
 /* The chart scrolls sideways inside itself on a narrow screen, never the page. */
 .histogram-plot {
-  position: relative;
   overflow-x: auto;
+}
+/* As wide as every band, so the qualifying line is measured against all of them and scrolls with them. */
+.histogram-bands {
+  position: relative;
+  /* Holds the bars' top margin, where the line's words stand. */
+  display: flow-root;
+  min-width: min-content;
 }
 .histogram ol {
   display: grid;
@@ -1809,42 +1815,6 @@ article.report.scorecard {
   gap: var(--space-2);
   margin: var(--space-1) 0;
 }
-.comment-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.comment-list li {
-  padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--border);
-}
-/* Hidden from learners: the pill says so, and a rule marks it; the words stay readable for the moderator. */
-.comment-list li.hidden-comment {
-  padding-left: var(--space-3);
-  border-left: 3px solid var(--warning);
-}
-.comment-list li.hidden-comment .comment-body {
-  color: var(--text-secondary);
-}
-.comment-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-}
-.comment-body {
-  margin: var(--space-1) 0 var(--space-2);
-  white-space: pre-wrap;
-}
-.reply-form {
-  display: grid;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-}
-.reply-form button {
-  justify-self: start;
-}
 /*
  * A Learn-content step this account cannot take (content-kit.tsx Gate): the
  * lock, or the key when only two-step sign-in is missing (DESIGN-SYSTEM §1).
@@ -1967,6 +1937,7 @@ label.check input {
 
 .exams-overview {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
 }
 /* --- the console kit: figures, menus, empty and loading, banners, drop zone, stat bar --- */
@@ -2162,6 +2133,21 @@ td.row-end > * + * {
 .banner-action {
   display: flex;
   gap: var(--space-2);
+}
+/* Too narrow for both: the action goes under the words. */
+@media (max-width: 30rem) {
+  .banner:has(> .banner-action) {
+    flex-wrap: wrap;
+  }
+  .banner-body {
+    min-width: 0;
+    flex-basis: calc(100% - 4rem);
+    overflow-wrap: anywhere;
+  }
+  .banner-action {
+    flex: 1 0 100%;
+    padding-left: calc(1.1rem + var(--space-3));
+  }
 }
 .banner.danger {
   background: var(--danger-soft);
@@ -2560,7 +2546,7 @@ label.search input {
   }
   .exam-table tbody tr {
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
     gap: var(--space-1) var(--space-2);
     padding: var(--space-3);
@@ -2570,6 +2556,12 @@ label.search input {
     height: auto;
     padding: 0;
     border: none;
+  }
+  .exam-cell .crumb {
+    height: auto;
+    line-height: 1.35;
+    text-align: left;
+    white-space: normal;
   }
   .exam-table .exam-meta {
     display: none;
@@ -3733,9 +3725,17 @@ button.qitem-stem:hover {
   .search-trigger {
     min-width: 0;
   }
-  .search-trigger span,
   .search-trigger kbd {
     display: none;
+  }
+  /* Out of sight, still the button's name. */
+  .search-trigger span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
@@ -4205,6 +4205,21 @@ button.month-day.picked::after {
 .prep-card .grow {
   flex: 1 1 16rem;
   min-width: 0;
+}
+
+.prep-card td > .row {
+  margin: 0;
+}
+/* A form under a list: a rule between them, and air between its rows. */
+.prep-card > form.stack {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+.prep-card > form.stack > .row {
+  margin-top: 0;
 }
 .module-draft button.quiet svg {
   width: 1rem;

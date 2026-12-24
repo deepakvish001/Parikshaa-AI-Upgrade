@@ -298,7 +298,8 @@ function Legend() {
   );
 }
 
-function Step({ step, n, state, lang }: { readonly step: StepView; readonly n: number; readonly state: StepState; readonly lang: string }) {
+/** A stop on the timeline (Core CS draws its own page from the same: LearnCoreCs.tsx). */
+export function Step({ step, n, state, lang }: { readonly step: StepView; readonly n: number; readonly state: StepState; readonly lang: string }) {
   const { t } = useLearn();
   const id = useId();
   const word = state === "done" ? HB.done : state === "now" ? HB.here : null;

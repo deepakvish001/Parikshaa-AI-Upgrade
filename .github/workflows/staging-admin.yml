@@ -1,8 +1,11 @@
 name: Staging admin
 # A few fixed admin commands on the API's machine, run inside the running API
 # container (owner, 15 Dec 2026): hide or show a starter pack (practice-pack-cli),
-# make a contest's draft from existing problems (contest-seed-cli), or confirm a
-# learner's email by hand while staging has no SMTP_URL (learner-email-cli). Nothing
+# make a contest's draft from existing problems (contest-seed-cli), confirm a
+# learner's email by hand while staging has no SMTP_URL (learner-email-cli), put a
+# site's starter landing page up and off again (learn-landing-cli), turn every new
+# Learn page on for the owner's review and back again (learn-review-cli), or work out
+# the streaks of learners from before the streak ledger (learn-streak-cli). Nothing
 # else can be run from here: every input is checked against a strict pattern.
 #
 # Actions → Staging admin → Run workflow (from main).
@@ -13,7 +16,7 @@ on:
       command:
         description: What to run
         type: choice
-        options: [pack-hide, pack-show, contest-seed, confirm-email]
+        options: [pack-hide, pack-show, contest-seed, confirm-email, landing-on, landing-off, open-for-review, close-for-review, streak-backfill]
       site:
         description: Practice site
         default: demo
@@ -51,6 +54,10 @@ on:
       learner_email:
         description: "confirm-email: the learner's sign-in email on the site (they sign up first)"
         default: ""
+      dry_run:
+        description: "Only say what would change; untick to change it. For landing-on, landing-off, open-for-review, close-for-review and streak-backfill; any other command has no dry run and refuses to start while this is ticked"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -82,6 +89,7 @@ jobs:
       PRESET: ${{ inputs.preset }}
       MCQS: ${{ inputs.mcqs }}
       LEARNER_EMAIL: ${{ inputs.learner_email }}
+      DRY_RUN: ${{ inputs.dry_run }}
     steps:
       - name: From main only
         if: github.ref != 'refs/heads/main'
@@ -96,6 +104,12 @@ jobs:
           [[ "$VM_USER" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || die "VM_USER must be a user name."
           [[ "$VM_HOST" =~ ^[A-Za-z0-9.:-]+$ ]] || die "VM_HOST must be a host name or address."
           [[ "$SITE" =~ ^[a-z0-9-]{1,40}$ ]] || die "site: letters, digits, dashes."
+          [[ "$DRY_RUN" =~ ^(true|false)$ ]] || die "dry_run: true or false."
+          mode="--dry-run"; [[ "$DRY_RUN" == false ]] && mode="--confirm"
+          case "$COMMAND" in
+            landing-on|landing-off|open-for-review|close-for-review|streak-backfill) ;;
+            *) [[ "$DRY_RUN" == false ]] || die "$COMMAND has no dry run, so it did nothing: untick dry_run to run it." ;;
+          esac
           case "$COMMAND" in
             pack-hide|pack-show)
               [[ "$PACK" =~ ^[a-z0-9-]{1,40}$ ]] || die "pack: letters, digits, dashes."
@@ -119,6 +133,17 @@ jobs:
             confirm-email)
               [[ "$LEARNER_EMAIL" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$ ]] || die "learner_email: an email."
               cli="learner-email-cli.js --site '$SITE' --email '$LEARNER_EMAIL' --confirm"
+              ;;
+            landing-on|landing-off)
+              flag="--on"; [[ "$COMMAND" == landing-off ]] && flag="--off"
+              cli="learn-landing-cli.js --site '$SITE' $flag $mode"
+              ;;
+            open-for-review|close-for-review)
+              flag="--open"; [[ "$COMMAND" == close-for-review ]] && flag="--close"
+              cli="learn-review-cli.js --site '$SITE' $flag $mode"
+              ;;
+            streak-backfill)
+              cli="learn-streak-cli.js backfill --site '$SITE' $mode"
               ;;
             *) die "Unknown command." ;;
           esac

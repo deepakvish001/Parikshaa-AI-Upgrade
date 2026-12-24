@@ -5,6 +5,7 @@ import axe from "axe-core";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App.tsx";
+import { LANE_TABS, LEARN_GROUPS } from "./learn-nav.ts";
 import {
   ConsoleClient,
   ConsoleError,
@@ -447,6 +448,8 @@ function stubClient(overrides: Record<string, unknown> = {}) {
     ...overrides,
   } as unknown as ConsoleClient;
 }
+
+const PERMISSION_OF = { moderate: "community:moderate", fulfil: "rewards:fulfil", support: "support:manage" } as const;
 
 function renderApp(element: ReactElement) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -1088,11 +1091,11 @@ describe("administration", () => {
     await userEvent.click(within(nav).getByRole("button", { name: "Content" }));
     expect(within(nav).getByRole("button", { name: "Content" })).toHaveAttribute("aria-current", "page");
     const tabs = await screen.findByRole("tablist", { name: "Content" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog"]);
-    // Practice contests are a group of one page: no strip, the page itself.
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog", "Plan templates", "Aptitude and quizzes", "Landing and blog"]);
+      // Practice contests: the contests, and what follows one (TP6).
     await userEvent.click(within(nav).getByRole("button", { name: "Practice contests" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Practice contests" })).toBeInTheDocument();
-    expect(screen.queryByRole("tablist")).toBeNull();
+    expect(within(await screen.findByRole("tablist", { name: "Practice contests" })).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Contests", "Rating and practice"]);
     expect(within(nav).getByRole("button", { name: "Content" })).not.toHaveAttribute("aria-current");
   });
 
@@ -1106,10 +1109,24 @@ describe("administration", () => {
     expect(within(nav).queryByRole("button", { name: "Practice" })).toBeNull();
     await userEvent.click(within(nav).getByRole("button", { name: "Commerce" }));
     const tabs = await screen.findByRole("tablist", { name: "Commerce" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Plus", "Coupons and sales", "Campus", "Coin store"]);
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Plus", "Coupons and sales", "Campus", "Coin store", "Referral"]);
     expect(screen.getByRole("heading", { level: 1, name: "Commerce" })).toBeInTheDocument();
     expect(screen.getByText("Plus, coupons and sales, campus seats and the coin store.")).toBeInTheDocument();
     expect(screen.queryByText(/A practice site for your learners/)).toBeNull();
+  });
+
+  it.each([
+    ["finance", "rewards:fulfil"],
+    ["moderator", "community:moderate"],
+    ["support", "support:manage"],
+  ])("gives the %s role no page of anyone else's: only its own, once a lane has built it", async (role, permission) => {
+    renderApp(<App client={stubClient({ me: vi.fn(async () => who(role as "support", [permission])) })} />);
+    const nav = await screen.findByRole("navigation", { name: "Account" });
+    const built = Object.values(LANE_TABS).filter((tab) => tab.built && PERMISSION_OF[tab.needs as keyof typeof PERMISSION_OF] === permission).length;
+    // The role is read after the page is up, so its groups come a moment later.
+    await waitFor(() => expect(LEARN_GROUPS.some((g) => within(nav).queryByRole("button", { name: g.label }) !== null)).toBe(built > 0));
+    expect(within(nav).queryByRole("button", { name: "Question bank" })).toBeNull();
+    expect(within(nav).queryByRole("button", { name: "Staff" })).toBeNull();
   });
 
   it("names a Learn group's tabs, and its tab strip, in English", async () => {
@@ -1117,7 +1134,7 @@ describe("administration", () => {
     const nav = await screen.findByRole("navigation", { name: "Account" });
     await userEvent.click(await within(nav).findByRole("button", { name: "Commerce" }));
     const tabs = await screen.findByRole("tablist", { name: "Commerce" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Plus", "Coupons and sales", "Campus", "Coin store"]);
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Plus", "Coupons and sales", "Campus", "Coin store", "Referral"]);
     expect(document.body.textContent).not.toMatch(/[\u0900-\u097F]/);
   });
 
@@ -1851,6 +1868,9 @@ describe("results and exports", () => {
     expect(chart).toHaveTextContent("Qualifies at 50%");
     // The band the mark falls in is kept, even if no one scored in it.
     expect(within(chart).getByLabelText("50–60%: 0")).toBeInTheDocument();
+    // Placed against every band, not the part in view: the line and the bands share the box that scrolls as one.
+    expect(chart.querySelector(".cutoff-line")!.parentElement).toBe(chart.querySelector("ol")!.parentElement);
+    expect(chart.querySelector(".histogram-plot > .histogram-bands > .cutoff-line")).not.toBeNull();
   });
 
   it("keeps the follow-up figures apart, as evidence about no one in particular", async () => {

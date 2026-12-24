@@ -5,6 +5,7 @@ import type { SearchGroup, SearchType } from "@parikshaa/core/browser";
 import { useLearn } from "./context.tsx";
 import { SEARCH_DEBOUNCE_MS, useDebounced, useLearnConfig, useOnline, useSearchIn } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
+import { useDifficultyHidden } from "./hidden-tags.ts";
 import { BookOpen, Building2, CodeXml, ListChecks, Search, type LearnIcon } from "./icons.tsx";
 import { LEARN_SCREENS, type LearnScreen } from "./screens.ts";
 import { langOf, type TextLang } from "./text-lang.ts";
@@ -19,8 +20,10 @@ import "./search.css";
  * companies, each group under its heading. A combobox: the arrows move through every result in order, Enter opens
  * one, Escape closes. With nothing typed it lists what was opened from it lately (this device) and the screens. The
  * API's answer is shown only for the words now in the box, so a slow answer to older words never stands in for the
- * new. While it is being asked a line says so; if it fails, a line says so with a way to ask again (nothing is lost:
- * the screens still list); offline, only the screens are searched and a line says why.
+ * new; while the new one comes, of the last answer only the results whose title has the words now in the box stay
+ * (`stillMatching`), and a result the learner moved to stays chosen when it comes. While it is being asked a line
+ * says so; if it fails, a line says so with a way to ask again (nothing is lost: the screens still list); offline,
+ * only the screens are searched and a line says why.
  */
 
 /** The screens (of `among`, every one by default) whose name, description or address has the words typed. */
@@ -117,8 +120,8 @@ const ONE: Readonly<Record<SearchType, string>> = { course: "Course", lesson: "L
 const ICON: Readonly<Record<SearchType, LearnIcon>> = { course: BookOpen, lesson: BookOpen, problem: CodeXml, topic: ListChecks, company: Building2 };
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
-/** The API's groups as options, in its order, each hit's words in English (levels in the site's names). */
-export function optionsOf(groups: readonly SearchGroup[], levels: { readonly easy: string; readonly medium: string; readonly hard: string }): { type: SearchType; options: SearchOption[] }[] {
+/** The API's groups as options, in its order, each hit's words in English (levels in the site's names; null: the learner hides them). */
+export function optionsOf(groups: readonly SearchGroup[], levels: { readonly easy: string; readonly medium: string; readonly hard: string } | null): { type: SearchType; options: SearchOption[] }[] {
   return groups.map((group) => {
     const icon = ICON[group.type];
     const options: SearchOption[] = [];
@@ -129,7 +132,8 @@ export function optionsOf(groups: readonly SearchGroup[], levels: { readonly eas
     };
     switch (group.type) {
       case "course":
-        for (const c of group.items) add(c.slug, c.title, c.kind === "sheet" ? "Sheet" : c.kind === "roadmap" ? "Roadmap" : "Course", c.path, langOfHit(c));
+        // A course, a sheet and a roadmap may share a slug (dsa-cp): the kind tells them apart.
+        for (const c of group.items) add(`${c.kind}:${c.slug}`, c.title, c.kind === "sheet" ? "Sheet" : c.kind === "roadmap" ? "Roadmap" : "Course", c.path, langOfHit(c));
         break;
       case "lesson":
         for (const l of group.items) add(l.slug, l.title, `Lesson · ${l.minutes} min`, l.path, langOfHit(l));
@@ -138,7 +142,7 @@ export function optionsOf(groups: readonly SearchGroup[], levels: { readonly eas
         for (const p of group.items) {
           const kind = p.kind === "sql" ? " · SQL" : p.kind === "mcq" ? " · Multiple choice" : "";
           const status = p.status === "solved" ? " · Solved" : p.status === "attempted" ? " · Tried" : "";
-          add(p.slug, p.title, `${levels[p.difficulty]}${kind}${status}`, p.path, langOfHit(p));
+          add(p.slug, p.title, (levels === null ? `Problem${kind}${status}` : `${levels[p.difficulty]}${kind}${status}`), p.path, langOfHit(p));
         }
         break;
       case "topic":
@@ -152,15 +156,26 @@ export function optionsOf(groups: readonly SearchGroup[], levels: { readonly eas
   });
 }
 
+/**
+ * Of an answer to other words, what is an answer to these too: the results whose title has them, as the API matches a
+ * title (it finds more: words apart, the title in the other language, which its own answer then brings).
+ */
+export function stillMatching(sections: ReturnType<typeof optionsOf>, words: string): ReturnType<typeof optionsOf> {
+  const q = words.toLowerCase();
+  return sections.map(({ type, options }) => ({ type, options: options.filter((o) => o.title.toLowerCase().includes(q)) }));
+}
+
 /** Words as the API reads them: trimmed, runs of space one. */
 const normal = (q: string) => q.replace(/\s+/g, " ").trim();
 
 export function SearchDialog({ nav, onClose }: { readonly nav: readonly LearnScreen[]; readonly onClose: () => void }) {
   const { t, go } = useLearn();
   const { config } = useLearnConfig();
+  const noLevel = useDifficultyHidden();
   const online = useOnline();
   const [query, setQuery] = useState("");
-  const [active, setActive] = useState(0);
+  // The result chosen: the first, till the learner moves to one; then that one, wherever a new answer puts it.
+  const [active, setActive] = useState<{ readonly at: number; readonly key: string | null }>({ at: 0, key: null });
   const [recent] = useState(readRecent);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
@@ -176,10 +191,15 @@ export function SearchDialog({ nav, onClose }: { readonly nav: readonly LearnScr
   }
   const screens = findScreens(query, t, nav).map((s): SearchOption => ({ key: `screen:${s.id}`, title: t(s.title), detail: t(s.desc), icon: s.icon, to: s.id }));
   if (screens.length > 0) sections.push({ key: "screen", heading: HEADING.screen, options: screens });
-  if (current !== undefined) for (const g of optionsOf(current.groups, config.levelNames)) if (g.options.length > 0) sections.push({ key: g.type, heading: HEADING[g.type], options: g.options });
+  const last = online && words !== "" && !found.isError ? found.data : undefined;
+  const levels = noLevel ? null : config.levelNames;
+  const hits = current !== undefined ? optionsOf(current.groups, levels) : last !== undefined ? stillMatching(optionsOf(last.groups, levels), words) : [];
+  for (const g of hits) if (g.options.length > 0) sections.push({ key: g.type, heading: HEADING[g.type], options: g.options });
 
   const items = sections.flatMap((s) => s.options);
-  const chosen = items[Math.min(active, items.length - 1)];
+  const moved = active.key === null ? -1 : items[active.at]?.key === active.key ? active.at : items.findIndex((o) => o.key === active.key);
+  const chosenAt = moved >= 0 ? moved : Math.min(active.at, items.length - 1);
+  const chosen = items[chosenAt];
   // Asking: the words have settled and the API has not answered them yet.
   const asking = online && words !== "" && settled === words && current === undefined && !found.isError;
   const failed = online && words !== "" && settled === words && found.isError;
@@ -197,7 +217,8 @@ export function SearchDialog({ nav, onClose }: { readonly nav: readonly LearnScr
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       if (items.length === 0) return;
-      setActive((at) => (event.key === "ArrowDown" ? (at + 1) % items.length : (at - 1 + items.length) % items.length));
+      const at = event.key === "ArrowDown" ? (chosenAt + 1) % items.length : (chosenAt - 1 + items.length) % items.length;
+      setActive({ at, key: items[at]!.key });
     } else if (event.key === "Enter" && chosen !== undefined) {
       event.preventDefault();
       choose(chosen);
@@ -243,7 +264,7 @@ export function SearchDialog({ nav, onClose }: { readonly nav: readonly LearnScr
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
-            setActive(0);
+            setActive({ at: 0, key: null });
           }}
           onKeyDown={onKey}
         />
@@ -269,7 +290,7 @@ export function SearchDialog({ nav, onClose }: { readonly nav: readonly LearnScr
                     role="option"
                     aria-selected={option === chosen}
                     className="ln-cmd-item"
-                    onMouseEnter={() => setActive(at)}
+                    onMouseEnter={() => setActive({ at, key: option.key })}
                     onClick={() => choose(option)}
                   >
                     <span className="ln-cmd-ic" aria-hidden="true">

@@ -4,6 +4,7 @@ import { Meter, Ring } from "@parikshaa/brand/kit";
 import type { ContestSummary, Difficulty, Home, PlanTask, ProctoredContestCard, Submission } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, SignedOut, SoonTag, useContests, useHome, useLearnData, useOnline, useProctoredContests, useSubmissions, useTargets, waitingForNetwork } from "./data.tsx";
+import { useDifficultyHidden } from "./hidden-tags.ts";
 import { ArrowRight, CodeXml, Flame, Snowflake, Sparkles, Timer } from "./icons.tsx";
 import { useShownConfig } from "./dash.ts";
 import { LevelDonut } from "./level-donut.tsx";
@@ -11,6 +12,7 @@ import { PinnedCards } from "./pinned-cards.tsx";
 import { PopularTopics } from "./popular-topics.tsx";
 import { PotdCard, potdShown } from "./potd-card.tsx";
 import { PromoCards } from "./promo-card.tsx";
+import { HomeMainSlot, HomeSideSlot } from "./lane-slots.tsx";
 import { screenById, type Tri } from "./screens.ts";
 import { A, DB, fill, pick } from "./text.ts";
 
@@ -186,6 +188,7 @@ function Day({ home, offline }: { readonly home: Home; readonly offline: boolean
       {plan === null ? null : <Then tasks={tasks.filter((task) => task !== now)} all={tasks} />}
       <PinnedCards config={config} />
       <PopularTopics config={config} />
+      <HomeMainSlot />
     </div>
   );
 }
@@ -219,12 +222,14 @@ function Pace({ home }: { readonly home: Home }) {
   );
 }
 
-function meta(task: PlanTask, t: (tri: Tri) => string): string {
-  return [t(KIND_WORD[task.kind]), task.difficulty === null ? null : t(LEVEL_WORD[task.difficulty])].filter((part) => part !== null).join(" · ");
+function meta(task: PlanTask, t: (tri: Tri) => string, noLevel: boolean): string {
+  if (task.quiz === true) return t(A.kQuiz);
+  return [t(KIND_WORD[task.kind]), task.difficulty === null || noLevel ? null : t(LEVEL_WORD[task.difficulty])].filter((part) => part !== null).join(" · ");
 }
 
 function Now({ task, at, tasks }: { readonly task: PlanTask; readonly at: number; readonly tasks: readonly PlanTask[] }) {
   const { t, openSahayak } = useLearn();
+  const noLevel = useDifficultyHidden();
   const submissions = useSubmissions(task.link?.kind === "problem" ? task.link.slug : null);
   const failed = failing(submissions.data);
   const tried = (submissions.data?.length ?? 0) > 0;
@@ -244,10 +249,12 @@ function Now({ task, at, tasks }: { readonly task: PlanTask; readonly at: number
             {failed === null ? null : (
               <span className="ln-badge ln-tone-red">
                 <CircleX aria-hidden="true" />
-                {t(STATUS_WORD[failed.status] ?? A.stOther)} · {fill(t(A.tests), { passed: failed.passed, total: failed.total })}
+                {t(STATUS_WORD[failed.status] ?? A.stOther)}
+                {/* A quiz has one answer and no tests. */}
+                {task.quiz === true ? null : ` · ${fill(t(A.tests), { passed: failed.passed, total: failed.total })}`}
               </span>
             )}
-            <span>{meta(task, t)}</span>
+            <span>{meta(task, t, noLevel)}</span>
             {task.movedFrom === null ? null : <span className="ln-faint ln-dated">{fill(t(A.moved), { date: shortDay(task.movedFrom) })}</span>}
           </p>
         </div>
@@ -307,6 +314,7 @@ function NoPlan() {
 
 function Then({ tasks, all }: { readonly tasks: readonly PlanTask[]; readonly all: readonly PlanTask[] }) {
   const { t } = useLearn();
+  const noLevel = useDifficultyHidden();
   const done = all.filter((task) => task.done).length;
   if (tasks.length === 0) return null;
   return (
@@ -324,7 +332,7 @@ function Then({ tasks, all }: { readonly tasks: readonly PlanTask[]; readonly al
             <span className="ln-grow">
               <b>{task.title}</b>
               <span className="ln-faint">
-                {meta(task, t)}
+                {meta(task, t, noLevel)}
                 {task.movedFrom === null ? null : (
                   <>
                     {" · "}
@@ -384,6 +392,7 @@ function Agenda({ icon, title, sub, to, href, action }: { readonly icon: ReactNo
 /** Beside Aaj, for a signed-in learner: the week (readiness, streak) and what is coming up. Quiet while the day loads or fails. */
 export function AajRail() {
   const { t } = useLearn();
+  const noLevel = useDifficultyHidden();
   const home = useHome();
   const targets = useTargets();
   const contests = useContests();
@@ -401,6 +410,7 @@ export function AajRail() {
   const contest = registered === null ? nextContest(contests.data) : null;
   return (
     <>
+      <HomeSideSlot />
       {potdCard ? <PotdCard potd={h.potd!} config={config} /> : null}
       <section className="ln-card ln-card-pad" aria-labelledby="ln-week-title">
         <h2 className="ln-h3" id="ln-week-title">
@@ -435,7 +445,7 @@ export function AajRail() {
             <Agenda
               icon={<Timer aria-hidden="true" />}
               title={t(A.potd)}
-              sub={`${h.potd.title} · ${t(LEVEL_WORD[h.potd.difficulty])}${h.potd.solvedThatDay ? ` · ${t(A.solvedToday)}` : ""}`}
+              sub={`${h.potd.title}${noLevel ? "" : ` · ${t(LEVEL_WORD[h.potd.difficulty])}`}${h.potd.solvedThatDay ? ` · ${t(A.solvedToday)}` : ""}`}
               {...(h.potd.solvedThatDay ? {} : { to: "potd", action: t(A.solve) })}
             />
           )}
@@ -465,8 +475,8 @@ export function AajRail() {
               icon={<Trophy aria-hidden="true" />}
               title={contest.title}
               sub={contest.state === "running" ? t(A.live) : <span className="ln-dated">{when(contest.startsAt)}</span>}
-              // A practice contest's page is the practice site's (the contests screen lists the proctored ones).
-              href={`/practice/${site}/contests/${encodeURIComponent(contest.slug)}?learn_v2=0`}
+              // A practice contest's page is the older site's: PracticeRoot opens it with Learn on too, so the device's choice stays.
+              href={`/practice/${site}/contests/${encodeURIComponent(contest.slug)}`}
               action={t(A.openContest)}
             />
           )}

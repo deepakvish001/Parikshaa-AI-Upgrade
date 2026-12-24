@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -307,6 +307,9 @@ describe("visual-update.yml", () => {
   });
 });
 
+/** Both deploys: the environment's variable, else demo on staging, else nothing. */
+const ROOT_SITE_FOR = "${{ vars.ROOT_SITE || (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'demo' || '' }}";
+
 describe("deploy-web.yml: Learn v2 on staging (the launch preview)", () => {
   const deploy = job(workflow("deploy-web.yml"), "deploy");
   const build = deploy.steps.find((s) => s.name === "Build");
@@ -321,6 +324,8 @@ describe("deploy-web.yml: Learn v2 on staging (the launch preview)", () => {
       VITE_LEARN_V2: "${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'on' || vars.VITE_LEARN_V2 }}",
       GIT_SHA: "${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}",
       ROBOTS: "${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'noindex' || '' }}",
+      // The site at the address itself (vercel-output.ts `rootSite`): demo on staging, and production's only when its variable says so.
+      ROOT_SITE: ROOT_SITE_FOR,
     });
     expect(build?.run).toContain("npm run vercel-output -w @parikshaa/api");
     const answers = deploy.steps.find((s) => s.name === "It answers");
@@ -335,7 +340,27 @@ describe("deploy-api.yml: the machine is told its commit", () => {
 
   it("passes the deployed commit to setup-server.sh, which /api/health then reports", () => {
     expect(update?.env?.["SHA"]).toBe("${{ github.sha }}");
-    expect(update?.run).toContain("sudo GIT_SHA='$SHA' ./scripts/setup-server.sh </dev/null");
+    expect(told({})).toEqual([0, "sudo GIT_SHA='abc123' ./scripts/setup-server.sh </dev/null"]);
+  });
+
+  /** The step run with an ssh that only prints the last line it was given. */
+  const told = (env: Record<string, string>): readonly [number | null, string] => {
+    const home = mkdtempSync(join(tmpdir(), "deploy-api-"));
+    try {
+      writeFileSync(join(home, "ssh"), `#!/bin/sh\nfor last; do :; done\nprintf '%s' "$last" | tail -n 1\n`, { mode: 0o755 });
+      const ran = spawnSync("bash", ["-c", update!.run!], { encoding: "utf8", env: { PATH: `${home}:${process.env["PATH"]}`, HOME: home, VM_SSH_KEY: "k", VM_KNOWN_HOSTS: "h", FETCH_TOKEN: "t", VM_USER: "ubuntu", VM_HOST: "vm.test", SHA: "abc123", ROOT_SITE: "", ROBOTS: "", ...env } });
+      return [ran.status, ran.stdout.trim()];
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  };
+
+  it("tells staging's machine its root site and to stay out of search engines, and production's only a root site its variable names", () => {
+    expect(update?.env).toMatchObject({ ROOT_SITE: ROOT_SITE_FOR, ROBOTS: "${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'noindex' || '' }}" });
+    expect(update?.run).not.toContain("${{");
+    expect(told({ ROOT_SITE: "demo", ROBOTS: "noindex" })).toEqual([0, "sudo GIT_SHA='abc123' ROOT_SITE='demo' ROBOTS=noindex ./scripts/setup-server.sh </dev/null"]);
+    expect(told({ ROOT_SITE: "learn" })).toEqual([0, "sudo GIT_SHA='abc123' ROOT_SITE='learn' ./scripts/setup-server.sh </dev/null"]);
+    for (const ROOT_SITE of ["demo'; id; '", "-x", "Demo", "a b", "demo\nid"]) expect(told({ ROOT_SITE }), ROOT_SITE).toEqual([1, "::error::ROOT_SITE must be a practice site's name, such as demo."]);
   });
 });
 
@@ -572,5 +597,44 @@ describe("the validator's flags, as the nightly reads them", () => {
     const run = validator("--unsafe-local", join(ROOT, "content", "no-such-folder"));
     expect(run.status).not.toBe(0);
     expect(run.stderr.includes("unknown option --unsafe-local")).toBe(!named);
+  });
+});
+
+describe("staging-admin.yml: Learn's commands", () => {
+  const admin = workflow("staging-admin.yml");
+  const run = job(admin, "run").steps.find((s) => s.name === "Run on the machine");
+  const inputs = (admin.on["workflow_dispatch"] as { inputs: Record<string, { options?: string[]; default?: unknown }> }).inputs;
+  /** The step's own script up to where it would reach the machine, printing the command it made. */
+  const made = (env: Record<string, string>) =>
+    spawnSync("bash", ["-c", `${run!.run!.split("install -m 700")[0]}\necho "$cli"`], { encoding: "utf8", env: { PATH: process.env["PATH"], VM_USER: "ubuntu", VM_HOST: "vm.test", SITE: "demo", DRY_RUN: "true", ...env } });
+  const COMMANDS = {
+    "landing-on": "learn-landing-cli.js --site 'demo' --on",
+    "landing-off": "learn-landing-cli.js --site 'demo' --off",
+    "open-for-review": "learn-review-cli.js --site 'demo' --open",
+    "close-for-review": "learn-review-cli.js --site 'demo' --close",
+    "streak-backfill": "learn-streak-cli.js backfill --site 'demo'",
+  };
+
+  it("offers them with a dry run ticked, and hands the script its inputs as settings alone", () => {
+    expect(inputs["command"]!.options).toEqual(expect.arrayContaining(Object.keys(COMMANDS)));
+    expect(inputs["dry_run"]!.default).toBe(true);
+    expect(run?.run).not.toContain("${{");
+  });
+
+  it.each(Object.entries(COMMANDS))("%s writes only when the dry run is unticked, and takes nothing but a site's name", (COMMAND, cli) => {
+    expect(made({ COMMAND }).stdout.trim()).toBe(`${cli} --dry-run`);
+    expect(made({ COMMAND, DRY_RUN: "false" }).stdout.trim()).toBe(`${cli} --confirm`);
+    expect(made({ COMMAND, SITE: "demo'; id; '" }).status).toBe(1);
+    expect(made({ COMMAND, DRY_RUN: "maybe" }).status).toBe(1);
+  });
+
+  it("refuses a command that has no dry run while the box is ticked, and says why", () => {
+    const others = inputs["command"]!.options!.filter((c) => !(c in COMMANDS));
+    expect(others).toEqual(["pack-hide", "pack-show", "contest-seed", "confirm-email"]);
+    for (const COMMAND of others) {
+      const ticked = made({ COMMAND, PACK: "cs-fundamentals", LEARNER_EMAIL: "asha@example.com" });
+      expect([ticked.status, ticked.stdout]).toEqual([1, `::error::${COMMAND} has no dry run, so it did nothing: untick dry_run to run it.\n`]);
+    }
+    expect(made({ COMMAND: "confirm-email", LEARNER_EMAIL: "asha@example.com", DRY_RUN: "false" }).stdout.trim()).toBe("learner-email-cli.js --site 'demo' --email 'asha@example.com' --confirm");
   });
 });

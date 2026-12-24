@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { candidateQuestion, orgId, questionId, type CodeQuestion, type McqQuestion } from "@parikshaa/core";
 import type { Lesson, PracticeProblem, ProblemTextOverlay, TextTitles, Track, VisualStore } from "@parikshaa/store";
-import { etagMatches, etagOf, languagesOf, localizeLesson, localizeProblem, localizeTrack, TitleCache, titleIn, titleLanguages, VisualDocs } from "./content-view.js";
+import { etagMatches, etagOf, languagesOf, localizeLesson, localizeProblem, localizeTrack, titleIn, titleLanguages, VisualDocs } from "./content-view.js";
+import { StampedCache } from "./published-content.js";
 
 /**
  * The reading-language seam (plan P21; F1 §3.7, F1-A8), pure: what a learner reads of a row in the language asked
@@ -172,12 +173,12 @@ describe("the titles kept for the lists", () => {
     const calls = { stamps: 0, reads: 0 };
     let stamp = "1:1";
     let fail = false;
-    const cache = new TitleCache({
+    const cache = new StampedCache({
       stamp: async () => {
         calls.stamps++;
         return stamp;
       },
-      titles: async (org) => {
+      read: async (org) => {
         calls.reads++;
         if (fail) throw new Error("down");
         return new Map([[`${org}:${stamp}`, { textLanguage: "en" as const, titles: {} }]]);

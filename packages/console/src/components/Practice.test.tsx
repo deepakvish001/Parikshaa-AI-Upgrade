@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
-import type { ConsoleClient, PracticeComment, PracticeContest, PracticeProblem, PracticeSiteSettings } from "../api.ts";
+import type { ConsoleClient, PracticeContest, PracticeProblem, PracticeSiteSettings } from "../api.ts";
 import { PracticePanel, practiceSiteAddress, type PracticeCan } from "./Practice.tsx";
 
 /** Running a practice site from the console (ROADMAP §15), against a stub of its client. */
@@ -35,19 +35,6 @@ function stub() {
     }),
   ];
   const contests: PracticeContest[] = [];
-  const comments: PracticeComment[] = [
-    {
-      id: "c1",
-      problemId: "p1",
-      problemTitle: "Stable sort",
-      problemSlug: "stable-sort",
-      authorName: "Asha",
-      fromStaff: false,
-      body: "The answer is mergesort",
-      createdAt: "2026-09-24T10:00:00.000Z",
-      hidden: false,
-    },
-  ];
   const client = {
     practiceSite: vi.fn(async () => site),
     savePracticeSite: vi.fn(async (next: PracticeSiteSettings) => (site = next)),
@@ -79,12 +66,6 @@ function stub() {
     practiceLearners: vi.fn(async () => [
       { id: "l1", name: "Asha", email: "asha@example.com", joinedAt: "2026-09-01T10:00:00.000Z", solved: 3, submissions: 7, lastActiveAt: null },
     ]),
-    practiceComments: vi.fn(async () => [...comments]),
-    hideComment: vi.fn(async (id: string, hidden: boolean) => {
-      const c = comments.find((x) => x.id === id)!;
-      comments[comments.indexOf(c)] = { ...c, hidden };
-    }),
-    replyInPractice: vi.fn(async () => undefined),
     practiceSignIn: vi.fn(async () => ({
       requireVerified: false,
       google: { enabled: false, clientId: null, secretSet: false },
@@ -250,7 +231,7 @@ describe("the practice panel", () => {
     const client = stub();
     show(client, editor);
     const tabs = screen.getAllByRole("tab").map((t) => t.textContent);
-    expect(tabs).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog", "Contests"]);
+    expect(tabs).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog", "Contests", "Plan templates", "Rating and practice", "Aptitude and quizzes", "Landing and blog"]);
     expect(screen.getByRole("tab", { name: "Problems" })).toHaveAttribute("aria-selected", "true");
     // No bank to copy from, and no site settings asked for.
     expect(await screen.findByText("Stable sort")).toBeInTheDocument();
@@ -305,22 +286,13 @@ describe("the practice panel", () => {
     expect(shown).toHaveAccessibleDescription("Needs a confirmed email address to change what learners see.");
   });
 
-  it("lists learners, and moderates the discussion", async () => {
+  it("lists learners", async () => {
     const client = stub();
     show(client);
     await userEvent.click(screen.getByRole("tab", { name: "Learners" }));
     expect(await screen.findByText("asha@example.com")).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole("tab", { name: "Discussion" }));
-    expect(await screen.findByText("The answer is mergesort")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Hide" }));
-    await waitFor(() => expect(client.hideComment).toHaveBeenCalledWith("c1", true));
-    expect(await screen.findByRole("button", { name: "Show again" })).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole("button", { name: "Reply" }));
-    await userEvent.type(screen.getByLabelText("Your reply"), "Please do not post answers.");
-    await userEvent.click(screen.getByRole("button", { name: "Post reply" }));
-    await waitFor(() => expect(client.replyInPractice).toHaveBeenCalledWith("stable-sort", "Please do not post answers."));
+    // What they write is moderated on a page of its own (Moderation.tsx, social-admin.test.tsx).
+    expect(screen.queryByRole("tab", { name: "Discussion" })).toBeNull();
   });
 });
 
@@ -378,7 +350,7 @@ describe("TP1's content pages (S0c stubs)", () => {
     showGroup(client);
     const tabs = screen.getByRole("tablist", { name: "Content" });
     await waitFor(() => expect(client.learnSettings).toHaveBeenCalled());
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog"]);
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog", "Plan templates", "Aptitude and quizzes", "Landing and blog"]);
     await userEvent.click(within(tabs).getByRole("tab", { name: "Content" }));
     // Built by lane L6 (content-manager.test.tsx): its own page, whatever the stub client answers.
     expect(await screen.findByRole("region", { name: "Content" })).toBeInTheDocument();

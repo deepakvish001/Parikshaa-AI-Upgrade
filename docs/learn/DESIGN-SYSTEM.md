@@ -129,7 +129,7 @@ Har rang ke saath `-text`, `-soft`, `-line` (jaise `--pen-soft`) dono theme me. 
 
 | Layout | Kahan | Niyam |
 |---|---|---|
-| Learner shell | Aaj, Seekho, Abhyas, Career, Mera | Side bar 248 (chhota hone wala, `Ctrl+\`), top bar 56, rail 320 (≥1180 px), Sahayak **push pane** (overlay nahi), phone par neeche 5 tabs |
+| Learner shell | Today, Learn, Practice, Career, Extras, My space (aakhri do fold hote hain) | Side bar 248 (chhota hone wala, `Ctrl+\`), top bar 56, rail 320 (≥1180 px), Sahayak **push pane** (overlay nahi), phone par neeche 5 tabs |
 | Focus bar | Problem, SQL, Studio, notebook, interview | Sirf har minute kaam aane wali cheezein (wapas, title, kaam + timer, panes); bhasha, theme, shortcuts, pichhla/agla ek **⋯ menu** me |
 | Workspace | Problem, SQL | **Default 2 pane** (Problem 0.31, Code 0.42, min 300/380); Sahayak teesra (0.3, min 320) `Ctrl+J`/button se, band par wapas 2; beech ki patti khinchti hai; phone par tabs |
 | Code Studio | Projects | VS Code jaisa: activity bar, explorer/search/git/tests/steps, editor groups + preview, panel (problems/output/terminal/tests/ports), status bar, `Ctrl+Shift+P`; gutter me badlav ke nishaan, quick fix pehle diff dikhata hai, `Ctrl+I` line par Sahayak (sirf hint) |
@@ -228,6 +228,39 @@ Profile dashboard nahi, ek **document** hai jo HR ek nazar me maan le: har line 
 - **akit.tsx (admin):** `Gate` ko icon-only button par `label` dena zaroori. AdmHead, Gate, FourEyes, RowMenu, Toolbar, Pager, useSelection, Status, Masked, useFirstLoad,
   SkelRows; Learn launch me `ReasonDialog`, `BulkBar`, `useTotp` (neeche).
 - Har component ki haalatein (hover, focus, disabled, loading, khaali, error) `#brand` page par dikhti hain.
+
+### 8c. Leaderboard aur discussion (TP2 lane B, 23 Dec 2026)
+
+Dhaancha TUF-STUDY-DEC §5, §8 aur §13 jaisa; shabd, rang aur drawing hamare. Classes `.lb-…` (`web/src/learn/learn-social.css`, console
+`components/learn-social.css`).
+
+- **Top three:** 860 px (container) se upar teen seedhiyan, pehla beech me; unchai rank se (barabar rank, barabar seedhi), upar 4 px line
+  (pehla `--coin`, baaki `--line-2`). Usse kam par teen card, phir table. Gol nishaan me board ke naam ke akshar; photo, taj ya medal nahi.
+- **Table:** Rank, Learner, Points, Days; apni row `--pen-soft`. Neeche **apni jagah ki patti hamesha** (rank na ho to "–" aur ek line ki
+  kya karna hai), `--pen-line` dhaar. Points hamesha `--coin`.
+- **Post:** gol nishaan (`L2` = Learner 2), naam, tareekh, tag (`You`, `Team`, `Solution`), text, phir Like / Reply / ⋯. Jawab ek hi star
+  par, baayen 2 px line. Learner ka likha heading ya callout page jaisa nahi dikhta (`Markdown userText`), link ke saath uska host.
+- **Solution:** band ho to taale wali patti (text server se aata hi nahi); khula ho to bhi "Show solution" ke peeche.
+- **Likhne ka dabba:** Write / Preview, "This gives away a solution" (code ho to khud tick), aur saaf line ki naam kaise dikhega.
+- **Naam aur ginti:** number har thread me naye sire se (list ke upar ek line ye kehti hai); thread ka naam screen reader ko uske pehle shabd bhi deta hai.
+- **Console Moderation:** upar char tab (Discussion, Interview write-ups, Success stories, Peer solutions), Discussion ke andar Reported / Held / All /
+  Muted. Home par report ho to `Banner` (warning) aur "Open Moderation". Learn settings me leaderboard ya discussion chalu karte waqt pehle poochta hai; band karte waqt nahi.
+
+### 8d. Bahar ke pages (landing, blog, pricing, hall of fame, legal; 24 Dec 2026)
+
+Server ka HTML (`api/src/public-html.ts`), bina script. Rang `public-style.ts` me, yahin ke tokens se (test pakadta hai); font wahi
+woff2 files (`public-fonts.ts`, `/site/-/fonts/…`), `font-display: optional`: font time par aaya to wahi, warna us view me same chaudai ka stand-in
+rehta hai aur agle page par font cache se aata hai. Beech me kabhi badalta nahi (`swap` nahi), isliye kuch khisakta nahi.
+
+- **Hero:** 900 px se do column; daayein asli dry run (`public-scene.ts`): program ke apne kadam se bana, ek baar chalta (5 s se kam),
+  aakhri kadam par rukta. Reduced motion par seedha aakhri kadam. Lit line `--marker-soft` + 3 px `--marker`.
+- **Cards:** 12 column me har row poori bharti (`widths`), icon side bar wala, poora card ek link, heading par underline nahi.
+- **Sections:** ek chhod kar ek alag zameen; ant ka hissa logo ke neele par, sunehra tick. Landing ke header/footer me plans, referral,
+  hall of fame kabhi nahi; staff chahe to button de.
+- **Bikri na ho:** Plans par sirf "sab khula free hai" + ek button; referral par koi vaada nahi. Plus chalu ho par koi plan na
+  ho to "sab free" nahi likhte (aage ke lesson band hain), sirf "abhi koi plan nahi". Console preview staff ke shabd phir bhi dikhata hai, ek note ke saath.
+- **Dry run ka sach:** output aur "Sample passed" tabhi, jab `cout` wali line lit ho. Staff ke apne program par koi result nahi likhte. Khaali blog par sirf ek button.
+- Lambai `em` me, `ch` nahi (`ch` font ke saath badalta hai).
 
 ### 8a. Learn launch ke components (29 Nov 2026, PLAN P01; owner ki haan O23 baaki)
 
@@ -348,6 +381,27 @@ Mock me `#problem`, `#editorial`, `#lesson`, `#apt-set`, `#checkpoint`, `#adm-co
   sub-line 14.5 (`--text-read`), card title 15 (`--text-card`); header ke neeche 24 + 24, chips se grid 24. Sirf wahi
   course dikhta jisme kuch publish hua ho. Course page har course ke liye launch ka Course screen hi hai (uske stage,
   "Jald aa raha"); tab aur crumb me course ka apna naam.
+
+### 8b. Engagement: streak, badges, inaam (TP2 lane A, 23 Dec 2026)
+
+Dhaancha TUF-STUDY-DEC §2 aur §13 jaisa; drawing, shabd aur rang hamare. Kit: `brand/src/engage.tsx` + `engage.css` (alag entry, sirf
+lazy pages load karte). Learn ke hisse `.la-…` (`learn-badges.css`), console ke `console/…/learn-badges.css`.
+
+- **`BadgeMark` (mohar):** gol chhalla (2 px syaahi) + andar patla chhalla + 24-grid ki line drawing, ginti ho to mono number.
+  Syaahi `pen` / `tick` / `coin` / `ink`. Nahi mila: dashed chhalla, `--ink-4`, aur haalat **shabdon me** saath. Drawing sirf naam se
+  (`ENGAGE_ARTS` = core `BADGE_ARTS`, 22); upload nahi. Koi dhaal, medal ya ribbon nahi. Naap 40–112.
+- **`Popover`:** jis button ne khola uske neeche, 320 px, `--raised` + `--line-2` + `--shadow-lg`; modal nahi, Escape focus wapas deta,
+  bahar dabane ya focus jaane par band. 720 px se kam par page ki chaudai, dono taraf 16 px.
+- **`WeekStrip`:** Som–Ravi, 32 px gol: raha `--coin-soft` + aag, chhutti `--pen-soft` + barf, chhoota dashed, aaj ke chaaron taraf
+  chhalla; har din ka naam aur haalat screen reader ke liye.
+- **`MilestonePath`:** `<ol>`; 960 px se upar 4 ek qataar me, agli qataar ulti (raasta mudta), neeche ek seedhi line baayen. Pahunche
+  padaav `--coin-line` + theek line, aage wale dashed + taala; gift ka nishaan sirf tab jab staff ne cheez jodi ho.
+- **Streak button:** `.ln-top-streak` ka hi dabba; aaj rakha to aag bhari hui, nahi to khaali; naya badge ya bachne layak kal = 8 px `--pen` bindu.
+- **Shabd:** streak, day off, badges, milestones, rewards. Naya badge **notice line** se bataya jaata, 7va Moment nahi; confetti nahi.
+- **Achievements ke tab:** Leaderboard, Badges, Rewards (§13 ka kram); bina tab ka pata hamesha Badges kholta. Band feature ka tab hota hi nahi.
+- **Home ka "Next goals" card:** agla milestone aur sabse paas ka badge (dashed mohar, 44 px), har ek `Meter` ke saath; jo na mile woh hissa nahi.
+- **"What's new":** beech ka Dialog (32 rem), blur nahi; upar `--pen` line wala label, drawing, 1–3 page, bindu + "Page n of m"; phone par
+  neeche. Ek learner ko ek baar, kisi doosre dialog ke upar kabhi nahi.
 
 ## 9. Niyam jo har screen par lagte hain
 

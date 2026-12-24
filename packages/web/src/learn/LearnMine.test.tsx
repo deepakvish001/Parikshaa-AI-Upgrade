@@ -3,6 +3,7 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
 import { fakeApi, LISTS, NOTES, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { findNotes, LIST_NAME, M, noteKey, savedProblems } from "./LearnMine.tsx";
 
@@ -147,6 +148,15 @@ describe("My lists", () => {
 });
 
 describe("Notes", () => {
+  it("offers no revision card while the site has revision off", async () => {
+    api.routes["GET /practice/demo/learn-config"] = () => ({ body: { ...DEFAULT_LEARN_CONFIG, screens: DEFAULT_LEARN_CONFIG.screens.map((s) => ({ ...s, state: s.id === "notes" ? "on" : s.id === "revision" ? "off" : s.state })) } });
+    at("/notes");
+    renderLearn(SITE, { launch: "switch" });
+    const note = await screen.findByRole("article", { name: "Pair with target sum" });
+    expect(within(note).getByRole("link", { name: en(M.openProblem) })).toBeInTheDocument();
+    expect(within(note).queryByRole("link", { name: en(M.revisionCard) })).toBeNull();
+  });
+
   it("reads the newest note as Markdown drawn as elements, with where it belongs; finds notes by their words", async () => {
     at("/notes");
     const { container } = renderLearn();

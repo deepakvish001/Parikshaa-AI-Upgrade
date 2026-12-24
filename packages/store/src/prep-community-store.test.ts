@@ -259,6 +259,8 @@ describe("the coin store", () => {
     const both = await Promise.all([store.redeem(A, asha.id, last.id, "", new Date()), store.redeem(A, ravi.id, last.id, "", new Date())]);
     expect(both.filter((o) => typeof o === "object")).toHaveLength(1);
     expect(both).toContain("sold_out");
+    // A sale is a change of the item: an editor opened before it is out of date, and does not put the stock back.
+    expect((await store.items(practiceStaff(A))).find((i) => i.id === last.id)).toMatchObject({ stock: 0, version: last.version + 1 });
   });
 
   it("gives Plus at once for a Plus item, and a cancelled order gives the coins and the stock back", async () => {

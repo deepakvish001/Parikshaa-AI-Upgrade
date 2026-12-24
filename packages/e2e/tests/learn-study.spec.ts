@@ -48,7 +48,7 @@ test("the sheet and a lesson on a laptop: standing from the API, done, quiz and 
   await expect(page.getByRole("progressbar", { name: "Sheet progress" })).toHaveAttribute("aria-valuetext", "1 of 2 done");
   await expect(page.getByRole("button", { name: /·\s*Sorting/ })).toHaveAttribute("aria-expanded", "true");
   // Each item a row of its module's table (TP1 L2b): the problem tried, the lesson done (ticked, as a lesson can be here).
-  const tried = page.getByRole("row").filter({ has: page.getByRole("link", { name: day.now.title, exact: true }) }).filter({ hasText: "Problem" });
+  const tried = page.getByRole("row").filter({ has: page.getByRole("link", { name: day.now.title, exact: true }) }).filter({ hasText: "Quiz" });
   await expect(tried).toContainText("Tried, not solved yet");
   await expect(tried.getByRole("link", { name: `Editorial of ${day.now.title}` })).toBeVisible();
   const doneLesson = page.getByRole("row").filter({ has: page.getByRole("link", { name: sorting!.title, exact: true }) }).filter({ hasText: "Lesson" });

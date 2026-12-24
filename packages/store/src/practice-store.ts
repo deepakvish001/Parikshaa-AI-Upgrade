@@ -6,6 +6,7 @@ import { enqueue } from "./outbox-store.js";
 import type { SqlExecutor, TransactionSettings } from "./sql.js";
 import { readTranslations, storedTranslations, translationsOf, type Translations } from "./translations.js";
 import { VisualStore } from "./visual-store.js";
+import { learnerDataParts } from "./learner-data.js";
 import { LearnReactionStore } from "./learn-reaction-store.js";
 import { PeerSolutionStore } from "./peer-solution-store.js";
 
@@ -428,7 +429,7 @@ function extrasParams(draft: ProblemDraft): { readonly given: boolean; readonly 
 /**
  * A row's title in each language it has one in: its own (`textLanguage`, the title column) and each of its
  * `translations`. What a list or a track needs of a row's texts in other languages (plan P21; packages/api
- * content-view.ts `TitleCache`), without the rest of them.
+ * published-content.ts), without the rest of them.
  */
 export interface TextTitles {
   readonly textLanguage: TextLanguage;
@@ -439,17 +440,15 @@ export interface TextTitles {
 /** The tables whose rows have titles in other languages (migration 0079). */
 type TitledTable = "practice_problems" | "prep_lessons";
 
+/** The column that holds a row's title in each language it is translated to (migration 0107), so `translations` is not read for it. */
+const TITLE_COLUMNS: Readonly<Record<TextLanguage, string>> = { en: "title_en", "hi-Latn": "title_hinglish" };
+
 /**
- * Every row's titles (TextTitles) of a table the scope may read, by id. Reads each row's `translations` whole
- * (Postgres cannot read one key of a stored jsonb without it): a caller keeps what it reads while `readTitleStamp` stays the same.
- * A title the strict overlay would refuse (empty, or longer than a title may be) reads as missing.
+ * Every row's titles (TextTitles) of a table the scope may read, by id. A title the strict overlay would refuse (empty, or longer than a title may be) reads as missing.
  */
 export async function readTextTitles(tx: SqlExecutor, table: TitledTable, orgId: OrgId): Promise<ReadonlyMap<string, TextTitles>> {
-  const columns = TEXT_LANGUAGES.map((_, i) => `translations->$${i + 2}->>'title' AS t${i}`).join(", ");
-  const rows = await tx.query<Record<string, string | null> & { id: string; text_language: TextLanguage }>(`SELECT id, text_language, ${columns} FROM ${table} WHERE org_id = $1`, [
-    orgId,
-    ...TEXT_LANGUAGES,
-  ]);
+  const columns = TEXT_LANGUAGES.map((lang, i) => `${TITLE_COLUMNS[lang]} AS t${i}`).join(", ");
+  const rows = await tx.query<Record<string, string | null> & { id: string; text_language: TextLanguage }>(`SELECT id, text_language, ${columns} FROM ${table} WHERE org_id = $1`, [orgId]);
   return new Map(
     rows.map((r) => {
       const titles: Partial<Record<TextLanguage, string>> = {};
@@ -505,13 +504,13 @@ const toBrief = (r: BriefRow): ProblemBrief => {
   };
 };
 /**
- * A brief's columns. The three fields of the question come out of one
- * jsonb_to_record, so each row's question is read from its TOAST once, not
- * once a field (3,600 problems, 109 MB of questions, local Postgres 16:
- * 36 ms, against 86 ms for three `->>`); nothing else of it leaves Postgres.
+ * A brief's columns. The three fields of the question are the row's own
+ * columns, which Postgres keeps from it (migration 0107): no question is read,
+ * and the largest list costs the rows alone.
  */
-const BRIEF_FROM = `SELECT p.id, p.slug, p.title, p.difficulty, p.tags, p.position, p.published, q.kind, q.language, q.languages
-  FROM practice_problems p CROSS JOIN LATERAL jsonb_to_record(p.question) AS q(kind text, language text, languages jsonb)`;
+const BRIEF_FROM = `SELECT p.id, p.slug, p.title, p.difficulty, p.tags, p.position, p.published,
+         p.question_kind AS kind, p.question_language AS language, p.question_languages AS languages
+  FROM practice_problems p`;
 
 interface ContestRow {
   id: string;
@@ -758,8 +757,8 @@ export class PracticeStore {
       await tx.query(`DELETE FROM prep_push_subscriptions WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       // Which of Learn's announcements they closed (0098).
       await tx.query(`DELETE FROM learn_announcement_dismissals WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
-      // What they liked and disliked (0100).
-      await tx.query(`DELETE FROM learn_reactions WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
+      // What they liked and disliked (0100); their likes of posts go with learn-social-store.ts, which counts them too.
+      await tx.query(`DELETE FROM learn_reactions WHERE org_id = $1 AND learner_id = $2 AND kind <> 'comment'`, [orgId, learnerId]);
       await tx.query(`DELETE FROM prep_profiles WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       // Their study itself goes too (plan row 47; migration 0054): plan, cards,
       // lists, focus, coins, credits, ratings, shares, stories and reports.
@@ -768,6 +767,8 @@ export class PracticeStore {
       await tx.query(`DELETE FROM prep_targets WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       await tx.query(`UPDATE prep_store_orders SET address = '' WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       await tx.query(`UPDATE prep_experiences SET author_name = 'Anonymous' WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
+      // What TP2 to TP8's tables keep of them, each by its own store (learner-data.ts).
+      for (const part of learnerDataParts()) await part.erase(tx, orgId, learnerId);
     }, { "parikshaa.org_id": orgId, "parikshaa.actor": "staff", "parikshaa.attempt_id": "", "parikshaa.learner_id": "" });
   }
 
@@ -814,11 +815,18 @@ export class PracticeStore {
    * caller that knows which problems it wants reads them by id
    * (`problemsByIds`); one that shows them in a list or a track,
    * `problemBriefs` or `problemBriefsByIds`; one that wants addresses or
-   * texts alone, `problemKeys` or `problemTexts`.
+   * texts alone, `problemKeys` or `problemTexts`. With `kind`, only the
+   * questions of that kind: the others are not read.
    */
-  async problems(scope: PracticeScope): Promise<readonly PracticeProblem[]> {
+  async problems(scope: PracticeScope, options: { readonly kind?: Question["kind"] } = {}): Promise<readonly PracticeProblem[]> {
+    const { kind } = options;
     return scoped(this.#sql, scope, async (tx) =>
-      (await tx.query<ProblemRow>(`SELECT ${PROBLEM_COLUMNS} FROM practice_problems WHERE org_id = $1 ORDER BY position, created_at`, [scope.orgId])).map(toProblem),
+      (
+        await tx.query<ProblemRow>(
+          `SELECT ${PROBLEM_COLUMNS} FROM practice_problems WHERE org_id = $1${kind === undefined ? "" : " AND question_kind = $2"} ORDER BY position, created_at`,
+          kind === undefined ? [scope.orgId] : [scope.orgId, kind],
+        )
+      ).map(toProblem),
     );
   }
 
@@ -949,8 +957,8 @@ export class PracticeStore {
 
   /**
    * The titles (TextTitles) of every problem the scope may read (a learner's: the published ones), by id: a list's or
-   * a track's titles in another language (plan P21). Reads every row's `translations` whole, so a caller keeps them
-   * while `problemTitleStamp` stays the same (packages/api content-view.ts `TitleCache`).
+   * a track's titles in another language (plan P21). Nearly the whole catalogue's, so a caller keeps them while
+   * `problemTitleStamp` stays the same (packages/api published-content.ts).
    */
   async problemTitles(scope: PracticeScope): Promise<ReadonlyMap<string, TextTitles>> {
     return scoped(this.#sql, scope, (tx) => readTextTitles(tx, "practice_problems", scope.orgId));
@@ -1301,13 +1309,35 @@ export class PracticeStore {
   // --- aggregates over every learner (read in the staff scope, published as counts) ----
 
   async problemStats(orgId: OrgId): Promise<readonly ProblemStats[]> {
+    return this.#stats(orgId, null);
+  }
+
+  /** Which of these problems an aptitude set or a quiz asks learners now, or has asked one of them (0108). */
+  async askedInSets(scope: PracticeScope, problemIds: readonly string[]): Promise<ReadonlySet<string>> {
+    if (problemIds.length === 0) return new Set();
+    const rows = await scoped(this.#sql, scope, (tx) =>
+      tx.query<{ id: string }>(
+        `SELECT i.problem_id AS id FROM learn_set_items i JOIN learn_sets s ON s.org_id = i.org_id AND s.id = i.set_id WHERE i.org_id = $1 AND s.published AND i.problem_id = ANY($2::text[])
+         UNION SELECT q->>'problemId' FROM learn_set_attempts a, jsonb_array_elements(a.paper) q WHERE a.org_id = $1 AND q->>'problemId' = ANY($2::text[])`,
+        [scope.orgId, [...problemIds]],
+      ),
+    );
+    return new Set(rows.map((r) => r.id));
+  }
+
+  /** One problem's, by its address, without reading the rest of the site's submissions; null when nobody has tried it. */
+  async problemStatsOf(orgId: OrgId, slug: string): Promise<ProblemStats | null> {
+    return (await this.#stats(orgId, slug))[0] ?? null;
+  }
+
+  #stats(orgId: OrgId, slug: string | null): Promise<readonly ProblemStats[]> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) =>
       (
         await tx.query<{ problem_id: string; submissions: string; accepted: string; solved_by: string }>(
           `SELECT problem_id, count(*) AS submissions, count(*) FILTER (WHERE status = 'passed') AS accepted,
                   count(DISTINCT learner_id) FILTER (WHERE status = 'passed') AS solved_by
-             FROM practice_submissions WHERE org_id = $1 GROUP BY problem_id`,
-          [orgId],
+             FROM practice_submissions WHERE org_id = $1${slug === null ? "" : " AND problem_id = (SELECT id FROM practice_problems WHERE org_id = $1 AND slug = $2)"} GROUP BY problem_id`,
+          slug === null ? [orgId] : [orgId, slug],
         )
       ).map((r) => ({ problemId: r.problem_id, submissions: Number(r.submissions), accepted: Number(r.accepted), solvedBy: Number(r.solved_by) })),
     );

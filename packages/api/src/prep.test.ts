@@ -104,8 +104,10 @@ describe("content", () => {
     expect(track.modules.map((m: { items: unknown[] }) => m.items.length)).toEqual([2, 2]);
 
     const list = await ok("GET", null, `${S}/tracks`);
-    expect(list.tracks).toEqual([{ slug: "dsa-basics", title: "DSA Basics", description: "Start here.", modules: 2, items: 4, done: 0 }]);
+    expect(list.tracks).toEqual([{ slug: "dsa-basics", title: "DSA Basics", description: "Start here.", modules: 2, items: 4, done: 0, progress: { done: 0, total: 1 } }]);
     const view = await ok("GET", null, `${S}/tracks/dsa-basics`);
+    // Its three MCQs are quizzes: in the items, not in the progress a learner reads.
+    expect([view.progress, ...view.modules.map((m: { progress: object }) => m.progress)]).toEqual([{ done: 0, total: 1 }, { done: 0, total: 1 }, { done: 0, total: 0 }]);
     expect(view.modules[0].items.map((i: { kind: string; slug: string }) => [i.kind, i.slug])).toEqual([
       ["lesson", "what-an-array-is"],
       ["problem", problems.arrays!.slug],
@@ -186,7 +188,7 @@ describe("a learner's day", () => {
     expect((await ok("GET", asha, `${S}/home`)).checkin).toBe(0);
     clock += DAY;
     const home = await ok("GET", asha, `${S}/home`);
-    expect(home).toMatchObject({ checkin: 1, coins: 2, plan: null, continue: { slug: "dsa-basics", done: 0, items: 4, next: { kind: "lesson" } } });
+    expect(home).toMatchObject({ checkin: 1, coins: 2, plan: null, continue: { slug: "dsa-basics", done: 0, items: 4, progress: { done: 0, total: 1 }, next: { kind: "lesson" } } });
     expect((await call("GET", null, `${S}/home`)).statusCode).toBe(401);
   });
 
@@ -223,7 +225,7 @@ describe("a learner's day", () => {
     // Solving the day's problem does its task, pays for it and makes a revision card.
     await ok("PUT", owner, `/practice-admin/potd/2026-10-05`, { problemId: problems.arrays!.id }, 200);
     const verdict = await ok("POST", asha, `${S}/problems/${problems.arrays!.slug}/submit`, { answer: "1" }, 200);
-    expect(verdict).toMatchObject({ status: "passed", firstSolve: true, reward: { coins: 15, reasons: ["solve", "potd"] } });
+    expect(verdict).toMatchObject({ status: "passed", firstSolve: true, reward: { coins: 7, reasons: ["mcq", "potd"] } });
     const again = await ok("POST", asha, `${S}/problems/${problems.arrays!.slug}/submit`, { answer: "1" }, 200);
     expect(again.reward).toEqual({ coins: 0, reasons: [] });
     const wrong = await ok("POST", asha, `${S}/problems/${problems.search!.slug}/submit`, { answer: "0" }, 200);
@@ -316,10 +318,16 @@ describe("a learner's day", () => {
 
     await ok("POST", asha, `${S}/lessons/what-an-array-is/done`, undefined, 200);
     const solved = await ok("POST", asha, `${S}/problems/${problems.arrays!.slug}/submit`, { answer: "1" }, 200);
-    expect(solved.reward).toEqual({ coins: 110, reasons: ["solve", "module"] });
+    // Marked done at once, a module does not pay at once: from 30 minutes after its first item, at the next visit.
+    expect(solved.reward).toEqual({ coins: 2, reasons: ["mcq"] });
+    clock += 29 * 60_000;
+    expect(await ok("GET", asha, `${S}/home`)).toMatchObject({ coins: 5 + 2 + 1, checkin: 1 });
+    clock += 60_000;
+    expect(await ok("GET", asha, `${S}/home`)).toMatchObject({ coins: 108, checkin: 0 });
+    expect(await ok("GET", asha, `${S}/home`)).toMatchObject({ coins: 108 });
     const coins = await ok("GET", asha, `${S}/coins`);
-    expect(coins.balance).toBe(115);
-    expect(coins.history.map((h: { rule: string }) => h.rule)).toEqual(expect.arrayContaining(["lesson", "solve", "module"]));
+    expect(coins.balance).toBe(108);
+    expect(coins.history.map((h: { rule: string }) => h.rule)).toEqual(expect.arrayContaining(["lesson", "mcq", "module"]));
     // Coins rank nobody: the board is closed.
     expect(await ok("GET", null, `${S}/coins/leaders`)).toEqual({ leaders: [], closed: true });
   });
@@ -489,12 +497,15 @@ describe("the end of a sprint, and a day off", () => {
   });
 
   it("takes a day off twice a month: the streak holds, and the day's tasks move on", async () => {
-    // Submissions are dated by the database's clock; put each on the test's day.
+    // Submissions are dated by the database's clock; put each on the test's day, and let the streak's days be worked out from there.
     const onTheDay = async () => {
       await db.exec(`RESET ROLE`);
+      await db.exec(`DELETE FROM learn_streak_days; DELETE FROM learn_streaks`);
       await db.exec(`UPDATE practice_submissions SET created_at = '${new Date(clock).toISOString()}' WHERE created_at BETWEEN now() - interval '1 minute' AND now() + interval '1 second'`);
       await db.exec(`SET ROLE parikshaa_app`);
     };
+    // One quiz question right keeps a day here (five by default: learn-badges.test.ts).
+    await ok("PUT", owner, "/practice-admin/engagement/rules", { rules: { lesson: true, revision: true, quizRight: 1, lateDayOff: true, minAccountDays: 14, addressKeepDays: 30, rewardsNote: "" }, version: 0 }, 200);
     const asha = await signUp();
     await ok("POST", asha, `${S}/plan`, input);
     expect(await ok("GET", asha, `${S}/home`)).toMatchObject({ freezesLeft: 2, frozenToday: false });
@@ -627,17 +638,18 @@ describe("a deleted account (plan row 47)", () => {
       await ok("POST", t, `${S}/plan`, { track: "dsa-basics", level: "beginner", deadline: "2026-10-30", dailyMinutes: 60, offDays: [] });
       await ok("PUT", t, `${S}/notes/problem/${problems.search!.slug}`, { body: "Sorted first." }, 200);
       await ok("PUT", t, `${S}/lists/Bookmarks/${problems.search!.slug}`, undefined, 200);
+      // A day off first: a day a lesson already keeps needs none.
+      await ok("POST", t, `${S}/streak/freeze`, undefined, 200);
       await ok("POST", t, `${S}/lessons/what-an-array-is/done`, undefined, 200);
       const session = await ok("POST", t, `${S}/focus`, {});
       clock += 60_000;
       await ok("POST", t, `${S}/focus/${session.id}/stop`, undefined, 200);
-      await ok("POST", t, `${S}/streak/freeze`, undefined, 200);
     }
     const me = await ok("GET", asha, `${S}/me`);
     expect((await call("DELETE", asha, `${S}/me`, { password: PASSWORD })).statusCode).toBe(200);
 
     await db.exec(`RESET ROLE`);
-    const tables = ["prep_plans", "prep_tasks", "prep_cards", "prep_saved", "prep_focus", "prep_freezes", "prep_lessons_done", "prep_coins", "prep_notes"];
+    const tables = ["prep_plans", "prep_tasks", "prep_cards", "prep_saved", "prep_focus", "prep_freezes", "prep_lessons_done", "prep_coins", "prep_notes", "learn_streak_days", "learn_streaks"];
     for (const table of tables) {
       const count = async (id: string) => Number((await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM ${table} WHERE learner_id = $1`, [id])).rows[0]!.n);
       expect(await count(me.id), table).toBe(0);

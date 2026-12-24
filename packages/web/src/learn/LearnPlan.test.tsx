@@ -116,6 +116,13 @@ describe("the plan's arithmetic", () => {
     expect(days[5]!.off).toBe(true);
     expect(days[2]!.off).toBe(false);
   });
+
+  it("has a task done today once, though the plan lists it as today's and as completed", () => {
+    const done = { ...PLAN.today[0]!, done: true };
+    const [first] = sevenDays({ ...PLAN, completed: [done], today: [done, ...PLAN.today.slice(1)], upcoming: [] }, done.day);
+    expect(first!.tasks.filter((x) => x.id === done.id)).toHaveLength(1);
+    expect(first!.tasks).toHaveLength(PLAN.today.length);
+  });
 });
 
 describe("onboarding", () => {
@@ -314,6 +321,25 @@ describe("My plan", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: en(P.save) }));
     await waitFor(() => expect(bodyOf("PATCH", "/practice/demo/plan")).toEqual([{ deadline: "2026-12-18", dailyMinutes: 150, weekendMinutes: 180, offDays: [0, 6] }]));
     expect(await screen.findByText("Saved. The plan now finishes 10 Dec.")).toBeInTheDocument();
+  });
+
+  it("starts from fewer minutes on a day that counts already, and shows why the server refuses a day off", async () => {
+    api.routes["GET /practice/demo/home"] = () => ({ body: { ...HOME, todayKept: true } });
+    at("/plan");
+    const { unmount } = renderLearn();
+    await userEvent.click(await screen.findByRole("button", { name: en(P.lighter) }));
+    const dialog = await screen.findByRole("dialog", { name: en(P.lighter) });
+    expect(await within(dialog).findByText("Today counts already, so it needs no day off.")).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: /Fewer minutes a day/, pressed: true })).toBeInTheDocument();
+    unmount();
+    api.routes["GET /practice/demo/home"] = () => ({ body: { ...HOME, todayKept: false } });
+    api.routes["POST /practice/demo/streak/freeze"] = () => ({ status: 409, body: { error: "limit_reached", message: "Today already counts, so it needs no day off" } });
+    renderLearn();
+    await userEvent.click(await screen.findByRole("button", { name: en(P.lighter) }));
+    const again = await screen.findByRole("dialog", { name: en(P.lighter) });
+    await waitFor(() => expect(within(again).getByRole("button", { name: en(P.update) })).toBeEnabled());
+    await userEvent.click(within(again).getByRole("button", { name: en(P.update) }));
+    expect(await within(again).findByRole("alert")).toHaveTextContent("Today already counts, so it needs no day off");
   });
 
   it("makes today lighter with a day off, and stops the plan when asked twice", async () => {

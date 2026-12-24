@@ -1,8 +1,8 @@
 import { useId, useMemo, useState } from "react";
 import type { TrackItem } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { countsToward } from "./courses.ts";
-import { BookOpen, CodeXml, icon, Lock, Search } from "./icons.tsx";
+import { countsToward, isQuiz } from "./courses.ts";
+import { BookOpen, CircleHelp, CodeXml, icon, Lock, Search } from "./icons.tsx";
 import type { Tri } from "./screens.ts";
 import { stepPath } from "./sequence.ts";
 import { fill } from "./text.ts";
@@ -15,7 +15,7 @@ import { fill } from "./text.ts";
  * - Each module a fold (a button that says whether it is open), with its done count; the module of the item on show
  *   opens by itself, the others start folded. While searching, every module with a match is open and shows only
  *   the matches; nothing found says so.
- * - Each item: lesson or problem (its icon, and said), its title, its minutes, a tick when done, a lock when it needs
+ * - Each item: lesson, problem or quiz (its icon, and said), its title, its minutes, a tick when done, a lock when it needs
  *   Plus; the item on show is marked (`aria-current="page"`).
  *
  * Wide, a pane beside the lesson; narrower, the same list in a drawer ("Contents", LearnLesson.tsx).
@@ -29,6 +29,8 @@ export const LT = {
   minutes: ["{n} min"],
   lesson: ["Lesson"],
   problem: ["Problem"],
+  quiz: ["Quiz"],
+  left: ["quizzes not counted"],
   stDone: ["done"],
   stLocked: ["needs Plus"],
   here: ["you are here"],
@@ -68,7 +70,8 @@ export function LessonTree({ title, modules, here, track, course, la, onFollow }
   const [flipped, setFlipped] = useState<ReadonlySet<number>>(() => new Set());
   const at = modules.findIndex((m) => m.items.some((i) => i.kind === here.kind && i.slug === here.slug));
   // Counted as the course's ring counts (courses.ts countsToward): lessons and code problems, never an MCQ.
-  const all = modules.flatMap((m) => m.items).filter(countsToward);
+  const every = modules.flatMap((m) => m.items);
+  const all = every.filter(countsToward);
   const done = all.filter((i) => i.status === "done").length;
   const q = fold(query.trim());
   const shown = useMemo(() => modules.map((m) => (q === "" ? m.items : m.items.filter((i) => fold(i.title).includes(q)))), [modules, q]);
@@ -79,7 +82,12 @@ export function LessonTree({ title, modules, here, track, course, la, onFollow }
         <h2 className="lt-title" data-content lang={la}>
           {title}
         </h2>
-        <p className="lt-count">{fill(t(LT.done), { done, total: all.length })}</p>
+        {all.length === 0 ? null : (
+          <p className="lt-count">
+            {fill(t(LT.done), { done, total: all.length })}
+            {all.length === every.length ? null : ` · ${t(LT.left)}`}
+          </p>
+        )}
         <div className="lt-search">
           <Search aria-hidden="true" />
           <input className="ln-input" type="search" aria-label={t(LT.search)} placeholder={t(LT.search)} value={query} onChange={(event) => setQuery(event.target.value)} maxLength={80} />
@@ -107,23 +115,27 @@ export function LessonTree({ title, modules, here, track, course, la, onFollow }
                 <span className="ln-grow lt-mod-title" data-content lang={la}>
                   {m.title}
                 </span>
-                <span className="lt-mod-count">
-                  <span aria-hidden="true">{`${modDone}/${counted.length}`}</span>
-                  <span className="ln-sr">{`, ${fill(t(LT.done), { done: modDone, total: counted.length })}`}</span>
-                </span>
+                {/* A module of quizzes alone has nothing to count. */}
+                {counted.length === 0 ? null : (
+                  <span className="lt-mod-count">
+                    <span aria-hidden="true">{`${modDone}/${counted.length}`}</span>
+                    <span className="ln-sr">{`, ${fill(t(LT.done), { done: modDone, total: counted.length })}`}</span>
+                  </span>
+                )}
               </button>
+              {/* A folded module's items are drawn when it opens: a course has near two thousand, and `hidden` hid them from everyone. */}
               <ol className="lt-items" id={`${id}-m${mi}`} hidden={!open}>
-                {items.map((item) => {
+                {(open ? items : []).map((item) => {
                   const current = item.kind === here.kind && item.slug === here.slug;
                   const status = item.status === "done" ? LT.stDone : item.locked ? LT.stLocked : null;
-                  const Kind = item.kind === "lesson" ? BookOpen : CodeXml;
+                  const [Kind, word] = item.kind === "lesson" ? ([BookOpen, LT.lesson] as const) : isQuiz(item) ? ([CircleHelp, LT.quiz] as const) : ([CodeXml, LT.problem] as const);
                   return (
                     <li key={`${item.kind}-${item.slug}`} className={current ? "lt-here" : item.status === "done" ? "lt-done" : undefined}>
                       <ScreenLink to={stepPath(item, track, course)} current={current} {...(onFollow === undefined ? {} : { onFollow })}>
                         <span className="lt-mark" aria-hidden="true">
                           {item.status === "done" ? <Check /> : <Kind />}
                         </span>
-                        <span className="ln-sr">{`${t(item.kind === "lesson" ? LT.lesson : LT.problem)}: `}</span>
+                        <span className="ln-sr">{`${t(word)}: `}</span>
                         <span className="ln-grow lt-name" data-content lang={la}>
                           {item.title}
                         </span>{" "}

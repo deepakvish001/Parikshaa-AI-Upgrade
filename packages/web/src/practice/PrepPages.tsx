@@ -5,7 +5,7 @@ import { Markdown } from "@parikshaa/brand/markdown";
 import { usePreferences } from "../i18n.tsx";
 import { ApiError } from "../api.ts";
 import { AnswerInput } from "../components/AnswerInput.tsx";
-import { PREP_ROLES, type Grade, type Lesson, type Level, type Note, type NoteKind, type Plan, type PlanInput, type PlanTask, type PrepRole, type Reward } from "./client.ts";
+import { PREP_ROLES, type Grade, type Lesson, type Level, type Note, type NoteKind, type Plan, type PlanInput, type PlanTask, type PrepRole, type Reward, progressOf } from "./client.ts";
 import { currentPush, pushSupported, startPush } from "./push.ts";
 import { LessonDoubt, useAiSoon } from "./Tutor.tsx";
 import { DifficultyPill, Link, messageOf, SignInNeeded, useWhen, Who, type Context, type Nav } from "./parts.tsx";
@@ -86,7 +86,7 @@ function ClassesCard({ client, nav, learner, site }: Signed) {
 }
 
 /** "Aaj chhutti": today off, the streak kept. */
-function DayOff({ client, site, frozen, left }: { readonly client: Context["client"]; readonly site: string; readonly frozen: boolean; readonly left: number }) {
+function DayOff({ client, site, frozen, kept, left }: { readonly client: Context["client"]; readonly site: string; readonly frozen: boolean; readonly kept: boolean; readonly left: number }) {
   const p = usePrepText();
   const queryClient = useQueryClient();
   const [asking, setAsking] = useState(false);
@@ -98,7 +98,8 @@ function DayOff({ client, site, frozen, left }: { readonly client: Context["clie
     },
   });
   if (frozen) return <span className="stat-chip">{p("freeze.today")}</span>;
-  if (left === 0) return null;
+  // A day that counts already needs no day off, and the server refuses one.
+  if (left === 0 || kept) return null;
   return asking ? (
     <span className="stat-chip">
       {p("freeze.confirm", { n: left })}{" "}
@@ -108,6 +109,7 @@ function DayOff({ client, site, frozen, left }: { readonly client: Context["clie
       <button type="button" className="link-button" onClick={() => setAsking(false)}>
         ✕
       </button>
+      {off.isError ? <span role="alert"> {off.error instanceof ApiError && typeof off.error.detail["message"] === "string" ? off.error.detail["message"] : p("common.failed")}</span> : null}
     </span>
   ) : (
     <button type="button" className="stat-chip link-button" onClick={() => setAsking(true)} aria-label={p("freeze.ask", { n: left })}>
@@ -144,7 +146,7 @@ export function HomePage({ client, nav, learner, site }: Signed) {
           <span className="stat-chip streak-chip">
             <Flame aria-hidden="true" /> {p("home.streak", { n: h.streak })}
           </span>
-          <DayOff client={client} site={site} frozen={h.frozenToday} left={h.freezesLeft} />
+          <DayOff client={client} site={site} frozen={h.frozenToday} kept={h.todayKept === true} left={h.freezesLeft} />
           <Link nav={nav} to="/coins" className="stat-chip">
             <Coins aria-hidden="true" /> {p("home.coins", { n: h.coins.toLocaleString("en-IN") })}
           </Link>
@@ -233,11 +235,9 @@ export function HomePage({ client, nav, learner, site }: Signed) {
             <h2 id="continue-title">
               {p("home.continue")}: {h.continue.title}
             </h2>
-            <span className="notice">{p("tracks.progress", { done: h.continue.done, total: h.continue.items })}</span>
+            <TrackDone of={h.continue} />
           </div>
-          <div className="meter" aria-hidden="true">
-            <span style={{ width: `${(h.continue.done / h.continue.items) * 100}%` }} />
-          </div>
+          <TrackBar of={h.continue} />
           <div className="row">
             {h.continue.next === null ? null : (
               <Link nav={nav} to={h.continue.next.kind === "lesson" ? `/lessons/${h.continue.next.slug}` : `/problems/${h.continue.next.slug}`} className="button">
@@ -325,6 +325,35 @@ function TaskList({
 
 // --- tracks and lessons ---------------------------------------------------------------------------
 
+type Counted = Parameters<typeof progressOf>[0];
+
+/** How far a track is, with what its count leaves out; nothing to count, only that. */
+function TrackDone({ of }: { readonly of: Counted }) {
+  const p = usePrepText();
+  const { done, total } = progressOf(of);
+  const quizzes = of.items - total;
+  return <span className="notice">{[...(total > 0 ? [p("tracks.progress", { done, total })] : []), ...(quizzes > 0 ? [p("tracks.quizzes", { n: quizzes })] : [])].join(" · ")}</span>;
+}
+
+function ModuleDone({ of }: { readonly of: Counted }) {
+  const { done, total } = progressOf(of);
+  return total === 0 ? null : (
+    <span className="notice">
+      {done} / {total}
+    </span>
+  );
+}
+
+function TrackBar({ of }: { readonly of: Counted }) {
+  const { done, total } = progressOf(of);
+  if (total === 0) return null;
+  return (
+    <div className="meter" aria-hidden="true">
+      <span style={{ width: `${(done / total) * 100}%` }} />
+    </div>
+  );
+}
+
 export function TracksPage({ client, nav, learner, site }: Context) {
   const p = usePrepText();
   const tracks = useQuery({ queryKey: key(site, "tracks", learner?.id ?? null), queryFn: () => client.tracks() });
@@ -348,12 +377,11 @@ export function TracksPage({ client, nav, learner, site }: Context) {
             <Link key={t.slug} nav={nav} to={`/tracks/${t.slug}`} className="card track-card">
               <h2>{t.title}</h2>
               {t.description === "" ? null : <p className="notice">{t.description.split("\n")[0]}</p>}
-              <div className="meter" aria-hidden="true">
-                <span style={{ width: `${t.items === 0 ? 0 : (t.done / t.items) * 100}%` }} />
-              </div>
+              <TrackBar of={t} />
               <span className="notice">
-                {p("tracks.modules", { n: t.modules })} · {p("tracks.items", { n: t.items })} · {p("tracks.progress", { done: t.done, total: t.items })}
+                {p("tracks.modules", { n: t.modules })} · {p("tracks.items", { n: t.items })}
               </span>
+              <TrackDone of={t} />
             </Link>
           ))}
         </div>
@@ -385,10 +413,8 @@ export function TrackPage({ client, nav, learner, site, slug }: Context & { read
           {t.description === "" ? null : <Markdown source={t.description} />}
         </div>
         <div className="track-progress">
-          <div className="meter" aria-hidden="true">
-            <span style={{ width: `${t.items === 0 ? 0 : (t.done / t.items) * 100}%` }} />
-          </div>
-          <span className="notice">{p("tracks.progress", { done: t.done, total: t.items })}</span>
+          <TrackBar of={t} />
+          <TrackDone of={t} />
           {learner === null ? null : (
             <Link nav={nav} to={`/plan?track=${encodeURIComponent(t.slug)}`} className="button secondary">
               <Target aria-hidden="true" /> {p("track.plan")}
@@ -404,9 +430,7 @@ export function TrackPage({ client, nav, learner, site, slug }: Context & { read
                 <span>
                   {i + 1}. {m.title}
                 </span>
-                <span className="notice">
-                  {m.done} / {m.items.length}
-                </span>
+                <ModuleDone of={{ ...m, items: m.items.length }} />
               </button>
             </h2>
             {shown === i ? (
@@ -420,7 +444,7 @@ export function TrackPage({ client, nav, learner, site, slug }: Context & { read
                     ) : (
                       <span className="task-open" aria-hidden="true" />
                     )}
-                    <span className={`task-kind ${item.kind === "lesson" ? "kind-learn" : "kind-practice"}`}>{p(item.kind === "lesson" ? "track.lesson" : "track.problem")}</span>
+                    <span className={`task-kind ${item.kind === "lesson" ? "kind-learn" : "kind-practice"}`}>{p(item.kind === "lesson" ? "track.lesson" : item.languages?.length === 0 ? "track.quiz" : "track.problem")}</span>
                     <Link nav={nav} to={item.kind === "lesson" ? `/lessons/${item.slug}` : `/problems/${item.slug}`}>
                       {item.title}
                     </Link>
@@ -1092,7 +1116,7 @@ function PlanSetup({ client, nav, learner, site, track: wanted, level: suggested
           <select id="plan-track" value={input.track} onChange={(e) => set({ track: e.target.value })} required>
             {(tracks.data ?? []).map((t) => (
               <option key={t.slug} value={t.slug}>
-                {t.title} ({p("tracks.progress", { done: t.done, total: t.items })})
+                {t.title} ({p("tracks.progress", progressOf(t).total === 0 ? { done: t.done, total: t.items } : { ...progressOf(t) })})
               </option>
             ))}
           </select>
@@ -1912,7 +1936,7 @@ export function CoinsPage({ client, nav, learner, site }: Signed) {
   const p = usePrepText();
   const when = useWhen();
   const coins = useQuery({ queryKey: key(site, "coins", learner.id), queryFn: () => client.coins() });
-  const ruleName = (rule: string) => (["checkin", "solve", "solve_after_solution", "potd", "lesson", "module", "track", "streak", "experience", "store", "store_refund", "grant"].includes(rule) ? p(`coins.rule.${rule}` as PrepKey) : rule);
+  const ruleName = (rule: string) => (["checkin", "solve", "solve_after_solution", "mcq", "potd", "lesson", "module", "track", "streak", "milestone", "experience", "contest_rank", "store", "store_refund", "grant"].includes(rule) ? p(`coins.rule.${rule}` as PrepKey) : rule);
   return (
     <div className="prep-page">
       <header className="prep-head">

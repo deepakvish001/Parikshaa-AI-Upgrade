@@ -10,7 +10,7 @@ yahan aata hai.
 | Hire v2 (job post se offer tak) | **Ruka** (19 Oct 2026: owner ne Learn pehle kaha; agla H2d kadam 2) | `claude/festive-maxwell-pb4k5v` (ab `main` ke upar; #65 ke baad ka kaam isi par) | [#65](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/65) merge ho chuka (12 Oct, H0–H2a ke 2 kadam tak). Ab [#66](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/66) (lockfile fix + H2a + aage ka kaam) | [HIRE-HANDOFF.md](HIRE-HANDOFF.md) |
 
 
-**Migration numbers (15 Dec 2026): Learn 0097–0109, Hire 0110 se** ([learn/launch/TUF-PARITY-PLAN.md](learn/launch/TUF-PARITY-PLAN.md) §4).
+**Migration numbers (23 Dec 2026): Learn 0097–0114, Hire 0115 se** ([learn/launch/TUF-PARITY-PLAN.md](learn/launch/TUF-PARITY-PLAN.md) §4).
 **Niyam:**
 - Branch ya PR badle (jaise PR merge hokar kaam nayi branch par shift ho), to **sabse pehle is table ko update karke
   push karo**. Agla session isi se rasta dhoondhta hai.

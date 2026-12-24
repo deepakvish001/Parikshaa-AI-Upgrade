@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryObserverPlaceholderResult, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryObserverPlaceholderResult, type UseMutationResult, type UseQueryResult, type QueryClient } from "@tanstack/react-query";
 import { ErrorState, OfflineBanner, Skeleton, Empty, type SkeletonShape } from "@parikshaa/brand/kit";
 import {
   DEFAULT_LEARN_CONFIG,
@@ -53,7 +53,8 @@ import {
   type VisualDoc,
 } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { screenById } from "./screens.ts";
+import { leaveDevice } from "./ide-desk.ts";
+import { LANE_ROUTE, screenById } from "./screens.ts";
 import { chooseTextLang, primeReadingOn, readingOn, setReadingOn, TEXT_MISSED, textChoice, useTextLang, type TextLang } from "./text-lang.ts";
 import { AI, D } from "./text.ts";
 
@@ -92,6 +93,10 @@ export interface LearnData {
   readonly forget: () => void;
 }
 
+/** The id of the learner this session is, if this page has read who they are; asks nothing. By the session: an earlier learner's answer may still be kept. */
+export const knownLearner = (queryClient: QueryClient, site: string, token: string | null): string | null =>
+  token === null ? null : (queryClient.getQueryData<Learner | null>(["practice", site, "me", token])?.id ?? null);
+
 const DataContext = createContext<LearnData | null>(null);
 
 /** What the address brought, once: each is kept or acted on, and taken out of the address (K2-2). */
@@ -118,6 +123,8 @@ const nextKey = (site: string) => `parikshaa.learn.next.${site}`;
  */
 export function safeNext(raw: string | null | undefined): string | null {
   if (raw === null || raw === undefined) return null;
+  // Below a lane's screen (`achievements/rewards`, `help/<article>`; screens.ts), without a query.
+  if (LANE_ROUTE.test(raw)) return raw;
   const match = /^([a-z][a-z0-9-]{0,30})(?:\/([a-z0-9][a-z0-9-]{0,120}))?(?:\?((?:track|course)=[a-z0-9][a-z0-9-]{0,120}(?:&(?:track|course)=[a-z0-9][a-z0-9-]{0,120})?))?$/.exec(raw);
   if (match === null) return null;
   const [, screen, slug, query] = match;
@@ -191,11 +198,13 @@ export function LearnDataProvider({ site, baseUrl = "/api", children }: { readon
     [site],
   );
   const signOut = useCallback(async () => {
+    const learner = knownLearner(queryClient, site, token);
     await client.signOut().catch(() => undefined);
     forget();
+    leaveDevice(site, learner);
     // Everything the learner read goes, but not the site's Learn settings, which are the same for everyone.
     queryClient.removeQueries({ queryKey: ["practice", site], predicate: (query) => query.queryKey[2] !== "learn-config" });
-  }, [client, forget, queryClient, site]);
+  }, [client, forget, queryClient, site, token]);
   const value = useMemo<LearnData>(() => ({ site, client, token, signedIn: token !== null, arrived, signIn, signOut, forget }), [site, client, token, arrived, signIn, signOut, forget]);
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }
@@ -242,10 +251,17 @@ export function useLearnQuery<T>(
   return query;
 }
 
+/**
+ * How long an answer read by several parts of one page serves the parts drawn after it (the side bar reads the learner
+ * and Plus first, the page's own parts once its content is in): without it each asked again. A write still asks again
+ * at once (it invalidates the site's queries).
+ */
+const PAGE_FRESH = 10_000;
+
 /** The signed-in learner; null data when the session has ended (and then it is forgotten). */
 export function useMe(): UseQueryResult<Learner | null> {
   const { token, forget } = useLearnData();
-  const me = useLearnQuery(["me"], (client) => client.me());
+  const me = useLearnQuery(["me"], (client) => client.me(), { staleTime: PAGE_FRESH });
   const gone = token !== null && me.isSuccess && me.data === null;
   useEffect(() => {
     if (gone) forget();
@@ -314,6 +330,13 @@ export function useLearnConfig(enabled = true): { readonly config: LearnConfig; 
   return { config, settled: real !== undefined || query.isError || query.fetchStatus === "paused" };
 }
 
+/** The settings this page goes by: the shell's forced ones (`?learn_full=1`, a test's `launch`; ForcedConfig), else the site's. What a lane's switch is read from. */
+export function useSettings(): LearnConfig {
+  const forced = useContext(ForcedConfigContext);
+  const { config } = useLearnConfig(forced === null);
+  return forced ?? config;
+}
+
 /** How learners may sign in here (Google or not), and whether an address must be confirmed first. Open to anyone. */
 export const useSignInOptions = (enabled = true): UseQueryResult<SignInOptions> => useLearnQuery(["sign-in-options"], (client) => client.signInOptions(), { session: false, enabled });
 
@@ -345,7 +368,7 @@ interface Shown<T> {
  * copy is still kept, and a line above the page says so. Without it the page would lose what it showed, and what
  * the learner had picked on it, to a Failed screen with no switch on it. A first read that fails fails as before.
  */
-function useReading<T>(parts: readonly unknown[], read: (client: PracticeClient, reading: ReadingOptions) => Promise<T>, options: { readonly session?: boolean; readonly enabled?: boolean }): UseQueryResult<T> {
+export function useReading<T>(parts: readonly unknown[], read: (client: PracticeClient, reading: ReadingOptions) => Promise<T>, options: { readonly session?: boolean; readonly enabled?: boolean }): UseQueryResult<T> {
   const { t, notify } = useLearn();
   const { token } = useLearnData();
   const { textLang } = useTextLang();
@@ -384,7 +407,7 @@ function useReading<T>(parts: readonly unknown[], read: (client: PracticeClient,
 }
 
 /** The site's tracks, with the learner's progress in each, in the reading language. Open to anyone (no progress signed out). */
-export const useTracks = (): UseQueryResult<readonly TrackSummary[]> => useReading(["tracks"], (client, reading) => client.tracks(reading), { session: false });
+export const useTracks = (enabled = true): UseQueryResult<readonly TrackSummary[]> => useReading(["tracks"], (client, reading) => client.tracks(reading), { session: false, enabled });
 
 /** One track, module by module, with the learner's standing on each item (K2-4), in the reading language; nothing is read without a track. Open to anyone. */
 export const useTrack = (slug: string | null): UseQueryResult<TrackView> =>
@@ -426,7 +449,7 @@ export const useTutor = (slug: string, enabled = true): UseQueryResult<TutorHist
 /** The problem of the day and a month's calendar (`YYYY-MM`) up to today, with the learner's days off (K2-4). Open to anyone. */
 /** Sahayak (K2-6): the learner's credits, what the site has on (the tutor, Plus), and what Sahayak said about a lesson. */
 export const useCredits = (enabled = true): UseQueryResult<Credits> => useLearnQuery(["prep", "credits"], (client) => client.credits(), { enabled });
-export const usePlus = (): UseQueryResult<PlusOverview> => useLearnQuery(["plus"], (client) => client.plus(), { session: false });
+export const usePlus = (): UseQueryResult<PlusOverview> => useLearnQuery(["plus"], (client) => client.plus(), { session: false, staleTime: PAGE_FRESH });
 
 /**
  * Whether Sahayak and the other AI parts are "Coming soon in paid plan"
@@ -495,6 +518,9 @@ export const useSheet = (slug: string | null, lang?: CatalogCodeLang): UseQueryR
 
 /** How long a search waits after the last key before it asks. */
 export const SEARCH_DEBOUNCE_MS = 200;
+/** How long an answer serves the same words again without asking: this visit's searches (a solve, or signing in or out, asks again). */
+const SEARCH_FRESH = 5 * 60_000;
+const SEARCH_KEPT = 30 * 60_000;
 
 /** A value that follows `value` once it has not changed for `ms`. */
 export function useDebounced<T>(value: T, ms: number): T {
@@ -508,16 +534,18 @@ export function useDebounced<T>(value: T, ms: number): T {
 
 /**
  * Learn's search (Ctrl/⌘+K): asked SEARCH_DEBOUNCE_MS after the last key, the last answer kept on show while the next
- * comes; nothing is asked for an empty query (the dialog then lists screens). Open.
+ * comes; nothing is asked for an empty query (the dialog then lists screens). A request for words no longer in the box
+ * is given up (`signal`), so its answer never comes; an answer had is kept for the visit. Open.
  */
 export function useSearch(q: string, types: readonly SearchType[] = []): UseQueryResult<SearchResults> {
   const { site, client, token } = useLearnData();
   const settled = useDebounced(q.trim(), SEARCH_DEBOUNCE_MS);
   return useQuery({
     queryKey: learnKey(site, "search", settled, types.join(","), token),
-    queryFn: () => client.search(settled, types),
+    queryFn: ({ signal }) => client.search(settled, types, undefined, { signal }),
     enabled: settled.length > 0,
-    staleTime: 30_000,
+    staleTime: SEARCH_FRESH,
+    gcTime: SEARCH_KEPT,
     placeholderData: keepPreviousData,
   });
 }
@@ -597,9 +625,10 @@ export function useSearchIn(q: string, types: readonly SearchType[] = []): UseQu
   const settled = useDebounced(q.trim(), SEARCH_DEBOUNCE_MS);
   return useQuery({
     queryKey: learnKey(site, "search", settled, types.join(","), textLang, token),
-    queryFn: () => client.search(settled, types, undefined, { textLang }),
+    queryFn: ({ signal }) => client.search(settled, types, undefined, { textLang, signal }),
     enabled: settled.length > 0,
-    staleTime: 30_000,
+    staleTime: SEARCH_FRESH,
+    gcTime: SEARCH_KEPT,
     placeholderData: keepPreviousData,
   });
 }

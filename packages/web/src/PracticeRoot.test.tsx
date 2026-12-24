@@ -51,6 +51,22 @@ describe("a practice site's root", () => {
     expect(loaded.learn).toBe(learnBefore);
   });
 
+  it("is the older site at a practice contest's pages with the flag on, and the device's choice of shell stays", async () => {
+    for (const path of ["/practice/demo/contests/weekly-14", "/practice/demo/problems/lift?contest=weekly-14"]) {
+      window.history.replaceState(null, "", path);
+      const { unmount } = render(<PracticeRoot site="demo" learnV2 />);
+      expect(await screen.findByText("practice app for demo")).toBeInTheDocument();
+      unmount();
+    }
+    for (const path of ["/practice/demo/contests", "/practice/demo/problems/lift"]) {
+      window.history.replaceState(null, "", path);
+      const { unmount } = render(<PracticeRoot site="demo" learnV2 />);
+      expect(await screen.findByText("learn shell for demo")).toBeInTheDocument();
+      unmount();
+    }
+    expect(localStorage.getItem("parikshaa.flag.learn_v2")).toBeNull();
+  });
+
   it("is the contest app at the site's root when Google's sign-in comes back for it", async () => {
     sessionStorage.setItem("parikshaa.contest.demo.return", "/practice/demo/contest/weekly-13");
     window.history.replaceState(null, "", "/practice/demo#session=pl_fresh");

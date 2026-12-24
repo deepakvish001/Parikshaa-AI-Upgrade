@@ -1,4 +1,5 @@
 import { createContext, useContext, type MouseEvent, type ReactNode } from "react";
+import { readyScreen } from "./screen-chunks.tsx";
 import type { Tri } from "./screens.ts";
 import type { LearnLang } from "./text.ts";
 
@@ -18,6 +19,8 @@ export interface LearnState {
   readonly go: (id: string, replace?: boolean) => void;
   /** Open Sahayak's pane, about `about` when given, else about the screen's own subject (`setHere`). */
   readonly openSahayak: (about?: SahayakAbout) => void;
+  /** Close Sahayak all over the shell (a set's paper is open), and give it back. Left out, nothing closes it. */
+  readonly holdSahayak?: (hold: boolean) => void;
   /** What the screen on show is about, for Sahayak (a lesson); null when it is about nothing Sahayak can answer on. */
   readonly setHere: (about: SahayakAbout | null) => void;
   /** Say something above the page until the learner moves on or dismisses it; null clears it. */
@@ -56,7 +59,8 @@ export function useLearn(): LearnState {
 
 /**
  * A link to one of this site's screens. A plain click is routed in the page;
- * with a modifier key (a new tab) the browser follows the address itself.
+ * with a modifier key (a new tab) the browser follows the address itself. The
+ * screen's code is fetched when the pointer comes to the link (a touch too).
  */
 export function ScreenLink({
   to,
@@ -77,7 +81,7 @@ export function ScreenLink({
   readonly onFollow?: () => void;
   readonly children: ReactNode;
 }) {
-  const { href, go } = useLearn();
+  const { href, go, launch = false } = useLearn();
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -85,7 +89,7 @@ export function ScreenLink({
     go(to);
   };
   return (
-    <a href={href(to)} className={className} aria-label={label} aria-current={current === true ? "page" : undefined} title={title} onClick={onClick}>
+    <a href={href(to)} className={className} aria-label={label} aria-current={current === true ? "page" : undefined} title={title} onPointerEnter={() => readyScreen(to, !launch)} onClick={onClick}>
       {children}
     </a>
   );

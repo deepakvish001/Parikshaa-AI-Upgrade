@@ -31,6 +31,9 @@ async function seedPractice(request: APIRequestContext): Promise<{ title: string
     data: { slug: SITE, title: "E2E Practice", welcome: "Practise **daily**.", open: true },
   });
   expect(site.status(), await site.text()).toBe(200);
+  // One quiz question right keeps a day here (five by default, 0101). A run beside this one may save the same rule first.
+  const { rules, rulesVersion } = (await (await request.get("/api/practice-admin/engagement/badges", { headers })).json()) as { rules: { quizRight: number }; rulesVersion: number };
+  if (rules.quizRight !== 1) await request.put("/api/practice-admin/engagement/rules", { headers, data: { rules: { ...rules, quizRight: 1 }, version: rulesVersion } });
 
   const unique = Math.random().toString(36).slice(2, 8);
   const title = `Stable sorting ${unique}`;
@@ -52,7 +55,7 @@ async function seedPractice(request: APIRequestContext): Promise<{ title: string
 }
 
 test("a learner signs up on a practice site, solves a problem, reads its editorial and finds it in their progress", async ({ page, request }) => {
-  const { title, slug, token } = await seedPractice(request);
+  const { title, slug } = await seedPractice(request);
   const name = `Asha ${Math.random().toString(36).slice(2, 6)}`;
   const email = `${name.replace(" ", ".").toLowerCase()}@learners.e2e.test`;
 
@@ -92,23 +95,9 @@ test("a learner signs up on a practice site, solves a problem, reads its editori
   await expect(page.getByText("Merge sort never swaps")).toBeVisible();
   expect(await violations(page)).toEqual([]);
 
-  // A question in the discussion, which staff can hide.
+  // The discussion is closed until staff open it (community.spec.ts has it open).
   await page.getByRole("tab", { name: "Discussion" }).click();
-  const question = `Is insertion sort stable too? (${name})`;
-  await page.getByPlaceholder("Write a comment").fill(question);
-  // The comment's id from its own post: runs side by side post alike, and each hides only its own.
-  const [posted] = await Promise.all([
-    page.waitForResponse((r) => r.request().method() === "POST" && r.url().endsWith(`/comments`) && r.url().includes("/practice/")),
-    page.getByRole("button", { name: "Post" }).click(),
-  ]);
-  expect(posted.status()).toBe(201);
-  const mine = (await posted.json()) as { id: string };
-  await expect(page.getByText(question)).toBeVisible();
-  const staff = { authorization: `Bearer ${token}` };
-  expect((await request.put(`/api/practice-admin/comments/${mine.id}`, { headers: staff, data: { hidden: true } })).status()).toBe(200);
-  await page.reload();
-  await page.getByRole("tab", { name: "Discussion" }).click();
-  await expect(page.getByText("No comments yet.")).toBeVisible();
+  await expect(page.getByText("Discussion is not open on this site.")).toBeVisible();
 
   // Progress counts the solve; the old leaderboard names nobody.
   await page.getByRole("link", { name: new RegExp(name) }).click();
@@ -227,11 +216,11 @@ for (const scheme of ["light", "dark"] as const) {
       const nav = page.getByRole("navigation", { name: "Account" });
       for (const [group, tabs] of [
         ["Site settings", []],
-        ["Content", ["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day"]],
-        ["Commerce", ["Plus", "Coin store"]],
-        ["Community", ["Companies", "Experiences", "Discussion"]],
-        ["Practice contests", []],
-        ["Learners", []],
+        ["Content", ["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Plan templates", "Aptitude and quizzes", "Landing and blog"]],
+        ["Commerce", ["Plus", "Coin store", "Rewards", "Referral"]],
+        ["Community", ["Companies", "Experiences", "Badges and streaks", "Leaderboard", "Moderation", "Lists and profiles", "Hall of fame"]],
+        ["Practice contests", ["Contests", "Rating and practice"]],
+        ["Learners", ["Learners", "Reports", "Help pages"]],
       ] as const) {
         await nav.getByRole("button", { name: group, exact: true }).click();
         await page.waitForLoadState("networkidle");

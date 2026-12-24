@@ -7,6 +7,7 @@ import type { PrepCommunity } from "./prep-community.js";
 import * as S from "./schemas.js";
 import { isOffered, PACKS, type StarterPacks } from "./starter-packs.js";
 import type { ExamService } from "./service.js";
+import { moderatorOr } from "./learn-moderation-need.js";
 import type { Actor, Permission } from "./staff-auth.js";
 
 type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, RawReplyDefaultExpression, FastifyBaseLogger, ZodTypeProvider>;
@@ -17,7 +18,7 @@ export interface PrepCommunityRouteDeps {
   /** Starter content a site takes in with one click. */
   readonly packs?: StarterPacks | undefined;
   readonly service: ExamService;
-  readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | null) => Promise<Actor | null>;
+  readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | ((actor: Actor) => Permission) | null) => Promise<Actor | null>;
   readonly bearer: (request: FastifyRequest) => string | null;
 }
 
@@ -132,6 +133,7 @@ const storeView = z.object({
       }),
     )
     .readonly(),
+  textLanguages: z.array(z.enum(["en", "hi-Latn"])),
   orders: z.array(storeOrder).readonly(),
 });
 const achievement = z.object({ id: z.string(), have: z.number(), need: z.number(), earned: z.boolean() });
@@ -143,7 +145,7 @@ const ratingView = z.object({
       rating: z.number().nullable().describe("Null until a first rated contest."),
       title: z.string(),
       contests: z.number(),
-      history: z.array(z.object({ contest: z.string(), slug: z.string(), rank: z.number(), field: z.number(), before: z.number(), after: z.number(), at: z.string() })).readonly(),
+      history: z.array(z.object({ contest: z.string(), kind: z.enum(["practice", "proctored"]), slug: z.string(), rank: z.number(), field: z.number(), before: z.number(), after: z.number(), at: z.string() })).readonly(),
       achievements: z.array(achievement).readonly(),
     })
     .nullable(),
@@ -161,6 +163,8 @@ const staffItem = z.object({
   stock: z.number().nullable(),
   perLearner: z.number(),
   active: z.boolean(),
+  translations: z.object({ "hi-Latn": z.object({ title: z.string(), line: z.string() }).optional() }),
+  version: z.number(),
 });
 const itemBody = z.object({
   title: z.string().trim().min(1).max(120),
@@ -173,6 +177,10 @@ const itemBody = z.object({
   stock: z.number().int().min(0).nullable().default(null).describe("Null: no limit."),
   perLearner: z.number().int().min(1).max(100).default(1),
   active: z.boolean().default(true),
+  translations: z
+    .strictObject({ "hi-Latn": z.object({ title: z.string().trim().max(120), line: z.string().trim().max(2000) }).optional() })
+    .optional()
+    .describe("Its words in Hinglish (`line` is the description). Left out: the ones it has stay."),
 });
 const staffCompany = z.object({
   id: z.string(),
@@ -463,10 +471,10 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
 
   routes.get(
     "/practice/:site/store",
-    { schema: { tags: PREP, summary: "What coins buy here, my balance and my orders", security: OPEN, params: siteParams, response: { 200: storeView, ...refusals } } },
+    { schema: { tags: PREP, summary: "What coins buy here, my balance and my orders", security: OPEN, params: siteParams, querystring: z.object({ textLang: z.enum(["en", "hi-Latn"]).optional().describe("The items' words in this language where they have them.") }), response: { 200: storeView, ...refusals } } },
     async (request, reply) => {
       const { site, learner } = await maybe(request);
-      return reply.send(await community.store(site, learner));
+      return reply.send(await community.store(site, learner, request.query.textLang));
     },
   );
 
@@ -558,7 +566,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
             joinedAt: z.string(),
             title: z.string(),
             rating: z.number().nullable(),
-            contests: z.array(z.object({ contest: z.string(), slug: z.string(), rank: z.number(), field: z.number(), before: z.number(), after: z.number(), at: z.string() })).readonly().describe("The last ten, newest first."),
+            contests: z.array(z.object({ contest: z.string(), kind: z.enum(["practice", "proctored"]), slug: z.string(), rank: z.number(), field: z.number(), before: z.number(), after: z.number(), at: z.string() })).readonly().describe("The last ten, newest first."),
             solved: z.object({ easy: z.number(), medium: z.number(), hard: z.number() }),
             streak: z.object({ current: z.number(), longest: z.number() }),
             achievements: z.array(z.string()).readonly().describe("Earned ones only."),
@@ -689,7 +697,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:read");
+      const actor = await staff(request, reply, moderatorOr("exam:read"));
       if (actor === null) return;
       return reply.send({ flagged: await community.flagQueue(actor.orgId) });
     },
@@ -701,7 +709,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
       schema: {
         tags: ADMIN,
         summary: "Decide a flagged experience: keep it, or remove it",
-        description: "Keeping shows it again if it was held; removing takes it down. Its flags close either way.",
+        description: "`exam:write` or `community:moderate`. Keeping shows it again if it was held; removing takes it down. Its flags close either way.",
         security: STAFF,
         params: z.object({ id: z.string().min(1) }),
         body: z.object({ keep: z.boolean() }),
@@ -709,7 +717,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:write");
+      const actor = await staff(request, reply, moderatorOr("exam:write"));
       if (actor === null) return;
       await community.resolveFlags(actor.orgId, request.params.id, request.body.keep, actor.id);
       await service.recordAudit(actor, request.body.keep ? "prep.experience_kept" : "prep.experience_removed", request.params.id, {});
@@ -741,7 +749,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:read");
+      const actor = await staff(request, reply, moderatorOr("exam:read"));
       if (actor === null) return;
       return reply.send({ stories: await community.staffStories(actor.orgId, request.query.status) });
     },
@@ -753,6 +761,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
       schema: {
         tags: ADMIN,
         summary: "Publish or reject a success story",
+        description: "`exam:write` or `community:moderate`.",
         security: STAFF,
         params: z.object({ id: z.string().min(1) }),
         body: z.object({ status: z.enum(["published", "rejected"]) }),
@@ -760,7 +769,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:write");
+      const actor = await staff(request, reply, moderatorOr("exam:write"));
       if (actor === null) return;
       const decided = await community.decideStory(actor.orgId, request.params.id, request.body.status, actor.id);
       await service.recordAudit(actor, `prep.story_${request.body.status}`, decided.id, {});
@@ -873,13 +882,26 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
 
   routes.put(
     "/practice-admin/store/items/:id",
-    { schema: { tags: ADMIN, summary: "Change an item", security: STAFF, params: z.object({ id: z.string().min(1) }), body: itemBody, response: { 200: staffItem, ...refusals } } },
+    { schema: { tags: ADMIN, summary: "Change an item", security: STAFF, params: z.object({ id: z.string().min(1) }), body: itemBody.extend({ version: z.number().int().min(1).optional().describe("The version the change was made from: 409 when someone saved since.") }), response: { 200: staffItem, ...refusals } } },
     async (request, reply) => {
       const actor = await staff(request, reply, "org:manage");
       if (actor === null) return;
-      const saved = await community.saveItem(actor.orgId, request.params.id, request.body);
+      const { version, ...draft } = request.body;
+      const saved = await community.saveItem(actor.orgId, request.params.id, draft, version ?? null);
       await service.recordAudit(actor, "prep.store_item_changed", saved.id, { priceCoins: saved.priceCoins, active: saved.active });
       return reply.send(saved);
+    },
+  );
+
+  routes.put(
+    "/practice-admin/store/item-order",
+    { schema: { tags: ADMIN, summary: "Put the coin store's items in order", description: "Every item with a price, once each. Audit logged.", security: STAFF, body: z.object({ ids: z.array(z.string().min(1).max(80)).max(500) }), response: { 204: z.null(), ...refusals } } },
+    async (request, reply) => {
+      const actor = await staff(request, reply, "org:manage");
+      if (actor === null) return;
+      await community.orderItems(actor.orgId, request.body.ids);
+      await service.recordAudit(actor, "prep.store_items_ordered", "store", { items: request.body.ids.length });
+      return reply.code(204).send(null);
     },
   );
 
@@ -888,38 +910,17 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
     {
       schema: {
         tags: ADMIN,
-        summary: "Orders from the coin store",
+        summary: "Orders from the coin store, without addresses",
+        description: "`rewards:fulfil`. The console's queue is `GET /practice-admin/orders`; an address is `POST /practice-admin/orders/:id/address`, which is recorded.",
+        deprecated: true,
         security: STAFF,
-        response: { 200: z.object({ orders: z.array(storeOrder.extend({ learnerId: z.string(), learnerName: z.string(), learnerEmail: z.string(), address: z.string(), itemId: z.string() })).readonly() }), ...refusals },
+        response: { 200: z.object({ orders: z.array(storeOrder.extend({ learnerId: z.string(), learnerName: z.string(), hasAddress: z.boolean(), itemId: z.string() })).readonly() }), ...refusals },
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "org:manage");
+      const actor = await staff(request, reply, "rewards:fulfil");
       if (actor === null) return;
       return reply.send({ orders: await community.storeOrders(actor.orgId) });
-    },
-  );
-
-  routes.post(
-    "/practice-admin/store/orders/:id/close",
-    {
-      schema: {
-        tags: ADMIN,
-        summary: "Mark an order sent, or cancel it",
-        description: "Cancelling gives the coins and the stock back.",
-        security: STAFF,
-        params: z.object({ id: z.string().min(1) }),
-        body: z.object({ status: z.enum(["fulfilled", "cancelled"]), note: z.string().max(1000).default("") }),
-        response: { 200: storeOrder, ...refusals },
-      },
-    },
-    async (request, reply) => {
-      const actor = await staff(request, reply, "org:manage");
-      if (actor === null) return;
-      const closed = await community.closeOrder(actor.orgId, request.params.id, request.body.status, request.body.note);
-      await service.recordAudit(actor, `prep.store_order_${request.body.status}`, closed.id, {});
-      const { id, title, priceCoins, status, note, createdAt, closedAt } = closed;
-      return reply.send({ id, title, priceCoins, status, note, createdAt, closedAt });
     },
   );
 }

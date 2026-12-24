@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
-import type { ConsoleClient, StaffExperience, StoreItem, StoreOrder } from "../api.ts";
+import type { ConsoleClient, StaffExperience, StoreItem, StoreItemDraft } from "../api.ts";
 import { CoinStore, Companies, Experiences, StarterPacks, Stories } from "./CommunityAdmin.tsx";
 
 /** Companies, experiences and the coin store in the console (ROADMAP §16), against a stub of its client. */
@@ -158,31 +158,17 @@ describe("starter packs", () => {
 });
 
 describe("the coin store", () => {
-  it("adds a Plus item, and marks an order sent", async () => {
+  it("adds an item, changes one, and puts them in order; what was bought is under Rewards", async () => {
     const items: StoreItem[] = [];
-    const order: StoreOrder = {
-      id: "o1",
-      itemId: "i9",
-      title: "T-shirt",
-      priceCoins: 400,
-      address: "12 MG Road, Pune",
-      status: "placed",
-      note: "",
-      createdAt: "2026-09-01T00:00:00Z",
-      closedAt: null,
-      learnerId: "l1",
-      learnerName: "Asha",
-      learnerEmail: "asha@example.com",
-    };
     const client = {
       storeItems: vi.fn(async () => [...items]),
-      storeOrders: vi.fn(async () => [order]),
-      saveStoreItem: vi.fn(async (_id: string | null, draft: Omit<StoreItem, "id">) => {
-        const saved = { ...draft, id: "i1" };
-        items.push(saved);
+      saveStoreItem: vi.fn(async (id: string | null, draft: StoreItemDraft) => {
+        const saved = { ...draft, id: id ?? `i${items.length + 1}`, version: (draft.version ?? 0) + 1 };
+        if (id === null) items.push(draft.kind === "coupon" ? { ...saved, translations: { "hi-Latn": { title: "Plus par 25% kam", line: "" } } } : saved);
+        else items[items.findIndex((i) => i.id === id)] = saved;
         return saved;
       }),
-      closeStoreOrder: vi.fn(async () => undefined),
+      orderStoreItems: vi.fn(async (ids: readonly string[]) => void items.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))),
     };
     const user = userEvent.setup();
     show(<CoinStore client={client as unknown as ConsoleClient} canManage />);
@@ -206,6 +192,7 @@ describe("the coin store", () => {
         stock: null,
         perLearner: 1,
         active: true,
+        translations: {},
       }),
     );
     expect(await screen.findByText("(30 days of Plus)")).toBeTruthy();
@@ -220,10 +207,24 @@ describe("the coin store", () => {
     await waitFor(() => expect(client.saveStoreItem).toHaveBeenLastCalledWith(null, expect.objectContaining({ kind: "coupon", couponPercent: 25, perMonth: 1, plusDays: 0 })));
     expect(await screen.findByText("(25% off Plus, for the buyer alone)")).toBeTruthy();
 
-    const orders = screen.getByRole("region", { name: "Store orders" });
-    expect(within(orders).getByText("12 MG Road, Pune")).toBeTruthy();
-    await user.click(within(orders).getByRole("button", { name: "Mark sent" }));
-    await waitFor(() => expect(client.closeStoreOrder).toHaveBeenCalledWith("o1", "fulfilled", ""));
+    // The second again, at the version it was opened at: a Hinglish text stored before stays, though the form has no field for it. And it goes first.
+    await user.click(screen.getByRole("button", { name: "Edit 25% off Plus" }));
+    const edit = screen.getByRole("form", { name: "Edit 25% off Plus" });
+    expect(within(edit).queryByLabelText(/Hinglish/)).toBeNull();
+    await user.type(within(edit).getByLabelText("Description"), "For you alone");
+    await user.click(within(edit).getByRole("button", { name: "Save item" }));
+    await waitFor(() => expect(client.saveStoreItem).toHaveBeenLastCalledWith("i2", expect.objectContaining({ title: "25% off Plus", description: "For you alone", version: 1, translations: { "hi-Latn": { title: "Plus par 25% kam", line: "" } } })));
+    expect(await screen.findByText("Item saved.")).toBeTruthy();
+    expect(screen.getByRole("form", { name: "New item" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Move Plus, a month up" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Move 25% off Plus up" }));
+    await waitFor(() => expect(client.orderStoreItems).toHaveBeenCalledWith(["i2", "i1"]));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Move 25% off Plus up" })).toBeDisabled());
+
+    // No address, and no learner's email, is on this page.
+    expect(screen.queryByRole("region", { name: "Store orders" })).toBeNull();
+    expect(screen.getByText(/under Commerce, Rewards, Orders/)).toBeTruthy();
+    expect(await axeViolations(document.body)).toEqual([]);
   });
 });
 

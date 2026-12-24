@@ -59,7 +59,7 @@ import { OrgSignInPanel, TwoFactorPanel } from "./components/Security.tsx";
 import type { Allowed } from "./components/admin-kit.tsx";
 import { remembered, SignIn } from "./components/SignIn.tsx";
 import { useSideNav } from "./components/nav-shell.tsx";
-import { groupTabs, LEARN_GROUPS, type LearnGroup } from "./learn-nav.ts";
+import { groupTabs, LEARN_GROUPS, type LearnGroup, type PracticeTab } from "./learn-nav.ts";
 
 /** The practice site's admin is opened by few, so it loads when opened. */
 /** The tour, taken once or twice by each account, likewise. */
@@ -74,6 +74,7 @@ const AiInterviewsPanel = lazy(() => import("./components/AiInterviews.tsx").the
 const InterviewsPanel = lazy(() => import("./components/Interviews.tsx").then((m) => ({ default: m.InterviewsPanel })));
 const PlacementPanel = lazy(() => import("./components/Placement.tsx").then((m) => ({ default: m.PlacementPanel })));
 const JobTestDrawer = lazy(() => import("./components/JobTest.tsx").then((m) => ({ default: m.JobTestDrawer })));
+const ReportsWaiting = lazy(() => import("./components/ReportsWaiting.tsx").then((m) => ({ default: m.ReportsWaiting })));
 const PracticePanel = lazy(() => import("./components/Practice.tsx").then((m) => ({ default: m.PracticePanel })));
 /** Proctored contests (docs/learn/CONTEST.md §3.3): their own chunk, with their client. */
 const IntegrationsPanel = lazy(() => import("./components/Integrations.tsx").then((m) => ({ default: m.IntegrationsPanel })));
@@ -89,7 +90,7 @@ type View =
   | { readonly name: "questions"; readonly examId: string }
   | { readonly name: "review"; readonly examId: string; readonly attemptId: string }
   | { readonly name: "bank" }
-  | { readonly name: "practice"; readonly group?: LearnGroup }
+  | { readonly name: "practice"; readonly group?: LearnGroup; readonly tab?: PracticeTab }
   | { readonly name: "contests" }
   | { readonly name: "insights" }
   | { readonly name: "placement" }
@@ -277,7 +278,6 @@ function Console({
   }, [cameBySso, me.data]);
   const can = (permission: string) => me.data?.permissions.includes(permission) ?? false;
   // Who sees which of the practice site's pages (learn-nav.ts), as the panel itself decides.
-  const learnCan = { content: can("content:read"), read: can("exam:read"), manage: can("org:manage"), learners: can("attempt:read") };
   // A Learn-content step (P06): given; waiting on a confirmed address, or on
   // two-step sign-in (D32): turning it on, or signing in again with it when it
   // is on but this session never used it; or not this role's.
@@ -291,6 +291,20 @@ function Console({
             ? "sign-in-again"
             : "two-step"
           : "no";
+
+  // Learn's service desk (docs/learn/ADMIN-PANEL.md §1): its pages show while two-step sign-in is still to come, and say so.
+  const desk = { moderate: contentStep("community:moderate"), fulfil: contentStep("rewards:fulfil"), support: contentStep("support:manage") };
+  // The site's other pages show in the sidebar beside Learn content's; without that, only the desk's own.
+  const learnContent = can("content:read");
+  const learnCan = {
+    content: learnContent,
+    read: learnContent && can("exam:read"),
+    manage: learnContent && can("org:manage"),
+    learners: learnContent && can("attempt:read"),
+    moderate: desk.moderate !== "no",
+    fulfil: desk.fulfil !== "no",
+    support: desk.support !== "no",
+  };
 
   // A session that has ended — expired, revoked, the account disabled — shows
   // up as a 401 on whatever is asked next. Go back to signing in.
@@ -480,11 +494,13 @@ function Console({
   const side = useSideNav();
   const actionFailure = [grade.error, assess.error, voidAttempt.error].find((e) => e !== null);
 
-  const learnSeen = can("content:read") && LEARN_GROUPS.some((g) => groupTabs(g.id, learnCan).length > 0);
+  const learnSeen = LEARN_GROUPS.some((g) => groupTabs(g.id, learnCan).length > 0);
   const tabs: readonly {
     readonly view: View;
     readonly label: string;
     readonly permission: string;
+    /** Who sees it is decided already (a Learn group's own pages); else `permission` decides. */
+    readonly shown?: boolean;
     readonly group: "assess" | "learn" | "org";
     readonly icon: LucideIcon;
   }[] = [
@@ -504,7 +520,7 @@ function Console({
       ...(g.id === "contests" ? [{ view: { name: "contests" } as View, label: "Contests", permission: "contest:read", group: learnSeen ? ("learn" as const) : ("assess" as const), icon: Trophy }] : []),
       ...(groupTabs(g.id, learnCan).length === 0
         ? []
-        : [{ view: { name: "practice", group: g.id } as View, label: g.label, permission: "content:read", group: "learn" as const, icon: LEARN_ICON[g.id] }]),
+        : [{ view: { name: "practice", group: g.id } as View, label: g.label, permission: "content:read", shown: true, group: "learn" as const, icon: LEARN_ICON[g.id] }]),
     ]),
     { view: { name: "staff" }, label: "Staff", permission: "staff:manage", group: "org", icon: Users },
     { view: { name: "keys" }, label: "API keys", permission: "apikey:manage", group: "org", icon: KeySquare },
@@ -545,7 +561,7 @@ function Console({
       <span className="nav-label">{label}</span>
     </button>
   );
-  const visible = tabs.filter((tab) => can(tab.permission));
+  const visible = tabs.filter((tab) => tab.shown ?? can(tab.permission));
   const onExam =
     (view.name === "attempts" ||
       view.name === "questions" ||
@@ -749,6 +765,11 @@ function Console({
         <main className="content">
           {me.data?.emailVerified === false && me.data.email !== null && emailVerified !== "done" ? <ConfirmEmail client={client} email={me.data.email} /> : null}
           <PageFrame title={pageTitle(view, examTitle)} note={view.name === "practice" && view.group !== undefined ? PRACTICE_NOTE[view.group] : PAGE_NOTE[view.name]}>
+            {view.name === "home" && desk.moderate === "yes" ? (
+              <Suspense fallback={null}>
+                <ReportsWaiting client={client} onOpen={() => go({ name: "practice", group: "community", tab: "moderation" })} />
+              </Suspense>
+            ) : null}
             {view.name === "home" ? (
               <Home
                 dashboard={dashboard.data}
@@ -1053,6 +1074,7 @@ function Console({
                   key={view.group}
                   client={client}
                   {...(view.group === undefined ? {} : { group: view.group })}
+                  {...(view.tab === undefined ? {} : { at: view.tab })}
                   {...(can("contest:read") ? { onProctoredContests: () => go({ name: "contests" }) } : {})}
                   can={{
                     manage: can("org:manage"),
@@ -1067,6 +1089,7 @@ function Console({
                       publish: contentStep("content:publish"),
                       review: contentStep("content:review"),
                     },
+                    desk,
                   }}
                 />
               </Suspense>

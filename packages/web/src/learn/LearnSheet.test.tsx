@@ -90,6 +90,25 @@ describe("a track as a sheet (no live catalog sheet)", () => {
     api.routes["GET /practice/demo/catalog"] = () => ({ body: { ...CATALOG, sheets: [] } });
   });
 
+  it("calls an MCQ a quiz, says how many it leaves out of the count, and has no 0 / 0 for a module of quizzes", async () => {
+    const quiz = (slug: string, title: string, status: "done" | null) => ({ kind: "problem" as const, slug, title, difficulty: null, estMinutes: 5, status, locked: false, languages: [] });
+    const checks = { title: "Checks", done: 1, items: [quiz("which-sort", "Which sort is stable?", null), quiz("big-o", "What does O(n) say?", "done")] };
+    api.routes["GET /practice/demo/tracks/dsa"] = () => ({ body: { ...DSA, items: 7, done: 3, modules: [checks, ...DSA.modules] } });
+    at("/sheet");
+    renderLearn();
+    expect(await screen.findByText("5 lessons and problems, plus 2 quizzes, in 4 sections.")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: SH.sheetProgress })).toHaveAttribute("aria-valuetext", "2 of 5 done");
+    expect(screen.getByText("2 quizzes, not counted")).toBeInTheDocument();
+    // Up next: no level for it, so no empty place between two dots.
+    const next = screen.getByRole("region", { name: SH.next });
+    expect(within(next).getByText("Quiz · 5 min")).toBeInTheDocument();
+    expect(within(next).getByRole("link", { name: SH.nextQuiz })).toBeInTheDocument();
+    const module = screen.getByRole("button", { name: /·\s*Checks/ });
+    expect(module).not.toHaveTextContent("/");
+    expect(screen.queryByRole("progressbar", { name: /^Checks/ })).toBeNull();
+    expect(screen.getAllByRole("rowheader").map((x) => x.textContent)).toEqual(["QuizWhich sort is stable?", "QuizWhat does O(n) say?"]);
+  });
+
   it("opens the first module with any item not done, an MCQ too, though its counts leave the MCQ out", async () => {
     const quiz = { kind: "problem" as const, slug: "which-sort", title: "Which sort is stable?", difficulty: "easy" as const, estMinutes: 5, status: null, locked: false, languages: [] };
     api.routes["GET /practice/demo/tracks/dsa"] = () => ({ body: { ...DSA, modules: DSA.modules.map((m, i) => (i === 0 ? { ...m, items: [...m.items, quiz] } : m)) } });
@@ -288,6 +307,31 @@ describe("a catalog sheet (0099)", () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
     await userEvent.click(screen.getByRole("button", { name: SH.random }));
     expect(`${window.location.pathname}${window.location.search}`).toBe(`/practice/${SITE}/problems/exact-output?seq=dsa-cp`);
+  });
+
+  it("with hundreds of rows open lays out only the sections near the screen, every row still there; a short sheet as ever", async () => {
+    const [first, ...rest] = SHEET.sections;
+    const sub = first!.subsections[0]!;
+    const rows = Array.from({ length: 220 }, (_, i) => ({ ...sub.items[0]!, slug: `row-${i}`, title: `Row ${i}`, status: null }));
+    const view = await openList();
+    await userEvent.click(screen.getByRole("button", { name: SH.more }));
+    await userEvent.click(screen.getByRole("menuitem", { name: SH.expandAll }));
+    expect(document.querySelectorAll(".ls-panel")).toHaveLength(2);
+    expect(document.querySelectorAll(".ls-long")).toHaveLength(0);
+    view.unmount();
+
+    api.routes["GET /practice/demo/catalog/sheets/dsa-cp"] = bilingual({ ...SHEET, sections: [{ ...first!, subsections: [{ ...sub, items: rows }] }, ...rest] });
+    renderLearn();
+    await screen.findByRole("heading", { level: 1, name: SHEET.title });
+    // One section of 220 rows open: past the mark, sized by its rows till it is laid out.
+    expect(document.querySelector<HTMLElement>(".ls-long")!.style.getPropertyValue("--ls-rows")).toBe("220");
+    expect(screen.getAllByRole("link", { name: /^Row \d+$/ })).toHaveLength(220);
+  });
+
+  it("asks for the site's tracks only when the catalog has no sheet to show", async () => {
+    await openList();
+    await act(async () => undefined);
+    expect(api.calls.filter((c) => c.path === "/practice/demo/tracks")).toEqual([]);
   });
 
   it("a hand-picked sheet (its slug not its track's) keeps itself in every row, Next and Random unsolved", async () => {

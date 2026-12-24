@@ -9,7 +9,7 @@ import { chaptersOf, courseFromDetail, courseKey, courseOf } from "./courses.ts"
 import { bilingual, fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
 import { LAUNCH_SCREENS, LEARN_FULL_KEY } from "./launch.ts";
-import { courseDetail, serveLaunchCatalog, STAGES } from "./fixtures-courses.ts";
+import { courseDetail, launchCatalog, serveLaunchCatalog, STAGES } from "./fixtures-courses.ts";
 import { C, CS } from "./LearnCourse.tsx";
 import { LW } from "./LearnWorkspace.tsx";
 import { COURSE_SCREEN, LEARN_SCREENS } from "./screens.ts";
@@ -179,6 +179,18 @@ describe("the Courses page", () => {
     // The tab and the crumb say the page.
     expect(document.title).toBe("Courses · Parikshaa Learn");
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("keeps the counts line's room while its numbers are on their way, and none when there are none", async () => {
+    at("/courses");
+    let answer: (body: object) => void = () => undefined;
+    api.routes["GET /practice/demo/counts"] = () => new Promise((resolve) => (answer = (body) => resolve({ body })));
+    const { container } = renderLearn(SITE, { launch: true });
+    await screen.findByRole("heading", { level: 1, name: en(CS.title) });
+    expect(container.querySelector("div.lc-counts")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.queryByRole("list", { name: en(C.countsLabel) })).not.toBeInTheDocument();
+    act(() => answer({ learners: null, problems: null, lessons: null }));
+    await waitFor(() => expect(container.querySelector(".lc-counts")).toBeNull());
   });
 
   it("shows a course by itself once its stages have something: S4 brings both DSA courses", async () => {
@@ -473,6 +485,21 @@ describe("a course's page", () => {
     expect(screen.queryByRole("region", { name: en(CS.about) })).not.toBeInTheDocument();
   });
 
+  it("reads its track beside its page once this device knows the catalog, which says which track it is", async () => {
+    const calls = () => api.calls.map((c) => c.path);
+    localStorage.setItem(catalogKey(SITE), JSON.stringify(launchCatalog(TRACK)));
+    let page: () => void = () => undefined;
+    const answer = api.routes["GET /practice/demo/catalog/courses/cpp"]!;
+    api.routes["GET /practice/demo/catalog/courses/cpp"] = (url) => new Promise((resolve) => (page = () => resolve(answer(url) as Awaited<ReturnType<typeof answer>>)));
+    at("/course/cpp");
+    renderLearn(SITE, { launch: true });
+    await waitFor(() => expect(calls()).toContain("/practice/demo/tracks/dsa-cp"));
+    expect(screen.queryByRole("heading", { level: 1, name: "C++ from zero" })).not.toBeInTheDocument();
+    await act(async () => page());
+    expect(await screen.findByRole("heading", { level: 1, name: "C++ from zero" })).toBeInTheDocument();
+    expect(calls().filter((p) => p === "/practice/demo/tracks/dsa-cp")).toHaveLength(1);
+  });
+
   it("while loading shows the page's shape and says so", async () => {
     at("/course/track-cpp");
     api.routes["GET /practice/demo/tracks/dsa-cp"] = () => new Promise(() => undefined);
@@ -663,7 +690,7 @@ describe("the shell in launch mode", () => {
     for (const [path, old] of [
       ["/reminders?off=tok_123", `/practice/${SITE}/reminders?off=tok_123&learn_v2=0`],
       ["/u/asha", `/practice/${SITE}/u/asha?learn_v2=0`],
-      ["/contests/weekly-12", `/practice/${SITE}/contests/weekly-12?learn_v2=0`],
+      ["/contests/weekly-12", `/practice/${SITE}/contests/weekly-12`],
     ] as const) {
       at(path);
       const view = renderLearn(SITE, { launch: true });

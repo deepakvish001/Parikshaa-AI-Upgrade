@@ -1,6 +1,6 @@
 import { fitsRole, ROLE_SLUGS, type PrepRole } from "./prep-roles.js";
 import { randomBytes } from "node:crypto";
-import { candidateQuestion, DEFAULT_LEARN_CONFIG, scoreDeterministic, socialProof, type LearnConfig, type OrgId, type TextLanguage } from "@parikshaa/core";
+import { candidateQuestion, DEFAULT_LEARN_CONFIG, plannerOn, scoreDeterministic, socialProof, type LearnConfig, type OrgId, type TextLanguage } from "@parikshaa/core";
 import {
   practiceLearner,
   practiceStaff,
@@ -15,7 +15,6 @@ import {
   type PracticeSite,
   type PracticeStore,
   type PrepStore,
-  type ProblemBrief,
   type Task,
   type TaskDraft,
   type Track,
@@ -32,7 +31,6 @@ import {
   seoOf,
   servedMarkdown,
   servedQuestion,
-  TitleCache,
   titleIn,
   titleLanguages,
   VisualDocs,
@@ -41,8 +39,11 @@ import {
   type PageMedia,
   type VisualAnswer,
 } from "./content-view.js";
+import { publishedTracks, type PublishedTracks, type StampedCache } from "./published-content.js";
 import { editorialPrograms } from "./editorial-code.js";
-import { PracticeError, istDay, slugOf, streaks, type People, type ReadingOptions } from "./practice.js";
+import { progressOf } from "./learn-catalog.js";
+import type { LearnerStep } from "./learn-lane-base.js";
+import { EDITORIAL_AFTER_FAILURES, PracticeError, istDay, slugOf, streaks, type People, type ReadingOptions } from "./practice.js";
 import { addDays, countStudyDays, daysBetween, generatePlan, reschedule, review, studyDays, type PlanItem } from "./prep-plan.js";
 import type { PrepPlus } from "./prep-plus.js";
 
@@ -58,26 +59,29 @@ import type { PrepPlus } from "./prep-plus.js";
 
 /**
  * What each thing pays, by default: a site's own rules are Learn's settings (0097, core learn-config.ts, whose
- * DEFAULT_COINS equal these; learn-settings.test.ts keeps them so). Milestones are outside the daily cap; the streak ladder
- * stays here until the rewards migration (0101).
+ * DEFAULT_COINS equal these; learn-settings.test.ts keeps them so). Modules and tracks are outside the daily cap; what a
+ * streak pays is the site's milestones (0101, learn-streak.ts).
  */
 export const COINS = {
   checkin: 1,
   solve: { easy: 10, medium: 15, hard: 20 } as Record<Difficulty, number>,
   potd: 5,
   lesson: 5,
+  /** A question with one answer (multiple choice, or a number), right the first time it is answered. */
+  mcq: 2,
   /** A sprint's quiz passed. */
   quiz: 20,
   module: 100,
   track: 1000,
-  streak: new Map<number, number>([
-    [7, 50],
-    [30, 250],
-    [100, 1000],
-    [365, 5000],
-  ]),
 } as const;
 export const DAILY_COIN_CAP = 300;
+/**
+ * A module pays once this long has passed since its first item was done, and a track once the learner has finished
+ * something new on this many days since its first (or as many as it has items): marked done by a script, neither pays at
+ * once. Both are looked at again on every new solve or lesson, and on the dashboard, so nobody loses them.
+ */
+export const MODULE_WAIT_MS = 30 * 60_000;
+export const TRACK_DAYS = 7;
 /** Days off a learner may take in a calendar month without breaking their streak, by default (Learn's settings, 0097). */
 export const FREEZES_PER_MONTH = 2;
 /** A sprint's quiz is passed at this share right, in percent; below it, what was missed comes back as revision. */
@@ -85,7 +89,7 @@ export const QUIZ_PASS_PERCENT = 70;
 /** Questions in a sprint's quiz at most. */
 export const QUIZ_QUESTIONS = 10;
 // Paid outside the daily cap: milestones, a published interview experience, a contest rank, and coins a cancelled order gives back.
-const MILESTONES = ["module", "track", "streak", "experience", "store_refund", "grant", "contest_rank"];
+const MILESTONES = ["module", "track", "streak", "milestone", "experience", "store_refund", "grant", "contest_rank"];
 /** Questions a lesson's quiz asks at most. */
 export const LESSON_QUIZ_MAX = 10;
 /** Solutions one learner may share in a day. */
@@ -126,11 +130,17 @@ export interface Reward {
 
 const NONE: Reward = { coins: 0, reasons: [] };
 
-interface State {
-  /** The problems the tracks name, read by their ids as briefs: for a learner, the published ones. */
-  readonly problems: ReadonlyMap<string, ProblemBrief>;
-  readonly lessons: ReadonlyMap<string, Lesson>;
-  readonly tracks: readonly Track[];
+/** Who keeps the streak (learn-streak.ts). */
+export interface StreakSource {
+  /** `keptToday`: today counts already, or was taken off. */
+  shown(orgId: OrgId, learnerId: string): Promise<{ readonly current: number; readonly longest: number; readonly keptToday: boolean }>;
+  daysOffLeft(orgId: OrgId, learnerId: string): Promise<{ readonly month: number; readonly extra: number }>;
+  /** Refuses (PracticeError) a day that needs none, or with none left. */
+  takeDayOff(orgId: OrgId, learnerId: string, which: "today" | "yesterday"): Promise<{ readonly day: string; readonly left: number }>;
+}
+
+/** The site's published tracks and what they name (alike for everyone), and one learner's own standing. */
+interface State extends PublishedTracks {
   readonly solved: ReadonlySet<string>;
   readonly attempted: ReadonlySet<string>;
   readonly lessonsDone: ReadonlySet<string>;
@@ -139,8 +149,6 @@ interface State {
   readonly doneDays: readonly string[];
   /** Days taken off on purpose. */
   readonly frozen: ReadonlySet<string>;
-  /** Each lesson's quiz questions, by lesson id. */
-  readonly quizzes: ReadonlyMap<string, number>;
 }
 
 /** What a plan is made from: and, to plan only part of the track, how many of its remaining items. */
@@ -170,6 +178,9 @@ const servedIn = (problem: PracticeProblem, want: TextLanguage | undefined): Tex
   return want !== undefined && languagesOf(base, problem.translations).includes(want) ? want : base;
 };
 
+/** A change of a plan the planner made: new hours, days off or a finish date, its open tasks laid out again (learn-planner.ts). */
+type SprintPlanChange = (site: PracticeSite, learner: Learner, change: { deadline?: string; dailyMinutes?: number; weekendMinutes?: number | null; offDays?: readonly number[] }) => Promise<unknown>;
+
 export class PrepService {
   readonly #practice: PracticeStore;
   readonly #store: PrepStore;
@@ -181,15 +192,20 @@ export class PrepService {
   readonly #warn: (line: string) => void;
   /** Tracks already warned of, each with the count it was warned at: a page is read often, the log hears once. */
   readonly #warned = new Map<string, number>();
-  /** The published problems' and lessons' titles in every language, for a track in a reading language (content-view.ts). */
-  readonly #problemTitles: TitleCache;
-  readonly #lessonTitles: TitleCache;
+  /** The published tracks with their problems, lessons and quizzes: every learner's alike, kept while none changed (published-content.ts). */
+  readonly #published: StampedCache<PublishedTracks>;
   /** The lessons' dry runs and other visuals, read once the lesson is open to the learner (content-view.ts). */
   readonly #visuals: VisualDocs;
   /** Learn's pictures (plan P23), listed once the lesson is open to the learner; null: none, each marker its alt. */
   readonly #media: LearnMedia | null;
   /** Learn's settings (0097), read for the site's rules. */
   readonly #learnConfig: (orgId: OrgId) => Promise<LearnConfig>;
+
+  /** Told what a learner finishes (learn-lanes.ts), until `useSteps`: nobody. */
+  #steps: ((step: LearnerStep) => Promise<void>) | null = null;
+  /** Changes a plan the planner made, from the older plan page while the planner is off (learn-lanes.ts, Lane C), until `useSprintPlans`: nobody. */
+  #sprintPlan: SprintPlanChange | null = null;
+  #streaks: StreakSource | undefined;
 
   constructor(options: {
     practice: PracticeStore;
@@ -216,14 +232,7 @@ export class PrepService {
     this.#planLate = options.planLate ?? (async () => undefined);
     this.#warn = options.warn ?? (() => undefined);
     this.#now = options.now ?? (() => Date.now());
-    this.#problemTitles = new TitleCache({
-      stamp: (orgId) => this.#practice.problemTitleStamp(practiceLearner(orgId, null)),
-      titles: (orgId) => this.#practice.problemTitles(practiceLearner(orgId, null)),
-    });
-    this.#lessonTitles = new TitleCache({
-      stamp: (orgId) => this.#store.lessonTitleStamp(practiceLearner(orgId, null)),
-      titles: (orgId) => this.#store.lessonTitles(practiceLearner(orgId, null)),
-    });
+    this.#published = publishedTracks(this.#practice, this.#store, this.#now);
     this.#visuals = new VisualDocs(options.practice.visuals);
   }
 
@@ -231,11 +240,12 @@ export class PrepService {
    * Lessons that need Plus, for this learner: with Plus on and not held, those
    * found only past each track's free modules. Empty otherwise.
    */
-  async #locked(site: PracticeSite, learner: Learner | null, tracks: readonly Track[]): Promise<ReadonlySet<string>> {
+  async #locked(site: PracticeSite, learner: Learner | null, tracksOf?: readonly Track[]): Promise<ReadonlySet<string>> {
     if (this.#plus === null) return new Set();
     const status = await this.#plus.learnAccess(site, learner);
     if (status.active) return new Set();
     const { freeModules } = await this.#plus.settings(site.orgId);
+    const tracks = tracksOf ?? (await this.#published.of(site.orgId)).tracks;
     const free = new Set<string>();
     const paid = new Set<string>();
     for (const t of tracks) {
@@ -244,6 +254,11 @@ export class PrepService {
       });
     }
     return new Set([...paid].filter((id) => !free.has(id)));
+  }
+
+  /** Whether a lesson comes with Plus and this learner has none (its discussion would quote it: learn-discussion.ts). */
+  async lessonLocked(site: PracticeSite, learner: Learner, lessonId: string): Promise<boolean> {
+    return (await this.#locked(site, learner, await this.#store.tracks(practiceLearner(site.orgId, learner.id)))).has(lessonId);
   }
 
   /** The site's streak and coin rules (Learn's settings, 0097). */
@@ -263,35 +278,28 @@ export class PrepService {
 
   // --- what a learner has done -----------------------------------------------------------
 
-  async #state(site: PracticeSite, learner: Learner | null, withTranslations = false): Promise<State> {
+  /**
+   * The site's published tracks and what they name, as every learner reads them (kept: published-content.ts), with
+   * this learner's own standing, read each time (nothing of it for a visitor).
+   */
+  async #state(site: PracticeSite, learner: Learner | null): Promise<State> {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
-    const [lessons, tracks, progress, done, frozen, quizzes] = await Promise.all([
-      this.#store.lessons(scope),
-      this.#store.tracks(scope, { withTranslations }),
+    const [published, progress, done, frozen] = await Promise.all([
+      this.#published.of(site.orgId),
       this.#practice.progress(scope),
       this.#store.lessonsDone(scope),
       this.#store.freezes(scope),
-      this.#store.lessonQuizCounts(scope),
     ]);
-    // By their ids, wherever they stand: a list of the site's problems once stopped at 2,000 and dropped
-    // the rest from every track without a word (staging, 3 Dec 2026: dsa-cp showed 1,366 of its 1,990 items).
-    // As briefs: a track may name nearly the whole catalogue, and every track page, home page, reminder
-    // and first solve reads this; no question, tests or editorial is needed for it.
-    const problems = await this.#practice.problemBriefsByIds(
-      scope,
-      tracks.flatMap((t) => t.modules.flatMap((m) => m.items.flatMap((i) => (i.problemId === null ? [] : [i.problemId])))),
-    );
+    // Every problem the tracks name, wherever it stands: a list of the site's problems once stopped at 2,000 and
+    // dropped the rest from every track without a word (staging, 3 Dec 2026: dsa-cp showed 1,366 of its 1,990 items).
     return {
-      problems: new Map(problems.map((p) => [p.id, p])),
-      lessons: new Map(lessons.map((l) => [l.id, l])),
-      tracks,
+      ...published,
       solved: new Set(progress.solved.map((s) => s.problemId)),
       attempted: new Set(progress.attempted),
       lessonsDone: new Set(done.map((d) => d.lessonId)),
       progress,
       doneDays: done.map((d) => istDay(Date.parse(d.at))),
       frozen: new Set(frozen),
-      quizzes,
     };
   }
 
@@ -367,20 +375,17 @@ export class PrepService {
 
   /**
    * A track's items' titles in a reading language (plan P21): a problem's and a lesson's, each in the language asked
-   * for where it has one, from the titles kept (content-view.ts TitleCache).
+   * for where it has one, from the titles kept with the tracks (published-content.ts).
    */
-  async #itemTitles(site: PracticeSite, want: TextLanguage): Promise<(item: ItemView & { id: string }) => ItemView & { id: string }> {
-    const [problems, lessons] = await Promise.all([this.#problemTitles.of(site.orgId), this.#lessonTitles.of(site.orgId)]);
-    return (item) => {
-      const titles = (item.kind === "problem" ? problems : lessons).get(item.id);
-      return { ...item, title: titleIn(titles, item.title, want), textLanguages: titleLanguages(titles) };
-    };
+  #itemTitle(item: ItemView & { id: string }, state: State, want: TextLanguage): ItemView & { id: string } {
+    const titles = (item.kind === "problem" ? state.problemTitles : state.lessonTitles).get(item.id);
+    return { ...item, title: titleIn(titles, item.title, want), textLanguages: titleLanguages(titles) };
   }
 
   /** The tracks. With a reading language (`textLang`, plan P21), each one's title and description in it where it has them, and its languages. */
   async tracks(site: PracticeSite, learner: Learner | null, reading: ReadingOptions = {}) {
     const want = reading.textLang;
-    const state = await this.#state(site, learner, want !== undefined);
+    const state = await this.#state(site, learner);
     return state.tracks.map((t) => {
       const items = this.#items(t, state).flatMap((m) => m.items);
       const shown = want === undefined ? null : localizeTrack(t, want);
@@ -392,6 +397,7 @@ export class PrepService {
         modules: t.modules.length,
         items: items.length,
         done: items.filter((i) => i.status === "done").length,
+        progress: progressOf(items),
         ...(shown === null ? {} : { textLanguage: shown.served, textLanguages: shown.available }),
       };
     });
@@ -402,15 +408,28 @@ export class PrepService {
    * items' titles in it where they have one, and the track's languages; without, exactly as before.
    */
   async track(site: PracticeSite, slug: string, learner: Learner | null, reading: ReadingOptions = {}) {
-    const want = reading.textLang;
-    const state = await this.#state(site, learner, want !== undefined);
-    const found = state.tracks.find((t) => t.slug === slug);
-    if (found === undefined) throw new PracticeError("not_found", "No such track");
+    const track = (await this.trackReader(site, learner, reading)).track(slug);
+    if (track === null) throw new PracticeError("not_found", "No such track");
+    return track;
+  }
+
+  /**
+   * The published tracks as `track` answers them, for a page that shows several (Learn's catalog): what they name, the
+   * learner's standing and their Plus locks are read once for all of them.
+   */
+  async trackReader(site: PracticeSite, learner: Learner | null, reading: ReadingOptions = {}) {
+    const state = await this.#state(site, learner);
     const locked = await this.#locked(site, learner, state.tracks);
+    return { slugs: state.tracks.map((t) => t.slug), track: (slug: string) => this.#trackView(slug, state, locked, reading) };
+  }
+
+  #trackView(slug: string, state: State, locked: ReadonlySet<string>, reading: ReadingOptions) {
+    const want = reading.textLang;
+    const found = state.tracks.find((t) => t.slug === slug);
+    if (found === undefined) return null;
     const shown = want === undefined ? null : localizeTrack(found, want);
     const track = shown?.value ?? found;
-    const titled = want === undefined ? null : await this.#itemTitles(site, want);
-    const modules = this.#items(track, state, locked).map((m) => ({ title: m.title, items: m.items.map((i) => titled?.(i) ?? i).map(({ id: _, ...item }) => item) }));
+    const modules = this.#items(track, state, locked).map((m) => ({ title: m.title, items: m.items.map((i) => (want === undefined ? i : this.#itemTitle(i, state, want))).map(({ id: _, ...item }) => item) }));
     const items = modules.flatMap((m) => m.items);
     return {
       slug: track.slug,
@@ -418,7 +437,8 @@ export class PrepService {
       description: track.description,
       items: items.length,
       done: items.filter((i) => i.status === "done").length,
-      modules: modules.map((m) => ({ ...m, done: m.items.filter((i) => i.status === "done").length })),
+      progress: progressOf(items),
+      modules: modules.map((m) => ({ ...m, done: m.items.filter((i) => i.status === "done").length, progress: progressOf(m.items) })),
       ...(shown === null ? {} : { textLanguage: shown.served, textLanguages: shown.available }),
     };
   }
@@ -436,7 +456,7 @@ export class PrepService {
     const localized = want === undefined ? null : localizeLesson(found, want);
     const lesson = localized?.value ?? found;
     const done = learner === null ? false : (await this.#store.lessonsDone(scope)).some((d) => d.lessonId === lesson.id);
-    const locked = (await this.#locked(site, learner, await this.#store.tracks(scope))).has(lesson.id);
+    const locked = (await this.#locked(site, learner)).has(lesson.id);
     const [quiz, visuals] = locked ? [[], []] : await Promise.all([this.#quiz(site, lesson.id, want), this.#visuals.list(site.orgId, { kind: "lesson", id: lesson.id })]);
     // A locked lesson is named, and its length given, so a learner knows what Plus would open.
     const body = locked ? "" : lesson.body;
@@ -516,7 +536,7 @@ export class PrepService {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
     const lesson = await this.#store.lessonBySlug(scope, slug);
     if (lesson === null) throw new PracticeError("not_found", "No such lesson");
-    if ((await this.#locked(site, learner, await this.#store.tracks(scope))).has(lesson.id)) throw new PracticeError("plus_required", "This lesson comes with Plus");
+    if ((await this.#locked(site, learner)).has(lesson.id)) throw new PracticeError("plus_required", "This lesson comes with Plus");
     return lesson;
   }
 
@@ -572,7 +592,7 @@ export class PrepService {
     const scope = practiceLearner(site.orgId, learner.id);
     const lesson = await this.#store.lessonBySlug(scope, slug);
     if (lesson === null) throw new PracticeError("not_found", "No such lesson");
-    if ((await this.#locked(site, learner, await this.#store.tracks(scope))).has(lesson.id)) throw new PracticeError("plus_required", "This lesson comes with Plus");
+    if ((await this.#locked(site, learner)).has(lesson.id)) throw new PracticeError("plus_required", "This lesson comes with Plus");
     // In a reading language, the right answer and its explanation in it: checked by position, the same in every language.
     const whole = await this.#quiz(site, lesson.id, reading.textLang);
     if (whole.length === 0) throw new PracticeError("invalid", "This lesson has no quiz");
@@ -610,55 +630,91 @@ export class PrepService {
     const scope = practiceLearner(site.orgId, learner.id);
     const lesson = await this.#store.lessonBySlug(scope, slug);
     if (lesson === null) throw new PracticeError("not_found", "No such lesson");
-    if ((await this.#locked(site, learner, await this.#store.tracks(scope))).has(lesson.id)) throw new PracticeError("plus_required", "This lesson comes with Plus");
+    if ((await this.#locked(site, learner)).has(lesson.id)) throw new PracticeError("plus_required", "This lesson comes with Plus");
     const first = await this.#store.markLessonDone(scope, lesson.id, new Date(this.#now()));
     await this.#store.completeItem(scope, lesson.id, new Date(this.#now()));
     if (!first) return NONE;
     const rewards = [await this.#pay(site, learner, "lesson", (await this.#rules(site)).coins.lesson, `lesson:${lesson.id}`)];
     rewards.push(...(await this.#milestones(site, learner)));
+    await this.#steps?.({ kind: "lesson", site, learner, refId: lesson.id, first: true, at: new Date(this.#now()) });
     return merge(rewards);
+  }
+
+  /**
+   * Who is told what a learner finishes: the streak, the badges, the leaderboard, the plan (learn-lanes.ts, which
+   * catches what they throw).
+   */
+  useSteps(told: (step: LearnerStep) => Promise<void>): void {
+    this.#steps = told;
+  }
+
+  /** Who changes a plan the planner made (Lane C). */
+  useSprintPlans(change: SprintPlanChange): void {
+    this.#sprintPlan = change;
+  }
+
+  /** Items' titles in a reading language, for the planner's tasks: the title given where an item has none in it. */
+  async titlesIn(site: PracticeSite, want: TextLanguage): Promise<(kind: "problem" | "lesson", id: string, title: string) => string> {
+    const { problemTitles: problems, lessonTitles: lessons } = await this.#published.of(site.orgId);
+    return (kind, id, title) => titleIn((kind === "problem" ? problems : lessons).get(id), title, want);
+  }
+
+  /** The one source of a learner's streak and days off (TP2, learn-streak.ts). */
+  useStreaks(streaks: StreakSource): void {
+    this.#streaks = streaks;
   }
 
   // --- rewards ------------------------------------------------------------------------------------
 
   async #pay(site: PracticeSite, learner: Learner, rule: string, amount: number, key: string): Promise<Reward> {
-    let pay = amount;
-    if (!MILESTONES.includes(rule)) {
-      const start = Date.parse(`${this.#today()}T00:00:00+05:30`);
-      const earned = await this.#store.earnedSince(site.orgId, learner.id, new Date(start), MILESTONES);
-      pay = Math.min(amount, Math.max(0, (await this.#rules(site)).coins.dailyCap - earned));
-      if (pay === 0) return NONE;
-    }
-    return (await this.#store.award(site.orgId, learner.id, { rule, amount: pay, key }, new Date(this.#now()))) ? { coins: pay, reasons: [rule] } : NONE;
+    // A step staff set to pay nothing: the ledger takes no row of 0.
+    if (amount <= 0) return NONE;
+    const at = new Date(this.#now());
+    if (MILESTONES.includes(rule)) return (await this.#store.award(site.orgId, learner.id, { rule, amount, key }, at)) ? { coins: amount, reasons: [rule] } : NONE;
+    const cap = { since: new Date(Date.parse(`${this.#today()}T00:00:00+05:30`)), max: (await this.#rules(site)).coins.dailyCap, except: MILESTONES };
+    const paid = await this.#store.awardCapped(site.orgId, learner.id, { rule, amount, key }, at, cap);
+    return paid > 0 ? { coins: paid, reasons: [rule] } : NONE;
   }
 
-  /** Modules and tracks finished, and streaks reached, each paid once. */
-  async #milestones(site: PracticeSite, learner: Learner): Promise<Reward[]> {
-    const state = await this.#state(site, learner);
+  /** Modules and tracks finished, each paid once, when its wait is over (MODULE_WAIT_MS, TRACK_DAYS). */
+  async #milestones(site: PracticeSite, learner: Learner, read?: State): Promise<Reward[]> {
+    const state = read ?? (await this.#state(site, learner));
     const { coins } = await this.#rules(site);
-    const rewards: Reward[] = [];
+    const done: { readonly rule: "module" | "track"; readonly key: string; readonly items: readonly (ItemView & { readonly id: string })[] }[] = [];
     for (const track of state.tracks) {
       const modules = this.#items(track, state);
       for (const [i, m] of modules.entries()) {
-        if (m.items.length > 0 && m.items.every((x) => x.status === "done")) rewards.push(await this.#pay(site, learner, "module", coins.module, `module:${track.modules[i]!.id}`));
+        if (m.items.length > 0 && m.items.every((x) => x.status === "done")) done.push({ rule: "module", key: `module:${track.modules[i]!.id}`, items: m.items });
       }
       const all = modules.flatMap((m) => m.items);
-      if (all.length > 0 && all.every((x) => x.status === "done")) rewards.push(await this.#pay(site, learner, "track", coins.track, `track:${track.id}`));
+      if (all.length > 0 && all.every((x) => x.status === "done")) done.push({ rule: "track", key: `track:${track.id}`, items: all });
     }
-    const { current } = this.#streak(state);
-    for (const [days, amount] of COINS.streak) if (current >= days) rewards.push(await this.#pay(site, learner, "streak", amount, `streak:${days}`));
+    const owed = done.filter((d) => coins[d.rule] > 0);
+    const paid = await this.#store.paidKeys(site.orgId, learner.id, owed.map((d) => d.key));
+    const rewards: Reward[] = [];
+    for (const { rule, key, items } of owed) {
+      if (paid.has(key)) continue;
+      const ids = (kind: ItemView["kind"]) => items.filter((x) => x.kind === kind).map((x) => x.id);
+      const begun = await this.#store.begun(site.orgId, learner.id, { problems: ids("problem"), lessons: ids("lesson") });
+      if (begun === null || (rule === "module" ? Date.parse(begun.at) + MODULE_WAIT_MS > this.#now() : begun.days < Math.min(TRACK_DAYS, items.length))) continue;
+      rewards.push(await this.#pay(site, learner, rule, coins[rule], key));
+    }
     return rewards;
   }
 
-  #streak(state: State) {
+  /** The learner's streak, from the ledger (learn-streak.ts); without one, worked out from the days read. */
+  async #streak(site: PracticeSite, learner: Learner, state: State) {
+    if (this.#streaks !== undefined) return this.#streaks.shown(site.orgId, learner.id);
     const days = [...state.progress.days, ...state.doneDays.map((day) => ({ day, accepted: 1 }))];
-    return streaks(days, this.#today(), state.frozen);
+    const today = this.#today();
+    return { ...streaks(days, today, state.frozen), keptToday: state.frozen.has(today) || days.some((d) => d.day === today && d.accepted > 0) };
   }
 
   /**
    * After a submission is judged: a first solve pays coins (and the day's
    * problem a bonus), completes its plan task and becomes a revision card.
-   * A solve that came after the tutor's worked solution pays half.
+   * A solve that came once the solution was open pays half: the tutor's worked one, or the editorial after enough
+   * wrong tries. A question with one answer pays a little, and only when its first answer is right.
    */
   async afterSubmit(site: PracticeSite, learner: Learner, problemSlug: string, verdict: { readonly status: string; readonly firstSolve: boolean }): Promise<Reward> {
     if (verdict.status !== "passed") return NONE;
@@ -666,18 +722,26 @@ export class PrepService {
     const problem = await this.#practice.problemBySlug(practiceStaff(site.orgId), problemSlug);
     if (problem === null) return NONE;
     await this.#store.completeItem(scope, problem.id, new Date(this.#now()));
-    if (!verdict.firstSolve) return NONE;
+    const step = { kind: "solve", site, learner, refId: problem.id, question: problem.question.kind, difficulty: problem.difficulty, at: new Date(this.#now()) } as const;
+    if (!verdict.firstSolve) {
+      await this.#steps?.({ ...step, first: false });
+      return NONE;
+    }
     const today = this.#today();
     await this.#store.addCard(scope, problem.id, addDays(today, 1));
-    // Solved after the tutor gave the worked solution: half the coins.
-    const shown = this.#plus !== null && (await this.#plus.store.tutorHistory(scope, { problemId: problem.id })).some((e) => e.mode === "hint" && (e.hintLevel ?? 0) >= 4);
+    const quiz = problem.question.kind !== "code";
+    const tries = await this.#store.tries(site.orgId, learner.id, problem.id);
+    // The editorial's own lock (practice.ts #editorialOpen): shut while a contest runs.
+    const read = !quiz && problem.editorial.trim() !== "" && tries.wrong >= EDITORIAL_AFTER_FAILURES && !tries.inContest;
+    const shown = read || (this.#plus !== null && (await this.#plus.store.tutorHistory(scope, { problemId: problem.id })).some((e) => e.mode === "hint" && (e.hintLevel ?? 0) >= 4));
     const { coins } = await this.#rules(site);
     const full = { easy: coins.solveEasy, medium: coins.solveMedium, hard: coins.solveHard }[problem.difficulty];
     const solve = shown ? Math.floor(full / 2) : full;
-    const rewards = [await this.#pay(site, learner, shown ? "solve_after_solution" : "solve", solve, `solve:${problem.id}`)];
+    const rewards = [quiz ? (tries.wrong > 0 ? NONE : await this.#pay(site, learner, "mcq", coins.mcq, `solve:${problem.id}`)) : await this.#pay(site, learner, shown ? "solve_after_solution" : "solve", solve, `solve:${problem.id}`)];
     const [potd] = await this.#store.potd(scope, today, today);
     if (potd?.problemId === problem.id) rewards.push(await this.#pay(site, learner, "potd", coins.potd, `potd:${today}`));
     rewards.push(...(await this.#milestones(site, learner)));
+    await this.#steps?.({ ...step, first: true, potd: potd?.problemId === problem.id });
     return merge(rewards);
   }
 
@@ -695,13 +759,15 @@ export class PrepService {
       this.potd(site, learner),
       this.#store.focusByDay(scope, today),
     ]);
-    const { current, longest } = this.#streak(state);
+    const { current, longest, keptToday } = await this.#streak(site, learner, state);
+    // A module or a track whose wait has passed since its last item.
+    const waited = merge(await this.#milestones(site, learner, state));
     const plan = await this.plan(site, learner);
     const continuing = state.tracks
       .map((t) => {
         const items = this.#items(t, state).flatMap((m) => m.items);
         const next = items.find((i) => i.status !== "done");
-        return { slug: t.slug, title: t.title, items: items.length, done: items.filter((i) => i.status === "done").length, next: next === undefined ? null : { kind: next.kind, slug: next.slug, title: next.title } };
+        return { slug: t.slug, title: t.title, items: items.length, done: items.filter((i) => i.status === "done").length, progress: progressOf(items), next: next === undefined ? null : { kind: next.kind, slug: next.slug, title: next.title } };
       })
       .filter((t) => t.items > 0 && t.done < t.items);
     const active = plan === null ? undefined : continuing.find((t) => t.slug === plan.track.slug);
@@ -710,7 +776,7 @@ export class PrepService {
       today,
       streak: current,
       longestStreak: longest,
-      coins: coins.balance,
+      coins: coins.balance + waited.coins,
       checkin: checkin.coins,
       dueCards: Math.min(REVISE_PER_DAY, cards.filter((c) => c.dueOn <= today).length),
       focusMinutesToday: Math.round((focus[0]?.seconds ?? 0) / 60),
@@ -719,7 +785,8 @@ export class PrepService {
       continue: active ?? continuing[0] ?? null,
       solved: state.solved.size,
       frozenToday: state.frozen.has(today),
-      freezesLeft: Math.max(0, rules.freezesPerMonth - [...state.frozen].filter((d) => d.slice(0, 7) === today.slice(0, 7)).length),
+      todayKept: keptToday,
+      freezesLeft: this.#streaks !== undefined ? await this.#streaks.daysOffLeft(site.orgId, learner.id).then((l) => l.month + l.extra) : Math.max(0, rules.freezesPerMonth - [...state.frozen].filter((d) => d.slice(0, 7) === today.slice(0, 7)).length),
     };
   }
 
@@ -735,36 +802,36 @@ export class PrepService {
       today,
       tasks: (plan?.today ?? []).filter((t) => !t.done).map((t) => ({ title: t.title, estMinutes: t.estMinutes })),
       dueCards: Math.min(REVISE_PER_DAY, cards.filter((c) => c.dueOn <= today).length),
-      streak: this.#streak(state).current,
+      streak: (await this.#streak(site, learner, state)).current,
     };
   }
 
   // --- a day off ----------------------------------------------------------------------------------
 
   /**
-   * Take today off: the streak neither grows nor breaks, no reminder goes,
-   * and the day's open tasks move on to the days ahead.
+   * Take today off (or, until midnight, yesterday): the streak neither grows
+   * nor breaks, no reminder goes, and today's open tasks move on to the days
+   * ahead.
    */
-  async freeze(site: PracticeSite, learner: Learner) {
+  async freeze(site: PracticeSite, learner: Learner, which: "today" | "yesterday" = "today") {
     const scope = practiceLearner(site.orgId, learner.id);
     const today = this.#today();
-    const taken = await this.#store.freezes(scope);
-    const thisMonth = taken.filter((d) => d.slice(0, 7) === today.slice(0, 7));
-    const { freezesPerMonth } = await this.#rules(site);
-    if (!taken.includes(today)) {
-      if (thisMonth.length >= freezesPerMonth) throw new PracticeError("limit_reached", freezesPerMonth === 0 ? "This site gives no days off" : `A month has ${freezesPerMonth} days off; this month's are taken`);
-      await this.#store.freeze(scope, today);
-    }
+    const { day, left } = await this.#dayOff(site, learner, which);
     let moved = 0;
     const plan = await this.#store.activePlan(scope);
-    if (plan !== null) {
+    // The planner's own plan is left alone while the planner is on, as `plan` does: it shows what was missed, and the learner adjusts.
+    if (plan !== null && which === "today" && !(plan.mode === "sprints" && plannerOn(await this.#rules(site)))) {
       // As if today were already over.
       const { moves } = reschedule(await this.#store.tasks(scope, plan.id), addDays(today, 1), plan.dailyMinutes, plan.offDays, plan.weekendMinutes);
       await this.#store.moveTasks(scope, moves);
       moved = moves.length;
     }
-    const used = thisMonth.length + (taken.includes(today) ? 0 : 1);
-    return { day: today, freezesLeft: Math.max(0, freezesPerMonth - used), moved };
+    return { day, freezesLeft: left, moved };
+  }
+
+  async #dayOff(site: PracticeSite, learner: Learner, which: "today" | "yesterday"): Promise<{ readonly day: string; readonly left: number }> {
+    if (this.#streaks === undefined) throw new PracticeError("unavailable", "Days off are not open on this server");
+    return this.#streaks.takeDayOff(site.orgId, learner.id, which);
   }
 
   // --- the end of a sprint ----------------------------------------------------------------------
@@ -860,8 +927,8 @@ export class PrepService {
     const { scope, tasks } = await this.#sprint(site, learner, sprint);
     const staff = practiceStaff(site.orgId);
     const [problems, lessons, notes] = await Promise.all([
-      this.#practice.problemsByIds(staff, tasks.flatMap((t) => (t.itemId === null ? [] : [t.itemId]))),
-      this.#store.lessons(staff),
+      this.#practice.problemBriefsByIds(staff, tasks.flatMap((t) => (t.itemId === null ? [] : [t.itemId]))),
+      this.#store.lessonBriefs(staff),
       this.#store.notes(scope),
     ]);
     const problemOf = new Map(problems.map((p) => [p.id, p]));
@@ -932,7 +999,7 @@ export class PrepService {
     if (role === null || tasks.length === 0) return tasks;
     const order = { easy: 0, medium: 1, hard: 2 } as const;
     // Any of the site's problems may be one: every one the learner may read, as a brief (no cap).
-    const extras = (await this.#practice.problemBriefs(practiceLearner(site.orgId, learner.id)))
+    const extras = state.briefs
       .filter((p) => !tasks.some((t) => t.itemId === p.id) && !state.solved.has(p.id) && fitsRole(role, p))
       .sort((a, b) => order[a.difficulty] - order[b.difficulty] || a.title.localeCompare(b.title))
       .slice(0, ROLE_EXTRAS);
@@ -1010,7 +1077,7 @@ export class PrepService {
   async #withCompanies(site: PracticeSite, learner: Learner, tasks: readonly TaskDraft[]): Promise<readonly TaskDraft[]> {
     const ids = (await this.#companyProblems(site, learner)).filter((id) => !tasks.some((t) => t.itemId === id));
     if (ids.length === 0 || tasks.length === 0) return tasks;
-    const problems = new Map((await this.#practice.problemsByIds(practiceStaff(site.orgId), ids)).map((p) => [p.id, p]));
+    const problems = new Map((await this.#practice.problemBriefsByIds(practiceStaff(site.orgId), ids)).map((p) => [p.id, p]));
     const days = [...new Set(tasks.map((t) => t.day))].sort();
     const tail = days.slice(Math.floor(days.length * 0.7));
     const out = [...tasks];
@@ -1041,6 +1108,12 @@ export class PrepService {
     const scope = practiceLearner(site.orgId, learner.id);
     const plan = await this.#store.activePlan(scope);
     if (plan === null) throw new PracticeError("not_found", "There is no plan to change");
+    // The planner's own (learn-planner.ts): its subjects are not one track's, so laying a track out again would lose them.
+    if (plan.mode === "sprints") {
+      if (this.#sprintPlan === null || plannerOn(await this.#rules(site))) throw new PracticeError("invalid", "This plan is changed from its own page");
+      await this.#sprintPlan(site, learner, change);
+      return (await this.plan(site, learner))!;
+    }
     const settings = this.#settings({
       deadline: change.deadline ?? plan.deadline,
       dailyMinutes: change.dailyMinutes ?? plan.dailyMinutes,
@@ -1080,7 +1153,9 @@ export class PrepService {
     if (plan === null) return null;
     const today = this.#today();
     let tasks = await this.#store.tasks(scope, plan.id);
-    const { moves } = reschedule(tasks, today, plan.dailyMinutes, plan.offDays, plan.weekendMinutes);
+    // The planner's plan keeps what was missed until the learner adjusts it or takes a break (learn-planner.ts); with the planner off, it moves on by itself as every plan did.
+    const waits = plan.mode === "sprints" && plannerOn(await this.#rules(site));
+    const { moves } = waits ? { moves: [] } : reschedule(tasks, today, plan.dailyMinutes, plan.offDays, plan.weekendMinutes);
     if (moves.length > 0) {
       await this.#store.moveTasks(scope, moves);
       tasks = await this.#store.tasks(scope, plan.id);
@@ -1090,14 +1165,14 @@ export class PrepService {
     if (moves.length > 0 && lastDay > plan.deadline && (await this.#store.noteLate(scope, plan.id, today))) {
       await this.#planLate(site, learner, { finishOn: lastDay, deadline: plan.deadline });
     }
-    const tracks = await this.#store.tracks(scope);
+    const { tracks } = await this.#published.of(site.orgId);
     const track = tracks.find((t) => t.id === plan.trackId);
     const open = tasks.filter((t) => t.doneAt === null);
     const finishOn = tasks.length === 0 ? today : [...tasks].sort((a, b) => b.day.localeCompare(a.day))[0]!.day;
     const todays = tasks.filter((t) => t.day === today);
     const current = todays[0]?.sprint ?? open[0]?.sprint ?? Math.max(0, ...tasks.map((t) => t.sprint));
     return {
-      track: { slug: track?.slug ?? "", title: track?.title ?? "Track" },
+      track: { slug: track?.slug ?? "", title: track?.title ?? (plan.mode === "sprints" ? plan.name : "Track") },
       level: plan.level,
       deadline: plan.deadline,
       dailyMinutes: plan.dailyMinutes,
@@ -1124,23 +1199,26 @@ export class PrepService {
   async #taskViews(site: PracticeSite, tasks: readonly Task[]) {
     if (tasks.length === 0) return [];
     const scope = practiceStaff(site.orgId);
-    const [problems, lessons] = await Promise.all([this.#practice.problemsByIds(scope, tasks.flatMap((t) => (t.itemId === null ? [] : [t.itemId]))), this.#store.lessons(scope)]);
+    const [problems, lessons] = await Promise.all([this.#practice.problemBriefsByIds(scope, tasks.flatMap((t) => (t.itemId === null ? [] : [t.itemId]))), this.#store.lessonBriefs(scope)]);
     const problemOf = new Map(problems.map((p) => [p.id, p]));
     const lessonOf = new Map(lessons.map((l) => [l.id, l]));
     return tasks.map((t) => {
       const p = t.itemId === null ? undefined : problemOf.get(t.itemId);
       const l = t.itemId === null ? undefined : lessonOf.get(t.itemId);
+      // A question with one answer is a quiz in every plan, one of before the planner too.
+      const quiz = t.quiz || (p !== undefined && (p.kind === "mcq" || p.kind === "numeric"));
       return {
         id: t.id,
         day: t.day,
         sprint: t.sprint,
         kind: t.kind,
+        quiz,
         title: t.title,
         estMinutes: t.estMinutes,
         done: t.doneAt !== null,
         movedFrom: t.rescheduledFrom,
         link: p !== undefined ? { kind: "problem" as const, slug: p.slug } : l !== undefined ? { kind: "lesson" as const, slug: l.slug } : null,
-        difficulty: p?.difficulty ?? null,
+        difficulty: quiz ? null : (p?.difficulty ?? null),
       };
     });
   }
@@ -1172,8 +1250,11 @@ export class PrepService {
 
   async stopFocus(site: PracticeSite, learner: Learner, id: string) {
     const seconds = await this.#store.stopFocus(practiceLearner(site.orgId, learner.id), id, new Date(this.#now()));
-    if (seconds === null) throw new PracticeError("not_found", "No such focus session");
-    return { seconds };
+    if (seconds !== null) return { seconds };
+    // Ended already: a task's clock started since (learn-planner-store.ts `timer`), and the time counts there from then on.
+    const counted = await this.#store.endedFocus(practiceLearner(site.orgId, learner.id), id);
+    if (counted === null) throw new PracticeError("not_found", "No such focus session");
+    return { seconds: counted };
   }
 
   async focusWeek(site: PracticeSite, learner: Learner) {
@@ -1188,7 +1269,7 @@ export class PrepService {
     const scope = practiceLearner(site.orgId, learner.id);
     const today = this.#today();
     const [cards, notes] = await Promise.all([this.#store.cards(scope), this.#store.notes(scope)]);
-    const problemOf = new Map((await this.#practice.problemsByIds(scope, cards.map((c) => c.problemId))).map((p) => [p.id, p]));
+    const problemOf = new Map((await this.#practice.problemBriefsByIds(scope, cards.map((c) => c.problemId))).map((p) => [p.id, p]));
     const noteOf = new Map(notes.filter((n) => n.refKind === "problem").map((n) => [n.refId, n.body]));
     const due = cards.filter((c) => c.dueOn <= today && problemOf.has(c.problemId));
     const at = new Date(this.#now()).toISOString();
@@ -1230,7 +1311,7 @@ export class PrepService {
   async lists(site: PracticeSite, learner: Learner) {
     const scope = practiceLearner(site.orgId, learner.id);
     const [saved, progress] = await Promise.all([this.#store.saved(scope), this.#practice.progress(scope)]);
-    const problemOf = new Map((await this.#practice.problemsByIds(scope, saved.map((s) => s.problemId))).map((p) => [p.id, p]));
+    const problemOf = new Map((await this.#practice.problemBriefsByIds(scope, saved.map((s) => s.problemId))).map((p) => [p.id, p]));
     const solved = new Set(progress.solved.map((s) => s.problemId));
     const names = [...new Set(["Bookmarks", ...saved.map((s) => s.list)])];
     return names.map((name) => {
@@ -1268,8 +1349,8 @@ export class PrepService {
 
   async notes(site: PracticeSite, learner: Learner) {
     const scope = practiceLearner(site.orgId, learner.id);
-    const [notes, lessons] = await Promise.all([this.#store.notes(scope), this.#store.lessons(scope)]);
-    const problemOf = new Map((await this.#practice.problemsByIds(scope, notes.flatMap((n) => (n.refKind === "problem" ? [n.refId] : [])))).map((p) => [p.id, p]));
+    const [notes, lessons] = await Promise.all([this.#store.notes(scope), this.#store.lessonBriefs(scope)]);
+    const problemOf = new Map((await this.#practice.problemBriefsByIds(scope, notes.flatMap((n) => (n.refKind === "problem" ? [n.refId] : [])))).map((p) => [p.id, p]));
     const lessonOf = new Map(lessons.map((l) => [l.id, l]));
     return notes.map((n) => ({
       kind: n.refKind,
@@ -1378,7 +1459,7 @@ export class PrepService {
       this.#practice.progress(scope),
       learner === null ? Promise.resolve([] as readonly string[]) : this.#store.freezes(scope),
     ]);
-    const problemOf = new Map((await this.#practice.problemsByIds(scope, [...days, ...todays].map((d) => d.problemId))).map((p) => [p.id, p]));
+    const problemOf = new Map((await this.#practice.problemBriefsByIds(scope, [...days, ...todays].map((d) => d.problemId))).map((p) => [p.id, p]));
     const solvedOn = new Map(progress.solved.map((s) => [s.problemId, istDay(Date.parse(s.at))]));
     const view = (d: { day: string; problemId: string }) => {
       const p = problemOf.get(d.problemId);
@@ -1429,7 +1510,7 @@ export class PrepService {
     if (input.modules.length > 60) throw new PracticeError("invalid", "A track has 60 modules at most");
     const scope = practiceStaff(orgId);
     const named = input.modules.flatMap((m) => m.items.flatMap((i) => (i.problemId === undefined ? [] : [i.problemId])));
-    const [problems, lessons] = await Promise.all([this.#practice.problemsByIds(scope, named), this.#store.lessons(scope)]);
+    const [problems, lessons] = await Promise.all([this.#practice.problemBriefsByIds(scope, named), this.#store.lessonBriefs(scope)]);
     const problemIds = new Set(problems.map((p) => p.id));
     const lessonIds = new Set(lessons.map((l) => l.id));
     const modules = input.modules.map((m) => {
@@ -1492,7 +1573,7 @@ export class PrepService {
   /** The solutions a learner shared, with the problem each is for. */
   async myShares(site: PracticeSite, learner: Learner) {
     const shares = await this.#store.sharesOf(site.orgId, learner.id);
-    const byId = new Map((await this.#practice.problemsByIds(practiceStaff(site.orgId), shares.map((s) => s.problemId))).map((p) => [p.id, p]));
+    const byId = new Map((await this.#practice.problemBriefsByIds(practiceStaff(site.orgId), shares.map((s) => s.problemId))).map((p) => [p.id, p]));
     return shares.map((s) => {
       const p = byId.get(s.problemId);
       return { id: s.id, path: `/shares/${s.id}`, problem: p === undefined || !p.published ? null : { slug: p.slug, title: p.title }, language: s.language, createdAt: s.createdAt };
@@ -1509,7 +1590,7 @@ export class PrepService {
     const share = /^[A-Za-z0-9_-]{10,24}$/.test(id) ? await this.#store.share(site.orgId, id) : null;
     if (share === null) throw new PracticeError("not_found", "No such shared solution");
     const [[problem], author, people] = await Promise.all([
-      this.#practice.problemsByIds(practiceStaff(site.orgId), [share.problemId]),
+      this.#practice.problemBriefsByIds(practiceStaff(site.orgId), [share.problemId]),
       share.listed ? null : this.#practice.learnerById(site.orgId, share.learnerId),
       share.listed ? this.#people(site.orgId, [share.learnerId]) : null,
     ]);
@@ -1532,14 +1613,14 @@ export class PrepService {
 
   /** Set a lesson's quiz: up to ten of the site's problems that can be checked at once (multiple choice, a number). */
   async setLessonQuiz(orgId: OrgId, lessonId: string, problemIds: readonly string[]): Promise<readonly string[]> {
-    if (!(await this.#store.lessons(practiceStaff(orgId))).some((l) => l.id === lessonId)) throw new PracticeError("not_found", "No such lesson");
+    if ((await this.lessonShown(orgId, lessonId)) === null) throw new PracticeError("not_found", "No such lesson");
     const ids = [...new Set(problemIds)];
     if (ids.length > LESSON_QUIZ_MAX) throw new PracticeError("invalid", `A quiz asks ${LESSON_QUIZ_MAX} questions at most`);
-    const byId = new Map((await this.#practice.problemsByIds(practiceStaff(orgId), ids)).map((p) => [p.id, p]));
+    const byId = new Map((await this.#practice.problemBriefsByIds(practiceStaff(orgId), ids)).map((p) => [p.id, p]));
     for (const id of ids) {
       const p = byId.get(id);
       if (p === undefined) throw new PracticeError("not_found", "No such problem");
-      if (p.question.kind !== "mcq" && p.question.kind !== "numeric") throw new PracticeError("invalid", `${p.title} cannot be checked at once: a quiz asks multiple choice and number questions`);
+      if (p.kind !== "mcq" && p.kind !== "numeric") throw new PracticeError("invalid", `${p.title} cannot be checked at once: a quiz asks multiple choice and number questions`);
     }
     await this.#store.setLessonQuiz(orgId, lessonId, ids);
     return ids;
@@ -1551,7 +1632,7 @@ export class PrepService {
 
   /** Whether a lesson is shown to learners now; null when there is none. A route asks before it lets a save show or hide one (VS6). */
   async lessonShown(orgId: OrgId, id: string): Promise<boolean | null> {
-    return (await this.#store.lessons(practiceStaff(orgId))).find((l) => l.id === id)?.published ?? null;
+    return this.#store.lessonPublished(practiceStaff(orgId), id);
   }
 
   async saveLesson(orgId: OrgId, id: string | null, input: { title: string; slug?: string; body: string; videoUrl: string; estMinutes: number; published: boolean }): Promise<Lesson> {
@@ -1587,12 +1668,17 @@ export class PrepService {
 
   async setPotd(orgId: OrgId, day: string, problemId: string | null): Promise<void> {
     if (!DAY.test(day) || Number.isNaN(Date.parse(`${day}T00:00:00Z`))) throw new PracticeError("invalid", "A day is written YYYY-MM-DD");
+    // Badges count who solved a day's problem on the day (0101), so a day that is over keeps the one it had.
+    if (day < this.#today()) {
+      const [was] = await this.#store.potd(practiceStaff(orgId), day, day);
+      if (was !== undefined && was.problemId !== problemId) throw new PracticeError("invalid", "That day is over and its problem stays as it was");
+    }
     if (problemId !== null) {
-      const [p] = await this.#practice.problemsByIds(practiceStaff(orgId), [problemId]);
+      const [p] = await this.#practice.problemBriefsByIds(practiceStaff(orgId), [problemId]);
       if (p === undefined) throw new PracticeError("invalid", "The problem must be one of the site's");
       if (!p.published) throw new PracticeError("invalid", "The problem of the day must be published");
     }
-    await this.#store.setPotd(orgId, day, problemId);
+    await this.#store.setPotd(orgId, day, problemId, new Date(this.#now()));
   }
 
   /**
@@ -1627,7 +1713,7 @@ export class PrepService {
         continue;
       }
       const problemId = wanted[next++]!;
-      await this.#store.setPotd(orgId, day, problemId);
+      await this.#store.setPotd(orgId, day, problemId, new Date(this.#now()));
       set.push({ day, problemId });
     }
     return { set, skipped };

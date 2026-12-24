@@ -10,11 +10,13 @@ import type { Problem, Submission, TutorAnswer, Verdict } from "../practice/clie
 import { ChoiceField, statementBody } from "./choice.tsx";
 import { ScreenLink, useLearn, type SahayakAbout } from "./context.tsx";
 import { Failed, Loading, Offline, SoonTag, useAiSoon, useLearnConfig, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
+import { useDifficultyHidden } from "./hidden-tags.ts";
 import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, Sparkles, Table2, Users } from "./icons.tsx";
-import { forLanguage, type CodeLang } from "./code-language.ts";
+import { chosenCodeLang, forLanguage, type CodeLang } from "./code-language.ts";
 import { codeLangOf } from "./catalog-id.ts";
 import { courseFromAddress } from "./launch.ts";
 import { problemReturnPath, sequenceFromAddress } from "./sequence.ts";
+import { useProblemTabs, WorkTopSlot, type ProblemTab } from "./lane-slots.tsx";
 import { PROBLEM_SCREEN, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
@@ -118,6 +120,7 @@ export const LW = {
   hintSignIn: ["Sign in to open hints"],
   noCredits: ["Not enough credits for this hint."],
   getCredits: ["Get credits on the current site"],
+  tutorInSet: ["Hints are closed while your timed set runs. Hand it in first, or wait for its time to end."],
   tutorClosed: ["Hints are closed while a contest with this problem runs."],
   tutorOff: ["Hints are not available on this site."],
   editorialLocked: ["The editorial opens once you solve this problem, or after {n} wrong submissions."],
@@ -206,7 +209,9 @@ export const LW = {
 } as const satisfies Record<string, Tri>;
 
 type Pane = "stmt" | "code" | "ai";
-type Side = "statement" | "editorial" | "solutions" | "submissions" | "note";
+/** `?tab=discussion`: the address of a post (discussion.tsx) opens the problem's pane on that tab. */
+const toDiscussion = () => new URLSearchParams(window.location.search).get("tab") === "discussion";
+type Side = "statement" | "editorial" | "solutions" | ProblemTab["id"] | "submissions" | "note";
 
 const Play = icon("play", <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />);
 const Send = icon(
@@ -320,6 +325,7 @@ function refusal(error: unknown): Tri | null {
   if (!(error instanceof ApiError)) return null;
   if (error.code === "no_credits") return LW.noCredits;
   if (error.code === "tutor_closed") return LW.tutorClosed;
+  if (error.code === "in_timed_set") return LW.tutorInSet;
   if (error.code === "unavailable" || error.status === 503) return LW.tutorOff;
   return null;
 }
@@ -397,13 +403,13 @@ function Loaded({
 }) {
   const { t, site } = useLearn();
   const panes = usePanes<"stmt" | "code">({ stmt: true, code: true });
-  const [phoneTab, setPhoneTab] = useState<Pane>("code");
-  const [side, setSide] = useState<Side>("statement");
+  const [phoneTab, setPhoneTab] = useState<Pane>(() => (toDiscussion() ? "stmt" : "code"));
+  const [side, setSide] = useState<Side>(() => (toDiscussion() ? "discussion" : "statement"));
   // The draft on this device: code tabs, each its own (editor-tools.tsx); one tab is the draft as it always was.
   const tabs = useCodeTabs(site, problem.slug);
   const value = tabs.value;
   const change = tabs.change;
-  const preferred = useCourseLang();
+  const preferred = useCourseLang() ?? chosenCodeLang();
   // "Fail kyun? Poochho": Sahayak opens on the learner's last verdict, until its pane closes.
   const [why, setWhy] = useState(false);
   const open = { ...panes.open, ai };
@@ -455,7 +461,8 @@ function Loaded({
   );
   const icons: Record<Pane, ReactNode> = { stmt: <FileText />, code: sql ? <Database /> : <CodeXml />, ai: <Sparkles /> };
   const { config } = useLearnConfig();
-  const sub = [config.levelNames[problem.difficulty], ...problem.tags.slice(0, 2)].join(" · ");
+  const noLevel = useDifficultyHidden();
+  const sub = [...(noLevel ? [] : [config.levelNames[problem.difficulty]]), ...problem.tags.slice(0, 2)].join(" · ");
   const toggles = (
     <div className="lw-toggles" role="group" aria-label={t(LW.paneToggles)}>
       {(["stmt", "code", "ai"] as const).map((id) => (
@@ -477,6 +484,7 @@ function Loaded({
           <ProblemCenter slug={problem.slug} />
         </Suspense>,
       )}
+      <WorkTopSlot kind="problem" slug={problem.slug} />
       <Panes<Pane>
         className="lw-panes"
         open={open}
@@ -549,10 +557,15 @@ function ProblemPane({
   // code (the API shares and lists code only; a choice problem has nothing to share).
   const { config } = useLearnConfig();
   const peers = config.peerSolutions === "on" && problem.question.kind === "code";
+  // The lanes' tabs (lane-slots.tsx), each while its switch is on, and only for code: a choice problem is a quiz.
+  const laneTabs = useProblemTabs();
+  const lanes = problem.question.kind === "code" ? laneTabs : [];
+  const lane = lanes.find((tab) => tab.id === side);
   const tabs: readonly [Side, Tri, ReactNode][] = [
     ["statement", LW.tabStatement, <FileText key="i" />],
     ["editorial", LW.tabEditorial, <BookOpen key="i" />],
     ...(peers ? [["solutions", LW.tabSolutions, <Users key="i" />] satisfies [Side, Tri, ReactNode]] : []),
+    ...lanes.map((tab): [Side, Tri, ReactNode] => [tab.id, [tab.label], null]),
     ["submissions", LW.tabSubmissions, null],
     ["note", LW.tabNote, null],
   ];
@@ -560,6 +573,13 @@ function ProblemPane({
   useEffect(() => {
     if (!peers && side === "solutions") setSide("statement");
   }, [peers, side, setSide]);
+  // An address may name a tab that is off, or that this problem has not.
+  const missing = side === "discussion" && lane === undefined;
+  useEffect(() => {
+    if (missing) setSide("statement");
+    // The strip scrolls sideways in a narrow pane: the chosen tab is brought into view.
+    else document.getElementById(`${id}-tab-${side}`)?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [missing, side, setSide, id]);
   const count = submissions.data?.length ?? 0;
   const onKey = (event: KeyboardEvent, index: number) => {
     const to = event.key === "ArrowRight" ? (index + 1) % tabs.length : event.key === "ArrowLeft" ? (index - 1 + tabs.length) % tabs.length : null;
@@ -602,6 +622,8 @@ function ProblemPane({
           <Suspense fallback={<Loading shape="list" />}>
             <Solutions problem={problem} />
           </Suspense>
+        ) : lane !== undefined ? (
+          lane.panel(problem.slug)
         ) : side === "submissions" || side === "solutions" ? (
           <Submissions problem={problem} onLoad={onLoad} />
         ) : (
@@ -771,7 +793,7 @@ function Hints({ problem }: { readonly problem: Problem }) {
   const id = useId();
   const tutor = useTutor(problem.slug, signedIn && problem.contest === null);
   const soon = useAiSoon();
-  const preferred = useCourseLang();
+  const preferred = useCourseLang() ?? chosenCodeLang();
   const hint = useMutation({
     mutationFn: (): Promise<TutorAnswer> => {
       const draft = readCodeAnswer(loadDraft(site, problem.slug), problem.question.kind === "code" ? (problem.question as CandidateCodeQuestion) : CODELESS, preferred);
@@ -1188,7 +1210,7 @@ function CodePane({
       </PaneHead>
       {/* SQL keeps its one query (K2-7); code gets tabs, each a draft of its own. */}
       {sql ? null : <CodeTabStrip tabs={tabs} panel={`${id}-editor`} />}
-      <div className="lw-editor" data-content ref={editorBox} id={`${id}-editor`} {...(sql ? {} : { role: "tabpanel", "aria-label": fill(ED.tabN, { n: tabs.active + 1 }) })}>
+      <div className={`lw-editor${settings.font === "system" ? " lw-own-font" : ""}`} {...(settings.colours === "dark" ? { "data-theme": "dark" } : {})} data-content ref={editorBox} id={`${id}-editor`} {...(sql ? {} : { role: "tabpanel", "aria-label": fill(ED.tabN, { n: tabs.active + 1 }) })}>
         <Suspense fallback={plain}>
           <CodeEditor
             value={source}
@@ -1196,7 +1218,7 @@ function CodePane({
             label={t(sql ? LW.queryEditor : LW.editor)}
             disabled={false}
             onChange={(next) => write({ language, source: next })}
-            dark={theme === "dark"}
+            dark={theme === "dark" || settings.colours === "dark"}
             completion
             onRunShortcut={doRun}
             onSubmitShortcut={doSubmit}

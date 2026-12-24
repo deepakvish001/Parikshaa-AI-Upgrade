@@ -8,6 +8,7 @@ import { POTD_FILL_MAX_DAYS, type PrepService } from "./prep.js";
 import { drawPlacement, markPlacement } from "./level-quiz.js";
 import { RateLimiter } from "./rate-limit.js";
 import * as S from "./schemas.js";
+import { notModified, sendTagged } from "./tagged-reply.js";
 import type { ExamService } from "./service.js";
 import { KEYS_UPLOAD_INSTEAD, refusalOf, type Actor, type Permission } from "./staff-auth.js";
 
@@ -52,14 +53,17 @@ const itemView = z.object({
   quiz: z.number().optional().describe("A lesson's quiz questions (0 for none); absent on a problem."),
   textLanguages: servedText.textLanguages.describe("With `textLang` only: the reading languages the item has; its title is in the one asked for where it has it."),
 });
-const trackSummary = z.object({ slug: z.string(), title: z.string(), description: z.string(), modules: z.number(), items: z.number(), done: z.number(), ...servedText });
+/** `items` and `done` count every item; what a learner reads as progress is this. */
+const itemProgress = z.object({ done: z.number(), total: z.number() }).describe("Done of total as it is shown to a learner: lessons and code problems. A quiz (an MCQ or number problem) is in `items` and `done` only.");
+const trackSummary = z.object({ slug: z.string(), title: z.string(), description: z.string(), modules: z.number(), items: z.number(), done: z.number(), progress: itemProgress, ...servedText });
 const trackView = z.object({
   slug: z.string(),
   title: z.string(),
   description: z.string().describe("Markdown."),
   items: z.number(),
   done: z.number(),
-  modules: z.array(z.object({ title: z.string(), done: z.number(), items: z.array(itemView).readonly() })).readonly(),
+  progress: itemProgress,
+  modules: z.array(z.object({ title: z.string(), done: z.number(), progress: itemProgress, items: z.array(itemView).readonly() })).readonly(),
   ...servedText,
 });
 const lessonView = z.object({
@@ -96,6 +100,7 @@ const taskView = z.object({
   day,
   sprint: z.number(),
   kind: z.enum(["learn", "practice", "revise", "custom"]),
+  quiz: z.boolean().describe("A question with one answer: a quiz, not a problem."),
   title: z.string(),
   estMinutes: z.number(),
   done: z.boolean(),
@@ -167,10 +172,11 @@ const homeView = z.object({
   potd: potdDay.nullable(),
   plan: planView.pick({ track: true, startedAt: true, finishOn: true, deadline: true, sprint: true, sprints: true, today: true, moved: true }).nullable(),
   continue: z
-    .object({ slug: z.string(), title: z.string(), items: z.number(), done: z.number(), next: z.object({ kind: z.enum(["problem", "lesson"]), slug: z.string(), title: z.string() }).nullable() })
+    .object({ slug: z.string(), title: z.string(), items: z.number(), done: z.number(), progress: itemProgress, next: z.object({ kind: z.enum(["problem", "lesson"]), slug: z.string(), title: z.string() }).nullable() })
     .nullable(),
   solved: z.number(),
   frozenToday: z.boolean().describe("Today was taken off: the streak neither grows nor breaks."),
+  todayKept: z.boolean().describe("Today counts already, or is a day off: another day off is refused."),
   freezesLeft: z.number().describe("Days off left this month."),
 });
 
@@ -360,12 +366,12 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
         security: OPEN,
         params: siteParams,
         querystring: readingQuery,
-        response: { 200: z.object({ tracks: z.array(trackSummary).readonly() }), ...refusals },
+        response: { 200: z.object({ tracks: z.array(trackSummary).readonly() }), 304: notModified, ...refusals },
       },
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send({ tracks: await prep.tracks(site, await maybeLearner(site, request), { textLang: request.query.textLang }) });
+      return sendTagged(request, reply, { tracks: await prep.tracks(site, await maybeLearner(site, request), { textLang: request.query.textLang }) });
     },
   );
 
@@ -379,12 +385,12 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
         security: OPEN,
         params: slugParam("track"),
         querystring: readingQuery,
-        response: { 200: trackView, ...refusals },
+        response: { 200: trackView, 304: notModified, ...refusals },
       },
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send(await prep.track(site, (request.params as { track: string }).track, await maybeLearner(site, request), { textLang: request.query.textLang }));
+      return sendTagged(request, reply, await prep.track(site, (request.params as { track: string }).track, await maybeLearner(site, request), { textLang: request.query.textLang }));
     },
   );
 
@@ -791,17 +797,19 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
     {
       schema: {
         tags: PREP,
-        summary: "Take today off",
-        description: "Two days a calendar month. The streak neither grows nor breaks, no reminder goes, and the day's open tasks move on.",
+        summary: "Take a day off",
+        description:
+          "Today, or yesterday until midnight (IST) when that saves a streak. Learn's settings say how many a calendar month has; milestones may give more. The streak neither grows nor breaks; for today, no reminder goes and the day's open tasks move on. A day that already counts needs none (409).",
         security: LEARNER,
         params: siteParams,
+        body: z.object({ day: z.enum(["today", "yesterday"]).default("today") }).nullish(),
         response: { 200: z.object({ day, freezesLeft: z.number(), moved: z.number() }), ...refusals },
       },
     },
     async (request, reply) => {
       const who = await signedIn(request, reply);
       if (who === null) return;
-      return reply.send(await prep.freeze(who.site, who.learner));
+      return reply.send(await prep.freeze(who.site, who.learner, request.body?.day ?? "today"));
     },
   );
 

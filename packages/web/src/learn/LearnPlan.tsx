@@ -1,14 +1,15 @@
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, BedDouble, BookOpen, CalendarRange, Check, ChevronLeft, ChevronRight, Clock, Feather, Gauge, GraduationCap, NotebookPen, RotateCcw, Settings2 } from "lucide-react";
+import { ArrowLeft, BedDouble, BookOpen, CalendarRange, Check, ChevronLeft, ChevronRight, CircleHelp, Clock, Feather, Gauge, GraduationCap, NotebookPen, RotateCcw, Settings2 } from "lucide-react";
 import { Empty, Seg } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import { ApiError } from "../api.ts";
-import { PREP_ROLES, type Level, type Plan, type PlanInput, type PlanTask, type PrepRole } from "../practice/client.ts";
+import { PREP_ROLES, progressOf, type Level, type Plan, type PlanInput, type PlanTask, type PrepRole } from "../practice/client.ts";
 import { daysBetween, istDay, longDay, taskScreen } from "./Aaj.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, Loading, Offline, SignedOut, useCompanies, useHome, useLearnData, useLearnQuery, useMe, useOnline, usePlan, useTargets, useTracks, waitingForNetwork } from "./data.tsx";
+import { Failed, Loading, Offline, SignedOut, useCompanies, useHome, useLearnData, useLearnQuery, useMe, useOnline, usePlan, useSettings, useTargets, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Building2, CodeXml, Snowflake, Target } from "./icons.tsx";
+import { screenOn } from "./screen-on.ts";
 import { screenById, type Tri } from "./screens.ts";
 import { fill } from "./text.ts";
 import type { TextLang } from "./text-lang.ts";
@@ -116,6 +117,7 @@ export const P = {
   fewer: ["Only the first {n} of {of}"],
   fewerOn: ["The plan holds the first {n} items."],
   sprints: ["sprints"],
+  quiz: ["Quiz"],
   tasks: ["tasks"],
   hours: ["hours in all"],
   perDay: ["min a day"],
@@ -193,6 +195,7 @@ export const P = {
   lOffSub: ["The streak stays; today's open tasks move on. {n} days off left this month."],
   lOffNone: ["No days off left this month."],
   lOffTaken: ["Today is already off."],
+  lOffKept: ["Today counts already, so it needs no day off."],
   lLess: ["Fewer minutes a day from now"],
   lLessSub: ["The finish date moves later; you see it once saved."],
   keepAsIs: ["Keep as is"],
@@ -368,6 +371,14 @@ const READING: readonly TextLang[] = ["en", "hi-Latn"];
 export function Onboarding() {
   const { t } = useLearn();
   const { signedIn } = useLearnData();
+  const settings = useSettings();
+  const planWizard = settings.features.planWizard && screenOn(settings, "plan");
+  const { go } = useLearn();
+  // With the planner on (TP3), a plan is made in its wizard: these questions would put a one-track plan in the place of a running one.
+  useEffect(() => {
+    if (planWizard) go("plan", true);
+  }, [planWizard, go]);
+  if (planWizard) return <Loading shape="cards" />;
   if (!signedIn) {
     return (
       <div className="lp-onb-body">
@@ -606,9 +617,10 @@ function Questions() {
             <Empty title={t(P.noTracks)} />
           ) : (
             <div className="lp-opts" role="group" aria-labelledby={`${qid}-q`}>
-              {tracks.data.map((x) => (
-                <Option key={x.slug} on={track === x.slug} onPick={() => set({ track: x.slug })} icon={<BookOpen />} title={x.title} sub={fill(t(P.items), { done: x.done, n: x.items })} />
-              ))}
+              {tracks.data.map((x) => {
+                const { done, total } = progressOf(x);
+                return <Option key={x.slug} on={track === x.slug} onPick={() => set({ track: x.slug })} icon={<BookOpen />} title={x.title} {...(total === 0 ? {} : { sub: fill(t(P.items), { done, n: total }) })} />;
+              })}
             </div>
           )
         ) : step === "role" ? (
@@ -792,7 +804,8 @@ const KIND_ICON: Record<PlanTask["kind"], ReactNode> = {
 
 /** The seven days from `from`: each with its tasks, and whether it is a day off. */
 export function sevenDays(plan: Pick<Plan, "today" | "upcoming" | "completed" | "offDays">, from: string) {
-  const all = [...plan.completed, ...plan.today, ...plan.upcoming];
+  // A task done today is in both `completed` and `today`: once here.
+  const all = [...new Map([...plan.completed, ...plan.today, ...plan.upcoming].map((task) => [task.id, task])).values()];
   return Array.from({ length: 7 }, (_, i) => {
     const day = addDays(from, i);
     const tasks = all.filter((task) => task.day === day);
@@ -970,14 +983,17 @@ function PlanPage({ plan, offline }: { readonly plan: Plan; readonly offline: bo
                         {task.done ? <Check aria-hidden="true" /> : null}
                       </button>
                       <span className="lp-kind" aria-hidden="true">
-                        {KIND_ICON[task.kind]}
+                        {task.quiz === true ? <CircleHelp aria-hidden="true" /> : KIND_ICON[task.kind]}
                       </span>
                       {task.link === null ? <span className="ln-grow">{task.title}</span> : (
                         <ScreenLink to={taskScreen(task)} className="ln-grow lp-task-link">
                           {task.title}
                         </ScreenLink>
                       )}
-                      <span className="ln-faint">{task.estMinutes}m</span>
+                      <span className="ln-faint">
+                        {task.quiz === true ? `${t(P.quiz)}, ` : null}
+                        {task.estMinutes}m
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -1223,7 +1239,9 @@ function LighterDialog({ plan, onClose }: { readonly plan: Plan; readonly onClos
   const home = useHome();
   const frozen = home.data?.frozenToday === true;
   const left = home.data?.freezesLeft ?? 0;
-  const canRest = home.data !== undefined && !frozen && left > 0;
+  // A day that counts already needs no day off, and the server refuses one.
+  const kept = home.data?.todayKept === true;
+  const canRest = home.data !== undefined && !frozen && !kept && left > 0;
   const [picked, setPick] = useState<"off" | "less" | null>(null);
   // A day off unless none is left: decided once the day's numbers are in.
   const pick = picked ?? (canRest || home.data === undefined ? "off" : "less");
@@ -1251,7 +1269,7 @@ function LighterDialog({ plan, onClose }: { readonly plan: Plan; readonly onClos
           onPick={() => setPick("off")}
           icon={<BedDouble />}
           title={t(P.lOff)}
-          sub={frozen ? t(P.lOffTaken) : left === 0 ? t(P.lOffNone) : fill(t(P.lOffSub), { n: left })}
+          sub={frozen ? t(P.lOffTaken) : kept ? t(P.lOffKept) : left === 0 ? t(P.lOffNone) : fill(t(P.lOffSub), { n: left })}
         />
         <Option on={pick === "less"} onPick={() => setPick("less")} icon={<Clock />} title={t(P.lLess)} sub={t(P.lLessSub)} />
       </div>
@@ -1261,7 +1279,16 @@ function LighterDialog({ plan, onClose }: { readonly plan: Plan; readonly onClos
           <input className="ln-input" type="number" min={15} max={plan.dailyMinutes - 1} step={15} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
         </label>
       ) : null}
-      {update.isError ? <Failed error={update.error} onRetry={() => update.mutate()} headingLevel={3} /> : null}
+      {update.isError ? (
+        // A refusal says why, and trying again would not change it; anything else may be tried again.
+        update.error instanceof ApiError && update.error.status === 409 && typeof update.error.detail["message"] === "string" ? (
+          <p className="ln-faint" role="alert">
+            {update.error.detail["message"]}
+          </p>
+        ) : (
+          <Failed error={update.error} onRetry={() => update.mutate()} headingLevel={3} />
+        )
+      ) : null}
       <div className="lp-row lp-end">
         <button type="button" className="ln-btn ln-btn-ghost" onClick={onClose}>
           {t(P.keepAsIs)}

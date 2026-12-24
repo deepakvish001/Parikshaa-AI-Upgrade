@@ -17,6 +17,7 @@ import {
   publicExtras,
   socialProof,
   type LearnConfig,
+  type SignInMethod,
   type PatternSetting,
   type ProblemExtras,
   type CandidateQuestion,
@@ -56,7 +57,6 @@ import {
   seoOf,
   servedMarkdown,
   servedQuestion,
-  TitleCache,
   titleIn,
   titleLanguages,
   VisualDocs,
@@ -66,10 +66,10 @@ import {
   type VisualAnswer,
   type VisualView,
 } from "./content-view.js";
+import { publishedProblems, type PublishedProblems, type StampedCache } from "./published-content.js";
 import { CONTENT_LANE_DEFAULTS, JudgeQueue, type JudgeLane, type JudgeOptions } from "./judge-queue.js";
 import { editorialPrograms } from "./editorial-code.js";
 import { isEmailAddress } from "./linear-text.js";
-import { patternsOf } from "./patterns.js";
 import { RateLimiter } from "./rate-limit.js";
 import { digest, hashPassword, type Actor } from "./staff-auth.js";
 import { TestSets } from "./test-sets.js";
@@ -111,6 +111,7 @@ export class PracticeError extends Error {
       | "plus_required"
       | "no_credits"
       | "tutor_closed"
+      | "in_timed_set"
       | "unavailable"
       | "payment_invalid"
       | "not_configured"
@@ -130,6 +131,13 @@ export class PracticeError extends Error {
     super(message);
     this.name = "PracticeError";
   }
+}
+
+/** Where a sign-in came from. Never kept as it is: learn-account.ts turns it into a device family and a salted hash. */
+export interface SignInFrom {
+  readonly method: SignInMethod;
+  readonly userAgent: string | undefined;
+  readonly address: string;
 }
 
 /** The learners' runner when only content has one: their code cannot run. */
@@ -255,7 +263,10 @@ const tagSlug = (tag: string) =>
 
 /** The patterns of a site's list (Learn's settings `patterns`) that some tags or labels name, by name. */
 function patternNames(tags: readonly string[], patterns: readonly PatternSetting[]): readonly string[] {
-  const slugs = new Set(tags.map(tagSlug));
+  return patternsNamed(new Set(tags.map(tagSlug)), patterns);
+}
+/** As patternNames, from the tags' slugs. */
+function patternsNamed(slugs: ReadonlySet<string>, patterns: readonly PatternSetting[]): readonly string[] {
   return patterns.filter((p) => p.words.some((w) => slugs.has(w))).map((p) => p.name);
 }
 
@@ -495,6 +506,20 @@ export interface ProblemCompanyEntry {
 /** Each problem's companies, as a learner may see them (Prep's reports), by problem id. */
 export type ProblemCompanies = (site: PracticeSite, learner: Learner | null) => Promise<ReadonlyMap<string, ProblemCompanyEntry>>;
 const NOBODY: Person = { title: null, username: null };
+/** A post as the older pages list it. */
+export interface OldComment extends Person {
+  readonly id: string;
+  readonly authorName: string;
+  readonly fromStaff: boolean;
+  readonly body: string;
+  readonly createdAt: string;
+}
+export interface Talk {
+  readonly list: (site: PracticeSite, learner: Learner, slug: string) => Promise<readonly OldComment[]>;
+  readonly post: (site: PracticeSite, learner: Learner, slug: string, body: string) => Promise<OldComment>;
+  readonly hide: (orgId: OrgId, id: string, hidden: boolean, by: string) => Promise<void>;
+  readonly erased: (orgId: OrgId) => void;
+}
 
 export class PracticeService {
   readonly #store: PracticeStore;
@@ -506,6 +531,8 @@ export class PracticeService {
   /** Every contest of a site, kept for a few seconds (`contestLocked`). */
   readonly #contestTimes = new Map<OrgId, { readonly at: number; readonly contests: Promise<readonly Contest[]> }>();
   #people: People = async () => new Map();
+  #streaks: ((orgId: OrgId, learnerId: string) => Promise<{ readonly current: number; readonly longest: number }>) | undefined;
+  #talk: Talk | null = null;
   #companies: ProblemCompanies = async () => new Map();
   /** Today's problem of the day's id (Prep's), or null. */
   #potdToday: (site: PracticeSite) => Promise<string | null> = async () => null;
@@ -515,16 +542,13 @@ export class PracticeService {
   #learnConfig: (orgId: OrgId) => Promise<LearnConfig> = async () => DEFAULT_LEARN_CONFIG;
   /** Staff's moderation's audit (TP1 L4a), until `useAudit`: none. */
   #audit: (actor: Actor, action: string, target: string, detail?: Record<string, unknown>) => Promise<void> = async () => undefined;
-  /** The published problems as briefs, per site, while their titles' stamp holds (`#publishedBriefs`). */
-  readonly #briefs = new Map<OrgId, { readonly stamp: string; readonly briefs: Promise<readonly ProblemBrief[]> }>();
   readonly #now: () => number;
   /** Where a problem's tests are, when they are not in its row (test-sets.ts). */
   readonly #tests: TestSets;
   readonly #runs = new RateLimiter({ perSecond: 0.5, burst: 20 });
   readonly #submits = new RateLimiter({ perSecond: 0.2, burst: 10 });
-  readonly #comments = new RateLimiter({ perSecond: 0.05, burst: 5 });
-  /** The published problems' titles in every language, for the list in a reading language (content-view.ts). */
-  readonly #titles: TitleCache;
+  /** The published problems as a list shows them, with their titles in every language: every learner's alike (published-content.ts). */
+  readonly #published: StampedCache<PublishedProblems>;
   /** The editorials' dry runs, read once their editorial is open (content-view.ts). */
   readonly #visuals: VisualDocs;
   /**
@@ -545,10 +569,6 @@ export class PracticeService {
     this.#store = options.store;
     this.#visuals = new VisualDocs(options.store.visuals);
     this.media = options.media ?? null;
-    this.#titles = new TitleCache({
-      stamp: (orgId) => this.#store.problemTitleStamp(practiceLearner(orgId, null)),
-      titles: (orgId) => this.#store.problemTitles(practiceLearner(orgId, null)),
-    });
     this.#bank = options.bank;
     // Absent: no storage, so a problem whose tests are stored cannot be judged here (503), and every other one is as before.
     this.#tests = options.tests ?? new TestSets({ blobs: null });
@@ -558,6 +578,7 @@ export class PracticeService {
     // A content runner alone (CONTENT_RUNNER_URL, no RUNNER_URL) still checks uploads; learners' code cannot run.
     this.#judge = runner !== null ? new JudgeQueue(runner, options.judge) : contentRunner !== undefined && contentRunner !== null ? new JudgeQueue(NO_RUNNER, options.judge) : null;
     this.#now = options.now ?? (() => Date.now());
+    this.#published = publishedProblems(this.#store, this.#now);
   }
 
   // --- the site, as a visitor finds it -------------------------------------------------
@@ -571,7 +592,7 @@ export class PracticeService {
 
   // --- learner accounts -------------------------------------------------------------------
 
-  async signUp(slug: string, input: { name: string; email: string; password: string }): Promise<LearnerSession> {
+  async signUp(slug: string, input: { name: string; email: string; password: string }, from?: SignInFrom | undefined): Promise<LearnerSession> {
     const site = await this.site(slug);
     const name = input.name.trim();
     const email = input.email.trim();
@@ -587,11 +608,11 @@ export class PracticeService {
       if ((error as Error).name === "EmailTaken") throw new PracticeError("email_taken", "There is already an account with that email here");
       throw error;
     }
-    return this.#session(learner);
+    return this.#session(learner, from);
   }
 
   /** Null for any failure, saying nothing about which part failed. */
-  async signIn(slug: string, email: string, password: string): Promise<LearnerSession | null> {
+  async signIn(slug: string, email: string, password: string, from?: SignInFrom | undefined): Promise<LearnerSession | null> {
     const site = await this.site(slug);
     const learner = await this.#store.learnerByEmail(site.orgId, email);
     if (learner === null) {
@@ -600,18 +621,25 @@ export class PracticeService {
     }
     if (!(await argon2Verify(learner.passwordHash, password).catch(() => false))) return null;
     const { passwordHash: _, ...safe } = learner;
-    return this.#session(safe);
+    return this.#session(safe, from);
   }
 
   /** A session for a learner already proven to be who they are, by a password or a provider. */
-  sessionFor(learner: Learner): Promise<LearnerSession> {
-    return this.#session(learner);
+  sessionFor(learner: Learner, from?: SignInFrom | undefined): Promise<LearnerSession> {
+    return this.#session(learner, from);
   }
 
-  async #session(learner: Learner): Promise<LearnerSession> {
+  #signIns: ((learner: Learner, tokenHash: string, from: SignInFrom) => Promise<unknown>) | null = null;
+  /** Told of each sign-in once its session is stored (learn-account.ts, which keeps it only while the site's sign-in history is on). It never fails the sign-in. */
+  useSignIns(told: (learner: Learner, tokenHash: string, from: SignInFrom) => Promise<unknown>): void {
+    this.#signIns = told;
+  }
+
+  async #session(learner: Learner, from?: SignInFrom | undefined): Promise<LearnerSession> {
     const token = `${SESSION_PREFIX}${randomBytes(32).toString("base64url")}`;
     const expiresAt = new Date(this.#now() + SESSION_TTL_MS);
     await this.#store.createSession(learner.id, digest(token), expiresAt);
+    if (from !== undefined) await this.#signIns?.(learner, digest(token), from).catch(() => undefined);
     return { token, expiresAt: expiresAt.toISOString(), learner };
   }
 
@@ -655,6 +683,15 @@ export class PracticeService {
    * are (contest-wiring.ts). When either cannot be read, it is locked.
    */
   async contestLocked(orgId: OrgId, problemId: string): Promise<boolean> {
+    try {
+      return (await this.lockedProblems(orgId)).has(problemId);
+    } catch {
+      return true;
+    }
+  }
+
+  /** Every problem `contestLocked` says yes to now. Throws when the contests cannot be read. */
+  async lockedProblems(orgId: OrgId): Promise<ReadonlySet<string>> {
     const now = this.#now();
     let kept = this.#contestTimes.get(orgId);
     if (kept === undefined || Math.abs(now - kept.at) >= BOARD_KEEP_MS) {
@@ -666,16 +703,13 @@ export class PracticeService {
         if (this.#contestTimes.get(orgId) === mine) this.#contestTimes.delete(orgId);
       });
     }
-    try {
-      const [contests, live] = await Promise.all([kept.contests, this.liveContestProblems?.(orgId) ?? null]);
-      return (live?.has(problemId) ?? false) || contests.some((c) => c.problemIds.includes(problemId) && stateOf(c, now) === "running");
-    } catch {
-      return true;
-    }
+    const [contests, live] = await Promise.all([kept.contests, this.liveContestProblems?.(orgId) ?? null]);
+    return new Set([...(live ?? []), ...contests.filter((c) => stateOf(c, now) === "running").flatMap((c) => c.problemIds)]);
   }
 
   async deleteAccount(learner: Learner): Promise<void> {
     await this.#store.eraseLearner(learner.orgId, learner.id);
+    this.#talk?.erased(learner.orgId);
     await this.erasedLearner?.(learner.orgId, learner.id).catch(() => undefined);
   }
 
@@ -687,20 +721,20 @@ export class PracticeService {
    */
   async problems(site: PracticeSite, learner: Learner | null, reading: ReadingOptions = {}): Promise<readonly ProblemListItem[]> {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
-    // As briefs: the whole catalogue, with no question, tests or editorial (whole, 3,600 problems were some 75 MB).
-    const [problems, stats, progress, companies] = await Promise.all([
-      this.#store.problemBriefs(scope),
+    // The published ones as briefs, kept while none has changed (published-content.ts); the counts, the learner's
+    // standing and the companies they may see are read each time.
+    const [published, stats, progress, companies] = await Promise.all([
+      this.#published.of(site.orgId),
       this.#store.problemStats(site.orgId),
       this.#store.progress(scope),
       this.#companies(site, learner),
     ]);
-    // Read after the briefs, so the titles cover every problem they name (one taken down in between keeps its own title).
     const want = reading.textLang;
-    const titles = want === undefined ? null : await this.#titles.of(site.orgId);
+    const titles = want === undefined ? null : published.titles;
     const statsOf = new Map(stats.map((s) => [s.problemId, s]));
     const solved = new Set(progress.solved.map((s) => s.problemId));
     const attempted = new Set(progress.attempted);
-    return problems.map((p) => {
+    return published.briefs.map((p) => {
       const s = statsOf.get(p.id);
       const texts = titles?.get(p.id);
       return {
@@ -708,7 +742,7 @@ export class PracticeService {
         title: want === undefined ? p.title : titleIn(texts, p.title, want),
         difficulty: p.difficulty,
         tags: p.tags,
-        patterns: patternsOf(p.tags),
+        patterns: published.patterns.get(p.id) ?? [],
         companies: companies.get(p.id)?.companies ?? [],
         asked: companies.get(p.id)?.asked ?? 0,
         kind: p.kind,
@@ -761,12 +795,11 @@ export class PracticeService {
    */
   async problem(site: PracticeSite, slug: string, learner: Learner | null, contestSlug?: string, reading: ReadingOptions = {}): Promise<ProblemView> {
     // What does not depend on the problem, asked for at once.
-    const siteWide = Promise.all([this.#store.problemStats(site.orgId), this.#companies(site, learner), this.#potdToday(site).catch(() => null), this.#learnConfig(site.orgId)]);
+    const siteWide = Promise.all([this.#store.problemStatsOf(site.orgId, slug), this.#companies(site, learner), this.#potdToday(site).catch(() => null), this.#learnConfig(site.orgId)]);
     siteWide.catch(() => undefined);
     const opened = await this.#opened(site, slug, learner, contestSlug, reading.textLang, true);
     const { found, localized, problem, contest, running, closed, editorialOpen, mine } = opened;
-    const [stats, companies, potd, config] = await siteWide;
-    const s = stats.find((x) => x.problemId === problem.id);
+    const [s, companies, potd, config] = await siteWide;
     const editorial = editorialOpen ? problem.editorial : null;
     const question = candidateQuestion(problem.question);
     const lang = localized?.served ?? problem.textLanguage ?? "en";
@@ -792,7 +825,7 @@ export class PracticeService {
       visuals,
       media: media.list,
       seo: seoOf(found.problem),
-      acceptance: s === undefined || s.submissions === 0 ? null : s.accepted / s.submissions,
+      acceptance: s === null || s.submissions === 0 ? null : s.accepted / s.submissions,
       solvedBy: s?.solvedBy ?? 0,
       status: mine.some((m) => m.status === "passed") ? "solved" : mine.length > 0 ? "attempted" : null,
       contest: running && contest !== null ? { slug: contest.slug, title: contest.title, endsAt: contest.endsAt } : null,
@@ -844,7 +877,8 @@ export class PracticeService {
    * standing on just those (one small read), its title in the reading language where it has one.
    */
   async #similar(site: PracticeSite, learner: Learner | null, problem: PracticeProblem, extras: ProblemExtras, want: TextLanguage | undefined, config: LearnConfig) {
-    const [briefs, titles] = await Promise.all([this.#publishedBriefs(site.orgId), want === undefined ? null : this.#titles.of(site.orgId)]);
+    const { briefs, titles: every, slugs: slugsOf } = await this.#published.of(site.orgId);
+    const titles = want === undefined ? null : every;
     const others = briefs.filter((b) => b.id !== problem.id);
     const bySlug = new Map(others.map((b) => [b.slug, b]));
     let picked = [...new Set(extras.related)].flatMap((slug) => {
@@ -859,8 +893,8 @@ export class PracticeService {
           ? []
           : others
               .map((b, i) => {
-                const slugs = b.tags.map(tagSlug);
-                const shared = patternNames(slugs, config.patterns).filter((n) => names.has(n)).length + new Set(slugs.filter((t) => labels.has(t))).size;
+                const slugs = slugsOf.get(b.id)!;
+                const shared = patternsNamed(slugs, config.patterns).filter((n) => names.has(n)).length + [...labels].filter((l) => slugs.has(l)).length;
                 return { b, i, shared };
               })
               .filter((x) => x.shared > 0)
@@ -875,21 +909,6 @@ export class PracticeService {
       difficulty: b.difficulty,
       status: status?.get(b.id) ?? null,
     }));
-  }
-
-  /** The published problems as briefs, kept while their titles' stamp stays the same (as `#titles`): read once a change, not once a page. */
-  async #publishedBriefs(orgId: OrgId): Promise<readonly ProblemBrief[]> {
-    const scope = practiceLearner(orgId, null);
-    const stamp = await this.#store.problemTitleStamp(scope);
-    const kept = this.#briefs.get(orgId);
-    if (kept !== undefined && kept.stamp === stamp) return kept.briefs;
-    const briefs = this.#store.problemBriefs(scope);
-    this.#briefs.set(orgId, { stamp, briefs });
-    if (this.#briefs.size > 64) this.#briefs.delete(this.#briefs.keys().next().value!);
-    briefs.catch(() => {
-      if (this.#briefs.get(orgId)?.briefs === briefs) this.#briefs.delete(orgId);
-    });
-    return briefs;
   }
 
   /** A problem's or a lesson's likes through the site's floor (null below it; a dislike count is never shown), and the learner's own. */
@@ -979,6 +998,11 @@ export class PracticeService {
   }
 
   /** A problem's listed solutions, hidden ones too, for staff (by its slug, or its id). Not found: no such problem. */
+  /** The problems that have listed solutions, for a moderator to pick from. */
+  solutionProblems(orgId: OrgId) {
+    return this.#store.peerSolutions.problems(orgId);
+  }
+
   async staffSolutions(orgId: OrgId, problem: string): Promise<readonly StaffPeerSolution[]> {
     const found = (await this.#store.problemBySlug(practiceStaff(orgId), problem)) ?? (await this.#store.problemsByIds(practiceStaff(orgId), [problem]))[0] ?? null;
     if (found === null) throw new PracticeError("not_found", "No such problem");
@@ -1101,6 +1125,11 @@ export class PracticeService {
   /** Where titles and usernames come from (Prep's ratings and profiles), once that service exists. */
   usePeople(people: People): void {
     this.#people = people;
+  }
+
+  /** What learners show each other (learn-social.ts): the older pages' comments, and told when an account is deleted. */
+  useTalk(talk: Talk): void {
+    this.#talk = talk;
   }
 
   /** Where today's problem of the day comes from (Prep), for a problem page's tag. */
@@ -1349,9 +1378,14 @@ export class PracticeService {
 
   // --- progress and ranking ---------------------------------------------------------------------
 
+  /** Where every page's streak comes from (TP2's ledger, learn-streak.ts); without it, the last 400 days' answers. */
+  useStreaks(shown: (orgId: OrgId, learnerId: string) => Promise<{ readonly current: number; readonly longest: number }>): void {
+    this.#streaks = shown;
+  }
+
   async progress(site: PracticeSite, learner: Learner): Promise<ProgressView> {
     const scope = practiceLearner(site.orgId, learner.id);
-    const [problems, progress] = await Promise.all([this.#store.problemBriefs(scope), this.#store.progress(scope)]);
+    const [{ briefs: problems }, progress] = await Promise.all([this.#published.of(site.orgId), this.#store.progress(scope)]);
     const bySlug = new Map(problems.map((p) => [p.id, p]));
     const count = (list: readonly ProblemBrief[]) => ({
       easy: list.filter((p) => p.difficulty === "easy").length,
@@ -1360,7 +1394,7 @@ export class PracticeService {
       total: list.length,
     });
     const solvedProblems = progress.solved.map((s) => bySlug.get(s.problemId)).filter((p): p is ProblemBrief => p !== undefined);
-    const { current, longest } = streaks(progress.days, istDay(this.#now()));
+    const { current, longest } = (await this.#streaks?.(site.orgId, learner.id)) ?? streaks(progress.days, istDay(this.#now()));
     const bySubject = Object.fromEntries(
       PROGRESS_SUBJECTS.map((subject) => [subject, { solved: count(solvedProblems.filter((p) => subjectOf(p) === subject)), available: count(problems.filter((p) => subjectOf(p) === subject)) }]),
     ) as unknown as ProgressView["bySubject"];
@@ -1457,36 +1491,18 @@ export class PracticeService {
 
   // --- discussion ------------------------------------------------------------------------------------
 
-  /** Refuses while a contest that includes the problem runs: a thread would tell its answer. */
-  async #openToTalk(site: PracticeSite, problem: PracticeProblem): Promise<void> {
-    if (await this.contestLocked(site.orgId, problem.id)) throw new PracticeError("in_live_contest", "Discussion opens again when the contest ends.");
+  /** A problem's posts for the older pages: the discussion's own rules (learn-social.ts), and its switch. */
+  comments(site: PracticeSite, learner: Learner, slug: string): Promise<readonly OldComment[]> {
+    return this.#talking().list(site, learner, slug);
   }
 
-  async comments(site: PracticeSite, slug: string) {
-    const { problem } = await this.#find(site, slug, undefined).catch(() => {
-      throw new PracticeError("not_found", "No such problem");
-    });
-    await this.#openToTalk(site, problem);
-    const comments = await this.#store.comments(practiceLearner(site.orgId, null), problem.id);
-    // A learner's name is never shown: nobody was asked when they wrote (docs/learn/launch/tp2/TP2-PLAN.md §8.4).
-    return comments.map(({ id, fromStaff, body, createdAt }) => ({
-      id,
-      authorName: fromStaff ? `${site.title} team` : "Learner",
-      ...NOBODY,
-      fromStaff,
-      body,
-      createdAt,
-    }));
+  comment(site: PracticeSite, learner: Learner, slug: string, body: string): Promise<OldComment> {
+    return this.#talking().post(site, learner, slug, body);
   }
 
-  async comment(site: PracticeSite, learner: Learner, slug: string, body: string) {
-    const text = body.trim();
-    if (text.length < 1 || text.length > 4000) throw new PracticeError("invalid", "A comment is 1 to 4000 characters");
-    const { problem } = await this.#find(site, slug, undefined);
-    await this.#openToTalk(site, problem);
-    this.#limit(this.#comments, learner.id);
-    const c = await this.#store.addComment(practiceLearner(site.orgId, learner.id), { problemId: problem.id, authorName: "Learner", body: text });
-    return { id: c.id, authorName: c.authorName, ...NOBODY, fromStaff: false, body: c.body, createdAt: c.createdAt };
+  #talking(): Talk {
+    if (this.#talk === null) throw new PracticeError("unavailable", "Discussion is not set up on this server");
+    return this.#talk;
   }
 
   // --- staff -----------------------------------------------------------------------------------------
@@ -1561,7 +1577,7 @@ export class PracticeService {
 
   /** Whether a problem is shown to learners now; null when there is none. A route asks before it lets a write show or hide one (VS6). */
   async problemShown(orgId: OrgId, id: string): Promise<boolean | null> {
-    return (await this.#store.problemsByIds(practiceStaff(orgId), [id]))[0]?.published ?? null;
+    return (await this.#store.problemBriefsByIds(practiceStaff(orgId), [id]))[0]?.published ?? null;
   }
 
   /** Can a question be practised: checked by machine, and a code question by tests. */
@@ -1678,7 +1694,7 @@ export class PracticeService {
     input: { title: string; slug?: string; description: string; startsAt: string; endsAt: string; problemIds: readonly string[] },
   ): Promise<Contest> {
     if (input.problemIds.length < 1 || input.problemIds.length > 26) throw new PracticeError("invalid", "A contest has 1 to 26 problems");
-    const known = new Set((await this.#store.problemsByIds(practiceStaff(orgId), input.problemIds)).map((p) => p.id));
+    const known = new Set((await this.#store.problemBriefsByIds(practiceStaff(orgId), input.problemIds)).map((p) => p.id));
     if (input.problemIds.some((pid) => !known.has(pid))) throw new PracticeError("invalid", "Every problem must be one of the site's");
     if (!(Date.parse(input.endsAt) > Date.parse(input.startsAt))) throw new PracticeError("invalid", "A contest ends after it starts");
     const slug = input.slug ?? slugOf(input.title);
@@ -1714,8 +1730,9 @@ export class PracticeService {
   }
 
   async staffComments(orgId: OrgId) {
-    const comments = await this.#store.comments(practiceStaff(orgId), null);
-    const titles = new Map((await this.#store.problemsByIds(practiceStaff(orgId), comments.map((c) => c.problemId))).map((p) => [p.id, p]));
+    // The older console's list: a lesson's posts are in the moderation page alone.
+    const comments = (await this.#store.comments(practiceStaff(orgId), null)).filter((c) => c.problemId !== null);
+    const titles = new Map((await this.#store.problemBriefsByIds(practiceStaff(orgId), comments.map((c) => c.problemId))).map((p) => [p.id, p]));
     const names = await this.#store.learnerNames(orgId, [...new Set(comments.flatMap((c) => c.learnerId ?? []))]);
     return comments.map((c) => ({ ...c, authorName: names.get(c.learnerId ?? "") ?? c.authorName, problemTitle: titles.get(c.problemId)?.title ?? "", problemSlug: titles.get(c.problemId)?.slug ?? "" }));
   }
@@ -1728,7 +1745,7 @@ export class PracticeService {
     return this.#store.addComment(practiceStaff(orgId), { problemId: problem.id, authorName: staff.name, body: text, staffUserId: staff.id });
   }
 
-  async hideComment(orgId: OrgId, id: string, hidden: boolean): Promise<void> {
-    if (!(await this.#store.setCommentHidden(orgId, id, hidden))) throw new PracticeError("not_found", "No such comment");
+  hideComment(orgId: OrgId, id: string, hidden: boolean, by: string): Promise<void> {
+    return this.#talking().hide(orgId, id, hidden, by);
   }
 }

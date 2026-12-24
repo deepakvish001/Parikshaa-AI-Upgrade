@@ -4,7 +4,7 @@ import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DEVICE_HEADER, attemptId as toAttemptId, paperOf, resolvePaper, type Exam, type McqQuestion } from "@parikshaa/core";
 import type { CodeRunner } from "@parikshaa/runner";
-import { PracticeStore, pgliteExecutor, type ContestStore, type IdentityStore } from "@parikshaa/store";
+import { ContestStore, PracticeStore, pgliteExecutor, staffScope, type IdentityStore } from "@parikshaa/store";
 import { CONTEST_MCQ_SEED } from "./content/contest-mcqs.js";
 import type { AttemptClaims } from "./auth.js";
 import { ContestMcqService, mcqQuestionsCsv, mcqResultsCsv } from "./contest-mcq.js";
@@ -35,6 +35,7 @@ describe("MCQs in a proctored contest", () => {
   let contestId = "";
   let practiceMcq = "";
   let publishedMcq = "";
+  let sources: () => Promise<ReadonlySet<string>>;
   const tokens: Record<string, { token: string; device: string }> = {};
 
   const call = (method: string, url: string, token: string | null, body?: object, device?: string) =>
@@ -68,6 +69,7 @@ describe("MCQs in a proctored contest", () => {
     await db.exec(`UPDATE learners SET email_verified_at = now()`);
     await db.exec(`SET ROLE parikshaa_app`);
     const practice = new PracticeStore(sql);
+    sources = () => new ContestStore(sql).liveSourceProblems(staffScope(org));
     const mcq = (id: string): McqQuestion => ({ id: id as never, kind: "mcq", stem: `Pick B in ${id}.`, options: ["A", "B", "C"], correctIndex: 1, maxScore: 2, rubric: [] });
     practiceMcq = (await practice.addProblem(org, { slug: "pick-b", title: "Pick B", question: mcq("pick-b"), difficulty: "easy", tags: [], editorial: "", fromBank: null, position: 0, published: false })).id;
     publishedMcq = (await practice.addProblem(org, { slug: "pick-b-public", title: "Pick B public", question: mcq("pick-b-public"), difficulty: "easy", tags: [], editorial: "", fromBank: null, position: 1, published: true })).id;
@@ -96,6 +98,16 @@ describe("MCQs in a proctored contest", () => {
     ]);
     // A rated contest refuses a published practice MCQ, and a draft with a problem is refused with its words.
     await refused("PUT", `/contests/${contestId}/mcqs`, owner, { mcqs: [{ problemId: publishedMcq }] }, 409, "problem_public");
+    // Private, but asked in a published set: learners have seen it all the same.
+    await db.exec(`RESET ROLE`);
+    await db.exec(`INSERT INTO learn_sets (org_id, id, kind, after_lesson, title, published, updated_by) VALUES ('org-q', 'set-1', 'topic_quiz', 'seen', 'Seen', true, 'u-1');
+      INSERT INTO learn_set_items (org_id, set_id, position, problem_id) VALUES ('org-q', 'set-1', 0, '${practiceMcq}')`);
+    await db.exec(`SET ROLE parikshaa_app`);
+    expect((await ok<{ questions: { published: boolean }[] }>("GET", "/contests/mcq-bank", owner)).questions.map((q) => q.published)).toEqual([true, true]);
+    await refused("PUT", `/contests/${contestId}/mcqs`, owner, { mcqs: [{ problemId: practiceMcq }] }, 409, "problem_public");
+    await db.exec(`RESET ROLE`);
+    await db.exec(`DELETE FROM learn_sets WHERE id = 'set-1'`);
+    await db.exec(`SET ROLE parikshaa_app`);
     const bad = await call("PUT", `/contests/${contestId}/mcqs`, owner, { mcqs: [{ draft: { stem: "Q", options: ["a", "b"], correct: [0, 1], points: 2, partialCredit: false, multiple: false } }] });
     expect(bad.statusCode).toBe(422);
     expect(bad.json()).toMatchObject({ error: "invalid_mcq", message: "Question 1: Several right options: let the candidate choose several." });
@@ -123,6 +135,18 @@ describe("MCQs in a proctored contest", () => {
     const view = await ok<{ checklist: { item: string; ok: boolean; message: string }[] }>("GET", `/contests/${contestId}`, owner);
     expect(view.checklist.find((c) => c.item === "problems")).toMatchObject({ ok: true, message: "0 problem(s), 3 MCQ(s)" });
     expect(await ok<{ state: string }>("POST", `/contests/${contestId}/schedule`, owner)).toMatchObject({ state: "scheduled" });
+  });
+
+  it("holds the question a copy was made from in practice only while the contest is live", async () => {
+    expect([...(await sources())]).toEqual([]);
+    const state = async (to: string) => {
+      await db.exec(`RESET ROLE`);
+      await db.exec(`UPDATE exam_contests SET state = '${to}' WHERE id = '${contestId}'`);
+      await db.exec(`SET ROLE parikshaa_app`);
+    };
+    await state("live");
+    expect([...(await sources())]).toEqual([practiceMcq]);
+    await state("scheduled");
   });
 
   it("shows each attempt its own order only from the start, records checked answers, and keeps the marks back", async () => {

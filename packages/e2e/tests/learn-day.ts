@@ -37,6 +37,8 @@ export interface LearnMine {
 export interface LearnDay {
   /** The learner's session, for `parikshaa.practice.<site>.session`. */
   readonly token: string;
+  /** The site's owner, signed in with their code, for what a test sets up afterwards. */
+  readonly staff: { readonly authorization: string };
   /** The plan's track (K2-4): Sorting (a lesson done, a problem tried), Searching (a lesson, a problem), Graphs (a problem solved). */
   readonly track: { readonly slug: string; readonly title: string };
   /** Its two lessons: the first done, the second not yet (with a quiz when seeded with `mine`). */
@@ -89,6 +91,8 @@ export async function seedLearnDay(
   await turnOnTwoStep(request, signedIn["token"] as string, owner.password);
   const staff = { authorization: `Bearer ${signedIn["token"] as string}` };
   await ok(request.put("/api/practice-admin/site", { headers: staff, data: { slug: site, title: "Nalanda Practice", welcome: "", open: true } }));
+  // One quiz question right keeps a day here, so the one answered below makes today's streak (five by default, 0101).
+  await ok(request.put("/api/practice-admin/engagement/rules", { headers: staff, data: { rules: { lesson: true, revision: true, quizRight: 1, lateDayOff: true, minAccountDays: 14, addressKeepDays: 30, rewardsNote: "" }, version: 0 } }));
 
   const problem = async (title: string, stem: string, options: string[], correctIndex: number, difficulty: "easy" | "medium" | "hard", tags: string[]) => {
     const filed = await ok(request.post("/api/bank", { headers: staff, data: { question: { kind: "mcq", stem: `${title}\n\n${stem}`, maxScore: 1, rubric: [], options, correctIndex }, difficulty, tags } }), 201);
@@ -200,6 +204,7 @@ export async function seedLearnDay(
   await ok(request.post(`/api/practice/${site}/lessons/${sorting.slug}/done`, { headers: auth }));
   await ok(request.post(`/api/practice/${site}/problems/${stable.slug}/submit`, { headers: auth, data: { answer: "0" } }));
   const day = {
+    staff,
     token,
     track: { slug: track["slug"] as string, title: "DSA for placements" },
     lessons: [

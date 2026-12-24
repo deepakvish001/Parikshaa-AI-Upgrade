@@ -1,11 +1,12 @@
-import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
+import { lazy, memo, Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { LEARN_CONFIG_LIMITS, learnConfigProblems, type CoinRules, type LearnConfig, type LearnScreenId, type LevelNames, type PeerSolutionState, type ScreenState } from "@parikshaa/core/browser";
+import { LEARN_CONFIG_LIMITS, learnConfigProblems, normalizeLearnConfig, type CoinRules, type LearnConfig, type LearnFeatureId, type LearnScreenId, type LearnScreenSetting, type LevelNames, type PeerSolutionState, type ScreenState } from "@parikshaa/core/browser";
 import { ConsoleError, type ConsoleClient } from "../api.ts";
 import { SkeletonRows } from "./kit.tsx";
 
-// The promo, topic and pattern lists (TP1 L5a): their own chunk, loaded when the settings are.
+// The features, and the promo, topic and pattern lists (TP1 L5a): chunks of their own, loaded when the settings are.
+const LearnFeatures = lazy(() => import("./LearnFeatures.tsx").then((m) => ({ default: m.LearnFeatures })));
 const LearnLists = lazy(() => import("./LearnPromos.tsx").then((m) => ({ default: m.LearnLists })));
 
 /**
@@ -25,7 +26,9 @@ const SCREENS: Readonly<Record<LearnScreenId, readonly [name: string, group: str
   daily: ["Daily 10", "Today"],
   courses: ["Courses", "Learn"],
   roadmap: ["Roadmaps", "Learn"],
+  "core-cs": ["Core CS", "Learn"],
   "ai-track": ["Working with AI", "Learn"],
+  blog: ["Blog", "Learn"],
   practice: ["Practice", "Practice"],
   sheet: ["DSA sheet", "Practice"],
   sql: ["SQL", "Practice"],
@@ -40,9 +43,19 @@ const SCREENS: Readonly<Record<LearnScreenId, readonly [name: string, group: str
   pramaan: ["Pramaan", "Career"],
   profile: ["Profile", "Career"],
   jobs: ["Jobs & resume", "Career"],
-  lists: ["My lists", "Mine"],
-  notes: ["Notes", "Mine"],
-  community: ["Community", "Mine"],
+  achievements: ["Achievements", "Extras"],
+  ide: ["Code editor", "Extras"],
+  "hall-of-fame": ["Hall of fame", "Extras"],
+  pricing: ["Plans", "Extras"],
+  referral: ["Refer a friend", "Extras"],
+  help: ["Help", "Extras"],
+  lists: ["My lists", "My space"],
+  notes: ["Notes", "My space"],
+  "saved-code": ["Saved code", "My space"],
+  reports: ["My reports", "My space"],
+  posts: ["My posts", "My space"],
+  community: ["Community", "My space"],
+  account: ["Account", "My space"],
 };
 
 /** The screens' names alone, for the promo cards' screen choice. */
@@ -55,16 +68,17 @@ const COIN_FIELDS: readonly (readonly [keyof CoinRules, string])[] = [
   ["solveEasy", "Easy problem solved"],
   ["solveMedium", "Medium problem solved"],
   ["solveHard", "Hard problem solved"],
+  ["mcq", "Quiz question right the first time"],
   ["potd", "Problem of the day, extra"],
   ["lesson", "Lesson finished"],
   ["quiz", "Sprint quiz passed"],
-  ["module", "Module finished (milestone)"],
-  ["track", "Track finished (milestone)"],
+  ["module", "Module finished (milestone, from 30 minutes after its first item)"],
+  ["track", "Track finished (milestone, over 7 days or more)"],
   ["dailyCap", "Most in a day (milestones aside)"],
 ];
 
 const failure = (error: unknown, fallback: string) =>
-  error instanceof ConsoleError ? (error.code === "stale" ? "Someone else saved these settings since you opened them. Reload to see theirs, then make your change again." : (error.detail ?? fallback)) : fallback;
+  error instanceof ConsoleError ? (error.code === "stale" ? "Someone else saved these settings since you opened them. Reload and change them again." : (error.detail ?? fallback)) : fallback;
 
 const whole = (value: string) => (value.trim() === "" ? Number.NaN : Number(value));
 
@@ -78,6 +92,41 @@ const LEVEL_FIELDS: readonly (readonly [keyof LevelNames, string])[] = [
 const hostsText = (config: LearnConfig) => config.video.hosts.join("\n");
 const hostsOf = (text: string) => text.split("\n").map((h) => h.trim().toLowerCase()).filter((h) => h !== "");
 
+type SetScreen = (id: LearnScreenId, change: Partial<{ state: ScreenState; signIn: boolean }>) => void;
+
+/** One screen's row; drawn again only when it changed. */
+const ScreenRow = memo(function ScreenRow({ screen, index, last, onSet, onMove }: { readonly screen: LearnScreenSetting; readonly index: number; readonly last: boolean; readonly onSet: SetScreen; readonly onMove: (index: number, by: -1 | 1) => void }) {
+  const [name, group] = SCREENS[screen.id];
+  return (
+    <tr>
+      <th scope="row">{name}</th>
+      <td>{group}</td>
+      <td>
+        <select aria-label={`${name}: shown`} value={screen.state} onChange={(e) => onSet(screen.id, { state: e.target.value as ScreenState })}>
+          {(["on", "soon", "off"] as const).map((state) => (
+            <option key={state} value={state}>
+              {STATE_NAME[state]}
+            </option>
+          ))}
+        </select>
+      </td>
+      <td>
+        <input type="checkbox" aria-label={`${name}: needs sign-in`} checked={screen.signIn} onChange={(e) => onSet(screen.id, { signIn: e.target.checked })} />
+      </td>
+      <td>
+        <span className="row">
+          <button type="button" className="quiet icon" aria-label={`Move ${name} up`} title="Move up" disabled={index === 0} onClick={() => onMove(index, -1)}>
+            <ArrowUp aria-hidden="true" className="inline-icon" />
+          </button>
+          <button type="button" className="quiet icon" aria-label={`Move ${name} down`} title="Move down" disabled={last} onClick={() => onMove(index, 1)}>
+            <ArrowDown aria-hidden="true" className="inline-icon" />
+          </button>
+        </span>
+      </td>
+    </tr>
+  );
+});
+
 export function LearnSettings({ client, canManage }: { readonly client: ConsoleClient; readonly canManage: boolean }) {
   const queryClient = useQueryClient();
   const current = useQuery({ queryKey: ["practice", "learn-settings"], queryFn: () => client.learnSettings() });
@@ -86,13 +135,30 @@ export function LearnSettings({ client, canManage }: { readonly client: ConsoleC
   const [hosts, setHosts] = useState("");
   useEffect(() => {
     if (current.data === undefined) return;
-    setDraft(current.data.config);
-    setHosts(hostsText(current.data.config));
+    // Whole, whatever the server left out: during a deploy an older one does not know the newest settings.
+    const config = normalizeLearnConfig(current.data.config);
+    setDraft(config);
+    setHosts(hostsText(config));
   }, [current.data]);
   const save = useMutation({
     mutationFn: (config: LearnConfig) => client.saveLearnSettings(config, current.data?.version ?? 0),
     onSuccess: (view) => queryClient.setQueryData(["practice", "learn-settings"], view),
   });
+
+  // Steady functions over the latest draft, so typing in one box does not draw every row again (ScreenRow, LearnFeatures).
+  const change = useCallback((next: (draft: LearnConfig) => LearnConfig) => setDraft((d) => (d === null ? d : next(d))), []);
+  const setScreen = useCallback<SetScreen>((id, to) => change((d) => ({ ...d, screens: d.screens.map((s) => (s.id === id ? { ...s, ...to } : s)) })), [change]);
+  const move = useCallback(
+    (index: number, by: -1 | 1) =>
+      change((d) => {
+        const screens = [...d.screens];
+        const [screen] = screens.splice(index, 1);
+        screens.splice(index + by, 0, screen!);
+        return { ...d, screens };
+      }),
+    [change],
+  );
+  const setFeature = useCallback((id: LearnFeatureId, on: boolean) => change((d) => ({ ...d, features: { ...d.features, [id]: on } })), [change]);
 
   if (current.isError) {
     return (
@@ -116,14 +182,6 @@ export function LearnSettings({ client, canManage }: { readonly client: ConsoleC
 
   const problems = learnConfigProblems(draft);
   const changed = JSON.stringify(draft) !== JSON.stringify(current.data.config);
-  const setScreen = (id: LearnScreenId, change: Partial<{ state: ScreenState; signIn: boolean }>) =>
-    setDraft({ ...draft, screens: draft.screens.map((s) => (s.id === id ? { ...s, ...change } : s)) });
-  const move = (index: number, by: -1 | 1) => {
-    const screens = [...draft.screens];
-    const [screen] = screens.splice(index, 1);
-    screens.splice(index + by, 0, screen!);
-    setDraft({ ...draft, screens });
-  };
   const on = draft.screens.filter((s) => s.state !== "off").length;
 
   return (
@@ -159,37 +217,9 @@ export function LearnSettings({ client, canManage }: { readonly client: ConsoleC
               </tr>
             </thead>
             <tbody>
-              {draft.screens.map((screen, i) => {
-                const [name, group] = SCREENS[screen.id];
-                return (
-                  <tr key={screen.id}>
-                    <th scope="row">{name}</th>
-                    <td>{group}</td>
-                    <td>
-                      <select aria-label={`${name}: shown`} value={screen.state} onChange={(e) => setScreen(screen.id, { state: e.target.value as ScreenState })}>
-                        {(["on", "soon", "off"] as const).map((state) => (
-                          <option key={state} value={state}>
-                            {STATE_NAME[state]}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                    <td>
-                      <input type="checkbox" aria-label={`${name}: needs sign-in`} checked={screen.signIn} onChange={(e) => setScreen(screen.id, { signIn: e.target.checked })} />
-                    </td>
-                    <td>
-                      <span className="row">
-                        <button type="button" className="quiet icon" aria-label={`Move ${name} up`} title="Move up" disabled={i === 0} onClick={() => move(i, -1)}>
-                          <ArrowUp aria-hidden="true" className="inline-icon" />
-                        </button>
-                        <button type="button" className="quiet icon" aria-label={`Move ${name} down`} title="Move down" disabled={i === draft.screens.length - 1} onClick={() => move(i, 1)}>
-                          <ArrowDown aria-hidden="true" className="inline-icon" />
-                        </button>
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
+              {draft.screens.map((screen, i) => (
+                <ScreenRow key={screen.id} screen={screen} index={i} last={i === draft.screens.length - 1} onSet={setScreen} onMove={move} />
+              ))}
             </tbody>
           </table>
         </section>
@@ -290,6 +320,10 @@ export function LearnSettings({ client, canManage }: { readonly client: ConsoleC
             listed solution later.
           </p>
         </section>
+
+        <Suspense fallback={<SkeletonRows rows={5} columns={2} label="Loading Learn's features…" />}>
+          <LearnFeatures features={draft.features} onSet={setFeature} />
+        </Suspense>
 
         <Suspense fallback={<SkeletonRows rows={3} columns={3} label="Loading the promo cards, topics and patterns…" />}>
           <LearnLists draft={draft} setDraft={setDraft} screens={SCREEN_NAMES} />

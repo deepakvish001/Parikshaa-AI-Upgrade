@@ -443,6 +443,21 @@ describe("the end of a sprint, and a day off", () => {
     expect(await screen.findByText("Today off")).toBeTruthy();
   });
 
+  it("offers no day off on a day that counts already, and says why when the server refuses one", async () => {
+    routes["GET /practice/nit-practice/home"] = () => ({ body: { ...home, todayKept: true, freezesLeft: 2 } });
+    const { unmount } = open("/practice/nit-practice/home");
+    await screen.findByRole("link", { name: /coins/ });
+    expect(screen.queryByRole("button", { name: /Take today off/ })).toBeNull();
+    unmount();
+    // Kept a moment ago, in another tab.
+    routes["GET /practice/nit-practice/home"] = () => ({ body: { ...home, todayKept: false, freezesLeft: 2 } });
+    routes["POST /practice/nit-practice/streak/freeze"] = () => ({ status: 409, body: { error: "limit_reached", message: "Today already counts, so it needs no day off" } });
+    open("/practice/nit-practice/home");
+    await userEvent.click(await screen.findByRole("button", { name: /Take today off/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Yes" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Today already counts, so it needs no day off");
+  });
+
   it("hands in a sprint's quiz and says what comes back to revise", async () => {
     routes["GET /practice/nit-practice/plan/sprints/1/quiz"] = () => ({
       body: {
@@ -657,6 +672,28 @@ describe("tracks", () => {
     await user.click(screen.getByRole("button", { name: /1\. Arrays/ }));
     expect(screen.getByRole("link", { name: "What an array is" })).toBeTruthy();
     expect(screen.getByRole("link", { name: /Plan this track/ }).getAttribute("href")).toBe("/practice/nit-practice/plan?track=dsa-basics");
+  });
+});
+
+describe("a track with quizzes", () => {
+  it("counts lessons and code problems only, says what it leaves out, and shows no count for a module of quizzes", async () => {
+    routes["GET /practice/nit-practice/tracks/dsa-basics"] = () => ({
+      body: {
+        slug: "dsa-basics", title: "DSA Basics", description: "", items: 3, done: 2, progress: { done: 1, total: 2 },
+        modules: [
+          { title: "Arrays", done: 1, progress: { done: 1, total: 2 }, items: [{ kind: "lesson", slug: "arrays", title: "What an array is", difficulty: null, estMinutes: 15, status: "done", languages: [] }, { kind: "problem", slug: "sum", title: "Sum", difficulty: "easy", estMinutes: 15, status: null, languages: ["cpp"] }] },
+          { title: "Checks", done: 1, progress: { done: 0, total: 0 }, items: [{ kind: "problem", slug: "stable", title: "Which sort is stable", difficulty: "easy", estMinutes: 5, status: "done", languages: [] }] },
+        ],
+      },
+    });
+    const user = userEvent.setup();
+    open("/practice/nit-practice/tracks/dsa-basics");
+    expect(await screen.findByText("1 / 2 done · Quizzes, not counted: 1")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /1\. Arrays/ }).textContent).toContain("1 / 2");
+    const checks = screen.getByRole("button", { name: /2\. Checks/ });
+    expect(checks.textContent).toBe("2. Checks");
+    await user.click(checks);
+    expect(screen.getByText("Quiz")).toBeTruthy();
   });
 });
 

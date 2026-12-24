@@ -118,6 +118,8 @@ async function asOwner<T>(text: string, params: unknown[] = []): Promise<T[]> {
 const stores = () => ({ content: new ContentStore(pgliteExecutor(db)), practice: new PracticeStore(pgliteExecutor(db)), prep: new PrepStore(pgliteExecutor(db)) });
 const editorial = async (slug: string) => (await stores().practice.problemBySlug(practiceStaff(ORG), slug))!.editorial;
 const body = async () => (await stores().prep.lessonBySlug(practiceStaff(ORG), LESSON))!.body;
+/** A row's `translations`, and the columns Postgres works out from them (migration 0107): not written, they follow. The row's own `title` is compared. */
+const OF_TRANSLATIONS = `ARRAY['translations', 'title_en', 'title_hinglish', 'title_words']`;
 /**
  * What re-projecting must never write: the items' own problems but for their editorial, their translations and when
  * they changed; the lesson's quiz and hands-on problems but for their translations and when they changed (their
@@ -126,11 +128,11 @@ const body = async () => (await stores().prep.lessonBySlug(practiceStaff(ORG), L
  */
 const untouched = async () => ({
   problems: await asOwner<{ row: string }>(
-    `SELECT (to_jsonb(p) - 'translations' - 'updated_at' - CASE WHEN slug = ANY($1) THEN 'editorial' ELSE '' END)::text AS row FROM practice_problems p ORDER BY id`,
+    `SELECT (to_jsonb(p) - ${OF_TRANSLATIONS} - 'updated_at' - CASE WHEN slug = ANY($1) THEN 'editorial' ELSE '' END)::text AS row FROM practice_problems p ORDER BY id`,
     [PROBLEMS],
   ),
   questions: await asOwner<{ q: string }>(`SELECT question::text AS q FROM practice_problems ORDER BY id`),
-  lessons: await asOwner<{ row: string }>(`SELECT (to_jsonb(l) - 'body' - 'translations' - 'updated_at')::text AS row FROM prep_lessons l ORDER BY id`),
+  lessons: await asOwner<{ row: string }>(`SELECT (to_jsonb(l) - 'body' - ${OF_TRANSLATIONS} - 'updated_at')::text AS row FROM prep_lessons l ORDER BY id`),
   items: await asOwner<{ row: string }>(`SELECT to_jsonb(c)::text AS row FROM content_items c ORDER BY namespace, slug`),
 });
 const text = (type: "dsa-problem" | "lesson", item: unknown, format: "now" | "before-3a" | "142p" | "before-142p") => {

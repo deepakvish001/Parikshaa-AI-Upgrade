@@ -61,9 +61,9 @@ const REVIEW = {
   edgeCases: ["Negative numbers"],
 };
 
-/** Every submission of code passes; enough to have one to review. */
+/** Every submission of code passes, enough to have one to review; but for the program `wrong`. */
 const runner: CodeRunner = {
-  run: async (request) => ({ compiled: true, tests: request.tests.map((t) => ({ id: t.id, status: "passed", timeMs: 5, memoryKb: 1000, stdout: t.expected, stderr: "" })) }),
+  run: async (request) => ({ compiled: true, tests: request.tests.map((t) => ({ id: t.id, status: request.source === "wrong" ? "wrong_answer" : "passed", timeMs: 5, memoryKb: 1000, stdout: request.source === "wrong" ? "" : t.expected, stderr: "" })) }),
 };
 
 function call(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", token: string | null, url: string, payload?: object) {
@@ -473,10 +473,10 @@ describe("the tutor", () => {
   });
 
   it("gives the author's first hint free, without the model, and pays half for a problem solved after the worked solution", async () => {
-    const patched = await ok("PATCH", owner, `/practice-admin/problems/${problems.mcq!.id}`, { hint: "  What happens to two equal keys?  " }, 200);
+    const patched = await ok("PATCH", owner, `/practice-admin/problems/${problems.code!.id}`, { hint: "  What happens to two equal keys?  " }, 200);
     expect(patched.hint).toBe("What happens to two equal keys?");
     const asha = await signUp();
-    const url = `${S}/problems/${problems.mcq!.slug}/tutor`;
+    const url = `${S}/problems/${problems.code!.slug}/tutor`;
     expect((await ok("GET", asha, url)).nextHint).toEqual({ level: 1, credits: 0, available: true, soon: false });
 
     const first = await ok("POST", asha, `${url}/hint`, {}, 200);
@@ -489,19 +489,27 @@ describe("the tutor", () => {
     await ok("POST", asha, `${url}/hint`, {}, 200);
     expect(model.requests.map((r) => r.user.slice(0, 29))).toEqual(["Give rung 2 of the hint ladde", "Give rung 3 of the hint ladde"]);
 
-    for (let i = 0; i < 3; i++) await ok("POST", asha, `${S}/problems/${problems.mcq!.slug}/submit`, { answer: "0" }, 200);
+    for (let i = 0; i < 3; i++) await ok("POST", asha, `${S}/problems/${problems.code!.slug}/submit`, { answer: "wrong", language: "python" }, 200);
     await ok("POST", asha, `${url}/hint`, {}, 200);
-    const solved = await ok("POST", asha, `${S}/problems/${problems.mcq!.slug}/submit`, { answer: "1" }, 200);
+    const solved = await ok("POST", asha, `${S}/problems/${problems.code!.slug}/submit`, { answer: "a, b = map(int, input().split())\nprint(a + b)\n", language: "python" }, 200);
     expect(solved.reward.reasons).toContain("solve_after_solution");
     expect(solved.reward.reasons).not.toContain("solve");
 
     // Someone who solved it with the free hint alone is paid in full.
     const ravi = await signUp("ravi@example.com", "Ravi");
     await ok("POST", ravi, `${url}/hint`, {}, 200);
-    const full = await ok("POST", ravi, `${S}/problems/${problems.mcq!.slug}/submit`, { answer: "1" }, 200);
+    const full = await ok("POST", ravi, `${S}/problems/${problems.code!.slug}/submit`, { answer: "a, b = map(int, input().split())\nprint(a + b)\n", language: "python" }, 200);
     expect(full.reward.reasons).toContain("solve");
     const coins = async (token: string) => (await ok("GET", token, `${S}/coins`)).history as { rule: string; amount: number }[];
-    expect((await coins(asha)).find((h) => h.rule === "solve_after_solution")!.amount * 2).toBe((await coins(ravi)).find((h) => h.rule === "solve")!.amount);
+    expect((await coins(asha)).find((h) => h.rule === "solve_after_solution")!.amount).toBe(Math.floor((await coins(ravi)).find((h) => h.rule === "solve")!.amount / 2));
+    // The editorial opens by itself after three wrong tries, and a solve after it pays half too.
+    await ok("PATCH", owner, `/practice-admin/problems/${problems.code!.id}`, { editorial: "Read both numbers and add them." }, 200);
+    const submits = async (token: string, wrong: number) => {
+      for (let i = 0; i < wrong; i++) await ok("POST", token, `${S}/problems/${problems.code!.slug}/submit`, { answer: "wrong", language: "python" }, 200);
+      return (await ok("POST", token, `${S}/problems/${problems.code!.slug}/submit`, { answer: "print(5)", language: "python" }, 200)).reward.reasons;
+    };
+    expect(await submits(await signUp("meena@example.com", "Meena"), 2)).toContain("solve");
+    expect(await submits(await signUp("kabir@example.com", "Kabir"), 3)).toContain("solve_after_solution");
   });
 
   it("answers a review in its fixed shape, and gives the credits back when the shape is wrong", async () => {

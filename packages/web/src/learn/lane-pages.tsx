@@ -1,0 +1,90 @@
+import type { ComponentType, ReactNode } from "react";
+import { chunk, fromChunk, knowChunks, type Chunk } from "./screen-chunks.tsx";
+import { LANE_ROUTE } from "./screens.ts";
+
+/**
+ * The pages TP2 to TP8's lanes own (docs/learn/launch/tp-all/SEAM.md): each a chunk of its own, given what follows its screen in the address
+ * (`achievements/rewards` gives `rewards`, `help/a/b` gives `a/b`; null for the screen itself). The shell (LearnApp.tsx)
+ * asks `lanePage` first, so a lane adds a page or a sub-address without touching it.
+ */
+export interface LanePageProps {
+  readonly sub: string | null;
+}
+
+const chunks: Record<string, Chunk<unknown>> = {};
+/** A screen's page from its chunk, which is also fetched early: with the shell for its own address, and when the pointer comes to a link to it. */
+function page<M, P extends object>(id: string, get: () => Promise<M>, pick: (m: M) => ComponentType<P>): ComponentType<P> {
+  const from = chunk(get);
+  chunks[id] = from;
+  return fromChunk(from, pick);
+}
+
+// ---- Lane A ----
+const Achievements = page("achievements", () => import("./LearnAchievements.tsx"), (m) => m.Achievements);
+// ---- Lane C ----
+const Planner = page("plan", () => import("./LearnPlanner.tsx"), (m) => m.Planner);
+// ---- Lane D ----
+const Lists = page("lists", () => import("./LearnLists.tsx"), (m) => m.MyLists);
+const Notes = page("notes", () => import("./LearnMine.tsx"), (m) => m.Notes);
+const Profile = page("profile", () => import("./LearnProfile.tsx"), (m) => m.Profile);
+const Companies = page("companies", () => import("./LearnCompanies.tsx"), (m) => m.Companies);
+const Experiences = page("experiences", () => import("./LearnExperiences.tsx"), (m) => m.Experiences);
+const Posts = page("posts", () => import("./LearnPosts.tsx"), (m) => m.Posts);
+// ---- Lane E ----
+const MyAccount = page("account", () => import("./LearnMyAccount.tsx"), (m) => m.MyAccount);
+const Help = page("help", () => import("./LearnHelp.tsx"), (m) => m.Help);
+const Reports = page("reports", () => import("./LearnReports.tsx"), (m) => m.Reports);
+// ---- Lane F ----
+const Contests = page("contests", () => import("./LearnContests.tsx"), (m) => m.Contests);
+const ContestPage = page("contest", () => import("./LearnContests.tsx"), (m) => m.ContestPage);
+// ---- Lane G ----
+const Aptitude = page("aptitude", () => import("./LearnAptitudeTopics.tsx"), (m) => m.AptitudeHome);
+const CoreCs = page("core-cs", () => import("./LearnCoreCs.tsx"), (m) => m.CoreCs);
+const Ide = page("ide", () => import("./LearnIde.tsx"), (m) => m.Ide);
+const SavedCode = page("saved-code", () => import("./LearnSavedCode.tsx"), (m) => m.SavedCode);
+// ---- Lane H ----
+const Blog = page("blog", () => import("./LearnBlog.tsx"), (m) => m.Blog);
+const Pricing = page("pricing", () => import("./LearnPricing.tsx"), (m) => m.Pricing);
+const Referral = page("referral", () => import("./LearnReferral.tsx"), (m) => m.Referral);
+const HallOfFame = page("hall-of-fame", () => import("./LearnHallOfFame.tsx"), (m) => m.HallOfFame);
+// ---- end lanes ----
+knowChunks(chunks);
+
+const PAGES: Readonly<Record<string, (sub: string | null) => ReactNode>> = {
+  // ---- Lane A ----
+  achievements: (sub) => <Achievements sub={sub} />,
+  // ---- Lane C ----
+  plan: (sub) => <Planner sub={sub} />,
+  // ---- Lane D ----
+  lists: (sub) => <Lists sub={sub} />,
+  notes: () => <Notes />,
+  profile: (sub) => <Profile sub={sub} />,
+  companies: (sub) => <Companies sub={sub} />,
+  experiences: (sub) => <Experiences sub={sub} />,
+  posts: (sub) => <Posts sub={sub} />,
+  // ---- Lane E ----
+  account: (sub) => <MyAccount sub={sub} />,
+  help: (sub) => <Help sub={sub} />,
+  reports: (sub) => <Reports sub={sub} />,
+  // ---- Lane F ----
+  contests: () => <Contests />,
+  contest: (sub) => <ContestPage sub={sub} />,
+  // ---- Lane G ----
+  aptitude: (sub) => <Aptitude sub={sub} />,
+  "core-cs": (sub) => <CoreCs sub={sub} />,
+  ide: (sub) => <Ide sub={sub} />,
+  "saved-code": (sub) => <SavedCode sub={sub} />,
+  // ---- Lane H ----
+  blog: (sub) => <Blog sub={sub} />,
+  pricing: (sub) => <Pricing sub={sub} />,
+  referral: (sub) => <Referral sub={sub} />,
+  "hall-of-fame": (sub) => <HallOfFame sub={sub} />,
+  // ---- end lanes ----
+};
+
+/** The lane's page for an address, or null when the address is not a lane's. */
+export function lanePage(route: string): ReactNode {
+  const below = LANE_ROUTE.exec(route);
+  const id = below?.[1] ?? route;
+  return Object.hasOwn(PAGES, id) ? PAGES[id]!(below?.[2] ?? null) : null;
+}

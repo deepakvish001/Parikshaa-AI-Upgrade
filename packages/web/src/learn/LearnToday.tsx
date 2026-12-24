@@ -2,12 +2,14 @@ import type { ReactNode } from "react";
 import { Empty, Meter } from "@parikshaa/brand/kit";
 import { greeting, greetingLine, istDay, longDay } from "./Aaj.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { C, Before, isDone, LEVEL_WORD, SignedOutLine, Standing, useCourse, whereOf } from "./course-parts.tsx";
-import { courseById, courseOf, DEFAULT_COURSE, itemPath, liveCourses, pickCourse, rememberedCourse, type CourseDef, type CourseModule, type CourseNext } from "./courses.ts";
+import { C, Before, isDone, kindWord, LEVEL_WORD, SignedOutLine, Standing, useCourse, whereOf } from "./course-parts.tsx";
+import { courseById, courseOf, DEFAULT_COURSE, isCodeProblem, itemPath, liveCourses, pickCourse, rememberedCourse, type CourseDef, type CourseModule, type CourseNext } from "./courses.ts";
 import { Offline, useLearnData, useMe, useOnline } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { useShownConfig } from "./dash.ts";
+import { useDifficultyHidden } from "./hidden-tags.ts";
 import { ArrowRight } from "./icons.tsx";
+import { HomeMainSlot, HomeSideSlot } from "./lane-slots.tsx";
 import { LevelDonut } from "./level-donut.tsx";
 import { PinnedCards } from "./pinned-cards.tsx";
 import { PopularTopics } from "./popular-topics.tsx";
@@ -43,8 +45,10 @@ function Today({ course, laid }: { readonly course: CourseDef; readonly laid: Re
         <CourseDay course={course} laid={laid} />
         <PinnedCards config={config} />
         <PopularTopics config={config} />
+        <HomeMainSlot />
       </div>
       <div className="ld-today-side">
+        <HomeSideSlot />
         <TodayPotdCard config={config} />
         <LevelDonut config={config} />
         <PromoCards config={config} />
@@ -54,6 +58,7 @@ function Today({ course, laid }: { readonly course: CourseDef; readonly laid: Re
 }
 
 function CourseDay({ course, laid }: { readonly course: CourseDef; readonly laid: ReturnType<typeof courseOf> }) {
+  const noLevel = useDifficultyHidden();
   const { t } = useLearn();
   const { signedIn } = useLearnData();
   const me = useMe();
@@ -106,8 +111,8 @@ function CourseDay({ course, laid }: { readonly course: CourseDef; readonly laid
               </h2>
               <p className="ln-now-why">
                 <span>
-                  {t(next.item.kind === "lesson" ? C.lesson : C.problem)}
-                  {next.item.difficulty === null ? "" : ` · ${t(LEVEL_WORD[next.item.difficulty])}`}
+                  {t(kindWord(next.item))}
+                  {next.item.difficulty === null || noLevel ? "" : ` · ${t(LEVEL_WORD[next.item.difficulty])}`}
                 </span>
               </p>
             </div>
@@ -118,7 +123,9 @@ function CourseDay({ course, laid }: { readonly course: CourseDef; readonly laid
               </ScreenLink>
             </div>
           </div>
-          <Meter label={fill(t(C.partProgress), { title: next.module.title, done: next.module.done, total: next.module.total })} value={next.module.done} max={Math.max(1, next.module.total)} tone="pen" size="thin" />
+          {next.module.total === 0 ? null : (
+            <Meter label={fill(t(C.partProgress), { title: next.module.title, done: next.module.done, total: next.module.total })} value={next.module.done} max={next.module.total} tone="pen" size="thin" />
+          )}
         </section>
       )}
 
@@ -138,9 +145,9 @@ function CourseDay({ course, laid }: { readonly course: CourseDef; readonly laid
               <span className="ln-grow lc-strip-title">{t(s.stage.title)}</span>{" "}
               {s.state === "soon" ? (
                 <span className="ln-badge">{t(C.soon)}</span>
-              ) : (
+              ) : s.total === 0 ? null : (
                 <>
-                  <Meter className="lc-strip-meter" label={fill(t(C.partProgress), { title: `${s.stage.id} ${t(s.stage.title)}`, done: s.done, total: s.total })} value={s.done} max={Math.max(1, s.total)} size="thin" tone={s.total > 0 && s.done === s.total ? "tick" : "pen"} />
+                  <Meter className="lc-strip-meter" label={fill(t(C.partProgress), { title: `${s.stage.id} ${t(s.stage.title)}`, done: s.done, total: s.total })} value={s.done} max={s.total} size="thin" tone={s.done === s.total ? "tick" : "pen"} />
                   <span className="lc-num ln-faint">
                     {s.done} / {s.total}
                   </span>
@@ -173,19 +180,19 @@ function ChaptersCard({ module, next, at, track }: { readonly module: CourseModu
         <h2 className="ln-h3" id="lc-chapters-h">
           {fill(t(C.chaptersOf), { module: module.title })}
         </h2>
-        <span className="ln-faint">{fill(t(C.progress), { done: module.done, items: module.total })}</span>
+        {module.total === 0 ? null : <span className="ln-faint">{fill(t(C.progress), { done: module.done, items: module.total })}</span>}
       </div>
       <ol className="lc-today-chapters">
         {module.chapters.map((chapter, i) => {
           const first = chapter.lesson ?? chapter.problems[0]!;
-          const problemsDone = chapter.problems.filter(isDone).length;
+          const problems = chapter.problems.filter(isCodeProblem);
           return (
             <li key={`${i}-${first.slug}`} className={`lc-row${chapter.total > 0 && chapter.done === chapter.total ? " lc-is-done" : ""}${next?.chapter === chapter ? " lc-here" : ""}`}>
-              <Standing item={chapter.lesson ?? { status: chapter.done === chapter.total ? "done" : chapter.done > 0 ? "attempted" : null, locked: false }} />
+              <Standing item={chapter.lesson ?? { status: chapter.problems.every(isDone) ? "done" : chapter.problems.some(isDone) ? "attempted" : null, locked: false }} />
               <ScreenLink to={itemPath(first, at, track)} className="lc-link ln-grow">
                 {first.title}
               </ScreenLink>
-              {chapter.problems.length === 0 ? null : <span className="lc-num ln-faint">{fill(t(C.chapterProblems), { done: problemsDone, n: chapter.problems.length })}</span>}
+              {problems.length === 0 ? null : <span className="lc-num ln-faint">{fill(t(C.chapterProblems), { done: problems.filter(isDone).length, n: problems.length })}</span>}
             </li>
           );
         })}

@@ -55,6 +55,8 @@ for (const [name, viewport] of [
       }
     } else {
       await expect(page.getByRole("navigation", { name: "Learn menu" })).toBeVisible();
+      // Every screen is in the list, which scrolls by itself: the search box above it keeps its height.
+      expect((await page.getByRole("navigation", { name: "Learn menu" }).getByRole("button", { name: /^Search/ }).boundingBox())?.height).toBe(36);
       // Signed out, the side bar offers the way to sign in, and Aaj has no rail (it is the learner's own week).
       await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: /Sign in/ })).toHaveAttribute("href", `/practice/${SITE}/signin`);
       await expect(page.getByRole("complementary", { name: "Beside the page" })).toHaveCount(0);

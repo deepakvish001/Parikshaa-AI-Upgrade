@@ -30,6 +30,7 @@ import {
   type Verdict,
 } from "./client.ts";
 import { approachesOf } from "./editorial.ts";
+import { isPracticeContestPage } from "./contest-path.ts";
 import { DifficultyPill, Link, messageOf, SignInNeeded, useWhen, Who, type Context, type Nav } from "./parts.tsx";
 import { navWord } from "./prep-nav.ts";
 
@@ -196,10 +197,11 @@ export function parseRoute(pathname: string, search: string): Route {
 
 // --- the app -----------------------------------------------------------------------------
 
-export function PracticeApp({ site, baseUrl = "/api" }: { readonly site: string; readonly baseUrl?: string }) {
+/** `learn`: the site shows Learn, and this app was opened for a practice contest's page alone (contest-path.ts). */
+export function PracticeApp({ site, baseUrl = "/api", learn = false }: { readonly site: string; readonly baseUrl?: string; readonly learn?: boolean }) {
   return (
     <PreferencesProvider>
-      <Shell site={site} baseUrl={baseUrl} />
+      <Shell site={site} baseUrl={baseUrl} learn={learn} />
     </PreferencesProvider>
   );
 }
@@ -227,7 +229,7 @@ function arrival(site: string): { session: string | null; verify: string | null;
   return found;
 }
 
-function Shell({ site, baseUrl }: { readonly site: string; readonly baseUrl: string }) {
+function Shell({ site, baseUrl, learn }: { readonly site: string; readonly baseUrl: string; readonly learn: boolean }) {
   const { t, language } = usePreferences();
   const p = (word: Parameters<typeof navWord>[1]) => navWord(language, word);
   const queryClient = useQueryClient();
@@ -255,13 +257,15 @@ function Shell({ site, baseUrl }: { readonly site: string; readonly baseUrl: str
       href: (path) => `/practice/${site}${path}`,
       go: (path) => {
         const url = `/practice/${site}${path}`;
-        window.history.pushState(null, "", url);
         const [p, s] = url.split("?");
+        // Opened for a practice contest on a site that shows Learn: anywhere else is Learn's, by a load. Signing in is not.
+        if (learn && !isPracticeContestPage(site, p!, s ?? "") && !/^\/(signin|signup)\b/.test(path)) return window.location.assign(url);
+        window.history.pushState(null, "", url);
         setLocation({ path: p!, search: s === undefined ? "" : `?${s}` });
         window.scrollTo(0, 0);
       },
     }),
-    [site],
+    [site, learn],
   );
   useEffect(() => {
     const back = () => setLocation({ path: window.location.pathname, search: window.location.search });
@@ -1048,7 +1052,7 @@ function Discussion({ client, nav, learner, site, slug, here }: Context & { read
   const { t } = usePreferences();
   const when = useWhen();
   const queryClient = useQueryClient();
-  const comments = useQuery({ queryKey: ["practice", site, "comments", slug], queryFn: () => client.comments(slug) });
+  const comments = useQuery({ queryKey: ["practice", site, "comments", slug], queryFn: () => client.comments(slug), enabled: learner !== null });
   const [text, setText] = useState("");
   const post = useMutation({
     mutationFn: () => client.comment(slug, text),
@@ -1080,7 +1084,7 @@ function Discussion({ client, nav, learner, site, slug, here }: Context & { read
           </button>
         </form>
       )}
-      {comments.isError ? (
+      {learner === null ? null : comments.isError ? (
         <p className="notice">{messageOf(comments.error, t("practice.commentFailed"))}</p>
       ) : (comments.data ?? []).length === 0 ? (
         <p className="notice">{t("practice.noComments")}</p>

@@ -87,6 +87,7 @@ export class PrepPlus {
   readonly #now: () => number;
   /** Sahayak's AI is coming soon: credits packs are not sold. The same value as the tutor's own `soon`. */
   readonly aiSoon: boolean;
+  #couponRule: ((site: PracticeSite, learner: Learner | null, code: string) => Promise<string | null>) | null = null;
 
   constructor(options: {
     store: PrepPlusStore;
@@ -103,6 +104,11 @@ export class PrepPlus {
     this.#gateway = options.gateway ?? null;
     this.#supplier = options.supplier ?? null;
     this.#now = options.now ?? (() => Date.now());
+  }
+
+  /** A further check on every coupon, after its own limits: why to refuse it, or null (a learner's invite code: learn-public.ts). */
+  useCouponRule(rule: (site: PracticeSite, learner: Learner | null, code: string) => Promise<string | null>): void {
+    this.#couponRule = rule;
   }
 
   get store(): PrepPlusStore {
@@ -250,6 +256,8 @@ export class PrepPlus {
     const uses = await this.#store.couponUses(site.orgId, coupon.code, learner?.id ?? "");
     if (coupon.maxUses !== null && uses.total >= coupon.maxUses) return refuse("That coupon has been used up");
     if (uses.mine > 0) return refuse("You have used that coupon already");
+    const more = (await this.#couponRule?.(site, learner, coupon.code)) ?? null;
+    if (more !== null) return refuse(more);
     return coupon;
   }
 

@@ -256,7 +256,7 @@ export class ClassStore {
               ORDER BY created_at DESC LIMIT 1
            ) s ON l.id IS NOT NULL
            LEFT JOIN class_lab_signoffs o ON o.org_id = i.org_id AND o.class_id = $4 AND o.email = lower($3) AND o.problem_id = p.id
-          WHERE i.org_id = $1 AND m.track_id = $2 AND p.question->>'kind' = 'code'
+          WHERE i.org_id = $1 AND m.track_id = $2 AND p.question_kind = 'code'
           ORDER BY m.position, i.position`,
         [orgId, record.trackId, email, record.id],
       );

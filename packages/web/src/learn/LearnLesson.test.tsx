@@ -672,16 +672,18 @@ describe("three panes: the contents, the lesson with its video and foot, and \"O
 
   it("counts lessons and code problems in the contents, never an MCQ item (it shows, as a quiz), as the course's ring counts", async () => {
     const quiz = { kind: "problem" as const, slug: "which-half", title: "Which half next?", difficulty: "easy" as const, estMinutes: 5, status: "done" as const, locked: false, languages: [] };
-    const withQuiz = { ...DSA, modules: DSA.modules.map((m, i) => (i === 1 ? { ...m, items: [...m.items, quiz] } : m)) };
+    const withQuiz = { ...DSA, modules: DSA.modules.map((m, i) => (i === 1 ? { ...m, items: [...m.items, quiz] } : m)).concat({ title: "Checks", done: 1, items: [{ ...quiz, slug: "big-o", title: "What does O(n) say?" }] }) };
     api.routes["GET /practice/demo/tracks/dsa"] = () => ({ body: withQuiz });
     at("/lessons/binary-search?track=dsa");
     renderLearn();
     await screen.findByRole("article", { name: LESSON.title });
     const tree = await waitFor(contents);
-    expect(tree).toHaveTextContent("2 of 5 done");
+    expect(tree).toHaveTextContent("2 of 5 done · quizzes not counted");
     expect(within(tree).getByRole("button", { name: /^Searching/ })).toHaveTextContent("0/2");
+    // A module of quizzes alone has nothing to count.
+    expect(within(tree).getByRole("button", { name: /^Checks/ })).toHaveAccessibleName("Checks");
     // The module on show is open: the MCQ is listed there.
-    expect(within(tree).getByRole("link", { name: /Which half next\?/ })).toBeInTheDocument();
+    expect(within(tree).getByRole("link", { name: /^Quiz:\s*Which half next\?/ })).toBeInTheDocument();
   });
 
   it("lists the whole sheet in its order: a search, each module a fold, minutes, done ticks, the lesson on show marked", async () => {
@@ -702,6 +704,11 @@ describe("three panes: the contents, the lesson with its video and foot, and \"O
     expect(here).toHaveTextContent(`${LESSON.title} 20 min`);
     expect(here).toHaveAccessibleName(/^Lesson:\s*Searching a sorted array\s*20 min\s*\(you are here\)$/);
     expect(within(tree).getByRole("link", { name: /^Problem:\s*Pair with target sum\s*30 min$/ })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
+    // A folded module draws none of its items (a course has near two thousand) till it opens; `aria-controls` still has its list.
+    expect(tree.querySelectorAll("a")).toHaveLength(2);
+    expect(document.getElementById(folds[0]!.getAttribute("aria-controls")!)).not.toBeNull();
+    // The site's list of tracks is not read: the address said which track.
+    expect(api.calls.some((c) => c.path === "/practice/demo/tracks")).toBe(false);
     // A fold opens: a done item says so.
     await userEvent.click(folds[0]!);
     expect(within(tree).getByRole("link", { name: /Sort colours\s*20 min\s*\(done\)/ })).toBeInTheDocument();

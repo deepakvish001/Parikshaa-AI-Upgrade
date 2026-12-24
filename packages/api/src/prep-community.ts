@@ -1,6 +1,7 @@
 import type { OrgId } from "@parikshaa/core";
 import {
   CommunitySlugTaken,
+  RATINGS_MAX,
   UsernameTaken,
   practiceLearner,
   practiceStaff,
@@ -9,12 +10,13 @@ import {
   type Experience,
   type ExperienceRound,
   type Learner,
-  type PracticeProblem,
+  type ProblemBrief,
   type PracticeSite,
   type PracticeStore,
   type PrepCommunityStore,
   type PrepStore,
   type FlagReason,
+  StoreItemChanged,
   type StoreItemDraft,
 } from "@parikshaa/store";
 import { achievementCard, type CardFormat, type CardLanguage } from "./achievement-card.js";
@@ -141,6 +143,8 @@ export class PrepCommunity {
   readonly #plus: PrepPlus | null;
   readonly #now: () => number;
   readonly #publicUrl: string;
+  #streakOf = async (orgId: OrgId, learnerId: string): Promise<{ readonly current: number; readonly longest: number }> =>
+    streaks((await this.#practice.progress(practiceLearner(orgId, learnerId))).days, this.#today());
 
   constructor(options: { practice: PracticeStore; prep: PrepStore; store: PrepCommunityStore; plus?: PrepPlus | null; now?: () => number; publicUrl?: string }) {
     this.#practice = options.practice;
@@ -161,10 +165,10 @@ export class PrepCommunity {
   }
 
   /** A company's published problems, most asked in the last 180 days first. */
-  async #ranked(site: PracticeSite, companyId: string): Promise<readonly PracticeProblem[]> {
+  async #ranked(site: PracticeSite, companyId: string): Promise<readonly ProblemBrief[]> {
     const scope = practiceLearner(site.orgId, null);
     const reports = await this.#store.reports(scope, companyId);
-    const problems = await this.#practice.problemsByIds(scope, reports.map((r) => r.problemId));
+    const problems = await this.#practice.problemBriefsByIds(scope, reports.map((r) => r.problemId));
     const byId = new Map(problems.filter((p) => p.published).map((p) => [p.id, p]));
     const since = addDays(this.#today(), -180);
     const asked = new Map<string, { times: number; last: string }>();
@@ -317,7 +321,7 @@ export class PrepCommunity {
   async setLogo(orgId: OrgId, companyId: string, logo: { mime: string; data: string } | null): Promise<void> {
     if (!(await this.#store.companies(practiceStaff(orgId))).some((c) => c.id === companyId)) throw new PracticeError("not_found", "No such company");
     if (logo === null) return this.#store.setLogo(orgId, companyId, null, new Date(this.#now()));
-    const check = LOGO_TYPES[logo.mime as keyof typeof LOGO_TYPES];
+    const check = Object.hasOwn(LOGO_TYPES, logo.mime) ? LOGO_TYPES[logo.mime as keyof typeof LOGO_TYPES] : undefined;
     if (check === undefined) throw new PracticeError("invalid", "A logo is a PNG, JPEG or WebP image");
     const bytes = Uint8Array.from(Buffer.from(logo.data, "base64"));
     if (bytes.length === 0 || bytes.length > LOGO_MAX_BYTES) throw new PracticeError("invalid", "A logo is at most 100 KB");
@@ -342,7 +346,7 @@ export class PrepCommunity {
       this.experiences(site, learner, slug),
       this.#store.logoVersions(practiceLearner(site.orgId, null)),
     ]);
-    const problems = await this.#practice.problemsByIds(practiceLearner(site.orgId, null), reports.map((r) => r.problemId));
+    const problems = await this.#practice.problemBriefsByIds(practiceLearner(site.orgId, null), reports.map((r) => r.problemId));
     const byId = new Map(problems.filter((p) => p.published).map((p) => [p.id, p]));
     const today = this.#today();
     const inWindow = (w: Window) => (w === "all" ? () => true : (day: string) => day >= addDays(today, -w));
@@ -410,16 +414,18 @@ export class PrepCommunity {
       this.#titles(site.orgId),
     ]);
     const names = new Map(companies.map((c) => [c.id, c]));
+    // No name of one who told a contest that they are under 18.
+    const young = await this.#store.under18(site.orgId, list.map((e) => e.learnerId));
     // Published ones, and the learner's own whatever their state.
     return list
       .filter((e) => e.status === "published" || (learner !== null && e.learnerId === learner.id))
-      .map((e) => ({ ...this.#view(e, names.get(e.companyId), learner, voted.has(e.id), titles), flagged: flagged.has(e.id) }));
+      .map((e) => ({ ...this.#view(e, names.get(e.companyId), learner, voted.has(e.id), titles), ...(young.has(e.learnerId) ? { author: "Anonymous" } : {}), flagged: flagged.has(e.id) }));
   }
 
   /** Each published problem's title by its address, so a round names its problems in words. */
   async #titles(orgId: OrgId): Promise<ReadonlyMap<string, string>> {
-    // Addresses and titles alone, every published one's: a learner's scope reads no other.
-    return new Map((await this.#practice.problemTexts(practiceLearner(orgId, null))).map((p) => [p.slug, p.title]));
+    // Every published one's: a learner's scope reads no other. As briefs: no question is read for its title.
+    return new Map((await this.#practice.problemBriefs(practiceLearner(orgId, null))).map((p) => [p.slug, p.title]));
   }
 
   #view(e: Experience, company: Company | undefined, learner: Learner | null, voted: boolean, titles: ReadonlyMap<string, string>) {
@@ -481,6 +487,7 @@ export class PrepCommunity {
 
   async stories(site: PracticeSite, learner: Learner | null) {
     const list = await this.#store.stories(practiceLearner(site.orgId, learner?.id ?? null));
+    const young = await this.#store.under18(site.orgId, list.map((s) => s.learnerId));
     return list
       .filter((s) => s.status === "published" || (learner !== null && s.learnerId === learner.id))
       .map(({ id, company, role, story, authorName, status, createdAt, publishedAt, learnerId }) => ({
@@ -488,7 +495,7 @@ export class PrepCommunity {
         company,
         role,
         story,
-        author: authorName,
+        author: young.has(learnerId) ? "Anonymous" : authorName,
         status,
         mine: learner !== null && learnerId === learner.id,
         at: publishedAt ?? createdAt,
@@ -520,17 +527,18 @@ export class PrepCommunity {
     return new Date(Date.parse(learner.createdAt) + STORE_MIN_AGE_DAYS * 86_400_000).toISOString();
   }
 
-  async store(site: PracticeSite, learner: Learner | null) {
+  /** `textLang`: the items' words in that reading language where they have them. */
+  async store(site: PracticeSite, learner: Learner | null, textLang?: string) {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
     const [items, coins, orders] = await Promise.all([this.#store.items(scope), this.#prep.coins(scope, 0), this.#store.storeOrders(scope)]);
     const from = learner === null ? null : this.#mayShopFrom(learner);
     return {
       balance: coins.balance,
       opensAt: from !== null && Date.parse(from) > this.#now() ? from : null,
-      items: items.map(({ id, title, description, kind, plusDays, couponPercent, perMonth, priceCoins, stock, perLearner }) => ({
+      items: items.map(({ id, title, description, kind, plusDays, couponPercent, perMonth, priceCoins, stock, perLearner, translations }) => ({
         id,
-        title,
-        description,
+        title: (textLang === "hi-Latn" && translations["hi-Latn"]?.title) || title,
+        description: (textLang === "hi-Latn" && translations["hi-Latn"]?.line) || description,
         kind,
         plusDays,
         couponPercent,
@@ -541,6 +549,7 @@ export class PrepCommunity {
         bought: orders.filter((o) => o.itemId === id && o.status !== "cancelled").length,
         perLearner,
       })),
+      textLanguages: ["en" as const, ...(items.some((i) => i.active && i.translations["hi-Latn"] !== undefined) ? ["hi-Latn" as const] : [])],
       orders: orders.map(({ id, title, priceCoins, status, note, createdAt, closedAt }) => ({ id, title, priceCoins, status, note, createdAt, closedAt })),
     };
   }
@@ -563,6 +572,11 @@ export class PrepCommunity {
 
   // --- ratings -------------------------------------------------------------------------------------------
 
+  /** Rate every practice contest that is due, before a proctored one takes its place in the same rating (learn-contests.ts). */
+  settleRatings(orgId: OrgId): Promise<void> {
+    return this.#rateEnded(orgId);
+  }
+
   /** Rate every contest that has ended and is not rated yet, in the order they ended. */
   async #rateEnded(orgId: OrgId): Promise<void> {
     const scope = practiceStaff(orgId);
@@ -573,6 +587,7 @@ export class PrepCommunity {
     if (pending.length === 0) return;
     const current = new Map<string, number>();
     for (const r of ratings) current.set(r.learnerId, r.after);
+    let seen = ratings.length;
     for (const contest of pending) {
       const submissions = await this.#practice.contestSubmissions(orgId, contest.id);
       const board = scoreboard(contest, submissions);
@@ -583,7 +598,8 @@ export class PrepCommunity {
         await this.#prep.award(orgId, row.learnerId, { rule: "contest_rank", amount: CONTEST_RANK_COINS[i]!, key: `contest_rank:${contest.id}` }, new Date(contest.endsAt));
       }
       const changes = rateContest(board.map((row) => ({ learnerId: row.learnerId, rank: row.rank, before: current.get(row.learnerId) ?? START_RATING })));
-      if (await this.#store.rate(orgId, contest.id, changes.map(({ learnerId, rank, before, after }) => ({ learnerId, rank, before, after })), new Date(contest.endsAt))) {
+      if (await this.#store.rate(orgId, contest.id, changes.map(({ learnerId, rank, before, after }) => ({ learnerId, rank, before, after })), new Date(contest.endsAt), seen < RATINGS_MAX ? seen : undefined)) {
+        seen += changes.length;
         for (const c of changes) current.set(c.learnerId, c.after);
       } else {
         // Someone else rated it at the same time: start again from what they wrote.
@@ -604,13 +620,15 @@ export class PrepCommunity {
   }
 
   /** A learner's rating, title and contest history, from every contest's ratings. */
-  #standing(learnerId: string, ratings: readonly { contestId: string; learnerId: string; rank: number; before: number; after: number; ratedAt: string }[], contests: readonly { id: string; title: string; slug: string }[]) {
+  #standing(learnerId: string, ratings: readonly { contestId: string; learnerId: string; rank: number; before: number; after: number; ratedAt: string; proctored?: { readonly title: string; readonly slug: string } }[], contests: readonly { id: string; title: string; slug: string }[]) {
     const byContest = new Map(contests.map((c) => [c.id, c]));
     const mine = ratings.filter((r) => r.learnerId === learnerId);
     const rating = mine.at(-1)?.after ?? null;
     const history = mine.map((r) => ({
-      contest: byContest.get(r.contestId)?.title ?? "",
-      slug: byContest.get(r.contestId)?.slug ?? "",
+      contest: byContest.get(r.contestId)?.title ?? r.proctored?.title ?? "",
+      // Its page is `contests/<slug>`, a proctored one's `contest/<slug>`.
+      kind: r.proctored === undefined ? ("practice" as const) : ("proctored" as const),
+      slug: byContest.get(r.contestId)?.slug ?? r.proctored?.slug ?? "",
       rank: r.rank,
       field: ratings.filter((x) => x.contestId === r.contestId).length,
       before: r.before,
@@ -643,6 +661,8 @@ export class PrepCommunity {
     if (!USERNAME.test(username)) throw new PracticeError("invalid", "A username is 3 to 30 small letters, digits, - and _, starting with a letter or digit");
     const bio = (input.bio ?? "").trim();
     if (bio.length > 200) throw new PracticeError("invalid", "A bio is at most 200 characters");
+    if (input.public && (await this.#store.saidUnder18(site.orgId, learner.id))) throw new PracticeError("invalid", "You told a contest that you are under 18, so your profile stays private");
+    if (input.public && (await this.#store.profileHidden(site.orgId, learner.id))) throw new PracticeError("invalid", "Our team hid your profile, so it cannot be opened. Write to us if you think that is wrong");
     try {
       await this.#store.saveProfile(site.orgId, { learnerId: learner.id, username, public: input.public, bio });
     } catch (error) {
@@ -650,6 +670,11 @@ export class PrepCommunity {
       throw error;
     }
     return { username, public: input.public, bio };
+  }
+
+  /** Where every page's streak comes from (TP2's ledger, learn-streak.ts); without it, the last 400 days' answers. */
+  useStreaks(shown: (orgId: OrgId, learnerId: string) => Promise<{ readonly current: number; readonly longest: number }>): void {
+    this.#streakOf = shown;
   }
 
   /** Where a public profile is, for a card or a link. */
@@ -670,7 +695,7 @@ export class PrepCommunity {
       this.#practice.contests(scope),
       this.#practice.progress(practiceLearner(site.orgId, learner.id)),
     ]);
-    const problems = await this.#practice.problemsByIds(practiceLearner(site.orgId, null), progress.solved.map((s) => s.problemId));
+    const problems = await this.#practice.problemBriefsByIds(practiceLearner(site.orgId, null), progress.solved.map((s) => s.problemId));
     const standing = this.#standing(learner.id, ratings, contests);
     const difficulty = new Map(problems.map((p) => [p.id, p.difficulty]));
     const solved = { easy: 0, medium: 0, hard: 0 };
@@ -678,7 +703,7 @@ export class PrepCommunity {
       const d = difficulty.get(s.problemId);
       if (d !== undefined) solved[d] += 1;
     }
-    const streak = streaks(progress.days, this.#today());
+    const streak = await this.#streakOf(site.orgId, learner.id);
     return {
       username: profile.username,
       name: learner.name,
@@ -689,7 +714,7 @@ export class PrepCommunity {
       contests: standing.history.slice(-10).reverse(),
       solved,
       streak: { current: streak.current, longest: streak.longest },
-      achievements: (await this.#achievements(site, learner.id, standing.history)).filter((a) => a.earned).map((a) => a.id),
+      achievements: (await this.#achievements(site, learner.id, standing.history, true)).filter((a) => a.earned).map((a) => a.id),
       url: this.#profileUrl(site, profile.username),
     };
   }
@@ -718,16 +743,17 @@ export class PrepCommunity {
     });
   }
 
-  async #achievements(site: PracticeSite, learnerId: string, history: readonly { rank: number; field: number; after: number }[]): Promise<Achievement[]> {
+  /** `visitor`: for others to see, so an anonymous write-up counts for nothing: it would say who wrote it. */
+  async #achievements(site: PracticeSite, learnerId: string, history: readonly { rank: number; field: number; after: number }[], visitor = false): Promise<Achievement[]> {
     const scope = practiceLearner(site.orgId, learnerId);
     const [progress, experiences] = await Promise.all([this.#practice.progress(scope), this.#store.experiences(scope, { status: "published" })]);
-    const problems = await this.#practice.problemsByIds(practiceLearner(site.orgId, null), progress.solved.map((s) => s.problemId));
+    const problems = await this.#practice.problemBriefsByIds(practiceLearner(site.orgId, null), progress.solved.map((s) => s.problemId));
     const solved = progress.solved.length;
     const hard = new Set(problems.filter((p) => p.difficulty === "hard").map((p) => p.id));
-    const longest = streaks(progress.days, this.#today()).longest;
+    const { longest } = await this.#streakOf(site.orgId, learnerId);
     const best = Math.max(0, ...history.map((h) => h.after));
     const podium = history.some((h) => h.rank <= 3 && h.field >= 3) ? 1 : 0;
-    const wrote = experiences.filter((e) => e.learnerId === learnerId).length;
+    const wrote = experiences.filter((e) => e.learnerId === learnerId && !(visitor && e.authorName === "Anonymous")).length;
     const badge = (id: string, have: number, need: number): Achievement => ({ id, have: Math.min(have, need), need, earned: have >= need });
     return [
       badge("first_solve", solved, 1),
@@ -751,7 +777,7 @@ export class PrepCommunity {
   async staffCompanies(orgId: OrgId) {
     const scope = practiceStaff(orgId);
     const [companies, reports] = await Promise.all([this.#store.companies(scope), this.#store.reports(scope)]);
-    const titles = new Map((await this.#practice.problemsByIds(scope, reports.map((r) => r.problemId))).map((p) => [p.id, p.title]));
+    const titles = new Map((await this.#practice.problemBriefsByIds(scope, reports.map((r) => r.problemId))).map((p) => [p.id, p.title]));
     return companies.map((c) => ({
       ...c,
       reports: reports.filter((r) => r.companyId === c.id).map((r) => ({ ...r, problemTitle: titles.get(r.problemId) ?? "" })),
@@ -774,7 +800,7 @@ export class PrepCommunity {
   async addReports(orgId: OrgId, companyId: string, input: { problemIds: readonly string[]; reportedOn: string }): Promise<number> {
     const scope = practiceStaff(orgId);
     if (!(await this.#store.companies(scope)).some((c) => c.id === companyId)) throw new PracticeError("not_found", "No such company");
-    const known = new Set((await this.#practice.problemsByIds(scope, input.problemIds)).map((p) => p.id));
+    const known = new Set((await this.#practice.problemBriefsByIds(scope, input.problemIds)).map((p) => p.id));
     if (input.problemIds.some((id) => !known.has(id))) throw new PracticeError("invalid", "Not a problem on this site");
     if (input.reportedOn > this.#today()) throw new PracticeError("invalid", "Reports are of interviews that happened: not a future day");
     for (const problemId of new Set(input.problemIds)) {
@@ -842,27 +868,28 @@ export class PrepCommunity {
     return this.#store.items(practiceStaff(orgId));
   }
 
-  async saveItem(orgId: OrgId, id: string | null, draft: StoreItemDraft) {
+  async saveItem(orgId: OrgId, id: string | null, draft: StoreItemDraft, version: number | null = null) {
     if (draft.kind === "plus" && draft.plusDays <= 0) throw new PracticeError("invalid", "A Plus item gives at least a day of Plus");
     if (draft.kind === "coupon" && (draft.couponPercent < 1 || draft.couponPercent > 90)) throw new PracticeError("invalid", "A coupon item takes 1% to 90% off");
     const saved = await this.#store.saveItem(orgId, id, {
       ...draft,
       plusDays: draft.kind === "plus" ? draft.plusDays : 0,
       couponPercent: draft.kind === "coupon" ? draft.couponPercent : 0,
+    }, version).catch((error: unknown) => {
+      throw error instanceof StoreItemChanged ? new PracticeError("limit_reached", "Someone else saved this item since you opened it. Reload to see their changes") : error;
     });
     if (saved === null) throw new PracticeError("not_found", "No such item");
     return saved;
   }
 
+  async orderItems(orgId: OrgId, ids: readonly string[]): Promise<void> {
+    if (!(await this.#store.orderItems(orgId, ids))) throw new PracticeError("limit_reached", "The items changed since you opened them. Reload and order them again");
+  }
+
+  /** What was bought, never where it goes: an address is read one at a time, and recorded (learn-rewards.ts `address`). */
   async storeOrders(orgId: OrgId) {
     const [orders, learners] = await Promise.all([this.#store.storeOrders(practiceStaff(orgId)), this.#practice.learners(orgId)]);
     const who = new Map(learners.map((l) => [l.id, l]));
-    return orders.map((o) => ({ ...o, learnerName: who.get(o.learnerId)?.name ?? "", learnerEmail: who.get(o.learnerId)?.email ?? "" }));
-  }
-
-  async closeOrder(orgId: OrgId, id: string, status: "fulfilled" | "cancelled", note: string) {
-    const closed = await this.#store.closeOrder(orgId, id, status, note, new Date(this.#now()));
-    if (closed === null) throw new PracticeError("not_found", "No open order by that id");
-    return closed;
+    return orders.map(({ address, ...o }) => ({ ...o, hasAddress: address !== "", learnerName: who.get(o.learnerId)?.name ?? "" }));
   }
 }

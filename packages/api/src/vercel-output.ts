@@ -32,6 +32,8 @@ export interface VercelRoute {
   readonly handle?: "filesystem";
   /** Answer with this status (a 404 for a file that is not there). */
   readonly status?: number;
+  /** The edge function asked first (`functions/<name>.func`); it answers, or lets the request go on. */
+  readonly middlewarePath?: string;
 }
 
 /**
@@ -57,10 +59,46 @@ const uncached = { "x-vercel-enable-rewrite-caching": "0" };
  */
 export const NOINDEX_HEADERS: Readonly<Record<string, string>> = { "x-robots-tag": "noindex, nofollow" };
 
+/** A kept-out site's robots.txt: a file of the build, so that it never depends on how the API is set. */
+export const NOINDEX_ROBOTS = "User-agent: *\nDisallow: /\n";
+
 export interface VercelConfigOptions {
-  /** Keep the whole site out of search engines (staging and previews, never production). */
+  /** Keep the whole site out of search engines (staging and previews, never production): the header, and robots.txt. */
   readonly noindex?: boolean;
+  /**
+   * The server names a site whose outside pages are at this address itself (its `ROOT_SITE`; learn-public.ts): `/blog`,
+   * `/pricing`, `/hall-of-fame`, the legal pages, the sitemap and robots.txt are then the API's, and `/` asks it for a landing page
+   * first (`ROOT_FUNCTION`). Left out, every one of these addresses is what it was.
+   */
+  readonly rootSite?: boolean;
 }
+
+/** What asks at `/` whether a landing page is on (`rootFunction`). */
+export const ROOT_FUNCTION = "_middleware";
+/** The API has this long to answer at the root; past it the exam app opens, as it does when the landing page is off. */
+export const ROOT_WAIT_MS = 1500;
+
+/**
+ * The edge function at the root, as its file's text. It runs for `/` alone. An address with a query of its own (an
+ * invitation, a report, an offer) is never held up: it goes straight to the exam app, as does every request while the
+ * landing page is off, not published, slow or failing. The page itself is the API's (`/api/site-root`), asked for
+ * through this same site, so the edge secret stays where it is.
+ */
+export const rootFunction = (): string => `const HEADERS = ${JSON.stringify({ ...baseHeaders({ hsts: true }), "content-security-policy": pagePolicy("/") })};
+const next = () => new Response(null, { headers: { "x-middleware-next": "1" } });
+export default async function root(request) {
+  const url = new URL(request.url);
+  if (request.method !== "GET" && request.method !== "HEAD") return next();
+  for (const key of url.searchParams.keys()) if (!key.startsWith("utm_")) return next();
+  try {
+    const page = await fetch(new URL("/api/site-root" + url.search, url), { headers: { accept: "text/html" }, redirect: "manual", signal: AbortSignal.timeout(${ROOT_WAIT_MS}) });
+    if (page.status !== 200 || !(page.headers.get("content-type") ?? "").startsWith("text/html")) return next();
+    return new Response(await page.text(), { headers: { ...HEADERS, "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" } });
+  } catch {
+    return next();
+  }
+}
+`;
 
 export interface VercelConfig {
   readonly version: 3;
@@ -96,6 +134,14 @@ export function vercelConfig(apiOrigin: string, options: VercelConfigOptions = {
       { src: "^/api(/.*)?$", dest: `${origin}/api$1`, transforms: edge, headers: uncached },
       // The Android app's link to this site (docs/PLAY-STORE.md) is the API's to answer.
       { src: "^/\\.well-known/assetlinks\\.json$", dest: `${origin}/.well-known/assetlinks.json`, transforms: edge, headers: uncached },
+      // The outside pages the API writes as HTML (learn-public.ts): the CDN may keep them as long as their own headers say, a minute.
+      { src: "^/(site/.+)$", dest: `${origin}/api/$1`, transforms: edge, headers: { "x-vercel-enable-rewrite-caching": "1" } },
+      ...(options.rootSite === true
+        ? [
+            { src: "^/$", middlewarePath: ROOT_FUNCTION, continue: true },
+            { src: `^/((?:blog|pricing|hall-of-fame|terms|privacy-policy|refund-policy)(?:/[^/]+)?|sitemap\\.xml${options.noindex === true ? "" : "|robots\\.txt"})$`, dest: `${origin}/api/$1`, transforms: edge, headers: { "x-vercel-enable-rewrite-caching": "1" } },
+          ]
+        : []),
       { handle: "filesystem" },
       // A missing weights file is a 404, never the page's shell read as a model.
       { src: "^/proctor-model/.*$", status: 404 },
@@ -115,11 +161,18 @@ export async function writeVercelOutput(
   for (const [name, dir] of [["web", options.web], ["console", options.console]] as const) {
     if (!(await isDirectory(dir))) throw new Error(`No ${name} build at ${dir}: run npm run build:clients first`);
   }
-  const config = vercelConfig(options.apiOrigin, options.noindex === undefined ? {} : { noindex: options.noindex });
+  const config = vercelConfig(options.apiOrigin, { ...(options.noindex === undefined ? {} : { noindex: options.noindex }), ...(options.rootSite === undefined ? {} : { rootSite: options.rootSite }) });
   await rm(options.out, { recursive: true, force: true });
   const files = join(options.out, "static");
   await mkdir(files, { recursive: true });
   await cp(options.web, files, { recursive: true });
   await cp(options.console, join(files, "console"), { recursive: true });
+  if (options.noindex === true) await writeFile(join(files, "robots.txt"), NOINDEX_ROBOTS);
+  if (options.rootSite === true) {
+    const root = join(options.out, "functions", `${ROOT_FUNCTION}.func`);
+    await mkdir(root, { recursive: true });
+    await writeFile(join(root, "index.js"), rootFunction());
+    await writeFile(join(root, ".vc-config.json"), `${JSON.stringify({ runtime: "edge", entrypoint: "index.js" }, null, 2)}\n`);
+  }
   await writeFile(join(options.out, "config.json"), `${JSON.stringify(config, null, 2)}\n`);
 }

@@ -62,9 +62,10 @@ export interface PrepAnalytics {
  * Every day a learner did something, as one set of (learner, IST day) rows.
  * The SQL is shared by the queries below; `$1` is the organisation.
  */
+// Coins that come to a learner who did nothing that day are no activity.
 const ACTIVITY = `
   SELECT learner_id, (created_at AT TIME ZONE 'Asia/Kolkata')::date AS day FROM practice_submissions WHERE org_id = $1
-  UNION SELECT learner_id, (created_at AT TIME ZONE 'Asia/Kolkata')::date FROM prep_coins WHERE org_id = $1
+  UNION SELECT learner_id, (created_at AT TIME ZONE 'Asia/Kolkata')::date FROM prep_coins WHERE org_id = $1 AND NOT (rule = ANY('{milestone,contest_rank,store_refund,grant}'))
   UNION SELECT learner_id, (done_at AT TIME ZONE 'Asia/Kolkata')::date FROM prep_lessons_done WHERE org_id = $1
   UNION SELECT learner_id, (done_at AT TIME ZONE 'Asia/Kolkata')::date FROM prep_tasks WHERE org_id = $1 AND done_at IS NOT NULL
   UNION SELECT learner_id, (created_at AT TIME ZONE 'Asia/Kolkata')::date FROM prep_tutor WHERE org_id = $1`;

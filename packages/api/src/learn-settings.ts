@@ -1,4 +1,4 @@
-import { DEFAULT_LEARN_CONFIG, learnConfigProblems, normalizeLearnConfig, type LearnConfig, type OrgId } from "@parikshaa/core";
+import { DEFAULT_LEARN_CONFIG, LEARN_FEATURE_IDS, learnConfigProblems, normalizeLearnConfig, type LearnConfig, type OrgId } from "@parikshaa/core";
 import { practiceLearner, practiceStaff, type LearnSettingsStore } from "@parikshaa/store";
 import { PracticeError } from "./practice.js";
 
@@ -87,6 +87,7 @@ export function changes(before: LearnConfig, after: LearnConfig): readonly strin
   for (const key of ["easy", "medium", "hard"] as const) if (before.levelNames[key] !== after.levelNames[key]) out.push(`levelNames.${key}: ${before.levelNames[key]} → ${after.levelNames[key]}`);
   if (before.peerSolutions !== after.peerSolutions) out.push(`peerSolutions: ${before.peerSolutions} → ${after.peerSolutions}`);
   if (before.supportEmail !== after.supportEmail) out.push(`supportEmail: ${before.supportEmail ?? "none"} → ${after.supportEmail ?? "none"}`);
+  for (const id of LEARN_FEATURE_IDS) if (before.features[id] !== after.features[id]) out.push(`features.${id}: ${before.features[id] ? "on" : "off"} → ${after.features[id] ? "on" : "off"}`);
   for (const key of ["patterns", "promos", "popularTopics", "video"] as const) if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) out.push(key);
   return out;
 }

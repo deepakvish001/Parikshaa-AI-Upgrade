@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { configure, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
@@ -9,6 +9,10 @@ import { promoHidden, screenOfAddress } from "./LearnPromos.tsx";
 import { LearnSettings } from "./LearnSettings.tsx";
 
 /** The console's "Learn settings" (migration 0097), against a stub of its client. */
+
+// The features' list is a chunk of its own: the first one is slow to load on a busy machine.
+configure({ asyncUtilTimeout: 5000 });
+vi.setConfig({ testTimeout: 30_000 });
 
 function stub(start: LearnSettingsView = { config: DEFAULT_LEARN_CONFIG, version: 0, updatedAt: null, updatedBy: null }) {
   let view = start;
@@ -31,6 +35,39 @@ function show(client: ReturnType<typeof stub>, canManage = true) {
 }
 
 describe("Learn settings", () => {
+  it("turns a feature on, saying first what to do about one that shows learners to each other", async () => {
+    const client = stub();
+    show(client);
+    const box = await screen.findByLabelText("Leaderboard");
+    expect(screen.getByText("0 on")).toBeInTheDocument();
+    expect(box).not.toBeChecked();
+    expect(box).toHaveAccessibleDescription(/have the privacy review done first/);
+    await userEvent.click(box);
+    // Asked first; leaving it off changes nothing.
+    const asked = () => screen.getByRole("dialog", { name: "Turn on Leaderboard" });
+    expect(asked()).toHaveTextContent("only after the review for learners under 18");
+    expect((await axe.run(asked(), { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] }, rules: { "color-contrast": { enabled: false } } })).violations).toEqual([]);
+    await userEvent.click(within(asked()).getByRole("button", { name: "Leave it off" }));
+    expect(box).not.toBeChecked();
+    await userEvent.click(box);
+    await userEvent.click(within(asked()).getByRole("button", { name: "Turn it on" }));
+    expect(box).toBeChecked();
+    // Off asks nothing, and nor does a feature that shows nobody to anyone.
+    await userEvent.click(box);
+    expect(box).not.toBeChecked();
+    await userEvent.click(screen.getByLabelText("Streak panel"));
+    await userEvent.click(screen.getByLabelText("Streak panel"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await userEvent.click(screen.getByLabelText("Discussion"));
+    expect(screen.getByRole("dialog", { name: "Turn on Discussion" })).toHaveTextContent("with a moderator who reads the reports");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(box);
+    await userEvent.click(within(asked()).getByRole("button", { name: "Turn it on" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save Learn settings" }));
+    await waitFor(() => expect(client.saveLearnSettings).toHaveBeenCalledTimes(1));
+    expect(client.saveLearnSettings.mock.calls[0]![0].features).toEqual({ ...DEFAULT_LEARN_CONFIG.features, leaderboard: true });
+  });
+
   it("starts from the launch default, and saves a screen turned on, one marked Soon, the order and the rules", async () => {
     const client = stub();
     show(client);
@@ -72,6 +109,13 @@ describe("Learn settings", () => {
     expect(within(alert).getByText("screens: at least one screen is on")).toBeInTheDocument();
     expect(within(alert).getByText(/coins.dailyCap/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save Learn settings" })).toBeDisabled();
+  });
+
+  it("opens for a server of the last release, which does not know the newest settings", async () => {
+    const { features: _, ...older } = DEFAULT_LEARN_CONFIG;
+    show(stub({ config: older as LearnConfig, version: 2, updatedAt: null, updatedBy: null }));
+    expect(await screen.findByText("3 shown")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save Learn settings" })).toBeInTheDocument();
   });
 
   it("says so when someone else saved in between", async () => {

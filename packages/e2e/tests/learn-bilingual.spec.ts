@@ -30,7 +30,7 @@ async function seriousOrCritical(page: Page): Promise<string[]> {
 async function hinglish(table: "practice_problems" | "prep_lessons" | "prep_tracks", org: string, slug: string, text: Record<string, unknown>): Promise<void> {
   const sql = connect(ownerUrl, { max: 1 });
   try {
-    // updated_at moves as publishing's write moves it: the API's kept titles (content-view.ts TitleCache) are read again.
+    // updated_at moves as publishing's write moves it: the API's kept content (published-content.ts StampedCache) is read again.
     const rows = await sql.query(`UPDATE ${table} SET translations = jsonb_build_object('hi-Latn', $3::jsonb), updated_at = now() WHERE org_id = $1 AND slug = $2 RETURNING slug`, [org, slug, JSON.stringify(text)]);
     expect(rows, `${table} ${slug}`).toHaveLength(1);
   } finally {

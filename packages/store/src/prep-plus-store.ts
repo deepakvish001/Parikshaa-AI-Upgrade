@@ -1,4 +1,5 @@
 import type { OrgId } from "@parikshaa/core";
+import { REFERRAL_AFFILIATE } from "./learn-public-store.js";
 import type { UsageRecord } from "./ledger-store.js";
 import { practiceStaff, type PracticeScope } from "./practice-store.js";
 import type { SqlExecutor } from "./sql.js";
@@ -475,6 +476,7 @@ export class PrepPlusStore {
 
   // --- coupons ----------------------------------------------------------------------------------
 
+  /** Staff's coupons and what they brought. Learners' invite codes are coupons too, one for each inviter: those are on the console's Referral page. */
   async coupons(orgId: OrgId): Promise<readonly CouponReport[]> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) =>
       (
@@ -483,10 +485,10 @@ export class PrepPlusStore {
                   count(o.id)::int AS uses, coalesce(sum(o.amount_paise), 0)::bigint AS revenue, coalesce(sum(o.discount_paise), 0)::bigint AS discount
              FROM prep_coupons c
              LEFT JOIN prep_orders o ON o.org_id = c.org_id AND o.coupon_code = c.code AND o.status = 'paid'
-            WHERE c.org_id = $1
+            WHERE c.org_id = $1 AND NOT (c.code LIKE 'INV-%' AND c.affiliate IS NOT DISTINCT FROM $2)
             GROUP BY c.org_id, c.code
             ORDER BY c.created_at DESC`,
-          [orgId],
+          [orgId, REFERRAL_AFFILIATE],
         )
       ).map((r) => ({ ...toCoupon(r), uses: Number(r.uses), revenuePaise: Number(r.revenue), discountPaise: Number(r.discount) })),
     );

@@ -1443,18 +1443,29 @@ export class ContestStore {
 
   /**
    * The practice problems a live proctored contest of the organisation was made from (exam_contest_problems.
-   * source_problem_id): practice's run and submit refuse them while it runs (docs/learn/CONTEST.md §8.4 #9).
+   * source_problem_id, and learn_contest_mcq_sources for its multiple-choice questions): practice's run and submit refuse them while it runs (docs/learn/CONTEST.md §8.4 #9).
    */
   async liveSourceProblems(scope: Scope): Promise<ReadonlySet<string>> {
     const rows = await run(this.#sql, scope, (tx) =>
       tx.query(
-        `SELECT DISTINCT p.source_problem_id FROM exam_contest_problems p
+        `SELECT p.source_problem_id FROM exam_contest_problems p
            JOIN exam_contests c ON c.org_id = p.org_id AND c.id = p.contest_id
-          WHERE p.org_id = $1 AND c.state = 'live' AND p.source_problem_id IS NOT NULL`,
+          WHERE p.org_id = $1 AND c.state = 'live' AND p.source_problem_id IS NOT NULL
+         UNION SELECT m.problem_id FROM learn_contest_mcq_sources m
+           JOIN exam_contests c ON c.org_id = m.org_id AND c.id = m.contest_id
+          WHERE m.org_id = $1 AND c.state = 'live'`,
         [scope.orgId],
       ),
     );
     return new Set(rows.map((r) => String(r["source_problem_id"])));
+  }
+
+  /** Where a contest's multiple-choice questions were copied from: adds these, and with `only` forgets those of questions no longer in it. */
+  async keepMcqSources(scope: Scope, contestId: string, added: readonly { readonly questionId: string; readonly problemId: string }[], only?: readonly string[]): Promise<void> {
+    await run(this.#sql, scope, async (tx) => {
+      for (const s of added) await tx.query(`INSERT INTO learn_contest_mcq_sources (org_id, contest_id, question_id, problem_id) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`, [scope.orgId, contestId, s.questionId, s.problemId]);
+      if (only !== undefined) await tx.query(`DELETE FROM learn_contest_mcq_sources WHERE org_id = $1 AND contest_id = $2 AND NOT question_id = ANY($3::text[])`, [scope.orgId, contestId, [...only]]);
+    });
   }
 
   /** Similarity pairs still waiting for a decision (contest_similarity, 0094): results are not published while any are. */

@@ -81,6 +81,7 @@ Do naam chahiye, jaise `staging.example.in` (pages, Vercel) aur `api.staging.exa
 | secret | `VERCEL_TOKEN` | 1.4.4 |
 | variable | `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | Vercel project → Settings → General |
 | variable | `API_ORIGIN` | `https://api.staging.<domain>` |
+| variable, optional | `ROOT_SITE` | the practice site (its slug; staging: `demo`) whose landing page, blog, pricing, hall of fame, Terms, Privacy and Refund pages open at the address itself. `deploy-web.yml` and `deploy-api.yml` both use it, so the VM needs no hand step (AWS: `put-secrets.sh`). Staging without it: `demo`. Production without it: `/` opens the exam app, and each site's pages are at `/site/<slug>/`. Even when set, `/` stays the exam app until that site's landing page is published and switched on: see 2c |
 | variable | `APP_URL` | `https://staging.<domain>` |
 | secret | `MIGRATE_DATABASE_URL` | 1.2.2 |
 | secret | `VM_SSH_KEY` | deploy ke liye ek naya SSH key (private half) |
@@ -99,6 +100,27 @@ Jab tak ye set nahi, dono workflows kuch nahi karte aur "Not deployed: set …" 
 - Production: Actions → *Deploy API (VM)* → Run → `production`, phir *Deploy pages (Vercel)* → `production`. Pehle API, phir pages.
 - Purane photos (Storage se pehle ke) ek baar: VM par `docker compose … exec api npm run media-move -w @parikshaa/api`. Dobara chalane par jahan ruka tha wahin se.
 - Purane bade tests (database me rakhe hue) ek baar: `npm run tests-move -w @parikshaa/api`, pehle dry run, phir `-- --move`, phir `VACUUM FULL` (2a, "Tests storage me").
+
+## 2c. Landing page aur bahar wale pages
+
+- **Pata (canonical):** har page ka canonical, sitemap, JSON-LD aur social tags API ke `PUBLIC_URL` se bante hain, request
+  ke Host se kabhi nahi. Staging: staging ka host. Production: `PUBLIC_URL=https://www.parikshaa.org`
+  (`setup-server.sh` ka `APP_DOMAIN=www.parikshaa.org`), aur bina `www` wala domain usi par redirect.
+- **Search engines:** staging ki VM par `ROBOTS=noindex` (`deploy-api.yml` har staging deploy par `ROOT_SITE` ke saath khud deta hai; production me khaali): har page par `noindex`
+  aur `robots.txt` me `Disallow: /`. Vercel ka staging build ye apne aap bhi karta hai (`x-robots-tag` header aur apni
+  `robots.txt`), API ki setting chhoot jaaye tab bhi.
+- **Starter landing page lagana:** Actions → *Staging admin* → `command: landing-on`, `site: demo`. Pehle `dry_run` par
+  tick rehne dein: log batata hai kya hoga. Phir tick hata kar dobara. Page save aur publish hota, sirf landing ka switch
+  on hota, audit log me likha jaata. (`dry_run` jin commands me hai: `landing-on/off`, `open-for-review`, `close-for-review`, `streak-backfill`. Baaki command tick rehne par chalte hi nahi, wajah likh dete hain.)
+  Courses band ho to starter page khud nahi dikhta, Courses on hote hi wapas aata hai. Staff ka badla hua text kabhi nahi badalta; log me "LEFT AS IT IS" aata.
+- **Wapas:** `command: landing-off` (sirf switch off; text console me rehta).
+- **Saare naye pages dekhne ke liye kholna (sirf staging):** `command: open-for-review`, `site: demo`: pehle `dry_run` tick ke saath (list
+  dikhegi), phir bina tick. Pricing, referral, Hall of Fame aur legal pages band hi rehte. Wapas: `close-for-review` har switch ko
+  pehle jaisa karta; beech me kisi ne koi switch badla ho to use chhod deta aur bata deta. `PUBLIC_URL` ke host me `staging` na ho to
+  command chalta hi nahi.
+- **Purane learners ki streak (deploy ke baad ek baar):** `command: streak-backfill`, pehle `dry_run` ke saath.
+- **Terms, Privacy, Refund:** draft console me (Content → Landing and blog). Jab tak kisi field me `[to fill]` hai, server
+  publish nahi karta. Pehle vakeel padhe, phir publish, phir Learn settings → Features me us page ka switch.
 
 ## 2a. Content import (Learn ka course repo se staging par)
 
@@ -349,6 +371,16 @@ picture links (lesson me ab koi picture nahi) reproject hatata. Live rows sab `b
 Migrate kadam "canceling statement due to lock timeout" se ruke to poori file rollback hoti: thodi der baad deploy dobara.
 Rollback: `content_items.languages` trigger se hamesha sahi; par H3 ke baad API ko H2 se peeche le jaane par naye publish ke
 overlays purane reh jaate, re-project tak.
+
+**Migration 0107 (Learn speed, 23 Dec 2026):** `practice_problems` aur `prep_lessons` me STORED generated columns (kind,
+languages, titles, title ke words), isliye dono tables ek baar **rewrite** hote hain: itni der (staging ke aakaar par local
+0.9 s, wahan shayad 5-10 s) learners ke problem aur lesson reads rukte hain. `lock_timeout = 5s`, ek statement 60 s se
+zyada nahi: ruke to poori file rollback, thodi der baad deploy dobara. Naap: `scripts/learn-speed-bench.mjs` (sirf local
+Postgres). Rollback: purani API in columns ke saath bhi chalti hai (0100 ke do title index gaye, unhe koi query nahi leti thi).
+
+**Haath se SQL (0107 ke baad):** API published problems, lessons aur tracks apne paas rakhta hai aur `updated_at` dekh kar dobara
+padhta hai. Problems, lessons ya tracks ko SQL se badlein to usi waqt `updated_at = now()` bhi set karein; modules ya items badlein to
+unke track ki row par. Warna badlav dikhne me 10 minute tak lag sakte hain.
 
 **Purane rows ek baar (operator, VM par), deploy ke baad:**
 

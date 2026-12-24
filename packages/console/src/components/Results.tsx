@@ -278,25 +278,27 @@ function Distribution({ counts, cutoff }: { counts: readonly number[]; cutoff: n
         <strong>How the marks fell</strong> <span className="notice">graded candidates per 10% band</span>
       </figcaption>
       <div className="histogram-plot">
-        <ol style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(2.5rem, 1fr))` }}>
-          {shown.map((n, j) => {
-            const i = first + j;
-            return (
-              <li key={i} aria-label={`${i * 10}–${i * 10 + 10}%: ${n}`}>
-                <span className="count">{n === 0 ? "" : n}</span>
-                <span className={`column${n === 0 ? " none" : ""}`} style={{ height: `${(n / most) * 100}%` }} />
-                <span className="band">
-                  {i * 10}–{i * 10 + 10}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-        {at === null ? null : (
-          <div className="cutoff-line" style={{ left: `${at}%` }} aria-hidden="true">
-            <span>Qualifies at {cutoff}%</span>
-          </div>
-        )}
+        <div className="histogram-bands">
+          <ol style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(2.5rem, 1fr))` }}>
+            {shown.map((n, j) => {
+              const i = first + j;
+              return (
+                <li key={i} aria-label={`${i * 10}–${i * 10 + 10}%: ${n}`}>
+                  <span className="count">{n === 0 ? "" : n}</span>
+                  <span className={`column${n === 0 ? " none" : ""}`} style={{ height: `${(n / most) * 100}%` }} />
+                  <span className="band">
+                    {i * 10}–{i * 10 + 10}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+          {at === null ? null : (
+            <div className="cutoff-line" style={{ left: `${at}%` }} aria-hidden="true">
+              <span>Qualifies at {cutoff}%</span>
+            </div>
+          )}
+        </div>
       </div>
     </figure>
   );

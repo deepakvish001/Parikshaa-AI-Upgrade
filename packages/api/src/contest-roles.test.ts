@@ -37,6 +37,9 @@ describe("a contest's permissions", () => {
       content_editor: ["contest:read"],
       recruiter: [],
       hiring_manager: [],
+      finance: [],
+      moderator: [],
+      support: [],
     };
     for (const [role, permissions] of Object.entries(expected)) expect(contestOf(user(role as StaffRole)), role).toEqual(permissions);
   });

@@ -47,10 +47,17 @@ export default defineConfig(({ command }) => ({
           // dry run (src/learn/chunks.test.ts): in this group it would put about 7 KB on every page's first load.
           groups: [
             { name: "core", test: (id: string) => /packages[\\/]core[\\/]src[\\/]/.test(id) && !/[\\/]visual(?:s|-layout)?\.ts$/.test(id) },
-            // Learn's shared modules every screen reads (TP1 S0c): its data hooks, words, screens and launch settings in
+            // Learn's shared modules every screen reads (TP1 S0c): its data hooks, words, screens, icons and launch settings in
             // one chunk the shell loads with itself (`data-*.js`), so a new import between Learn's screens does not
             // reshuffle them into the shell's chunk or pieces of their own. Nothing here imports a screen.
-            { name: "data", test: (id: string) => /packages[\\/]web[\\/]src[\\/]learn[\\/](data\.tsx|text\.ts|screens\.ts|launch\.ts)$/.test(id), includeDependenciesRecursively: false },
+            // The side bar's Lucide icons no other page imports come with it, or they would be a file of their own.
+            {
+              name: "data",
+              test: (id: string) =>
+                /packages[\\/]web[\\/]src[\\/]learn[\\/](data\.tsx|context\.tsx|text\.ts|screens\.ts|launch\.ts|icons\.tsx|screen-on\.ts|ide-desk\.ts|sign-out\.tsx)$/.test(id) ||
+                /lucide-react[\\/].*[\\/]icons[\\/](brain|bug|calendar-check|calendar-range|cpu|database|folder-code|gift|graduation-cap|hammer|house|library|life-buoy|newspaper|route|square-terminal|user-cog|zap)\.m?js$/.test(id),
+              includeDependenciesRecursively: false,
+            },
           ],
         },
       },

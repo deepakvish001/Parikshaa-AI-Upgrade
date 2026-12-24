@@ -45,6 +45,7 @@ import { PrepService } from "./prep.js";
 import { LearnSettings } from "./learn-settings.js";
 import { LearnAnnouncements } from "./learn-announcements.js";
 import { LearnCatalog } from "./learn-catalog.js";
+import { createLearnLanes, type LearnLanes } from "./learn-lanes.js";
 import { LearnSearch } from "./learn-search.js";
 import { LearnHome } from "./learn-home.js";
 import { ContentManager } from "./content-manager.js";
@@ -182,6 +183,8 @@ export function assemble(o: AssembleOptions): {
   contentUploads: ContentUploads;
   /** A proctored contest's services: main.ts runs `contests.sweep` every 15 s (contest-wiring.ts). */
   contests: ContestServices;
+  /** TP2 to TP8's services, for the hourly sweep (learn-lanes.ts). */
+  learnLanes: LearnLanes;
 } {
   const keys = new DataKeys(o.dataKey);
   const proctorStore = new ProctorStore(o.sql, keys, { blobs: o.blobs ?? null });
@@ -442,6 +445,11 @@ export function assemble(o: AssembleOptions): {
     publicUrl: o.publicUrl,
     warn: (line) => app.log.warn(line),
   });
+  // TP2 to TP8's services (docs/learn/launch/tp-all/SEAM.md).
+  const learnLanes = createLearnLanes({
+    sql: o.sql, practice, prep: prepService, plus: prepPlus, community: prepCommunity, service, identity, contests,
+    settings: (orgId) => learnSettings.config(orgId), secret: o.secret, publicUrl: o.publicUrl, now: () => Date.now(), warn: (line) => app.log.warn(line),
+  });
   const app = buildServer({
     service,
     invitations,
@@ -498,6 +506,7 @@ export function assemble(o: AssembleOptions): {
     learnSearch: new LearnSearch({ store: new LearnSearchStore(o.sql) }),
     learnHome: new LearnHome({ store: new LearnCountsStore(o.sql), settings: (orgId) => learnSettings.config(orgId) }),
     contentManager: new ContentManager({ store: new ContentStore(o.sql) }),
+    learnLanes,
     // ---- TP1 L1 ----
     // ---- end L1 ----
     // ---- TP1 L4a ----
@@ -511,7 +520,7 @@ export function assemble(o: AssembleOptions): {
     // ---- TP1 L7 ----
     // ---- end L7 ----
     prepCampus,
-    prepPlus: { plus: prepPlus, tutor: new Sahayak({ client: o.client, ...(o.tutorModel === undefined ? {} : { model: o.tutorModel }), ...(o.tutorSoon === undefined ? {} : { soon: o.tutorSoon }), practice: practiceStore, prep: prepStore, plus: prepPlus, lessonOpen: async (site, learner, slug) => !(await prepService.lesson(site, slug, learner)).locked }) },
+    prepPlus: { plus: prepPlus, tutor: new Sahayak({ client: o.client, ...(o.tutorModel === undefined ? {} : { model: o.tutorModel }), ...(o.tutorSoon === undefined ? {} : { soon: o.tutorSoon }), practice: practiceStore, prep: prepStore, plus: prepPlus, lessonOpen: async (site, learner, slug) => !(await prepService.lesson(site, slug, learner)).locked, runningPaper: (site, learner) => learnLanes.aptitude.runningPaper(site, learner) }) },
     contests,
     ...o.server,
   });
@@ -551,5 +560,5 @@ export function assemble(o: AssembleOptions): {
     return deleted;
   };
 
-  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, contentUploads, contests };
+  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, contentUploads, contests, learnLanes };
 }

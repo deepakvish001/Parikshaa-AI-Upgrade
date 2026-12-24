@@ -6,7 +6,7 @@ import type { TrackView } from "../practice/client.ts";
 import { useCatalogIndex, useCourseRead } from "./catalog.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Before, C, CatalogCard, ChevronRight, CountsLine, followedCard, isDone, ItemRow, NextCard, SignedOutLine, type Read } from "./course-parts.tsx";
-import { courseOf, rememberCourse, rememberedCourse, type Chapter, type CourseDef, type CourseModule, type CourseNext, type CourseStage } from "./courses.ts";
+import { courseOf, isCodeProblem, rememberCourse, rememberedCourse, type Chapter, type CourseDef, type CourseModule, type CourseNext, type CourseStage } from "./courses.ts";
 import { isNotFound, Offline, useCounts, useLearnData, useOnline, useSite, useTrack, waitingForNetwork } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { COURSE_SCREEN, screenById, type Tri } from "./screens.ts";
@@ -65,7 +65,7 @@ function ChapterRow({ chapter, open: startOpen, at, track }: { readonly chapter:
   const { t } = useLearn();
   const id = useId();
   const [open, setOpen] = useState(startOpen);
-  const problemsDone = chapter.problems.filter(isDone).length;
+  const problems = chapter.problems.filter(isCodeProblem);
   const name = chapter.lesson?.title ?? chapter.problems[0]?.title ?? "";
   return (
     <li className={`lc-ch${chapter.total > 0 && chapter.done === chapter.total ? " lc-is-done" : ""}`}>
@@ -74,16 +74,21 @@ function ChapterRow({ chapter, open: startOpen, at, track }: { readonly chapter:
         {chapter.problems.length === 0 ? null : (
           <button type="button" className="ln-btn ln-btn-sm ln-btn-ghost lc-ch-btn" aria-expanded={open} aria-controls={`${id}-p`} onClick={() => setOpen((was) => !was)}>
             <ChevronRight aria-hidden="true" className="lc-chev" />
-            {t(C.problems)}{" "}
-            <span className="lc-num">
-              {problemsDone}/{chapter.problems.length}
-            </span>
+            {t(problems.length === 0 ? C.quizMany : C.problems)}
+            {problems.length === 0 ? null : (
+              <>
+                {" "}
+                <span className="lc-num">
+                  {problems.filter(isDone).length}/{problems.length}
+                </span>
+              </>
+            )}
             <span className="ln-sr">, {name}</span>
           </button>
         )}
       </div>
       {open && chapter.problems.length > 0 ? (
-        <ul className="lc-probs" id={`${id}-p`} aria-label={`${t(C.problems)}: ${name}`}>
+        <ul className="lc-probs" id={`${id}-p`} aria-label={`${t(problems.length === 0 ? C.quizMany : C.problems)}: ${name}`}>
           {chapter.problems.map((item) => (
             <li key={item.slug} className={`lc-row${isDone(item) ? " lc-is-done" : ""}`}>
               <ItemRow item={item} at={at} track={track} />
@@ -109,11 +114,15 @@ function ModuleBlock({ module, next, at, track }: { readonly module: CourseModul
           {module.title}
         </h3>
         {complete ? <span className="ln-badge ln-tone-tick">{t(C.done)}</span> : null}
-        <span className="lc-num ln-faint">
-          {module.done} / {module.total}
-        </span>
+        {module.total === 0 ? null : (
+          <span className="lc-num ln-faint">
+            {module.done} / {module.total}
+          </span>
+        )}
       </div>
-      <Meter className="lc-meter" label={fill(t(C.partProgress), { title: module.title, done: module.done, total: module.total })} value={module.done} max={Math.max(1, module.total)} size="thin" tone={complete ? "tick" : "pen"} />
+      {module.total === 0 ? null : (
+        <Meter className="lc-meter" label={fill(t(C.partProgress), { title: module.title, done: module.done, total: module.total })} value={module.done} max={module.total} size="thin" tone={complete ? "tick" : "pen"} />
+      )}
       <ol className="lc-chapters">
         {module.chapters.map((chapter, i) => (
           <ChapterRow key={chapter.lesson?.slug ?? `p${i}`} chapter={chapter} open={next?.chapter === chapter} at={at} track={track} />
@@ -139,7 +148,7 @@ function StageBlock({ stage, next, open: startOpen, at, track, lang }: { readonl
         {title}
       </span>{" "}
       {soon ? <span className="ln-badge">{t(C.soon)}</span> : complete ? <span className="ln-badge ln-tone-tick">{t(C.done)}</span> : null}
-      {soon ? null : (
+      {soon || stage.total === 0 ? null : (
         <>
           {" "}
           <span className="lc-num ln-faint">
@@ -161,8 +170,8 @@ function StageBlock({ stage, next, open: startOpen, at, track, lang }: { readonl
           </button>
         )}
       </h2>
-      {soon ? null : (
-        <Meter className="lc-meter lc-stage-meter" label={fill(t(C.partProgress), { title: `${stage.stage.id} ${title}`, done: stage.done, total: stage.total })} value={stage.done} max={Math.max(1, stage.total)} size="thin" tone={complete ? "tick" : "pen"} />
+      {soon || stage.total === 0 ? null : (
+        <Meter className="lc-meter lc-stage-meter" label={fill(t(C.partProgress), { title: `${stage.stage.id} ${title}`, done: stage.done, total: stage.total })} value={stage.done} max={stage.total} size="thin" tone={complete ? "tick" : "pen"} />
       )}
       {open && !soon ? (
         <div className="lc-stage-body" id={`${id}-b`}>
@@ -253,7 +262,14 @@ function CoursesPage({ courses }: { readonly courses: readonly CourseCard[] }) {
         <p className="ln-eyebrow">{t(CS.eyebrow)}</p>
         <h1 className="ln-page-h1">{t(CS.title)}</h1>
         <p className="lc-courses-sub">{t(CS.sub)}</p>
-        <CountsLine counts={counts.data} />
+        {/* The line's room is kept while its numbers are on their way, so the courses do not move when they come. */}
+        {counts.isPending && counts.fetchStatus === "fetching" ? (
+          <div className="lc-counts" aria-hidden="true">
+            &nbsp;
+          </div>
+        ) : (
+          <CountsLine counts={counts.data} />
+        )}
       </header>
       {signedIn ? null : <SignedOutLine next="courses" text={CS.signedOut} />}
       {live.length === 0 ? (
@@ -337,13 +353,14 @@ type PageRead = Exclude<Read, { state: "ready" }> | { readonly state: "none" } |
 
 /** A course's page read: its catalog page (stages, About), then its track with the learner's standing (null: no track yet). */
 function useCoursePage(id: string): PageRead {
-  const { course, detail } = useCourseRead(id);
-  const trackSlug = detail.data?.track ?? null;
-  const track = useTrack(trackSlug);
+  const { course, detail, catalog } = useCourseRead(id);
+  // The course's track, read beside its page when the catalog already says which it is; the page's word then holds.
+  const trackSlug = detail.data === undefined ? (catalog.index?.courses.find((c) => c.slug === id)?.track ?? null) : detail.data.track;
+  const track = useTrack(detail.isError ? null : trackSlug);
   const none = isNotFound(detail.error);
-  const missing = isNotFound(track.error);
+  const missing = detail.data !== undefined && isNotFound(track.error);
   const site = useSite(none || missing);
-  if (waitingForNetwork(detail) || waitingForNetwork(track)) return { state: "waiting" };
+  if (waitingForNetwork(detail) || (detail.data !== undefined && waitingForNetwork(track))) return { state: "waiting" };
   // No site at all: said here, not by `Failed`, whose own read of the site would put this back to loading.
   if ((none || missing) && isNotFound(site.error)) return { state: "gone" };
   if (none) return site.isPending ? { state: "loading" } : { state: "none" };

@@ -9,6 +9,8 @@ import type { PracticeIdentity } from "./practice-identity.js";
 import type { PrepService } from "./prep.js";
 import { reward } from "./prep-routes.js";
 import * as S from "./schemas.js";
+import { notModified, sendTagged } from "./tagged-reply.js";
+import { socialRefusals } from "./learn-social-error.js";
 import type { ExamService } from "./service.js";
 import { RateLimiter } from "./rate-limit.js";
 import { KEYS_UPLOAD_INSTEAD, refusalOf, type Actor, type LoginThrottle, type Permission } from "./staff-auth.js";
@@ -330,7 +332,7 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
     async (request, reply) => {
       await siteOf(request);
       if (!signups.take(request.ip).ok) return tooMany(reply);
-      const created = await practice.signUp(request.params.site, request.body);
+      const created = await practice.signUp(request.params.site, request.body, { method: "signup", userAgent: request.headers["user-agent"], address: request.ip });
       await identity?.sendVerification(created.learner);
       return reply.code(201).send(created);
     },
@@ -352,7 +354,7 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       await siteOf(request);
       const account = `practice:${request.params.site}:${request.body.email}`;
       if (throttle.blocked(request.ip, account)) return tooMany(reply);
-      const result = await practice.signIn(request.params.site, request.body.email, request.body.password);
+      const result = await practice.signIn(request.params.site, request.body.email, request.body.password, { method: "password", userAgent: request.headers["user-agent"], address: request.ip });
       if (result === null) {
         throttle.failed(request.ip, account);
         return reply.code(401).send({ error: "sign_in_failed", message: "That email and password do not match an account here" });
@@ -405,12 +407,12 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
         security: OPEN,
         params: siteParams,
         querystring: readingQuery,
-        response: { 200: z.object({ problems: z.array(problemListItem).readonly() }), ...refusals },
+        response: { 200: z.object({ problems: z.array(problemListItem).readonly() }), 304: notModified, ...refusals },
       },
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send({ problems: await practice.problems(site, await maybeLearner(site, request), { textLang: request.query.textLang }) });
+      return sendTagged(request, reply, { problems: await practice.problems(site, await maybeLearner(site, request), { textLang: request.query.textLang }) });
     },
   );
 
@@ -531,10 +533,13 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
 
   routes.get(
     "/practice/:site/problems/:problem/comments",
-    { schema: { tags: PRACTICE, summary: "A problem's discussion", security: OPEN, params: problemParams, response: { 200: z.object({ comments: z.array(comment).readonly() }), ...refusals } } },
+    { schema: { tags: PRACTICE, summary: "A problem's discussion, for the older pages", security: LEARNER, params: problemParams, response: { 200: z.object({ comments: z.array(comment).readonly() }), ...refusals } } },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send({ comments: await practice.comments(site, request.params.problem) });
+      const learner = await learnerOf(site, request, reply);
+      if (learner === null) return;
+      const comments = await socialRefusals(reply, () => practice.comments(site, learner, request.params.problem));
+      return comments === null ? undefined : reply.send({ comments });
     },
   );
 
@@ -554,8 +559,8 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       const site = await siteOf(request);
       const learner = await learnerOf(site, request, reply);
       if (learner === null) return;
-      await identity?.assertMayContribute(site, learner);
-      return reply.code(201).send(await practice.comment(site, learner, request.params.problem, request.body.body));
+      const comment = await socialRefusals(reply, () => practice.comment(site, learner, request.params.problem, request.body.body));
+      return comment === null ? undefined : reply.code(201).send(comment);
     },
   );
 
@@ -802,7 +807,7 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
     "/practice-admin/comments",
     { schema: { tags: ADMIN, summary: "Discussion across every problem, newest first, hidden ones included", security: STAFF, response: { 200: z.object({ comments: z.array(staffComment).readonly() }), ...refusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:read");
+      const actor = await staff(request, reply, "community:moderate");
       if (actor === null) return;
       return reply.send({ comments: await practice.staffComments(actor.orgId) });
     },
@@ -820,7 +825,7 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:write");
+      const actor = await staff(request, reply, "community:moderate");
       if (actor === null) return;
       if (actor.kind !== "user") return reply.code(403).send({ error: "forbidden", message: "Replies are written by people, not API keys" });
       const c = await practice.replyAsStaff(actor.orgId, { id: actor.id, name: actor.name }, request.body.problemSlug, request.body.body);
@@ -841,9 +846,13 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:write");
+      const actor = await staff(request, reply, "community:moderate");
       if (actor === null) return;
-      await practice.hideComment(actor.orgId, request.params.id, request.body.hidden);
+      const done = await socialRefusals(reply, async () => {
+        await practice.hideComment(actor.orgId, request.params.id, request.body.hidden, actor.kind === "user" ? actor.name : actor.id);
+        return true;
+      });
+      if (done === null) return;
       await service.recordAudit(actor, request.body.hidden ? "practice.comment_hidden" : "practice.comment_shown", request.params.id);
       return reply.send({ ok: true });
     },

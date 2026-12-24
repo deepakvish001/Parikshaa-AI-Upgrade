@@ -15,6 +15,7 @@ import type {
 } from "@parikshaa/core/browser";
 import { ApiError, type RunOutcome, type SubmitOutcome } from "../api.ts";
 import type { ContestCard } from "../contest/client.ts";
+import { dropEarly, takeEarly } from "../learn/early.ts";
 import { keepQueued, ownerOf, queuedAnswers, queuedOffline } from "./offline-queue.ts";
 
 /**
@@ -429,16 +430,24 @@ export class PracticeClient {
   }
 
   async #request<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const response = await fetch(`${this.#base}${path}`, {
-      ...init,
-      headers: {
-        ...(this.#token === null ? {} : { authorization: `Bearer ${this.#token}` }),
-        ...(init.body === undefined ? {} : { "content-type": "application/json" }),
-      },
-    });
+    const url = `${this.#base}${path}`;
+    // Learn asks for a page's first reads before its code is here (learn/early.ts): this is that answer, if it is one.
+    // A write drops the others: they were given before it.
+    if (init.method !== undefined) dropEarly();
+    const early = init.method === undefined && init.signal === undefined ? takeEarly(url, this.#token) : undefined;
+    const headers = {
+      ...(this.#token === null ? {} : { authorization: `Bearer ${this.#token}` }),
+      ...(init.body === undefined ? {} : { "content-type": "application/json" }),
+    };
+    const response = await (early ?? fetch(url, { ...init, headers }));
     const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
     if (!response.ok) throw new ApiError(response.status, typeof body["error"] === "string" ? body["error"] : "request_failed", body);
     return body as T;
+  }
+
+  /** Any route of this site, for the lazy modules with calls of their own (web `learn/api-*.ts`), as `#request` makes it. */
+  request<T>(path: string, init: RequestInit = {}): Promise<T> {
+    return this.#request<T>(path, init);
   }
 
   #post<T>(path: string, body?: object): Promise<T> {
@@ -693,13 +702,13 @@ export class PracticeClient {
     return this.#request(`/catalog/sheets/${encodeURIComponent(slug)}${query({ textLang: options.textLang, lang: options.lang })}`);
   }
 
-  /** Learn's search, grouped by type; `types` none for all. Open. */
-  search(q: string, types: readonly SearchType[] = [], limit?: number, options: ReadingOptions = {}): Promise<SearchResults> {
+  /** Learn's search, grouped by type; `types` none for all. `signal` gives the request up (the words changed). Open. */
+  search(q: string, types: readonly SearchType[] = [], limit?: number, options: ReadingOptions & { readonly signal?: AbortSignal } = {}): Promise<SearchResults> {
     const query = new URLSearchParams({ q });
     if (types.length > 0) query.set("types", types.join(","));
     if (limit !== undefined) query.set("limit", String(limit));
     if (options.textLang !== undefined) query.set("textLang", options.textLang);
-    return this.#request(`/search?${query.toString()}`);
+    return this.#request(`/search?${query.toString()}`, options.signal === undefined ? {} : { signal: options.signal });
   }
 
   /** Learn's public counts, each null below the site's floor. Open. */
@@ -1031,8 +1040,8 @@ export class PracticeClient {
     await this.#request(`/experiences/${encodeURIComponent(id)}/vote`, { method: on ? "PUT" : "DELETE" });
   }
 
-  coinStore(): Promise<CoinStore> {
-    return this.#request("/store");
+  coinStore(options: ReadingOptions = {}): Promise<CoinStore> {
+    return this.#request(`/store${query({ textLang: options.textLang })}`);
   }
 
   redeem(itemId: string, address: string): Promise<{ readonly order: StoreOrder; readonly balance: number }> {
@@ -1087,13 +1096,24 @@ export interface Reward {
   readonly reasons: readonly string[];
 }
 
+/** Done of total as it is shown to a learner: lessons and code problems (a quiz is not counted). */
+export interface ItemProgress {
+  readonly done: number;
+  readonly total: number;
+}
+
+/** A track's, a module's or a sheet's progress; an older server's answer counted every item. */
+export const progressOf = (of: { readonly items: number; readonly done: number; readonly progress?: ItemProgress }): ItemProgress => of.progress ?? { done: of.done, total: of.items };
+
 export interface TrackSummary {
   readonly slug: string;
   readonly title: string;
   readonly description: string;
   readonly modules: number;
+  /** Every item, quizzes too; `progress` is what counts. */
   readonly items: number;
   readonly done: number;
+  readonly progress?: ItemProgress;
   /** Asked with a reading language only: the one the track's title and description were served in. */
   readonly textLanguage?: TextLanguage;
   /** Asked with a reading language only: the reading languages the track has. */
@@ -1123,7 +1143,8 @@ export interface TrackView {
   readonly description: string;
   readonly items: number;
   readonly done: number;
-  readonly modules: readonly { readonly title: string; readonly done: number; readonly items: readonly TrackItem[] }[];
+  readonly progress?: ItemProgress;
+  readonly modules: readonly { readonly title: string; readonly done: number; readonly progress?: ItemProgress; readonly items: readonly TrackItem[] }[];
   /** Asked with a reading language only: the one the track's title and description were served in (module and item titles each in it where they have one). */
   readonly textLanguage?: TextLanguage;
   /** Asked with a reading language only: the reading languages the track has. */
@@ -1250,6 +1271,8 @@ export interface PlanTask {
   readonly day: string;
   readonly sprint: number;
   readonly kind: "learn" | "practice" | "revise" | "custom";
+  /** A question with one answer: a quiz, not a problem. */
+  readonly quiz?: boolean;
   readonly title: string;
   readonly estMinutes: number;
   readonly done: boolean;
@@ -1317,11 +1340,14 @@ export interface Home {
     readonly title: string;
     readonly items: number;
     readonly done: number;
+    readonly progress?: ItemProgress;
     readonly next: { readonly kind: "problem" | "lesson"; readonly slug: string; readonly title: string } | null;
   } | null;
   readonly solved: number;
   /** Today was taken off. */
   readonly frozenToday: boolean;
+  /** Today counts already, or is a day off, so none can be taken; absent from an older server. */
+  readonly todayKept?: boolean;
   /** Days off left this month. */
   readonly freezesLeft: number;
 }
@@ -1646,6 +1672,8 @@ export interface StoreOrder {
 export interface CoinStore {
   readonly balance: number;
   readonly opensAt: string | null;
+  /** The reading languages some item has; absent from an older server. */
+  readonly textLanguages?: readonly TextLanguage[];
   readonly items: readonly {
     readonly id: string;
     readonly title: string;
@@ -1683,7 +1711,7 @@ export interface PublicProfile {
   readonly joinedAt: string;
   readonly title: string;
   readonly rating: number | null;
-  readonly contests: readonly { readonly contest: string; readonly slug: string; readonly rank: number; readonly field: number; readonly before: number; readonly after: number; readonly at: string }[];
+  readonly contests: readonly { readonly contest: string; readonly kind?: "practice" | "proctored"; readonly slug: string; readonly rank: number; readonly field: number; readonly before: number; readonly after: number; readonly at: string }[];
   readonly solved: { readonly easy: number; readonly medium: number; readonly hard: number };
   readonly streak: { readonly current: number; readonly longest: number };
   readonly achievements: readonly string[];
@@ -1696,7 +1724,7 @@ export interface RatingView {
     readonly rating: number | null;
     readonly title: string;
     readonly contests: number;
-    readonly history: readonly { readonly contest: string; readonly slug: string; readonly rank: number; readonly field: number; readonly before: number; readonly after: number; readonly at: string }[];
+    readonly history: readonly { readonly contest: string; readonly kind?: "practice" | "proctored"; readonly slug: string; readonly rank: number; readonly field: number; readonly before: number; readonly after: number; readonly at: string }[];
     readonly achievements: readonly Achievement[];
   } | null;
 }

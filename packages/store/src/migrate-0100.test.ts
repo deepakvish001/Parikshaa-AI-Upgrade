@@ -56,8 +56,14 @@ describe("migration 0100: problem extras", () => {
     const found = await rows<{ id: string }>(`SELECT id FROM practice_problems
       WHERE to_tsvector('simple'::regconfig, title || ' ' || coalesce(translations -> 'hi-Latn' ->> 'title', '')) @@ websearch_to_tsquery('simple', 'jod') ORDER BY id`);
     expect(found).toEqual([{ id: "p-1" }]);
-    const indexes = await rows<{ indexname: string }>(`SELECT indexname FROM pg_indexes WHERE indexname IN ('practice_problems_search_idx', 'prep_lessons_search_idx') ORDER BY 1`);
+    // The indexes are on a database at this migration; 0107 (migrate-0107.test.ts) keeps the words in a column instead and drops them.
+    const at = new PGlite();
+    const dir = await mkdtemp(join(tmpdir(), "parikshaa-0100-"));
+    for (const f of (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith(".sql") && f < "0101")) await copyFile(join(MIGRATIONS_DIR, f), join(dir, f));
+    await migrate(pgliteExecutor(at), dir);
+    const indexes = (await at.query<{ indexname: string }>(`SELECT indexname FROM pg_indexes WHERE indexname IN ('practice_problems_search_idx', 'prep_lessons_search_idx') ORDER BY 1`)).rows;
     expect(indexes.map((i) => i.indexname)).toEqual(["practice_problems_search_idx", "prep_lessons_search_idx"]);
+    await at.close();
   });
 
   it("gives a company a region, global unless it is India", async () => {

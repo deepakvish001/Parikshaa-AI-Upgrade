@@ -39,3 +39,22 @@ export * from "./learn-search.js";
 export * from "./learn-announcement.js";
 export * from "./visual.js";
 export * from "./visual-layout.js";
+// ---- Lane A ----
+export * from "./learn-badges.js";
+export * from "./learn-badges-defaults.js";
+// ---- Lane B ----
+export * from "./learn-social.js";
+// ---- Lane C ----
+export * from "./learn-planner.js";
+// ---- Lane D ----
+export * from "./learn-space.js";
+// ---- Lane E ----
+export * from "./learn-account.js";
+// ---- Lane F ----
+export * from "./learn-contests.js";
+// ---- Lane G ----
+export * from "./learn-practice-tools.js";
+// ---- Lane H ----
+export * from "./learn-public.js";
+// ---- end lanes ----
+export * from "./learn-revision.js";

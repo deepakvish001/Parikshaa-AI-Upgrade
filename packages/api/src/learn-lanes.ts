@@ -1,0 +1,105 @@
+import type { LaneBase, LaneRouteDeps, LaneRoutes, LaneService, LearnerStep } from "./learn-lane-base.js";
+import { LearnAccount } from "./learn-account.js";
+import { registerLearnAccountRoutes } from "./learn-account-routes.js";
+import { LearnAptitude } from "./learn-aptitude.js";
+import { registerLearnAptitudeRoutes } from "./learn-aptitude-routes.js";
+import { LearnBadges } from "./learn-badges.js";
+import { registerLearnBadgesRoutes } from "./learn-badges-routes.js";
+import { LearnContests } from "./learn-contests.js";
+import { registerLearnContestsRoutes } from "./learn-contests-routes.js";
+import { LearnHelp } from "./learn-help.js";
+import { registerLearnHelpRoutes } from "./learn-help-routes.js";
+import { LearnIde } from "./learn-ide.js";
+import { registerLearnIdeRoutes } from "./learn-ide-routes.js";
+import { LearnPlanner } from "./learn-planner.js";
+import { registerLearnPlannerRoutes } from "./learn-planner-routes.js";
+import { LearnPublic } from "./learn-public.js";
+import { registerLearnPublicRoutes } from "./learn-public-routes.js";
+import { LearnSocial } from "./learn-social.js";
+import { registerLearnSocialRoutes } from "./learn-social-routes.js";
+import { LearnSpace } from "./learn-space.js";
+import { registerLearnSpaceRoutes } from "./learn-space-routes.js";
+
+/**
+ * TP2 to TP8's services and routes, wired once for the server, the tests' harness and the OpenAPI document
+ * (docs/learn/launch/tp-all/SEAM.md). A lane that needs something more in `LaneBase` asks the coordinator.
+ */
+export interface LearnLanes {
+  readonly base: LaneBase;
+  readonly badges: LearnBadges;
+  readonly social: LearnSocial;
+  readonly planner: LearnPlanner;
+  readonly space: LearnSpace;
+  readonly account: LearnAccount;
+  readonly help: LearnHelp;
+  readonly contests: LearnContests;
+  readonly aptitude: LearnAptitude;
+  readonly ide: LearnIde;
+  readonly public: LearnPublic;
+  /** Every lane that keeps itself tidy, one after the other; one that fails does not stop the rest. */
+  readonly sweep: () => Promise<void>;
+}
+
+const typeOf = (error: unknown) => (error instanceof Error ? error.name : typeof error);
+
+export function createLearnLanes(base: LaneBase): LearnLanes {
+  const badges = new LearnBadges(base);
+  const social = new LearnSocial(base);
+  const planner = new LearnPlanner(base);
+  const space = new LearnSpace(base, badges);
+  const account = new LearnAccount(base);
+  const help = new LearnHelp(base);
+  const contests = new LearnContests(base);
+  const aptitude = new LearnAptitude(base);
+  const ide = new LearnIde(base);
+  const pages = new LearnPublic(base);
+  const services: readonly LaneService[] = [badges, social, planner, space, account, help, contests, aptitude, ide, pages];
+  // What a learner finishes, told to each lane that listens. Never fails the step itself: the learner's answer is stored.
+  base.prep.useSteps(async (step: LearnerStep) => {
+    for (const service of services) {
+      try {
+        await service.onStep?.(step);
+      } catch (error) {
+        base.warn(`Learn ${service.name}: a learner's step was not counted (${typeOf(error)})`);
+      }
+    }
+  });
+  // Lane C: a plan of the planner's, changed from the older plan page while the planner is off.
+  base.prep.useSprintPlans((site, learner, change) => planner.adjust(site, learner, change, false, true));
+  return {
+    base,
+    badges,
+    social,
+    planner,
+    space,
+    account,
+    help,
+    contests,
+    aptitude,
+    ide,
+    public: pages,
+    sweep: async () => {
+      for (const service of services) {
+        try {
+          await service.sweep?.();
+        } catch (error) {
+          base.warn(`Learn ${service.name}: the hourly sweep failed (${typeOf(error)})`);
+        }
+      }
+    },
+  };
+}
+
+export function registerLearnLaneRoutes(routes: LaneRoutes, lanes: LearnLanes, deps: Omit<LaneRouteDeps, "base">): void {
+  const all: LaneRouteDeps = { ...deps, base: lanes.base };
+  registerLearnBadgesRoutes(routes, all, lanes.badges);
+  registerLearnSocialRoutes(routes, all, lanes.social);
+  registerLearnPlannerRoutes(routes, all, lanes.planner);
+  registerLearnSpaceRoutes(routes, all, lanes.space);
+  registerLearnAccountRoutes(routes, all, lanes.account);
+  registerLearnHelpRoutes(routes, all, lanes.help);
+  registerLearnContestsRoutes(routes, all, lanes.contests);
+  registerLearnAptitudeRoutes(routes, all, lanes.aptitude);
+  registerLearnIdeRoutes(routes, all, lanes.ide);
+  registerLearnPublicRoutes(routes, all, lanes.public);
+}

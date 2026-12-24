@@ -96,6 +96,21 @@ describe("Today, signed in", () => {
     expect(api.calls.find((c) => c.path === "/practice/demo/home")?.auth).toBe("Bearer pl_good");
   });
 
+  it("calls a question with one answer a quiz, never a problem", async () => {
+    const read = api.routes["GET /practice/demo/home"]!;
+    api.routes["GET /practice/demo/home"] = async (url) => {
+      const { body } = (await read(url)) as { body: { plan: { today: { link: { slug: string } | null }[] } } };
+      return { body: { ...body, plan: { ...body.plan, today: body.plan.today.map((t) => (t.link?.slug === "pair-sum" ? { ...t, quiz: true, difficulty: null } : t)) } } };
+    };
+    renderLearn();
+    const now = await day();
+    expect(within(now).getByText("Quiz")).toBeInTheDocument();
+    expect(within(now).queryByText(/^Problem/)).toBeNull();
+    // One answer, no tests: the wrong try says only that.
+    expect(await within(now).findByText("Wrong answer")).toBeInTheDocument();
+    expect(within(now).queryByText(/tests/)).toBeNull();
+  });
+
   it("puts the first open task in front, with its wrong answer from the judge and the way to resume or ask why", async () => {
     renderLearn();
     const now = await day();
@@ -155,7 +170,7 @@ describe("Today, signed in", () => {
     expect(within(ahead).getByText(/3 of 12 tasks done/)).toBeInTheDocument();
     expect(await within(ahead).findByText("Weekly Round 13")).toBeInTheDocument();
     // A practice contest's page is the practice site's: the contests screen lists the proctored ones.
-    expect(within(ahead).getByRole("link", { name: "Open: Weekly Round 13" })).toHaveAttribute("href", "/practice/demo/contests/weekly-13?learn_v2=0");
+    expect(within(ahead).getByRole("link", { name: "Open: Weekly Round 13" })).toHaveAttribute("href", "/practice/demo/contests/weekly-13");
     expect(within(ahead).queryByText("Weekly Round 14")).not.toBeInTheDocument();
     expect(within(ahead).queryByText("Weekly Round 12")).not.toBeInTheDocument();
     // What has no backend yet is not shown as if it were real (Kadam 3).

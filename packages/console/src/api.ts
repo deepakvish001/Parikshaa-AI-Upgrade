@@ -68,9 +68,13 @@ export type StaffRole =
   | "hiring_manager"
   // Learn content (F4 §3.8): writes drafts; reviews and publishes them.
   | "content_editor"
-  | "content_reviewer";
-/** A key is never an owner, a job's hiring manager or a content reviewer: those are people. */
-export type ApiKeyRole = Exclude<StaffRole, "owner" | "hiring_manager" | "content_reviewer">;
+  | "content_reviewer"
+  // Learn's service desk (docs/learn/ADMIN-PANEL.md §1).
+  | "finance"
+  | "moderator"
+  | "support";
+/** A key is never an owner, a job's hiring manager, a content reviewer or Learn's service desk: those are people. */
+export type ApiKeyRole = Exclude<StaffRole, "owner" | "hiring_manager" | "content_reviewer" | "finance" | "moderator" | "support">;
 
 export interface StaffUser {
   readonly id: string;
@@ -1775,32 +1779,18 @@ export class ConsoleClient {
     return (await this.#request<{ items: StoreItem[] }>("/practice-admin/store/items")).items;
   }
 
-  saveStoreItem(id: string | null, draft: Omit<StoreItem, "id">): Promise<StoreItem> {
+  /** With the `version` it was opened at, a save over someone else's is refused. */
+  saveStoreItem(id: string | null, draft: StoreItemDraft): Promise<StoreItem> {
     return this.#request(id === null ? "/practice-admin/store/items" : `/practice-admin/store/items/${encodeURIComponent(id)}`, { method: id === null ? "POST" : "PUT", body: JSON.stringify(draft) });
   }
 
-  async storeOrders(): Promise<readonly StoreOrder[]> {
-    return (await this.#request<{ orders: StoreOrder[] }>("/practice-admin/store/orders")).orders;
-  }
-
-  async closeStoreOrder(id: string, status: "fulfilled" | "cancelled", note: string): Promise<void> {
-    await this.#request(`/practice-admin/store/orders/${encodeURIComponent(id)}/close`, { method: "POST", body: JSON.stringify({ status, note }) });
+  /** What coins buy, in the order learners see it. */
+  async orderStoreItems(ids: readonly string[]): Promise<void> {
+    await this.#request("/practice-admin/store/item-order", { method: "PUT", body: JSON.stringify({ ids }) });
   }
 
   async practiceLearners(): Promise<readonly PracticeLearner[]> {
     return (await this.#request<{ learners: PracticeLearner[] }>("/practice-admin/learners")).learners;
-  }
-
-  async practiceComments(): Promise<readonly PracticeComment[]> {
-    return (await this.#request<{ comments: PracticeComment[] }>("/practice-admin/comments")).comments;
-  }
-
-  async replyInPractice(problemSlug: string, body: string): Promise<void> {
-    await this.#request("/practice-admin/comments", { method: "POST", body: JSON.stringify({ problemSlug, body }) });
-  }
-
-  async hideComment(id: string, hidden: boolean): Promise<void> {
-    await this.#request(`/practice-admin/comments/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify({ hidden }) });
   }
 
   // --- scheduling and inviting -------------------------------------------------
@@ -2687,18 +2677,6 @@ export interface PracticeLearner {
   readonly lastActiveAt: string | null;
 }
 
-export interface PracticeComment {
-  readonly id: string;
-  readonly problemId: string;
-  readonly problemTitle: string;
-  readonly problemSlug: string;
-  readonly authorName: string;
-  readonly fromStaff: boolean;
-  readonly body: string;
-  readonly createdAt: string;
-  readonly hidden: boolean;
-}
-
 export interface PracticeSignIn {
   readonly requireVerified: boolean;
   readonly google: { readonly enabled: boolean; readonly clientId: string | null; readonly secretSet: boolean };
@@ -3026,22 +3004,11 @@ export interface StoreItem {
   readonly stock: number | null;
   readonly perLearner: number;
   readonly active: boolean;
+  /** Its words in Hinglish; `line` is the description. */
+  readonly translations: { readonly "hi-Latn"?: { readonly title: string; readonly line: string } | undefined };
+  readonly version: number;
 }
-
-export interface StoreOrder {
-  readonly id: string;
-  readonly itemId: string;
-  readonly title: string;
-  readonly priceCoins: number;
-  readonly address: string;
-  readonly status: "placed" | "fulfilled" | "cancelled";
-  readonly note: string;
-  readonly createdAt: string;
-  readonly closedAt: string | null;
-  readonly learnerId: string;
-  readonly learnerName: string;
-  readonly learnerEmail: string;
-}
+export type StoreItemDraft = Omit<StoreItem, "id" | "version"> & { readonly version?: number };
 
 // --- campus licences (Prep blueprint F16) ------------------------------------------------
 
