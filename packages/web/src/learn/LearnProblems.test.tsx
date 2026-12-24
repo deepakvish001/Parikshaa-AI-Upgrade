@@ -67,7 +67,7 @@ afterEach(() => {
 });
 
 describe("the problems bank", () => {
-  it("counts a sheet as its own page does, leaving quizzes out; a sheet of quizzes says how many", async () => {
+  it("counts a sheet as its own page does, leaving quizzes out; a sheet of quizzes has no 0 / 0", async () => {
     api.routes["GET /practice/demo/tracks"] = () => ({
       body: {
         tracks: [
@@ -82,7 +82,7 @@ describe("the problems bank", () => {
     expect(sheet).toHaveTextContent("1 / 2");
     expect(within(sheet).getByRole("progressbar")).toHaveAccessibleName("DSA for placements: 1 of 2 done");
     const quizzes = screen.getByText("CS quizzes").closest("a")!;
-    expect(quizzes).toHaveTextContent("Quizzes: 4");
+    expect(quizzes).toHaveTextContent(/^CS quizzes$/);
     expect(within(quizzes).queryByRole("progressbar")).toBeNull();
   });
 

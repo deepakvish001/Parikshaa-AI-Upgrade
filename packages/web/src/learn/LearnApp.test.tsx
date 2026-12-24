@@ -402,7 +402,8 @@ describe("Learn v2's shell", () => {
     expect(list.contains(document.activeElement)).toBe(false);
     sizes[0]!.mockReturnValue(400);
     fireEvent.scroll(list);
-    expect(list).not.toHaveAttribute("data-more");
+    expect(list).toHaveAttribute("data-more", "");
+    expect(list.style.maskImage).toBe("");
     for (const spy of [rects, ...sizes]) spy.mockRestore();
   });
 

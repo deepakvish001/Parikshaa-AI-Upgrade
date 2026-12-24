@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Ellipsis, House, LayoutGrid, Library, LogOut, MailWarning, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Sun, Undo2, UserRound, X } from "lucide-react";
-import { moreEdges } from "@parikshaa/brand/edges";
+import { EDGE_FADE, moreEdges } from "@parikshaa/brand/edges";
 import { LogoMark } from "@parikshaa/brand/react";
 import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
@@ -484,9 +484,6 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
 
 /* ---------------- side bar ---------------- */
 
-/** How deep the list's edge fades (learn.css `--ln-more-*`). */
-const SIDE_FADE = 40;
-
 const FOLD_KEY = "parikshaa.learn.folded";
 
 /** The side bar's groups this device keeps folded away (`folds`, screens.ts), and the switch of one. */
@@ -544,8 +541,8 @@ function SideNav({
     const item = box?.querySelector('[aria-current="page"]');
     if (box === null || !item) return;
     const [all, one] = [box.getBoundingClientRect(), item.getBoundingClientRect()];
-    if (one.top < all.top + SIDE_FADE) box.scrollTop -= all.top + SIDE_FADE - one.top;
-    else if (one.bottom > all.bottom - SIDE_FADE) box.scrollTop += one.bottom - all.bottom + SIDE_FADE;
+    if (one.top < all.top + EDGE_FADE) box.scrollTop -= all.top + EDGE_FADE - one.top;
+    else if (one.bottom > all.bottom - EDGE_FADE) box.scrollTop += one.bottom - all.bottom + EDGE_FADE;
   }, [route, nav, mini]);
   // In the narrow side bar each name is hidden from the eye, not from a screen reader, and shown as a tooltip.
   const name = (text: string) => <span className={mini ? "ln-sr" : "ln-grow"}>{text}</span>;
