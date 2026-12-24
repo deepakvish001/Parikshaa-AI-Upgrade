@@ -441,9 +441,6 @@ describe("ratings", () => {
     await ok("PUT", asha, `${S}/profile`, { username: "asha", public: true }, 200);
     clock += 6_000;
     expect((await board())[0]).toMatchObject({ name: "asha", title: titleOfAsha, username: "asha" });
-    // Not on what they write in a discussion: nobody asked them there.
-    expect(await ok("POST", asha, `${S}/problems/${problems[0]!.slug}/comments`, { body: "Merge sort keeps ties in order." })).toMatchObject({ authorName: "Learner", title: null, username: null });
-    expect((await ok("GET", null, `${S}/problems/${problems[0]!.slug}/comments`)).comments[0]).toMatchObject({ authorName: "Learner", title: null, username: null });
   });
 
   it("moves ratings by rank against expectation, summing to about nothing", () => {

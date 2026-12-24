@@ -757,8 +757,8 @@ export class PracticeStore {
       await tx.query(`DELETE FROM prep_push_subscriptions WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       // Which of Learn's announcements they closed (0098).
       await tx.query(`DELETE FROM learn_announcement_dismissals WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
-      // What they liked and disliked (0100).
-      await tx.query(`DELETE FROM learn_reactions WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
+      // What they liked and disliked (0100); their likes of posts go with learn-social-store.ts, which counts them too.
+      await tx.query(`DELETE FROM learn_reactions WHERE org_id = $1 AND learner_id = $2 AND kind <> 'comment'`, [orgId, learnerId]);
       await tx.query(`DELETE FROM prep_profiles WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       // Their study itself goes too (plan row 47; migration 0054): plan, cards,
       // lists, focus, coins, credits, ratings, shares, stories and reports.
@@ -766,8 +766,6 @@ export class PracticeStore {
       await tx.query(`DELETE FROM prep_experience_votes WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       await tx.query(`DELETE FROM prep_targets WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       await tx.query(`UPDATE prep_store_orders SET address = '' WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
-      // Their comments stay for others to read; each holds the name it was posted under, so that goes.
-      await tx.query(`UPDATE practice_comments SET author_name = 'Deleted account' WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       await tx.query(`UPDATE prep_experiences SET author_name = 'Anonymous' WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       // What TP2 to TP8's tables keep of them, each by its own store (learner-data.ts).
       for (const part of learnerDataParts()) await part.erase(tx, orgId, learnerId);

@@ -101,7 +101,7 @@ describe("learners", () => {
     expect(await store.leaderboard(A)).toEqual([]);
   });
 
-  it("takes a deleted account's name off its comments, and off no one else's", async () => {
+  it("takes a deleted account's name and words off its comments, and off no one else's", async () => {
     const asha = await learner();
     const ravi = await learner(A, "ravi@example.com", "Ravi");
     const problem = await store.addProblem(A, draft("stable-sort"));
@@ -109,9 +109,10 @@ describe("learners", () => {
       await store.addComment(practiceLearner(A, who.id), { problemId: problem.id, authorName, body: `From ${authorName}` });
     }
     await store.eraseLearner(A, asha.id);
-    const seen = (await store.comments(practiceLearner(A, null), problem.id)).map((c) => [c.authorName, c.body]);
-    expect(seen).toEqual(expect.arrayContaining([["Deleted account", "From Asha"], ["Ravi", "From Ravi"]]));
-    expect(seen).toHaveLength(2);
+    const seen = async (who: Parameters<typeof store.comments>[0]) => (await store.comments(who, problem.id)).map((c) => [c.authorName, c.body]).sort();
+    // Lane B's part does it (learn-social-store.ts): the row stays for the replies under it, and no learner sees it.
+    expect(await seen(practiceLearner(A, null))).toEqual([["Ravi", "From Ravi"]]);
+    expect(await seen(practiceStaff(A))).toEqual([["Learner", "Deleted"], ["Ravi", "From Ravi"]]);
   });
 
   it("lets the app wipe the study only of an account already erased", async () => {

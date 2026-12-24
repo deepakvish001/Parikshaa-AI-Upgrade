@@ -98,7 +98,12 @@ export class LearnAdminApi {
     return this.#client.request(`/practice-admin/content/items/${namespace}/${encodeURIComponent(slug)}/draft`, { method: "PUT", body: JSON.stringify({ item, expect }) });
   }
 
-  /** A problem's listed peer solutions, hidden ones too (`content:review`). */
+  /** The problems that have listed solutions, the last listed first: a moderator reads no problem bank. */
+  async peerSolutionProblems(): Promise<readonly PeerSolutionProblem[]> {
+    return (await this.#client.request<{ problems: PeerSolutionProblem[] }>("/practice-admin/solutions/problems")).problems;
+  }
+
+  /** A problem's listed peer solutions, hidden ones too (`content:review`, or a Moderator's `community:moderate`). */
   async peerSolutions(problemId: string): Promise<readonly StaffPeerSolution[]> {
     return (await this.#client.request<{ solutions: StaffPeerSolution[] }>(`/practice-admin/solutions?problem=${encodeURIComponent(problemId)}`)).solutions;
   }
@@ -207,6 +212,13 @@ export interface ContentDraftSaved {
   readonly slug: string;
   readonly version: number;
   readonly hash: string;
+}
+
+export interface PeerSolutionProblem {
+  readonly id: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly listed: number;
 }
 
 export interface StaffPeerSolution {

@@ -208,6 +208,8 @@ export const LW = {
 } as const satisfies Record<string, Tri>;
 
 type Pane = "stmt" | "code" | "ai";
+/** `?tab=discussion`: the address of a post (discussion.tsx) opens the problem's pane on that tab. */
+const toDiscussion = () => new URLSearchParams(window.location.search).get("tab") === "discussion";
 type Side = "statement" | "editorial" | "solutions" | ProblemTab["id"] | "submissions" | "note";
 
 const Play = icon("play", <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />);
@@ -399,8 +401,8 @@ function Loaded({
 }) {
   const { t, site } = useLearn();
   const panes = usePanes<"stmt" | "code">({ stmt: true, code: true });
-  const [phoneTab, setPhoneTab] = useState<Pane>("code");
-  const [side, setSide] = useState<Side>("statement");
+  const [phoneTab, setPhoneTab] = useState<Pane>(() => (toDiscussion() ? "stmt" : "code"));
+  const [side, setSide] = useState<Side>(() => (toDiscussion() ? "discussion" : "statement"));
   // The draft on this device: code tabs, each its own (editor-tools.tsx); one tab is the draft as it always was.
   const tabs = useCodeTabs(site, problem.slug);
   const value = tabs.value;
@@ -553,8 +555,9 @@ function ProblemPane({
   // code (the API shares and lists code only; a choice problem has nothing to share).
   const { config } = useLearnConfig();
   const peers = config.peerSolutions === "on" && problem.question.kind === "code";
-  // The lanes' tabs (lane-slots.tsx), each while its switch is on.
-  const lanes = useProblemTabs();
+  // The lanes' tabs (lane-slots.tsx), each while its switch is on, and only for code: a choice problem is a quiz.
+  const laneTabs = useProblemTabs();
+  const lanes = problem.question.kind === "code" ? laneTabs : [];
   const lane = lanes.find((tab) => tab.id === side);
   const tabs: readonly [Side, Tri, ReactNode][] = [
     ["statement", LW.tabStatement, <FileText key="i" />],
@@ -568,6 +571,13 @@ function ProblemPane({
   useEffect(() => {
     if (!peers && side === "solutions") setSide("statement");
   }, [peers, side, setSide]);
+  // An address may name a tab that is off, or that this problem has not.
+  const missing = side === "discussion" && lane === undefined;
+  useEffect(() => {
+    if (missing) setSide("statement");
+    // The strip scrolls sideways in a narrow pane: the chosen tab is brought into view.
+    else document.getElementById(`${id}-tab-${side}`)?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [missing, side, setSide, id]);
   const count = submissions.data?.length ?? 0;
   const onKey = (event: KeyboardEvent, index: number) => {
     const to = event.key === "ArrowRight" ? (index + 1) % tabs.length : event.key === "ArrowLeft" ? (index - 1 + tabs.length) % tabs.length : null;

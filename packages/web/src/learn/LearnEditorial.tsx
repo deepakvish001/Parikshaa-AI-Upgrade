@@ -6,7 +6,7 @@ import { ApiError } from "../api.ts";
 import type { Difficulty, Problem, TrackItem } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { forLanguage, type CodeLang } from "./code-language.ts";
-import { Failed, Loading, Offline, SoonTag, useProblem, useTrack, waitingForNetwork } from "./data.tsx";
+import { Failed, Loading, Offline, SoonTag, useProblem, useSettings, useTrack, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, BookOpen, CodeXml, icon, Lightbulb, ListChecks, Lock, Sparkles } from "./icons.tsx";
 import { goTo, scan, Toc, TOC, type TocEntry } from "./toc.tsx";
 import { codeLangOf, trackOf, useCourseDef } from "./catalog.ts";
@@ -288,6 +288,7 @@ export function EditorialPage({ slug }: { readonly slug: string }) {
 
 function Loaded({ problem, refetch }: { readonly problem: Problem; readonly refetch: () => unknown }) {
   const { t, site, openSahayak, setHere } = useLearn();
+  const discussed = useSettings().features.discussion;
   const { lang, query } = useCourse();
   // The player's code line: the course's language, else the one the learner writes this problem in.
   const sources = useMemo(
@@ -362,6 +363,11 @@ function Loaded({ problem, refetch }: { readonly problem: Problem; readonly refe
           <CodeXml aria-hidden="true" />
           {t(LE.back)}
         </ScreenLink>
+        {discussed && problem.question.kind === "code" ? (
+          <ScreenLink to={`problems/${problem.slug}?tab=discussion`} className="ln-btn le-back">
+            Discuss this problem
+          </ScreenLink>
+        ) : null}
       </div>
     </header>
   );

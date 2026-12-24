@@ -505,6 +505,20 @@ export interface ProblemCompanyEntry {
 /** Each problem's companies, as a learner may see them (Prep's reports), by problem id. */
 export type ProblemCompanies = (site: PracticeSite, learner: Learner | null) => Promise<ReadonlyMap<string, ProblemCompanyEntry>>;
 const NOBODY: Person = { title: null, username: null };
+/** A post as the older pages list it. */
+export interface OldComment extends Person {
+  readonly id: string;
+  readonly authorName: string;
+  readonly fromStaff: boolean;
+  readonly body: string;
+  readonly createdAt: string;
+}
+export interface Talk {
+  readonly list: (site: PracticeSite, learner: Learner, slug: string) => Promise<readonly OldComment[]>;
+  readonly post: (site: PracticeSite, learner: Learner, slug: string, body: string) => Promise<OldComment>;
+  readonly hide: (orgId: OrgId, id: string, hidden: boolean, by: string) => Promise<void>;
+  readonly erased: (orgId: OrgId) => void;
+}
 
 export class PracticeService {
   readonly #store: PracticeStore;
@@ -517,6 +531,7 @@ export class PracticeService {
   readonly #contestTimes = new Map<OrgId, { readonly at: number; readonly contests: Promise<readonly Contest[]> }>();
   #people: People = async () => new Map();
   #streaks: ((orgId: OrgId, learnerId: string) => Promise<{ readonly current: number; readonly longest: number }>) | undefined;
+  #talk: Talk | null = null;
   #companies: ProblemCompanies = async () => new Map();
   /** Today's problem of the day's id (Prep's), or null. */
   #potdToday: (site: PracticeSite) => Promise<string | null> = async () => null;
@@ -531,7 +546,6 @@ export class PracticeService {
   readonly #tests: TestSets;
   readonly #runs = new RateLimiter({ perSecond: 0.5, burst: 20 });
   readonly #submits = new RateLimiter({ perSecond: 0.2, burst: 10 });
-  readonly #comments = new RateLimiter({ perSecond: 0.05, burst: 5 });
   /** The published problems as a list shows them, with their titles in every language: every learner's alike (published-content.ts). */
   readonly #published: StampedCache<PublishedProblems>;
   /** The editorials' dry runs, read once their editorial is open (content-view.ts). */
@@ -689,6 +703,7 @@ export class PracticeService {
 
   async deleteAccount(learner: Learner): Promise<void> {
     await this.#store.eraseLearner(learner.orgId, learner.id);
+    this.#talk?.erased(learner.orgId);
     await this.erasedLearner?.(learner.orgId, learner.id).catch(() => undefined);
   }
 
@@ -977,6 +992,11 @@ export class PracticeService {
   }
 
   /** A problem's listed solutions, hidden ones too, for staff (by its slug, or its id). Not found: no such problem. */
+  /** The problems that have listed solutions, for a moderator to pick from. */
+  solutionProblems(orgId: OrgId) {
+    return this.#store.peerSolutions.problems(orgId);
+  }
+
   async staffSolutions(orgId: OrgId, problem: string): Promise<readonly StaffPeerSolution[]> {
     const found = (await this.#store.problemBySlug(practiceStaff(orgId), problem)) ?? (await this.#store.problemsByIds(practiceStaff(orgId), [problem]))[0] ?? null;
     if (found === null) throw new PracticeError("not_found", "No such problem");
@@ -1099,6 +1119,11 @@ export class PracticeService {
   /** Where titles and usernames come from (Prep's ratings and profiles), once that service exists. */
   usePeople(people: People): void {
     this.#people = people;
+  }
+
+  /** What learners show each other (learn-social.ts): the older pages' comments, and told when an account is deleted. */
+  useTalk(talk: Talk): void {
+    this.#talk = talk;
   }
 
   /** Where today's problem of the day comes from (Prep), for a problem page's tag. */
@@ -1460,36 +1485,18 @@ export class PracticeService {
 
   // --- discussion ------------------------------------------------------------------------------------
 
-  /** Refuses while a contest that includes the problem runs: a thread would tell its answer. */
-  async #openToTalk(site: PracticeSite, problem: PracticeProblem): Promise<void> {
-    if (await this.contestLocked(site.orgId, problem.id)) throw new PracticeError("in_live_contest", "Discussion opens again when the contest ends.");
+  /** A problem's posts for the older pages: the discussion's own rules (learn-social.ts), and its switch. */
+  comments(site: PracticeSite, learner: Learner, slug: string): Promise<readonly OldComment[]> {
+    return this.#talking().list(site, learner, slug);
   }
 
-  async comments(site: PracticeSite, slug: string) {
-    const { problem } = await this.#find(site, slug, undefined).catch(() => {
-      throw new PracticeError("not_found", "No such problem");
-    });
-    await this.#openToTalk(site, problem);
-    const comments = await this.#store.comments(practiceLearner(site.orgId, null), problem.id);
-    // A learner's name is never shown: nobody was asked when they wrote (docs/learn/launch/tp2/TP2-PLAN.md §8.4).
-    return comments.map(({ id, fromStaff, body, createdAt }) => ({
-      id,
-      authorName: fromStaff ? `${site.title} team` : "Learner",
-      ...NOBODY,
-      fromStaff,
-      body,
-      createdAt,
-    }));
+  comment(site: PracticeSite, learner: Learner, slug: string, body: string): Promise<OldComment> {
+    return this.#talking().post(site, learner, slug, body);
   }
 
-  async comment(site: PracticeSite, learner: Learner, slug: string, body: string) {
-    const text = body.trim();
-    if (text.length < 1 || text.length > 4000) throw new PracticeError("invalid", "A comment is 1 to 4000 characters");
-    const { problem } = await this.#find(site, slug, undefined);
-    await this.#openToTalk(site, problem);
-    this.#limit(this.#comments, learner.id);
-    const c = await this.#store.addComment(practiceLearner(site.orgId, learner.id), { problemId: problem.id, authorName: "Learner", body: text });
-    return { id: c.id, authorName: c.authorName, ...NOBODY, fromStaff: false, body: c.body, createdAt: c.createdAt };
+  #talking(): Talk {
+    if (this.#talk === null) throw new PracticeError("unavailable", "Discussion is not set up on this server");
+    return this.#talk;
   }
 
   // --- staff -----------------------------------------------------------------------------------------
@@ -1717,7 +1724,8 @@ export class PracticeService {
   }
 
   async staffComments(orgId: OrgId) {
-    const comments = await this.#store.comments(practiceStaff(orgId), null);
+    // The older console's list: a lesson's posts are in the moderation page alone.
+    const comments = (await this.#store.comments(practiceStaff(orgId), null)).filter((c) => c.problemId !== null);
     const titles = new Map((await this.#store.problemBriefsByIds(practiceStaff(orgId), comments.map((c) => c.problemId))).map((p) => [p.id, p]));
     const names = await this.#store.learnerNames(orgId, [...new Set(comments.flatMap((c) => c.learnerId ?? []))]);
     return comments.map((c) => ({ ...c, authorName: names.get(c.learnerId ?? "") ?? c.authorName, problemTitle: titles.get(c.problemId)?.title ?? "", problemSlug: titles.get(c.problemId)?.slug ?? "" }));
@@ -1731,7 +1739,7 @@ export class PracticeService {
     return this.#store.addComment(practiceStaff(orgId), { problemId: problem.id, authorName: staff.name, body: text, staffUserId: staff.id });
   }
 
-  async hideComment(orgId: OrgId, id: string, hidden: boolean): Promise<void> {
-    if (!(await this.#store.setCommentHidden(orgId, id, hidden))) throw new PracticeError("not_found", "No such comment");
+  hideComment(orgId: OrgId, id: string, hidden: boolean, by: string): Promise<void> {
+    return this.#talking().hide(orgId, id, hidden, by);
   }
 }

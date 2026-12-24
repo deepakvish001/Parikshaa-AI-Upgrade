@@ -62,7 +62,10 @@ describe("a learner's data over every lane", () => {
       for (const part of learnerDataParts()) await part.read(tx, A, "l-none");
     });
     const named = (text: string, table: string) => new RegExp(`\\b${table}\\b`).test(text);
-    expect(tables.filter((t) => !new RegExp(`(DELETE FROM|UPDATE) ${t}\\b`).test(erased))).toEqual([]);
+    // A table whose rows go with the row they hang from (ON DELETE CASCADE) is deleted with it.
+    const cascades = await sql.query<{ child: string; parent: string }>(`SELECT conrelid::regclass::text AS child, confrelid::regclass::text AS parent FROM pg_constraint WHERE contype = 'f' AND confdeltype = 'c'`);
+    const goes = (t: string): boolean => new RegExp(`(DELETE FROM|UPDATE) ${t}\\b`).test(erased) || cascades.some((c) => c.child === t && new RegExp(`DELETE FROM ${c.parent}\\b`).test(erased));
+    expect(tables.filter((t) => !goes(t))).toEqual([]);
     expect(tables.filter((t) => !named(read, t) && !(t in NOT_READ))).toEqual([]);
     expect(new Set(learnerDataParts().map((p) => p.key)).size).toBe(learnerDataParts().length);
   });

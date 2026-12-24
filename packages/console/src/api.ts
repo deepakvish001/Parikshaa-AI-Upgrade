@@ -1793,18 +1793,6 @@ export class ConsoleClient {
     return (await this.#request<{ learners: PracticeLearner[] }>("/practice-admin/learners")).learners;
   }
 
-  async practiceComments(): Promise<readonly PracticeComment[]> {
-    return (await this.#request<{ comments: PracticeComment[] }>("/practice-admin/comments")).comments;
-  }
-
-  async replyInPractice(problemSlug: string, body: string): Promise<void> {
-    await this.#request("/practice-admin/comments", { method: "POST", body: JSON.stringify({ problemSlug, body }) });
-  }
-
-  async hideComment(id: string, hidden: boolean): Promise<void> {
-    await this.#request(`/practice-admin/comments/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify({ hidden }) });
-  }
-
   // --- scheduling and inviting -------------------------------------------------
 
   getWindow(examId: string): Promise<ExamWindow | null> {
@@ -2687,18 +2675,6 @@ export interface PracticeLearner {
   readonly solved: number;
   readonly submissions: number;
   readonly lastActiveAt: string | null;
-}
-
-export interface PracticeComment {
-  readonly id: string;
-  readonly problemId: string;
-  readonly problemTitle: string;
-  readonly problemSlug: string;
-  readonly authorName: string;
-  readonly fromStaff: boolean;
-  readonly body: string;
-  readonly createdAt: string;
-  readonly hidden: boolean;
 }
 
 export interface PracticeSignIn {

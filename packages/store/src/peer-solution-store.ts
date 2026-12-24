@@ -79,6 +79,19 @@ export class PeerSolutionStore {
     return rows.map(toSolution);
   }
 
+  /** The problems with listed solutions, hidden ones counted too: the one listed last first, 500 at most. */
+  problems(orgId: OrgId): Promise<readonly { readonly id: string; readonly slug: string; readonly title: string; readonly listed: number }[]> {
+    return learnScoped(this.#sql, { orgId, actor: "staff" }, (tx) =>
+      tx.query<{ id: string; slug: string; title: string; listed: number }>(
+        `SELECT p.id, p.slug, p.title, s.listed
+           FROM (SELECT problem_id, count(*)::int AS listed, max(created_at) AS last FROM prep_code_shares WHERE org_id = $1 AND listed GROUP BY problem_id) s
+           JOIN practice_problems p ON p.org_id = $1 AND p.id = s.problem_id
+          ORDER BY s.last DESC, p.id LIMIT 500`,
+        [orgId],
+      ),
+    );
+  }
+
   /** Hides a listed solution (by whom), or shows it again; false when there is no such listed solution. */
   async setHidden(orgId: OrgId, id: string, hidden: boolean, by: string): Promise<boolean> {
     const rows = await learnScoped(this.#sql, { orgId, actor: "staff" }, (tx) =>

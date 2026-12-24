@@ -25,7 +25,7 @@ import {
   type PublicText,
   type ReferralRules,
 } from "@parikshaa/core";
-import { LearnCatalogStore, LearnCountsStore, LearnPublicStore, PracticeStore, type BlogHead, type Learner, type PracticeSite, type StoredPost } from "@parikshaa/store";
+import { LearnCatalogStore, LearnCountsStore, LearnPublicStore, PracticeStore, type BlogHead, type Learner, type PracticeSite, type StoredBlogPost } from "@parikshaa/store";
 import { LearnCatalog } from "./learn-catalog.js";
 import { LearnHome } from "./learn-home.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
@@ -412,7 +412,7 @@ export class LearnPublic implements LaneService {
     if (kept !== undefined) this.#posts.set(site.orgId, { at: kept.at, rows: kept.rows.then((rows) => rows.map((p) => (p.card.slug === slug ? { ...p, views: p.views + 1 } : p))) });
   }
 
-  staffPosts(orgId: OrgId): Promise<readonly StoredPost[]> {
+  staffPosts(orgId: OrgId): Promise<readonly StoredBlogPost[]> {
     return this.store.posts(orgId);
   }
 
@@ -422,7 +422,7 @@ export class LearnPublic implements LaneService {
     return found;
   }
 
-  async savePost(orgId: OrgId, id: string | null, input: unknown, version: number, by: string): Promise<StoredPost> {
+  async savePost(orgId: OrgId, id: string | null, input: unknown, version: number, by: string): Promise<StoredBlogPost> {
     const draft = checked(readBlogDraft(input));
     const minutes = readingMinutes(draft.body.en);
     const saved = id === null ? await this.store.addPost(orgId, crypto.randomUUID(), draft, minutes, by, BLOG_LIMITS.posts) : await this.store.savePost(orgId, id, draft, minutes, version, by);
@@ -430,7 +430,7 @@ export class LearnPublic implements LaneService {
     return saved;
   }
 
-  async setPostLive(orgId: OrgId, id: string, live: boolean, version: number, by: string): Promise<StoredPost> {
+  async setPostLive(orgId: OrgId, id: string, live: boolean, version: number, by: string): Promise<StoredBlogPost> {
     if (live) {
       const draft = await this.store.post(orgId, id);
       refuseUnfilled(draft === null ? null : { ...draft.post.draft, body: draft.body });

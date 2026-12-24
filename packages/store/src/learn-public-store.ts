@@ -45,7 +45,7 @@ export type StoredPageRow = Omit<StoredPage, "draft" | "live">;
 /** A post's words without its body: what `draft` and `card` hold. */
 export type BlogHead = Omit<BlogDraft, "body"> & { readonly minutes: number };
 
-export interface StoredPost {
+export interface StoredBlogPost {
   readonly id: string;
   readonly draft: BlogHead;
   readonly card: BlogHead | null;
@@ -160,7 +160,7 @@ interface PostRow {
   updated_at: string | Date;
 }
 const POST_HEAD = "id, draft, card, version, live_version, views, first_published_at, published_at, updated_by, updated_at";
-const toPost = (r: PostRow): StoredPost => ({
+const toPost = (r: PostRow): StoredBlogPost => ({
   id: r.id,
   draft: json(r.draft) as BlogHead,
   card: (json(r.card) ?? null) as BlogHead | null,
@@ -249,17 +249,17 @@ export class LearnPublicStore {
   // --- the blog ------------------------------------------------------------------------------------
 
   /** Every post as staff see it, without a body, last changed first. */
-  async posts(orgId: OrgId): Promise<readonly StoredPost[]> {
+  async posts(orgId: OrgId): Promise<readonly StoredBlogPost[]> {
     return (await this.#staff(orgId, (tx) => tx.query<PostRow>(`SELECT ${POST_HEAD} FROM learn_blog_posts WHERE org_id = $1 ORDER BY updated_at DESC, id LIMIT 1000`, [orgId]))).map(toPost);
   }
 
-  async post(orgId: OrgId, id: string): Promise<{ readonly post: StoredPost; readonly body: PublicText } | null> {
+  async post(orgId: OrgId, id: string): Promise<{ readonly post: StoredBlogPost; readonly body: PublicText } | null> {
     const rows = await this.#staff(orgId, (tx) => tx.query<PostRow & { draft_body: unknown }>(`SELECT ${POST_HEAD}, draft_body FROM learn_blog_posts WHERE org_id = $1 AND id = $2`, [orgId, id]));
     return rows[0] === undefined ? null : { post: toPost(rows[0]), body: json(rows[0].draft_body) as PublicText };
   }
 
   /** Null when the site already has `limit` posts. */
-  async addPost(orgId: OrgId, id: string, draft: BlogDraft, minutes: number, by: string, limit: number): Promise<StoredPost | null> {
+  async addPost(orgId: OrgId, id: string, draft: BlogDraft, minutes: number, by: string, limit: number): Promise<StoredBlogPost | null> {
     try {
       return await this.#staff(orgId, async (tx) => {
         await tx.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [`learn-blog:${orgId}`]);
@@ -278,7 +278,7 @@ export class LearnPublicStore {
   }
 
   /** Save a draft. A published post keeps its slug whatever the draft says. Null when there is no such post. */
-  async savePost(orgId: OrgId, id: string, draft: BlogDraft, minutes: number, expected: number, by: string): Promise<StoredPost | null> {
+  async savePost(orgId: OrgId, id: string, draft: BlogDraft, minutes: number, expected: number, by: string): Promise<StoredBlogPost | null> {
     try {
       return await this.#staff(orgId, async (tx) => {
         const [was] = await tx.query<{ slug: string; version: number; ever: boolean }>(`SELECT slug, version, first_published_at IS NOT NULL AS ever FROM learn_blog_posts WHERE org_id = $1 AND id = $2 FOR UPDATE`, [orgId, id]);
@@ -298,7 +298,7 @@ export class LearnPublicStore {
     }
   }
 
-  async setPostLive(orgId: OrgId, id: string, live: boolean, expected: number, by: string, at: Date): Promise<StoredPost | null> {
+  async setPostLive(orgId: OrgId, id: string, live: boolean, expected: number, by: string, at: Date): Promise<StoredBlogPost | null> {
     return this.#staff(orgId, async (tx) => {
       const rows = await tx.query<PostRow>(
         live

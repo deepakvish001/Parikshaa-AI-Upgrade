@@ -7,6 +7,7 @@ import type { PrepCommunity } from "./prep-community.js";
 import * as S from "./schemas.js";
 import { isOffered, PACKS, type StarterPacks } from "./starter-packs.js";
 import type { ExamService } from "./service.js";
+import { moderatorOr } from "./learn-moderation-need.js";
 import type { Actor, Permission } from "./staff-auth.js";
 
 type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, RawReplyDefaultExpression, FastifyBaseLogger, ZodTypeProvider>;
@@ -17,7 +18,7 @@ export interface PrepCommunityRouteDeps {
   /** Starter content a site takes in with one click. */
   readonly packs?: StarterPacks | undefined;
   readonly service: ExamService;
-  readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | null) => Promise<Actor | null>;
+  readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | ((actor: Actor) => Permission) | null) => Promise<Actor | null>;
   readonly bearer: (request: FastifyRequest) => string | null;
 }
 
@@ -696,7 +697,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:read");
+      const actor = await staff(request, reply, moderatorOr("exam:read"));
       if (actor === null) return;
       return reply.send({ flagged: await community.flagQueue(actor.orgId) });
     },
@@ -708,7 +709,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
       schema: {
         tags: ADMIN,
         summary: "Decide a flagged experience: keep it, or remove it",
-        description: "Keeping shows it again if it was held; removing takes it down. Its flags close either way.",
+        description: "`exam:write` or `community:moderate`. Keeping shows it again if it was held; removing takes it down. Its flags close either way.",
         security: STAFF,
         params: z.object({ id: z.string().min(1) }),
         body: z.object({ keep: z.boolean() }),
@@ -716,7 +717,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:write");
+      const actor = await staff(request, reply, moderatorOr("exam:write"));
       if (actor === null) return;
       await community.resolveFlags(actor.orgId, request.params.id, request.body.keep, actor.id);
       await service.recordAudit(actor, request.body.keep ? "prep.experience_kept" : "prep.experience_removed", request.params.id, {});
@@ -748,7 +749,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:read");
+      const actor = await staff(request, reply, moderatorOr("exam:read"));
       if (actor === null) return;
       return reply.send({ stories: await community.staffStories(actor.orgId, request.query.status) });
     },
@@ -760,6 +761,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
       schema: {
         tags: ADMIN,
         summary: "Publish or reject a success story",
+        description: "`exam:write` or `community:moderate`.",
         security: STAFF,
         params: z.object({ id: z.string().min(1) }),
         body: z.object({ status: z.enum(["published", "rejected"]) }),
@@ -767,7 +769,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:write");
+      const actor = await staff(request, reply, moderatorOr("exam:write"));
       if (actor === null) return;
       const decided = await community.decideStory(actor.orgId, request.params.id, request.body.status, actor.id);
       await service.recordAudit(actor, `prep.story_${request.body.status}`, decided.id, {});

@@ -421,14 +421,10 @@ describe("contests", () => {
       ["ravi-k", "ravi-k"],
     ]);
 
-    // The published problem, opened from the list while the contest runs: no way round its editorial, nor its discussion.
+    // The published problem, opened from the list while the contest runs: no way round its editorial (nor to its discussion: learn-social.test.ts).
     const meena = await signUp("meena@example.com", "Meena");
     for (let i = 0; i < 3; i++) await submit(meena, mcq.slug, "2");
     expect((await call("GET", meena, `/practice/nit-practice/problems/${mcq.slug}`)).json()).toMatchObject({ editorial: null, editorialLocked: true });
-    for (const [method, body] of [["GET", undefined], ["POST", { body: "It is the second one." }]] as const) {
-      const talk = await call(method, meena, `/practice/nit-practice/problems/${mcq.slug}/comments`, body);
-      expect([talk.statusCode, talk.json().error]).toEqual([403, "in_live_contest"]);
-    }
     const mine = (await call("GET", asha, `/practice/nit-practice/problems/${mcq.slug}/submissions?contest=${weekly.slug}`)).json().submissions;
     expect(mine.every((s: { inContest: boolean }) => s.inContest)).toBe(true);
   });
@@ -568,25 +564,35 @@ describe("a site past 2000 problems (staging, 3 Dec 2026: 2,839 problems)", () =
 
 describe("discussion", () => {
   let mcq: { slug: string };
+  let sum: { slug: string };
 
   beforeEach(async () => {
     await openSite();
     mcq = await publish("mcq");
+    sum = await publish("sum");
   });
 
   it("is written by signed-in learners, answered by staff, and moderated", async () => {
     const token = await signUp();
-    expect((await call("POST", null, `/practice/nit-practice/problems/${mcq.slug}/comments`, { body: "hi" })).statusCode).toBe(401);
-    const mine = await call("POST", token, `/practice/nit-practice/problems/${mcq.slug}/comments`, { body: "Why is quicksort not stable?" });
+    const talk = `/practice/nit-practice/problems/${sum.slug}/comments`;
+    // Closed until staff open it, and for one whose address is not confirmed.
+    expect((await call("GET", token, talk)).json()).toMatchObject({ error: "off" });
+    const config = (await call("GET", owner, "/practice-admin/learn-config")).json();
+    expect((await call("PUT", owner, "/practice-admin/learn-config", { config: { ...config.config, features: { ...config.config.features, discussion: true } }, version: config.version })).statusCode).toBe(200);
+    expect((await call("POST", token, talk, { body: "hi" })).json()).toMatchObject({ error: "email_not_verified" });
+    await db.exec(`RESET ROLE; UPDATE learners SET email_verified_at = now(); SET ROLE parikshaa_app`);
+    expect((await call("POST", null, talk, { body: "hi" })).statusCode).toBe(401);
+    const mine = await call("POST", token, talk, { body: "Can the sum be too large?" });
     expect(mine.statusCode, mine.payload).toBe(201);
-    expect((await call("POST", token, `/practice/nit-practice/problems/${mcq.slug}/comments`, { body: "   " })).statusCode).toBe(422);
+    expect((await call("POST", token, talk, { body: "   " })).statusCode).toBe(422);
 
-    const reply = await call("POST", owner, "/practice-admin/comments", { problemSlug: mcq.slug, body: "Think about equal keys." });
+    const reply = await call("POST", owner, "/practice-admin/comments", { problemSlug: sum.slug, body: "Look at the limits." });
     expect(reply.statusCode, reply.payload).toBe(201);
 
-    const read = async () => (await call("GET", null, `/practice/nit-practice/problems/${mcq.slug}/comments`)).json().comments;
+    expect((await call("GET", null, talk)).statusCode).toBe(401);
+    const read = async () => (await call("GET", token, talk)).json().comments;
     expect((await read()).map((c: { authorName: string; fromStaff: boolean }) => [c.authorName, c.fromStaff])).toEqual([
-      ["Learner", false],
+      ["Learner 1", false],
       ["NIT Practice team", true],
     ]);
 
@@ -594,7 +600,7 @@ describe("discussion", () => {
     expect((await call("PUT", owner, `/practice-admin/comments/${mine.json().id}`, { hidden: true })).statusCode).toBe(200);
     expect((await read()).map((c: { authorName: string }) => c.authorName)).toEqual(["NIT Practice team"]);
     const staffView = (await call("GET", owner, "/practice-admin/comments")).json().comments;
-    expect(staffView.find((c: { id: string }) => c.id === mine.json().id)).toMatchObject({ hidden: true, problemSlug: mcq.slug, authorName: "Asha" });
+    expect(staffView.find((c: { id: string }) => c.id === mine.json().id)).toMatchObject({ hidden: true, problemSlug: sum.slug, authorName: "Asha" });
     // Another organisation sees none of it.
     expect((await call("GET", otherOwner, "/practice-admin/comments")).json().comments).toEqual([]);
   });

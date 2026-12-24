@@ -349,13 +349,33 @@ function CompanyReports({
 const FLAG_WORDS = { fake: "Looks made up", offensive: "Rude or hurtful", wrong_company: "About another company", other: "Something else" } as const;
 
 /** Write-ups learners reported: three reports hold one out of sight until staff keep or remove it. */
-function FlaggedExperiences({ client, canWrite }: { client: ConsoleClient; canWrite: boolean }) {
+export function FlaggedExperiences({ client, canWrite, always = false }: { client: ConsoleClient; canWrite: boolean; /** Say so when there are none, as a page of its own must. */ always?: boolean }) {
   const queryClient = useQueryClient();
   const flagged = useQuery({ queryKey: ["prep", "experience-flags"], queryFn: () => client.flaggedExperiences() });
   const resolve = useMutation({
     mutationFn: ({ id, keep }: { id: string; keep: boolean }) => client.resolveFlags(id, keep),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["prep"] }),
   });
+  if (always && flagged.isPending) return <SkeletonRows rows={3} columns={3} label="Loading reported write-ups…" />;
+  if (always && flagged.isError) {
+    return (
+      <div>
+        <p className="error" role="alert">
+          {failure(flagged.error, "The reported write-ups could not be read.")} Nothing is lost.
+        </p>
+        <button type="button" onClick={() => void flagged.refetch()}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+  if (always && flagged.data?.length === 0) {
+    return (
+      <EmptyState icon={Flag} compact>
+        No write-up is reported.
+      </EmptyState>
+    );
+  }
   if ((flagged.data ?? []).length === 0) return null;
   return (
     <section className="card prep-card" aria-label="Reported write-ups">
@@ -423,7 +443,14 @@ export function Stories({ client, canWrite }: { client: ConsoleClient; canWrite:
       </div>
       <p className="notice">How learners got placed, in their words. Anything with someone else&apos;s name, contact details or a salary they may not share should not be published.</p>
       {decide.isError ? <p className="error">{failure(decide.error, "That could not be saved")}</p> : null}
-      {list.isPending ? (
+      {list.isError ? (
+        <p className="error" role="alert">
+          {failure(list.error, "The stories could not be read.")} Nothing is lost.{" "}
+          <button type="button" className="secondary" onClick={() => void list.refetch()}>
+            Try again
+          </button>
+        </p>
+      ) : list.isPending ? (
         <SkeletonRows rows={3} columns={3} />
       ) : (list.data ?? []).length === 0 ? (
         <EmptyState icon={PartyPopper} compact>

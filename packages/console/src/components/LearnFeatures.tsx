@@ -1,4 +1,5 @@
-import { memo } from "react";
+import { memo, useState } from "react";
+import { Dialog } from "@parikshaa/brand/ui";
 import { LEARN_FEATURE_IDS, type LearnFeatureId, type LearnFeatures as Switches } from "@parikshaa/core/browser";
 
 /**
@@ -10,6 +11,8 @@ interface FeatureWords {
   readonly what: string;
   /** What to do before turning it on, said beside the switch. */
   readonly first?: string;
+  /** Asked before the switch goes on, for what cannot be taken back once learners have seen it. Turning off asks nothing. */
+  readonly ask?: string;
 }
 
 const FEATURES: Readonly<Record<LearnFeatureId, FeatureWords>> = {
@@ -18,8 +21,8 @@ const FEATURES: Readonly<Record<LearnFeatureId, FeatureWords>> = {
   rewards: { name: "Rewards", what: "The Rewards tab of Achievements: milestones and what learners may claim for them." },
   whatsNew: { name: "What's new", what: "A window of up to three pages about a new part of Learn, once per learner." },
   // ---- Lane B ----
-  leaderboard: { name: "Leaderboard", what: "The Leaderboard tab of Achievements. Only learners who join are on it, under a name they choose.", first: "Shows learners to each other. Some are under 18: have the privacy review done first." },
-  discussion: { name: "Discussion", what: "Threads and replies on problems and lessons.", first: "Learners write to each other here: have a moderator in place first." },
+  leaderboard: { name: "Leaderboard", what: "The Leaderboard tab of Achievements. Only learners who join are on it, under a name they choose.", first: "Shows learners to each other. Some are under 18: have the privacy review done first.", ask: "Learners will see each other's board names. Turn this on only after the review for learners under 18." },
+  discussion: { name: "Discussion", what: "Threads and replies on problems and lessons.", first: "Learners write to each other here: have a moderator in place first.", ask: "Learners will read what others write, and some of them are under 18. Turn this on only after the review for learners under 18, and with a moderator who reads the reports." },
   // ---- Lane C ----
   planWizard: { name: "Plan wizard", what: "The step-by-step planner, its dashboard and today's tasks on the home page." },
   taskBar: { name: "Task bar", what: "The plan's task and its timer above a problem and a lesson." },
@@ -46,6 +49,7 @@ const FEATURES: Readonly<Record<LearnFeatureId, FeatureWords>> = {
 };
 
 export const LearnFeatures = memo(function LearnFeatures({ features, onSet }: { readonly features: Switches; readonly onSet: (id: LearnFeatureId, on: boolean) => void }) {
+  const [asking, setAsking] = useState<LearnFeatureId | null>(null);
   return (
     <section className="card" aria-label="Features">
       <div className="bar">
@@ -62,7 +66,7 @@ export const LearnFeatures = memo(function LearnFeatures({ features, onSet }: { 
                 type="checkbox"
                 checked={features[id]}
                 aria-describedby={`feature-${id}`}
-                onChange={(e) => onSet(id, e.target.checked)}
+                onChange={(e) => (e.target.checked && FEATURES[id].ask !== undefined ? setAsking(id) : onSet(id, e.target.checked))}
               />{" "}
               {name}
             </label>
@@ -73,6 +77,27 @@ export const LearnFeatures = memo(function LearnFeatures({ features, onSet }: { 
           </div>
         );
       })}
+      {asking === null ? null : (
+        <Dialog label={`Turn on ${FEATURES[asking].name}`} onClose={() => setAsking(null)}>
+          <h2 className="dialog-title">Turn on {FEATURES[asking].name}?</h2>
+          <p>{FEATURES[asking].ask}</p>
+          <p className="notice">It goes on when you save Learn settings.</p>
+          <div className="row">
+            <button
+              type="button"
+              onClick={() => {
+                onSet(asking, true);
+                setAsking(null);
+              }}
+            >
+              Turn it on
+            </button>
+            <button type="button" className="secondary" onClick={() => setAsking(null)}>
+              Leave it off
+            </button>
+          </div>
+        </Dialog>
+      )}
     </section>
   );
 });
