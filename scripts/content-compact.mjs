@@ -625,9 +625,13 @@ function main(argv) {
   if (command === "card") return void console.log(shortCard(rest[0]));
   if (command === "manifest") {
     const file = join(ROOT, "content", "launch", rest[0], "manifest.json");
-    if (existsSync(file)) return void console.log(`${file} is there already`);
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, `${JSON.stringify(manifest(rest[0]), null, 2)}\n`);
+    try {
+      writeFileSync(file, `${JSON.stringify(manifest(rest[0]), null, 2)}\n`, { flag: "wx" });
+    } catch (e) {
+      if (e.code !== "EEXIST") throw e;
+      return void console.log(`${file} is there already`);
+    }
     return void console.log(`wrote ${file}`);
   }
   if (command !== "build") throw new CompactError("usage: content-compact.mjs build <file|folder>... | card <chapter> | manifest <stage>");
