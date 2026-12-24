@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App, AUTOSAVE_DELAY_MS } from "./App.tsx";
-import type { ParikshaaClient } from "./api.ts";
+import { ApiError, type ParikshaaClient } from "./api.ts";
 
 const exam = {
   id: "exam-1",
@@ -304,7 +304,7 @@ describe("App", () => {
   it("explains itself when the access code is rejected", async () => {
     const { client } = stubClient({
       state: vi.fn(async () => {
-        throw new Error("401");
+        throw new ApiError(401, "invalid_attempt_token");
       }),
     });
 
@@ -360,6 +360,97 @@ describe("nothing a candidate types is lost", () => {
     ).toBeInTheDocument();
     const stored = JSON.parse(localStorage.getItem("parikshaa.drafts.attempt-1") ?? "{}");
     expect(stored.drafts["q-short"]).toEqual({ answer: "Offline words", synced: false });
+  });
+
+  it.each([
+    ["the server restarts (502)", new ApiError(502, "request_failed")],
+    ["the server is too busy (503)", new ApiError(503, "request_failed")],
+    ["the host asks to check the browser", new ApiError(403, "security_check")],
+  ])("never says an answer is saved when %s, and keeps it to send again", async (_when, error) => {
+    let down = true;
+    const { client } = stubClient({
+      saveDraft: vi.fn(async () => {
+        if (down) throw error;
+      }),
+    });
+    renderApp(<App client={client} />);
+    await onShortAnswer();
+    await userEvent.type(shortAnswer(), "Kept words");
+
+    expect(await screen.findByText(/Kept on this device/, undefined, { timeout: AUTOSAVE_DELAY_MS + 1000 })).toBeInTheDocument();
+    expect(screen.queryByText("Draft saved")).not.toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem("parikshaa.drafts.attempt-1") ?? "{}").drafts["q-short"]).toEqual({ answer: "Kept words", synced: false });
+
+    down = false;
+    window.dispatchEvent(new Event("online"));
+    expect(await screen.findByText("Draft saved")).toBeInTheDocument();
+    expect(client.saveDraft).toHaveBeenLastCalledWith("q-short", "Kept words");
+  });
+
+  it("says to reload when the host checks the browser first, and no longer once it answers", async () => {
+    const { client } = stubClient({
+      saveDraft: vi.fn(async () => {
+        throw new ApiError(403, "security_check");
+      }),
+    });
+    renderApp(<App client={client} />);
+    await onShortAnswer();
+    await userEvent.type(shortAnswer(), "Words");
+
+    const alert = await screen.findByText(/A quick security check is needed/, undefined, { timeout: AUTOSAVE_DELAY_MS + 1000 });
+    expect(alert).toHaveTextContent("They are kept on this device.");
+    expect(screen.getByRole("button", { name: "Reload the page" })).toBeInTheDocument();
+    expect(shortAnswer()).toHaveValue("Words");
+  });
+
+  it("keeps the paper on screen when reading it again fails for the moment, and gives way only to a refusal", async () => {
+    let failing: Error | null = null;
+    const stub = stubClient();
+    const read = vi.mocked(stub.client.state).getMockImplementation()!;
+    vi.mocked(stub.client.state).mockImplementation(async () => {
+      if (failing !== null) throw failing;
+      return read();
+    });
+    renderApp(<App client={stub.client} />);
+    await screen.findByRole("heading", { name: "Algorithms" });
+    failing = new ApiError(502, "request_failed");
+    const loads = vi.mocked(stub.client.state).mock.calls.length;
+    await userEvent.click(screen.getByLabelText("mergesort"));
+    await userEvent.click(screen.getByRole("button", { name: "Save & next" }));
+    await waitFor(() => expect(vi.mocked(stub.client.state).mock.calls.length).toBeGreaterThan(loads));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByRole("heading", { name: "Algorithms" })).toBeInTheDocument();
+    expect(shortAnswer()).toBeInTheDocument();
+  });
+
+  it("does not submit over an answer that is still only on this device: says so, and submits once it is sent", async () => {
+    let down = true;
+    const { client } = stubClient({
+      saveDraft: vi.fn(async () => {
+        if (down) throw new ApiError(502, "request_failed");
+      }),
+      saveAnswer: vi.fn(async () => {
+        throw new ApiError(502, "request_failed");
+      }),
+    });
+    renderApp(<App client={client} />);
+    await onShortAnswer();
+    await userEvent.type(shortAnswer(), "Must not be lost");
+    // Tried and failed already: no longer on the debounce, only waiting.
+    await screen.findByText(/Kept on this device/, undefined, { timeout: AUTOSAVE_DELAY_MS + 1000 });
+    const submit = async () => {
+      await userEvent.click(screen.getByRole("button", { name: "Submit attempt" }));
+      await userEvent.click(within(screen.getByRole("dialog", { name: "Submit your attempt?" })).getByRole("button", { name: "Yes, submit" }));
+    };
+    await submit();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Not sent yet, so nothing was submitted.");
+    expect(client.submit).not.toHaveBeenCalled();
+    expect(shortAnswer()).toHaveValue("Must not be lost");
+
+    down = false;
+    await submit();
+    await waitFor(() => expect(client.submit).toHaveBeenCalled());
+    expect(vi.mocked(client.saveDraft).mock.calls.at(-1)).toEqual(["q-short", "Must not be lost"]);
   });
 
   it("restores the server's drafts when the exam is reopened", async () => {

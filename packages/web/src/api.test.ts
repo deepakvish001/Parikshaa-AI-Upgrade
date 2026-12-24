@@ -96,6 +96,14 @@ describe("ParikshaaClient", () => {
     expect(new ApiError(409, "x")).toBeInstanceOf(Error);
   });
 
+  it("tells the host's check of the browser from the server's own refusal", async () => {
+    const page = (headers: Record<string, string>) => new Response("<!doctype html>", { status: 403, headers: { "content-type": "text/html", ...headers } });
+    vi.stubGlobal("fetch", vi.fn(async () => page({ "x-vercel-mitigated": "challenge" })));
+    await expect(new ParikshaaClient("t").state()).rejects.toMatchObject({ status: 403, code: "security_check" });
+    vi.stubGlobal("fetch", vi.fn(async () => page({})));
+    await expect(new ParikshaaClient("t").state()).rejects.toMatchObject({ status: 403, code: "request_failed" });
+  });
+
   describe("streamProbe", () => {
     it("reassembles frames split across chunk boundaries", async () => {
       vi.stubGlobal(

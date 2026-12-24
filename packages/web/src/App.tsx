@@ -23,6 +23,7 @@ const ApplyPage = lazy(() => import("./components/PublicPages.tsx").then((m) => 
 import { InviteGate } from "./components/InviteGate.tsx";
 import { TokenGate } from "./components/TokenGate.tsx";
 import { IdentityCapture } from "./components/IdentityCapture.tsx";
+import { refusalCodeOf, refusalOf } from "./proctor/transport.ts";
 import { useProctoring, type ShareProblem } from "./proctoring.ts";
 import { AiAssist, sourceOf } from "./components/AiAssist.tsx";
 import { clearLocalDrafts, loadLocalDrafts, purgeExpiredDrafts, saveLocalDraft } from "./drafts.ts";
@@ -382,12 +383,15 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
     setStatus(nextStatus);
   }, [state.data]);
 
-  /** Send one question's text to the server, and record how that went. */
+  // The host asks to check the browser: nothing goes until the page is loaded again, so the candidate is told.
+  const [hostCheck, setHostCheck] = useState(false);
+
+  /** Send one question's text to the server, and record how that went. False when it waits on this device. */
   const flush = useCallback(
-    async (questionId: string) => {
+    async (questionId: string): Promise<boolean> => {
       const { drafts: current, attemptId: id, expiresAt: deadline, inProgress: open } = latest.current;
       const text = current[questionId];
-      if (text === undefined || id === null || !open) return;
+      if (text === undefined || id === null || !open) return true;
 
       setStatus((prior) => ({ ...prior, [questionId]: "saving" }));
       try {
@@ -397,15 +401,20 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
           saveLocalDraft(id, deadline, questionId, { answer: text, synced: true });
           setStatus((prior) => ({ ...prior, [questionId]: "synced" }));
         }
+        return true;
       } catch (error) {
-        if (error instanceof ApiError) {
-          // The server answered: the attempt closed, or time ran out. Show
+        if (refusalOf(error) !== null) {
+          // The server refused it: the attempt closed, or time ran out. Show
           // what it now says rather than retrying something it refused.
           setStatus((prior) => ({ ...prior, [questionId]: "synced" }));
           await queryClient.invalidateQueries({ queryKey: ["state"] });
-          return;
+          return true;
         }
+        // The network failed, or the server could not answer (a restart, a 503): not saved, so it waits here and is
+        // sent again. Never said to be saved.
+        if (refusalCodeOf(error) === "security_check") setHostCheck(true);
         setStatus((prior) => ({ ...prior, [questionId]: "offline" }));
+        return false;
       }
     },
     [client, queryClient],
@@ -489,6 +498,7 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
       if (document.visibilityState === "hidden") return;
       try {
         const now = await client.heartbeat();
+        setHostCheck(false);
         const known = latest.current;
         if (now.expiresAt !== known.expiresAt || now.state !== "in_progress") {
           await queryClient.invalidateQueries({ queryKey: ["state"] });
@@ -496,8 +506,9 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
         if (now.announcements !== announcementCount.current) {
           await queryClient.invalidateQueries({ queryKey: ["announcements"] });
         }
-      } catch {
+      } catch (error) {
         // Offline; the banner says so, and the next beat will try again.
+        if (refusalCodeOf(error) === "security_check") setHostCheck(true);
       }
     };
     void beat();
@@ -599,21 +610,31 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
     return () => clearInterval(id);
   }, [inProgress, timeline]);
 
-  /** Send anything still waiting on the debounce, so the server commits it. */
-  const flushPending = async () => {
+  /**
+   * Send anything still waiting, on the debounce or since a send that failed, so the server commits it.
+   * False when some of it is still only on this device.
+   */
+  const flushPending = async (): Promise<boolean> => {
     await timeline.flush();
+    const waiting = new Set(Object.entries(latest.current.status).flatMap(([questionId, s]) => (s === "offline" ? [questionId] : [])));
     for (const [questionId, timer] of timers.current) {
       clearTimeout(timer);
-      timers.current.delete(questionId);
-      await flush(questionId);
+      waiting.add(questionId);
     }
+    timers.current.clear();
+    let all = true;
+    for (const questionId of waiting) all = (await flush(questionId)) && all;
+    return all;
   };
 
   const submit = useMutation({
     mutationFn: async () => {
-      await flushPending();
+      // Submitting commits what the server has: with an answer still only on this device, it would be lost.
+      if (!(await flushPending())) throw new Error("not_sent");
       await client.submit();
     },
+    // Refused (submitted already, closed): the state read next says which.
+    onError: () => queryClient.invalidateQueries({ queryKey: ["state"] }),
     onSuccess: async () => {
       setProbe(null);
       if (attemptId !== null) {
@@ -628,7 +649,8 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
   const [leaving, setLeaving] = useState(false);
   const advance = useMutation({
     mutationFn: async () => {
-      await flushPending();
+      // Leaving a section locks it: not while an answer of it is still only on this device.
+      if (!(await flushPending())) throw new Error("not_sent");
       await client.nextSection();
     },
     onSettled: async () => {
@@ -794,11 +816,19 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
       </main>
     );
   }
-  if (state.error !== null) {
+  // A paper on screen stays there when reading it again fails for the moment: only a refusal takes its place.
+  if (state.data === undefined || (state.error !== null && refusalOf(state.error) !== null)) {
     const outside = state.error instanceof ApiError && state.error.code === "outside_network";
+    const unreachable = state.error !== null && refusalOf(state.error) === null;
+    const check = refusalCodeOf(state.error) === "security_check";
     return (
       <main className="page">
-        <p className="error">{outside ? `${t("invite.outside")} ${t("invite.outsideNote")}` : t("exam.loadFailed")}</p>
+        <p className="error">{outside ? `${t("invite.outside")} ${t("invite.outsideNote")}` : check ? t("exam.hostCheck") : unreachable ? t("brief.offline") : t("exam.loadFailed")}</p>
+        {unreachable ? (
+          <button type="button" onClick={() => window.location.reload()}>
+            {t("exam.reload")}
+          </button>
+        ) : null}
       </main>
     );
   }
@@ -1284,6 +1314,18 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
         display={<DisplayPanel offered={offered} reading={reading} />}
       />
       <TimeWarnings expiresAt={state.data.expiresAt} />
+      {hostCheck ? (
+        <div className="exam-unsent" role="alert">
+          <p>{t("exam.hostCheck")}</p>
+          <button type="button" onClick={() => window.location.reload()}>
+            {t("exam.reload")}
+          </button>
+        </div>
+      ) : submit.isError || (advance.isError && refusalOf(advance.error) === null) ? (
+        <p className="exam-unsent" role="alert">
+          {t("exam.notSent")}
+        </p>
+      ) : null}
       {swipeHint ? (
         <p className="swipe-hint" role="status">
           <Hand aria-hidden="true" />

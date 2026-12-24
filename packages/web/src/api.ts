@@ -88,6 +88,12 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Whether the host stopped a call to check the browser first (403 with this header, and a page in place of the API's
+ * answer): not the server's refusal. A browser passes that check only by loading a page.
+ */
+export const stoppedByHost = (response: Response): boolean => response.status === 403 && response.headers?.get("x-vercel-mitigated") === "challenge";
+
 /** What opening an invitation link gives: a token for the attempt it started or resumed. */
 export interface Opened {
   readonly token: string;
@@ -267,6 +273,7 @@ export class ParikshaaClient {
       headers: this.#headers(init.body !== undefined),
     });
     if (!response.ok) {
+      if (stoppedByHost(response)) throw new ApiError(403, "security_check");
       const body = (await response.json().catch(() => ({}))) as { error?: string };
       throw new ApiError(response.status, body.error ?? "request_failed");
     }

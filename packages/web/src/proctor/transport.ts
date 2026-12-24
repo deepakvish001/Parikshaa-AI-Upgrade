@@ -69,13 +69,15 @@ export interface SendOptions {
 
 /**
  * A send the server refused, by its answer's status, or null for a send that may work if tried again (the network
- * failed, or the server asked to wait: 408, 423 while the contest is paused, 425, 429, or any 5xx). A refused send is
+ * failed, the server asked to wait: 408, 423 while the contest is paused, 425, 429, or any 5xx, or the host stopped it
+ * to check the browser: `security_check`). A refused send is
  * not tried again: it would be refused again, and hold back what follows it in a queue. The contest client's
  * ApiError carries `status`; anything without one is the network's failure.
  */
 export function refusalOf(error: unknown): number | null {
   const status = typeof error === "object" && error !== null ? (error as { readonly status?: unknown }).status : undefined;
   if (typeof status !== "number" || !Number.isInteger(status) || status < 400 || status >= 500) return null;
+  if (refusalCodeOf(error) === "security_check") return null;
   return WAIT_STATUSES.has(status) ? null : status;
 }
 

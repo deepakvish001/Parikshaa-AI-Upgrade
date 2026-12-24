@@ -425,6 +425,22 @@ describe("the live contest's ways out", () => {
     expect(JSON.parse(localStorage.getItem("parikshaa.contest.at1.fullscreen")!)).toEqual({ counted: 1, inFullscreen: false });
   });
 
+  it("says to reload when the host checks the browser first, what that counts as, and goes once the contest answers", async () => {
+    await toWorkspace(PROCTORING_PRESETS.standard);
+    const answers = globalThis.fetch;
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("<!doctype html>", { status: 403, headers: { "x-vercel-mitigated": "challenge" } })));
+    await act(async () => void window.dispatchEvent(new Event("online")));
+    expect(await screen.findByText(/A quick security check is needed/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reload the page" })).toBeInTheDocument();
+    expect(screen.getByText(/Reloading from full screen counts as one exit/)).toBeInTheDocument();
+    // The workspace stays: nothing the learner wrote goes.
+    expect(screen.getByRole("link", { name: "Leave the contest" })).toBeInTheDocument();
+    vi.stubGlobal("fetch", answers);
+    await act(async () => void window.dispatchEvent(new Event("online")));
+    await waitFor(() => expect(screen.queryByText(/A quick security check is needed/)).not.toBeInTheDocument());
+    await act(async () => document.exitFullscreen());
+  });
+
   it("counts a reload from full screen as an exit, and goes on from the count kept", async () => {
     localStorage.setItem("parikshaa.contest.at1.fullscreen", JSON.stringify({ counted: 1, inFullscreen: true }));
     routes(lobbyBrief({ proctoring: PROCTORING_PRESETS.standard, preset: "standard" }));
