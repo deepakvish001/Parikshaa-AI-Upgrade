@@ -2,8 +2,8 @@ import { randomInt } from "node:crypto";
 import {
   BLOG_LIMITS,
   HALL_CONSENT,
+  indianMobile,
   LEARN_SCREEN_IDS,
-
   readBlogDraft,
   readingMinutes,
   readPublicPage,
@@ -28,7 +28,7 @@ import type { LaneBase, LaneService } from "./learn-lane-base.js";
 import { DEFAULT_PAGES } from "./learn-public-defaults.js";
 import { PracticeError } from "./practice.js";
 import { taxIn } from "./prep-plus.js";
-import { blogHtml, hallHtml, landingHtml, learnHref, missingHtml, postHtml, pricingHtml, sitemapXml, type HallCard, type PublicFrame, type SitemapEntry } from "./public-html.js";
+import { blogHtml, hallHtml, landingHtml, learnHref, missingHtml, pageLangs, postHtml, pricingHtml, sitemapXml, type HallCard, type PublicFrame, type SitemapEntry } from "./public-html.js";
 
 /**
  * Landing, blog, pricing, referral, hall of fame (TP8). Lane H's own file (docs/learn/launch/tp-all/SEAM.md): built once in learn-lanes.ts, its routes in
@@ -49,6 +49,8 @@ import { blogHtml, hallHtml, landingHtml, learnHref, missingHtml, postHtml, pric
 
 export const PAGE_CACHE_MS = 30_000;
 const PAGE_CACHE_MAX = 300;
+/** A phone number is let go this long after staff rang it, and this long after it was left whatever became of it. */
+const CALLBACK_KEPT_MS = { done: 30 * 86_400_000, asked: 180 * 86_400_000 } as const;
 export const POSTS_PER_PAGE = 20;
 /** One reader's visits to one post count once in this long. */
 const VIEW_AGAIN_MS = 6 * 60 * 60_000;
@@ -66,7 +68,16 @@ export interface HtmlAnswer {
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const newCode = () => `INV-${Array.from({ length: 8 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join("")}`;
 
+/** The links at the foot of the outside pages, by column: Learn's screens, each while it is on. */
+const FOOT: readonly (readonly [string, readonly (readonly [LearnScreenId, string])[]])[] = [
+  ["Learn", [["courses", "Courses"], ["sheet", "Sheets"], ["core-cs", "Core CS"], ["roadmap", "Roadmap"]]],
+  ["Practice", [["practice", "Problems"], ["sql", "SQL"], ["aptitude", "Aptitude"], ["companies", "Companies"], ["contests", "Contests"]]],
+  ["Features", [["plan", "Study plan"], ["revision", "Revision"], ["achievements", "Achievements"], ["interview", "Mock interview"], ["ide", "Code editor"]]],
+];
+
 const screenIsOn = (config: LearnConfig, id: LearnScreenId) => config.screens.some((s) => s.id === id && s.state === "on");
+
+type LivePosts = Awaited<ReturnType<LearnPublicStore["livePosts"]>>;
 
 export class LearnPublic implements LaneService {
   readonly name = "public";
@@ -78,6 +89,7 @@ export class LearnPublic implements LaneService {
   readonly #home: LearnHome;
   readonly #learners: PracticeStore;
   readonly #html = new Map<string, { readonly at: number; readonly answer: Promise<HtmlAnswer> }>();
+  readonly #posts = new Map<OrgId, { readonly at: number; readonly rows: Promise<LivePosts> }>();
   readonly #viewed = new Map<string, number>();
 
   constructor(base: LaneBase, options: { readonly rootSite?: string | null } = {}) {
@@ -104,6 +116,22 @@ export class LearnPublic implements LaneService {
       ...(screenIsOn(config, "pricing") ? [{ label: "Pricing", href: this.#path(site.slug, "/pricing") }] : []),
       ...(screenIsOn(config, "hall-of-fame") ? [{ label: "Hall of fame", href: this.#path(site.slug, "/hall-of-fame") }] : []),
     ];
+    const examHref = landing && site.slug === this.rootSite ? "/exam" : null;
+    const known = (href: string) => nav.filter((n) => n.href === href);
+    const foot = [
+      ...FOOT.map(([title, links]) => ({ title, links: links.filter(([id]) => screenIsOn(config, id)).map(([id, label]) => ({ label, href: learnHref(site.slug, id) })) })),
+      {
+        title: "More",
+        links: [
+          ...known(this.#path(site.slug, "/blog")),
+          ...known(this.#path(site.slug, "/pricing")),
+          ...known(this.#path(site.slug, "/hall-of-fame")),
+          ...(screenIsOn(config, "help") ? [{ label: "Help", href: learnHref(site.slug, "help") }] : []),
+          { label: "Open the practice site", href: `/practice/${site.slug}` },
+          ...(examHref === null ? [] : [{ label: "I have an exam code", href: examHref }]),
+        ],
+      },
+    ];
     return {
       origin: this.base.publicUrl.replace(/\/$/, ""),
       siteTitle: site.title,
@@ -112,7 +140,8 @@ export class LearnPublic implements LaneService {
       path,
       home: landing ? this.#path(site.slug, "") : `/practice/${site.slug}`,
       nav,
-      examHref: landing && site.slug === this.rootSite ? "/exam" : null,
+      foot,
+      examHref,
       opens: (to) => {
         const head = to.split("/")[0]!;
         const id = head === "course" ? "courses" : head;
@@ -137,6 +166,21 @@ export class LearnPublic implements LaneService {
 
   #forget(): void {
     this.#html.clear();
+    this.#posts.clear();
+  }
+
+  /** The published posts' cards, kept as a page is: a search looks through these and asks the database nothing. */
+  #livePosts(orgId: OrgId): Promise<LivePosts> {
+    const now = this.base.now();
+    const hit = this.#posts.get(orgId);
+    if (hit !== undefined && now - hit.at < PAGE_CACHE_MS) return hit.rows;
+    const rows = this.store.livePosts(orgId);
+    const kept = { at: now, rows };
+    this.#posts.delete(orgId);
+    this.#posts.set(orgId, kept);
+    if (this.#posts.size > PAGE_CACHE_MAX) this.#posts.delete(this.#posts.keys().next().value!);
+    rows.catch(() => this.#posts.get(orgId) === kept && this.#posts.delete(orgId));
+    return rows;
   }
 
   async #landingOn(site: PracticeSite, config: LearnConfig): Promise<PublicPage | null> {
@@ -161,13 +205,13 @@ export class LearnPublic implements LaneService {
       wants("proof") ? this.#home.counts(site) : null,
       wants("stories") ? this.#stories(site) : [],
     ]);
-    return landingHtml(this.#frame(site, config, true, this.#path(site.slug, ""), lang), page, { sheets, learners: counts?.learners ?? null, problemsSolved: counts?.problemsSolved ?? null, stories });
+    return landingHtml(this.#frame(site, config, true, this.#path(site.slug, ""), lang), page, { sheets, learners: counts?.learners ?? null, problemsSolved: counts?.problemsSolved ?? null, stories, now: this.base.now() });
   }
 
   async #sheets(site: PracticeSite, config: LearnConfig, lang: PublicLang) {
     if (!screenIsOn(config, "sheet")) return [];
     const index = await this.#catalog.index(site, null, lang === "hg" ? { textLang: "hi-Latn" } : { textLang: "en" });
-    return index.sheets.slice(0, 12).map((s) => ({ title: s.title, subtitle: s.subtitle, href: learnHref(site.slug, `sheet/${s.slug}`) }));
+    return index.sheets.slice(0, 12).map((s) => ({ title: s.title, subtitle: s.subtitle, href: learnHref(site.slug, `sheet/${s.slug}`), group: s.group }));
   }
 
   /** What learners agreed to show, without who they are to the site. */
@@ -206,14 +250,12 @@ export class LearnPublic implements LaneService {
     const config = await this.base.settings(site.orgId);
     const entries: SitemapEntry[] = [];
     const landing = config.features.landing ? await this.store.livePage(site.orgId, "landing") : null;
-    const first = (page: PublicPage) => page.sections.find((s) => s.on);
-    if (landing !== null) entries.push({ path: this.#path(site.slug, ""), langs: (first(landing.page)?.title.hg ?? "") === "" ? ["en"] : ["en", "hg"], at: landing.publishedAt });
+    if (landing !== null) entries.push({ path: this.#path(site.slug, ""), langs: pageLangs(landing.page), at: landing.publishedAt });
     if (screenIsOn(config, "blog")) {
       entries.push({ path: this.#path(site.slug, "/blog"), langs: ["en", "hg"], at: null });
-      for (const p of await this.store.livePosts(site.orgId)) entries.push({ path: `${this.#path(site.slug, "/blog")}/${p.card.slug}`, langs: p.card.hinglish ? ["en", "hg"] : ["en"], at: p.publishedAt });
+      for (const p of await this.#livePosts(site.orgId)) entries.push({ path: `${this.#path(site.slug, "/blog")}/${p.card.slug}`, langs: p.card.hinglish ? ["en", "hg"] : ["en"], at: p.publishedAt });
     }
-    if (screenIsOn(config, "pricing")) entries.push({ path: this.#path(site.slug, "/pricing"), langs: ["en"], at: null });
-    if (screenIsOn(config, "hall-of-fame")) entries.push({ path: this.#path(site.slug, "/hall-of-fame"), langs: ["en"], at: null });
+    for (const id of ["pricing", "hall-of-fame"] as const) if (screenIsOn(config, id)) entries.push({ path: this.#path(site.slug, `/${id}`), langs: pageLangs(await this.words(site.orgId, id)), at: null });
     return sitemapXml(this.base.publicUrl.replace(/\/$/, ""), entries);
   }
 
@@ -275,7 +317,7 @@ export class LearnPublic implements LaneService {
   }
 
   async posts(site: PracticeSite, asked: { readonly q?: string; readonly tag?: string; readonly offset?: number }) {
-    const [config, live] = await Promise.all([this.base.settings(site.orgId), this.store.livePosts(site.orgId)]);
+    const [config, live] = await Promise.all([this.base.settings(site.orgId), this.#livePosts(site.orgId)]);
     const wants = (asked.q ?? "").toLowerCase().split(/\s+/).filter((w) => w !== "");
     const found = live.filter(({ card }) => {
       if (asked.tag !== undefined && !card.tags.includes(asked.tag)) return false;
@@ -291,7 +333,7 @@ export class LearnPublic implements LaneService {
 
   /** A published post with its body and up to three on the same topics; null when there is none. */
   async post(site: PracticeSite, slug: string): Promise<{ readonly card: BlogCard; readonly body: PublicText; readonly seo: BlogDraft["seo"]; readonly next: readonly BlogCard[] } | null> {
-    const [config, live, body] = await Promise.all([this.base.settings(site.orgId), this.store.livePosts(site.orgId), this.store.liveBody(site.orgId, slug)]);
+    const [config, live, body] = await Promise.all([this.base.settings(site.orgId), this.#livePosts(site.orgId), this.store.liveBody(site.orgId, slug)]);
     const found = live.find((p) => p.card.slug === slug);
     if (found === undefined || body === null) return null;
     const shared = (p: { readonly card: BlogHead }) => p.card.tags.filter((t) => found.card.tags.includes(t)).length;
@@ -308,6 +350,8 @@ export class LearnPublic implements LaneService {
     this.#viewed.set(key, now);
     if (this.#viewed.size > VIEWS_KEPT) this.#viewed.delete(this.#viewed.keys().next().value!);
     await this.store.countView(site.orgId, slug);
+    const kept = this.#posts.get(site.orgId);
+    if (kept !== undefined) this.#posts.set(site.orgId, { at: kept.at, rows: kept.rows.then((rows) => rows.map((p) => (p.card.slug === slug ? { ...p, views: p.views + 1 } : p))) });
   }
 
   staffPosts(orgId: OrgId): Promise<readonly StoredPost[]> {
@@ -359,9 +403,30 @@ export class LearnPublic implements LaneService {
     this.#forget();
   }
 
-  async decideHall(orgId: OrgId, storyId: string, status: "shown" | "hidden", position: number, by: string): Promise<void> {
-    if (!(await this.store.decideHall(orgId, storyId, status, position, by, new Date(this.base.now())))) throw new PracticeError("not_found", "Its learner has not agreed, or took it back");
+  /** `seen`: the name and the time of the yes staff had before them; a story does not go up by another (HallEntryChanged). */
+  async decideHall(orgId: OrgId, storyId: string, status: "shown" | "hidden", position: number, seen: { readonly shownName: string; readonly consentAt: string }, by: string): Promise<void> {
+    if (!(await this.store.decideHall(orgId, storyId, status, position, { shownName: seen.shownName, consentAt: new Date(seen.consentAt) }, by, new Date(this.base.now())))) throw new PracticeError("not_found", "Its learner has not agreed, or took it back");
     this.#forget();
+  }
+
+  // --- callbacks ------------------------------------------------------------------------------------------
+
+  async pricing(site: PracticeSite, learner: Learner | null) {
+    const [page, mine] = await Promise.all([this.words(site.orgId, "pricing"), learner === null ? null : this.store.myCallback(site.orgId, learner.id)]);
+    return { page, callback: mine === null ? null : { phone: mine.phone, askedAt: mine.askedAt } };
+  }
+
+  async askCallback(site: PracticeSite, learner: Learner, asked: { readonly name: string; readonly phone: string; readonly question: string }): Promise<void> {
+    if (!(await this.words(site.orgId, "pricing")).sections.some((s) => s.id === "callback" && s.on)) throw new PracticeError("not_found", "Callbacks are not offered now");
+    const phone = indianMobile(asked.phone);
+    if (phone === null) throw new PracticeError("invalid", "Write a mobile number of ten digits");
+    const name = asked.name.replace(/\s+/g, " ").trim();
+    if (name === "") throw new PracticeError("invalid", "Write the name to ask for");
+    await this.store.askCallback(site.orgId, learner.id, crypto.randomUUID(), { name, phone, question: asked.question.trim() }, new Date(this.base.now()));
+  }
+
+  async closeCallback(orgId: OrgId, id: string, by: string): Promise<void> {
+    if (!(await this.store.closeCallback(orgId, id, by, new Date(this.base.now())))) throw new PracticeError("not_found", "No such open request: the learner took it back, or it is done");
   }
 
   // --- referral -------------------------------------------------------------------------------------------
@@ -435,9 +500,11 @@ export class LearnPublic implements LaneService {
     if (!(await this.store.stopCode(orgId, learnerId, stopped, by, new Date(this.base.now())))) throw new PracticeError("not_found", "This learner has no invite code");
   }
 
-  /** Rewards for the orders of the last hour, on each site that has invite codes; those whose wait is over become due. */
+  /** Rewards for the orders of the last hour, on each site that has invite codes; those whose wait is over become due. Old phone numbers go. */
   readonly sweep = async (): Promise<void> => {
+    const now = this.base.now();
     for (const { org_id } of await this.base.sql.query<{ org_id: OrgId }>(`SELECT org_id FROM practice_sites`)) {
+      await this.store.forgetCallbacks(org_id, { done: new Date(now - CALLBACK_KEPT_MS.done), asked: new Date(now - CALLBACK_KEPT_MS.asked) });
       if (await this.store.hasCodes(org_id)) await this.#sync(org_id, await this.#rules(org_id));
     }
   };

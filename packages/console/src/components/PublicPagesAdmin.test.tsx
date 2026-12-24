@@ -138,6 +138,26 @@ describe("Landing and blog", () => {
     expect(await screen.findByRole("button", { name: /^Delete Two pointers\. Needs/ })).toBeDisabled();
   });
 
+  it("lists who asked to be rung, and records a call", async () => {
+    let doneAt: string | null = null;
+    const { asked, container } = pages({
+      "GET /public/pages": () => ({ rootSite: true, callbacks: doneAt === null ? 1 : 0, pages: [] }),
+      "GET /callbacks": () => ({ callbacks: [{ id: "c1", name: "Asha", phone: "+919876543210", question: "Which plan?", askedAt: "2026-12-01T06:00:00Z", doneAt, doneBy: doneAt === null ? null : "Ravi" }] }),
+      "POST /callbacks/c1/done": () => {
+        doneAt = "2026-12-02T06:00:00Z";
+        return {};
+      },
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Callback requests, 1 open" }));
+    expect(await screen.findByRole("link", { name: "+919876543210" })).toHaveAttribute("href", "tel:+919876543210");
+    expect(await violations(container)).toEqual([]);
+    await userEvent.click(screen.getByRole("button", { name: "Mark done: Asha" }));
+    expect(await screen.findByText("Ravi")).toBeInTheDocument();
+    expect(asked.some((a) => a.call === "POST /callbacks/c1/done")).toBe(true);
+    await userEvent.click(screen.getByRole("button", { name: "Landing and blog" }));
+    expect(await screen.findByRole("button", { name: "Callback requests" })).toBeInTheDocument();
+  });
+
   it("offers another try when a list cannot be read", async () => {
     setup("pages", {});
     await waitFor(() => expect(screen.getAllByRole("button", { name: "Try again" })).toHaveLength(2));
@@ -159,7 +179,21 @@ describe("Hall of fame", () => {
     expect(await violations(container)).toEqual([]);
     await userEvent.click(screen.getByRole("button", { name: "Show it" }));
     expect(await screen.findByText("Shown")).toBeInTheDocument();
-    expect(asked.find((a) => a.call.startsWith("PUT"))!.body).toEqual({ status: "shown", position: 0 });
+    expect(asked.find((a) => a.call.startsWith("PUT"))!.body).toEqual({ status: "shown", position: 0, seen: { shownName: "Asha V", consentAt: "2026-12-01T06:00:00Z" } });
+  });
+
+  it("says the learner changed it, and shows what they changed it to", async () => {
+    let shownName = "Asha V";
+    setup("hall", {
+      "GET /hall-of-fame": () => ({ entries: [{ storyId: "s1", shownName, company: "Acme", role: "SDE", story: "Two a day.", consentVersion: 1, consentAt: "2026-12-01T06:00:00Z", status: "waiting", position: 0, decidedBy: null }] }),
+      "PUT /hall-of-fame/s1": () => {
+        shownName = "Another name";
+        throw new ConsoleError(409, "stale", [], "The learner changed this since you opened it. Read it again before it goes up");
+      },
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Show it" }));
+    expect(await screen.findByText(/Shown as Another name/)).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("The learner changed this");
   });
 
   it("is for reading only without the right to write, and says when it is empty", async () => {

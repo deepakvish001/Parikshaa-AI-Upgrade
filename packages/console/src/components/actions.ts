@@ -179,6 +179,8 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "learn.blog_published": "published a blog post",
   "learn.blog_unpublished": "took down a blog post",
   "learn.blog_deleted": "deleted a blog post",
+  "learn.callbacks_viewed": "read the callback requests, with their phone numbers",
+  "learn.callback_done": "recorded a callback as made",
   "learn.hall_shown": "showed a story in the hall of fame",
   "learn.hall_hidden": "hid a story in the hall of fame",
   "learn.referral_paid": "recorded a referral reward as paid",

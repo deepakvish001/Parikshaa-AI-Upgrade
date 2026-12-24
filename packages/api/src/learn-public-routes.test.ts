@@ -1,13 +1,13 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_LEARN_CONFIG, HALL_CONSENT, type LearnConfig, type LearnFeatureId, type LearnScreenId, type OrgId, type PublicPage } from "@parikshaa/core";
 import { pgliteExecutor, PracticeStore, readLearnerData } from "@parikshaa/store";
 import type { LearnLanes } from "./learn-lanes.js";
 import { DEFAULT_PAGES } from "./learn-public-defaults.js";
 import { landsHere } from "./learn-public-routes.js";
-import { PUBLIC_LIMIT } from "./learn-public-routes.js";
+import { PUBLIC_LIMIT, SCREEN_LIMIT } from "./learn-public-routes.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
@@ -202,6 +202,12 @@ describe("the blog", () => {
     expect(page.payload).toContain('<link rel="canonical" href="https://exam.test/blog/two-pointers">');
     expect((await html("/blog?q=%22%3E%3Cscript%3E")).payload).not.toContain('"><script>');
     expect((await html("/sitemap.xml")).payload).toContain("<loc>https://exam.test/blog/two-pointers</loc>");
+    // Searches look through the kept cards: the database is asked once, and a change is seen at once.
+    clock += 31_000;
+    const asked = vi.spyOn(lanes.public.store, "livePosts");
+    for (const q of ["two", "ends", "arrays"]) await ok("GET", null, `${S}/blog?q=${q}`);
+    expect(asked).toHaveBeenCalledTimes(1);
+    asked.mockRestore();
 
     // Another address in a saved draft is not taken once it was published; the draft shows only after publishing.
     const saved = await ok("PUT", editor, `/practice-admin/blog/${made.id}`, { draft: { ...post, slug: "other", title: { en: "Both ends", hg: "" } }, version: 1 });
@@ -228,13 +234,17 @@ describe("the hall of fame", () => {
     await scoped(`UPDATE prep_stories SET status = 'published', published_at = now() WHERE org_id = $1`, [org]);
     // Published as a success story, but no yes for the open web: not in the hall, and staff cannot put it there.
     expect((await ok("GET", null, `${S}/hall-of-fame`)).entries).toEqual([]);
-    expect(await refused("PUT", owner, `/practice-admin/hall-of-fame/${story.storyId}`, { status: "shown" })).toEqual([404, "not_found"]);
+    expect(await refused("PUT", owner, `/practice-admin/hall-of-fame/${story.storyId}`, { status: "shown", seen: { shownName: "Asha V", consentAt: new Date(clock).toISOString() } })).toEqual([404, "not_found"]);
     expect(await refused("PUT", ravi.token, `${S}/hall-of-fame/${story.storyId}`, agree)).toEqual([404, "not_found"]);
     expect(await refused("PUT", asha.token, `${S}/hall-of-fame/${story.storyId}`, { ...agree, consentVersion: 99 })).toEqual([422, "invalid"]);
     await ok("PUT", asha.token, `${S}/hall-of-fame/${story.storyId}`, agree);
     expect((await ok("GET", null, `${S}/hall-of-fame`)).entries).toEqual([]);
     expect((await ok("GET", owner, "/practice-admin/hall-of-fame")).entries).toMatchObject([{ status: "waiting", shownName: "Asha V", consentVersion: 1, consentAt: new Date(clock).toISOString() }]);
-    await ok("PUT", owner, `/practice-admin/hall-of-fame/${story.storyId}`, { status: "shown" });
+    const read = async () => {
+      const [entry] = (await ok("GET", owner, "/practice-admin/hall-of-fame")).entries;
+      return { shownName: entry.shownName, consentAt: entry.consentAt };
+    };
+    await ok("PUT", owner, `/practice-admin/hall-of-fame/${story.storyId}`, { status: "shown", seen: await read() });
     const seen = await ok("GET", null, `${S}/hall-of-fame`);
     expect(seen.entries).toEqual([{ id: story.storyId, name: "Asha V", company: "Acme", role: "SDE", story: expect.any(String) }]);
     expect(seen.mine).toEqual([]);
@@ -244,13 +254,63 @@ describe("the hall of fame", () => {
     expect((await ok("GET", null, `${S}/hall-of-fame`)).entries).toHaveLength(1);
     await ok("PUT", asha.token, `${S}/hall-of-fame/${story.storyId}`, { ...agree, name: "A V" });
     expect((await ok("GET", null, `${S}/hall-of-fame`)).entries).toEqual([]);
-    await ok("PUT", owner, `/practice-admin/hall-of-fame/${story.storyId}`, { status: "shown" });
+    // Between staff's reading and their click the learner takes it back and comes in by a name nobody read.
+    const before = await read();
+    await ok("DELETE", asha.token, `${S}/hall-of-fame/${story.storyId}`);
+    await ok("PUT", asha.token, `${S}/hall-of-fame/${story.storyId}`, { ...agree, name: "Call 98xxxxxx for jobs" });
+    expect(await refused("PUT", owner, `/practice-admin/hall-of-fame/${story.storyId}`, { status: "shown", seen: before })).toEqual([409, "stale"]);
+    expect((await ok("GET", null, `${S}/hall-of-fame`)).entries).toEqual([]);
+    await ok("PUT", owner, `/practice-admin/hall-of-fame/${story.storyId}`, { status: "shown", seen: await read() });
     await turnOn([]);
     // Taking it back works while the screen is off, too.
     await ok("DELETE", asha.token, `${S}/hall-of-fame/${story.storyId}`);
     await turnOn(["hall-of-fame"]);
     expect((await ok("GET", null, `${S}/hall-of-fame`)).entries).toEqual([]);
     expect((await html("/hall-of-fame")).payload).not.toContain("Asha V");
+  });
+});
+
+describe("pricing", () => {
+  const callback = (on: boolean): PublicPage => ({ ...DEFAULT_PAGES.pricing, sections: DEFAULT_PAGES.pricing.sections.map((s) => ({ ...s, title: { ...s.title, hg: "Hinglish me" }, on: s.id === "callback" ? on : s.on })) });
+  const ask = { name: " Asha  V ", phone: "98765 43210", question: "Which plan?" };
+
+  it("takes a number to ring only while staff offer it, for its learner and staff who may see it, and lets go of it", async () => {
+    await turnOn(["pricing"]);
+    const asha = await learner("Asha");
+    expect(await refused("PUT", asha.token, `${S}/pricing/callback`, ask)).toEqual([404, "not_found"]);
+    await ok("PUT", owner, "/practice-admin/public/pages/pricing", { draft: callback(true), version: (await ok("GET", owner, "/practice-admin/public/pages/pricing")).version });
+    await ok("POST", owner, "/practice-admin/public/pages/pricing/live", { live: true, version: (await ok("GET", owner, "/practice-admin/public/pages/pricing")).version });
+    expect(await refused("PUT", null, `${S}/pricing/callback`, ask)).toEqual([401, "sign_in_required"]);
+    expect(await refused("PUT", asha.token, `${S}/pricing/callback`, { ...ask, phone: "12345 67890" })).toEqual([422, "invalid"]);
+    await ok("PUT", asha.token, `${S}/pricing/callback`, ask);
+    await ok("PUT", asha.token, `${S}/pricing/callback`, ask);
+    expect((await ok("GET", asha.token, `${S}/pricing`)).callback).toMatchObject({ phone: "+919876543210" });
+    expect((await ok("GET", null, `${S}/pricing`)).callback).toBeNull();
+    expect((await call("GET", editor, "/practice-admin/callbacks")).statusCode).toBe(403);
+    expect((await ok("GET", editor, "/practice-admin/public/pages")).callbacks).toBeNull();
+    expect((await ok("GET", owner, "/practice-admin/public/pages")).callbacks).toBe(1);
+    expect((await ok("GET", other, "/practice-admin/callbacks")).callbacks).toEqual([]);
+    const [one] = (await ok("GET", owner, "/practice-admin/callbacks")).callbacks;
+    expect(one).toMatchObject({ name: "Asha V", question: "Which plan?", doneAt: null });
+    // Taken back while the screen is off, too.
+    await turnOn([]);
+    await ok("DELETE", asha.token, `${S}/pricing/callback`);
+    expect(await refused("POST", owner, `/practice-admin/callbacks/${one.id}/done`)).toEqual([404, "not_found"]);
+    await turnOn(["pricing"]);
+    await ok("PUT", asha.token, `${S}/pricing/callback`, ask);
+    const [two] = (await ok("GET", owner, "/practice-admin/callbacks")).callbacks;
+    await ok("POST", owner, `/practice-admin/callbacks/${two.id}/done`);
+    clock += 31 * 86_400_000;
+    await lanes.sweep();
+    expect((await ok("GET", owner, "/practice-admin/callbacks")).callbacks).toEqual([]);
+  });
+
+  it("is in the sitemap in each language it is written in, as the page itself says", async () => {
+    await turnOn(["pricing", "hall-of-fame"]);
+    const xml = (await html("/sitemap.xml")).payload;
+    expect(xml).toContain("<loc>https://exam.test/pricing?lang=hg</loc>");
+    expect(xml).not.toContain("<loc>https://exam.test/hall-of-fame?lang=hg</loc>");
+    expect((await html("/pricing")).payload).toContain('hreflang="hi-Latn"');
   });
 });
 
@@ -329,6 +389,12 @@ describe("referral", () => {
 });
 
 describe("limits", () => {
+  it("slows a loop over what Learn's screens read, a search included", async () => {
+    await turnOn(["blog"]);
+    const codes = await Promise.all(Array.from({ length: SCREEN_LIMIT.burst + 60 }, async () => (await call("GET", null, `${S}/blog?q=x`)).statusCode));
+    expect(codes.filter((c) => c === 200).length).toBeGreaterThan(100);
+    expect(codes).toContain(429);
+  });
   it("slows an address that loops over the pages", async () => {
     const codes = await Promise.all(Array.from({ length: PUBLIC_LIMIT.burst + 20 }, async () => (await html(`/site/other/blog`)).statusCode));
     expect(codes).toContain(429);

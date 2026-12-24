@@ -91,6 +91,12 @@ export function SectionHead({ section, first = false, id }: { readonly section: 
   );
 }
 
+/** The level `#` takes in a post, so that its highest heading comes right below the title. A `#` inside a code block is not one. */
+export function headingBaseOf(source: string): number {
+  const levels = [...source.replace(/^(```|~~~)[\s\S]*?^\1/gm, "").matchAll(/^(#{1,6})\s/gm)].map((m) => m[1]!.length);
+  return levels.length === 0 ? 2 : 3 - Math.min(...levels);
+}
+
 /** Items under what they are listed by, in the order staff wrote them. */
 export function grouped(items: readonly PublicItem[]): readonly (readonly [string, readonly PublicItem[]])[] {
   const out = new Map<string, PublicItem[]>();

@@ -7,7 +7,7 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { isNotFound, useDebounced, useLearnData } from "./data.tsx";
 import { ArrowRight, icon, Search } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
-import { Buttons, dayOf, inWords, langAttr, Panel, PublicFrame, sectionOf, servedLang, useStart, Waiting } from "./public-parts.tsx";
+import { Buttons, dayOf, headingBaseOf, inWords, langAttr, Panel, PublicFrame, sectionOf, servedLang, useStart, Waiting } from "./public-parts.tsx";
 import { chooseTextLang, useReadingOn, useTextLang, type TextLang } from "./text-lang.ts";
 
 /**
@@ -260,7 +260,7 @@ function Post({ slug }: { readonly slug: string }) {
           </div>
         </div>
         <div lang={langAttr(served)}>
-          <Markdown source={inWords(body, textLang)} className="lh-text" headingBase={2} />
+          <Markdown source={inWords(body, textLang)} className="lh-text" headingBase={headingBaseOf(inWords(body, textLang))} />
         </div>
       </article>
       {next.length === 0 ? null : (

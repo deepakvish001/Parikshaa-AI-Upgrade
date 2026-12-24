@@ -6,7 +6,7 @@ import type { Handler } from "./fake-api.tsx";
 
 const t = (en: string, hg = ""): PublicText => ({ en, hg });
 const section = (id: PublicSectionId, title: string, more: Partial<PublicSection> = {}): PublicSection => ({ id, on: true, eyebrow: t(""), title: t(title), body: t(""), buttons: [], items: [], ...more });
-const item = (tag: string, title: string, more: Partial<PublicItem> = {}): PublicItem => ({ tag: t(tag), title: t(title), body: t(""), to: "", code: "", free: "", plus: "", ...more });
+const item = (tag: string, title: string, more: Partial<PublicItem> = {}): PublicItem => ({ tag: t(tag), title: t(title), body: t(""), to: "", code: "", free: "", plus: "", asked: "", ...more });
 const page = (sections: readonly PublicSection[], referral: PublicPage["referral"] = null): PublicPage => ({ seo: { title: t(""), description: t("") }, sections, referral });
 
 const card = (slug: string, title: PublicText, more: Partial<BlogCard> = {}): BlogCard => ({
@@ -35,6 +35,7 @@ export const PRICING: PublicPage = page([
   section("plans", "Upgrade your plan"),
   section("compare", "Free and Plus, side by side", { items: [item("Practise", "Problems with hidden tests", { free: "yes", plus: "yes" }), item("Your plan", "A study plan", { free: "no", plus: "yes" }), item("Your plan", "Mock interviews", { free: "1 a month", plus: "yes" })] }),
   section("faq", "About payments", { items: [item("", "Does a plan renew by itself?", { body: t("No. It ends.") })] }),
+  section("callback", "Request a callback", { body: t("Leave your number.") }),
 ]);
 
 export const HALL: Hall = {
@@ -65,7 +66,7 @@ export const REFERRAL: ReferralView = {
 export const PUBLIC_ROUTES: Readonly<Record<string, Handler>> = {
   "GET /practice/demo/blog": () => ({ body: BLOG }),
   "GET /practice/demo/blog/two-pointers": () => ({ body: POST }),
-  "GET /practice/demo/pricing": () => ({ body: { page: PRICING } }),
+  "GET /practice/demo/pricing": () => ({ body: { page: PRICING, callback: null } }),
   "GET /practice/demo/hall-of-fame": () => ({ body: HALL }),
   "GET /practice/demo/referral": () => ({ body: REFERRAL }),
 };

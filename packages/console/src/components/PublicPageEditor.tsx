@@ -26,7 +26,7 @@ interface SectionWords {
   readonly name: string;
   readonly what: string;
   /** Which fields of an item this section draws; none: it has no items. */
-  readonly items?: { readonly one: string; readonly tag?: string; readonly body?: string; readonly to?: string; readonly code?: boolean; readonly cells?: boolean };
+  readonly items?: { readonly one: string; readonly tag?: string; readonly body?: string; readonly to?: string; readonly asked?: boolean; readonly code?: boolean; readonly cells?: boolean };
   readonly buttons?: boolean;
 }
 const SECTION: Readonly<Record<PublicSectionId, SectionWords>> = {
@@ -34,12 +34,13 @@ const SECTION: Readonly<Record<PublicSectionId, SectionWords>> = {
   proof: { name: "Numbers", what: "Learners and problems solved, counted from the site and hidden while small (Learn settings). Items are links to your channels.", items: { one: "Link", to: "Address" } },
   sheets: { name: "Sheets", what: "The site's published sheets, live.", buttons: true },
   demo: { name: "Workspace", what: "One small problem beside its code. Only the first item shows.", buttons: true, items: { one: "Problem", body: "Statement", code: true } },
-  companies: { name: "Companies", what: "Questions under each company. List one only with a source for it.", items: { one: "Question", tag: "Company", body: "Where it is from", to: "Problem it opens" } },
+  companies: { name: "Companies", what: "Questions under each company. List one only with a source for it. With the day it was asked, visitors can pick the last 30, 60 or 90 days. No question: no section.", items: { one: "Question", tag: "Company", body: "Where it is from", to: "Problem it opens", asked: true } },
   compare: { name: "Free and Plus", what: "What each has: yes, no, or a few words.", items: { one: "Feature", tag: "Kind", cells: true }, buttons: true },
   stories: { name: "Stories", what: "From the hall of fame: only learners who agreed." },
-  note: { name: "Founder's note", what: "In your own words, signed." },
+  note: { name: "Founder's note", what: "Write it yourself, in your own words, and sign it. Empty: no section." },
   faq: { name: "Questions", what: "Each opens its answer. Search engines read these.", items: { one: "Question", tag: "Group", body: "Answer" } },
   cta: { name: "Closing", what: "The last call, with buttons.", buttons: true },
+  callback: { name: "Callback", what: "A signed-in learner leaves their number. Turn it on only when someone rings back: the numbers are in Callback requests." },
   promo: { name: "Side card", what: "Beside the posts.", buttons: true },
   plans: { name: "Plans", what: "The plans on sale, from Commerce, Plus." },
   example: { name: "Worked sum", what: "Counted on the first plan on sale; no plan, no sum." },
@@ -53,7 +54,7 @@ const RULES: Readonly<Record<keyof ReferralRules, string>> = {
   newAccountDays: "A friend's account is at most this many days old (1 to 365)",
   monthlyCap: "Friends one link counts in a month (1 to 500)",
 };
-const EMPTY_ITEM: PublicItem = { tag: NONE, title: NONE, body: NONE, to: "", code: "", free: "", plus: "" };
+const EMPTY_ITEM: PublicItem = { tag: NONE, title: NONE, body: NONE, to: "", code: "", free: "", plus: "", asked: "" };
 const EMPTY_BUTTON: PublicButton = { label: NONE, to: "practice" };
 const TO_NOTE = "A Learn screen (practice, sheet), an address on this site (/…) or https://…";
 
@@ -104,6 +105,12 @@ function Items({ section, words, onChange }: { readonly section: PublicSection; 
                 <small>{TO_NOTE}</small>
               </label>
             )}
+            {words.asked === true ? (
+              <label>
+                Asked on (empty when nobody knows)
+                <input type="date" value={item.asked} onChange={(e) => set({ asked: e.target.value })} />
+              </label>
+            ) : null}
             {words.code === true ? (
               <label>
                 Code

@@ -18,7 +18,11 @@
 -- learn_referral_rewards: what an inviter earned from a friend's first paid order: one row per order, so counting twice
 -- changes nothing. It names the order, never the friend. Paid outside the site, by hand; staff record it.
 --
--- Locks: five new tables; their foreign keys take SHARE ROW EXCLUSIVE locks on organisations, learners, prep_stories,
+-- learn_callbacks: a learner's own request that the team rings them about a plan: the number they typed for this, and
+-- nothing else is done with it. One open request a learner; it goes with the account, when they take it back, and some
+-- time after it was answered (LearnPublic.sweep).
+--
+-- Locks: six new tables; their foreign keys take SHARE ROW EXCLUSIVE locks on organisations, learners, prep_stories,
 -- prep_coupons and prep_orders until the file commits. No lock is waited for over 5 s.
 SET LOCAL lock_timeout = '5s';
 
@@ -119,15 +123,32 @@ CREATE TABLE learn_referral_rewards (
 CREATE INDEX learn_referral_rewards_learner_idx ON learn_referral_rewards (org_id, learner_id, earned_at DESC);
 CREATE INDEX learn_referral_rewards_open_idx ON learn_referral_rewards (org_id, state, due_at) WHERE state IN ('pending', 'due');
 
+CREATE TABLE learn_callbacks (
+  org_id     text        NOT NULL REFERENCES organisations (id),
+  id         text        NOT NULL CHECK (length(id) BETWEEN 1 AND 64),
+  learner_id text        NOT NULL REFERENCES learners (id),
+  name       text        NOT NULL CHECK (length(name) BETWEEN 1 AND 80),
+  -- An Indian mobile number: +91 and ten digits.
+  phone      text        NOT NULL CHECK (phone ~ '^\+91[6-9][0-9]{9}$'),
+  question   text        NOT NULL DEFAULT '' CHECK (length(question) <= 500),
+  asked_at   timestamptz NOT NULL,
+  done_at    timestamptz,
+  done_by    text        CHECK (done_by IS NULL OR length(done_by) BETWEEN 1 AND 200),
+  PRIMARY KEY (org_id, id),
+  CHECK ((done_at IS NULL) = (done_by IS NULL))
+);
+CREATE UNIQUE INDEX learn_callbacks_open_idx ON learn_callbacks (org_id, learner_id) WHERE done_at IS NULL;
+CREATE INDEX learn_callbacks_asked_idx ON learn_callbacks (org_id, asked_at);
+
 GRANT SELECT, INSERT, UPDATE ON learn_public_pages, learn_referral_rewards TO parikshaa_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON learn_blog_posts, learn_hall_entries, learn_referral_codes TO parikshaa_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON learn_blog_posts, learn_hall_entries, learn_referral_codes, learn_callbacks TO parikshaa_app;
 
 -- Tenant isolation (the 0075 pattern). The server reads and writes in the staff scope, for a visitor too: it sends only
 -- what is published. A learner's own scope reads what names them.
 DO $$
 DECLARE t text;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['learn_public_pages', 'learn_blog_posts', 'learn_hall_entries', 'learn_referral_codes', 'learn_referral_rewards']
+  FOREACH t IN ARRAY ARRAY['learn_public_pages', 'learn_blog_posts', 'learn_hall_entries', 'learn_referral_codes', 'learn_referral_rewards', 'learn_callbacks']
   LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format($p$CREATE POLICY tenant_isolation ON %I AS RESTRICTIVE
@@ -137,7 +158,7 @@ BEGIN
       USING (current_setting('parikshaa.actor', true) = 'staff')
       WITH CHECK (current_setting('parikshaa.actor', true) = 'staff')$p$, t, t);
   END LOOP;
-  FOREACH t IN ARRAY ARRAY['learn_hall_entries', 'learn_referral_codes', 'learn_referral_rewards']
+  FOREACH t IN ARRAY ARRAY['learn_hall_entries', 'learn_referral_codes', 'learn_referral_rewards', 'learn_callbacks']
   LOOP
     EXECUTE format($p$CREATE POLICY %s_own ON %I FOR SELECT
       USING (current_setting('parikshaa.actor', true) = 'learner'

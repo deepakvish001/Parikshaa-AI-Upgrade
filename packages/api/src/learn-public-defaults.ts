@@ -6,13 +6,14 @@ import type { PublicButton, PublicItem, PublicPage, PublicPageId, PublicSection,
  * from here: nothing opens at the site's address until a person publishes it.
  *
  * No number, no price, no person: those are read from the site itself or not shown. A section that needs something only
- * the site's team can say (a founder's note, what companies asked) starts off and says what belongs in it.
+ * the site's team can say (a founder's note, what companies asked) starts off and empty: what belongs in it is told in
+ * the console's editor (PublicPageEditor.tsx), never in words that could go out.
  */
 
 const t = (en: string, hg = ""): PublicText => ({ en, hg });
 const none = t("");
 const button = (label: PublicText, to: string): PublicButton => ({ label, to });
-const item = (title: PublicText, body: PublicText = none, more: Partial<PublicItem> = {}): PublicItem => ({ tag: none, title, body, to: "", code: "", free: "", plus: "", ...more });
+const item = (title: PublicText, body: PublicText = none, more: Partial<PublicItem> = {}): PublicItem => ({ tag: none, title, body, to: "", code: "", free: "", plus: "", asked: "", ...more });
 const section = (id: PublicSectionId, title: PublicText, more: Partial<PublicSection> = {}): PublicSection => ({ id, on: true, eyebrow: none, title, body: none, buttons: [], items: [], ...more });
 
 const COMPARE: readonly PublicItem[] = [
@@ -56,7 +57,7 @@ export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
           item(t("Revise on time", "Sahi din revision"), t("Cards come back before you forget.", "Bhoolne se pehle cards wapas aate hain.")),
         ],
       }),
-      section("proof", t("Learning here now", "Yahan seekh rahe hain"), { on: false, body: t("The numbers beside this are the site's own, and stay hidden while they are small.") }),
+      section("proof", t("Learning here now", "Yahan seekh rahe hain"), { on: false }),
       section("sheets", t("Sheets in the order that works", "Sheets, sahi order me"), { body: t("Each problem builds on the one before it.", "Har problem pichhle par tika hai."), buttons: [button(t("All sheets", "Saari sheets"), "sheet")] }),
       section("demo", t("The statement, your code and the verdict in one place", "Sawaal, code aur nateeja ek hi jagah"), {
         body: t("Run the samples, then submit to the hidden tests.", "Pehle samples chalao, phir hidden tests par submit karo."),
@@ -66,10 +67,10 @@ export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
           }),
         ],
       }),
-      section("companies", t("Practise what interviews ask", "Wahi practice jo interview me poochha jaata hai"), { on: false, body: t("List a question only with a source for it: the company as its group, the question, and the problem it opens.") }),
+      section("companies", t("Practise what interviews ask", "Wahi practice jo interview me poochha jaata hai"), { on: false }),
       section("compare", t("What is free and what Plus adds", "Kya free hai aur Plus me kya milta hai"), { on: false, items: COMPARE }),
       section("stories", t("From learners who agreed to share", "Un learners se jinhone share karne ki haan ki"), { on: false }),
-      section("note", t("A note before you begin", "Shuru karne se pehle ek baat"), { on: false, body: t("Write this yourself, in your own words, and sign it.") }),
+      section("note", t("A note before you begin", "Shuru karne se pehle ek baat"), { on: false }),
       section("faq", t("Questions people ask first", "Pehle poochhe jaane wale sawaal"), { items: FAQ }),
       CLOSING,
     ],
@@ -98,6 +99,8 @@ export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
           item(t("I already have Plus. What if I buy again?"), t("The new days start when the current ones end, so none are lost.")),
         ],
       }),
+      // Off until someone is there to ring back.
+      section("callback", t("Request a callback"), { on: false, body: t("Not sure which plan fits? Leave your number and our team will ring you.") }),
       section("cta", t("Not sure yet?"), { body: t("Start free. Your progress stays when you upgrade."), buttons: [button(t("Start for free"), "courses")] }),
     ],
   },

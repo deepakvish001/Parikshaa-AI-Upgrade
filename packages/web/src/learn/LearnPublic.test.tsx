@@ -2,8 +2,9 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { headingBaseOf } from "./public-parts.tsx";
 import { fakeApi, PLUS, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
-import { BLOG, HALL, REFERRAL } from "./fixtures-public.ts";
+import { BLOG, HALL, PRICING, REFERRAL } from "./fixtures-public.ts";
 
 /**
  * Lane H's learner pages against a fake of the site's API: the blog and a post, plans and prices, inviting friends, and
@@ -115,6 +116,51 @@ describe("plans and pricing", () => {
     expect(within(table).queryByText("Problems with hidden tests")).toBeNull();
     expect(within(table).getByText("1 a month")).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
+  });
+});
+
+describe("a callback", () => {
+  it("is asked for with a number, shown while it is open, and taken back", async () => {
+    at("/pricing");
+    const ask = (callback: object | null) => (api.routes["GET /practice/demo/pricing"] = () => ({ body: { page: PRICING, callback } }));
+    api.routes["PUT /practice/demo/pricing/callback"] = () => {
+      ask({ phone: "+919876543210", askedAt: "2026-12-01T06:00:00Z" });
+      return { status: 204, body: null };
+    };
+    api.routes["DELETE /practice/demo/pricing/callback"] = () => {
+      ask(null);
+      return { status: 204, body: null };
+    };
+    const { container } = renderLearn();
+    const form = await screen.findByRole("form", { name: "Request a callback" });
+    expect(await violations(container)).toEqual([]);
+    await waitFor(() => expect(within(form).getByRole("textbox", { name: "Name" })).not.toHaveValue(""));
+    await userEvent.type(within(form).getByRole("textbox", { name: "Mobile number" }), "98765 43210");
+    await userEvent.type(within(form).getByRole("textbox", { name: "What is not clear?" }), "Which plan?");
+    await userEvent.click(within(form).getByRole("button", { name: "Ask for a call" }));
+    expect(await screen.findByText(/Our team will ring \+919876543210/)).toBeInTheDocument();
+    expect(calls("PUT")[0]!.body).toMatchObject({ phone: "98765 43210", question: "Which plan?" });
+    await userEvent.click(screen.getByRole("button", { name: "Take it back" }));
+    expect(await screen.findByRole("form", { name: "Request a callback" })).toBeInTheDocument();
+  });
+
+  it("says when the number is not one, and asks a visitor to sign in", async () => {
+    at("/pricing");
+    api.routes["PUT /practice/demo/pricing/callback"] = () => ({ status: 422, body: { error: "invalid" } });
+    const first = renderLearn();
+    await userEvent.type(await screen.findByRole("textbox", { name: "Mobile number" }), "1234567890");
+    await userEvent.click(await screen.findByRole("button", { name: "Ask for a call" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Write a mobile number of ten digits");
+    first.unmount();
+    localStorage.clear();
+    renderLearn();
+    expect(await screen.findByRole("link", { name: "Sign in to ask for a call" })).toHaveAttribute("href", expect.stringContaining("next=pricing"));
+  });
+});
+
+describe("a post's headings", () => {
+  it("start right below its title, whatever level the author began at", () => {
+    expect(["# A\n## B", "## A\n### B", "```\n# not one\n```\n### A", "words"].map(headingBaseOf)).toEqual([2, 1, 0, 2]);
   });
 });
 

@@ -16,6 +16,12 @@ export class PublicChanged extends Error {
     super("Someone else changed this since you opened it; reload it and save again");
   }
 }
+/** Staff put up a story by a name, or a yes, that is no longer the one they read: the learner changed it in between. */
+export class HallEntryChanged extends Error {
+  constructor() {
+    super("The learner changed this since you opened it. Read it again before it goes up");
+  }
+}
 /** Another post has the address. */
 export class BlogSlugTaken extends Error {
   constructor() {
@@ -66,6 +72,17 @@ export interface HallEntry {
   readonly decidedBy: string | null;
 }
 
+/** A learner's request to be rung about a plan. */
+export interface CallbackRow {
+  readonly id: string;
+  readonly name: string;
+  readonly phone: string;
+  readonly question: string;
+  readonly askedAt: string;
+  readonly doneAt: string | null;
+  readonly doneBy: string | null;
+}
+
 export interface HallMine {
   readonly storyId: string;
   readonly company: string;
@@ -101,6 +118,9 @@ export interface StaffCodeRow extends ReferralCode {
   readonly learner: string;
   readonly friends: number;
 }
+
+/** What marks an invite code's coupon among staff's own (prep-plus-store.ts leaves these out of the list of coupons). */
+export const REFERRAL_AFFILIATE = "Learner referral";
 
 const json = (value: unknown): unknown => (typeof value === "string" ? (JSON.parse(value) as unknown) : value);
 const iso = (value: string | Date) => new Date(value).toISOString();
@@ -407,15 +427,66 @@ export class LearnPublicStore {
     return (await this.#staff(orgId, (tx) => tx.query(`DELETE FROM learn_hall_entries WHERE org_id = $1 AND story_id = $2 AND learner_id = $3 RETURNING story_id`, [orgId, storyId, learnerId]))).length > 0;
   }
 
-  /** Staff show or hide what a learner agreed to; never without their yes. False when there is no entry. */
-  async decideHall(orgId: OrgId, storyId: string, status: "shown" | "hidden", position: number, by: string, at: Date): Promise<boolean> {
-    return (
-      (
-        await this.#staff(orgId, (tx) =>
-          tx.query(`UPDATE learn_hall_entries SET status = $3, position = $4, decided_by = $5, decided_at = $6 WHERE org_id = $1 AND story_id = $2 RETURNING story_id`, [orgId, storyId, status, position, by, at]),
-        )
-      ).length > 0
+  /**
+   * Staff show or hide what a learner agreed to; never without their yes. False when there is no entry. To show one is
+   * to show the name and the yes staff read (`seen`): HallEntryChanged when the learner gave another since. Hiding is
+   * always taken.
+   */
+  async decideHall(orgId: OrgId, storyId: string, status: "shown" | "hidden", position: number, seen: { readonly shownName: string; readonly consentAt: Date }, by: string, at: Date): Promise<boolean> {
+    return this.#staff(orgId, async (tx) => {
+      const done = await tx.query(
+        `UPDATE learn_hall_entries SET status = $3, position = $4, decided_by = $5, decided_at = $6
+          WHERE org_id = $1 AND story_id = $2 AND ($3 = 'hidden' OR (shown_name = $7 AND consent_at = $8)) RETURNING story_id`,
+        [orgId, storyId, status, position, by, at, seen.shownName, seen.consentAt],
+      );
+      if (done.length > 0) return true;
+      if ((await tx.query(`SELECT 1 FROM learn_hall_entries WHERE org_id = $1 AND story_id = $2`, [orgId, storyId])).length > 0) throw new HallEntryChanged();
+      return false;
+    });
+  }
+
+  // --- callbacks -----------------------------------------------------------------------------------
+
+  /** A learner asks to be rung; asking again while one is open changes that one. */
+  async askCallback(orgId: OrgId, learnerId: string, id: string, asked: Pick<CallbackRow, "name" | "phone" | "question">, at: Date): Promise<void> {
+    await this.#staff(orgId, (tx) =>
+      tx.query(
+        `INSERT INTO learn_callbacks (org_id, id, learner_id, name, phone, question, asked_at) VALUES ($1, $2, $3, $4, $5, $6, $7)
+         ON CONFLICT (org_id, learner_id) WHERE done_at IS NULL DO UPDATE SET name = $4, phone = $5, question = $6, asked_at = $7`,
+        [orgId, id, learnerId, asked.name, asked.phone, asked.question, at],
+      ),
     );
+  }
+
+  /** The learner's open request, or null. */
+  async myCallback(orgId: OrgId, learnerId: string): Promise<CallbackRow | null> {
+    const [row] = await learnScoped(this.sql, { orgId, actor: "learner", learnerId }, (tx) => tx.query<CallbackSql>(`SELECT ${CALLBACK} FROM learn_callbacks WHERE org_id = $1 AND learner_id = $2 AND done_at IS NULL`, [orgId, learnerId]));
+    return row === undefined ? null : toCallback(row);
+  }
+
+  /** The learner takes their open request back. */
+  async dropCallback(orgId: OrgId, learnerId: string): Promise<void> {
+    await this.#staff(orgId, (tx) => tx.query(`DELETE FROM learn_callbacks WHERE org_id = $1 AND learner_id = $2 AND done_at IS NULL`, [orgId, learnerId]));
+  }
+
+  /** The open requests, the longest waiting first, then the answered ones still kept. */
+  async callbacks(orgId: OrgId): Promise<readonly CallbackRow[]> {
+    return (await this.#staff(orgId, (tx) => tx.query<CallbackSql>(`SELECT ${CALLBACK} FROM learn_callbacks WHERE org_id = $1 ORDER BY (done_at IS NULL) DESC, asked_at, id LIMIT 500`, [orgId]))).map(toCallback);
+  }
+
+  async openCallbacks(orgId: OrgId): Promise<number> {
+    const [row] = await this.#staff(orgId, (tx) => tx.query<{ n: number | string }>(`SELECT count(*) AS n FROM learn_callbacks WHERE org_id = $1 AND done_at IS NULL`, [orgId]));
+    return Number(row?.n ?? 0);
+  }
+
+  /** Staff rang them. False when there is no such open request. */
+  async closeCallback(orgId: OrgId, id: string, by: string, at: Date): Promise<boolean> {
+    return (await this.#staff(orgId, (tx) => tx.query(`UPDATE learn_callbacks SET done_at = $3, done_by = $4 WHERE org_id = $1 AND id = $2 AND done_at IS NULL RETURNING id`, [orgId, id, at, by]))).length > 0;
+  }
+
+  /** Lets go of the numbers: of those answered before `done`, and of those asked before `asked` whatever became of them. */
+  async forgetCallbacks(orgId: OrgId, before: { readonly done: Date; readonly asked: Date }): Promise<void> {
+    await this.#staff(orgId, (tx) => tx.query(`DELETE FROM learn_callbacks WHERE org_id = $1 AND (done_at < $2 OR asked_at < $3)`, [orgId, before.done, before.asked]));
   }
 
   // --- referral ------------------------------------------------------------------------------------
@@ -435,9 +506,9 @@ export class LearnPublicStore {
       const [had] = await tx.query<{ code: string }>(`SELECT code FROM learn_referral_codes WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       if (had !== undefined) return had.code;
       const made = await tx.query(
-        `INSERT INTO prep_coupons (org_id, code, kind, value, product_id, max_uses, ends_at, affiliate, active) VALUES ($1, $2, 'percent', $3, NULL, NULL, NULL, 'Learner referral', true)
+        `INSERT INTO prep_coupons (org_id, code, kind, value, product_id, max_uses, ends_at, affiliate, active) VALUES ($1, $2, 'percent', $3, NULL, NULL, NULL, $4, true)
          ON CONFLICT DO NOTHING RETURNING code`,
-        [orgId, code, friendPercent],
+        [orgId, code, friendPercent, REFERRAL_AFFILIATE],
       );
       if (made.length === 0) return null;
       await tx.query(`INSERT INTO learn_referral_codes (org_id, learner_id, code) VALUES ($1, $2, $3)`, [orgId, learnerId, code]);
@@ -467,7 +538,7 @@ export class LearnPublicStore {
   /**
    * Bring the rewards up to the orders: one for each paid order with a referral code (of one learner, or all), void when
    * it was not the friend's first plan, was the inviter's own, or passed the month's cap; a refunded order's open
-   * reward is void; one whose wait is over is due. One run at a time per site, and running it again changes nothing.
+   * reward is void; one whose wait is over is due. A stopped code keeps what was paid before it was stopped. One run at a time per site, and running it again changes nothing.
    */
   async syncRewards(orgId: OrgId, rules: { readonly rewardPercent: number; readonly holdDays: number; readonly monthlyCap: number }, reward: (amount: number, tax: number, percent: number) => number, now: Date, learnerId: string | null = null): Promise<void> {
     await this.#staff(orgId, async (tx) => {
@@ -476,7 +547,7 @@ export class LearnPublicStore {
         `SELECT o.id, r.learner_id AS owner, o.learner_id AS buyer, o.amount_paise, o.tax_paise, o.paid_at,
                 NOT EXISTS (SELECT 1 FROM prep_orders p WHERE p.org_id = o.org_id AND p.learner_id = o.learner_id AND p.id <> o.id AND p.status IN ('paid', 'refunded') AND p.paid_at <= o.paid_at) AS first
            FROM learn_referral_codes r JOIN prep_orders o ON o.org_id = r.org_id AND o.coupon_code = r.code AND o.status = 'paid'
-          WHERE r.org_id = $1 AND ($2::text IS NULL OR r.learner_id = $2) AND r.stopped_at IS NULL
+          WHERE r.org_id = $1 AND ($2::text IS NULL OR r.learner_id = $2) AND (r.stopped_at IS NULL OR o.paid_at < r.stopped_at)
             AND NOT EXISTS (SELECT 1 FROM learn_referral_rewards w WHERE w.org_id = o.org_id AND w.order_id = o.id)
           ORDER BY o.paid_at, o.id LIMIT 500`,
         [orgId, learnerId],
@@ -564,6 +635,18 @@ export class LearnPublicStore {
   }
 }
 
+interface CallbackSql {
+  id: string;
+  name: string;
+  phone: string;
+  question: string;
+  asked_at: string | Date;
+  done_at: string | Date | null;
+  done_by: string | null;
+}
+const CALLBACK = "id, name, phone, question, asked_at, done_at, done_by";
+const toCallback = (r: CallbackSql): CallbackRow => ({ id: r.id, name: r.name, phone: r.phone, question: r.question, askedAt: iso(r.asked_at), doneAt: isoOrNull(r.done_at), doneBy: r.done_by });
+
 interface RewardRow {
   order_id: string;
   amount_paise: number;
@@ -585,6 +668,7 @@ export const LEARN_PUBLIC_DATA: LearnerDataPart = {
   key: "public",
   erase: async (tx, orgId, learnerId) => {
     await tx.query(`DELETE FROM learn_hall_entries WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
+    await tx.query(`DELETE FROM learn_callbacks WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
     // The coupon stays for the orders that used it, and takes nothing off any more; its reward rows stay as the site's accounts, under no one.
     const codes = await tx.query<{ code: string }>(`DELETE FROM learn_referral_codes WHERE org_id = $1 AND learner_id = $2 RETURNING code`, [orgId, learnerId]);
     for (const { code } of codes) await tx.query(`UPDATE prep_coupons SET active = false WHERE org_id = $1 AND code = $2`, [orgId, code]);
@@ -594,6 +678,7 @@ export const LEARN_PUBLIC_DATA: LearnerDataPart = {
     const hall = await tx.query(`SELECT story_id, shown_name, consent_version, consent_at, status FROM learn_hall_entries WHERE org_id = $1 AND learner_id = $2 ORDER BY consent_at`, [orgId, learnerId]);
     const [code] = await tx.query<{ code: string; created_at: unknown }>(`SELECT code, created_at FROM learn_referral_codes WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
     const rewards = await tx.query(`SELECT amount_paise, state, earned_at, due_at, note FROM learn_referral_rewards WHERE org_id = $1 AND learner_id = $2 ORDER BY earned_at`, [orgId, learnerId]);
-    return hall.length === 0 && code === undefined && rewards.length === 0 ? null : { hallOfFame: hall, referralCode: code ?? null, referralRewards: rewards };
+    const callbacks = await tx.query(`SELECT name, phone, question, asked_at, done_at FROM learn_callbacks WHERE org_id = $1 AND learner_id = $2 ORDER BY asked_at`, [orgId, learnerId]);
+    return hall.length === 0 && code === undefined && rewards.length === 0 && callbacks.length === 0 ? null : { hallOfFame: hall, referralCode: code ?? null, referralRewards: rewards, callbacks };
   },
 };

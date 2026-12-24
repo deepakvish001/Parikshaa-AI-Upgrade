@@ -22,7 +22,7 @@ function Entry({ entry, client, canWrite }: { readonly entry: HallRow; readonly 
   const queries = useQueryClient();
   const [position, setPosition] = useState(String(entry.position));
   const place = /^\d{1,4}$/.test(position) ? Number(position) : null;
-  const decide = useMutation({ mutationFn: (status: "shown" | "hidden") => new LearnPublicApi(client).decideHall(entry.storyId, status, place ?? 0), onSettled: () => queries.invalidateQueries({ queryKey: KEY }) });
+  const decide = useMutation({ mutationFn: (status: "shown" | "hidden") => new LearnPublicApi(client).decideHall(entry, status, place ?? 0), onSettled: () => queries.invalidateQueries({ queryKey: KEY }) });
   return (
     <li className="lh-section">
       <div className="bar">
@@ -88,7 +88,7 @@ export function HallOfFameAdmin({ client, can }: LaneTabProps) {
       ) : (
         <ul className="lh-sections">
           {read.data.map((entry) => (
-            <Entry key={`${entry.storyId}-${entry.status}-${entry.position}`} entry={entry} client={client} canWrite={can.write} />
+            <Entry key={`${entry.storyId}-${entry.position}`} entry={entry} client={client} canWrite={can.write} />
           ))}
         </ul>
       )}

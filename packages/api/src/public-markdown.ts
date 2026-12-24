@@ -35,6 +35,9 @@ export function inlineHtml(text: string, depth = 0): string {
 
 const CALLOUT_NAMES = { note: "Note", tip: "Tip", interview: "In an interview", warning: "Careful", summary: "In short", steps: "Steps" } as const;
 
+/** The highest level of heading a text uses, 1 when it has none: a post that starts at `##` has its headings right below the title all the same. */
+export const topLevel = (source: string): number => blocks(source).reduce((top, b) => (b.kind === "heading" ? Math.min(top ?? b.level, b.level) : top), null as number | null) ?? 1;
+
 /** `heading`: the level a text's own `#` takes, below the page's title. */
 export function markdownHtml(source: string, heading = 2, depth = 0): string {
   let out = "";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canonicalEmail, HALL_CONSENT, PUBLIC_PAGE_IDS, publicLinkOk, readBlogDraft, readPublicPage, referralRefusal, referralReward } from "@parikshaa/core";
+import { canonicalEmail, HALL_CONSENT, indianMobile, PUBLIC_PAGE_IDS, publicLinkOk, readBlogDraft, readPublicPage, referralRefusal, referralReward } from "@parikshaa/core";
 import { DEFAULT_PAGES } from "./learn-public-defaults.js";
 import { markdownHtml, plainText } from "./public-markdown.js";
 
@@ -19,6 +19,17 @@ describe("the outside pages' rules (core learn-public.ts)", () => {
     expect(bad).toEqual({ ok: false, problems: ["hero.title.en: English is required", expect.stringContaining("hero.buttons.1.to"), "hero: twice", "nope: not a section of this page"] });
     for (const to of ["//evil.test", "/\\evil.test", "https://user@evil.test/", "http://plain.test", "data:text/html,x", "../x", "/a\"b"]) expect(publicLinkOk(to), to).toBe(false);
     for (const to of ["practice", "sheet/arrays", "/practice/demo", "https://example.com/a?b=1"]) expect(publicLinkOk(to), to).toBe(true);
+  });
+
+  it("has no words of guidance that could go out when a section is switched on", () => {
+    for (const id of ["proof", "companies", "note"]) expect(DEFAULT_PAGES.landing.sections.find((s) => s.id === id)).toMatchObject({ on: false, body: { en: "", hg: "" } });
+  });
+
+  it("takes a day for when a company asked, and an Indian mobile number however it is typed", () => {
+    const asked = (day: string) => readPublicPage("landing", { sections: [{ id: "companies", on: true, title: { en: "x" }, items: [{ title: { en: "q" }, asked: day }] }] }).ok;
+    expect(["2026-11-20", "", "2026-02-30", "last week"].map(asked)).toEqual([true, true, false, false]);
+    for (const typed of ["98765 43210", "+91-98765-43210", "09876543210", "919876543210"]) expect(indianMobile(typed), typed).toBe("+919876543210");
+    for (const typed of ["12345", "1234567890", "+1 987 654 3210 9", "98765x43210", "9876543210123"]) expect(indianMobile(typed), typed).toBeNull();
   });
 
   it("keeps the referral's numbers inside their limits", () => {

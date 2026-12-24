@@ -19,6 +19,11 @@ export interface BlogPost {
   readonly body: PublicText;
   readonly next: readonly BlogCard[];
 }
+export interface PricingView {
+  readonly page: PublicPage;
+  /** The learner's own open request to be rung. */
+  readonly callback: { readonly phone: string; readonly askedAt: string } | null;
+}
 export interface HallStory {
   readonly id: string;
   readonly name: string;
@@ -68,8 +73,14 @@ export class PublicApi {
   post(slug: string): Promise<BlogPost> {
     return this.client.request(`/blog/${encodeURIComponent(slug)}`);
   }
-  async pricing(): Promise<PublicPage> {
-    return (await this.client.request<{ page: PublicPage }>("/pricing")).page;
+  pricing(): Promise<PricingView> {
+    return this.client.request("/pricing");
+  }
+  askCallback(asked: { readonly name: string; readonly phone: string; readonly question: string }): Promise<void> {
+    return this.client.request("/pricing/callback", { method: "PUT", body: JSON.stringify(asked) });
+  }
+  dropCallback(): Promise<void> {
+    return this.client.request("/pricing/callback", { method: "DELETE" });
   }
   hall(): Promise<Hall> {
     return this.client.request("/hall-of-fame");
@@ -91,12 +102,12 @@ export class PublicApi {
 /** The list keeps showing what it has while another search or page comes (`keepAt`: the place in its key). */
 export const useBlog = (q: string, tag: string | null, offset: number): UseQueryResult<BlogList> => useLearnQuery(["blog", `${q}|${tag ?? ""}|${offset}`], (client) => new PublicApi(client).blog(q, tag, offset), { session: false, keepAt: 1 });
 export const useBlogPost = (slug: string): UseQueryResult<BlogPost> => useLearnQuery(["blog-post", slug], (client) => new PublicApi(client).post(slug), { session: false, staleTime: 5 * 60_000 });
-export const usePricing = (): UseQueryResult<PublicPage> => useLearnQuery(["pricing"], (client) => new PublicApi(client).pricing(), { session: false });
+export const usePricing = (): UseQueryResult<PricingView> => useLearnQuery(["pricing"], (client) => new PublicApi(client).pricing(), { session: false });
 export const useHall = (): UseQueryResult<Hall> => useLearnQuery(["hall-of-fame"], (client) => new PublicApi(client).hall(), { session: false });
 export const useReferral = (): UseQueryResult<ReferralView> => useLearnQuery(["referral"], (client) => new PublicApi(client).referral(), { session: false });
 
-/** A change to the learner's place in the hall of fame, or their link: what it touches is read again. */
-export function usePublicChange<T>(act: (api: PublicApi) => Promise<T>, key: "hall-of-fame" | "referral"): UseMutationResult<T, Error, void> {
+/** A change to the learner's place in the hall of fame, their link or their request to be rung: what it touches is read again. */
+export function usePublicChange<T>(act: (api: PublicApi) => Promise<T>, key: "hall-of-fame" | "referral" | "pricing"): UseMutationResult<T, Error, void> {
   const { client, site } = useLearnData();
   const queries = useQueryClient();
   return useMutation({ mutationFn: () => act(new PublicApi(client)), onSuccess: () => queries.invalidateQueries({ queryKey: learnKey(site, key) }) });

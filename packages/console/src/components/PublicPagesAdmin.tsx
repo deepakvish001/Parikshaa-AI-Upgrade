@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileText, Plus } from "lucide-react";
+import { ArrowLeft, FileText, Phone, Plus } from "lucide-react";
 import type { PublicPageId } from "@parikshaa/core/browser";
 import { ConsoleError } from "../api.ts";
 import { LearnPublicApi, type PostRow } from "../learn-public-api.ts";
@@ -21,7 +21,7 @@ const PAGE_IDS: readonly PublicPageId[] = ["landing", "blog", "pricing", "hall-o
 export const failure = (error: unknown, fallback: string): string => (error instanceof ConsoleError ? (error.detail ?? fallback) : fallback);
 const when = (iso: string | null) => (iso === null ? "" : new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }));
 
-type At = { readonly kind: "list" } | { readonly kind: "page"; readonly id: PublicPageId } | { readonly kind: "post"; readonly id: string | null };
+type At = { readonly kind: "list" } | { readonly kind: "callbacks" } | { readonly kind: "page"; readonly id: PublicPageId } | { readonly kind: "post"; readonly id: string | null };
 
 export function PublicPagesAdmin({ client, can }: LaneTabProps) {
   const [at, setAt] = useState<At>({ kind: "list" });
@@ -32,6 +32,7 @@ export function PublicPagesAdmin({ client, can }: LaneTabProps) {
   };
   if (at.kind === "page") return <PageEditor key={at.id} id={at.id} client={client} can={can.content} onBack={() => back(null)} />;
   if (at.kind === "post") return <BlogEditor key={at.id ?? "new"} id={at.id} client={client} can={can.content} onBack={back} onMade={(id) => setAt({ kind: "post", id })} />;
+  if (at.kind === "callbacks") return <Callbacks client={client} onBack={() => back(null)} />;
   const open = (next: At) => {
     setSaid(null);
     setAt(next);
@@ -42,13 +43,94 @@ export function PublicPagesAdmin({ client, can }: LaneTabProps) {
       <p className="notice" role="status">
         {said ?? ""}
       </p>
-      <Pages client={client} onOpen={(id) => open({ kind: "page", id })} />
+      <Pages client={client} onOpen={(id) => open({ kind: "page", id })} onCallbacks={() => open({ kind: "callbacks" })} />
       <Posts client={client} can={can} onOpen={(id) => open({ kind: "post", id })} onDeleted={() => setSaid("Deleted.")} />
     </div>
   );
 }
 
-function Pages({ client, onOpen }: { readonly client: LaneTabProps["client"]; readonly onOpen: (id: PublicPageId) => void }) {
+/** Learners who left a number on the pricing page. Staff ring them outside the console, then say so here. */
+function Callbacks({ client, onBack }: { readonly client: LaneTabProps["client"]; readonly onBack: () => void }) {
+  const id = useId();
+  const queries = useQueryClient();
+  const read = useQuery({ queryKey: ["practice", "callbacks"], queryFn: () => new LearnPublicApi(client).callbacks(), gcTime: 0 });
+  const done = useMutation({
+    mutationFn: (request: string) => new LearnPublicApi(client).closeCallback(request),
+    onSettled: () => Promise.all([queries.invalidateQueries({ queryKey: ["practice", "callbacks"] }), queries.invalidateQueries({ queryKey: ["practice", "public-pages"] })]),
+  });
+  return (
+    <section className="card lh-admin" aria-labelledby={id}>
+      <div className="bar">
+        <button type="button" className="quiet" onClick={onBack}>
+          <ArrowLeft aria-hidden="true" className="inline-icon" /> Landing and blog
+        </button>
+        <h2 id={id}>Callback requests</h2>
+      </div>
+      <p className="notice">Each learner gave their number for this one call. It is deleted 30 days after you mark it done, and when they take it back. Reading this list is logged.</p>
+      {done.isError ? (
+        <p className="error" role="alert">
+          {failure(done.error, "It was not recorded.")}
+        </p>
+      ) : null}
+      {read.isError ? (
+        <>
+          <p className="error" role="alert">
+            {failure(read.error, "The requests could not be read.")}
+          </p>
+          <button type="button" onClick={() => void read.refetch()}>
+            Try again
+          </button>
+        </>
+      ) : read.data === undefined ? (
+        <SkeletonRows rows={3} columns={4} label="Loading requests…" />
+      ) : read.data.length === 0 ? (
+        <EmptyState icon={Phone} compact>
+          No one is waiting for a call.
+        </EmptyState>
+      ) : (
+        <div className="lh-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Number</th>
+                <th scope="col">What is not clear</th>
+                <th scope="col">Asked</th>
+                <th scope="col">Call</th>
+              </tr>
+            </thead>
+            <tbody>
+              {read.data.map((c) => (
+                <tr key={c.id}>
+                  <th scope="row">{c.name}</th>
+                  <td>
+                    <a href={`tel:${c.phone}`}>{c.phone}</a>
+                  </td>
+                  <td>{c.question}</td>
+                  <td>{when(c.askedAt)}</td>
+                  <td>
+                    {c.doneAt === null ? (
+                      <button type="button" className="secondary" disabled={done.isPending} aria-label={`Mark done: ${c.name}`} onClick={() => done.mutate(c.id)}>
+                        Mark done
+                      </button>
+                    ) : (
+                      <>
+                        {when(c.doneAt)}
+                        <small className="lh-sub">{c.doneBy}</small>
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Pages({ client, onOpen, onCallbacks }: { readonly client: LaneTabProps["client"]; readonly onOpen: (id: PublicPageId) => void; readonly onCallbacks: () => void }) {
   const id = useId();
   const pages = useQuery({ queryKey: ["practice", "public-pages"], queryFn: () => new LearnPublicApi(client).pages() });
   const state = (page: PublicPageId): readonly [string, string] => {
@@ -75,6 +157,13 @@ function Pages({ client, onOpen }: { readonly client: LaneTabProps["client"]; re
       ) : (
         <>
           {pages.data.rootSite ? null : <p className="notice">This site's landing page opens at /site/ and the site's name. To put it at the address itself, the server's operator sets ROOT_SITE.</p>}
+          {pages.data.callbacks == null ? null : (
+            <p>
+              <button type="button" className="secondary" onClick={onCallbacks}>
+                <Phone aria-hidden="true" className="inline-icon" /> Callback requests{pages.data.callbacks === 0 ? "" : `, ${pages.data.callbacks} open`}
+              </button>
+            </p>
+          )}
           <div className="lh-scroll">
             <table>
               <thead>

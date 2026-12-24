@@ -24,7 +24,7 @@ export type PublicPageId = (typeof PUBLIC_PAGE_IDS)[number];
 export const PUBLIC_SECTIONS = {
   landing: ["hero", "proof", "sheets", "demo", "companies", "compare", "stories", "note", "faq", "cta"],
   blog: ["hero", "promo"],
-  pricing: ["plans", "compare", "faq", "cta"],
+  pricing: ["plans", "compare", "faq", "callback", "cta"],
   "hall-of-fame": ["hero"],
   referral: ["hero", "example", "steps", "terms"],
 } as const satisfies Readonly<Record<PublicPageId, readonly string[]>>;
@@ -48,6 +48,8 @@ export interface PublicItem {
   /** What a comparison says for free and for Plus: `yes`, `no`, or a few words ("3 a day"). */
   readonly free: string;
   readonly plus: string;
+  /** The day a company asked it (`2026-11-20`), for the last 30, 60 and 90 days; "" where nobody knows. */
+  readonly asked: string;
 }
 
 export interface PublicSection {
@@ -202,6 +204,12 @@ class Reader {
     return s;
   }
 
+  day(v: unknown, at: string): string {
+    const s = this.line(v, at, 10);
+    if (s !== "" && !(/^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(`${s}T00:00:00Z`)) && new Date(`${s}T00:00:00Z`).toISOString().startsWith(s))) this.problems.push(`${at}: a day, as 2026-11-20`);
+    return s;
+  }
+
   list(v: unknown, at: string, max: number): readonly unknown[] {
     if (v === undefined) return [];
     if (!Array.isArray(v)) {
@@ -261,6 +269,7 @@ export function readPublicPage(id: PublicPageId, input: unknown): Checked<Public
           code: typeof code === "string" ? code : "",
           free: r.line(item["free"], `${where}.free`, PUBLIC_LIMITS.cell),
           plus: r.line(item["plus"], `${where}.plus`, PUBLIC_LIMITS.cell),
+          asked: r.day(item["asked"], `${where}.asked`),
         };
       }),
     });
@@ -304,6 +313,13 @@ export function readBlogDraft(input: unknown): Checked<BlogDraft> {
     seo: r.seo(input["seo"]),
   };
   return r.problems.length > 0 ? { ok: false, problems: r.problems } : { ok: true, value: draft };
+}
+
+/** An Indian mobile number however it was typed (`98765 43210`, `+91-98765-43210`, `098765…`) as `+91` and ten digits; null when it is none. */
+export function indianMobile(typed: string): string | null {
+  if (!/^[+\d\s().-]+$/.test(typed)) return null;
+  const found = /^(?:\+?91|0)?([6-9]\d{9})$/.exec(typed.replace(/[\s().-]/g, ""));
+  return found === null ? null : `+91${found[1]}`;
 }
 
 // ---- hall of fame ----

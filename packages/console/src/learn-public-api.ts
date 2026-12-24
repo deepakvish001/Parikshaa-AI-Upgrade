@@ -51,6 +51,15 @@ export interface HallRow {
   readonly position: number;
   readonly decidedBy: string | null;
 }
+export interface CallbackRow {
+  readonly id: string;
+  readonly name: string;
+  readonly phone: string;
+  readonly question: string;
+  readonly askedAt: string;
+  readonly doneAt: string | null;
+  readonly doneBy: string | null;
+}
 export interface CodeRow {
   readonly learnerId: string;
   readonly learner: string;
@@ -79,7 +88,7 @@ export class LearnPublicApi {
     this.client = client;
   }
 
-  pages(): Promise<{ readonly rootSite: boolean; readonly pages: readonly PageRow[] }> {
+  pages(): Promise<{ readonly rootSite: boolean; readonly callbacks: number | null; readonly pages: readonly PageRow[] }> {
     return this.client.request("/practice-admin/public/pages");
   }
   page(id: PublicPageId): Promise<SavedPage> {
@@ -112,8 +121,15 @@ export class LearnPublicApi {
   async hall(): Promise<readonly HallRow[]> {
     return (await this.client.request<{ entries: HallRow[] }>("/practice-admin/hall-of-fame")).entries;
   }
-  async decideHall(storyId: string, status: "shown" | "hidden", position: number): Promise<void> {
-    await this.client.request(`/practice-admin/hall-of-fame/${encodeURIComponent(storyId)}`, send("PUT", { status, position }));
+  /** `entry` as the list gave it: the server refuses to show a name staff have not read. */
+  async decideHall(entry: HallRow, status: "shown" | "hidden", position: number): Promise<void> {
+    await this.client.request(`/practice-admin/hall-of-fame/${encodeURIComponent(entry.storyId)}`, send("PUT", { status, position, seen: { shownName: entry.shownName, consentAt: entry.consentAt } }));
+  }
+  async callbacks(): Promise<readonly CallbackRow[]> {
+    return (await this.client.request<{ callbacks: CallbackRow[] }>("/practice-admin/callbacks")).callbacks;
+  }
+  async closeCallback(id: string): Promise<void> {
+    await this.client.request(`/practice-admin/callbacks/${encodeURIComponent(id)}/done`, send("POST"));
   }
   referral(): Promise<{ readonly codes: readonly CodeRow[]; readonly rewards: readonly RewardRow[] }> {
     return this.client.request("/practice-admin/referral");

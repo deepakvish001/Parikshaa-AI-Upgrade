@@ -1,8 +1,9 @@
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId, type BlogDraft, type PublicPage } from "@parikshaa/core";
-import { BlogSlugTaken, LearnPublicStore, PublicChanged } from "./learn-public-store.js";
+import { BlogSlugTaken, HallEntryChanged, LearnPublicStore, PublicChanged } from "./learn-public-store.js";
 import { migrate } from "./migrate.js";
+import { PrepPlusStore } from "./prep-plus-store.js";
 import { pgliteExecutor, type SqlExecutor, type TransactionSettings } from "./sql.js";
 
 /** Migration 0109 and its store: who may read and write each table, versions, and what a list never reads. As `parikshaa_app`, so row-level security is live. */
@@ -97,7 +98,74 @@ describe("versions", () => {
   });
 });
 
+describe("the hall of fame", () => {
+  it("goes up only by the name and the yes staff read", async () => {
+    await store.agreeToHall(A, "l-1", "s-1", "Asha V", 1, at);
+    const read = { shownName: "Asha V", consentAt: at };
+    // Taken back and given again by another name, after staff read the first.
+    await store.leaveHall(A, "l-1", "s-1");
+    expect(await store.decideHall(A, "s-1", "shown", 0, read, "Ravi", at)).toBe(false);
+    const later = new Date(at.getTime() + 60_000);
+    await store.agreeToHall(A, "l-1", "s-1", "Call me for jobs", 1, later);
+    await expect(store.decideHall(A, "s-1", "shown", 0, read, "Ravi", at)).rejects.toThrow(HallEntryChanged);
+    // The same name by a newer yes is one staff have not read either.
+    await expect(store.decideHall(A, "s-1", "shown", 0, { shownName: "Call me for jobs", consentAt: at }, "Ravi", at)).rejects.toThrow(HallEntryChanged);
+    expect(await store.hall(A, true)).toEqual([]);
+    // Hiding never waits for a reload.
+    expect(await store.decideHall(A, "s-1", "hidden", 0, read, "Ravi", at)).toBe(true);
+    expect(await store.decideHall(A, "s-1", "shown", 0, { shownName: "Call me for jobs", consentAt: later }, "Ravi", at)).toBe(true);
+  });
+});
+
+describe("a callback request", () => {
+  const asked = (phone: string) => ({ name: "Asha", phone, question: "Which plan?" });
+
+  it("is one open one a learner, seen by them and staff, and let go of in time", async () => {
+    await Promise.all([store.askCallback(A, "l-1", "c-1", asked("+919876543210"), at), store.askCallback(A, "l-1", "c-2", asked("+919876543211"), at)]);
+    await store.askCallback(A, "l-2", "c-3", asked("+919876543212"), at);
+    expect(await store.openCallbacks(A)).toBe(2);
+    expect(await store.callbacks(B)).toEqual([]);
+    expect(await run(`SELECT 1 FROM learn_callbacks`, scope("org-a", "learner", "l-1"))).toHaveLength(1);
+    await expect(store.askCallback(A, "l-1", "c-4", asked("12345"), at)).rejects.toThrow();
+    const mine = (await store.myCallback(A, "l-1"))!;
+    expect(await store.closeCallback(A, mine.id, "Ravi", at)).toBe(true);
+    expect(await store.closeCallback(A, mine.id, "Ravi", at)).toBe(false);
+    expect(await store.myCallback(A, "l-1")).toBeNull();
+    await store.dropCallback(A, "l-2");
+    expect(await store.callbacks(A)).toMatchObject([{ id: mine.id, doneBy: "Ravi" }]);
+    const day = 86_400_000;
+    await store.forgetCallbacks(A, { done: at, asked: at });
+    expect(await store.callbacks(A)).toHaveLength(1);
+    await store.forgetCallbacks(A, { done: new Date(at.getTime() + day), asked: at });
+    expect(await store.callbacks(A)).toEqual([]);
+  });
+});
+
 describe("an invite code", () => {
+  it("keeps what was paid before it was stopped, counted or not, and earns nothing after", async () => {
+    await store.makeReferralCode(A, "l-1", "INV-AAAA2222", 10);
+    await run(`INSERT INTO prep_products (org_id, id, title, kind, days, credits, price_paise) VALUES ('org-a', 'p', 'Plus', 'plus', 30, 0, 100000)`, scope("org-a", "staff"));
+    await run(`INSERT INTO learners (org_id, id, email, name, password_hash) VALUES ('org-a', 'l-3', 'three@example.com', 'Three', 'x')`, scope("org-a", "staff"));
+    const paid = (id: string, learner: string, when: string) =>
+      run(
+        `INSERT INTO prep_orders (org_id, id, learner_id, product_id, title, days, credits, amount_paise, tax_paise, gateway_order_id, list_paise, coupon_code, status, paid_at)
+         VALUES ('org-a', '${id}', '${learner}', 'p', 'Plus', 30, 0, 100000, 0, '${id}', 100000, 'INV-AAAA2222', 'paid', '${when}')`,
+        scope("org-a", "staff"),
+      );
+    await paid("o-1", "l-2", "2026-12-09T00:00:00Z");
+    await store.stopCode(A, "l-1", true, "Ravi", at);
+    await paid("o-2", "l-3", "2026-12-11T00:00:00Z");
+    const sync = () => store.syncRewards(A, { rewardPercent: 10, holdDays: 15, monthlyCap: 20 }, (amount, tax, percent) => ((amount - tax) * percent) / 100, at);
+    await Promise.all([sync(), sync()]);
+    expect(await store.rewards(A, "l-1")).toMatchObject([{ orderId: "o-1", amountPaise: 10_000, state: "pending" }]);
+  });
+
+  it("is not among staff's own coupons", async () => {
+    await store.makeReferralCode(A, "l-1", "INV-AAAA2222", 10);
+    await run(`INSERT INTO prep_coupons (org_id, code, kind, value, affiliate, active) VALUES ('org-a', 'INV-CLUB', 'percent', 5, 'Coding club', true)`, scope("org-a", "staff"));
+    expect((await new PrepPlusStore(sql).coupons(A)).map((c) => c.code)).toEqual(["INV-CLUB"]);
+  });
+
   it("is one per learner with its coupon, and stops with it", async () => {
     const made = await Promise.all(["INV-AAAA2222", "INV-BBBB2222"].map((code) => store.makeReferralCode(A, "l-1", code, 10)));
     expect(new Set(made).size).toBe(1);

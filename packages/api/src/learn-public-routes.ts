@@ -1,11 +1,12 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { PUBLIC_PAGE_IDS, type BlogDraft, type PublicLang, type PublicPage } from "@parikshaa/core";
-import { BlogSlugTaken, PublicChanged, type PracticeSite } from "@parikshaa/store";
+import { BlogSlugTaken, HallEntryChanged, PublicChanged, type PracticeSite } from "@parikshaa/store";
 import { POSTS_PER_PAGE, type HtmlAnswer, type LearnPublic } from "./learn-public.js";
 import { LANE_ADMIN, LANE_LEARNER, LANE_OPEN, LANE_PRACTICE, LANE_STAFF, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
 import { etagOf } from "./public-html.js";
 import { RateLimiter } from "./rate-limit.js";
+import { can } from "./staff-auth.js";
 
 /**
  * Landing, blog, pricing, referral, hall of fame (TP8): the learner's routes under `/practice/:site`, staff's under `/practice-admin`. Lane H's own file; `laneGuards`
@@ -19,6 +20,8 @@ import { RateLimiter } from "./rate-limit.js";
 
 /** Pages and posts read per address. A page is drawn at most once per PAGE_CACHE_MS, so this only stops a loop. */
 export const PUBLIC_LIMIT = { perSecond: 5, burst: 60 } as const;
+/** What Learn's own screens read, per address: a whole campus may stand behind one, and a search asks as it is typed. */
+export const SCREEN_LIMIT = { perSecond: 20, burst: 200 } as const;
 
 const text = z.object({ en: z.string(), hg: z.string() });
 const seo = z.object({ title: text, description: text });
@@ -32,7 +35,7 @@ const pageSchema = z.object({
       title: text,
       body: text.describe("Markdown."),
       buttons: z.array(z.object({ label: text, to: z.string() })),
-      items: z.array(z.object({ tag: text, title: text, body: text, to: z.string(), code: z.string(), free: z.string(), plus: z.string() })),
+      items: z.array(z.object({ tag: text, title: text, body: text, to: z.string(), code: z.string(), free: z.string(), plus: z.string(), asked: z.string() })),
     }),
   ),
   referral: z.object({ friendPercent: z.number(), rewardPercent: z.number(), holdDays: z.number(), newAccountDays: z.number(), monthlyCap: z.number() }).nullable(),
@@ -93,17 +96,18 @@ const BODY_LIMIT = 700_000;
 export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDeps, lane: LearnPublic): void {
   const guard = laneGuards(deps);
   const { base, staff } = deps;
-  const limiter = new RateLimiter(PUBLIC_LIMIT);
-  const allowed = async (request: FastifyRequest, reply: FastifyReply): Promise<boolean> => {
+  const limited = (limiter: RateLimiter) => async (request: FastifyRequest, reply: FastifyReply): Promise<boolean> => {
     const got = limiter.take(request.ip);
     if (!got.ok) await reply.code(429).header("retry-after", String(got.retryAfterSeconds)).send({ error: "rate_limited", message: `Too many requests; try again in ${got.retryAfterSeconds}s` });
     return got.ok;
   };
+  const allowed = limited(new RateLimiter(PUBLIC_LIMIT));
+  const screenAllowed = limited(new RateLimiter(SCREEN_LIMIT));
   const stale = async <T>(reply: FastifyReply, act: () => Promise<T>): Promise<T | null> => {
     try {
       return await act();
     } catch (error) {
-      if (error instanceof PublicChanged) await reply.code(409).send({ error: "stale", message: error.message });
+      if (error instanceof PublicChanged || error instanceof HallEntryChanged) await reply.code(409).send({ error: "stale", message: error.message });
       else if (error instanceof BlogSlugTaken) await reply.code(409).send({ error: "slug_taken", message: error.message });
       else throw error;
       return null;
@@ -118,7 +122,7 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       schema: {
         tags: LANE_PRACTICE,
         summary: "The blog's published posts",
-        description: `Open. ${POSTS_PER_PAGE} from \`offset\`, newest first, without their text; \`q\` looks in the title, the summary and the topics. 403 \`off\` while the screen \`blog\` is off.`,
+        description: `Open, limited per address. ${POSTS_PER_PAGE} from \`offset\`, newest first, without their text; \`q\` looks in the title, the summary and the topics. 403 \`off\` while the screen \`blog\` is off.`,
         security: LANE_OPEN,
         params: laneSite,
         querystring: z.object({ q: z.string().max(80).optional(), tag: z.string().max(30).optional(), offset: z.coerce.number().int().min(0).max(1000).optional() }),
@@ -126,6 +130,7 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       },
     },
     async (request, reply) => {
+      if (!(await screenAllowed(request, reply))) return;
       const site = await guard.site(request);
       if (!(await guard.screen(site.orgId, "blog", reply))) return;
       const { q, tag, offset } = request.query;
@@ -163,16 +168,60 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       schema: {
         tags: LANE_PRACTICE,
         summary: "The pricing page's words",
-        description: "Open. The plans and their prices are `GET /practice/:site/plus`. 403 `off` while the screen `pricing` is off.",
+        description: "Open, limited per address. The plans and their prices are `GET /practice/:site/plus`. Signed in, `callback`: the learner's own open request to be rung. 403 `off` while the screen `pricing` is off.",
         security: LANE_OPEN,
         params: laneSite,
-        response: { 200: z.object({ page: pageSchema }), ...laneRefusals },
+        response: { 200: z.object({ page: pageSchema, callback: z.object({ phone: z.string(), askedAt: z.string() }).nullable() }), ...laneRefusals },
       },
     },
     async (request, reply) => {
+      if (!(await screenAllowed(request, reply))) return;
       const site = await guard.site(request);
       if (!(await guard.screen(site.orgId, "pricing", reply))) return;
-      return reply.send({ page: sent(await lane.words(site.orgId, "pricing")) });
+      const { page, callback } = await lane.pricing(site, await guard.visitor(site, request));
+      return reply.header("cache-control", "private, no-store").send({ page: sent(page), callback });
+    },
+  );
+
+  routes.put(
+    "/practice/:site/pricing/callback",
+    {
+      schema: {
+        tags: LANE_PRACTICE,
+        summary: "Ask the team to ring back about a plan",
+        description: "One open request a learner: asking again changes it. `phone`: an Indian mobile number. Used for this call alone, seen by staff with `org:manage`, and deleted 30 days after the call or 180 after the request. 404 while staff do not offer it.",
+        security: LANE_LEARNER,
+        params: laneSite,
+        body: z.object({ name: z.string().min(1).max(80), phone: z.string().min(10).max(20), question: z.string().max(500).default("") }),
+        response: { 204: z.null(), ...laneRefusals },
+      },
+    },
+    async (request, reply) => {
+      if (!(await allowed(request, reply))) return;
+      const who = await guard.signedIn(request, reply);
+      if (who === null || !(await guard.screen(who.site.orgId, "pricing", reply))) return;
+      await lane.askCallback(who.site, who.learner, request.body);
+      return reply.code(204).send(null);
+    },
+  );
+
+  routes.delete(
+    "/practice/:site/pricing/callback",
+    {
+      schema: {
+        tags: LANE_PRACTICE,
+        summary: "Take back one's request to be rung",
+        description: "Deletes the number, whatever the screen's switch says; doing it again changes nothing.",
+        security: LANE_LEARNER,
+        params: laneSite,
+        response: { 204: z.null(), ...laneRefusals },
+      },
+    },
+    async (request, reply) => {
+      const who = await guard.signedIn(request, reply);
+      if (who === null) return;
+      await lane.store.dropCallback(who.site.orgId, who.learner.id);
+      return reply.code(204).send(null);
     },
   );
 
@@ -182,7 +231,7 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       schema: {
         tags: LANE_PRACTICE,
         summary: "The hall of fame, and a learner's own stories",
-        description: "Open. Only stories whose learner agreed and staff showed. Signed in, `mine`: the learner's own success stories and what they agreed to. 403 `off` while the screen is off.",
+        description: "Open, limited per address. Only stories whose learner agreed and staff showed. Signed in, `mine`: the learner's own success stories and what they agreed to. 403 `off` while the screen is off.",
         security: LANE_OPEN,
         params: laneSite,
         response: {
@@ -208,6 +257,7 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       },
     },
     async (request, reply) => {
+      if (!(await screenAllowed(request, reply))) return;
       const site = await guard.site(request);
       if (!(await guard.screen(site.orgId, "hall-of-fame", reply))) return;
       const { page, entries, mine, consent } = await lane.hall(site, await guard.visitor(site, request));
@@ -278,13 +328,14 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       schema: {
         tags: LANE_PRACTICE,
         summary: "Invite friends: the rules, the learner's link and what it earned",
-        description: "Open; signed out, the rules alone. Amounts are in paise and name no friend. 403 `off` while the screen `referral` is off.",
+        description: "Open, limited per address; signed out, the rules alone. Amounts are in paise and name no friend. 403 `off` while the screen `referral` is off.",
         security: LANE_OPEN,
         params: laneSite,
         response: { 200: referralView, ...laneRefusals },
       },
     },
     async (request, reply) => {
+      if (!(await screenAllowed(request, reply))) return;
       const site = await guard.site(request);
       if (!(await guard.screen(site.orgId, "referral", reply))) return;
       return reply.header("cache-control", "private, no-store").send(await referralOf(site, request));
@@ -321,14 +372,14 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
         tags: LANE_ADMIN,
         summary: "The outside pages: which are saved, published and changed since",
         security: LANE_STAFF,
-        response: { 200: z.object({ rootSite: z.boolean().describe("This site's landing page opens at the address itself (the server's ROOT_SITE)."), pages: z.array(z.object({ id: pageId, version: z.number(), liveVersion: z.number().nullable(), updatedBy: z.string(), updatedAt: z.string(), publishedAt: z.string().nullable() })) }), ...laneRefusals },
+        response: { 200: z.object({ rootSite: z.boolean().describe("This site's landing page opens at the address itself (the server's ROOT_SITE)."), callbacks: z.number().nullable().describe("Requests to be rung that are open; null without `org:manage`."), pages: z.array(z.object({ id: pageId, version: z.number(), liveVersion: z.number().nullable(), updatedBy: z.string(), updatedAt: z.string(), publishedAt: z.string().nullable() })) }), ...laneRefusals },
       },
     },
     async (request, reply) => {
       const actor = await staff(request, reply, "content:read");
       if (actor === null) return;
-      const [site, pages] = await Promise.all([base.practice.siteFor(actor.orgId), lane.staffPages(actor.orgId)]);
-      return reply.send({ rootSite: site !== null && site.slug === lane.rootSite, pages: pages.map(({ publishedBy: _, ...p }) => p) });
+      const [site, pages, callbacks] = await Promise.all([base.practice.siteFor(actor.orgId), lane.staffPages(actor.orgId), can(actor, "org:manage") ? lane.store.openCallbacks(actor.orgId) : null]);
+      return reply.send({ rootSite: site !== null && site.slug === lane.rootSite, callbacks, pages: pages.map(({ publishedBy: _, ...p }) => p) });
     },
   );
 
@@ -568,18 +619,56 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       schema: {
         tags: LANE_ADMIN,
         summary: "Show or hide a story its learner agreed to show",
-        description: "`exam:write`. `position`: smaller comes first. 404 once the learner took it back. Audit logged.",
+        description: "`exam:write`. `position`: smaller comes first. `seen`: the name and the time of the yes as this list gave them; 409 `stale` when the learner changed either since, so nothing goes up unread (hiding is always taken). 404 once the learner took it back. Audit logged.",
         security: LANE_STAFF,
         params: storyParams,
-        body: z.object({ status: z.enum(["shown", "hidden"]), position: z.number().int().min(0).max(9999).default(0) }),
+        body: z.object({ status: z.enum(["shown", "hidden"]), position: z.number().int().min(0).max(9999).default(0), seen: z.object({ shownName: z.string().max(80), consentAt: z.iso.datetime() }) }),
         response: { 204: z.null(), ...laneRefusals },
       },
     },
     async (request, reply) => {
       const actor = await staff(request, reply, "exam:write");
       if (actor === null) return;
-      await lane.decideHall(actor.orgId, request.params.story, request.body.status, request.body.position, actor.name);
+      const { status, position, seen } = request.body;
+      if ((await stale(reply, async () => (await lane.decideHall(actor.orgId, request.params.story, status, position, seen, actor.name), true))) === null) return;
       await base.service.recordAudit(actor, request.body.status === "shown" ? "learn.hall_shown" : "learn.hall_hidden", request.params.story, { position: request.body.position });
+      return reply.code(204).send(null);
+    },
+  );
+
+  routes.get(
+    "/practice-admin/callbacks",
+    {
+      schema: {
+        tags: LANE_ADMIN,
+        summary: "Learners who asked to be rung about a plan, the longest waiting first",
+        description: "`org:manage`: it has their phone numbers. Each list read is audit logged.",
+        security: LANE_STAFF,
+        response: {
+          200: z.object({ callbacks: z.array(z.object({ id: z.string(), name: z.string(), phone: z.string(), question: z.string(), askedAt: z.string(), doneAt: z.string().nullable(), doneBy: z.string().nullable() })) }),
+          ...laneRefusals,
+        },
+      },
+    },
+    async (request, reply) => {
+      const actor = await staff(request, reply, "org:manage");
+      if (actor === null) return;
+      const callbacks = await lane.store.callbacks(actor.orgId);
+      if (callbacks.length > 0) await base.service.recordAudit(actor, "learn.callbacks_viewed", "callbacks", { count: callbacks.length });
+      return reply.header("cache-control", "private, no-store").send({ callbacks: [...callbacks] });
+    },
+  );
+
+  routes.post(
+    "/practice-admin/callbacks/:id/done",
+    {
+      schema: { tags: LANE_ADMIN, summary: "Record that a learner was rung", description: "`org:manage`. The number is deleted 30 days later. Audit logged.", security: LANE_STAFF, params: postParams, response: { 204: z.null(), ...laneRefusals } },
+    },
+    async (request, reply) => {
+      const actor = await staff(request, reply, "org:manage");
+      if (actor === null) return;
+      await lane.closeCallback(actor.orgId, request.params.id, actor.name);
+      await base.service.recordAudit(actor, "learn.callback_done", request.params.id);
       return reply.code(204).send(null);
     },
   );
@@ -637,7 +726,7 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       schema: {
         tags: LANE_ADMIN,
         summary: "Stop a learner's invite code, or let it work again",
-        description: "`org:manage`. A stopped code takes nothing off and earns nothing more; what it earned stays. Audit logged.",
+        description: "`org:manage`. A stopped code takes nothing off and earns nothing more; what it earned until then stays, counted or not yet. Audit logged.",
         security: LANE_STAFF,
         params: z.object({ learner: z.string().min(1).max(80) }),
         body: z.object({ stopped: z.boolean() }),
