@@ -120,9 +120,12 @@ export class LearnRewards {
     });
   }
 
+  /** A claim, or an order bought with coins, before it is sent: the stock and the coins paid go back once. */
   async takeBack(site: PracticeSite, learner: Learner, id: string): Promise<void> {
     await this.#store.run(site.orgId, async (t) => {
-      if ((await t.order(id, learner.id)) === null) throw new PracticeError("not_found", "No such claim");
+      // The learner's lock first, as every step on their coins takes it: a purchase of the same item waits, and neither waits for the other.
+      await t.lock(learner.id);
+      if ((await t.order(id, learner.id)) === null) throw new PracticeError("not_found", "No such claim or order");
       if (!(await t.cancel(id, { learnerId: learner.id }, this.#at()))) throw new PracticeError("limit_reached", "This was sent or closed already");
     });
   }

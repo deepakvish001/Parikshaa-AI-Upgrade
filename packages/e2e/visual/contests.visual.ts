@@ -1,13 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
 import { hashPassword } from "@parikshaa/api/passwords";
+import { connect } from "@parikshaa/store";
 import { seedContest, seedLearners } from "../src/contest-seed.js";
+import { ownerUrl } from "../src/database.js";
+import { DRY_RUN_KEY, DRY_RUN_SUMMARY, dryRunDoc } from "../tests/dry-run-doc.js";
 import { setupOnce } from "./setup-once.js";
 import { expectWhole } from "./whole.js";
 
 /**
- * TP6 lane F's pages, each at 1440 and 390 px, dark and light: contests in one list with the learner's rating, and a past
- * contest with a clock running. What they show is fixed here, so no date or name in the pictures moves; what the server
- * answers is contest-after.spec's.
+ * TP6 lane F's pages, each at 1440 and 390 px, dark and light: contests in one list with the learner's rating, a past
+ * contest with a clock running, that clock on one of its problems' pages, and a released editorial with its dry run.
+ * What they show is fixed here, so no date or name in the pictures moves; what the server answers is contest-after.spec's.
  */
 const at = (minutes: number) => new Date(Date.parse("2026-12-24T10:00:00.000Z") + minutes * 60_000).toISOString();
 const DAY = 24 * 60;
@@ -69,23 +72,33 @@ const AFTER = {
   runs: { closed: null, mine: [{ id: "r1", startedAt: at(-30), endsAt: at(60), finishedAt: null, scoring: "icpc", solved: 1, of: 2, penalty: 26, points: 100, place: null, problems: [{ letter: "A", minute: 6, wrong: 1 }, { letter: "B", minute: null, wrong: 0 }] }] },
 };
 
+const EDITORIAL = { letter: "A", slug: "lift", title: "The lift", editorial: `Walk in from both ends.\n\n[[visual:${DRY_RUN_KEY}]]\n\nEach step throws one value away.`, visuals: [DRY_RUN_SUMMARY], media: [], textLanguage: "en", textLanguages: ["en", "hi-Latn"] };
+
 let site = "";
 let session = "";
+let problem = { slug: "", title: "" };
 test.beforeAll(async ({ baseURL }, info) => {
-  ({ site, session } = await setupOnce(info, async () => {
+  ({ site, session, problem } = await setupOnce(info, async () => {
     const contest = await seedContest(`${baseURL ?? "http://localhost:4173"}/api`, hashPassword, { preset: "standard" });
     const session = (await seedLearners(contest.org, 1, "Asha", hashPassword))[0]!.token;
     const { config, version } = await contest.owner.json<{ config: { features: Record<string, boolean> }; version: number }>("GET", "/practice-admin/learn-config");
     await contest.owner.json("PUT", "/practice-admin/learn-config", { config: { ...config, features: { ...config.features, contestRating: true, contestVirtual: true, contestOneList: true, contestShell: true } }, version });
-    return { site: contest.site, session };
+    // In practice, so its page opens.
+    const sql = connect(ownerUrl, { max: 1 });
+    await sql.query(`UPDATE practice_problems SET published = true WHERE org_id = $1`, [contest.org]).finally(() => sql.end());
+    const { problems } = await contest.owner.json<{ problems: { slug: string; title: string }[] }>("GET", "/practice-admin/problems");
+    return { site: contest.site, session, problem: { slug: problems[0]!.slug, title: problems[0]!.title } };
   }));
 });
 
-async function open(page: Page, path: string, theme: "dark" | "light", title: string) {
+async function open(page: Page, path: string, theme: "dark" | "light", title: string, after: object = {}) {
   await page.clock.setFixedTime(new Date(at(0)));
   await page.route("**/contest-list", (route) => route.fulfill({ json: LIST }));
   await page.route("**/contest-rating", (route) => route.fulfill({ json: RATING }));
-  await page.route("**/contest-after/**", (route) => route.fulfill({ json: AFTER }));
+  await page.route("**/contest-after/**", (route) => {
+    const { pathname } = new URL(route.request().url());
+    return route.fulfill({ json: pathname.includes("/visuals/") ? dryRunDoc() : pathname.includes("/editorials/") ? EDITORIAL : { ...AFTER, ...after } });
+  });
   await page.addInitScript(([key, value, t]) => {
     localStorage.setItem(key!, value!);
     localStorage.setItem("parikshaa.learn.theme", t!);
@@ -112,5 +125,26 @@ for (const theme of ["dark", "light"] as const)
         await open(page, "/contest/practice/weekly-13", theme, "Weekly 13");
         await expect(page.getByRole("timer", { name: "Time left" })).toBeVisible();
         await expectWhole(page, `contests-after-${width}-${theme}.png`);
+      });
+
+      test("its clock on a problem's page", async ({ page }) => {
+        await page.route(/\/api\/practice\/[a-z0-9-]+\/problems\/[a-z0-9-]+\?/, async (route) => {
+          const answer = await route.fetch();
+          const run = { id: "r1", kind: "practice", slug: "weekly-13", title: "Weekly 13", letter: "B", endsAt: at(41), now: at(0) };
+          await route.fulfill({ response: answer, json: { ...((await answer.json()) as object), run } });
+        });
+        await open(page, `/problems/${problem.slug}`, theme, problem.title);
+        const clock = page.getByRole("region", { name: "Your contest clock" });
+        await expect(clock.getByRole("timer")).toHaveText("41:00");
+        await expectWhole(clock, `contests-run-clock-${width}-${theme}.png`);
+      });
+
+      test("a released editorial", async ({ page }) => {
+        await open(page, "/contest/practice/weekly-13", theme, "Weekly 13", { runs: { closed: null, mine: [] } });
+        await page.getByRole("button", { name: "Editorial of A" }).click();
+        const editorial = page.getByRole("region", { name: "Editorial of A" });
+        await editorial.scrollIntoViewIfNeeded();
+        await expect(editorial.getByRole("group", { name: /Two pointers on a = / })).toBeVisible();
+        await expectWhole(editorial, `contests-editorial-${width}-${theme}.png`);
       });
     });

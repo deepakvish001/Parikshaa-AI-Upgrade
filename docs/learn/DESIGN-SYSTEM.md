@@ -403,6 +403,14 @@ lazy pages load karte). Learn ke hisse `.la-…` (`learn-badges.css`), console k
 - **"What's new":** beech ka Dialog (32 rem), blur nahi; upar `--pen` line wala label, drawing, 1–3 page, bindu + "Page n of m"; phone par
   neeche. Ek learner ko ek baar, kisi doosre dialog ke upar kabhi nahi.
 
+### 8c. Naya kya hai: ginti (24 Dec 2026)
+
+- **`NewCount` (`learn/news.tsx`, `.ln-new`):** `--pen` par `--on-pen`, 20 px ki goli, 99 ke baad "99+"; My reports aur My posts ke
+  naam ke aage, phone ke menu me naam ke neeche. Patli side bar, phone ka menu button aur "More" tab par `corner`: 16 px, icon ke kone par.
+  Group band ho to jod uske naam par. Zero ho to kuch nahi dikhta. Screen reader ko hamesha "My reports 2 new".
+- Ginti `GET /me` ke saath aati (alag request nahi) aur sirf padhne se jaati: report khulne par, thread ka aakhri jawab screen par aane par.
+- **"New replies"** wahi goli shabdon me: My posts ki row aur thread ke jawabon ke upar.
+
 ## 9. Niyam jo har screen par lagte hain
 
 - **Verified vs khud bataya** hamesha alag; har bahar ke number ke saath "kaise jaancha" (judge, official API, OAuth,

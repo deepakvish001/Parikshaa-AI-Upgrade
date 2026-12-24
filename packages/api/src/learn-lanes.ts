@@ -11,6 +11,8 @@ import { LearnHelp } from "./learn-help.js";
 import { registerLearnHelpRoutes } from "./learn-help-routes.js";
 import { LearnIde } from "./learn-ide.js";
 import { registerLearnIdeRoutes } from "./learn-ide-routes.js";
+import { LearnNotices } from "./learn-notices.js";
+import { registerLearnNoticeRoutes } from "./learn-notice-routes.js";
 import { LearnPlanner } from "./learn-planner.js";
 import { registerLearnPlannerRoutes } from "./learn-planner-routes.js";
 import { LearnPublic } from "./learn-public.js";
@@ -36,6 +38,7 @@ export interface LearnLanes {
   readonly aptitude: LearnAptitude;
   readonly ide: LearnIde;
   readonly public: LearnPublic;
+  readonly notices: LearnNotices;
   /** Every lane that keeps itself tidy, one after the other; one that fails does not stop the rest. */
   readonly sweep: () => Promise<void>;
 }
@@ -53,7 +56,8 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
   const aptitude = new LearnAptitude(base);
   const ide = new LearnIde(base);
   const pages = new LearnPublic(base);
-  const services: readonly LaneService[] = [badges, social, planner, space, account, help, contests, aptitude, ide, pages];
+  const notices = new LearnNotices(base);
+  const services: readonly LaneService[] = [badges, social, planner, space, account, help, contests, aptitude, ide, pages, notices];
   // What a learner finishes, told to each lane that listens. Never fails the step itself: the learner's answer is stored.
   base.prep.useSteps(async (step: LearnerStep) => {
     for (const service of services) {
@@ -78,6 +82,7 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
     aptitude,
     ide,
     public: pages,
+    notices,
     sweep: async () => {
       for (const service of services) {
         try {
@@ -102,4 +107,5 @@ export function registerLearnLaneRoutes(routes: LaneRoutes, lanes: LearnLanes, d
   registerLearnAptitudeRoutes(routes, all, lanes.aptitude);
   registerLearnIdeRoutes(routes, all, lanes.ide);
   registerLearnPublicRoutes(routes, all, lanes.public);
+  registerLearnNoticeRoutes(routes, all, lanes.notices);
 }

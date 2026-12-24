@@ -1,5 +1,6 @@
 import type { Answers, CheatSection, MarkedItem, OrgId, PaperItem, SetKind, SetMark, TextLanguage, TopicText } from "@parikshaa/core";
 import { TOOLS_LIMITS } from "@parikshaa/core";
+import { markAnswersShown } from "./learn-answers-shown.js";
 import { learnScoped } from "./learn-catalog-store.js";
 import type { LearnerDataPart } from "./learner-data.js";
 import { practiceLearner, practiceStaff, type PracticeScope } from "./practice-store.js";
@@ -536,6 +537,8 @@ export class LearnAptitudeStore {
           WHERE org_id = $1 AND learner_id = $2 AND id = $3 RETURNING ${ATTEMPT}`,
         [orgId, learnerId, id, at, result.score, result.maxScore, JSON.stringify(result.items), JSON.stringify(answers)],
       );
+      // From here its page shows each question's answer: practising one of them pays no coins (0115).
+      await markAnswersShown(tx, orgId, learnerId, was.paper.map((p) => p.problemId), at);
       return toAttempt(saved!);
     });
   }

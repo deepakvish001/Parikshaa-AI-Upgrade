@@ -12,6 +12,7 @@ import type {
   SearchResults,
   SearchType,
   SheetView,
+  NoticeKind,
 } from "@parikshaa/core/browser";
 import { ApiError, stoppedByHost, type RunOutcome, type SubmitOutcome } from "../api.ts";
 import type { ContestCard } from "../contest/client.ts";
@@ -49,17 +50,33 @@ export interface Learner {
   readonly email: string;
   /** Proved by the emailed link, or by signing in with Google. */
   readonly emailVerified: boolean;
+  /** From `me()`: reports answered and discussions replied in, not read yet. Null: it could not be counted; none from an older server. */
+  readonly news?: { readonly reports: number; readonly posts: number } | null;
 }
 
 export interface SignInOptions {
   readonly google: boolean;
   readonly requireVerified: boolean;
+  /** A forgotten password can be reset by email; not said by a server from before it could. */
+  readonly passwordReset?: boolean;
+  /** The site's help address, for when it cannot. */
+  readonly helpEmail?: string | null;
 }
 
 export interface Session {
   readonly token: string;
   readonly expiresAt: string;
   readonly learner: Learner;
+}
+
+/** A module of the main course, as a heading of its problems in order. */
+export interface CoursePart {
+  /** Its place in the course, from 0. */
+  readonly index: number;
+  readonly title: string;
+  /** Its stage's name; null for a module outside the course's stages. */
+  readonly stage: string | null;
+  readonly lang: TextLanguage;
 }
 
 export interface ProblemSummary {
@@ -81,6 +98,10 @@ export interface ProblemSummary {
   readonly status: Standing;
   /** Asked with a reading language only: the reading languages this problem has (its title is in the one asked for when it has it). */
   readonly textLanguages?: readonly TextLanguage[];
+  /** Its number in the main course's order, from 1; absent for one outside it, and on a site without that course. */
+  readonly no?: number;
+  /** The module it stands in there. */
+  readonly part?: CoursePart;
 }
 
 export interface Problem {
@@ -128,6 +149,8 @@ export interface Problem {
   readonly reactions?: ReactionView;
   /** Today's problem of the day. */
   readonly isPotd?: boolean;
+  /** My run of a past contest that has this problem in it; null for none. Absent when the server could not read it, or predates it. */
+  readonly run?: ProblemRun | null;
 }
 
 /** A like count through the site's floor (null below it), and the learner's own: 1 like, -1 dislike, 0 none. */
@@ -188,6 +211,34 @@ export interface PageSeo {
   readonly description: string;
   readonly keywords: readonly string[];
 }
+
+/** My run of a past contest that a problem is part of, while its clock runs (`run` of a problem). */
+export interface ProblemRun {
+  readonly id: string;
+  readonly kind: "proctored" | "practice";
+  readonly slug: string;
+  readonly title: string;
+  readonly letter: string;
+  readonly endsAt: string;
+  /** The server's clock when it answered. */
+  readonly now: string;
+  /** How far that clock was ahead of this device's as the answer came, in milliseconds: kept with it (`runClock`), so a page drawn later counts right. */
+  readonly ahead?: number;
+}
+
+/** Answers the service worker gave from the device's own copy, the network being out of reach (public/sw.js). */
+const keptCopies = new WeakSet<object>();
+/** How far the server's clock was ahead when it last answered with a run. */
+let lastAhead = 0;
+/**
+ * A copy the device kept has an old `now`, and counting by it would give back the time since: a laptop opened again
+ * before its network is. Such a copy counts by what the last answer from the server said, else by the device's clock.
+ */
+const runClock = (problem: Problem): Problem => {
+  if (problem.run == null) return problem;
+  if (navigator.onLine !== false && !keptCopies.has(problem)) lastAhead = Date.parse(problem.run.now) - Date.now();
+  return { ...problem, run: { ...problem.run, ahead: lastAhead } };
+};
 
 /** What a visual was made as: `table` is a one-frame doc made from a table's data, drawn as a grid. */
 export type VisualKind = "dry-run" | "array" | "grid" | "tree" | "graph" | "table";
@@ -453,6 +504,7 @@ export class PracticeClient {
     const response = await (early ?? fetch(url, { ...init, headers }));
     const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
     if (!response.ok) throw refused(response, body);
+    if (response.headers.get("x-parikshaa-kept") !== null) keptCopies.add(body);
     return body as T;
   }
 
@@ -529,11 +581,21 @@ export class PracticeClient {
   }
 
   async problems(options: ReadingOptions = {}): Promise<readonly ProblemSummary[]> {
-    return (await this.#request<{ problems: ProblemSummary[] }>(`/problems${query({ textLang: options.textLang })}`)).problems;
+    const { problems, course } = await this.#request<{
+      problems: (Omit<ProblemSummary, "part"> & { module?: number })[];
+      course?: { modules: Omit<CoursePart, "index">[] };
+    }>(`/problems${query({ textLang: options.textLang })}`);
+    if (course === undefined) return problems;
+    // Each heading comes once, beside the list; a problem names it by its place.
+    const parts = course.modules.map((m, index): CoursePart => ({ ...m, index }));
+    return problems.map(({ module, ...p }) => {
+      const part = module === undefined ? undefined : parts[module];
+      return part === undefined ? p : { ...p, part };
+    });
   }
 
   problem(slug: string, contest?: string, options: ReadingOptions = {}): Promise<Problem> {
-    return this.#request(`/problems/${encodeURIComponent(slug)}${query({ contest, textLang: options.textLang, embeds: embedsQuery(options) })}`);
+    return this.#request<Problem>(`/problems/${encodeURIComponent(slug)}${query({ contest, textLang: options.textLang, embeds: embedsQuery(options) })}`).then(runClock);
   }
 
   run(slug: string, language: string, source: string, input?: string, contest?: string): Promise<RunOutcome> {
@@ -622,8 +684,8 @@ export class PracticeClient {
 
   // --- prep (ROADMAP §16) ------------------------------------------------------------------
 
-  home(): Promise<Home> {
-    return this.#request("/home");
+  home(options: ReadingOptions = {}): Promise<Home> {
+    return this.#request(`/home${query({ textLang: options.textLang })}`);
   }
 
   async tracks(options: ReadingOptions = {}): Promise<readonly TrackSummary[]> {
@@ -777,8 +839,8 @@ export class PracticeClient {
     return this.#request(`/shares/${encodeURIComponent(id)}`);
   }
 
-  async plan(): Promise<Plan | null> {
-    return (await this.#request<{ plan: Plan | null }>("/plan")).plan;
+  async plan(options: ReadingOptions = {}): Promise<Plan | null> {
+    return (await this.#request<{ plan: Plan | null }>(`/plan${query({ textLang: options.textLang })}`)).plan;
   }
 
   previewPlan(input: PlanInput): Promise<PlanPreview> {
@@ -854,10 +916,6 @@ export class PracticeClient {
     return this.#request(month === undefined ? "/potd" : `/potd?month=${encodeURIComponent(month)}`);
   }
 
-  coins(): Promise<Coins> {
-    return this.#request("/coins");
-  }
-
   // --- Plus and the tutor ----------------------------------------------------------------------
 
   plus(): Promise<PlusOverview> {
@@ -892,8 +950,13 @@ export class PracticeClient {
     return this.#request(`/plan/sprints/${sprint}/notes`);
   }
 
-  reminders(): Promise<{ readonly enabled: boolean; readonly hour: number; readonly email: boolean; readonly push: boolean; readonly devices: number }> {
+  reminders(): Promise<{ readonly enabled: boolean; readonly hour: number; readonly email: boolean; readonly push: boolean; readonly devices: number; readonly notices?: readonly { readonly kind: NoticeKind; readonly on: boolean }[] }> {
     return this.#request("/reminders");
+  }
+
+  /** One kind of the other news the learner is told of; every kind as it now is. */
+  saveNotice(choice: { readonly kind: NoticeKind; readonly on: boolean }): Promise<{ readonly notices: readonly { readonly kind: NoticeKind; readonly on: boolean }[] }> {
+    return this.#request("/notices", { method: "PUT", body: JSON.stringify(choice) });
   }
 
   async pushKey(): Promise<string | null> {
@@ -930,7 +993,7 @@ export class PracticeClient {
     return response.blob();
   }
 
-  turnOffReminders(token: string): Promise<{ readonly off: true }> {
+  turnOffReminders(token: string): Promise<{ readonly off: true; readonly what?: "reminder" | "notices" }> {
     return this.#post("/reminders/off", { token });
   }
 
@@ -1049,14 +1112,6 @@ export class PracticeClient {
 
   async vote(id: string, on: boolean): Promise<void> {
     await this.#request(`/experiences/${encodeURIComponent(id)}/vote`, { method: on ? "PUT" : "DELETE" });
-  }
-
-  coinStore(options: ReadingOptions = {}): Promise<CoinStore> {
-    return this.#request(`/store${query({ textLang: options.textLang })}`);
-  }
-
-  redeem(itemId: string, address: string): Promise<{ readonly order: StoreOrder; readonly balance: number }> {
-    return this.#post(`/store/${encodeURIComponent(itemId)}/redeem`, { address });
   }
 
   rating(): Promise<RatingView> {
@@ -1417,12 +1472,6 @@ export interface Note {
   readonly updatedAt: string | null;
 }
 
-export interface Coins {
-  readonly balance: number;
-  readonly dailyCap: number;
-  readonly history: readonly { readonly rule: string; readonly amount: number; readonly at: string }[];
-}
-
 export interface PlusProduct {
   readonly id: string;
   readonly title: string;
@@ -1668,38 +1717,6 @@ export interface CompanyPage {
   readonly logo?: string | null;
   readonly difficulty: { readonly easy: number; readonly medium: number; readonly hard: number };
   readonly experiences: readonly InterviewExperience[];
-}
-
-export interface StoreOrder {
-  readonly id: string;
-  readonly title: string;
-  readonly priceCoins: number;
-  readonly status: "placed" | "fulfilled" | "cancelled";
-  readonly note: string;
-  readonly createdAt: string;
-  readonly closedAt: string | null;
-}
-
-export interface CoinStore {
-  readonly balance: number;
-  readonly opensAt: string | null;
-  /** The reading languages some item has; absent from an older server. */
-  readonly textLanguages?: readonly TextLanguage[];
-  readonly items: readonly {
-    readonly id: string;
-    readonly title: string;
-    readonly description: string;
-    readonly kind: "plus" | "coupon" | "digital" | "physical";
-    readonly plusDays: number;
-    readonly couponPercent: number;
-    readonly perMonth: number | null;
-    readonly priceCoins: number;
-    readonly soldOut: boolean;
-    readonly left: number | null;
-    readonly bought: number;
-    readonly perLearner: number;
-  }[];
-  readonly orders: readonly StoreOrder[];
 }
 
 export interface Achievement {

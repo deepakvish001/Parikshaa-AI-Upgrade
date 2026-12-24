@@ -28,6 +28,7 @@ export * from "./content-markers.js";
 export * from "./contest.js";
 export * from "./integrity.js";
 export * from "./learn-config.js";
+export * from "./learn-notices.js";
 export * from "./learn-catalog.js";
 export * from "./learn-catalog-default.js";
 export * from "./problem-extras.js";
@@ -44,6 +45,7 @@ export type * from "./learn-badges.js";
 export type * from "./learn-social.js";
 // ---- Lane C ----
 export type * from "./learn-planner.js";
+export type * from "./plan-ask.js";
 // ---- Lane D ----
 export type * from "./learn-space.js";
 // ---- Lane E ----

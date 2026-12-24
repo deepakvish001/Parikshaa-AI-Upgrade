@@ -1,5 +1,5 @@
 import { fitsRole, ROLE_SLUGS, type PrepRole } from "./prep-roles.js";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { candidateQuestion, DEFAULT_LEARN_CONFIG, plannerOn, scoreDeterministic, socialProof, type LearnConfig, type OrgId, type TextLanguage } from "@parikshaa/core";
 import {
   practiceLearner,
@@ -180,6 +180,13 @@ const servedIn = (problem: PracticeProblem, want: TextLanguage | undefined): Tex
 
 /** A change of a plan the planner made: new hours, days off or a finish date, its open tasks laid out again (learn-planner.ts). */
 type SprintPlanChange = (site: PracticeSite, learner: Learner, change: { deadline?: string; dailyMinutes?: number; weekendMinutes?: number | null; offDays?: readonly number[] }) => Promise<unknown>;
+
+/** What a question got wrong in a sprint's quiz is called as a task; `taskTitle` keeps it before the item's own title. */
+const REVISE = "Revise: ";
+/** A task's title with its item's own part in another language. */
+export const taskTitle = (title: string, inLanguage: (own: string) => string): string => (title.startsWith(REVISE) ? `${REVISE}${inLanguage(title.slice(REVISE.length))}` : inLanguage(title));
+
+const isPass = (score: number, total: number): boolean => score * 100 >= QUIZ_PASS_PERCENT * total;
 
 export class PrepService {
   readonly #practice: PracticeStore;
@@ -611,19 +618,20 @@ export class PrepService {
         else if (card.dueOn > today) await this.#store.saveCard(scope, { ...card, dueOn: today });
         revise++;
       }
-      const q = p.question;
-      const answer = q.kind === "mcq" ? (q.correctIndices ?? [q.correctIndex]).map((i) => q.options[i] ?? "").join(", ") : q.kind === "numeric" ? String(q.expected) : "";
-      // As text, with each marker its alt: the answers have no page to draw a picture in.
-      const plain = await this.#plain(site, p, [answer, p.editorial], servedIn(p, reading.textLang));
-      results.push({
-        slug: p.slug,
-        right,
-        // Shown once answered, so a wrong answer teaches something.
-        answer: plain(answer),
-        explanation: plain(p.editorial),
-      });
+      results.push({ slug: p.slug, right, ...(await this.#checked(site, p, reading.textLang)) });
     }
+    await this.#store.answersShown(scope, quiz.map((p) => p.id), new Date(this.#now()));
     return { score: results.filter((r) => r.right).length, total: results.length, results, revise };
+  }
+
+  /** A checked question's right answer and why, in the reading language where it has it. Shown once answered, so a wrong answer teaches something. */
+  async #checked(site: PracticeSite, own: PracticeProblem, want: TextLanguage | undefined): Promise<{ readonly answer: string; readonly explanation: string }> {
+    const p = want === undefined ? own : localizeProblem(own, want).value;
+    const q = p.question;
+    const answer = q.kind === "mcq" ? (q.correctIndices ?? [q.correctIndex]).map((i) => q.options[i] ?? "").join(", ") : q.kind === "numeric" ? String(q.expected) : "";
+    // As text, with each marker its alt: the answers have no page to draw a picture in.
+    const plain = await this.#plain(site, p, [answer, p.editorial], servedIn(own, want));
+    return { answer: plain(answer), explanation: plain(p.editorial) };
   }
 
   async completeLesson(site: PracticeSite, learner: Learner, slug: string): Promise<Reward> {
@@ -714,7 +722,8 @@ export class PrepService {
    * After a submission is judged: a first solve pays coins (and the day's
    * problem a bonus), completes its plan task and becomes a revision card.
    * A solve that came once the solution was open pays half: the tutor's worked one, or the editorial after enough
-   * wrong tries. A question with one answer pays a little, and only when its first answer is right.
+   * wrong tries. A question with one answer pays a little, and only when its first answer is right and nothing told the learner
+   * that answer before (a lesson's or a sprint's quiz, a set handed in, a contest's result or its released editorial, the tutor's worked one).
    */
   async afterSubmit(site: PracticeSite, learner: Learner, problemSlug: string, verdict: { readonly status: string; readonly firstSolve: boolean }): Promise<Reward> {
     if (verdict.status !== "passed") return NONE;
@@ -737,9 +746,11 @@ export class PrepService {
     const { coins } = await this.#rules(site);
     const full = { easy: coins.solveEasy, medium: coins.solveMedium, hard: coins.solveHard }[problem.difficulty];
     const solve = shown ? Math.floor(full / 2) : full;
-    const rewards = [quiz ? (tries.wrong > 0 ? NONE : await this.#pay(site, learner, "mcq", coins.mcq, `solve:${problem.id}`)) : await this.#pay(site, learner, shown ? "solve_after_solution" : "solve", solve, `solve:${problem.id}`)];
+    // What the learner was told is marked right like any other, and pays nothing: not as the day's problem either.
+    const told = quiz && (tries.shown || shown);
+    const rewards = [quiz ? (told || tries.wrong > 0 ? NONE : await this.#pay(site, learner, "mcq", coins.mcq, `solve:${problem.id}`)) : await this.#pay(site, learner, shown ? "solve_after_solution" : "solve", solve, `solve:${problem.id}`)];
     const [potd] = await this.#store.potd(scope, today, today);
-    if (potd?.problemId === problem.id) rewards.push(await this.#pay(site, learner, "potd", coins.potd, `potd:${today}`));
+    if (potd?.problemId === problem.id && !told) rewards.push(await this.#pay(site, learner, "potd", coins.potd, `potd:${today}`));
     rewards.push(...(await this.#milestones(site, learner)));
     await this.#steps?.({ ...step, first: true, potd: potd?.problemId === problem.id });
     return merge(rewards);
@@ -747,7 +758,9 @@ export class PrepService {
 
   // --- the dashboard ------------------------------------------------------------------------------
 
-  async home(site: PracticeSite, learner: Learner) {
+  /** With a reading language (`textLang`), its content's titles in it where they have one. */
+  async home(site: PracticeSite, learner: Learner, reading: ReadingOptions = {}) {
+    const want = reading.textLang;
     const today = this.#today();
     const rules = await this.#rules(site);
     const checkin = await this.#pay(site, learner, "checkin", rules.coins.checkin, `checkin:${today}`);
@@ -756,18 +769,19 @@ export class PrepService {
       this.#state(site, learner),
       this.#store.coins(scope, 0),
       this.#store.cards(scope),
-      this.potd(site, learner),
+      this.potd(site, learner, undefined, reading),
       this.#store.focusByDay(scope, today),
     ]);
     const { current, longest, keptToday } = await this.#streak(site, learner, state);
     // A module or a track whose wait has passed since its last item.
     const waited = merge(await this.#milestones(site, learner, state));
-    const plan = await this.plan(site, learner);
+    const plan = await this.plan(site, learner, reading);
     const continuing = state.tracks
       .map((t) => {
         const items = this.#items(t, state).flatMap((m) => m.items);
         const next = items.find((i) => i.status !== "done");
-        return { slug: t.slug, title: t.title, items: items.length, done: items.filter((i) => i.status === "done").length, progress: progressOf(items), next: next === undefined ? null : { kind: next.kind, slug: next.slug, title: next.title } };
+        const title = want === undefined ? t.title : localizeTrack(t, want).value.title;
+        return { slug: t.slug, title, items: items.length, done: items.filter((i) => i.status === "done").length, progress: progressOf(items), next: next === undefined ? null : { kind: next.kind, slug: next.slug, title: want === undefined ? next.title : this.#itemTitle(next, state, want).title } };
       })
       .filter((t) => t.items > 0 && t.done < t.items);
     const active = plan === null ? undefined : continuing.find((t) => t.slug === plan.track.slug);
@@ -836,7 +850,34 @@ export class PrepService {
 
   // --- the end of a sprint ----------------------------------------------------------------------
 
-  async #sprint(site: PracticeSite, learner: Learner, sprint: number) {
+  /**
+   * The questions a sprint's quiz asks, ten at most: those the sprint practised that can be checked at once, then those of
+   * its lessons' own quizzes, a question of each lesson in turn. Published ones only, and none of a lesson that needs
+   * Plus this learner does not hold.
+   */
+  async #sprintQuestions(site: PracticeSite, learner: Learner, tasks: readonly Pick<Task, "kind" | "itemId">[]): Promise<readonly string[]> {
+    const itemsOf = (kind: Task["kind"]) => [...new Set(tasks.flatMap((t) => (t.kind === kind && t.itemId !== null ? [t.itemId] : [])))];
+    const { briefs, quizzes } = await this.#published.of(site.orgId);
+    const asks = new Set(briefs.flatMap((p) => (p.kind === "mcq" || p.kind === "numeric" ? [p.id] : [])));
+    const picked = new Set(itemsOf("practice").filter((id) => asks.has(id)));
+    const read = picked.size >= QUIZ_QUESTIONS ? [] : itemsOf("learn").filter((id) => (quizzes.get(id) ?? 0) > 0);
+    if (read.length > 0) {
+      const locked = await this.#locked(site, learner);
+      const lists = [...(await this.#store.lessonQuizzes(practiceLearner(site.orgId, null), read.filter((id) => !locked.has(id)))).values()];
+      for (let i = 0; lists.some((l) => l.length > i); i++) for (const l of lists) if (l[i] !== undefined && asks.has(l[i]!)) picked.add(l[i]!);
+    }
+    return [...picked].slice(0, QUIZ_QUESTIONS);
+  }
+
+  /** A sprint's quiz for its closing card: how many questions, and the best sitting so far. */
+  async sprintQuizCard(site: PracticeSite, learner: Learner, planId: string, sprint: number, tasks: readonly Pick<Task, "kind" | "itemId">[]) {
+    const [ids, sittings] = await Promise.all([this.#sprintQuestions(site, learner, tasks), this.#store.sprintQuizzes(practiceLearner(site.orgId, learner.id), planId)]);
+    if (ids.length === 0) return null;
+    const best = sittings.filter((q) => q.sprint === sprint).sort((a, b) => b.score / b.total - a.score / a.total)[0];
+    return { questions: ids.length, best: best === undefined ? null : { score: best.score, total: best.total, passed: isPass(best.score, best.total) } };
+  }
+
+  async #sprint(site: PracticeSite, learner: Learner, sprint: number, want?: TextLanguage) {
     const scope = practiceLearner(site.orgId, learner.id);
     const plan = await this.#store.activePlan(scope);
     if (plan === null) throw new PracticeError("not_found", "No study plan");
@@ -852,26 +893,26 @@ export class PrepService {
       .at(-1)!;
     // Open once its work is done, or its days are over.
     const open = tasks.every((t) => t.doneAt !== null) || today > lastDay;
-    const practiced = [...new Set(tasks.filter((t) => t.kind === "practice" && t.itemId !== null).map((t) => t.itemId!))];
-    const problems = new Map((await this.#practice.problemsByIds(practiceStaff(site.orgId), practiced)).map((p) => [p.id, p]));
-    const asked = practiced
-      .map((id) => problems.get(id))
-      .filter((p): p is PracticeProblem => p !== undefined && (p.question.kind === "mcq" || p.question.kind === "numeric"))
-      .slice(0, QUIZ_QUESTIONS);
+    const ids = await this.#sprintQuestions(site, learner, tasks);
+    const problems = new Map((await this.#practice.problemsByIds(practiceStaff(site.orgId), ids, { withTranslations: want !== undefined })).map((p) => [p.id, p]));
+    const asked = ids.map((id) => problems.get(id)).filter((p): p is PracticeProblem => p !== undefined);
     return { scope, plan, tasks, today, open, asked };
   }
 
-  /** A sprint's quiz: the sprint's questions that can be checked at once, when the sprint is done. */
-  async sprintQuiz(site: PracticeSite, learner: Learner, sprint: number) {
-    const { scope, plan, open, asked } = await this.#sprint(site, learner, sprint);
+  /** A sprint's quiz: the sprint's questions that can be checked at once, when the sprint is done. In the reading language (`textLang`) where they have it. */
+  async sprintQuiz(site: PracticeSite, learner: Learner, sprint: number, reading: ReadingOptions = {}) {
+    const want = reading.textLang;
+    const { scope, plan, open, asked } = await this.#sprint(site, learner, sprint, want);
     const sittings = (await this.#store.sprintQuizzes(scope, plan.id)).filter((q) => q.sprint === sprint);
     // Each question as text, each marker its alt: a sprint's quiz has no page to draw a picture in.
     const questions = open
       ? await Promise.all(
-          asked.map(async (p) => {
+          asked.map(async (own) => {
+            const p = want === undefined ? own : localizeProblem(own, want).value;
+            const lang = servedIn(own, want);
             const question = candidateQuestion(p.question);
-            const plain = await this.#plain(site, p, questionTexts(question), p.textLanguage ?? "en");
-            return { slug: p.slug, title: p.title, question: servedQuestion(question, plain) };
+            const plain = await this.#plain(site, p, questionTexts(question), lang);
+            return { slug: p.slug, title: p.title, question: servedQuestion(question, plain), textLanguage: lang };
           }),
         )
       : [];
@@ -881,17 +922,22 @@ export class PrepService {
       passPercent: QUIZ_PASS_PERCENT,
       questions,
       count: asked.length,
-      sittings: sittings.map((q) => ({ score: q.score, total: q.total, passed: q.score * 100 >= QUIZ_PASS_PERCENT * q.total, takenAt: q.takenAt })),
+      sittings: sittings.map((q) => ({ score: q.score, total: q.total, passed: isPass(q.score, q.total), takenAt: q.takenAt })),
     };
   }
 
   /**
-   * Hand in a sprint's quiz. Passed, it pays once; below the pass mark, each
-   * question got wrong is due for revision today and comes back as a task on
-   * the next study day.
+   * Hand in a sprint's quiz: each answer checked, and the right one shown. Passed, it pays once; below the pass mark,
+   * each question got wrong is due for revision today and comes back as a task on the next study day.
+   *
+   * A plan of the planner's is left as it stands (its sprints are closed by their learner, and a quiz never opens one
+   * again): every question got wrong is due for revision, passed or not. It pays a pass of the first sitting alone, as
+   * the answers are shown after it, and the same questions once, whatever plan they come in.
    */
-  async takeSprintQuiz(site: PracticeSite, learner: Learner, sprint: number, answers: Readonly<Record<string, string>>) {
-    const { scope, plan, tasks, today, open, asked } = await this.#sprint(site, learner, sprint);
+  async takeSprintQuiz(site: PracticeSite, learner: Learner, sprint: number, answers: Readonly<Record<string, string>>, reading: ReadingOptions = {}) {
+    const want = reading.textLang;
+    const { scope, plan, tasks, today, open, asked } = await this.#sprint(site, learner, sprint, want);
+    const sprints = plan.mode === "sprints";
     if (!open) throw new PracticeError("invalid", "The quiz opens when the sprint's work is done, or its days are over");
     if (asked.length === 0) throw new PracticeError("invalid", "This sprint has no questions that can be checked at once");
     const results: Record<string, boolean> = {};
@@ -900,11 +946,14 @@ export class PrepService {
       results[p.id] = score !== null && score.score >= p.question.maxScore;
     }
     const score = Object.values(results).filter(Boolean).length;
-    const passed = score * 100 >= QUIZ_PASS_PERCENT * asked.length;
+    const passed = isPass(score, asked.length);
+    const first = !sprints || !(await this.#store.sprintQuizzes(scope, plan.id)).some((q) => q.sprint === sprint);
     await this.#store.addSprintQuiz(scope, plan.id, { sprint, score, total: asked.length, results }, new Date(this.#now()));
+    // It names the ones got wrong, and may be taken again: which answer is right is known from here.
+    await this.#store.answersShown(scope, asked.map((p) => p.id), new Date(this.#now()));
     const wrong = asked.filter((p) => !results[p.id]);
     let revise = 0;
-    if (!passed && wrong.length > 0) {
+    if (wrong.length > 0 && (sprints || !passed)) {
       const cards = new Map((await this.#store.cards(scope)).map((c) => [c.problemId, c]));
       const next = studyDays(addDays(today, 1), plan.offDays).next().value as string;
       const all = await this.#store.tasks(scope, plan.id);
@@ -914,12 +963,14 @@ export class PrepService {
         const card = cards.get(p.id);
         if (card === undefined) await this.#store.addCard(scope, p.id, today);
         else if (card.dueOn > today) await this.#store.saveCard(scope, { ...card, dueOn: today });
-        await this.#store.addTask(scope, plan.id, { day: next, sprint: onDay, position: ++position, kind: "revise", itemId: p.id, title: `Revise: ${p.title}`, estMinutes: 15 });
+        if (!sprints) await this.#store.addTask(scope, plan.id, { day: next, sprint: onDay, position: ++position, kind: "revise", itemId: p.id, title: `${REVISE}${p.title}`, estMinutes: 15 });
         revise++;
       }
     }
-    const reward = passed ? await this.#pay(site, learner, "quiz", (await this.#rules(site)).coins.quiz, `quiz:${plan.id}:${sprint}`) : NONE;
-    return { score, total: asked.length, passed, wrong: wrong.map((p) => p.slug), revise, reward };
+    const key = sprints ? `quiz:set:${createHash("sha256").update(asked.map((p) => p.id).sort().join("|")).digest("hex").slice(0, 32)}` : `quiz:${plan.id}:${sprint}`;
+    const reward = passed && first ? await this.#pay(site, learner, "quiz", (await this.#rules(site)).coins.quiz, key) : NONE;
+    const shown = await Promise.all(asked.map(async (own) => ({ slug: own.slug, right: results[own.id]!, ...(await this.#checked(site, own, want)) })));
+    return { score, total: asked.length, passed, wrong: wrong.map((p) => p.slug), revise, reward, results: shown };
   }
 
   /** A sprint's revision notes: the learner's own notes on its lessons and problems, in the order they came. */
@@ -1146,8 +1197,12 @@ export class PrepService {
     await this.#store.archivePlan(practiceLearner(site.orgId, learner.id));
   }
 
-  /** The active plan, after moving on whatever was left undone on days gone by. */
-  async plan(site: PracticeSite, learner: Learner) {
+  /**
+   * The active plan, after moving on whatever was left undone on days gone by. With a reading language (`textLang`), its
+   * track's and its tasks' titles in it where they have one; a plan itself keeps the titles it was made with.
+   */
+  async plan(site: PracticeSite, learner: Learner, reading: ReadingOptions = {}) {
+    const want = reading.textLang;
     const scope = practiceLearner(site.orgId, learner.id);
     const plan = await this.#store.activePlan(scope);
     if (plan === null) return null;
@@ -1166,7 +1221,8 @@ export class PrepService {
       await this.#planLate(site, learner, { finishOn: lastDay, deadline: plan.deadline });
     }
     const { tracks } = await this.#published.of(site.orgId);
-    const track = tracks.find((t) => t.id === plan.trackId);
+    const found = tracks.find((t) => t.id === plan.trackId);
+    const track = found === undefined || want === undefined ? found : localizeTrack(found, want).value;
     const open = tasks.filter((t) => t.doneAt === null);
     const finishOn = tasks.length === 0 ? today : [...tasks].sort((a, b) => b.day.localeCompare(a.day))[0]!.day;
     const todays = tasks.filter((t) => t.day === today);
@@ -1190,14 +1246,15 @@ export class PrepService {
       sprint: current,
       sprints: sprintSummary(tasks),
       moved: moves.length,
-      today: await this.#taskViews(site, todays),
-      upcoming: await this.#taskViews(site, tasks.filter((t) => t.day > today).slice(0, 40)),
-      completed: await this.#taskViews(site, tasks.filter((t) => t.doneAt !== null).sort((a, b) => b.doneAt!.localeCompare(a.doneAt!)).slice(0, 40)),
+      today: await this.#taskViews(site, todays, want),
+      upcoming: await this.#taskViews(site, tasks.filter((t) => t.day > today).slice(0, 40), want),
+      completed: await this.#taskViews(site, tasks.filter((t) => t.doneAt !== null).sort((a, b) => b.doneAt!.localeCompare(a.doneAt!)).slice(0, 40), want),
     };
   }
 
-  async #taskViews(site: PracticeSite, tasks: readonly Task[]) {
+  async #taskViews(site: PracticeSite, tasks: readonly Task[], want?: TextLanguage) {
     if (tasks.length === 0) return [];
+    const titled = want === undefined ? null : await this.titlesIn(site, want);
     const scope = practiceStaff(site.orgId);
     const [problems, lessons] = await Promise.all([this.#practice.problemBriefsByIds(scope, tasks.flatMap((t) => (t.itemId === null ? [] : [t.itemId]))), this.#store.lessonBriefs(scope)]);
     const problemOf = new Map(problems.map((p) => [p.id, p]));
@@ -1213,7 +1270,7 @@ export class PrepService {
         sprint: t.sprint,
         kind: t.kind,
         quiz,
-        title: t.title,
+        title: titled === null || t.itemId === null || (p === undefined && l === undefined) ? t.title : taskTitle(t.title, (own) => titled(p !== undefined ? "problem" : "lesson", t.itemId!, own)),
         estMinutes: t.estMinutes,
         done: t.doneAt !== null,
         movedFrom: t.rescheduledFrom,
@@ -1441,7 +1498,7 @@ export class PrepService {
     return potd?.problemId ?? null;
   }
 
-  async potd(site: PracticeSite, learner: Learner | null, month?: string) {
+  async potd(site: PracticeSite, learner: Learner | null, month?: string, reading: ReadingOptions = {}) {
     const today = this.#today();
     let from = addDays(today, -29);
     let to = today;
@@ -1461,11 +1518,12 @@ export class PrepService {
     ]);
     const problemOf = new Map((await this.#practice.problemBriefsByIds(scope, [...days, ...todays].map((d) => d.problemId))).map((p) => [p.id, p]));
     const solvedOn = new Map(progress.solved.map((s) => [s.problemId, istDay(Date.parse(s.at))]));
+    const titled = reading.textLang === undefined ? null : await this.titlesIn(site, reading.textLang);
     const view = (d: { day: string; problemId: string }) => {
       const p = problemOf.get(d.problemId);
       if (p === undefined) return null;
       const solved = solvedOn.get(p.id);
-      return { day: d.day, slug: p.slug, title: p.title, difficulty: p.difficulty, solved: solved !== undefined, solvedThatDay: solved === d.day };
+      return { day: d.day, slug: p.slug, title: titled?.("problem", p.id, p.title) ?? p.title, difficulty: p.difficulty, solved: solved !== undefined, solvedThatDay: solved === d.day };
     };
     const calendar = days.map(view).filter((d): d is NonNullable<typeof d> => d !== null);
     const now = [...calendar, ...todays.map(view)].find((d) => d?.day === today) ?? null;

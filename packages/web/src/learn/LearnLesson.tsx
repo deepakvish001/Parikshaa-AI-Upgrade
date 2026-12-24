@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
+import { lazy, Suspense, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
 import { tried } from "../lazy-chunk.ts";
 import { Drawer } from "@parikshaa/brand/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -8,7 +8,7 @@ import { ApiError } from "../api.ts";
 import type { Lesson, QuizResult, TrackItem, TrackView } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { trackOf, useCatalogIndex, useCourseDef, type CourseDef } from "./catalog.ts";
-import { courseTrack, followedCard, forLanguage, inLanguageQuiz, rememberedCourse, type CodeLang } from "./courses.ts";
+import { courseTrack, followedCard, inLanguageQuiz, rememberedCourse, type CodeLang } from "./courses.ts";
 import { Failed, Loading, Offline, SoonTag, useLearnConfig, useLearnData, useLearnQuery, useLesson, useOnline, usePlan, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Bookmark, BookOpen, icon, Lightbulb, Lock, Sparkles, Target } from "./icons.tsx";
 import { deviceStore } from "./flag.ts";
@@ -21,6 +21,7 @@ import { TextLangSwitch, useReadingGate } from "./TextLang.tsx";
 import { LessonTree } from "./lesson-tree.tsx";
 import { Reactions } from "./reactions.tsx";
 import { sequenceFromAddress, stepPath, useSequence } from "./sequence.ts";
+import { useOwnCodeLang } from "./own-code-lang.tsx";
 import { goTo, Toc, TOC, type TocEntry } from "./toc.tsx";
 import { VideoEmbed } from "./video-embed.tsx";
 import { OptionText, QuestionFigures, questionSources, RichSourcesProvider, RichText, sourcesOf, useRichSources, type CodeAction } from "./visuals.tsx";
@@ -335,18 +336,18 @@ export function LessonReader({ slug }: { readonly slug: string }) {
 }
 
 /** The track this lesson is read in: the sheet's from the address, else (in launch mode) its course's (the launch track without one), else the plan's, else the site's only one. */
-function useTrackOf(course: CourseDef | null): string | null {
+function useTrackOf(course: CourseDef | null): { readonly slug: string | null; /** Not known yet. */ readonly looking: boolean } {
   const { launch = false } = useLearn();
   const { signedIn } = useLearnData();
   const [fromAddress] = useState(trackFromAddress);
   const plan = usePlan();
   // Every track of the site only where neither the address nor the launch shell says which.
   const tracks = useTracks(fromAddress === null && !launch);
-  if (fromAddress !== null) return fromAddress;
-  if (launch) return trackOf(course);
+  if (fromAddress !== null) return { slug: fromAddress, looking: false };
+  if (launch) return { slug: trackOf(course), looking: false };
   const planned = signedIn ? (plan.data?.track.slug ?? null) : null;
-  if (planned !== null) return planned;
-  return tracks.data?.length === 1 ? tracks.data[0]!.slug : null;
+  if (planned !== null) return { slug: planned, looking: false };
+  return { slug: tracks.data?.length === 1 ? tracks.data[0]!.slug : null, looking: tracks.isLoading || (signedIn && plan.isLoading) };
 }
 
 /**
@@ -406,7 +407,8 @@ const sameEntries = (a: readonly TocEntry[], b: readonly TocEntry[]): boolean =>
  */
 export function useSections(box: RefObject<HTMLElement | null>): readonly TocEntry[] {
   const [entries, setEntries] = useState<readonly TocEntry[]>([]);
-  useEffect(() => {
+  // Before the first paint: the bar they make stands over the text, and would push it down a moment later.
+  useLayoutEffect(() => {
     const root = box.current;
     if (root === null) return undefined;
     // The section heading that has the focus ("On this page" gave it), so that a text drawn again (Run's chunk
@@ -489,12 +491,14 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
   // Read in a course: its language only, and its own contents and neighbours.
   const [courseId] = useState(courseFromAddress);
   const course = useCourseDef(courseId) ?? null;
-  const trackSlug = useTrackOf(course);
+  const { slug: trackSlug, looking } = useTrackOf(course);
   const track = useTrack(trackSlug);
   const inCourse = course?.id ?? null;
   // Before and next, in the order the lesson is read in (sequence.ts: the course's, else the track's).
   const sequence = useSequence({ kind: "lesson", slug: lesson.slug, course: inCourse, track: trackSlug ?? trackOf(course) });
-  const body = useMemo(() => forLanguage(lesson.body, course?.lang ?? null), [lesson.body, course]);
+  // Outside a course, in the learner's own code language (Preferences), with the way to the others.
+  const own = useOwnCodeLang(lesson.body, course?.lang ?? null, courseId !== null);
+  const body = own.text;
   const lead = useMemo(() => (lesson.locked ? null : interviewLead(body)), [body, lesson.locked]);
   const held = track.data === undefined ? undefined : course === null ? track.data : courseTrack(track.data, course);
   // Opened outside a course (no `?course=`): the contents, and their done-of-total, are those of the course this
@@ -525,8 +529,8 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
     : launch ? { to: LAUNCH_HOME, label: t(screenById(LAUNCH_HOME)!.title) }
     : { to: `sheet/${encodeURIComponent(track.data.slug)}`, label: track.data.title };
   // What the lesson's markers name (P25a, P25b): its dry runs, read from this lesson, and its pictures; the player's code
-  // line in the course's language when it is read in one.
-  const sources = useMemo(() => sourcesOf({ kind: "lesson", slug: lesson.slug }, lesson, { codeLang: course?.lang ?? null, refetch: () => void refetch() }), [lesson, course, refetch]);
+  // line in the language the lesson is read in.
+  const sources = useMemo(() => sourcesOf({ kind: "lesson", slug: lesson.slug }, lesson, { codeLang: own.lang, refetch: () => void refetch() }), [lesson, own.lang, refetch]);
   const toInterview = () => {
     const box = paper.current?.querySelector<HTMLElement>(".ll-body .md-interview");
     if (box === null || box === undefined) return;
@@ -566,7 +570,8 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
         <div className="ll-main">
           {online ? null : <Offline />}
           <WorkTopSlot kind="lesson" slug={lesson.slug} />
-          <div className="ll-top">
+          {/* On a phone the row grows to two once the course is known: room kept for it, so the text does not move. */}
+          <div className={`ll-top${looking || track.isLoading ? " ll-top-wait" : ""}`}>
             {back === null ? null : (
               <ScreenLink to={back.to} className="ln-btn ln-btn-ghost ln-btn-sm">
                 <ArrowLeft aria-hidden="true" />
@@ -608,9 +613,12 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
                 </a>
               </section>
             ) : (
-              <div className="ln-md ll-body" data-content lang={lang}>
-                <LessonText slug={lesson.slug} body={body} next={next} />
-              </div>
+              <>
+                {own.note}
+                <div className="ln-md ll-body" data-content lang={lang}>
+                  <LessonText slug={lesson.slug} body={body} next={next} />
+                </div>
+              </>
             )}
             {lesson.locked ? null : !signedIn ? (
               <p className="ln-notice ln-notice-info ll-signin">

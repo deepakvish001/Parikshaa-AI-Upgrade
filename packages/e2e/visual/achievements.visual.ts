@@ -7,12 +7,14 @@ import { setupOnce } from "./setup-once.js";
 import { expectWhole } from "./whole.js";
 
 /**
- * TP2 lane A's screens (docs/learn/launch/tp2/TP2-PLAN.md §17): Achievements' badges and rewards, the streak's panel and the What's new
+ * TP2 lane A's screens (docs/learn/launch/tp2/TP2-PLAN.md §17): Achievements' badges, rewards and what coins buy, the streak's panel and the What's new
  * window at 1440 and 390, dark and light, on the component tests' own fixtures (every state, no date of today's); and the
  * console's badges, rewards and one badge's editor, on a site as it starts.
  */
 /** The component tests' answers. Loaded by name: the web's sources are another TypeScript project (JSX), not this one's to check. */
 const FIXTURES: string = "../../web/src/learn/fixtures-badges.js";
+const COINS: string = "../../web/src/learn/fixtures-coins.js";
+let coins: Readonly<Record<"COIN_STORE" | "COIN_HISTORY", unknown>>;
 let fixtures: Readonly<Record<"STREAK" | "ACHIEVEMENTS" | "REWARDS" | "NEAREST" | "WHATS_NEW", unknown>>;
 let site = "";
 let token = "";
@@ -20,6 +22,7 @@ let owner = { email: "", password: "", code: "" };
 
 test.beforeAll(async ({ request }, info) => {
   fixtures = (await import(FIXTURES)) as typeof fixtures;
+  coins = (await import(COINS)) as typeof coins;
   ({ site, token, owner } = await setupOnce(info, async () => {
     const made = await seedPrepOrganisation(hashPassword);
     const json = async (answer: ReturnType<typeof request.get>) => {
@@ -54,7 +57,7 @@ async function open(page: Page, path: string, theme: "dark" | "light", window = 
     localStorage.setItem(key!, value!);
     localStorage.setItem("parikshaa.learn.theme", t!);
   }, [`parikshaa.practice.${site}.session`, token, theme]);
-  for (const [route, json] of [["streak", fixtures.STREAK], ["achievements", fixtures.ACHIEVEMENTS], ["achievements/next", { badge: fixtures.NEAREST }], ["rewards", fixtures.REWARDS], ["whats-new", { window: window ? fixtures.WHATS_NEW : null }]] as const) {
+  for (const [route, json] of [["streak", fixtures.STREAK], ["achievements", fixtures.ACHIEVEMENTS], ["achievements/next", { badge: fixtures.NEAREST }], ["rewards", fixtures.REWARDS], ["store", coins.COIN_STORE], ["coins", coins.COIN_HISTORY], ["whats-new", { window: window ? fixtures.WHATS_NEW : null }]] as const) {
     await page.route(new RegExp(`/api/practice/${site}/${route}(\\?.*)?$`), (r) => r.fulfill({ json }));
   }
   await page.goto(`/practice/${site}/${path}?learn_v2=1`);
@@ -76,6 +79,16 @@ for (const [width, height] of [[1440, 1000], [390, 844]] as const) {
       await expectWhole(page, `learn-rewards-${width}-${theme}.png`);
     });
   }
+  test(`spending coins at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page, "achievements/rewards/coins", "dark");
+    await page.getByRole("button", { name: "Coin history" }).click();
+    await expect(page.getByText("Bought with coins")).toBeVisible();
+    await expectWhole(page, `learn-coins-${width}-dark.png`);
+    await page.getByRole("listitem", { name: "Arena T-shirt" }).getByRole("button", { name: "Buy" }).click();
+    await expect(page.getByRole("dialog", { name: "Where should we send it?" })).toBeVisible();
+    await expect(page).toHaveScreenshot(`learn-coins-address-${width}-dark.png`);
+  });
   test(`home's next goals at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await open(page, "", "dark");

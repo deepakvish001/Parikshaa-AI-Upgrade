@@ -168,7 +168,7 @@ for (const scheme of ["light", "dark"] as const) {
   test.describe(`Prep, in the ${scheme} theme`, () => {
     test.use({ colorScheme: scheme });
 
-    test("a learner's home, tracks, a lesson, a plan, companies, the store and coins pass WCAG 2.1 AA", async ({ page, request }) => {
+    test("a learner's home, tracks, a lesson, a plan and companies pass WCAG 2.1 AA", async ({ page, request }) => {
       const { token } = await seedPractice(request);
       const staff = { authorization: `Bearer ${token}` };
       const unique = Math.random().toString(36).slice(2, 8);
@@ -191,7 +191,7 @@ for (const scheme of ["light", "dark"] as const) {
       expect(plan.status(), await plan.text()).toBe(201);
       await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${SITE}.session`, learner]);
 
-      for (const path of ["/home", "/tracks", `/tracks/${trackSlug}`, `/lessons/${lessonSlug}`, "/plan", "/companies", "/store", "/coins"]) {
+      for (const path of ["/home", "/tracks", `/tracks/${trackSlug}`, `/lessons/${lessonSlug}`, "/plan", "/companies"]) {
         await page.goto(`/practice/${SITE}${path}`);
         await expect(page.locator(".practice-main h1").first()).toBeVisible();
         await page.waitForLoadState("networkidle");

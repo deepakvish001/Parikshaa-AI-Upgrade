@@ -603,7 +603,7 @@ export function CoinStore({ client, canManage }: { client: ConsoleClient; canMan
         <strong>Coin store</strong>
       </div>
       <p className="notice">What learners may spend coins on, in this order. A Plus item gives its days of Plus at once; others you send. Accounts spend from 14 days old.</p>
-      <p className="notice">What learners bought, and where it goes, is under Commerce, Rewards, Orders.</p>
+      <p className="notice">Learners buy under Achievements, Rewards, Spend coins, so the Achievements screen and Rewards must be on in Site settings. What they bought, and where it goes, is under Commerce, Rewards, Orders.</p>
       <p role="status" className="notice">
         {said}
       </p>

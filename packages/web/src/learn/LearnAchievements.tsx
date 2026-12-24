@@ -18,7 +18,8 @@ interface AchievementsTab {
   readonly id: string;
   readonly label: string;
   readonly on: (config: LearnConfig) => boolean;
-  readonly panel: () => ReactNode;
+  /** `part`: what follows the tab in the address (`rewards/coins`). */
+  readonly panel: (part: string | null) => ReactNode;
 }
 
 // ---- Lane A ----
@@ -36,7 +37,7 @@ const TABS: readonly AchievementsTab[] = [
   // ---- end lane B ----
   // ---- Lane A ----
   { id: "badges", label: "Badges", on: () => true, panel: () => <Badges /> },
-  { id: "rewards", label: "Rewards", on: (c) => c.features.rewards, panel: () => <Rewards /> },
+  { id: "rewards", label: "Rewards", on: (c) => c.features.rewards, panel: (part) => <Rewards part={part} /> },
   // ---- end lane A ----
 ];
 
@@ -48,17 +49,18 @@ export function Achievements({ sub }: LanePageProps) {
   const { signedIn } = useLearnData();
   const claims = useAchievements(signedIn && !config.features.rewards).data?.openClaims ?? 0;
   const tabs = TABS.filter((tab) => tab.on(config) || (tab.id === "rewards" && claims > 0));
-  const tab = tabs.find((x) => x.id === sub) ?? tabs.find((x) => x.id === "badges")!;
+  const [first, part = null] = sub?.split("/") ?? [];
+  const tab = tabs.find((x) => x.id === first) ?? tabs.find((x) => x.id === "badges")!;
   return (
     <div className="la-page">
       <h1 className="ln-page-h1">Achievements</h1>
       {tabs.length < 2 ? null : <Tabs className="la-tabs" label="Achievements" idBase={id} items={tabs} value={tab.id} onChange={(next) => go(`achievements/${next}`, true)} />}
       {tabs.length < 2 ? (
-        <Suspense fallback={<Loading />}>{tab.panel()}</Suspense>
+        <Suspense fallback={<Loading />}>{tab.panel(part)}</Suspense>
       ) : (
         tabs.map((x) => (
           <TabPanel key={x.id} idBase={id} id={x.id} value={tab.id}>
-            {x === tab ? <Suspense fallback={<Loading />}>{x.panel()}</Suspense> : null}
+            {x === tab ? <Suspense fallback={<Loading />}>{x.panel(part)}</Suspense> : null}
           </TabPanel>
         ))
       )}

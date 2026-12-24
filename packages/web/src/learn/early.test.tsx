@@ -88,7 +88,7 @@ describe("what an address reads first", () => {
     ["/courses", /Learn anything/, ["/me"]],
     ["/practice", /Every problem, one place/, ["/me", "/lists"]],
     ["/sql", /Queries on real tables/, ["/me", "/lists"]],
-    ["/sheet", new RegExp(SHEET.title), ["/me", "/plan"]],
+    ["/sheet", new RegExp(SHEET.title), ["/me", "/plan?textLang=en"]],
     ["/sheet/dsa-cp", new RegExp(SHEET.title), ["/me"]],
     ["/potd", /.*/, ["/me"]],
     ["/lessons/binary-search", /Searching a sorted array/, ["/me"]],
@@ -116,7 +116,7 @@ describe("what an address reads first", () => {
     at(path);
     startEarly(SITE, window.location);
     const early = urls().slice();
-    expect(["/me", "/lists", "/plan"].filter((p) => early.includes(p))).toEqual(mine);
+    expect(["/me", "/lists", "/plan?textLang=en"].filter((p) => early.includes(p))).toEqual(mine);
     expect(api.calls.every((c) => c.auth === "Bearer pl_good")).toBe(true);
     renderLearn(SITE, { launch: "switch" });
     await screen.findByRole("heading", { level: 1, name: title });
@@ -165,7 +165,7 @@ describe("what an address reads first", () => {
     api.routes["GET /practice/demo/plan"] = () => new Promise((resolve) => (plan = () => resolve({ body: { plan: null } })));
     at("/sheet");
     startEarly(SITE, window.location);
-    expect(urls()).toContain("/plan");
+    expect(urls()).toContain("/plan?textLang=en");
     // Which sheet is the plan's to say: none is guessed.
     expect(urls().some((u) => u.startsWith("/catalog/sheets/"))).toBe(false);
     renderLearn(SITE, { launch: "switch" });
@@ -173,7 +173,7 @@ describe("what an address reads first", () => {
     expect(urls().some((u) => u.startsWith("/catalog/sheets/"))).toBe(false);
     act(() => plan());
     expect(await screen.findByRole("heading", { level: 1, name: SHEET.title })).toBeInTheDocument();
-    expect(urls().filter((u) => u === "/plan")).toHaveLength(1);
+    expect(urls().filter((u) => u.startsWith("/plan"))).toEqual(["/plan?textLang=en"]);
   });
 
   it("asks nothing of a screen the settings last read here have off, Soon, or for learners only", () => {

@@ -36,6 +36,10 @@ export interface PlannerPlan {
   readonly dailyMinutes: number;
   readonly weekendMinutes: number | null;
   readonly offDays: readonly number[];
+  /** What it was made from (`setup`, 0103): the code language, the subjects with their levels, and the company problems its learner took out. */
+  readonly codeLang: string | null;
+  readonly subjects: readonly { readonly subject: string; readonly level: string }[];
+  readonly without: readonly string[];
 }
 
 export interface PlannerTaskRow {
@@ -47,6 +51,8 @@ export interface PlannerTaskRow {
   readonly itemId: string | null;
   readonly title: string;
   readonly topic: string;
+  /** The companies it was asked at, when that is why it is in the plan (0114). */
+  readonly askedBy: readonly string[];
   readonly quiz: boolean;
   readonly estMinutes: number;
   readonly doneAt: string | null;
@@ -84,6 +90,7 @@ export interface NewTask {
   readonly itemId: string | null;
   readonly title: string;
   readonly topic: string;
+  readonly askedBy: readonly string[];
   readonly quiz: boolean;
   readonly estMinutes: number;
 }
@@ -120,6 +127,9 @@ interface PlanRow {
   readonly daily_minutes: number;
   readonly weekend_minutes: number | null;
   readonly off_days: number[];
+  readonly code_lang: string | null;
+  readonly subjects: unknown;
+  readonly without: unknown;
 }
 
 interface TaskRow {
@@ -131,20 +141,19 @@ interface TaskRow {
   readonly item_id: string | null;
   readonly title: string;
   readonly topic: string;
+  readonly asked_by: string[];
   readonly quiz: boolean;
   readonly est_minutes: number;
   readonly done_at: string | Date | null;
   readonly moved_from: string | null;
-  readonly problem_slug: string | null;
-  readonly difficulty: "easy" | "medium" | "hard" | null;
-  readonly lesson_slug: string | null;
 }
 
 const iso = (v: string | Date): string => new Date(v).toISOString();
 const json = (v: unknown): unknown => (typeof v === "string" ? (JSON.parse(v) as unknown) : v);
 
 const PLAN_SQL = `SELECT id, mode, name, to_char(coalesce(starts_on, (created_at AT TIME ZONE 'Asia/Kolkata')::date), 'YYYY-MM-DD') AS starts_on,
-                         to_char(deadline, 'YYYY-MM-DD') AS deadline, daily_minutes, weekend_minutes, off_days
+                         to_char(deadline, 'YYYY-MM-DD') AS deadline, daily_minutes, weekend_minutes, off_days,
+                         setup->>'codeLang' AS code_lang, setup->'subjects' AS subjects, setup->'without' AS without
                     FROM prep_plans WHERE org_id = $1 AND learner_id = $2 AND status = 'active'`;
 
 const toPlan = (r: PlanRow): PlannerPlan => ({
@@ -156,20 +165,24 @@ const toPlan = (r: PlanRow): PlannerPlan => ({
   dailyMinutes: Number(r.daily_minutes),
   weekendMinutes: r.weekend_minutes === null ? null : Number(r.weekend_minutes),
   offDays: r.off_days.map(Number),
+  codeLang: r.code_lang,
+  subjects: (json(r.subjects) ?? []) as PlannerPlan["subjects"],
+  without: (json(r.without) ?? []) as readonly string[],
 });
 
 async function readTasks(tx: SqlExecutor, orgId: OrgId, learnerId: string, planId: string): Promise<readonly PlannerTaskRow[]> {
-  // The problem's and the lesson's own small columns only: no question, body or translation is opened.
   const rows = await tx.query<TaskRow>(
-    `SELECT t.id, to_char(t.day, 'YYYY-MM-DD') AS day, t.sprint, t.position, t.kind, t.item_id, t.title, t.topic, t.quiz, t.est_minutes, t.done_at,
-            to_char(t.rescheduled_from, 'YYYY-MM-DD') AS moved_from, p.slug AS problem_slug, p.difficulty, l.slug AS lesson_slug
-       FROM prep_tasks t
-       LEFT JOIN practice_problems p ON p.org_id = t.org_id AND p.id = t.item_id AND t.kind <> 'learn'
-       LEFT JOIN prep_lessons l ON l.org_id = t.org_id AND l.id = t.item_id AND t.kind <> 'practice'
-      WHERE t.org_id = $1 AND t.learner_id = $2 AND t.plan_id = $3
-      ORDER BY t.day, t.position, t.id`,
+    `SELECT id, to_char(day, 'YYYY-MM-DD') AS day, sprint, position, kind, item_id, title, topic, asked_by, quiz, est_minutes, done_at, to_char(rescheduled_from, 'YYYY-MM-DD') AS moved_from
+       FROM prep_tasks WHERE org_id = $1 AND learner_id = $2 AND plan_id = $3
+      ORDER BY prep_tasks.day, position, id`,
     [orgId, learnerId, planId],
   );
+  // Each item's own small columns, by id: no question, body or translation is opened. Not a join: right after a big plan
+  // is made its rows are in no statistics yet, and the planner then read every lesson once a task (0114, 2,000 items).
+  const idsOf = (not: PlannerTaskRow["kind"]) => [...new Set(rows.flatMap((r) => (r.item_id === null || r.kind === not ? [] : [r.item_id])))];
+  const problems = new Map((await tx.query<{ id: string; slug: string; difficulty: "easy" | "medium" | "hard" }>(`SELECT id, slug, difficulty FROM practice_problems WHERE org_id = $1 AND id = ANY($2::text[])`, [orgId, idsOf("learn")])).map((p) => [p.id, p]));
+  const lessons = new Map((await tx.query<{ id: string; slug: string }>(`SELECT id, slug FROM prep_lessons WHERE org_id = $1 AND id = ANY($2::text[])`, [orgId, idsOf("practice")])).map((l) => [l.id, l]));
+  const found = <T>(map: ReadonlyMap<string, T>, r: TaskRow, not: PlannerTaskRow["kind"]): T | undefined => (r.item_id === null || r.kind === not ? undefined : map.get(r.item_id));
   return rows.map((r) => ({
     id: r.id,
     day: r.day,
@@ -179,12 +192,13 @@ async function readTasks(tx: SqlExecutor, orgId: OrgId, learnerId: string, planI
     itemId: r.item_id,
     title: r.title,
     topic: r.topic,
+    askedBy: r.asked_by,
     quiz: r.quiz,
     estMinutes: Number(r.est_minutes),
     doneAt: r.done_at === null ? null : iso(r.done_at),
     movedFrom: r.moved_from,
-    problem: r.problem_slug === null ? null : { slug: r.problem_slug, difficulty: r.difficulty! },
-    lesson: r.lesson_slug === null ? null : { slug: r.lesson_slug },
+    problem: found(problems, r, "learn") ?? null,
+    lesson: found(lessons, r, "practice") ?? null,
   }));
 }
 
@@ -200,15 +214,15 @@ const readBreaks = async (tx: SqlExecutor, orgId: OrgId, planId: string): Promis
 async function insertTasks(tx: SqlExecutor, orgId: OrgId, learnerId: string, planId: string, tasks: readonly NewTask[]): Promise<void> {
   if (tasks.length === 0) return;
   await tx.query(
-    `INSERT INTO prep_tasks (org_id, id, plan_id, learner_id, day, sprint, position, kind, item_id, title, topic, quiz, est_minutes)
-     SELECT $1, x.id, $2, $3, x.day, x.sprint, x.position, x.kind, x.item_id, x.title, x.topic, x.quiz, x.est
-       FROM jsonb_to_recordset($4::jsonb) AS x(id text, day date, sprint int, position int, kind text, item_id text, title text, topic text, quiz boolean, est int)`,
+    `INSERT INTO prep_tasks (org_id, id, plan_id, learner_id, day, sprint, position, kind, item_id, title, topic, asked_by, quiz, est_minutes)
+     SELECT $1, x.id, $2, $3, x.day, x.sprint, x.position, x.kind, x.item_id, x.title, x.topic, x.asked_by, x.quiz, x.est
+       FROM jsonb_to_recordset($4::jsonb) AS x(id text, day date, sprint int, position int, kind text, item_id text, title text, topic text, asked_by text[], quiz boolean, est int)`,
     [
       orgId,
       planId,
       learnerId,
       JSON.stringify(
-        tasks.map((t) => ({ id: randomUUID(), day: t.day, sprint: t.sprint, position: t.position, kind: t.kind, item_id: t.itemId, title: t.title.slice(0, 200), topic: t.topic.slice(0, 200), quiz: t.quiz, est: t.estMinutes })),
+        tasks.map((t) => ({ id: randomUUID(), day: t.day, sprint: t.sprint, position: t.position, kind: t.kind, item_id: t.itemId, title: t.title.slice(0, 200), topic: t.topic.slice(0, 200), asked_by: t.askedBy.slice(0, 10), quiz: t.quiz, est: t.estMinutes })),
       ),
     ],
   );

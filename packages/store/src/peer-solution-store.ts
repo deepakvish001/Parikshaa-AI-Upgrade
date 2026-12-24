@@ -1,5 +1,6 @@
 import type { OrgId } from "@parikshaa/core";
 import { learnScoped } from "./learn-catalog-store.js";
+import { tellDecision } from "./learn-notice-store.js";
 import type { SqlExecutor } from "./sql.js";
 
 /**
@@ -93,16 +94,18 @@ export class PeerSolutionStore {
   }
 
   /** Hides a listed solution (by whom), or shows it again; false when there is no such listed solution. */
-  async setHidden(orgId: OrgId, id: string, hidden: boolean, by: string): Promise<boolean> {
-    const rows = await learnScoped(this.#sql, { orgId, actor: "staff" }, (tx) =>
-      tx.query<{ id: string }>(
+  async setHidden(orgId: OrgId, id: string, hidden: boolean, by: string, at: Date = new Date()): Promise<boolean> {
+    return learnScoped(this.#sql, { orgId, actor: "staff" }, async (tx) => {
+      const [before] = await tx.query<{ learner_id: string; hidden: boolean }>(`SELECT learner_id, hidden_at IS NOT NULL AS hidden FROM prep_code_shares WHERE org_id = $1 AND id = $2 AND listed FOR UPDATE`, [orgId, id]);
+      const rows = await tx.query<{ id: string }>(
         hidden
           ? `UPDATE prep_code_shares SET hidden_at = now(), hidden_by = $3 WHERE org_id = $1 AND id = $2 AND listed RETURNING id`
           : `UPDATE prep_code_shares SET hidden_at = NULL, hidden_by = NULL WHERE org_id = $1 AND id = $2 AND listed AND $3::text IS NOT NULL RETURNING id`,
         [orgId, id, by],
-      ),
-    );
-    return rows.length > 0;
+      );
+      if (rows.length > 0 && before !== undefined && before.hidden !== hidden) await tellDecision(tx, orgId, before.learner_id, "solution", id, hidden ? "hidden" : "shown", at);
+      return rows.length > 0;
+    });
   }
 
   // ---- TP1 L4a ----

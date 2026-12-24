@@ -11,6 +11,14 @@ export const SETUP: PlannerSetup = {
     demo: true,
     steps: ["Your answers", "The plan is made", "Week by week", "A day's work", "The clock", "Where you stand", "A day that slips"].map((title) => ({ title, line: `${title}, in a line.` })),
   },
+  ask: {
+    heading: "What are you preparing for?",
+    placeholder: "Your goal, your date and how much time you have",
+    examples: [
+      { title: "Campus placement in 3 months", text: "Campus placement in 3 months, 2 hours a day." },
+      { title: "Starting from zero", text: "Starting from zero, 45 minutes a day." },
+    ],
+  },
   questions: [
     { id: "aim", text: "What are you preparing for?", options: [{ id: "first-job", label: "My first job" }, { id: "switch", label: "A job change" }] },
     { id: "experience", text: "How much work experience do you have?", options: [{ id: "student", label: "Still studying" }, { id: "0-2", label: "0 to 2 years" }] },
@@ -32,6 +40,7 @@ export const SETUP: PlannerSetup = {
   ],
   note: "System design is not covered yet.",
   breaks: { on: true, maxDays: 14, perPlan: 3 },
+  companies: true,
 };
 
 export const REVIEW: readonly ReviewSubject[] = [
@@ -72,6 +81,7 @@ export const plannerTask = (id: string, title: string, extra: Partial<PlannerTas
   quiz: false,
   title,
   topic: "Prefix sums",
+  askedBy: [],
   estMinutes: 40,
   spentSeconds: 0,
   done: false,
@@ -125,11 +135,12 @@ export const SPRINT: SprintDetail = {
     { ...DASHBOARD.days[2]!, tasks: [] },
   ],
   wrap: null,
+  quiz: null,
 };
 
 export const BAR: TaskBarView = { current: TASKS[1]!, tasks: TASKS, running: null, dayMinutes: 135 };
 
-export const ESTIMATE = { tasks: 3, minutes: 135, startOn: "2026-10-27", finishOn: "2026-11-08", deadline: "2027-01-25", fits: true, sprints: 2, minutesToFit: null, tasksThatFit: null } as const;
+export const ESTIMATE = { tasks: 3, minutes: 135, startOn: "2026-10-27", finishOn: "2026-11-08", deadline: "2027-01-25", fits: true, sprints: 2, minutesToFit: null, tasksThatFit: null, companies: [] as readonly string[] } as const;
 
 export const PLANNER_ROUTES: Readonly<Record<string, Handler>> = {
   "GET /practice/demo/planner/setup": () => ({ body: SETUP }),

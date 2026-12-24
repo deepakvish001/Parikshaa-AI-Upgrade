@@ -57,6 +57,8 @@ import { leaveDevice } from "./ide-desk.ts";
 import { LANE_ROUTE, screenById } from "./screens.ts";
 import { chooseTextLang, primeReadingOn, readingOn, setReadingOn, TEXT_MISSED, textChoice, useTextLang, type TextLang } from "./text-lang.ts";
 import { AI, D } from "./text.ts";
+import { endPush } from "../practice/push.ts";
+import { takeResetToken } from "./reset-link.ts";
 
 /**
  * Learn v2's data (tracker row 140, K2-0): the practice site's own API client
@@ -165,6 +167,7 @@ function takeNext(site: string): string | null {
  * taken out of the address so a reload or a shared link carries none of them.
  */
 export function arrival(site: string): Arrival {
+  takeResetToken(site);
   const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
   const query = new URLSearchParams(window.location.search);
   const session = hash.get("session") || null;
@@ -187,6 +190,7 @@ export function LearnDataProvider({ site, baseUrl = "/api", children }: { readon
   const [token, setToken] = useState<string | null>(() => arrived.session ?? loadToken(site));
   const client = useMemo(() => new PracticeClient(site, token, baseUrl), [site, token, baseUrl]);
   const forget = useCallback(() => {
+    void endPush();
     saveToken(site, null);
     setToken(null);
   }, [site]);
@@ -208,6 +212,9 @@ export function LearnDataProvider({ site, baseUrl = "/api", children }: { readon
   const value = useMemo<LearnData>(() => ({ site, client, token, signedIn: token !== null, arrived, signIn, signOut, forget }), [site, client, token, arrived, signIn, signOut, forget]);
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }
+
+/** Learn's data for one of its parts drawn on another app's page (contest/ContestEditorial.tsx), which has the session itself. */
+export const LearnDataScope = DataContext.Provider;
 
 export function useLearnData(): LearnData {
   const data = useContext(DataContext);
@@ -269,8 +276,14 @@ export function useMe(): UseQueryResult<Learner | null> {
   return me;
 }
 
-/** Aaj's day: the plan's tasks for today, streak, coins, revision due, the problem of the day. Opening it pays the day's check-in coin. */
-export const useHome = (): UseQueryResult<Home> => useLearnQuery(["home"], (client) => client.home());
+/** A learner's own page that names content, its titles in the reading language: part of the key, and a switch of it keeps the page until the other comes. */
+function useOwnReading<T>(part: string, read: (client: PracticeClient, reading: ReadingOptions) => Promise<T>, enabled = true): UseQueryResult<T> {
+  const { textLang } = useTextLang();
+  return useLearnQuery([part, textLang], (client) => read(client, { textLang }), { enabled, keepAt: 1 });
+}
+
+/** Aaj's day: the plan's tasks for today, streak, coins, revision due, the problem of the day. Opening it pays the day's check-in coin. The top bar's streak is read from it too. */
+export const useHome = (enabled = true): UseQueryResult<Home> => useOwnReading("home", (client, reading) => client.home(reading), enabled);
 
 /** The companies the learner aims for, with how ready they are for each. */
 export const useTargets = (): UseQueryResult<readonly CompanyTarget[]> => useLearnQuery(["targets"], (client) => client.targets());
@@ -345,7 +358,7 @@ export function useSettings(): LearnConfig {
 export const useSignInOptions = (enabled = true): UseQueryResult<SignInOptions> => useLearnQuery(["sign-in-options"], (client) => client.signInOptions(), { session: false, enabled });
 
 /** The learner's running plan; null when there is none. */
-export const usePlan = (): UseQueryResult<Plan | null> => useLearnQuery(["plan"], (client) => client.plan());
+export const usePlan = (): UseQueryResult<Plan | null> => useOwnReading("plan", (client, reading) => client.plan(reading));
 
 /**
  * How long a copy read in one language stays fresh: a switch back to a language read a moment ago shows its copy
@@ -425,7 +438,7 @@ export const useTrack = (slug: string | null): UseQueryResult<TrackView> =>
 export const useLesson = (slug: string): UseQueryResult<Lesson> => useReading(["lesson", slug], (client, reading) => client.lesson(slug, { ...reading, embeds: true }), { session: false });
 
 /** The site's problems, each with the learner's standing (K2-4), titled in the reading language. The API gives them all at once. Open to anyone. */
-export const useProblems = (): UseQueryResult<readonly ProblemSummary[]> => useReading(["problems"], (client, reading) => client.problems(reading), { session: false });
+export const useProblems = (enabled = true): UseQueryResult<readonly ProblemSummary[]> => useReading(["problems"], (client, reading) => client.problems(reading), { session: false, enabled });
 
 /**
  * One problem (K2-5) in the reading language: its statement, samples and starters, the editorial once it opens, and the
@@ -437,6 +450,8 @@ export const useProblem = (slug: string): UseQueryResult<Problem> => useReading(
 export interface VisualOwner {
   readonly kind: "problem" | "lesson";
   readonly slug: string;
+  /** How its docs are read, on a page that opens the text by a rule of its own (a past contest's editorials). Left out: its own address. */
+  readonly read?: (client: PracticeClient, key: string) => Promise<VisualDoc>;
 }
 
 /**
@@ -445,7 +460,7 @@ export interface VisualOwner {
  * by the same lock as the text that names it (the editorial's, or the lesson's).
  */
 export const useVisual = (owner: VisualOwner, key: string, hash: string, enabled: boolean): UseQueryResult<VisualDoc> =>
-  useLearnQuery(["visual", owner.kind, owner.slug, key, hash], (client) => (owner.kind === "problem" ? client.problemVisual(owner.slug, key) : client.lessonVisual(owner.slug, key)), { session: false, enabled, staleTime: Infinity });
+  useLearnQuery(["visual", owner.kind, owner.slug, key, hash], (client) => (owner.read !== undefined ? owner.read(client, key) : owner.kind === "problem" ? client.problemVisual(owner.slug, key) : client.lessonVisual(owner.slug, key)), { session: false, enabled, staleTime: Infinity });
 
 /** What Sahayak has said to the learner about a problem, and the next hint with its cost (K2-5's hints); signed in only. */
 export const useTutor = (slug: string, enabled = true): UseQueryResult<TutorHistory> => useLearnQuery(["prep", "tutor", slug], (client) => client.tutor(slug), { enabled });

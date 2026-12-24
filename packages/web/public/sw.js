@@ -55,6 +55,13 @@ async function who(request) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** A kept copy says that it is one: what it tells of the time is old (web/src/practice/client.ts `runClock`). */
+function asKept(response) {
+  const headers = new Headers(response.headers);
+  headers.set("x-parikshaa-kept", "1");
+  return new Response(response.body, { status: response.status, headers });
+}
+
 /** The network, kept for later; the kept copy when there is no network. */
 async function dayFirstFromNetwork(request) {
   // A query, not a fragment: the cache ignores fragments when it matches.
@@ -68,7 +75,7 @@ async function dayFirstFromNetwork(request) {
     return response;
   } catch (error) {
     const kept = await cache.match(key);
-    if (kept !== undefined) return kept;
+    if (kept !== undefined) return asKept(kept);
     throw error;
   }
 }

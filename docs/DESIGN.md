@@ -455,8 +455,6 @@ Prep, as a learner sees it, and as the institution runs it:
 | 10 | [Companies](screenshots/prep-10-companies.png) | | |
 | 11 | [A company](screenshots/prep-11-company.png) | | |
 | 12 | [Interview experiences](screenshots/prep-12-experiences.png) | | |
-| 13 | [Coin store](screenshots/prep-13-store.png) | | |
-| 14 | [Coins](screenshots/prep-14-coins.png) | | |
 | 15 | [Plus](screenshots/prep-15-plus.png) | | |
 | 16 | [Rating and achievements](screenshots/prep-16-rating.png) | | |
 | 17 | [On a phone: home](screenshots/prep-17-phone-home.png) | | |
@@ -509,7 +507,9 @@ Three checks in CI keep the detail from drifting:
 - **Lighthouse** (`packages/e2e/perf`): its mobile run — a mid-range phone
   on slow 4G — on the candidate's access page and the console's sign-in.
   Performance must stay at 85 or above, accessibility at 100, best practices
-  at 95.
+  at 95. Learn's front page, courses, a lesson, the plans and Aaj signed in
+  (`learn.perf.ts`) hold the same but for performance, whose floor is 45:
+  they score 50 to 60 today.
 - **Bundle budget** (`bundle-budget.json`, `npm run budget`): every built
   JavaScript and CSS file against a gzipped cap; a file with no budget fails
   too. The candidate's entry is about 136 KB of script (with React 19) and

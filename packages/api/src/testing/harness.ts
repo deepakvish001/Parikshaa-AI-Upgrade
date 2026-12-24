@@ -108,6 +108,7 @@ import { MediaEncoder } from "../content-media-encode.js";
 import { TestSets } from "../test-sets.js";
 import { Sahayak } from "../sahayak.js";
 import { PracticeIdentity } from "../practice-identity.js";
+import { LearnerReset } from "../learner-reset.js";
 import { buildServer, type ServerOptions } from "../server.js";
 import { ExamService } from "../service.js";
 import { StaffAuth, hashPassword } from "../staff-auth.js";
@@ -228,6 +229,8 @@ export async function wire(
     readonly atsBases?: AtsBaseUrls;
     /** Stands in for Google in a test of signing in with it. */
     readonly googleIssuer?: string;
+    /** An ask's own wait (learner-reset.ts). */
+    readonly learnerReset?: { readonly pause?: (ms: number) => Promise<unknown> };
     /** Institutions may sign themselves up, on these terms. */
     readonly signup?: SignupPolicy;
     /** A bucket for proctoring photos, as when Supabase Storage is configured. */
@@ -567,10 +570,18 @@ export async function wire(
     boardChangedMs: 0,
     warn: (line) => app.log.warn(line),
   });
+  const learnerReset = new LearnerReset({
+    sql, practice, settings: (orgId) => learnSettings.config(orgId), publicUrl: PUBLIC_URL, mailer: options.mailer ?? null,
+    onVerified: (orgId, learner) => prepCampus.claim(orgId, learner), warn: (line) => app.log.warn(line),
+    ...(options.now === undefined ? {} : { now: options.now }),
+    ...options.learnerReset,
+  });
   const learnLanes = createLearnLanes({
     sql, practice, prep: prepService, plus: prepPlus, community: prepCommunity, service, identity, contests,
     settings: (orgId) => learnSettings.config(orgId), secret: TOKEN_SECRET, publicUrl: PUBLIC_URL, now: options.now ?? (() => Date.now()), warn: (line) => app.log.warn(line),
   });
+  learnLanes.notices.useSenders({ mailer: options.mailer ?? null, push: options.push === undefined ? null : (learner, message) => prepEngage.notify(learner, message) });
+  prepEngage.useNotices(learnLanes.notices);
   const app = buildServer({
     service,
     invitations,
@@ -638,6 +649,7 @@ export async function wire(
     media: new QuestionMedia(sql),
     practice,
     practiceIdentity,
+    learnerReset,
     prep: prepService,
     starterPacks,
     contentUploads,
@@ -685,7 +697,7 @@ export async function wire(
     results,
     rechecks,
     handlers: { ...integrations.handlers, staff_email: (item) =>
-      item.purpose === "password_reset" || item.purpose === "staff_invite" ? security.resetMail(item) : item.purpose === "results_file" ? results.mail(item) : onboarding.mail(item), learner_email: (item) => (item.purpose === "reminder" ? prepEngage.reminderMail(item) : item.purpose === "plan_late" ? prepEngage.lateMail(item) : practiceIdentity.verificationMail(item)), student: (item) => studentMessages.deliver(item), interview: (item) => (item.purpose.startsWith("ai_") ? aiInterviews.deliver(item) : interviews.deliver(item)),
+      item.purpose === "password_reset" || item.purpose === "staff_invite" ? security.resetMail(item) : item.purpose === "results_file" ? results.mail(item) : onboarding.mail(item), learner_email: (item) => (LearnerReset.owns(item) ? learnerReset.mail(item) : item.purpose === "reminder" ? prepEngage.reminderMail(item) : item.purpose === "plan_late" ? prepEngage.lateMail(item) : item.purpose === "learn_notice" ? learnLanes.notices.deliver(item) : practiceIdentity.verificationMail(item)), student: (item) => studentMessages.deliver(item), interview: (item) => (item.purpose.startsWith("ai_") ? aiInterviews.deliver(item) : interviews.deliver(item)),
       hire: (item) => hireMessages.deliver(item) },
   };
 }

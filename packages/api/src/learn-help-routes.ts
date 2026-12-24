@@ -160,11 +160,11 @@ export function registerLearnHelpRoutes(routes: LaneRoutes, deps: LaneRouteDeps,
 
   routes.post(
     "/practice/:site/reports/:id/seen",
-    { schema: { tags: LANE_PRACTICE, summary: "I have read this report's news", security: LANE_LEARNER, params: laneSite.merge(idParams), response: { 200: S.okResponse, ...laneRefusals } } },
+    { schema: { tags: LANE_PRACTICE, summary: "I have read this report's news", description: "`upTo`: the `updatedAt` it had on the page I read, so an answer that came after it stays new; without it, everything there is now.", security: LANE_LEARNER, params: laneSite.merge(idParams), body: z.strictObject({ upTo: z.iso.datetime().optional() }).nullish(), response: { 200: S.okResponse, ...laneRefusals } } },
     async (request, reply) => {
       const who = await mine(request, reply);
       if (who === null) return;
-      await lane.seen(who.learner, request.params.id);
+      await lane.seen(who.learner, request.params.id, request.body?.upTo);
       return reply.send({ ok: true });
     },
   );

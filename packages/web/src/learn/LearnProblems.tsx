@@ -5,6 +5,7 @@ import { DEFAULT_PATTERNS, patternsOfTags, readableTags, tagSlug, topicsToRead, 
 import { progressOf, type CompanyCard, type Difficulty, type ProblemList, type ProblemSummary, type Standing } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, useCompanies, useLearnData, useLists, useOnline, useProblems, useProgress, useTracks, waitingForNetwork } from "./data.tsx";
+import { continueAt, coursePath, courseProblems, sectionsOf } from "./course-order.ts";
 import { ArrowRight, Bookmark, Building2, icon, ListChecks, Search, Target } from "./icons.tsx";
 import { pickUnsolved } from "./sequence.ts";
 import { screenOn, useShownConfig } from "./screen-on.ts";
@@ -119,6 +120,17 @@ export const PV = {
   showAll: "Show all {n}",
   showFewer: "Show fewer",
   companyProblems: "problems asked lately",
+  lists: "Which problems",
+  course: "The course (1 to {n})",
+  other: "Other practice ({n})",
+  number: "Number",
+  start: "Start: #{no} {title}",
+  goOn: "Continue: #{no} {title}",
+  courseLine: "Start at 1 and go on to {n}, one step after another.",
+  otherLine: "Problems outside the course: language practice, SQL and more.",
+  elsewhere: "{n} more in {list}",
+  courseShort: "the course",
+  otherShort: "Other practice",
   bookmarkFailed: "That bookmark could not be saved. Try again.",
 } as const;
 
@@ -143,6 +155,8 @@ export interface PracticeParams {
   readonly company: string;
   readonly pattern: string;
   readonly level: Level;
+  /** The second list: the problems outside the course. Left out: the course's, from 1 to the last. */
+  readonly list?: "other";
 }
 
 const DEFAULT_PARAMS: PracticeParams = { view: "all", topic: null, company: "", pattern: "", level: "all" };
@@ -164,6 +178,7 @@ export function readParams(search: string): PracticeParams {
     company: company !== null && /^[a-z0-9][a-z0-9-]*$/.test(company) ? company : "",
     pattern: text("pattern") ?? "",
     level: level === "easy" || level === "medium" || level === "hard" ? level : "all",
+    ...(q.get("list") === "other" ? { list: "other" as const } : {}),
   };
 }
 
@@ -176,6 +191,7 @@ export function writeParams(search: string, params: PracticeParams): string {
   set("company", params.company, "");
   set("pattern", params.pattern, "");
   set("level", params.level, "all");
+  set("list", params.list ?? null, null);
   const out = q.toString();
   return out === "" ? "" : `?${out}`;
 }
@@ -443,8 +459,8 @@ function Bank({
     window.addEventListener("popstate", read);
     return () => window.removeEventListener("popstate", read);
   }, []);
-  const update = (patch: Partial<PracticeParams>) => {
-    const next = { ...params, ...patch };
+  const update = (patch: { readonly [K in keyof PracticeParams]?: PracticeParams[K] | undefined }) => {
+    const next = { ...params, ...patch } as PracticeParams;
     setParams(next);
     setPage(0);
     const search = writeParams(window.location.search, next);
@@ -455,7 +471,19 @@ function Bank({
   const topics = useMemo(() => topicsOf(all), [all]);
   const patterns = useMemo(() => [...new Set(all.flatMap((p) => p.patterns))].sort(byName), [all]);
   const companies = useMemo(() => [...new Map(all.flatMap((p) => p.companies).map((c) => [c.slug, c.name])).entries()].sort((a, b) => byName(a[1], b[1])), [all]);
-  const shown = useMemo(() => filterProblems(all, { text, level, status, topic, pattern, company }), [all, text, level, status, topic, pattern, company]);
+  // The course from 1 to the last, and the rest: two lists of the "All" view (the other views sort every problem).
+  const course = useMemo(() => courseProblems(all), [all]);
+  const others = useMemo(() => all.filter((p) => p.no === undefined), [all]);
+  const ordered = view === "all" && course.length > 0;
+  const inOther = ordered && params.list === "other" && others.length > 0;
+  const scope = !ordered ? all : inOther ? others : course;
+  const goOn = useMemo(() => continueAt(course), [course]);
+  const shown = useMemo(() => filterProblems(scope, { text, level, status, topic, pattern, company }), [scope, text, level, status, topic, pattern, company]);
+  // What the same filters keep in the list that is not on show: said, so that a search never seems to miss a problem.
+  const elsewhere = useMemo(
+    () => (ordered && others.length > 0 ? filterProblems(inOther ? course : others, { text, level, status, topic, pattern, company }).length : 0),
+    [ordered, inOther, course, others, text, level, status, topic, pattern, company],
+  );
   const filtered = text.trim() !== "" || level !== "all" || status !== "all" || topic !== null || pattern !== "" || company !== "";
   const unsolved = all.filter((p) => p.status !== "solved");
   // The chips are drawn again only when the topic changes: the newest `update`, behind a callback that stays the same.
@@ -488,6 +516,12 @@ function Bank({
           <p className="lp-sub">{t(sql ? PB.sqlSub : PB.sub)}</p>
         </div>
         <div className="lp-acts">
+          {goOn === null || sql ? null : (
+            <ScreenLink to={coursePath(goOn.slug)} className="ln-btn ln-btn-pri lp-go-on">
+              <span lang={langOf(servedIn(listIn, goOn.textLanguages))}>{fill(course.some((p) => p.status === "solved") ? PV.goOn : PV.start, { no: goOn.no, title: goOn.title })}</span>
+              <ArrowRight aria-hidden="true" />
+            </ScreenLink>
+          )}
           {unsolved.length === 0 ? null : (
             <button type="button" className="ln-btn" onClick={() => {
                 const pick = pickUnsolved(all);
@@ -498,7 +532,7 @@ function Bank({
             </button>
           )}
           {sql ? null : (
-            <ScreenLink to="potd" className="ln-btn ln-btn-pri">
+            <ScreenLink to="potd" className={goOn === null ? "ln-btn ln-btn-pri" : "ln-btn"}>
               <Target aria-hidden="true" />
               {t(PB.potd)}
             </ScreenLink>
@@ -577,6 +611,20 @@ function Bank({
                   items={VIEWS.map((v) => ({ id: v, label: PV.views[v] }))}
                 />
               )}
+              {!ordered || others.length === 0 ? null : (
+                <div className="lp-lists">
+                  <Seg<"course" | "other">
+                    label={PV.lists}
+                    value={inOther ? "other" : "course"}
+                    onChange={(next) => update(next === "other" ? { list: "other" } : { list: undefined })}
+                    items={[
+                      { id: "course", label: fill(PV.course, { n: course.length }) },
+                      { id: "other", label: fill(PV.other, { n: others.length }) },
+                    ]}
+                  />
+                  <p className="ln-faint">{inOther ? PV.otherLine : fill(PV.courseLine, { n: course.length })}</p>
+                </div>
+              )}
               <div className="lp-filters" role="search">
                 <label className="lp-search">
                   <Search aria-hidden="true" />
@@ -651,11 +699,16 @@ function Bank({
               <TopicChips topics={topics} on={topic} choose={chooseTopic} />
               <div className="lp-count">
                 <p className="ln-faint" role="status">
-                  {fill(t(PB.count), { shown: shown.length, n: all.length })}
+                  {fill(t(PB.count), { shown: shown.length, n: scope.length })}
                 </p>
                 {filtered ? (
                   <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={clear}>
                     {t(PB.clear)}
+                  </button>
+                ) : null}
+                {filtered && elsewhere > 0 ? (
+                  <button type="button" className="ln-btn ln-btn-sm" onClick={() => update({ list: inOther ? undefined : "other" })}>
+                    {fill(PV.elsewhere, { n: elsewhere, list: inOther ? PV.courseShort : PV.otherShort })}
                   </button>
                 ) : null}
               </div>
@@ -666,7 +719,7 @@ function Bank({
               ) : rows.length === 0 ? (
                 <p className="lp-none">{PV.noCompanyReports}</p>
               ) : (
-                <ProblemTable problems={listed} listIn={listIn} levels={levels} asked={view === "asked"} labelledBy={`${id}-bank`} />
+                <ProblemTable problems={listed} listIn={listIn} levels={levels} asked={view === "asked"} course={ordered && !inOther} labelledBy={`${id}-bank`} />
               )}
               {total > PAGE_SIZES[0] ? <Pager at={at} pages={pages} size={size} setAt={setPage} setSize={(n) => (setSize(n), setPage(0))} /> : null}
               {signedIn && unsolved.length === 0 ? <p className="ln-notice ln-notice-ok">{t(PB.allSolved)}</p> : null}
@@ -738,17 +791,77 @@ const ProblemTable = memo(function ProblemTable({
   listIn,
   levels,
   asked,
+  course = false,
   labelledBy,
 }: {
   readonly problems: readonly ProblemSummary[];
   readonly listIn: TextLang;
   readonly levels: LevelNames;
   readonly asked: boolean;
+  /** In the course's order: under its stages and modules, each problem opening with that order beside it. */
+  readonly course?: boolean;
   readonly labelledBy?: string;
 }) {
   const { t } = useLearn();
   const { signedIn } = useLearnData();
   const saved = useBookmarks(signedIn);
+  const row = (p: ProblemSummary) => (
+    <tr key={p.slug} className={p.status === "solved" ? "lp-is-done" : undefined}>
+      <td className="lp-c-st">
+        <StandingIcon status={p.status} />
+      </td>
+      <td className="lp-c-title">
+        {p.no === undefined ? null : (
+          <span className="lp-no">
+            <span className="ln-sr">{PV.number} </span>
+            {p.no}
+          </span>
+        )}
+        <ScreenLink to={course ? coursePath(p.slug) : problemPath(p.slug)} className="lp-link">
+          <span lang={langOf(servedIn(listIn, p.textLanguages))}>{p.title}</span>
+        </ScreenLink>
+        {topicNames(p).length === 0 && p.companies.length === 0 ? null : (
+          <span className="lp-meta ln-faint">
+            <Names names={topicNames(p)} />
+            {p.companies.length === 0 ? null : (
+              <span className="lp-co">
+                <Names names={p.companies.map((c) => c.name)} lead={fill(t(PB.companiesAsked), { names: "" })} />
+              </span>
+            )}
+          </span>
+        )}
+      </td>
+      <td className="lp-c-lvl" data-label={t(PB.colLevel)}>
+        <span className={`lp-lvl lp-lv-${p.difficulty}`}>{levels[p.difficulty]}</span>
+      </td>
+      {asked ? (
+        <td className="lp-r lp-num lp-c-asked" data-label={PV.colAsked}>
+          {p.asked ?? 0}
+        </td>
+      ) : null}
+      <td className="lp-r lp-num lp-c-acc" data-label={t(PB.colAcceptance)}>
+        {percent(p.acceptance)}
+      </td>
+      <td className="lp-r lp-num lp-c-by" data-label={t(PB.colSolvedBy)}>
+        {p.solvedBy}
+      </td>
+      {saved === null ? null : (
+        <td className="lp-c-save">
+          <button
+            type="button"
+            className="ln-icon-btn ln-sm lp-save"
+            aria-pressed={saved.has(p.slug)}
+            aria-label={fill(PV.save, { title: p.title })}
+            title={fill(PV.save, { title: p.title })}
+            onClick={() => saved.toggle(p.slug)}
+          >
+            <Bookmark aria-hidden="true" />
+          </button>
+        </td>
+      )}
+    </tr>
+  );
+  const columns = 5 + (asked ? 1 : 0) + (saved === null ? 0 : 1);
   return (
     <div className="lp-scroll" tabIndex={0} role="region" {...(labelledBy === undefined ? {} : { "aria-labelledby": labelledBy })}>
       <table className="lp-table">
@@ -777,58 +890,27 @@ const ProblemTable = memo(function ProblemTable({
             )}
           </tr>
         </thead>
-        <tbody>
-          {problems.map((p) => (
-            <tr key={p.slug} className={p.status === "solved" ? "lp-is-done" : undefined}>
-              <td className="lp-c-st">
-                <StandingIcon status={p.status} />
-              </td>
-              <td className="lp-c-title">
-                <ScreenLink to={problemPath(p.slug)} className="lp-link">
-                  <span lang={langOf(servedIn(listIn, p.textLanguages))}>{p.title}</span>
-                </ScreenLink>
-                {topicNames(p).length === 0 && p.companies.length === 0 ? null : (
-                  <span className="lp-meta ln-faint">
-                    <Names names={topicNames(p)} />
-                    {p.companies.length === 0 ? null : (
-                      <span className="lp-co">
-                        <Names names={p.companies.map((c) => c.name)} lead={fill(t(PB.companiesAsked), { names: "" })} />
-                      </span>
-                    )}
-                  </span>
-                )}
-              </td>
-              <td className="lp-c-lvl" data-label={t(PB.colLevel)}>
-                <span className={`lp-lvl lp-lv-${p.difficulty}`}>{levels[p.difficulty]}</span>
-              </td>
-              {asked ? (
-                <td className="lp-r lp-num lp-c-asked" data-label={PV.colAsked}>
-                  {p.asked ?? 0}
-                </td>
-              ) : null}
-              <td className="lp-r lp-num lp-c-acc" data-label={t(PB.colAcceptance)}>
-                {percent(p.acceptance)}
-              </td>
-              <td className="lp-r lp-num lp-c-by" data-label={t(PB.colSolvedBy)}>
-                {p.solvedBy}
-              </td>
-              {saved === null ? null : (
-                <td className="lp-c-save">
-                  <button
-                    type="button"
-                    className="ln-icon-btn ln-sm lp-save"
-                    aria-pressed={saved.has(p.slug)}
-                    aria-label={fill(PV.save, { title: p.title })}
-                    title={fill(PV.save, { title: p.title })}
-                    onClick={() => saved.toggle(p.slug)}
-                  >
-                    <Bookmark aria-hidden="true" />
-                  </button>
-                </td>
+        {course ? (
+          sectionsOf(problems).map((s) => (
+            <tbody key={s.part.index}>
+              {s.stage === null ? null : (
+                <tr className="lp-stage">
+                  <th colSpan={columns} scope="colgroup" lang={langOf(s.part.lang)}>
+                    {s.stage}
+                  </th>
+                </tr>
               )}
-            </tr>
-          ))}
-        </tbody>
+              <tr className="lp-module">
+                <th colSpan={columns} scope="rowgroup" lang={langOf(s.part.lang)}>
+                  {s.part.title}
+                </th>
+              </tr>
+              {s.problems.map(row)}
+            </tbody>
+          ))
+        ) : (
+          <tbody>{problems.map(row)}</tbody>
+        )}
       </table>
     </div>
   );

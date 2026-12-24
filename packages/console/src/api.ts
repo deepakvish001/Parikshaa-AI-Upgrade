@@ -2682,6 +2682,8 @@ export interface PracticeSignIn {
   readonly google: { readonly enabled: boolean; readonly clientId: string | null; readonly secretSet: boolean };
   /** Register this with Google; null until the site has an address. */
   readonly redirectUri: string | null;
+  /** This server sends mail: without it no confirmation links go out and learners cannot reset a password. Not said by an older server. */
+  readonly mail?: boolean;
 }
 
 export interface PracticeSimilarSide {

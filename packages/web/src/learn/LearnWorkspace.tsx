@@ -16,7 +16,7 @@ import { ScreenLink, useLearn, type SahayakAbout } from "./context.tsx";
 import { Failed, Loading, Offline, SoonTag, useAiSoon, useLearnConfig, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
 import { useDifficultyHidden } from "./hidden-tags.ts";
 import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, Sparkles, Table2, Users } from "./icons.tsx";
-import { chosenCodeLang, forLanguage, type CodeLang } from "./code-language.ts";
+import { chosenCodeLang, type CodeLang } from "./code-language.ts";
 import { codeLangOf } from "./catalog-id.ts";
 import { courseFromAddress } from "./launch.ts";
 import { problemReturnPath, sequenceFromAddress } from "./sequence.ts";
@@ -24,6 +24,7 @@ import { useProblemTabs, WorkTopSlot, type ProblemTab } from "./lane-slots.tsx";
 import { PROBLEM_SCREEN, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
+import { useOwnCodeLang } from "./own-code-lang.tsx";
 import { AI, fill, T } from "./text.ts";
 import { QuestionFigures, RichSourcesProvider, RichText, sourcesOf } from "./visuals.tsx";
 import { CodeTabStrip, CopyButton, ED, EditorSettingsButton, FullscreenButton, indentOf, ReindentButton, TestsPanel, useCodeTabs, useEditorSettings, type CodeTabs } from "./editor-tools.tsx";
@@ -489,7 +490,7 @@ function Loaded({
           <ProblemCenter slug={problem.slug} />
         </Suspense>,
       )}
-      <WorkTopSlot kind="problem" slug={problem.slug} />
+      <WorkTopSlot kind="problem" slug={problem.slug} run={problem.run} />
       <Panes<Pane>
         className="lw-panes"
         open={open}
@@ -896,9 +897,9 @@ const CODELESS = { language: "", starter: "", starters: {} } as unknown as Candi
 function Editorial({ problem, failures }: { readonly problem: Problem; readonly failures: number }) {
   const { t } = useLearn();
   // Opened in a course in one language: that language's code only (an editorial holds C++ and Java, and every reference).
-  const lang = useCourseLang();
-  const editorial = useMemo(() => (problem.editorial === null ? null : forLanguage(problem.editorial, lang)), [problem.editorial, lang]);
-  if (editorial === null) {
+  // Outside a course, the learner's own language first, with the way to the others.
+  const own = useOwnCodeLang(problem.editorial ?? "", useCourseLang(), courseFromAddress() !== null);
+  if (problem.editorial === null) {
     if (!problem.editorialLocked) return <Empty icon={<BookOpen />} title={t(LW.noEditorial)} headingLevel={3} />;
     return (
       <div className="lw-locked">
@@ -911,7 +912,8 @@ function Editorial({ problem, failures }: { readonly problem: Problem; readonly 
   return (
     <Suspense fallback={<Loading />}>
       <EditorialExtras problem={problem} />
-      <EditorialBrief problem={problem} editorial={editorial} />
+      {own.note}
+      <EditorialBrief problem={problem} editorial={own.text} own={own.lang} />
     </Suspense>
   );
 }

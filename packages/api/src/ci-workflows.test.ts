@@ -431,7 +431,7 @@ describe("staging-acceptance.yml (docs/learn/launch/STAGING-ACCEPTANCE.md)", () 
     expect(checkout?.with?.["persist-credentials"]).toBe(false);
     expect(tiers?.env?.["STAGING_EXPECT_SHA"]).toBe("${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.expect_sha }}");
     expect(tiers?.env?.["STAGING_T3"]).toBe("${{ inputs.t3 && '1' || '0' }}");
-    expect(tiers?.env?.["TIERS"]).toBe("${{ inputs.tiers || 't0 t1 t2 t4' }}");
+    expect(tiers?.env?.["TIERS"]).toBe("${{ inputs.tiers || 't0 t1 t2 t4 t5' }}");
     expect(tiers?.run).toContain("npx playwright test -c playwright.staging.config.ts");
     // Inputs reach the shell only as environment variables, never as code.
     for (const step of run.steps) expect(step.run ?? "").not.toContain("${{");

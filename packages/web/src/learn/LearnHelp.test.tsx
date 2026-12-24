@@ -81,7 +81,8 @@ describe("My reports", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Pair with target sum" })).toBeInTheDocument();
     expect(screen.getByText(/The statement was wrong/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open the page" })).toHaveAttribute("href", "/practice/demo/problems/pair-sum");
-    await waitFor(() => expect(calls("POST", "/reports/rep-1/seen").length).toBeGreaterThan(0));
+    // Up to what the page shows: an answer that comes meanwhile stays new.
+    await waitFor(() => expect(calls("POST", "/reports/rep-1/seen")[0]?.body).toEqual({ upTo: THREAD.report.updatedAt }));
     await userEvent.type(screen.getByRole("textbox", { name: /Write back/ }), "It is right now");
     await userEvent.click(screen.getByRole("button", { name: "Send" }));
     await waitFor(() => expect(calls("POST", "/reports/rep-1/messages")[0]?.body).toEqual({ body: "It is right now" }));

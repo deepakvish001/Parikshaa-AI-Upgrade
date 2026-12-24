@@ -10,11 +10,12 @@ import { Dialog } from "@parikshaa/brand/ui";
 import { Broken } from "../Broken.tsx";
 import { isPracticeContestPage } from "../practice/contest-path.ts";
 import { LearnProvider, ScreenLink, useLearn, type LearnState, type Notice, type SahayakAbout } from "./context.tsx";
-import { DEFAULT_LEARN_CONFIG, type LearnConfig, type LearnFeatureId } from "@parikshaa/core/browser";
+import { DEFAULT_LEARN_CONFIG, LEARN_FEATURE_IDS, type LearnConfig, type LearnFeatureId } from "@parikshaa/core/browser";
 import { ForcedConfig, LearnDataProvider, learnKey, Loading, SignedOut, SoonTag, useAiSoon, useLearnConfig, useLearnData, useMe, useReadingGate, useSettings, useSignInOptions } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { Search, Sparkles, Target } from "./icons.tsx";
 import { Placeholder } from "./placeholder.tsx";
+import { FORGOT, isRecoverPath, RESET } from "./reset-link.ts";
 import { screenOn } from "./screen-on.ts";
 import { useSignOut } from "./sign-out.tsx";
 import { lanePage } from "./lane-pages.tsx";
@@ -23,6 +24,7 @@ import { useCourseIdValid } from "./catalog-id.ts";
 import { courseFromAddress, FULL_CONFIG, homeOf, LAUNCH_HOME, launchRoute, launchShows, learnFullOn, placeQuery, screenSetting } from "./launch.ts";
 import { dropScreenEarly } from "./early.ts";
 import { CHUNKS, fromChunk } from "./screen-chunks.tsx";
+import { NewCount, useNews } from "./news.tsx";
 import { EDITORIAL_ROUTE, LANE_ROUTE, LEARN_GROUPS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen, type Tri } from "./screens.ts";
 import { A, AI, D, fill, T, useLearnLang } from "./text.ts";
 import { TopStreak } from "./top-streak.tsx";
@@ -34,6 +36,8 @@ import "./learn.css";
 const AajBody = fromChunk(CHUNKS.aaj, (m) => m.AajBody);
 const AajRail = fromChunk(CHUNKS.aaj, (m) => m.AajRail);
 const AccountPage = fromChunk(CHUNKS.account, (m) => m.AccountPage);
+const ForgotPage = fromChunk(CHUNKS.reset, (m) => m.ForgotPage);
+const ResetPage = fromChunk(CHUNKS.reset, (m) => m.ResetPage);
 const Onboarding = fromChunk(CHUNKS.plan, (m) => m.Onboarding);
 // Revision (K2-3), on its own; lists and notes are a lane's (lane-pages.tsx).
 const Revision = fromChunk(CHUNKS.revise, (m) => m.Revision);
@@ -163,38 +167,45 @@ function useLearnTheme(): ["dark" | "light", (theme: "dark" | "light") => void] 
   return [theme, setTheme];
 }
 
-/** The pages shown without the side bar: signing in and up, and onboarding. */
-export const BARE = ["signin", "signup", "onboarding"] as const;
+/** The pages shown without the side bar: signing in and up, a forgotten password's two, and onboarding. */
+export const BARE = ["signin", "signup", FORGOT, RESET, "onboarding"] as const;
 export type BareRoute = (typeof BARE)[number];
 const isBare = (route: string | null): route is BareRoute => BARE.some((id) => id === route);
 /** A problem's workspace is a focus screen (DESIGN-SYSTEM §7): its own bar and panes, no side bar (K2-5). */
 const FOCUS = /^problems\/([a-z0-9][a-z0-9-]{0,120})$/;
 
+/** A page's box is new with its address, but not between Achievements' tabs: the arrow keys that move there keep their place. */
+const pageOf = (route: string | null): string => (route === null ? "none" : /^achievements(\/|$)/.test(route) ? "achievements" : route);
+
+/** What coins buy: also where the older site's coin store and coins pages were (`store`, `coins`). */
+const SPEND = "achievements/rewards/coins";
 /** The screen an address shows: "aaj" for the site's root, null for one Learn does not have. */
 export function routeOf(site: string, pathname: string): string | null {
   const base = `/practice/${site}`;
   if (pathname !== base && !pathname.startsWith(`${base}/`)) return null;
   const rest = pathname.slice(base.length).replace(/^\/+|\/+$/g, "");
   if (rest === "") return "aaj";
+  if (rest === "store" || rest === "coins") return SPEND;
   if (SUB_ROUTE.test(rest) || EDITORIAL_ROUTE.test(rest) || LANE_ROUTE.test(rest)) return rest;
   return screenById(rest) === undefined && !isBare(rest) ? null : rest;
 }
 
 /**
  * `launch` decides for tests: true the default settings (launch mode), false the full app. Left out, this device's
- * `learn_full` choice and the site's Learn settings do (launch.ts, `GET …/learn-config`). `features` turns features on
- * for a test, over `launch`'s settings.
+ * `learn_full` choice and the site's Learn settings do (launch.ts, `GET …/learn-config`). `features`, when given, are the
+ * only features on for a test, over `launch`'s settings. `older`: opened for a forgotten password alone, on a site that shows the older
+ * pages (PracticeRoot.tsx): every other address is theirs, by a load.
  */
-export function LearnApp({ site, launch, features = [] }: { readonly site: string; readonly launch?: boolean; readonly features?: readonly LearnFeatureId[] }) {
+export function LearnApp({ site, launch, features = [], older = false }: { readonly site: string; readonly launch?: boolean; readonly features?: readonly LearnFeatureId[]; readonly older?: boolean }) {
   const [forced] = useState<LearnConfig | null>(() => {
     if (launch === undefined) return learnFullOn(window.location.search, deviceStore()) ? FULL_CONFIG : null;
     const base = launch ? DEFAULT_LEARN_CONFIG : FULL_CONFIG;
-    return features.length === 0 ? base : { ...base, features: { ...base.features, ...Object.fromEntries(features.map((id) => [id, true])) } };
+    return features.length === 0 ? base : { ...base, features: Object.fromEntries(LEARN_FEATURE_IDS.map((id) => [id, features.includes(id)])) as LearnConfig["features"] };
   });
   return (
     <LearnDataProvider site={site}>
       <ForcedConfig value={forced}>
-        <Shell site={site} forced={forced} />
+        <Shell site={site} forced={forced} older={older} />
       </ForcedConfig>
     </LearnDataProvider>
   );
@@ -202,10 +213,11 @@ export function LearnApp({ site, launch, features = [] }: { readonly site: strin
 
 /**
  * Where Learn opens: a failed Google sign-in goes back to signing in (with
- * why), and a Google sign-in that set out from another screen comes back to it.
+ * why), and a Google sign-in that set out from another screen comes back to it. The old coin pages' addresses become
+ * the new page's.
  */
 function openingPath(site: string, arrived: ReturnType<typeof useLearnData>["arrived"], signedIn: boolean): string {
-  const to = arrived.signinError !== null && !signedIn ? "signin" : arrived.next;
+  const to = arrived.signinError !== null && !signedIn ? "signin" : (arrived.next ?? (/^\/practice\/[^/]+\/(store|coins)\/*$/.test(window.location.pathname) ? SPEND : null));
   if (to !== null) window.history.replaceState(null, "", `/practice/${site}/${to}${window.location.search}`);
   return window.location.pathname;
 }
@@ -222,7 +234,7 @@ function FocusWorkspace({ slug, from, launch, ai, setAi }: { readonly slug: stri
   return <Workspace slug={slug} more={<MoreMenu />} back={back} ai={ai} setAi={setAi} />;
 }
 
-function Shell({ site, forced }: { readonly site: string; readonly forced: LearnConfig | null }) {
+function Shell({ site, forced, older }: { readonly site: string; readonly forced: LearnConfig | null; readonly older: boolean }) {
   const { lang, t } = useLearnLang();
   const [theme, setTheme] = useLearnTheme();
   const { signedIn, arrived, client } = useLearnData();
@@ -290,6 +302,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
   const go = useCallback(
     (id: string, replace = false) => {
       const url = `/practice/${site}/${id}`;
+      if (older && !isRecoverPath(site, url)) return window.location.assign(id === "aaj" ? `/practice/${site}/home` : url);
       const was = routeOf(site, window.location.pathname);
       // With its sheet and course: a lesson read in a course (`?course=`) is gone back to in that course; the staff flags stay behind.
       // Not from a problem nor its editorial: the workspace's "back" skips the editorial a learner went to and came back from.
@@ -303,7 +316,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
       setPath(window.location.pathname);
       window.scrollTo(0, 0);
     },
-    [site],
+    [site, older],
   );
   useEffect(() => {
     const back = () => {
@@ -449,7 +462,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
           <main id="ln-main" ref={main} tabIndex={-1} className="ln-bare-main">
             {noticeLine}
             <Broken at={path}>
-              <Suspense fallback={<Loading />}>{route === "onboarding" ? <Onboarding /> : <AccountPage mode={route} />}</Suspense>
+              <Suspense fallback={<Loading />}>{route === "onboarding" ? <Onboarding /> : route === FORGOT ? <ForgotPage /> : route === RESET ? <ResetPage /> : <AccountPage mode={route} />}</Suspense>
             </Broken>
           </main>
         </div>
@@ -474,7 +487,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
         <div className="ln-col">
           <TopBar screen={screen} title={title} phone={phone} ai={ai} {...toggle} openMore={() => setMore(true)} openSearch={() => setSearch(true)} />
           <main id="ln-main" ref={main} tabIndex={-1} className={`ln-main${rail === null ? "" : " ln-has-rail"}`}>
-            <div className="ln-page" key={route ?? "none"}>
+            <div className="ln-page" key={pageOf(route)}>
               {noticeLine}
               <VerifyBanner />
               <ShellSlot />
@@ -550,6 +563,7 @@ function SideNav({
   const id = useId();
   const soon = useAiSoon() === true;
   const [folded, fold] = useFolded();
+  const news = useNews();
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => moreEdges(list.current), []);
   // The item on show is brought in from past the list's edge, clear of the fade: the list alone moves, at once, and the focus stays.
@@ -610,6 +624,7 @@ function SideNav({
               ) : folds ? (
                 <button type="button" className="ln-side-label ln-side-fold" id={labelId} aria-expanded={!shut} onClick={() => fold(group.id)}>
                   {t(group.name)}
+                  {shut ? <NewCount n={screens.reduce((n, screen) => n + news(screen.id), 0)} /> : null}
                 </button>
               ) : (
                 <div className="ln-side-label" id={labelId}>
@@ -628,6 +643,7 @@ function SideNav({
                           <span className={mini ? "ln-sr" : "ln-soon"}>{t(AI.soon)}</span>
                         </>
                       ) : null}
+                      <NewCount n={news(screen.id)} corner={mini} />
                     </ScreenLink>
                   </li>
                 ))}
@@ -739,12 +755,15 @@ function TopBar({
   readonly openSearch: () => void;
 }) {
   const { t } = useLearn();
+  const news = useNews();
   return (
     <header className="ln-top">
       {phone ? (
         <>
-          <button type="button" className="ln-icon-btn" onClick={openMore} aria-label={t(T.menu)} title={t(T.menu)} aria-haspopup="dialog">
+          <button type="button" className="ln-icon-btn" onClick={openMore} title={t(T.menu)} aria-haspopup="dialog">
             <MenuIcon aria-hidden="true" />
+            <span className="ln-sr">{t(T.menu)}</span>
+            <NewCount n={news("reports") + news("posts")} corner />
           </button>
           <ScreenLink to="aaj" className="ln-top-logo" label={t(T.home)}>
             <LogoMark size={26} />
@@ -1076,6 +1095,7 @@ function BottomTabs({
   readonly openMore: () => void;
 }) {
   const { t } = useLearn();
+  const news = useNews();
   const tab = route === null ? null : tabOf(route);
   // Launch mode: Aaj, Courses and Sahayak (the top bar's menu still opens the "Aur" sheet); else Learn and Practice
   // too, each opening its group's first screen on when its own screen is off, and "Aur".
@@ -1124,6 +1144,7 @@ function BottomTabs({
         <button type="button" className={`ln-tab${more ? " ln-on" : ""}`} onClick={openMore} aria-haspopup="dialog" aria-expanded={more}>
           <LayoutGrid aria-hidden="true" />
           <span>{t(T.more)}</span>
+          <NewCount n={news("reports") + news("posts")} corner />
         </button>
       )}
     </nav>
@@ -1134,6 +1155,7 @@ function BottomTabs({
 function MoreSheet({ route, nav, onClose }: { readonly route: string | null; readonly nav: readonly LearnScreen[]; readonly onClose: () => void }) {
   const { t } = useLearn();
   const id = useId();
+  const news = useNews();
   return (
     <Dialog label={t(T.more)} onClose={onClose} variant="side" className="ln-sheet">
       <div className="ln-sheet-head">
@@ -1158,6 +1180,7 @@ function MoreSheet({ route, nav, onClose }: { readonly route: string | null; rea
                     <screen.icon aria-hidden="true" />
                     <span>{t(screen.title)}</span>
                     {screen.soon === true ? <span className="ln-soon">{t(AI.soon)}</span> : null}
+                    <NewCount n={news(screen.id)} />
                   </ScreenLink>
                 </li>
               ))}

@@ -6,6 +6,7 @@ import { ENGAGE_ARTS } from "@parikshaa/brand/engage";
 import { BADGE_ARTS } from "../../../core/src/learn-badges.ts";
 import { fakeApi, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
 import { ACHIEVEMENTS, milestone, NOTEBOOK, REWARDS, STREAK, WHATS_NEW } from "./fixtures-badges.ts";
+import { COIN_STORE, coinItem, coinOrder } from "./fixtures-coins.ts";
 import { FULL_CONFIG } from "./launch.ts";
 import { forgetNews } from "./top-streak.tsx";
 import { forgetOpened } from "./whats-new.tsx";
@@ -229,6 +230,158 @@ describe("rewards", () => {
       expect(screen.queryByRole("button", { name: "Claim" })).toBeNull();
       unmount();
     }
+  });
+});
+
+describe("spending coins", () => {
+  const open = async (path = "/achievements/rewards/coins") => {
+    at(path);
+    const view = renderLearn(undefined, { features: ["rewards"] });
+    await screen.findByRole("heading", { level: 2, name: "Spend coins" });
+    return view;
+  };
+  const item = (title: string) => screen.getByRole("listitem", { name: title });
+
+  it("is a part of Rewards at its own address, by the keyboard too, and reads nothing before it is opened", async () => {
+    at("/achievements/rewards");
+    renderLearn(undefined, { features: ["rewards"] });
+    await screen.findByRole("heading", { level: 2, name: "Streak milestones" });
+    expect(sent("GET", "/store")).toEqual([]);
+    screen.getByRole("radio", { name: "Milestones" }).focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(await screen.findByRole("heading", { level: 2, name: "Spend coins" })).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/practice/demo/achievements/rewards/coins");
+    expect(screen.getByRole("radio", { name: "Spend coins" })).toHaveFocus();
+    expect(sent("GET", "/store").length).toBeGreaterThan(0);
+    expect(sent("GET", "/coins")).toEqual([]);
+  });
+
+  it("opens at the coin store's and the coins' old addresses", async () => {
+    for (const old of ["/store", "/coins/"]) {
+      const { unmount } = await open(old);
+      expect(window.location.pathname).toBe("/practice/demo/achievements/rewards/coins");
+      expect(screen.getByRole("tab", { name: "Rewards", selected: true })).toBeInTheDocument();
+      unmount();
+    }
+  });
+
+  it("says the balance, and of each item its price, its limits and why it cannot be bought", async () => {
+    const { container } = await open();
+    expect(screen.getByText("640 coins")).toBeInTheDocument();
+    expect(item("Plus for a week")).toHaveTextContent("7 days of Plus, from the moment you buy it");
+    expect(item("Plus for a week")).toHaveTextContent("At most 1 a month");
+    expect(item("Plus for a week")).toHaveTextContent("Up to 3 each, you have 1");
+    expect(item("Arena T-shirt")).toHaveTextContent("4 left");
+    expect(within(item("Arena T-shirt")).getByRole("button", { name: "Buy" })).toBeEnabled();
+    expect(item("20% off Plus")).toHaveTextContent("260 coins to go");
+    expect(item("Laptop stickers")).toHaveTextContent("None left right now");
+    expect(item("A long poster for the wall beside your desk")).toHaveTextContent("You have this");
+    for (const title of ["20% off Plus", "Laptop stickers", "A long poster for the wall beside your desk"]) expect(within(item(title)).queryByRole("button")).toBeNull();
+    const orders = screen.getByRole("region", { name: "My orders" });
+    expect(within(orders).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+      "A long poster for the wall beside your desk200 coins, 6 OctGetting it readyTake back",
+      "Laptop stickers150 coins, 20 SeptNot sent, coins returnedThe last one was damaged.",
+      "Key ring80 coins, 1 SeptSent 4 SeptIndia Post · EE123456789IN",
+    ]);
+    await userEvent.click(screen.getByRole("button", { name: "Coin history" }));
+    expect(await screen.findByText("Bought with coins")).toBeInTheDocument();
+    expect(screen.getByText("+10")).toBeInTheDocument();
+    expect(screen.getByText(/Up to 300 coins a day/)).toBeInTheDocument();
+    expect(await serious(container)).toEqual([]);
+  });
+
+  it("buys after a confirm, and a try sent again is the same purchase", async () => {
+    let fail = true;
+    api.routes["POST /practice/demo/store/plus/redeem"] = () => (fail ? { status: 502, body: null } : { status: 201, body: { order: coinOrder({ id: "o-9", status: "fulfilled" }), balance: 340 } });
+    const { container } = await open();
+    await userEvent.click(within(item("Plus for a week")).getByRole("button", { name: "Buy" }));
+    const dialog = await screen.findByRole("dialog", { name: "Buy this with coins?" });
+    expect(dialog).toHaveTextContent("300 coins. You will have 340 coins left.");
+    expect(dialog).toHaveTextContent("It is yours at once, so it cannot be taken back.");
+    expect(await serious(container)).toEqual([]);
+    await userEvent.click(within(dialog).getByRole("button", { name: "Buy" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("did not go through");
+    fail = false;
+    await userEvent.click(within(dialog).getByRole("button", { name: "Buy" }));
+    expect(await screen.findByText("It is yours. 340 coins left.")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    const [one, two] = sent("POST", "/store/plus/redeem").map((c) => c.body as { address: string; key: string });
+    expect(one).toEqual(two);
+    expect(one!.address).toBe("");
+    expect(one!.key).toMatch(/^[A-Za-z0-9-]{8,64}$/);
+  });
+
+  it("spends nothing at a price staff changed: it says so, shows the new one, and buys at that", async () => {
+    let price = 300;
+    api.routes["GET /practice/demo/store"] = () => ({ body: { ...COIN_STORE, items: [coinItem({ id: "plus", title: "Plus for a week", kind: "plus", plusDays: 7, priceCoins: price })] } });
+    api.routes["POST /practice/demo/store/plus/redeem"] = () => (sent("POST", "/store/plus/redeem").length === 1 ? { status: 409, body: { error: "price_changed", message: "The price changed since you opened this. Nothing was spent" } } : { status: 201, body: { order: coinOrder({ id: "o-9", status: "fulfilled" }), balance: 140 } });
+    await open();
+    await userEvent.click(within(item("Plus for a week")).getByRole("button", { name: "Buy" }));
+    const dialog = await screen.findByRole("dialog", { name: "Buy this with coins?" });
+    price = 500;
+    await userEvent.click(within(dialog).getByRole("button", { name: "Buy" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("The price changed since you opened this. Nothing was spent");
+    await waitFor(() => expect(dialog).toHaveTextContent("500 coins. You will have 140 coins left."));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Buy" }));
+    expect(await screen.findByText("It is yours. 140 coins left.")).toBeInTheDocument();
+    expect(sent("POST", "/store/plus/redeem").map((c) => (c.body as { price: number }).price)).toEqual([300, 500]);
+  });
+
+  it("asks where to post an item before it takes the coins", async () => {
+    api.routes["POST /practice/demo/store/tee/redeem"] = () => ({ status: 201, body: { order: coinOrder({ id: "o-9" }), balance: 140 } });
+    const { container } = await open();
+    await userEvent.click(within(item("Arena T-shirt")).getByRole("button", { name: "Buy" }));
+    const dialog = await screen.findByRole("dialog", { name: "Where should we send it?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Buy for 500 coins" }));
+    expect(within(dialog).getByText("PIN code is needed")).toBeInTheDocument();
+    expect(await serious(container)).toEqual([]);
+    for (const [label, value] of [[/Name on the parcel/, "Asha R"], [/House/, "12 Lake Road"], [/City/, "Trichy"], [/^State/, "Tamil Nadu"], [/PIN code/, "620015"], [/Phone/, "98765 43210"]] as const) await userEvent.type(within(dialog).getByLabelText(label), value);
+    await userEvent.click(within(dialog).getByRole("checkbox"));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Buy for 500 coins" }));
+    expect(await screen.findByText("Ordered. You can follow it here. 140 coins left.")).toBeInTheDocument();
+    expect(sent("POST", "/store/tee/redeem").map((c) => (c.body as { address: string }).address)).toEqual(["Asha R\n12 Lake Road\nTrichy, Tamil Nadu 620015\nPhone 98765 43210"]);
+  });
+
+  it("takes an order back before it is sent, or says why it cannot", async () => {
+    api.routes["DELETE /practice/demo/rewards/claims/o-3"] = () => ({ status: 409, body: { error: "limit_reached", message: "This was sent or closed already" } });
+    await open();
+    await userEvent.click(screen.getByRole("button", { name: "Take back A long poster for the wall beside your desk" }));
+    const dialog = await screen.findByRole("dialog", { name: "Take this order back?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Take back" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("This was sent or closed already");
+    api.routes["DELETE /practice/demo/rewards/claims/o-3"] = () => ({ status: 204, body: null });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Take back" }));
+    expect(await screen.findByText("Order taken back. 200 coins returned.")).toBeInTheDocument();
+  });
+
+  it("is empty while staff sell nothing, waits for a new account, and reads an item in Hinglish", async () => {
+    api.routes["GET /practice/demo/store"] = () => ({ body: { ...COIN_STORE, items: [], orders: [] } });
+    const first = await open();
+    expect(screen.getByText("Nothing to buy yet")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "My orders" })).toBeNull();
+    expect(await serious(first.container)).toEqual([]);
+    first.unmount();
+    api.routes["GET /practice/demo/store"] = (url) => ({ body: { ...COIN_STORE, opensAt: "2026-10-20T05:00:00.000Z", items: [coinItem({ id: "poster", title: "Poster", description: url.searchParams.get("textLang") === "hi-Latn" ? "Deewar ke liye" : "For your wall" })] } });
+    await open();
+    expect(screen.getByText(/You can buy from 20 Oct/)).toBeInTheDocument();
+    expect(within(item("Poster")).queryByRole("button")).toBeNull();
+    await userEvent.click(screen.getByRole("radio", { name: /Hinglish/ }));
+    expect(await screen.findByText("Deewar ke liye")).toBeInTheDocument();
+  });
+
+  it("asks a visitor to sign in and comes back; and with rewards off sells nothing more, but shows an order under way", async () => {
+    api.routes["GET /practice/demo/achievements"] = () => ({ body: { ...ACHIEVEMENTS, openClaims: 1 } });
+    at("/achievements/rewards/coins");
+    const off = renderLearn();
+    expect(await screen.findByText("Buying is closed for now")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Take back/ })).toBeInTheDocument();
+    off.unmount();
+    localStorage.removeItem(SESSION);
+    at("/achievements/rewards/coins");
+    renderLearn(undefined, { features: ["rewards"] });
+    expect(await screen.findByText("Sign in to spend your coins")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Sign in" }).map((a) => a.getAttribute("href"))).toContain("/practice/demo/signin?next=achievements%2Frewards%2Fcoins");
+    expect(sent("GET", "/coins")).toEqual([]);
   });
 });
 

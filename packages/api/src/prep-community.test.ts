@@ -307,15 +307,13 @@ describe("the coin store", () => {
     expect(shirt.order.status).toBe("placed");
     expect((await call("POST", asha, `${S}/store/${plus.id}/redeem`, {})).statusCode).toBe(402);
 
-    // The list says that there is an address, never which, nor the learner's email.
-    expect((await call("GET", viewer, "/practice-admin/store/orders")).statusCode).toBe(403);
-    const res = await call("GET", owner, "/practice-admin/store/orders");
+    // The queue says that there is an address, never which, nor the learner's email.
+    expect((await call("GET", viewer, "/practice-admin/orders?view=send")).statusCode).toBe(403);
+    const res = await call("GET", owner, "/practice-admin/orders?view=send&source=coins");
     expect(res.payload).not.toMatch(/MG Road|asha@example/);
     expect(res.json().orders.find((o: { id: string }) => o.id === shirt.order.id)).toMatchObject({ learnerName: "Asha", hasAddress: true });
     await ok("POST", owner, `/practice-admin/orders/${shirt.order.id}/refuse`, { reason: "Size ran out" }, 200);
     expect((await call("POST", owner, `/practice-admin/orders/${shirt.order.id}/refuse`, { reason: "Size ran out again" })).statusCode).toBe(409);
-    // One way to close an order: the queue's, which knows whose it is and what may be sent.
-    expect((await call("POST", owner, `/practice-admin/store/orders/${shirt.order.id}/close`, { status: "fulfilled" })).statusCode).toBe(404);
     const after = await ok("GET", asha, `${S}/store`);
     expect(after.balance).toBe(40);
     expect(after.items.find((i: { id: string }) => i.id === tee.id)).toMatchObject({ soldOut: false, left: 1, bought: 0 });

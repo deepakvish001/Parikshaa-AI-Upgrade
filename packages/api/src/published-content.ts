@@ -1,5 +1,6 @@
 import { tagSlug, type OrgId } from "@parikshaa/core";
-import { practiceLearner, type LessonBrief, type PracticeStore, type PrepStore, type ProblemBrief, type TextTitles, type Track } from "@parikshaa/store";
+import { practiceLearner, type CourseOrder, type LessonBrief, type PracticeStore, type PrepStore, type ProblemBrief, type TextTitles, type Track } from "@parikshaa/store";
+import { COURSE_CHAPTERS, COURSE_TRACK } from "./course-problems.js";
 import { patternsOf } from "./patterns.js";
 
 /**
@@ -15,7 +16,7 @@ import { patternsOf } from "./patterns.js";
  *   learner's scope reads exactly the same rows of these tables (0013, 0019, 0046: `published`, or every row for a
  *   learner), so it is theirs too. Staff never read from here. Each organisation has its own copy, found by its id.
  * - Nothing of a learner: what they solved, finished, froze or hold (Plus) is read from the database every time.
- * - Never out of date: each use first asks the database for a stamp (PracticeStore.problemTitleStamp,
+ * - Never out of date: each use first asks the database for a stamp (PracticeStore.problemListStamp,
  *   PrepStore.publishedStamp: one small query), and reads again when it moved. There may be several API processes, and
  *   the content import writes from one of its own; the stamp is the database's, so each sees every write at once,
  *   which a time to live or a message between processes would not promise. The stamp is read before what it stands
@@ -72,20 +73,23 @@ export interface PublishedProblems {
   readonly patterns: ReadonlyMap<string, readonly string[]>;
   /** Their tags, each as a slug. */
   readonly slugs: ReadonlyMap<string, ReadonlySet<string>>;
+  /** The course's code problems numbered in its order (course-order.ts); null on a site without the course. */
+  readonly course: CourseOrder | null;
 }
 
 /** The published problems of each site (the problem list, progress, a page's similar problems). */
 export function publishedProblems(store: PracticeStore, now?: () => number): StampedCache<PublishedProblems> {
   return new StampedCache({
-    stamp: (orgId) => store.problemTitleStamp(practiceLearner(orgId, null)),
+    stamp: (orgId) => store.problemListStamp(practiceLearner(orgId, null)),
     read: async (orgId) => {
       const scope = practiceLearner(orgId, null);
-      const [briefs, titles] = await Promise.all([store.problemBriefs(scope), store.problemTitles(scope)]);
+      const [briefs, titles, course] = await Promise.all([store.problemBriefs(scope), store.problemTitles(scope), store.courseOrder(scope, COURSE_TRACK, COURSE_CHAPTERS)]);
       return {
         briefs,
         titles,
         patterns: new Map(briefs.map((p) => [p.id, patternsOf(p.tags)])),
         slugs: new Map(briefs.map((p) => [p.id, new Set(p.tags.map(tagSlug))])),
+        course,
       };
     },
     ...(now === undefined ? {} : { now }),

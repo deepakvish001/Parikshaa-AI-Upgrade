@@ -11,6 +11,9 @@ import { LeaderboardAdmin } from "./LeaderboardAdmin.tsx";
 import { Moderation } from "./Moderation.tsx";
 import { ReportsWaiting } from "./ReportsWaiting.tsx";
 
+// Whole pages walked with axe over them: seconds each on a busy machine (contest/testing.tsx in the web app says the same).
+vi.setConfig({ testTimeout: 30_000 });
+
 /** The leaderboard's and the moderators' pages (TP2-PLAN §12.5, §12.7) against a stub of the console's client. axe as in PeerSolutions.test.tsx. */
 
 async function violations(container: Element): Promise<string[]> {
@@ -129,6 +132,30 @@ describe("what else learners share", () => {
     await userEvent.type(within(dialog).getByLabelText("Reason"), "Copied from another site.");
     await userEvent.click(within(dialog).getByRole("button", { name: /Hide/ }));
     await waitFor(() => expect(sent).toEqual([{ call: "PUT /practice-admin/solutions/sh-1", body: { hidden: true, reason: "Copied from another site." } }]));
+  });
+
+  it("lists the profiles learners opened, and hides and shows one again", async () => {
+    let hiddenAt: string | null = null;
+    const { client, sent } = stub({
+      "GET /practice-admin/space/profiles": () => ({ profiles: [{ learnerId: "l-1", username: "asha-codes", name: "Asha Rao", openedAt: "2026-12-10T10:00:00.000Z", views: 12, hiddenAt, hiddenReason: hiddenAt === null ? "" : "Someone else's photo" }] }),
+      "POST /practice-admin/space/profiles/l-1/hide": () => {
+        hiddenAt = hiddenAt === null ? "2026-12-20T10:00:00.000Z" : null;
+        return { ok: true };
+      },
+    });
+    const { container } = show(Moderation, client);
+    await userEvent.click(await screen.findByRole("tab", { name: "Open profiles" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Hide Asha Rao's profile" }));
+    expect(await violations(container)).toEqual([]);
+    const form = screen.getByRole("form", { name: "Hide Asha Rao's profile" });
+    await userEvent.type(within(form).getByLabelText(/Why Asha Rao's profile is hidden/), "Someone else's photo");
+    await userEvent.click(within(form).getByRole("button", { name: "Hide the profile" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Show again: Asha Rao's profile" }));
+    expect(await screen.findByRole("button", { name: "Hide Asha Rao's profile" })).toBeInTheDocument();
+    expect(sent.map((s) => [s.call, s.body])).toEqual([
+      ["POST /practice-admin/space/profiles/l-1/hide", { hidden: true, reason: "Someone else's photo" }],
+      ["POST /practice-admin/space/profiles/l-1/hide", { hidden: false, reason: "" }],
+    ]);
   });
 
   it("says when peer solutions are off, or cannot be read", async () => {

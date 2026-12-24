@@ -1,13 +1,14 @@
 import { useEffect, useLayoutEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Empty, Meter } from "@parikshaa/brand/kit";
-import type { PlanDraft, PlannerDashboard, PlannerSetup, PlanStep, ReviewModule, ReviewSubject } from "@parikshaa/core/browser";
+import type { CompanyItem, PlanDraft, PlannerDashboard, PlannerSetup, PlanStep, ReviewModule, ReviewSubject } from "@parikshaa/core/browser";
 import { PlannerApi, usePlanner, usePlannerDraft, usePlannerSetup, type DraftState } from "./api-planner.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, isSecurityCheck, learnKey, Loading, Offline, reloadPage, SignedOut, useDebounced, useLearnData, useOnline } from "./data.tsx";
+import { Failed, isSecurityCheck, learnKey, Loading, Offline, reloadPage, SignedOut, useDebounced, useLearnData, useOnline, useSettings } from "./data.tsx";
 import { ArrowRight, Sparkles } from "./icons.tsx";
 import { DaysOff, MinutesPick } from "./planner-fields.tsx";
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Close, daysFrom, duration, fullDay, MAKING, plural, plusDays, saidBy, today, Undo, useRefresh } from "./planner-parts.tsx";
+import { askedAt, Check, ChevronDown, ChevronLeft, ChevronRight, Close, daysFrom, duration, fullDay, MAKING, plural, plusDays, saidBy, today, Undo, useRefresh } from "./planner-parts.tsx";
+import { screenOn } from "./screen-on.ts";
 import { useTextLang } from "./text-lang.ts";
 import "./planner-pages.css";
 
@@ -66,6 +67,14 @@ function fitting(draft: PlanDraft, setup: PlannerSetup): PlanDraft {
   return { ...draft, answers, subjects: offered, codeLang: draft.codeLang !== null && setup.codeLangs.includes(draft.codeLang) ? draft.codeLang : firstDraft(setup).codeLang };
 }
 
+/** No plan can be made: why, under the page's own heading. */
+const none = (why: ReactNode) => (
+  <div className="ln-stack">
+    <h1 className="ln-page-h1">Make a plan</h1>
+    {why}
+  </div>
+);
+
 export function PlanWizard({ step }: { readonly step: string }) {
   const { signedIn } = useLearnData();
   const setup = usePlannerSetup();
@@ -75,10 +84,10 @@ export function PlanWizard({ step }: { readonly step: string }) {
   if (setup.isError) return <Failed error={setup.error} onRetry={() => void setup.refetch()} retrying={setup.isFetching} />;
   if (kept.isError) return <Failed error={kept.error} onRetry={() => void kept.refetch()} retrying={kept.isFetching} />;
   if (!kept.data.allowed) {
-    return <Empty title="A study plan comes with Plus" body="Everything you have finished stays yours." action={<ScreenLink to="courses" className="ln-btn">Browse the courses</ScreenLink>} />;
+    return none(<Empty title="A study plan comes with Plus" body="Everything you have finished stays yours." action={<ScreenLink to="courses" className="ln-btn">Browse the courses</ScreenLink>} />);
   }
   if (setup.data.subjects.length === 0) {
-    return <Empty title="Plans are on their way" body="A plan needs published content, and this site has none for it yet." action={<ScreenLink to="courses" className="ln-btn">Browse the courses</ScreenLink>} />;
+    return none(<Empty title="Plans are on their way" body="A plan needs published content, and this site has none for it yet." action={<ScreenLink to="courses" className="ln-btn">Browse the courses</ScreenLink>} />);
   }
   return <Steps setup={setup.data} from={kept.data.draft} firstBest={kept.data.best} step={step} />;
 }
@@ -223,7 +232,7 @@ function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup;
       {here.id === "goal" ? <Goal setup={setup} draft={draft} best={best} now={now} change={change} /> : null}
       {here.id === "subjects" ? <Subjects setup={setup} draft={draft} change={change} /> : null}
       {here.id === "hours" ? <Hours draft={draft} change={change} /> : null}
-      {here.id === "known" || here.id === "review" ? <Roadmap key={here.id} step={here.id} draft={draft} now={now} change={change} /> : null}
+      {here.id === "known" || here.id === "review" ? <Roadmap key={here.id} step={here.id} draft={draft} now={now} change={change} companies={setup.companies} /> : null}
 
       {here.id === "review" && running.data !== undefined && running.data.mode !== null ? (
         <p className="ln-card lc-info">
@@ -504,7 +513,7 @@ function useReview(draft: PlanDraft) {
   return { tree, estimate, fresh: steady === picks || JSON.stringify(steady) === JSON.stringify(picks) };
 }
 
-function Roadmap({ step, draft, now, change }: { readonly step: "known" | "review"; readonly draft: PlanDraft; readonly now: string; readonly change: Change }) {
+function Roadmap({ step, draft, now, change, companies = false }: { readonly step: "known" | "review"; readonly companies?: boolean; readonly draft: PlanDraft; readonly now: string; readonly change: Change }) {
   const { tree, estimate } = useReview(draft);
   const removed = useMemo(() => new Set(draft.removed), [draft.removed]);
   if (tree.isPending) return <Loading shape="list" />;
@@ -515,12 +524,15 @@ function Roadmap({ step, draft, now, change }: { readonly step: "known" | "revie
   const locked = subjects.reduce((n, s) => n + s.locked, 0);
   const set = (key: string, out: boolean) => change({ removed: out ? [...draft.removed, key] : draft.removed.filter((k) => k !== key) });
   const e = estimate.data?.estimate;
+  const offered = tree.data.companies ?? [];
+  const taken = new Set(e?.companies ?? []);
+  const extra = offered.reduce((n, i) => n + (taken.has(i.key) ? i.minutes : 0), 0);
   return (
     <>
       <section className="ln-card lc-banner" aria-label="Your plan so far">
         <Sparkles aria-hidden="true" />
         <p role="status">
-          {minutes === 0 ? <b>Nothing is left to plan. Put a topic back.</b> : <b>{duration(minutes)} of study in all.</b>}{" "}
+          {minutes === 0 ? <b>Nothing is left to plan. Put a topic back.</b> : <b>{duration(minutes + extra)} of study in all.</b>}{" "}
           {e === undefined || minutes === 0 ? null : (
             <>
               {plural(e.tasks, "task")} in {plural(e.sprints, "sprint")}, done by {fullDay(e.finishOn)}.
@@ -572,6 +584,7 @@ function Roadmap({ step, draft, now, change }: { readonly step: "known" | "revie
       <div className="lc-tree">
         {subjects.map((s, i) => (step === "known" ? <KnownSubject key={s.id} subject={s} removed={removed} set={set} /> : <TreeSubject key={s.id} subject={s} removed={removed} set={set} first={i === 0} />))}
       </div>
+      {step === "review" && companies && minutes > 0 && e !== undefined ? <CompanyProblems offered={offered} taken={taken} removed={removed} planned={plannedKeys(subjects, removed)} set={set} /> : null}
     </>
   );
 }
@@ -580,6 +593,55 @@ export const moduleMinutes = (m: ReviewModule, removed: ReadonlySet<string>): nu
 export const subjectMinutes = (s: ReviewSubject, removed: ReadonlySet<string>): number => s.sections.reduce((n, x) => n + x.modules.reduce((k, m) => k + moduleMinutes(m, removed), 0), 0);
 
 type SetOut = (key: string, out: boolean) => void;
+
+/** What the subjects plan as it stands: a company's problem among it is not put in a second time. */
+const plannedKeys = (subjects: readonly ReviewSubject[], removed: ReadonlySet<string>): ReadonlySet<string> =>
+  new Set(subjects.flatMap((s) => s.sections.flatMap((x) => x.modules.flatMap((m) => (removed.has(m.key) ? [] : m.items.flatMap((i) => (removed.has(i.key) ? [] : [i.key])))))));
+
+/** The problems the learner's target companies ask, for the plan's last part: those that found room, and those taken out. */
+function CompanyProblems({ offered, taken, removed, planned, set }: { readonly offered: readonly CompanyItem[]; readonly taken: ReadonlySet<string>; readonly removed: ReadonlySet<string>; readonly planned: ReadonlySet<string>; readonly set: SetOut }) {
+  const config = useSettings();
+  const shown = offered.filter((i) => taken.has(i.key) || removed.has(i.key));
+  const choose = screenOn(config, "companies") ? (
+    <ScreenLink to="companies" className="lc-link">
+      Choose companies
+      <ChevronRight aria-hidden="true" />
+    </ScreenLink>
+  ) : null;
+  // Nobody to aim at here, and nothing was found: nothing to say.
+  if (offered.length === 0 && choose === null) return null;
+  return (
+    <section className="ln-card lc-known" aria-label="Problems of your target companies">
+      <h2 className="ln-h3">Asked at your target companies</h2>
+      <p className="ln-faint">
+        {offered.length === 0
+          ? "Aim at a company, and code problems it asks join the last part of your plan. There are none to add yet."
+          : shown.length > 0
+            ? "In the last part of your plan, as many as your hours have room for."
+            : offered.every((i) => planned.has(i.key))
+              ? "What they ask is in your plan already."
+              : "There is no room for them before your finish date."}
+      </p>
+      {shown.length === 0 ? null : (
+        <ul className="lc-items">
+          {shown.map((i) => {
+            const out = removed.has(i.key);
+            return (
+              <li key={i.key} className={out ? "lc-out" : undefined}>
+                <span className="lc-item-title">
+                  {i.title} <small>{askedAt(i.askedBy)}</small>
+                </span>
+                <span className="lc-task-time">{duration(i.minutes)}</span>
+                <OutButton name={i.title} out={out} onSet={(o) => set(i.key, o)} />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {choose === null ? null : <div>{choose}</div>}
+    </section>
+  );
+}
 
 /** "What you know already": each topic of a subject as a box to tick. */
 function KnownSubject({ subject, removed, set }: { readonly subject: ReviewSubject; readonly removed: ReadonlySet<string>; readonly set: SetOut }) {

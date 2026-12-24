@@ -22,6 +22,7 @@ import {
   type ProblemExtras,
   type CandidateQuestion,
   type CodeAnswer,
+  type ContestKind,
   type ProblemApproach,
   type ProblemFollowUp,
   type ProblemLevel,
@@ -38,6 +39,7 @@ import {
   type Contest,
   type Difficulty,
   type Learner,
+  type News,
   type PageSeo,
   type PeerSolution,
   type PracticeProblem,
@@ -62,10 +64,12 @@ import {
   VisualDocs,
   type LearnMedia,
   type MediaView,
+  type PageEmbeds,
   type PageMedia,
   type VisualAnswer,
   type VisualView,
 } from "./content-view.js";
+import { courseHeadings, type CourseHeadings } from "./course-problems.js";
 import { publishedProblems, type PublishedProblems, type StampedCache } from "./published-content.js";
 import { CONTENT_LANE_DEFAULTS, JudgeQueue, type JudgeLane, type JudgeOptions } from "./judge-queue.js";
 import { editorialPrograms } from "./editorial-code.js";
@@ -117,6 +121,8 @@ export class PracticeError extends Error {
       | "not_configured"
       | "no_coins"
       | "sold_out"
+      /** Staff changed an item's price after the page read it: nothing is spent until the learner sees the new one. */
+      | "price_changed"
       | "limit_reached"
       | "too_new"
       | "coupon_invalid"
@@ -195,6 +201,10 @@ export interface ProblemListItem {
   readonly status: "solved" | "attempted" | null;
   /** Asked with a reading language (`textLang`) only: the languages it has; its title is in the one asked for when it has it. */
   readonly textLanguages?: readonly TextLanguage[];
+  /** Its number in the course's order, from 1 (course-problems.ts); absent for one outside the course. */
+  readonly no?: number;
+  /** Its module's place in the course's `modules`. */
+  readonly module?: number;
 }
 
 /** How a learner asks to read a problem, a lesson or a list (plan P21): `textLang`, or unset for each row's own language. */
@@ -314,10 +324,24 @@ export interface ProblemView {
   readonly reactions: { readonly up: number | null; readonly mine: -1 | 0 | 1 };
   /** Today's problem of the day. */
   readonly isPotd: boolean;
+  /** The learner's own run of a past contest with this problem in it, while its clock runs; null for none. Left out when it could not be read. */
+  readonly run?: ProblemRun | null;
   /** Asked with a reading language (`textLang`) only: the one served (the problem's own when it lacks the one asked for). */
   readonly textLanguage?: TextLanguage;
   /** Asked with a reading language only: the languages the problem has. */
   readonly textLanguages?: readonly TextLanguage[];
+}
+
+/** A run of a past contest under way, as one of its problems' pages shows its clock (learn-contests.ts). */
+export interface ProblemRun {
+  readonly id: string;
+  readonly kind: ContestKind;
+  readonly slug: string;
+  readonly title: string;
+  readonly letter: string;
+  readonly endsAt: string;
+  /** The server's clock when it answered: the page counts by it, not by the device's. */
+  readonly now: string;
 }
 
 /** A learner's own program, run outside any problem: a lesson's code as they have it (`POST …/lessons/:lesson/run`). */
@@ -621,7 +645,7 @@ export class PracticeService {
     }
     if (!(await argon2Verify(learner.passwordHash, password).catch(() => false))) return null;
     const { passwordHash: _, ...safe } = learner;
-    return this.#session(safe, from);
+    return this.#session(safe, from, learner.passwordHash);
   }
 
   /** A session for a learner already proven to be who they are, by a password or a provider. */
@@ -635,10 +659,13 @@ export class PracticeService {
     this.#signIns = told;
   }
 
-  async #session(learner: Learner, from?: SignInFrom | undefined): Promise<LearnerSession> {
+  async #session(learner: Learner, from?: SignInFrom | undefined): Promise<LearnerSession>;
+  /** Null when `passwordHash`, the one just checked, is no longer the account's. */
+  async #session(learner: Learner, from: SignInFrom | undefined, passwordHash: string): Promise<LearnerSession | null>;
+  async #session(learner: Learner, from?: SignInFrom | undefined, passwordHash?: string): Promise<LearnerSession | null> {
     const token = `${SESSION_PREFIX}${randomBytes(32).toString("base64url")}`;
     const expiresAt = new Date(this.#now() + SESSION_TTL_MS);
-    await this.#store.createSession(learner.id, digest(token), expiresAt);
+    if (!(await this.#store.createSession(learner.id, digest(token), expiresAt, passwordHash))) return null;
     if (from !== undefined) await this.#signIns?.(learner, digest(token), from).catch(() => undefined);
     return { token, expiresAt: expiresAt.toISOString(), learner };
   }
@@ -668,6 +695,9 @@ export class PracticeService {
    * a contest's problem with practice's judge beside it (docs/learn/CONTEST.md §8.4 #9). Null: no such contests.
    */
   liveContestProblems: ((orgId: OrgId) => Promise<ReadonlySet<string>>) | null = null;
+
+  /** The learner's run under way that has this problem in it, set by learn-contests.ts. Null: no such runs. */
+  problemRun: ((site: PracticeSite, learner: Learner, problemId: string) => Promise<ProblemRun | null>) | null = null;
 
   async #refuseInLiveContest(orgId: OrgId, problemId: string): Promise<void> {
     if (this.liveContestProblems === null) return;
@@ -717,24 +747,27 @@ export class PracticeService {
 
   /**
    * The problem set. With a reading language (`textLang`, plan P21), each title in it where the problem has one, and
-   * each problem's languages; without, every item exactly as before.
+   * each problem's languages; without, every item exactly as before. While staff keep the course's order on, each of
+   * the course's problems with its number, and the course's headings beside the list.
    */
-  async problems(site: PracticeSite, learner: Learner | null, reading: ReadingOptions = {}): Promise<readonly ProblemListItem[]> {
+  async problems(site: PracticeSite, learner: Learner | null, reading: ReadingOptions = {}): Promise<{ readonly problems: readonly ProblemListItem[]; readonly course?: CourseHeadings }> {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
     // The published ones as briefs, kept while none has changed (published-content.ts); the counts, the learner's
     // standing and the companies they may see are read each time.
-    const [published, stats, progress, companies] = await Promise.all([
+    const [published, stats, progress, companies, config] = await Promise.all([
       this.#published.of(site.orgId),
       this.#store.problemStats(site.orgId),
       this.#store.progress(scope),
       this.#companies(site, learner),
+      this.#learnConfig(site.orgId),
     ]);
+    const course = config.features.courseOrder ? published.course : null;
     const want = reading.textLang;
     const titles = want === undefined ? null : published.titles;
     const statsOf = new Map(stats.map((s) => [s.problemId, s]));
     const solved = new Set(progress.solved.map((s) => s.problemId));
     const attempted = new Set(progress.attempted);
-    return published.briefs.map((p) => {
+    const problems = published.briefs.map((p): ProblemListItem => {
       const s = statsOf.get(p.id);
       const texts = titles?.get(p.id);
       return {
@@ -751,8 +784,10 @@ export class PracticeService {
         solvedBy: s?.solvedBy ?? 0,
         status: solved.has(p.id) ? "solved" : attempted.has(p.id) ? "attempted" : null,
         ...(want === undefined ? {} : { textLanguages: titleLanguages(texts) }),
+        ...course?.problems.get(p.id),
       };
     });
+    return course === null ? { problems } : { problems, course: courseHeadings(course, want) };
   }
 
   /**
@@ -805,11 +840,13 @@ export class PracticeService {
     const lang = localized?.served ?? problem.textLanguage ?? "en";
     // The editorial's dry runs and pictures open with it (F2-A1, F3 §3.5): none listed while it is shut. The
     // statement's pictures come with the problem.
-    const [visuals, media, similar, reactions] = await Promise.all([
+    const [visuals, media, similar, reactions, run] = await Promise.all([
       editorialOpen ? this.#visuals.list(site.orgId, { kind: "problem", id: problem.id }) : [],
       this.#pictures(site, problem, [...questionTexts(question), editorial], questionFigures(question), problemMediaAccess(problem, editorialOpen), learner, lang),
       closed ? [] : this.#similar(site, learner, problem, opened.extras, reading.textLang, config),
       this.#reactionsOf(site, learner, "problem", problem.id, config),
+      // The page opens without it, and says nothing of a run it could not read.
+      learner === null || !config.features.contestVirtual || this.problemRun === null ? null : this.problemRun(site, learner, problem.id).catch(() => undefined),
     ]);
     const extras = publicExtras(opened.extras, { editorialOpen, contestRunning: closed });
     // Last, after every lock (D9): the markers of what is listed for a reader that draws them, else each one's alt.
@@ -842,6 +879,7 @@ export class PracticeService {
       similar,
       reactions,
       isPotd: !closed && potd === problem.id,
+      ...(run === undefined ? {} : { run }),
       ...(localized === null ? {} : { textLanguage: localized.served, textLanguages: localized.available }),
     };
   }
@@ -1111,6 +1149,25 @@ export class PracticeService {
     return answer;
   }
 
+  /**
+   * An editorial's dry runs and pictures for a page that opens it by a rule of its own (a contest's released ones,
+   * learn-contests.ts): the caller has checked that rule, and serves `text` with them.
+   */
+  async editorialEmbeds(site: PracticeSite, problem: PracticeProblem, text: string, learner: Learner | null, lang: TextLanguage): Promise<PageEmbeds> {
+    const [visuals, media] = await Promise.all([
+      this.#visuals.list(site.orgId, { kind: "problem", id: problem.id }),
+      this.#pictures(site, problem, [text], [], problemMediaAccess(problem, true), learner, lang),
+    ]);
+    return { visuals, media };
+  }
+
+  /** One of its dry runs, for the same caller after the same check. */
+  async editorialVisual(orgId: OrgId, problemId: string, key: string, ifNoneMatch?: string): Promise<VisualAnswer> {
+    const answer = await this.#visuals.answer(orgId, { kind: "problem", id: problemId }, key, ifNoneMatch);
+    if (answer === null) throw new PracticeError("not_found", "No such visual");
+    return answer;
+  }
+
   #code(problem: PracticeProblem, language: string): CodeQuestion {
     const q = problem.question;
     if (q.kind !== "code") throw new PracticeError("not_practicable", "This problem is not answered in code");
@@ -1130,6 +1187,25 @@ export class PracticeService {
   /** What learners show each other (learn-social.ts): the older pages' comments, and told when an account is deleted. */
   useTalk(talk: Talk): void {
     this.#talk = talk;
+  }
+
+  /** What is new for a learner (learn-notices.ts), for `GET /me`. */
+  #news: ((orgId: OrgId, learnerId: string) => Promise<News>) | null = null;
+  useNews(news: (orgId: OrgId, learnerId: string) => Promise<News>): void {
+    this.#news = news;
+  }
+  /** Null when it cannot be counted now: who is signed in is still answered. */
+  async news(learner: Learner): Promise<News | null> {
+    try {
+      return (await this.#news?.(learner.orgId, learner.id)) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** An account that is not deleted. */
+  learnerById(orgId: OrgId, id: string): Promise<Learner | null> {
+    return this.#store.learnerById(orgId, id);
   }
 
   /** Where today's problem of the day comes from (Prep), for a problem page's tag. */
@@ -1727,25 +1803,5 @@ export class PracticeService {
       submissions,
       lastActiveAt,
     }));
-  }
-
-  async staffComments(orgId: OrgId) {
-    // The older console's list: a lesson's posts are in the moderation page alone.
-    const comments = (await this.#store.comments(practiceStaff(orgId), null)).filter((c) => c.problemId !== null);
-    const titles = new Map((await this.#store.problemBriefsByIds(practiceStaff(orgId), comments.map((c) => c.problemId))).map((p) => [p.id, p]));
-    const names = await this.#store.learnerNames(orgId, [...new Set(comments.flatMap((c) => c.learnerId ?? []))]);
-    return comments.map((c) => ({ ...c, authorName: names.get(c.learnerId ?? "") ?? c.authorName, problemTitle: titles.get(c.problemId)?.title ?? "", problemSlug: titles.get(c.problemId)?.slug ?? "" }));
-  }
-
-  async replyAsStaff(orgId: OrgId, staff: { id: string; name: string }, problemSlug: string, body: string) {
-    const problem = await this.#store.problemBySlug(practiceStaff(orgId), problemSlug);
-    if (problem === null) throw new PracticeError("not_found", "No such problem");
-    const text = body.trim();
-    if (text.length < 1 || text.length > 4000) throw new PracticeError("invalid", "A comment is 1 to 4000 characters");
-    return this.#store.addComment(practiceStaff(orgId), { problemId: problem.id, authorName: staff.name, body: text, staffUserId: staff.id });
-  }
-
-  hideComment(orgId: OrgId, id: string, hidden: boolean, by: string): Promise<void> {
-    return this.#talking().hide(orgId, id, hidden, by);
   }
 }

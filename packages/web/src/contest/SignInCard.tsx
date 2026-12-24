@@ -4,6 +4,7 @@ import { CircleAlert, LogIn } from "lucide-react";
 import { Seg } from "@parikshaa/brand/kit";
 import { ApiError } from "../api.ts";
 import { contestKey, useContest } from "./context.tsx";
+import { FORGOT, resetOffer } from "../learn/reset-link.ts";
 import { keepReturn } from "./routes.ts";
 
 /**
@@ -34,6 +35,7 @@ export function SignInCard({ failed = false }: { readonly failed?: boolean }) {
     mutationFn: () => (mode === "signin" ? practice.signIn(email.trim(), password) : practice.signUp(name.trim(), email.trim(), password)),
     onSuccess: (session) => signIn(session.token),
   });
+  const forgot = mode === "signin" ? resetOffer(options.data) : null;
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!send.isPending) send.mutate();
@@ -107,6 +109,17 @@ export function SignInCard({ failed = false }: { readonly failed?: boolean }) {
         <button type="submit" className="ct-btn ct-btn-pri ct-btn-block" disabled={send.isPending} aria-busy={send.isPending || undefined}>
           {send.isPending ? "One moment…" : mode === "signin" ? "Sign in" : "Create account"}
         </button>
+        {forgot === null ? null : (
+          <p className="ct-small">
+            {forgot === "page" ? (
+              <a href={`/practice/${site}/${FORGOT}`}>Forgot password?</a>
+            ) : (
+              <>
+                Forgot your password? Write to <a href={`mailto:${forgot.email}`}>{forgot.email}</a>
+              </>
+            )}
+          </p>
+        )}
         {mode === "signup" ? <p className="ct-small ct-muted">We email you a link to confirm the address: a contest needs a confirmed email.</p> : null}
       </form>
     </div>

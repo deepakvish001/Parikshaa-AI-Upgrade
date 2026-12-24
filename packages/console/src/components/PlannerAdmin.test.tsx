@@ -44,6 +44,28 @@ async function put(user: ReturnType<typeof userEvent.setup>, field: HTMLElement,
 }
 
 describe("Plan templates", () => {
+  it("edits the plan page's words and its examples, four at most", async () => {
+    const client = stub();
+    const user = userEvent.setup();
+    show(client);
+    const heading = await screen.findByLabelText("Question at the top");
+    await user.clear(heading);
+    await put(user, heading, "What is your goal?");
+    expect(screen.getByLabelText("New example")).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Remove example 4" }));
+    await user.clear(screen.getByLabelText("Text of example 1"));
+    await put(user, screen.getByLabelText("Text of example 1"), "Placement in 100 days");
+    await put(user, screen.getByLabelText("New example"), "SQL in 2 weeks");
+    await user.click(screen.getByRole("button", { name: "Add: New example" }));
+    await user.click(screen.getByRole("button", { name: "Save plan templates" }));
+    await waitFor(() => expect(client.saves).toHaveLength(1));
+    const { ask } = client.saves[0]!.config;
+    expect(ask.heading).toBe("What is your goal?");
+    expect(ask.examples).toHaveLength(4);
+    expect(ask.examples[0]).toMatchObject({ text: "Placement in 100 days" });
+    expect(ask.examples[3]).toEqual({ title: "SQL in 2 weeks", text: "SQL in 2 weeks" });
+  });
+
   it("edits the words, the questions and the order, and saves the whole setting at the version it read", async () => {
     const client = stub();
     const user = userEvent.setup();
@@ -108,6 +130,27 @@ describe("Plan templates", () => {
     expect(saved.subjects[0]!.levels[0]).toMatchObject({ from: 1, to: null, perModule: 4, difficulties: ["easy", "medium"] });
     expect(saved.templates[0]).toMatchObject({ offDays: [0], subjects: [{ subject: "dsa", level: "basics" }, { subject: "sql", level: "interview" }, { subject: "cp", level: "full" }] });
     expect(saved.breaks).toEqual({ on: false, maxDays: 14, perPlan: 3 });
+  });
+
+  it("sets how many company problems a plan takes in, and closes them and the sprint quiz", async () => {
+    const client = stub();
+    const user = userEvent.setup();
+    show(client);
+    const extras = await screen.findByRole("region", { name: "Company problems and the sprint quiz" });
+    const most = within(extras).getByLabelText("Company problems in one plan, at most");
+    expect(most).toHaveValue(10);
+    await user.clear(most);
+    await user.type(most, "6");
+    await user.click(within(extras).getByLabelText("Offer a quiz when a sprint is closed"));
+    await user.click(screen.getByRole("button", { name: "Save plan templates" }));
+    await waitFor(() => expect(client.saves).toHaveLength(1));
+    expect(client.saves[0]!.config).toMatchObject({ companies: { on: true, max: 6 }, sprintQuiz: false });
+    // Saved, the form is drawn anew from the answer.
+    expect(await screen.findByText(/Saved by Ravi Kumar/)).toBeVisible();
+    await user.click(screen.getByLabelText("Add problems of the learner's target companies"));
+    await user.click(screen.getByRole("button", { name: "Save plan templates" }));
+    await waitFor(() => expect(client.saves).toHaveLength(2));
+    expect(client.saves[1]!.config.companies).toEqual({ on: false, max: 6 });
   });
 
   it("says what is wrong in the server's words, and that someone saved in between", async () => {

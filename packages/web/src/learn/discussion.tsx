@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Empty, Seg } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
 import { Dialog, Menu, type MenuItem } from "@parikshaa/brand/ui";
@@ -7,9 +7,10 @@ import type { CannotPost, Post, PostSort, PostTarget, ReportReason, Thread } fro
 import { ApiError } from "../api.ts";
 import { saidWhy, SocialApi, useDiscussion, useDiscussionChanged, usePatchPost, useThread } from "./api-social.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, Loading, Offline, useLearnData, useMe, useOnline, waitingForNetwork } from "./data.tsx";
+import { Failed, learnKey, Loading, Offline, useLearnData, useMe, useOnline, waitingForNetwork } from "./data.tsx";
 import { POST_DRAFT } from "./ide-desk.ts";
 import { icon, Lock } from "./icons.tsx";
+import { useWhileReading } from "./news.tsx";
 import "./learn-social.css";
 
 /**
@@ -87,6 +88,8 @@ function Talk({ kind, slug, level }: { readonly kind: PostTarget; readonly slug:
   const learner = useMe().data?.id ?? "";
   const talk = useDiscussion(kind, slug, sort);
   const screen = `${kind === "problem" ? "problems" : "lessons"}/${slug}`;
+  // Only with one's own words on the page: that is when an answer would be told.
+  useWhileReading(talk.data?.pages.length === 1 && talk.data.pages[0]!.threads.some((t) => t.mine || t.replies.some((r) => r.mine)), () => talk.refetch());
   if (!signedIn) {
     return (
       <Empty
@@ -211,6 +214,7 @@ function CannotPostNote({ why: reason }: { readonly why: CannotPost }) {
 /** The thread an address names, open and in view. */
 function Linked({ id, about }: { readonly id: string; readonly about: About }) {
   const found = useThread(id, true);
+  useWhileReading(found.data !== undefined && (found.data.thread.mine || found.data.thread.replies.some((r) => r.mine)), () => found.refetch());
   const ready = found.isSuccess;
   useEffect(() => {
     if (!ready) return;
@@ -228,12 +232,38 @@ function Linked({ id, about }: { readonly id: string; readonly about: About }) {
   );
 }
 
+/** A thread with news is read once its last reply has been on the screen, all of them being on the page; the counts then follow. */
+function useThreadSeen(thread: string, upTo: string, news: boolean): React.RefObject<HTMLLIElement | null> {
+  const { client, site } = useLearnData();
+  const queryClient = useQueryClient();
+  const end = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (!news) return;
+    const read = () =>
+      void new SocialApi(client)
+        .seen(thread, upTo)
+        .then(() => Promise.all([queryClient.invalidateQueries({ queryKey: learnKey(site, "me") }), queryClient.invalidateQueries({ queryKey: learnKey(site, "space", "posts") })]))
+        .catch(() => undefined);
+    if (typeof IntersectionObserver === "undefined" || end.current === null) return read();
+    const watch = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      watch.disconnect();
+      read();
+    });
+    watch.observe(end.current);
+    return () => watch.disconnect();
+  }, [news, thread, upTo, client, site, queryClient]);
+  return end;
+}
+
 function ThreadView({ thread, about, whole = false, anchor = "post" }: { readonly thread: Thread; readonly about: About; readonly whole?: boolean; readonly anchor?: string }) {
   const [open, setOpen] = useState(false);
   const [replying, setReplying] = useState(false);
   const all = useThread(thread.id, open);
   const replies = all.data?.thread.replies ?? thread.replies;
   const more = all.data === undefined ? thread.moreReplies : 0;
+  const news = (all.data?.thread ?? thread).news === true;
+  const end = useThreadSeen(thread.id, replies.at(-1)?.id ?? thread.id, news && more === 0);
   const button = useRef<HTMLButtonElement>(null);
   const reply = about.cannotPost === null && (thread.state === "up") ? () => setReplying(true) : null;
   const closeReply = () => {
@@ -245,10 +275,11 @@ function ThreadView({ thread, about, whole = false, anchor = "post" }: { readonl
       <PostView post={thread} about={about} onReply={reply} replyRef={button} anchor={anchor} />
       {replies.length + more === 0 && !replying ? null : (
         <div className="lb-replies">
+          {news ? <p className="ln-new lb-new">New replies</p> : null}
           {replies.length === 0 ? null : (
             <ol>
-              {replies.map((r) => (
-                <li key={r.id}>
+              {replies.map((r, i) => (
+                <li key={r.id} ref={i === replies.length - 1 ? end : undefined}>
                   <PostView post={r} about={about} onReply={reply} anchor={anchor} />
                 </li>
               ))}

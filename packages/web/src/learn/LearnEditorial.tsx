@@ -13,6 +13,7 @@ import { codeLangOf, trackOf, useCourseDef } from "./catalog.ts";
 import { courseFromAddress } from "./launch.ts";
 import { editorialPath, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
+import { useOwnCodeLang } from "./own-code-lang.tsx";
 import { langOf, servedIn, useTextLang } from "./text-lang.ts";
 import { A, fill } from "./text.ts";
 import { draftLanguage, RichSourcesProvider, RichText, sourcesOf, useRichSources } from "./visuals.tsx";
@@ -36,6 +37,7 @@ import "./learn-editorial.css";
  *   `> [!SUMMARY]` cheat sheet ("Remember"), and the lesson of that module.
  * - The reading-language switch in the eyebrow; the content carries its own `lang` (`en`, or `en-IN` for Hinglish)
  *   and `data-content`, never the page's chrome.
+ * - Opened outside a course, the code starts in the learner's own language (own-code-lang.tsx).
  * - Opened in a course in one language (`?course=`), the code is that language's only (`forLanguage`), as in the
  *   workspace.
  * - Sahayak: "Ask about this editorial" opens its pane, which says "Coming soon in paid plan" while AI is.
@@ -289,15 +291,18 @@ export function EditorialPage({ slug }: { readonly slug: string }) {
 function Loaded({ problem, refetch }: { readonly problem: Problem; readonly refetch: () => unknown }) {
   const { t, site, openSahayak, setHere } = useLearn();
   const discussed = useSettings().features.discussion;
-  const { lang, query } = useCourse();
-  // The player's code line: the course's language, else the one the learner writes this problem in.
+  const { course, lang: courseLang, query } = useCourse();
+  // Outside a course, in the learner's own code language (Preferences), with the way to the others.
+  const own = useOwnCodeLang(typeof problem.editorial === "string" ? problem.editorial : "", courseLang, course !== null);
+  const lang = own.lang;
+  // The player's code line: the language the text is read in, else the one the learner writes this problem in.
   const sources = useMemo(
     () => sourcesOf({ kind: "problem", slug: problem.slug }, problem, { codeLang: lang ?? draftLanguage(site, problem.slug), refetch: () => void refetch() }),
     [problem, lang, site, refetch],
   );
   const la = langOf(problem.textLanguage);
   // Text only while the API opens it (a server that left the field out has none either).
-  const text = useMemo(() => (typeof problem.editorial === "string" ? forLanguage(problem.editorial, lang) : null), [problem.editorial, lang]);
+  const text = typeof problem.editorial === "string" ? own.text : null;
   const doc = useMemo(() => (text === null ? null : editorialDoc(text)), [text]);
   // "On this page": the steps, each with its titled parts.
   const entries = useMemo<readonly TocEntry[]>(
@@ -410,6 +415,7 @@ function Loaded({ problem, refetch }: { readonly problem: Problem; readonly refe
   const page = (
     <div className="le">
       {head}
+      {own.note}
       <div className="le-grid">
         <Toc entries={entries} la={la} onGo={open} narrow className="le-toc-bar" />
         <article className="le-paper" aria-label={t(LE.eyebrow)}>
@@ -586,11 +592,12 @@ export function dryRunsOf(markdown: string): readonly string[] {
  * own code, its line in the Code pane's language) and the solution's code to set beside one's own. An editorial with
  * no steps is short: it shows whole.
  */
-export function EditorialBrief({ problem, editorial }: { readonly problem: Problem; readonly editorial: string }) {
+export function EditorialBrief({ problem, editorial, own }: { readonly problem: Problem; readonly editorial: string; /** The learner's own code language, outside a course; the course's without it. */ readonly own?: CodeLang | null }) {
   const { t } = useLearn();
   const sources = useRichSources();
   const runs = useMemo(() => dryRunsOf(editorial).filter((id) => sources?.visuals.some((v) => v.key === id) === true), [editorial, sources]);
-  const { query, lang } = useCourse();
+  const { query, lang: courseLang } = useCourse();
+  const lang = courseLang ?? own ?? null;
   const la = langOf(problem.textLanguage);
   const doc = useMemo(() => editorialDoc(editorial), [editorial]);
   // The references found on the editorial as published (`problem.editorial`), then the course's language kept.

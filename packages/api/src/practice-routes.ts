@@ -1,7 +1,7 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, RawReplyDefaultExpression, RawRequestDefaultExpression, RawServerDefault } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { PROBLEM_LEVELS } from "@parikshaa/core";
+import { CONTEST_KINDS, PROBLEM_LEVELS, TEXT_LANGUAGES } from "@parikshaa/core";
 import type { Learner, PracticeSite } from "@parikshaa/store";
 import { embedsQuery, mediaListSchema, pageSeo, sendVisual, servedText, textLang, VISUAL_DOC_LIMIT, visualDocSchema, visualListSchema, wantsEmbeds } from "./content-view.js";
 import type { PracticeService } from "./practice.js";
@@ -52,6 +52,12 @@ const readingQuery = z.object({ textLang: textLang.optional() });
 const pageQuery = readingQuery.extend({ embeds: embedsQuery });
 
 const learnerView = z.object({ id: z.string(), name: z.string(), email: z.string(), emailVerified: z.boolean() });
+const meView = learnerView.extend({
+  news: z
+    .object({ reports: z.number().describe("My reports with a reply or a new status not opened yet."), posts: z.number().describe("Discussions I wrote in, with replies by others I have not read.") })
+    .nullable()
+    .describe("What is new for me. A part of Learn that is off counts 0; null when it could not be counted."),
+});
 const session = z.object({ token: z.string(), expiresAt: z.string(), learner: learnerView });
 const siteView = z.object({ slug: z.string(), title: z.string(), welcome: z.string().describe("Markdown.") });
 const status = z.enum(["solved", "attempted"]).nullable();
@@ -70,7 +76,18 @@ const problemListItem = z.object({
   solvedBy: z.number(),
   status,
   textLanguages: servedText.textLanguages,
+  no: z.number().int().optional().describe("Its number in the course's order, from 1; absent for a problem outside the course."),
+  module: z.number().int().optional().describe("Its module's place in `course.modules`, from 0."),
 });
+
+const courseHeadings = z
+  .object({
+    track: z.string(),
+    total: z.number().int().describe("How many problems have a number."),
+    modules: z.array(z.object({ title: z.string(), stage: z.string().nullable(), lang: z.enum(TEXT_LANGUAGES) })).readonly().describe("In the course's order, each with its stage's title; `lang` is the language of the module's title."),
+  })
+  .optional()
+  .describe("The main course's order, so that Practice can go from 1 to the last. Absent without that course, and while staff keep the order off.");
 
 const problemView = z.object({
   slug: z.string(),
@@ -104,6 +121,11 @@ const problemView = z.object({
   similar: z.array(z.object({ slug: z.string(), title: z.string(), difficulty, status })).readonly().describe("Published problems like it."),
   reactions: z.object({ up: z.number().nullable().describe("Likes; null below the site's floor."), mine: z.union([z.literal(-1), z.literal(0), z.literal(1)]) }),
   isPotd: z.boolean().describe("Today's problem of the day."),
+  run: z
+    .object({ id: z.string(), kind: z.enum(CONTEST_KINDS), slug: z.string(), title: z.string(), letter: z.string(), endsAt: z.string(), now: z.string().describe("The server's clock when it answered: count by it.") })
+    .nullable()
+    .optional()
+    .describe("My run of a past contest that has this problem in it, while its clock runs; null for none. Left out when it could not be read."),
   ...servedText,
 });
 
@@ -273,17 +295,6 @@ const staffContest = z.object({
   state: contestState,
 });
 const idParams = z.object({ id: z.string().min(1) });
-const staffComment = z.object({
-  id: z.string(),
-  problemId: z.string(),
-  problemTitle: z.string(),
-  problemSlug: z.string(),
-  authorName: z.string(),
-  fromStaff: z.boolean(),
-  body: z.string(),
-  createdAt: z.string(),
-  hidden: z.boolean(),
-});
 
 /**
  * Practice sites (ROADMAP §15): the learner's routes under `/practice/<site>`,
@@ -369,11 +380,11 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
     return reply.send({ ok: true });
   });
 
-  routes.get("/practice/:site/me", { schema: { tags: PRACTICE, summary: "Who is signed in", security: LEARNER, params: siteParams, response: { 200: learnerView, ...refusals } } }, async (request, reply) => {
+  routes.get("/practice/:site/me", { schema: { tags: PRACTICE, summary: "Who is signed in, and how much is new for them", security: LEARNER, params: siteParams, response: { 200: meView, ...refusals } } }, async (request, reply) => {
     const site = await siteOf(request);
     const learner = await learnerOf(site, request, reply);
     if (learner === null) return;
-    return reply.send({ id: learner.id, name: learner.name, email: learner.email, emailVerified: learner.emailVerified });
+    return reply.send({ id: learner.id, name: learner.name, email: learner.email, emailVerified: learner.emailVerified, news: await practice.news(learner) });
   });
 
   routes.delete(
@@ -407,12 +418,12 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
         security: OPEN,
         params: siteParams,
         querystring: readingQuery,
-        response: { 200: z.object({ problems: z.array(problemListItem).readonly() }), 304: notModified, ...refusals },
+        response: { 200: z.object({ problems: z.array(problemListItem).readonly(), course: courseHeadings }), 304: notModified, ...refusals },
       },
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return sendTagged(request, reply, { problems: await practice.problems(site, await maybeLearner(site, request), { textLang: request.query.textLang }) });
+      return sendTagged(request, reply, await practice.problems(site, await maybeLearner(site, request), { textLang: request.query.textLang }));
     },
   );
 
@@ -800,61 +811,6 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       const actor = await staff(request, reply, "attempt:read");
       if (actor === null) return;
       return reply.send({ learners: await practice.learners(actor.orgId) });
-    },
-  );
-
-  routes.get(
-    "/practice-admin/comments",
-    { schema: { tags: ADMIN, summary: "Discussion across every problem, newest first, hidden ones included", security: STAFF, response: { 200: z.object({ comments: z.array(staffComment).readonly() }), ...refusals } } },
-    async (request, reply) => {
-      const actor = await staff(request, reply, "community:moderate");
-      if (actor === null) return;
-      return reply.send({ comments: await practice.staffComments(actor.orgId) });
-    },
-  );
-
-  routes.post(
-    "/practice-admin/comments",
-    {
-      schema: {
-        tags: ADMIN,
-        summary: "Reply in a problem's discussion, as a member of staff",
-        security: STAFF,
-        body: z.object({ problemSlug: z.string().min(1), body: z.string().max(4000) }),
-        response: { 201: z.object({ id: z.string() }), ...refusals },
-      },
-    },
-    async (request, reply) => {
-      const actor = await staff(request, reply, "community:moderate");
-      if (actor === null) return;
-      if (actor.kind !== "user") return reply.code(403).send({ error: "forbidden", message: "Replies are written by people, not API keys" });
-      const c = await practice.replyAsStaff(actor.orgId, { id: actor.id, name: actor.name }, request.body.problemSlug, request.body.body);
-      return reply.code(201).send({ id: c.id });
-    },
-  );
-
-  routes.put(
-    "/practice-admin/comments/:id",
-    {
-      schema: {
-        tags: ADMIN,
-        summary: "Hide a comment from learners, or show it again",
-        security: STAFF,
-        params: idParams,
-        body: z.object({ hidden: z.boolean() }),
-        response: { 200: S.okResponse, ...refusals },
-      },
-    },
-    async (request, reply) => {
-      const actor = await staff(request, reply, "community:moderate");
-      if (actor === null) return;
-      const done = await socialRefusals(reply, async () => {
-        await practice.hideComment(actor.orgId, request.params.id, request.body.hidden, actor.kind === "user" ? actor.name : actor.id);
-        return true;
-      });
-      if (done === null) return;
-      await service.recordAudit(actor, request.body.hidden ? "practice.comment_hidden" : "practice.comment_shown", request.params.id);
-      return reply.send({ ok: true });
     },
   );
 }

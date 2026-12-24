@@ -366,7 +366,6 @@ describe("coins", () => {
         "parikshaa.learner_id": asha.id,
       }),
     ).rejects.toThrow();
-    expect((await store.coinLeaders(A))[0]).toMatchObject({ name: "asha", coins: 16 });
   });
 });
 

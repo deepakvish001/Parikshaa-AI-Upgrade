@@ -208,10 +208,10 @@ test("a practice site: problems, the workspace, a contest, progress and the cons
   const learn = await (await request.get("/api/practice-admin/learn-config", { headers: staff })).json();
   const opened = await request.put("/api/practice-admin/learn-config", { headers: staff, data: { config: { ...learn.config, features: { ...learn.config.features, discussion: true } }, version: learn.version } });
   expect(opened.status(), await opened.text()).toBe(200);
-  await comment(asha, published["twoSum"]!.slug, "Is it fine to sort the array first? That changes the indices.");
-  await request.post("/api/practice-admin/comments", {
+  const asked = (await (await comment(asha, published["twoSum"]!.slug, "Is it fine to sort the array first? That changes the indices.")).json()) as { id: string };
+  await request.post(`/api/practice-admin/discussion/posts/${asked.id}/reply`, {
     headers: staff,
-    data: { problemSlug: published["twoSum"]!.slug, body: "Sorting loses the original indices — keep them alongside, or think about what a lookup table could do in one pass." },
+    data: { body: "Sorting loses the original indices — keep them alongside, or think about what a lookup table could do in one pass." },
   });
 
   await page.addInitScript(([key, token]) => localStorage.setItem(key!, token!), [`parikshaa.practice.${SITE}.session`, asha]);
@@ -361,8 +361,6 @@ test("a practice site: problems, the workspace, a contest, progress and the cons
   await prep("/companies", "prep-10-companies");
   await prep(`/companies/${infosys.slug}`, "prep-11-company", true);
   await prep("/experiences", "prep-12-experiences", true);
-  await prep("/store", "prep-13-store");
-  await prep("/coins", "prep-14-coins");
   await prep("/plus", "prep-15-plus");
   await prep("/rating", "prep-16-rating");
   await page.setViewportSize({ width: 390, height: 844 });

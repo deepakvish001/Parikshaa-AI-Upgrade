@@ -440,6 +440,17 @@ describe("who a learner is (ROADMAP §15)", () => {
     expect(google).toHaveAttribute("href", "/api/practice/nit-practice/auth/google");
   });
 
+  it("offers a forgotten password on signing in: Learn's page while the server sends mail, else the help address", async () => {
+    routes["GET /practice/nit-practice/sign-in-options"] = () => ({ body: { google: false, requireVerified: false, passwordReset: true, helpEmail: "help@nit.test" } });
+    const first = open("/practice/nit-practice/signin");
+    expect(await screen.findByRole("link", { name: "Forgot password?" })).toHaveAttribute("href", "/practice/nit-practice/forgot-password");
+    first.unmount();
+    routes["GET /practice/nit-practice/sign-in-options"] = () => ({ body: { google: false, requireVerified: false, passwordReset: false, helpEmail: "help@nit.test" } });
+    open("/practice/nit-practice/signin");
+    expect(await screen.findByRole("link", { name: "help@nit.test" })).toHaveAttribute("href", "mailto:help@nit.test");
+    expect(screen.queryByRole("link", { name: "Forgot password?" })).not.toBeInTheDocument();
+  });
+
   it("keeps the session Google sent back, and forgets it from the address", async () => {
     open("/practice/nit-practice#session=pl_good");
     expect(window.location.hash).toBe("");

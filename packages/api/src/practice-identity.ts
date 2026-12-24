@@ -28,6 +28,8 @@ export interface SignInSettingsView {
   readonly google: { readonly enabled: boolean; readonly clientId: string | null; readonly secretSet: boolean };
   /** Register this with Google as an authorised redirect URI; null until the site has an address. */
   readonly redirectUri: string | null;
+  /** This server sends mail. Without it no confirmation link goes out, and learners cannot reset a password (learner-reset.ts). */
+  readonly mail: boolean;
 }
 
 export class PracticeIdentity {
@@ -142,6 +144,7 @@ export class PracticeIdentity {
       requireVerified: s.requireVerified,
       google: { enabled: s.googleEnabled, clientId: s.googleClientId, secretSet: s.googleClientSecret !== null },
       redirectUri: site === null ? null : this.redirectUri(site.slug),
+      mail: this.#mailer !== null,
     };
   }
 
@@ -230,7 +233,7 @@ export class PracticeIdentity {
       // No password: this account signs in with Google. "!" is no argon2 hash, so no password matches it.
       learner = await this.#store.createLearner({ orgId: site.orgId, email: claims.email, name, passwordHash: "!", verified: true });
     } else {
-      await this.#store.markVerified(site.orgId, existing.id, existing.email);
+      await this.#store.claimAddress(site.orgId, existing.id, existing.email);
       const { passwordHash: _, ...rest } = existing;
       learner = { ...rest, emailVerified: true };
     }

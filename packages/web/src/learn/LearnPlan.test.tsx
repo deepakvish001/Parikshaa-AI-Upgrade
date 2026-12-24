@@ -274,6 +274,30 @@ describe("onboarding", () => {
 });
 
 describe("My plan", () => {
+  it("is asked for in the reading language, here and on home, and stays on show while the other one comes", async () => {
+    const asked: string[] = [];
+    let let_go = () => undefined as void;
+    const english = api.routes["GET /practice/demo/plan"]!;
+    api.routes["GET /practice/demo/plan"] = async (url) => {
+      const want = url.searchParams.get("textLang")!;
+      asked.push(want);
+      const answer = await english(url);
+      if (want === "en") return answer;
+      await new Promise<void>((done) => (let_go = done));
+      const { plan } = answer.body as { plan: { track: { slug: string } } };
+      return { body: { plan: { ...plan, track: { slug: plan.track.slug, title: "Placement ke liye DSA" } } } };
+    };
+    at("/plan");
+    renderLearn();
+    await screen.findByRole("heading", { level: 1, name: /DSA for placements/ });
+    act(() => chooseTextLang("hi-Latn"));
+    await waitFor(() => expect(asked).toEqual(["en", "hi-Latn"]));
+    expect(screen.getByRole("heading", { level: 1, name: /DSA for placements/ })).toBeInTheDocument();
+    act(() => let_go());
+    expect(await screen.findByRole("heading", { level: 1, name: /Placement ke liye DSA/ })).toBeInTheDocument();
+    act(() => chooseTextLang("en"));
+  });
+
   it("shows the running plan: its finish, sprints, the next seven days and what decides it", async () => {
     at("/plan");
     const { container } = renderLearn();

@@ -1774,7 +1774,7 @@ export function RemindersOffPage({ client, nav, token }: Context & { readonly to
       {token === undefined || off.isError ? (
         <p className="error" role="alert">{p("reminder.badLink")}</p>
       ) : off.isSuccess ? (
-        <p role="status">{p("reminder.stopped")}</p>
+        <p role="status">{p(off.data.what === "notices" ? "reminder.stoppedNews" : "reminder.stopped")}</p>
       ) : (
         <p className="notice">{p("common.loading")}</p>
       )}
@@ -1928,57 +1928,6 @@ export function PotdPage({ client, nav, learner, site }: Context) {
           </section>
         </>
       )}
-    </div>
-  );
-}
-
-export function CoinsPage({ client, nav, learner, site }: Signed) {
-  const p = usePrepText();
-  const when = useWhen();
-  const coins = useQuery({ queryKey: key(site, "coins", learner.id), queryFn: () => client.coins() });
-  const ruleName = (rule: string) => (["checkin", "solve", "solve_after_solution", "mcq", "potd", "lesson", "module", "track", "streak", "milestone", "experience", "contest_rank", "store", "store_refund", "grant"].includes(rule) ? p(`coins.rule.${rule}` as PrepKey) : rule);
-  return (
-    <div className="prep-page">
-      <header className="prep-head">
-        <div>
-          <h1>{p("coins.title")}</h1>
-        </div>
-        <span className="coin-balance">
-          <Coins aria-hidden="true" /> {coins.data?.balance.toLocaleString("en-IN") ?? "—"}
-        </span>
-        <Link nav={nav} to="/store" className="button secondary">
-          {p("coins.store")}
-        </Link>
-      </header>
-      <section className="card">
-        <h2>{p("coins.how")}</h2>
-        <p>{p("coins.rules", { cap: coins.data?.dailyCap ?? 300 })}</p>
-      </section>
-      <div className="plan-layout">
-        <section className="card">
-          <h2>{p("coins.history")}</h2>
-          {coins.isPending ? (
-            <Loading />
-          ) : coins.isError ? (
-            <Failed error={coins.error} />
-          ) : coins.data.history.length === 0 ? (
-            <p className="notice">{p("coins.none")}</p>
-          ) : (
-            <ul className="coin-history">
-              {coins.data.history.map((h, i) => (
-                <li key={`${h.at}-${i}`}>
-                  <span>{ruleName(h.rule)}</span>
-                  <span className="notice">{when(h.at)}</span>
-                  <strong className={h.amount > 0 ? "plus" : "minus"}>
-                    {h.amount > 0 ? "+" : ""}
-                    {h.amount}
-                  </strong>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
     </div>
   );
 }

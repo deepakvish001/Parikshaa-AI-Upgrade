@@ -7,7 +7,7 @@ import { ownAddress, turnOnTwoStep } from "./support.js";
 /**
  * The Prep blueprint's flows a learner walks most (§9), in a real browser on
  * a real Postgres: F1 sign up and make a first plan, F3 run and submit code,
- * F12 buy Plus, F13 spend coins in the store. Each test has an organisation
+ * F12 buy Plus, F13 spend coins. Each test has an organisation
  * and a practice site of its own, so one turning Plus on locks nothing in
  * another running beside it.
  */
@@ -169,8 +169,21 @@ test("F12: a learner buys Plus through Checkout, holds it, and opens the tax inv
   await expect(page.getByRole("button", { name: /Print or save as PDF/ })).toBeVisible();
 });
 
-test("F13: a learner spends coins on an item from the store, giving an address for a posted one", async ({ page, request }) => {
+test("F13: a learner spends coins from the store's old address, says where to post it, and takes one back", async ({ page, request }) => {
   const site = await openSite(request);
+  // What coins buy is a part of Achievements' rewards: staff open both.
+  const { config, version } = (await (await request.get("/api/practice-admin/learn-config", { headers: site.staff })).json()) as { config: { screens: { id: string }[]; features: object }; version: number };
+  const opened = await request.put("/api/practice-admin/learn-config", {
+    headers: site.staff,
+    data: { version, config: { ...config, screens: config.screens.map((s) => (s.id === "achievements" ? { ...s, state: "on" } : s)), features: { ...config.features, rewards: true } } },
+  });
+  expect(opened.status(), await opened.text()).toBe(200);
+  const { email } = await learnerOn(page, request, site, "Meera");
+
+  // Nothing for sale yet; then an item, which a new account waits fourteen days for.
+  await page.goto(`/practice/${site.slug}/store`);
+  await expect(page).toHaveURL(/\/achievements\/rewards\/coins$/);
+  await expect(page.getByText("Nothing to buy yet")).toBeVisible();
   await post(request, site, "practice-admin/store/items", {
     title: "Sticker pack",
     description: "Six laptop stickers.",
@@ -181,20 +194,27 @@ test("F13: a learner spends coins on an item from the store, giving an address f
     perLearner: 1,
     active: true,
   });
-  const { email } = await learnerOn(page, request, site, "Meera");
-
-  // A new account waits fourteen days; then it may spend.
-  await page.goto(`/practice/${site.slug}/store`);
-  await expect(page.getByText(/The store opens to new accounts after 14 days/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/You can buy from/)).toBeVisible();
   await ripenLearner(site.org, email, 500);
   await page.reload();
 
-  const item = page.getByRole("article", { name: "Sticker pack" });
-  await item.getByRole("button", { name: "Buy · 300" }).click();
-  await item.getByLabel("Postal address").fill("12 Residency Road, Bengaluru 560025");
-  await item.getByRole("button", { name: "Spend 300 coins" }).click();
-  await expect(page.getByText("Done. 200 coins left.")).toBeVisible();
-  const orders = page.getByRole("heading", { name: "Your orders" }).locator("..");
-  await expect(orders).toContainText("Sticker pack");
-  await expect(orders).toContainText("Placed");
+  const item = page.getByRole("listitem", { name: "Sticker pack" });
+  await item.getByRole("button", { name: "Buy" }).click();
+  const dialog = page.getByRole("dialog", { name: "Where should we send it?" });
+  for (const [label, value] of [["Name on the parcel", "Meera Nair"], ["House, street, area", "12 Residency Road"], ["City", "Bengaluru"], ["State", "Karnataka"], ["PIN code", "560025"]] as const) await dialog.getByLabel(label).fill(value);
+  await dialog.getByRole("checkbox").check();
+  await dialog.getByRole("button", { name: "Buy for 300 coins" }).click();
+  await expect(page.getByText("Ordered. You can follow it here. 200 coins left.")).toBeVisible();
+  const orders = page.getByRole("region", { name: "My orders" });
+  await expect(orders).toContainText("Getting it ready");
+  await expect(item).toContainText("You have this");
+  await page.getByRole("button", { name: "Coin history" }).click();
+  await expect(page.getByText("Bought with coins")).toBeVisible();
+  await orders.getByRole("button", { name: "Take back Sticker pack" }).click();
+  await page.getByRole("dialog", { name: "Take this order back?" }).getByRole("button", { name: "Take back" }).click();
+  await expect(page.getByText("Order taken back. 300 coins returned.")).toBeVisible();
+  await expect(orders).toContainText("Not sent, coins returned");
+  await expect(item.getByRole("button", { name: "Buy" })).toBeVisible();
+  await expect(page.getByText("500 coins", { exact: true })).toBeVisible();
 });

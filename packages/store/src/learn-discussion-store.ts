@@ -1,5 +1,6 @@
 import type { ModeratedPost, ModerationSummary, ModerationView, Mute, OrgId, PostSort, PostTarget, ReportReason } from "@parikshaa/core";
 import { CODE_PROBLEM_SQL, learnScoped } from "./learn-catalog-store.js";
+import { leaveThread, tellDecision, tellThread, threadsWithNews } from "./learn-notice-store.js";
 import type { SqlExecutor } from "./sql.js";
 
 /**
@@ -174,7 +175,7 @@ export class LearnDiscussionStore {
     target: Pick<TalkTarget, "kind" | "id">,
     me: string,
     options: { readonly sort: PostSort; readonly after: StoredPost["cursor"] | null; readonly limit: number; readonly preview: number },
-  ): Promise<{ readonly total: number; readonly threads: readonly StoredPost[]; readonly more: boolean; readonly replies: readonly StoredPost[]; readonly replyCounts: ReadonlyMap<string, number>; readonly authors: ReadonlyMap<string, readonly string[]> }> {
+  ): Promise<{ readonly total: number; readonly threads: readonly StoredPost[]; readonly more: boolean; readonly replies: readonly StoredPost[]; readonly replyCounts: ReadonlyMap<string, number>; readonly authors: ReadonlyMap<string, readonly string[]>; readonly news: ReadonlySet<string> }> {
     const column = target.kind === "problem" ? "problem_id" : "lesson_id";
     const { after } = options;
     return this.#staff(orgId, async (tx) => {
@@ -207,6 +208,7 @@ export class LearnDiscussionStore {
         replies: replies.map(toPost),
         replyCounts: new Map(replies.map((r) => [r.parent_id!, r.of_n])),
         authors: await this.#authors(tx, orgId, ids),
+        news: await threadsWithNews(tx, orgId, me, ids),
       };
     });
   }
@@ -230,7 +232,7 @@ export class LearnDiscussionStore {
   }
 
   /** The whole thread a post is in, as one learner reads it; null when there is none they may see. */
-  thread(orgId: OrgId, id: string, me: string): Promise<{ readonly thread: StoredPost; readonly replies: readonly StoredPost[]; readonly authors: readonly string[] } | null> {
+  thread(orgId: OrgId, id: string, me: string): Promise<{ readonly thread: StoredPost; readonly replies: readonly StoredPost[]; readonly authors: readonly string[]; readonly news: boolean } | null> {
     return this.#staff(orgId, async (tx) => {
       const [root] = await tx.query<PostRow>(
         `SELECT ${COLUMNS("$3")} FROM practice_comments c
@@ -239,7 +241,7 @@ export class LearnDiscussionStore {
       );
       if (root === undefined) return null;
       const replies = await tx.query<PostRow>(`SELECT ${COLUMNS("$3")} FROM practice_comments c WHERE c.org_id = $1 AND c.parent_id = $2 AND ${SEEN("c", "$3")} ORDER BY c.created_at, c.id`, [orgId, root.id, me]);
-      return { thread: toPost(root), replies: replies.map(toPost), authors: (await this.#authors(tx, orgId, [root.id])).get(root.id) ?? [] };
+      return { thread: toPost(root), replies: replies.map(toPost), authors: (await this.#authors(tx, orgId, [root.id])).get(root.id) ?? [], news: (await threadsWithNews(tx, orgId, me, [root.id])).size > 0 };
     });
   }
 
@@ -329,7 +331,10 @@ export class LearnDiscussionStore {
          VALUES ($1, $2, $3, $4, $5, 'Learner', $6, $7, $8, $9, $10)`,
         [orgId, post.id, post.target.id, post.parentId, learnerId, post.body, post.spoiler, post.asProfile, post.clientKey, now.toISOString()],
       );
-      if (post.parentId !== null) await recountReplies(tx, orgId, [post.parentId]);
+      if (post.parentId !== null) {
+        await recountReplies(tx, orgId, [post.parentId]);
+        await tellThread(tx, orgId, { id: post.id, threadId: post.parentId, authorId: learnerId }, now);
+      }
       return { kind: "posted", id: post.id };
     });
   }
@@ -359,6 +364,7 @@ export class LearnDiscussionStore {
         [orgId, id],
       );
       if (row.parent_id !== null) await recountReplies(tx, orgId, [row.parent_id]);
+      await leaveThread(tx, orgId, learnerId, row.parent_id ?? id);
       return true;
     });
   }
@@ -512,7 +518,7 @@ export class LearnDiscussionStore {
    * with a reason its author reads; `show` lifts a hide. The text of one its author deleted meanwhile goes with either
    * of the first two. False: no such post.
    */
-  decide(orgId: OrgId, id: string, by: string, decision: { readonly kind: "keep" | "show" } | { readonly kind: "hide"; readonly reason: string } | { readonly kind: "spoiler"; readonly on: boolean }): Promise<boolean> {
+  decide(orgId: OrgId, id: string, by: string, decision: { readonly kind: "keep" | "show" } | { readonly kind: "hide"; readonly reason: string } | { readonly kind: "spoiler"; readonly on: boolean }, at: Date = new Date()): Promise<boolean> {
     return this.#staff(orgId, async (tx) => {
       const row = await lockPost(tx, orgId, id);
       if (row === null) return false;
@@ -528,19 +534,22 @@ export class LearnDiscussionStore {
         await tx.query(`UPDATE practice_comments SET hidden_at = now(), hidden_by = $3, hidden_reason = $4, held_at = NULL, ${wipe} WHERE org_id = $1 AND id = $2`, [orgId, id, by, decision.reason]);
       }
       if (row.parent_id !== null) await recountReplies(tx, orgId, [row.parent_id]);
+      // Told when it changes what others see of the post: one kept that never left the page is nothing to its author.
+      const [now] = decision.kind === "spoiler" || row.deleted_at !== null ? [] : await tx.query<{ up: boolean }>(`SELECT ${UP("c")} AS up FROM practice_comments c WHERE c.org_id = $1 AND c.id = $2`, [orgId, id]);
+      if (now !== undefined && (decision.kind === "hide" ? row.hidden_at === null : now.up && stateOf(row) !== "up")) await tellDecision(tx, orgId, row.learner_id, "comment", id, now.up ? "shown" : "hidden", at);
       return true;
     });
   }
 
   /** A reply by the site's team, in the thread a post is in. Null: no such thread, or it is not open. */
-  addAsStaff(orgId: OrgId, post: { readonly id: string; readonly to: string; readonly staffUserId: string; readonly name: string; readonly body: string; readonly spoiler: boolean }): Promise<string | null> {
+  addAsStaff(orgId: OrgId, post: { readonly id: string; readonly to: string; readonly staffUserId: string; readonly name: string; readonly body: string; readonly spoiler: boolean }, at: Date = new Date()): Promise<string | null> {
     return this.#staff(orgId, async (tx) => {
       const [t] = await tx.query<{ id: string; problem_id: string | null; lesson_id: string | null; open: boolean }>(
         `SELECT c.id, c.problem_id, c.lesson_id, ${UP("c")} AS open FROM practice_comments c WHERE c.org_id = $1 AND c.id = (SELECT coalesce(parent_id, id) FROM practice_comments WHERE org_id = $1 AND id = $2) FOR UPDATE`,
         [orgId, post.to],
       );
       if (t === undefined || !t.open) return null;
-      await tx.query(`INSERT INTO practice_comments (org_id, id, problem_id, lesson_id, parent_id, staff_user_id, author_name, body, spoiler) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`, [
+      await tx.query(`INSERT INTO practice_comments (org_id, id, problem_id, lesson_id, parent_id, staff_user_id, author_name, body, spoiler, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`, [
         orgId,
         post.id,
         t.problem_id,
@@ -550,8 +559,10 @@ export class LearnDiscussionStore {
         post.name,
         post.body,
         post.spoiler,
+        at.toISOString(),
       ]);
       await recountReplies(tx, orgId, [t.id]);
+      await tellThread(tx, orgId, { id: post.id, threadId: t.id, authorId: null }, at);
       return post.id;
     });
   }

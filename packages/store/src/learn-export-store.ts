@@ -44,7 +44,7 @@ export const EXPORT_TABLES: readonly ExportTable[] = [
   { key: "revisionCards", table: "prep_cards", columns: `p.slug AS problem, t.due_on, t.interval_days, t.reps, t.last_grade, t.reviewed_at`, join: PROBLEM, order: "t.due_on DESC" },
   { key: "coins", table: "prep_coins", columns: `t.rule, t.amount, t.created_at`, order: "t.created_at DESC" },
   { key: "plans", table: "prep_plans", columns: `t.id, t.level, t.deadline, t.daily_minutes, t.off_days, t.goal, t.role, t.status, t.created_at`, order: "t.created_at DESC" },
-  { key: "planTasks", table: "prep_tasks", columns: `t.plan_id, t.day, t.kind, t.title, t.est_minutes, t.done_at`, order: "t.day DESC, t.position" },
+  { key: "planTasks", table: "prep_tasks", columns: `t.plan_id, t.day, t.kind, t.title, t.asked_by, t.est_minutes, t.done_at`, order: "t.day DESC, t.position" },
   { key: "sprintQuizzes", table: "prep_sprint_quizzes", columns: `t.plan_id, t.sprint, t.score, t.total, t.taken_at`, order: "t.taken_at DESC" },
   { key: "focus", table: "prep_focus", columns: `t.started_at, t.ended_at, t.seconds`, order: "t.started_at DESC" },
   { key: "daysOff", table: "prep_freezes", columns: `t.day`, order: "t.day DESC" },

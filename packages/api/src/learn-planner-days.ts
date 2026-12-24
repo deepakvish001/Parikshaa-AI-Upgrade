@@ -145,6 +145,52 @@ export function interleave<T extends { readonly minutes: number }>(subjects: rea
   return out;
 }
 
+/** Where a plan's last part begins: with this share of its minutes behind. */
+const LAST_PART = 0.7;
+
+/** `extras` among the last part of `items`, spread evenly over it, both in their own order. */
+export function intoLastPart<T extends { readonly minutes: number }>(items: readonly T[], extras: readonly T[]): readonly T[] {
+  const total = items.reduce((n, i) => n + i.minutes, 0);
+  let from = 0;
+  for (let spent = 0; from < items.length && spent < total * LAST_PART; from++) spent += items[from]!.minutes;
+  const last = items.slice(from);
+  const out = items.slice(0, from);
+  let put = 0;
+  for (let i = 0; i <= last.length; i++) {
+    while (put < extras.length && Math.floor(((put + 1) * last.length) / (extras.length + 1)) <= i) out.push(extras[put++]!);
+    if (i < last.length) out.push(last[i]!);
+  }
+  return out;
+}
+
+/** The first of `extras`, as many as leave the work ending by `deadline`, put into its last part. None when it ends late without them. */
+export function addWhatFits<T extends { readonly minutes: number }>(items: readonly T[], extras: readonly T[], endsOn: (items: readonly T[]) => string | null, deadline: string): readonly T[] {
+  const inTime = (list: readonly T[]) => (endsOn(list) ?? "") <= deadline;
+  if (extras.length === 0 || items.length === 0 || !inTime(items)) return items;
+  // More work never ends sooner: the search halves.
+  let best = items;
+  let low = 0;
+  let high = extras.length;
+  while (low < high) {
+    const n = Math.ceil((low + high) / 2);
+    const with_ = intoLastPart(items, extras.slice(0, n));
+    if (inTime(with_)) [low, best] = [n, with_];
+    else high = n - 1;
+  }
+  return best;
+}
+
+/** The first of `extras`, as many as take at most half of the last part: for a plan cut at its finish date, where they take other work's place. */
+export function halfOfLastPart<T extends { readonly minutes: number }>(items: readonly T[], extras: readonly T[]): readonly T[] {
+  let room = (items.reduce((n, i) => n + i.minutes, 0) * (1 - LAST_PART)) / 2;
+  const out: T[] = [];
+  for (const e of extras) {
+    if ((room -= e.minutes) < 0) break;
+    out.push(e);
+  }
+  return out;
+}
+
 /** The longest day the planner offers. */
 const MOST_MINUTES = 720;
 

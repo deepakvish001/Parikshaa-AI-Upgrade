@@ -64,6 +64,10 @@ export class SocialApi {
   remove(id: string): Promise<void> {
     return this.client.request(at(id), send("DELETE"));
   }
+  /** Read up to one of its posts: a reply that came after it stays new. */
+  seen(thread: string, upTo: string): Promise<unknown> {
+    return this.client.request(`${at(thread)}/seen`, send("POST", { upTo }));
+  }
   like(id: string, on: boolean): Promise<{ readonly likes: number; readonly liked: boolean }> {
     return this.client.request(`${at(id)}/like`, send("PUT", { on }));
   }

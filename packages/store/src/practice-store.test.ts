@@ -2,8 +2,9 @@ import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { languagesOf, orgId, questionId, type Question } from "@parikshaa/core";
 import { storedFloor } from "./inline-tests.js";
+import { learnScoped } from "./learn-catalog-store.js";
 import { migrate } from "./migrate.js";
-import { EmailTaken, practiceLearner, practiceStaff, PracticeStore, SlugTaken, type ProblemDraft, type ProblemTextOverlay } from "./practice-store.js";
+import { EmailTaken, practiceLearner, practiceStaff, PracticeStore, SlugTaken, type PracticeScope, type ProblemDraft, type ProblemTextOverlay } from "./practice-store.js";
 import { pgliteExecutor, type SqlExecutor, type TransactionSettings } from "./sql.js";
 import { jsonTextBytes } from "./testing/json-text.js";
 
@@ -97,8 +98,6 @@ describe("learners", () => {
     expect(rows[0]!.name).toBe("Deleted account");
     expect(rows[0]!.email).not.toContain("asha");
     expect(await store.problemStats(A)).toEqual([{ problemId: problem.id, submissions: 1, accepted: 1, solvedBy: 1 }]);
-    // The leaderboard leaves them out.
-    expect(await store.leaderboard(A)).toEqual([]);
   });
 
   it("takes a deleted account's name and words off its comments, and off no one else's", async () => {
@@ -106,10 +105,10 @@ describe("learners", () => {
     const ravi = await learner(A, "ravi@example.com", "Ravi");
     const problem = await store.addProblem(A, draft("stable-sort"));
     for (const [who, authorName] of [[asha, "Asha"], [ravi, "Ravi"]] as const) {
-      await store.addComment(practiceLearner(A, who.id), { problemId: problem.id, authorName, body: `From ${authorName}` });
+      await comment(who.id, `c-${who.id}`, problem.id, authorName, `From ${authorName}`);
     }
     await store.eraseLearner(A, asha.id);
-    const seen = async (who: Parameters<typeof store.comments>[0]) => (await store.comments(who, problem.id)).map((c) => [c.authorName, c.body]).sort();
+    const seen = async (who: PracticeScope) => (await comments(who, problem.id)).map((c) => [c.name, c.body]).sort();
     // Lane B's part does it (learn-social-store.ts): the row stays for the replies under it, and no learner sees it.
     expect(await seen(practiceLearner(A, null))).toEqual([["Ravi", "From Ravi"]]);
     expect(await seen(practiceStaff(A))).toEqual([["Learner", "Deleted"], ["Ravi", "From Ravi"]]);
@@ -345,7 +344,7 @@ describe("submissions", () => {
     await expect(forged).rejects.toThrow(/row-level security/);
   });
 
-  it("add up to a leaderboard and per-problem counts, by names only", async () => {
+  it("add up to per-problem counts, each learner once", async () => {
     const [asha, ravi] = [await learner(), await learner(A, "ravi@example.com", "Ravi")];
     const p1 = await store.addProblem(A, draft("stable-sort"));
     const p2 = await store.addProblem(A, draft("two-sum"));
@@ -354,16 +353,11 @@ describe("submissions", () => {
     await store.addSubmission(practiceLearner(A, ravi.id), sub(p1.id, "passed"));
     await store.addSubmission(practiceLearner(A, ravi.id), sub(p2.id, "passed"));
 
-    expect((await store.leaderboard(A)).map((r) => [r.name, r.solved])).toEqual([
-      ["Ravi", 2],
-      ["Asha", 1],
-    ]);
     const stats = Object.fromEntries((await store.problemStats(A)).map((s) => [s.problemId, s]));
     expect(stats[p1.id]).toMatchObject({ submissions: 3, accepted: 2, solvedBy: 2 });
     // One problem's alone says the same as the site's list.
     expect(await store.problemStatsOf(A, p1.slug)).toEqual(stats[p1.id]);
     expect([await store.problemStatsOf(A, "no-such-problem"), await store.problemStatsOf(B, p1.slug)]).toEqual([null, null]);
-    expect(await store.leaderboard(B)).toEqual([]);
   });
 });
 
@@ -390,22 +384,23 @@ describe("discussion", () => {
   it("shows learners what is not hidden, and lets them write only as themselves", async () => {
     const asha = await learner();
     const p1 = await store.addProblem(A, draft("stable-sort"));
-    const mine = await store.addComment(practiceLearner(A, asha.id), { problemId: p1.id, authorName: "Asha", body: "Why is quicksort not stable?" });
-    await store.addComment(practiceStaff(A), { problemId: p1.id, authorName: "Ravi Kumar", body: "Think about equal keys.", staffUserId: await staffUser() });
-    await store.setCommentHidden(A, mine.id, true);
+    await comment(asha.id, "c-1", p1.id, "Asha", "Why is quicksort not stable?");
+    await comment(asha.id, "c-2", p1.id, "Asha", "Think about equal keys.");
+    await learnScoped(sql, practiceStaff(A), (tx) => tx.query(`UPDATE practice_comments SET hidden_at = now() WHERE id = 'c-1'`));
 
-    expect((await store.comments(practiceLearner(A, null), p1.id)).map((c) => [c.authorName, c.fromStaff])).toEqual([["Ravi Kumar", true]]);
-    expect((await store.comments(practiceStaff(A), p1.id)).map((c) => c.hidden)).toEqual([true, false]);
-    await expect(store.addComment(practiceLearner(A, null), { problemId: p1.id, authorName: "Nobody", body: "hi" })).rejects.toThrow();
+    expect((await comments(practiceLearner(A, null), p1.id)).map((c) => c.body)).toEqual(["Think about equal keys."]);
+    expect((await comments(practiceStaff(A), p1.id)).map((c) => c.hidden)).toEqual([true, false]);
+    const ravi = await learner(A, "ravi@example.com", "Ravi");
+    await expect(comment(ravi.id, "c-3", p1.id, "Nobody", "hi", practiceLearner(A, null))).rejects.toThrow(/row-level security/);
+    await expect(comment(ravi.id, "c-4", p1.id, "Ravi", "hi", practiceLearner(A, asha.id))).rejects.toThrow(/row-level security/);
   });
 });
 
-async function staffUser(): Promise<string> {
-  await db.exec(`RESET ROLE`);
-  await sql.query(`INSERT INTO staff_users (id, org_id, email, name, role, password_hash) VALUES ('s1', $1, 'ravi@a.test', 'Ravi Kumar', 'owner', 'x')`, [A]);
-  await db.exec(`SET ROLE parikshaa_app`);
-  return "s1";
-}
+/** The table under the discussion (learn-social-store.ts is its code), as its policies let a scope write and read it. */
+const comment = (learnerId: string, id: string, problemId: string, name: string, body: string, scope: PracticeScope = practiceLearner(A, learnerId)) =>
+  learnScoped(sql, scope, (tx) => tx.query(`INSERT INTO practice_comments (org_id, id, problem_id, learner_id, author_name, body) VALUES ($1, $2, $3, $4, $5, $6)`, [A, id, problemId, learnerId, name, body]));
+const comments = (scope: PracticeScope, problemId: string) =>
+  learnScoped(sql, scope, (tx) => tx.query<{ name: string; body: string; hidden: boolean }>(`SELECT author_name AS name, body, hidden_at IS NOT NULL AS hidden FROM practice_comments WHERE org_id = $1 AND problem_id = $2 ORDER BY created_at, id`, [A, problemId]));
 
 describe("a problem's inline tests, moved to storage", () => {
   const code = (tests: unknown[]): Question => ({ id: questionId("q"), kind: "code", stem: "Add.", maxScore: 10, rubric: [], language: "python", tests: tests as never });

@@ -1,4 +1,4 @@
-import type { PlanDraft, PlanEstimate, PlannerDashboard, PlannerSetup, PlanStep, ReviewSubject, SavedDraft, SprintDetail, TaskBarView } from "@parikshaa/core/browser";
+import type { CandidateQuestion, CompanyItem, PlanDraft, PlanEstimate, PlannerDashboard, PlannerSetup, PlanPicks, PlanPreview, PlanStep, PlanUnderstanding, ReviewSubject, SavedDraft, SprintDetail, TaskBarView } from "@parikshaa/core/browser";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { PracticeClient } from "../practice/client.ts";
 import { useLearnQuery } from "./data.tsx";
@@ -17,6 +17,24 @@ export interface PlanChangeView {
   readonly was: string;
   readonly finishOn: string;
   readonly moved: number;
+  /** Problems of the learner's target companies it takes in. */
+  readonly added: number;
+}
+export interface SprintQuizView {
+  readonly sprint: number;
+  readonly open: boolean;
+  readonly passPercent: number;
+  readonly count: number;
+  readonly questions: readonly { readonly slug: string; readonly title: string; readonly question: CandidateQuestion; readonly textLanguage: TextLang }[];
+  readonly sittings: readonly { readonly score: number; readonly total: number; readonly passed: boolean; readonly takenAt: string }[];
+}
+export interface SprintQuizResult {
+  readonly score: number;
+  readonly total: number;
+  readonly passed: boolean;
+  readonly revise: number;
+  readonly reward: { readonly coins: number; readonly reasons: readonly string[] };
+  readonly results: readonly { readonly slug: string; readonly right: boolean; readonly answer: string; readonly explanation: string }[];
 }
 export interface PlannerState {
   readonly mode: "sprints" | "track" | null;
@@ -44,10 +62,16 @@ export class PlannerApi {
   draft = () => this.client.request<DraftState>("/planner/draft");
   saveDraft = (step: PlanStep, draft: PlanDraft) => this.#send<{ id: string; savedAt: string; best: string | null }>("PUT", "/draft", { step, draft });
   dropDraft = () => this.#send<{ ok: true }>("DELETE", "/draft");
-  review = (draft: PlanDraft, tree: boolean, lang: TextLang) => this.#send<{ subjects: readonly ReviewSubject[] | null; estimate: PlanEstimate }>("POST", `/review?textLang=${lang}`, { draft, tree });
+  review = (draft: PlanDraft, tree: boolean, lang: TextLang) => this.#send<{ subjects: readonly ReviewSubject[] | null; companies: readonly CompanyItem[] | null; estimate: PlanEstimate }>("POST", `/review?textLang=${lang}`, { draft, tree });
+  /** The plan page (planner-ask.tsx): who would read what is written, what it was understood as, and what the plan would be. */
+  askWho = () => this.client.request<{ ai: { credits: number } | null }>("/planner/ask");
+  ask = (text: string, picks: PlanPicks, ai: boolean) => this.#send<PlanUnderstanding>("POST", "/ask", { text, picks, ai });
+  askPreview = (draft: PlanDraft, companies: readonly string[], lang: TextLang) => this.#send<PlanPreview>("POST", `/ask/preview?textLang=${lang}`, { draft, companies });
   dashboard = (lang: TextLang) => this.client.request<PlannerState>(`/planner?textLang=${lang}`);
   create = (draft: string) => this.#send<{ plan: PlannerDashboard }>("POST", "", { draft });
   sprint = (n: number, lang: TextLang) => this.client.request<SprintDetail>(`/planner/sprints/${n}?textLang=${lang}`);
+  sprintQuiz = (n: number, lang: TextLang) => this.client.request<SprintQuizView>(`/planner/sprints/${n}/quiz?textLang=${lang}`);
+  takeSprintQuiz = (n: number, answers: Readonly<Record<string, string>>, lang: TextLang) => this.#send<SprintQuizResult>("POST", `/sprints/${n}/quiz?textLang=${lang}`, { answers });
   wrapSprint = (n: number) => this.#send<SprintDetail>("POST", `/sprints/${n}/wrap`);
   adjust = (input: AdjustInput, preview: boolean) => this.#send<PlanChangeView>("POST", "/adjust", { ...input, preview });
   takeBreak = (days: number, preview: boolean) => this.#send<PlanChangeView>("POST", "/break", { days, preview });
@@ -69,4 +93,5 @@ function usePlanRead<T>(parts: readonly unknown[], read: (api: PlannerApi, lang:
 }
 export const usePlanner = (): UseQueryResult<PlannerState> => usePlanRead(["plan"], (api, lang) => api.dashboard(lang));
 export const useSprint = (n: number | null): UseQueryResult<SprintDetail> => usePlanRead(["sprint", n], (api, lang) => api.sprint(n!, lang), n !== null);
+export const useSprintQuiz = (n: number): UseQueryResult<SprintQuizView> => usePlanRead(["quiz", n], (api, lang) => api.sprintQuiz(n, lang));
 export const useTaskBar = (kind: "problem" | "lesson", slug: string): UseQueryResult<TaskBarView | null> => usePlanRead(["task", kind, slug], (api, lang) => api.taskBar(kind, slug, lang));

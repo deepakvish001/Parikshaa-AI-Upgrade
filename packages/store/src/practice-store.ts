@@ -1,3 +1,4 @@
+import { readCourseOrder, readProblemListStamp, type CourseChapter, type CourseOrder } from "./course-order.js";
 import { normalizeProblemExtras, PROBLEM_EXTRAS_LIMITS, PROBLEM_LEVELS, TEXT_LANGUAGES, type OrgId, type ProblemExtras, type ProblemExtrasText, type ProblemLevel, type Question, type TextLanguage } from "@parikshaa/core";
 import { z } from "zod";
 import type { Difficulty } from "./question-bank.js";
@@ -314,32 +315,12 @@ export interface Submission {
 
 export type SubmissionDraft = Omit<Submission, "id" | "createdAt" | "learnerId">;
 
-export interface Comment {
-  readonly id: string;
-  readonly problemId: string;
-  readonly authorName: string;
-  /** The learner who wrote it; null for staff. */
-  readonly learnerId: string | null;
-  /** Written by the institution's staff, not a learner. */
-  readonly fromStaff: boolean;
-  readonly body: string;
-  readonly createdAt: string;
-  readonly hidden: boolean;
-}
-
 export interface ProblemStats {
   readonly problemId: string;
   readonly submissions: number;
   readonly accepted: number;
   /** Learners who have solved it. */
   readonly solvedBy: number;
-}
-
-export interface LeaderboardRow {
-  readonly learnerId: string;
-  readonly name: string;
-  readonly solved: number;
-  readonly lastSolvedAt: string;
 }
 
 export interface LearnerSummary extends Learner {
@@ -668,8 +649,22 @@ export class PracticeStore {
     return rows[0] === undefined ? null : toLearner(rows[0]);
   }
 
-  async createSession(learnerId: string, tokenHash: string, expiresAt: Date): Promise<void> {
-    await this.#sql.query(`INSERT INTO learner_sessions (token_hash, learner_id, expires_at) VALUES ($1, $2, $3)`, [tokenHash, learnerId, expiresAt]);
+  /**
+   * `passwordHash`: the one the sign-in was checked against. False, and no session, when it is no longer the account's:
+   * a password changed or reset while the sign-in was checked ends every session, so it must not leave this one behind
+   * (the share lock waits for that change, then reads what it left).
+   */
+  async createSession(learnerId: string, tokenHash: string, expiresAt: Date, passwordHash?: string): Promise<boolean> {
+    if (passwordHash === undefined) {
+      await this.#sql.query(`INSERT INTO learner_sessions (token_hash, learner_id, expires_at) VALUES ($1, $2, $3)`, [tokenHash, learnerId, expiresAt]);
+      return true;
+    }
+    const rows = await this.#sql.query<{ token_hash: string }>(
+      `WITH still AS (SELECT id FROM learners WHERE id = $2 AND password_hash = $4 AND erased_at IS NULL FOR SHARE)
+       INSERT INTO learner_sessions (token_hash, learner_id, expires_at) SELECT $1, id, $3 FROM still RETURNING token_hash`,
+      [tokenHash, learnerId, expiresAt, passwordHash],
+    );
+    return rows.length > 0;
   }
 
   async learnerForSession(tokenHash: string, now: Date): Promise<Learner | null> {
@@ -698,6 +693,25 @@ export class PracticeStore {
       [orgId, id, email],
     );
     return rows.length > 0;
+  }
+
+  /**
+   * Google says this person owns the address. An account whose address nobody had confirmed may have been opened by
+   * someone else, waiting for its owner: its password stops working, its sessions and its browsers' notices end, and
+   * the address is confirmed, all or nothing. An account already confirmed is left as it is. True: it was claimed now.
+   */
+  async claimAddress(orgId: OrgId, id: string, email: string): Promise<boolean> {
+    return this.#sql.transaction(async (tx) => {
+      const rows = await tx.query<{ id: string }>(
+        `UPDATE learners SET email_verified_at = now(), password_hash = '!'
+          WHERE org_id = $1 AND id = $2 AND lower(email) = lower($3) AND erased_at IS NULL AND email_verified_at IS NULL RETURNING id`,
+        [orgId, id, email],
+      );
+      if (rows.length === 0) return false;
+      await tx.query(`UPDATE learner_sessions SET revoked_at = now() WHERE learner_id = $1 AND revoked_at IS NULL`, [id]);
+      await tx.query(`DELETE FROM prep_push_subscriptions WHERE org_id = $1 AND learner_id = $2`, [orgId, id]);
+      return true;
+    }, { "parikshaa.org_id": orgId, "parikshaa.actor": "staff", "parikshaa.attempt_id": "", "parikshaa.learner_id": "" });
   }
 
   /** Queue a verification email. The outbox row names the learner only; the message is built when sent. */
@@ -967,6 +981,16 @@ export class PracticeStore {
   /** Where the problems the scope may read stand (problemTitles): it moves when any of their titles could have. */
   async problemTitleStamp(scope: PracticeScope): Promise<string> {
     return scoped(this.#sql, scope, (tx) => readTitleStamp(tx, "practice_problems", scope.orgId));
+  }
+
+  /** The published course's code problems, numbered in its order (course-order.ts), kept with the list while `problemListStamp` stays the same. */
+  async courseOrder(scope: PracticeScope, track: string, chapters: readonly CourseChapter[]): Promise<CourseOrder | null> {
+    return scoped(this.#sql, scope, (tx) => readCourseOrder(tx, scope.orgId, track, chapters));
+  }
+
+  /** Where all that the problem list keeps stands: the problems with their titles, and the course's order. */
+  async problemListStamp(scope: PracticeScope): Promise<string> {
+    return scoped(this.#sql, scope, (tx) => readProblemListStamp(tx, scope.orgId));
   }
 
   async addProblem(orgId: OrgId, draft: ProblemDraft): Promise<PracticeProblem> {
@@ -1343,23 +1367,6 @@ export class PracticeStore {
     );
   }
 
-  /** Learners by problems solved; ties go to whoever got there first. */
-  async leaderboard(orgId: OrgId, limit = 100): Promise<readonly LeaderboardRow[]> {
-    return scoped(this.#sql, practiceStaff(orgId), async (tx) =>
-      (
-        await tx.query<{ learner_id: string; name: string; solved: string; last_solved_at: string | Date }>(
-          `SELECT s.learner_id, l.name, count(DISTINCT s.problem_id) AS solved, max(s.created_at) AS last_solved_at
-             FROM practice_submissions s JOIN learners l ON l.id = s.learner_id
-            WHERE s.org_id = $1 AND s.status = 'passed' AND l.erased_at IS NULL
-            GROUP BY s.learner_id, l.name
-            ORDER BY solved DESC, last_solved_at ASC
-            LIMIT $2`,
-          [orgId, limit],
-        )
-      ).map((r) => ({ learnerId: r.learner_id, name: r.name, solved: Number(r.solved), lastSolvedAt: iso(r.last_solved_at) })),
-    );
-  }
-
   /** Every submission made during a contest, oldest first, with who made it. */
   async contestSubmissions(orgId: OrgId, contestId: string): Promise<readonly (Submission & { readonly name: string })[]> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) =>
@@ -1373,63 +1380,5 @@ export class PracticeStore {
         )
       ).map((r) => ({ ...toSubmission(r), name: r.name })),
     );
-  }
-
-  // --- discussion ------------------------------------------------------------------------
-
-  async comments(scope: PracticeScope, problemId: string | null): Promise<readonly Comment[]> {
-    return scoped(this.#sql, scope, async (tx) =>
-      (
-        await tx.query<{ id: string; problem_id: string; learner_id: string | null; author_name: string; staff_user_id: string | null; body: string; created_at: string | Date; hidden_at: string | Date | null }>(
-          `SELECT id, problem_id, learner_id, author_name, staff_user_id, body, created_at, hidden_at FROM practice_comments
-            WHERE org_id = $1 AND ($2::text IS NULL OR problem_id = $2)
-            ORDER BY created_at ${problemId === null ? "DESC" : "ASC"} LIMIT 500`,
-          [scope.orgId, problemId],
-        )
-      ).map((r) => ({
-        id: r.id,
-        problemId: r.problem_id,
-        authorName: r.author_name,
-        learnerId: r.learner_id,
-        fromStaff: r.staff_user_id !== null,
-        body: r.body,
-        createdAt: iso(r.created_at),
-        hidden: r.hidden_at !== null,
-      })),
-    );
-  }
-
-  async addComment(
-    scope: PracticeScope,
-    comment: { problemId: string; authorName: string; body: string; staffUserId?: string },
-  ): Promise<Comment> {
-    return scoped(this.#sql, scope, async (tx) => {
-      const learnerId = scope.actor === "learner" ? scope.learnerId : null;
-      const rows = await tx.query<{ id: string; created_at: string | Date }>(
-        `INSERT INTO practice_comments (org_id, id, problem_id, learner_id, staff_user_id, author_name, body)
-         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id, created_at`,
-        [scope.orgId, this.#newId(), comment.problemId, learnerId, comment.staffUserId ?? null, comment.authorName, comment.body],
-      );
-      return {
-        id: rows[0]!.id,
-        problemId: comment.problemId,
-        authorName: comment.authorName,
-        learnerId,
-        fromStaff: scope.actor === "staff",
-        body: comment.body,
-        createdAt: iso(rows[0]!.created_at),
-        hidden: false,
-      };
-    });
-  }
-
-  async setCommentHidden(orgId: OrgId, id: string, hidden: boolean): Promise<boolean> {
-    return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
-      const rows = await tx.query<{ id: string }>(
-        `UPDATE practice_comments SET hidden_at = CASE WHEN $3 THEN now() ELSE NULL END WHERE org_id = $1 AND id = $2 RETURNING id`,
-        [orgId, id, hidden],
-      );
-      return rows.length > 0;
-    });
   }
 }

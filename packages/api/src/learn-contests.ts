@@ -28,9 +28,9 @@ import {
   type StaffContestAfter,
 } from "@parikshaa/store";
 import { ContestError } from "./contest-errors.js";
-import { localizeProblem, NO_EMBEDS, servedMarkdown } from "./content-view.js";
+import { localizeProblem, NO_EMBEDS, servedMarkdown, type VisualAnswer } from "./content-view.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
-import { PENALTY_MINUTES, scoreboard, type ScoreboardRow } from "./practice.js";
+import { PENALTY_MINUTES, scoreboard, type ProblemRun, type ScoreboardRow } from "./practice.js";
 import { rateContest, START_RATING, titleOf } from "./prep-community.js";
 
 /**
@@ -75,6 +75,8 @@ export class LearnContests implements LaneService {
     this.#prep = new PrepStore(base.sql);
     // A learner's result names each problem's practice page once staff released it.
     if (base.contests?.contest !== undefined) base.contests.contest.released = (orgId, contestId) => this.store.releasedLetters(orgId, contestId);
+    // A problem's page shows the clock of a run it is part of.
+    base.practice.problemRun = this.#runWith;
   }
 
   /** Hourly: rate what is due on every site that has the rating on. */
@@ -316,8 +318,8 @@ export class LearnContests implements LaneService {
     };
   }
 
-  /** A released problem's editorial: open to all once the contest is over, but not in the middle of the learner's own run of it. */
-  async editorial(site: PracticeSite, learner: Learner | null, kind: ContestKind, slug: string, letter: string, textLang: TextLanguage | undefined) {
+  /** The id of a problem whose released editorial this reader may open now: once the contest is over, but not in the middle of the learner's own run of it. */
+  async #editorialOf(site: PracticeSite, learner: Learner | null, kind: ContestKind, slug: string, letter: string): Promise<string> {
     const { contest } = await this.#over(site, learner, kind, slug);
     const problem = (await this.#problems(site.orgId, contest)).find((p) => p.letter === letter);
     if (problem === undefined || problem.id === null || !problem.editorial) throw new ContestError(404, "not_found", "No editorial is out for this problem yet");
@@ -327,10 +329,36 @@ export class LearnContests implements LaneService {
       const open = await this.store.runs(site.orgId, learner.id, { kind, contestId: contest.id }, new Date(this.base.now()));
       if (open.some((r) => this.#underWay(r))) throw new ContestError(409, "run_open", "Editorials open again when your run ends");
     }
-    const [row] = await this.#practice.problemsByIds(practiceStaff(site.orgId), [problem.id], { withTranslations: true });
+    return problem.id;
+  }
+
+  /**
+   * A released problem's editorial, to everyone. With `embeds`, its Markdown keeps a marker for each dry run and
+   * picture listed, as the problem's own page serves it; without, each comes as its alt text.
+   */
+  async editorial(site: PracticeSite, learner: Learner | null, kind: ContestKind, slug: string, letter: string, textLang: TextLanguage | undefined, embeds: boolean) {
+    const id = await this.#editorialOf(site, learner, kind, slug, letter);
+    const [row] = await this.#practice.problemsByIds(practiceStaff(site.orgId), [id], { withTranslations: true });
     if (row === undefined) throw new ContestError(404, "not_found", "No editorial is out for this problem yet");
     const { value, served, available } = localizeProblem(row, textLang ?? row.textLanguage ?? "en");
-    return { letter, slug: row.slug, title: value.title, editorial: servedMarkdown(value.editorial, NO_EMBEDS, served, false), textLanguage: served, textLanguages: available };
+    // A practice contest may ask a question with one answer: read here, it pays no coins as a first try (0115).
+    if (learner !== null && row.question.kind !== "code") await this.#prep.answersShown(practiceLearner(site.orgId, learner.id), [id], new Date(this.base.now()));
+    const page = value.editorial.includes("[[") ? await this.base.practice.editorialEmbeds(site, row, value.editorial, learner, served) : NO_EMBEDS;
+    return {
+      letter,
+      slug: row.slug,
+      title: value.title,
+      editorial: servedMarkdown(value.editorial, page, served, embeds),
+      visuals: embeds ? page.visuals : [],
+      media: embeds ? page.media.list : [],
+      textLanguage: served,
+      textLanguages: available,
+    };
+  }
+
+  /** One of its dry runs: behind the same rules as the text that names it. */
+  async editorialVisual(site: PracticeSite, learner: Learner | null, kind: ContestKind, slug: string, letter: string, key: string, ifNoneMatch?: string): Promise<VisualAnswer> {
+    return this.base.practice.editorialVisual(site.orgId, await this.#editorialOf(site, learner, kind, slug, letter), key, ifNoneMatch);
   }
 
   // --- runs ------------------------------------------------------------------------------------------------------------------
@@ -391,6 +419,17 @@ export class LearnContests implements LaneService {
     }
     return out;
   }
+
+  /** The learner's run under way that `problemId` is part of, for that problem's page. */
+  readonly #runWith = async (site: PracticeSite, learner: Learner, problemId: string): Promise<ProblemRun | null> => {
+    const now = this.base.now();
+    const [run] = await this.store.runs(site.orgId, learner.id, null, new Date(now));
+    if (run === undefined) return null;
+    const contest = await this.store.one(site.orgId, run.kind, { id: run.contestId });
+    if (contest === null || !contest.problemIds.includes(problemId)) return null;
+    const letter = (await this.#letters(site.orgId, contest)).find((l) => l.problemId === problemId)?.letter;
+    return letter === undefined ? null : { id: run.id, kind: run.kind, slug: contest.slug, title: contest.title, letter, endsAt: run.endsAt, now: new Date(now).toISOString() };
+  };
 
   async startRun(site: PracticeSite, learner: Learner, kind: ContestKind, slug: string) {
     const { contest } = await this.#over(site, learner, kind, slug);

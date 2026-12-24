@@ -4,7 +4,7 @@ import { expect, type APIRequestContext, type Page } from "@playwright/test";
 import { ripenLearner, seedOrganisation, verifyLearner } from "../src/database.js";
 import { turnOnTwoStep } from "./support.js";
 
-/** A site with the leaderboard and the discussion on, for community.spec.ts and visual/social.visual.ts. */
+/** A site with the leaderboard and the discussion on, for community.spec.ts, learn-news.spec.ts, visual/social.visual.ts and visual/learn-news.visual.ts. */
 
 const PASSWORD = "a long enough password";
 
@@ -17,6 +17,8 @@ export interface Seeded {
   /** A learner more, as the three are: with an account a fortnight old, a confirmed address and one lesson finished. */
   readonly another: (name: string) => Promise<string>;
   readonly moderator: { readonly email: string; readonly password: string; readonly codes: readonly string[]; readonly token: string };
+  /** The owner's session: the help desk is theirs too. */
+  readonly staff: string;
 }
 
 export async function ok(res: ReturnType<APIRequestContext["get"]>): Promise<Record<string, unknown>> {
@@ -27,7 +29,7 @@ export async function ok(res: ReturnType<APIRequestContext["get"]>): Promise<Rec
 export const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
 
 /** A site of this test's own with both switches on, a code problem, a lesson, three learners an account of a fortnight, and a Moderator with two-step sign-in. */
-export async function seed(request: APIRequestContext): Promise<Seeded> {
+export async function seed(request: APIRequestContext, more: { readonly screens?: readonly string[]; readonly features?: Partial<typeof DEFAULT_LEARN_CONFIG.features> } = {}): Promise<Seeded> {
   const site = `community-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   const owner = await seedOrganisation(hashPassword, site, "Nalanda Institute of Technology");
   const { token } = (await ok(request.post("/api/auth/login", { data: owner }))) as { token: string };
@@ -48,8 +50,8 @@ export async function seed(request: APIRequestContext): Promise<Seeded> {
   const lesson = (await ok(request.post("/api/practice-admin/lessons", { headers, data: { title: "Reading input", body: "A program reads its input line by line.", estMinutes: 5, published: true } })))["slug"] as string;
   const config = {
     ...DEFAULT_LEARN_CONFIG,
-    screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (s.id === "achievements" ? { ...s, state: "on" } : s)),
-    features: { ...DEFAULT_LEARN_CONFIG.features, leaderboard: true, discussion: true },
+    screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (s.id === "achievements" || more.screens?.includes(s.id) === true ? { ...s, state: "on" } : s)),
+    features: { ...DEFAULT_LEARN_CONFIG.features, leaderboard: true, discussion: true, ...more.features },
   };
   await ok(request.put("/api/practice-admin/learn-config", { headers, data: { config, version: 0 } }));
   await ok(request.put("/api/practice-admin/social/settings", { headers, data: { minMembers: 3, readOnly: false, houseRules: "Be kind. Mark solutions.", version: 0 } }));
@@ -68,7 +70,7 @@ export async function seed(request: APIRequestContext): Promise<Seeded> {
   await ok(request.post("/api/staff", { headers, data: { ...moderator, name: "Mo", role: "moderator" } }));
   const signedIn = (await ok(request.post("/api/auth/login", { data: moderator })))["token"] as string;
   const { recoveryCodes } = await turnOnTwoStep(request, signedIn, moderator.password);
-  return { site, org: site, problem, lesson, learners, another: learner, moderator: { ...moderator, codes: recoveryCodes, token: signedIn } };
+  return { site, org: site, problem, lesson, learners, another: learner, moderator: { ...moderator, codes: recoveryCodes, token: signedIn }, staff: token };
 }
 
 /** The page as one learner, in Learn. */

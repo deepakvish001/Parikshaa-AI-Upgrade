@@ -3,7 +3,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { orgId, questionId, type McqQuestion } from "@parikshaa/core";
+import { DEFAULT_LEARN_CONFIG, orgId, questionId, type McqQuestion } from "@parikshaa/core";
 import { ContentMediaStore, pgliteExecutor, PracticeStore, PrepStore, VisualStore, type IdentityStore, type MediaUseInput, type ProblemTextOverlay, type SqlExecutor, type VisualInput } from "@parikshaa/store";
 import { LearnMedia } from "./content-view.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
@@ -149,6 +149,14 @@ async function translate(table: "practice_problems" | "prep_lessons", slug: stri
   await db.exec(`RESET ROLE`);
   await pgliteExecutor(db).query(`UPDATE ${table} SET translations = $2::jsonb, updated_at = now() WHERE slug = $1`, [slug, JSON.stringify(translations)]);
   await db.exec(`SET ROLE parikshaa_app`);
+}
+async function sqlAsOwner(text: string, params: unknown[]) {
+  await db.exec(`RESET ROLE`);
+  try {
+    return await pgliteExecutor(db).query<Record<string, unknown>>(text, params);
+  } finally {
+    await db.exec(`SET ROLE parikshaa_app`);
+  }
 }
 const keysOf = (list: { key: string }[]) => list.map((m) => m.key);
 
@@ -512,6 +520,50 @@ describe("the open picture route", () => {
     for (const again of [false, true]) expect((await patch(again)).statusCode).toBe(200);
     expect(purged).toHaveLength(1);
     expect((await get(`/api/learn-media/${SHA.option}.webp`)).statusCode).toBe(200);
+  });
+});
+
+describe("a contest's released editorial (learn-contests.ts)", () => {
+  it("draws its dry runs and pictures for everyone, though the problem's own page keeps it shut; shut again in a run", async () => {
+    const ravi = await signUp("ravi@example.com");
+    const slug = await contest("Weekly over", -120, 60, [ids.fifo!]);
+    const { version } = await json("/practice-admin/learn-config", owner);
+    const on = await app.inject({ method: "PUT", url: "/practice-admin/learn-config", headers: bearer(owner), payload: { config: { ...DEFAULT_LEARN_CONFIG, features: { ...DEFAULT_LEARN_CONFIG.features, contestVirtual: true } }, version } });
+    expect(on.statusCode, on.payload).toBe(200);
+    const AT = `${L}/contest-after/practice/${slug}/editorials/A`;
+    // Not released yet: neither its text nor its dry run.
+    expect((await get(`${AT}?embeds=1`)).statusCode).toBe(404);
+    expect((await get(`${AT}/visuals/walk`)).statusCode).toBe(404);
+    const [{ id }] = (await sqlAsOwner(`SELECT id FROM contests WHERE slug = $1`, [slug])) as [{ id: string }];
+    expect((await app.inject({ method: "POST", url: `/practice-admin/contest-learn/practice/${id}/release`, headers: bearer(owner) })).statusCode).toBe(200);
+
+    // As the problem's own page serves it, where this reader finds it locked.
+    expect((await json(`${L}/problems/which-is-fifo?embeds=1`, ravi.token)).editorial).toBeNull();
+    for (const token of [null, ravi.token]) {
+      const got = await json(`${AT}?embeds=1`, token);
+      expect(got.editorial).toBe("A queue keeps its order.\n\n[[visual:walk]]\n\n[[img:walk-fig]]\n\nA dry run inside text, The dry run of walk., is its alt.");
+      expect(got.visuals).toMatchObject([{ key: "walk", takenDown: false }]);
+      expect(keysOf(got.media)).toEqual(["queue-fig", "stack-fig", "walk-fig"]);
+      const picture = await get(got.media[2].url);
+      expect(picture.rawPayload.equals(PICTURES.editorial.large.bytes)).toBe(true);
+      const doc = await get(`${AT}/visuals/walk`, token);
+      expect(doc.json()).toMatchObject({ key: "walk", doc: { label: "walk" } });
+      expect((await get(`${AT}/visuals/walk`, token, { "if-none-match": String(doc.headers["etag"]) })).statusCode).toBe(304);
+    }
+    expect(await json(`${AT}?embeds=1&textLang=hi-Latn`)).toMatchObject({ textLanguage: "hi-Latn", editorial: "Queue order rakhta hai.\n\n[[visual:walk]]\n\n[[img:walk-fig]]" });
+    expect((await get(`${AT}/visuals/nothing`)).statusCode).toBe(404);
+    // A reader that draws none is given words, as before.
+    const words = await json(AT);
+    expect(words.editorial).not.toMatch(MARKER);
+    expect([words.visuals, words.media]).toEqual([[], []]);
+
+    // During this learner's own run the dry run is shut with the text; to others both stay open.
+    const run = await app.inject({ method: "POST", url: `${L}/contest-after/practice/${slug}/runs`, headers: bearer(ravi.token) });
+    expect(run.statusCode, run.payload).toBe(201);
+    for (const url of [`${AT}?embeds=1`, `${AT}/visuals/walk`]) {
+      expect((await get(url, ravi.token)).json()).toMatchObject({ error: "run_open" });
+      expect((await get(url)).statusCode).toBe(200);
+    }
   });
 });
 

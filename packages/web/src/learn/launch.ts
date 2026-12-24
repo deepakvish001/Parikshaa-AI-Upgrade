@@ -1,5 +1,6 @@
 import { DEFAULT_LEARN_CONFIG, LEARN_SCREEN_IDS, type LearnConfig, type LearnScreenSetting } from "@parikshaa/core/browser";
 import type { FlagStore } from "./flag.ts";
+import { FORGOT, RESET } from "./reset-link.ts";
 import { LANE_ROUTE, screenOfRoute, SUB_ROUTE } from "./screens.ts";
 
 /**
@@ -58,7 +59,7 @@ export const LAUNCH_HOME = "courses";
  */
 const LAUNCH_SUB = /^(lessons|problems|course)\/[a-z0-9][a-z0-9-]{0,120}(\/editorial)?$/;
 /** Shown, but not offered in the side bar, the tabs or Ctrl+K. */
-const LAUNCH_ALSO: readonly string[] = ["signin", "signup", "course"];
+const LAUNCH_ALSO: readonly string[] = ["signin", "signup", FORGOT, RESET, "course"];
 
 /** The query a lesson or a problem carries when it is opened in a course: `?course=<id>` (courses.ts). */
 export const COURSE_PARAM = "course";
@@ -166,7 +167,8 @@ export function launchRoute(route: string | null, config: LearnConfig = DEFAULT_
   if (route === null) return null;
   if (launchShows(route, config)) return route;
   // Below a lane's screen that is off: not Learn's yet, so the page offers the current site's (screens.ts LANE_ROUTE).
-  return LANE_ROUTE.test(route) && !SUB_ROUTE.test(route) ? null : homeOf(config);
+  // Not below Achievements: what coins buy is on Learn's page alone, so there is no other to offer.
+  return LANE_ROUTE.test(route) && !SUB_ROUTE.test(route) && !route.startsWith("achievements/") ? null : homeOf(config);
 }
 
 // TP1 lanes: each lane's launch-mode helpers in its own block (L2a may also edit COURSE_IDS, courseFromAddress, langOfCourse above: TP1-PLAN §5).

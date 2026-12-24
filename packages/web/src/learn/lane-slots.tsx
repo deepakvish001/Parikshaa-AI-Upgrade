@@ -1,6 +1,7 @@
-import { Suspense, useLayoutEffect, type ReactNode } from "react";
+import { Suspense, useLayoutEffect, useState, type ReactNode } from "react";
 import { Broken } from "../Broken.tsx";
 import { lazy } from "../lazy-chunk.ts";
+import type { ProblemRun } from "../practice/client.ts";
 import { optional } from "./optional.ts";
 import { useLearnData, useSettings } from "./data.tsx";
 import { hideKeptTags } from "./hidden-tags.ts";
@@ -29,6 +30,8 @@ const ExperiencesCard = optional(() => import("./experiences-card.tsx").then((m)
 const OutageCard = optional(() => import("./outage-card.tsx").then((m) => ({ default: m.OutageCard })));
 const PrefsSync = optional(() => import("./prefs-sync.tsx").then((m) => ({ default: m.PrefsSync })));
 const ReportProblem = optional(() => import("./report-problem.tsx").then((m) => ({ default: m.ReportProblem })));
+// ---- Lane F ----
+const RunClock = optional(() => import("./run-clock.tsx").then((m) => ({ default: m.RunClock })));
 // ---- Lane G ----
 const ModuleQuiz = optional(() => import("./module-quiz.tsx").then((m) => ({ default: m.ModuleQuiz })));
 // ---- end lanes ----
@@ -77,10 +80,14 @@ export function HomeSideSlot(): ReactNode {
   );
 }
 
-/** Above a problem's panes, and above a lesson. */
-export function WorkTopSlot(about: SlotAbout): ReactNode {
+/** Above a problem's panes, and above a lesson. `run`: the learner's contest run this problem is part of, as the problem came with it. */
+export function WorkTopSlot({ run, ...about }: SlotAbout & { readonly run?: ProblemRun | null | undefined }): ReactNode {
   const c = useSettings();
+  // Lane F: a run seen on this page stays its bar's to say it ended; one this page never had fetches nothing.
+  const [ran, setRan] = useState<string | null>(null);
+  if (run != null && ran !== about.slug) setRan(about.slug);
   return slot(
+    ran === about.slug ? <RunClock key={`f ${about.slug}`} slug={about.slug} run={run} /> : null, // Lane F
     // The lesson's page has it from ShellSlot; the workspace is outside the shell.
     c.features.outageCard && about.kind === "problem" ? <OutageCard key="e" line /> : null, // Lane E
     c.features.taskBar ? <TaskBar key="c" {...about} /> : null, // Lane C

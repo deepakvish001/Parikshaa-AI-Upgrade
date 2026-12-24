@@ -109,6 +109,8 @@ const storeOrder = z.object({
   priceCoins: z.number(),
   status: z.enum(["placed", "fulfilled", "cancelled"]),
   note: z.string(),
+  courier: z.string().nullable(),
+  tracking: z.string().nullable(),
   createdAt: z.string(),
   closedAt: z.string().nullable(),
 });
@@ -487,14 +489,22 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
         description: "All at once or not at all: the coins, the order and the stock. A Plus item gives its days of Plus at once; others are sent by staff. Accounts spend from 14 days old.",
         security: LEARNER,
         params: siteParams.extend({ item: z.string().min(1).max(80) }),
-        body: z.object({ address: z.string().max(1000).default("").describe("For something posted.") }),
+        body: z.object({
+          address: z.string().max(1000).default("").describe("For something posted."),
+          key: z
+            .string()
+            .regex(/^[A-Za-z0-9-]{8,64}$/)
+            .optional()
+            .describe("The page's own name for this purchase: sent again with the same one, it answers with the order already made and spends nothing."),
+          price: z.number().int().min(0).max(10_000_000).optional().describe("The price the page showed. 409 `price_changed` when it is another now, and nothing is spent."),
+        }),
         response: { 201: z.object({ order: storeOrder, balance: z.number() }), ...refusals },
       },
     },
     async (request, reply) => {
       const who = await signedIn(request, reply);
       if (who === null) return;
-      return reply.code(201).send(await community.redeem(who.site, who.learner, request.params.item, request.body.address));
+      return reply.code(201).send(await community.redeem(who.site, who.learner, request.params.item, request.body.address, { key: request.body.key ?? null, price: request.body.price ?? null }));
     },
   );
 
@@ -902,25 +912,6 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
       await community.orderItems(actor.orgId, request.body.ids);
       await service.recordAudit(actor, "prep.store_items_ordered", "store", { items: request.body.ids.length });
       return reply.code(204).send(null);
-    },
-  );
-
-  routes.get(
-    "/practice-admin/store/orders",
-    {
-      schema: {
-        tags: ADMIN,
-        summary: "Orders from the coin store, without addresses",
-        description: "`rewards:fulfil`. The console's queue is `GET /practice-admin/orders`; an address is `POST /practice-admin/orders/:id/address`, which is recorded.",
-        deprecated: true,
-        security: STAFF,
-        response: { 200: z.object({ orders: z.array(storeOrder.extend({ learnerId: z.string(), learnerName: z.string(), hasAddress: z.boolean(), itemId: z.string() })).readonly() }), ...refusals },
-      },
-    },
-    async (request, reply) => {
-      const actor = await staff(request, reply, "rewards:fulfil");
-      if (actor === null) return;
-      return reply.send({ orders: await community.storeOrders(actor.orgId) });
     },
   );
 }

@@ -15,6 +15,7 @@ import {
   type PracticeStore,
   type PrepCommunityStore,
   type PrepStore,
+  type StoreOrder,
   type FlagReason,
   StoreItemChanged,
   type StoreItemDraft,
@@ -24,6 +25,7 @@ import { patternCounts } from "./patterns.js";
 import { PracticeError, istDay, scoreboard, slugOf, streaks, type ProblemCompanyEntry } from "./practice.js";
 import { addDays } from "./prep-plan.js";
 import type { PrepPlus } from "./prep-plus.js";
+import { RateLimiter } from "./rate-limit.js";
 
 /**
  * Prep, together (ROADMAP §16): which companies ask what, what learners say
@@ -49,6 +51,11 @@ export const READINESS_TOP = 50;
 /** Problems from target companies a study plan puts in its last days, at most. */
 export const PLAN_COMPANY_PROBLEMS = 10;
 export const EXPERIENCE_COINS = 100;
+/** Companies one learner may aim for. */
+const MOST_TARGETS = 10;
+/** A learner's orders on the store's page: the newest. */
+const ORDERS_SHOWN = 100;
+const orderView = ({ id, title, priceCoins, status, note, courier, tracking, createdAt, closedAt }: StoreOrder) => ({ id, title, priceCoins, status, note, courier, tracking, createdAt, closedAt });
 /** Coins for a contest's first ten, in prize order (see `prizeOrder`), once it has ended. Only for those who solved something. */
 export const CONTEST_RANK_COINS: readonly number[] = [100, 75, 50, 30, 30, 20, 20, 20, 20, 20];
 
@@ -239,8 +246,8 @@ export class PrepCommunity {
   async setTarget(site: PracticeSite, learner: Learner, slug: string, on: boolean): Promise<void> {
     const company = await this.#company(site, slug);
     const scope = practiceLearner(site.orgId, learner.id);
-    if (on && !(await this.#store.targets(scope)).includes(company.id) && (await this.#store.targets(scope)).length >= 10) {
-      throw new PracticeError("limit_reached", "Aim for 10 companies at most");
+    if (on && !(await this.#store.targets(scope)).includes(company.id) && (await this.#store.targets(scope)).length >= MOST_TARGETS) {
+      throw new PracticeError("limit_reached", `Aim for ${MOST_TARGETS} companies at most`);
     }
     await this.#store.setTarget({ ...scope, learnerId: learner.id }, company.id, on);
   }
@@ -262,22 +269,35 @@ export class PrepCommunity {
     return { list: name, added: shown.length, locked: ranked.length - shown.length };
   }
 
-  /** For a new study plan: unsolved problems of the learner's target companies, most asked first. */
-  async targetProblems(site: PracticeSite, learner: Learner): Promise<readonly string[]> {
-    const scope = practiceLearner(site.orgId, learner.id);
-    const [ids, progress, open] = await Promise.all([this.#store.targets(scope), this.#practice.progress(scope), this.#holdsPlus(site, learner)]);
+  /**
+   * What the learner's target companies ask and they have not solved, for a plan: from each company in turn, its most
+   * asked first, each problem once with the companies it was asked at. Published ones only, and without Plus or a
+   * Company Pass only the share a company page shows free. `also`: companies about to join the targets, by address (the
+   * plan page's preview, for a visitor too).
+   */
+  async targetQuestions(site: PracticeSite, learner: Learner | null, also: readonly string[] = []): Promise<readonly { readonly problem: ProblemBrief; readonly askedBy: readonly string[] }[]> {
+    const scope = practiceLearner(site.orgId, learner?.id ?? null);
+    const targets = await this.#store.targets(scope);
+    if (targets.length === 0 && also.length === 0) return [];
+    const [progress, open, companies] = await Promise.all([this.#practice.progress(scope), this.#holdsPlus(site, learner), this.#store.companies(scope)]);
+    const ids = [...new Set([...targets, ...also.flatMap((slug) => companies.find((c) => c.slug === slug)?.id ?? [])])].slice(0, MOST_TARGETS);
     const solved = new Set(progress.solved.map((s) => s.problemId));
-    const picked: string[] = [];
-    // Without Plus or a Company Pass, only the share a company page shows free.
-    const lists = (await Promise.all(ids.map((id) => this.#ranked(site, id)))).map((l) => (open ? l : l.slice(0, FREE_COMPANY_PROBLEMS)));
+    const names = new Map(companies.map((c) => [c.id, c.name]));
+    const lists = await Promise.all(ids.map(async (id) => ({ name: names.get(id) ?? "", problems: (await this.#ranked(site, id)).slice(0, open ? undefined : FREE_COMPANY_PROBLEMS) })));
+    const out = new Map<string, { readonly problem: ProblemBrief; readonly askedBy: string[] }>();
     // Take from each company in turn, so every target is in the plan.
-    for (let i = 0; picked.length < PLAN_COMPANY_PROBLEMS && lists.some((l) => l.length > i); i++) {
-      for (const list of lists) {
-        const p = list[i];
-        if (p !== undefined && !solved.has(p.id) && !picked.includes(p.id) && picked.length < PLAN_COMPANY_PROBLEMS) picked.push(p.id);
+    for (let i = 0; lists.some((l) => l.problems.length > i); i++) {
+      for (const { problems } of lists) {
+        const p = problems[i];
+        if (p !== undefined && !solved.has(p.id) && !out.has(p.id)) out.set(p.id, { problem: p, askedBy: lists.filter((l) => l.name !== "" && l.problems.some((x) => x.id === p.id)).map((l) => l.name) });
       }
     }
-    return picked;
+    return [...out.values()];
+  }
+
+  /** For a new study plan of one track: the first of the target companies' problems. */
+  async targetProblems(site: PracticeSite, learner: Learner): Promise<readonly string[]> {
+    return (await this.targetQuestions(site, learner)).slice(0, PLAN_COMPANY_PROBLEMS).map((q) => q.problem.id);
   }
 
   // --- companies ------------------------------------------------------------------------------
@@ -523,6 +543,9 @@ export class PrepCommunity {
 
   // --- the store -------------------------------------------------------------------------------------
 
+  /** A purchase, or its taking back, writes a handful of rows. */
+  readonly #buys = new RateLimiter({ perSecond: 0.1, burst: 10 });
+
   #mayShopFrom(learner: Learner): string {
     return new Date(Date.parse(learner.createdAt) + STORE_MIN_AGE_DAYS * 86_400_000).toISOString();
   }
@@ -550,24 +573,26 @@ export class PrepCommunity {
         perLearner,
       })),
       textLanguages: ["en" as const, ...(items.some((i) => i.active && i.translations["hi-Latn"] !== undefined) ? ["hi-Latn" as const] : [])],
-      orders: orders.map(({ id, title, priceCoins, status, note, createdAt, closedAt }) => ({ id, title, priceCoins, status, note, createdAt, closedAt })),
+      orders: orders.slice(0, ORDERS_SHOWN).map(orderView),
     };
   }
 
-  async redeem(site: PracticeSite, learner: Learner, itemId: string, address: string) {
+  async redeem(site: PracticeSite, learner: Learner, itemId: string, address: string, asked: { readonly key: string | null; readonly price: number | null } = { key: null, price: null }) {
     const from = this.#mayShopFrom(learner);
     if (Date.parse(from) > this.#now()) throw new PracticeError("too_new", `The store opens to new accounts after ${STORE_MIN_AGE_DAYS} days: from ${from.slice(0, 10)}`);
     const item = (await this.#store.items(practiceLearner(site.orgId, learner.id))).find((i) => i.id === itemId);
     if (item === undefined) throw new PracticeError("not_found", "No such item");
     if (item.kind === "physical" && address.trim().length < 10) throw new PracticeError("invalid", "Where should it go? Give a full postal address.");
-    const result = await this.#store.redeem(site.orgId, learner.id, itemId, item.kind === "physical" ? address.trim() : "", new Date(this.#now()));
+    const taken = this.#buys.take(learner.id);
+    if (!taken.ok) throw new PracticeError("busy", `Too many at once: try again in ${taken.retryAfterSeconds}s`);
+    const result = await this.#store.redeem(site.orgId, learner.id, itemId, item.kind === "physical" ? address.trim() : "", new Date(this.#now()), asked);
+    if (result === "price") throw new PracticeError("price_changed", "The price changed since you opened this. Nothing was spent");
     if (result === "no_item") throw new PracticeError("not_found", "No such item");
     if (result === "sold_out") throw new PracticeError("sold_out", "That is all gone");
     if (result === "limit") throw new PracticeError("limit_reached", "You have bought as many of these as one learner may");
     if (result === "month_limit") throw new PracticeError("limit_reached", `You may buy ${item.perMonth === 1 ? "one of these" : `${item.perMonth} of these`} a month; try again next month`);
     if (result === "coins") throw new PracticeError("no_coins", "Not enough coins for that yet");
-    const { id, title, priceCoins, status, note, createdAt, closedAt } = result;
-    return { order: { id, title, priceCoins, status, note, createdAt, closedAt }, balance: (await this.#prep.coins(practiceLearner(site.orgId, learner.id), 0)).balance };
+    return { order: orderView(result), balance: (await this.#prep.coins(practiceLearner(site.orgId, learner.id), 0)).balance };
   }
 
   // --- ratings -------------------------------------------------------------------------------------------
@@ -884,12 +909,5 @@ export class PrepCommunity {
 
   async orderItems(orgId: OrgId, ids: readonly string[]): Promise<void> {
     if (!(await this.#store.orderItems(orgId, ids))) throw new PracticeError("limit_reached", "The items changed since you opened them. Reload and order them again");
-  }
-
-  /** What was bought, never where it goes: an address is read one at a time, and recorded (learn-rewards.ts `address`). */
-  async storeOrders(orgId: OrgId) {
-    const [orders, learners] = await Promise.all([this.#store.storeOrders(practiceStaff(orgId)), this.#practice.learners(orgId)]);
-    const who = new Map(learners.map((l) => [l.id, l]));
-    return orders.map(({ address, ...o }) => ({ ...o, hasAddress: address !== "", learnerName: who.get(o.learnerId)?.name ?? "" }));
   }
 }

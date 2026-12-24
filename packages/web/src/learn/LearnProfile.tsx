@@ -206,7 +206,7 @@ function Section({ id, p, edit }: { readonly id: ProfileSectionId; readonly p: P
           {FILL[id]}
         </button>
       ) : id === "consistency" ? (
-        <Heat days={p.days} today={p.today} />
+        <Heat days={p.days} today={p.today} streak={p.totals} />
       ) : id === "badges" ? (
         <BadgeRow badges={p.badges} own={edit !== null} />
       ) : id === "progress" ? (

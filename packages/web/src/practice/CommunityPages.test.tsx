@@ -73,7 +73,6 @@ describe("addresses", () => {
     expect(parseRoute("/practice/nit-practice/companies", "")).toEqual({ page: "companies" });
     expect(parseRoute("/practice/nit-practice/companies/acme", "")).toEqual({ page: "company", slug: "acme" });
     expect(parseRoute("/practice/nit-practice/experiences", "?company=acme")).toEqual({ page: "experiences", company: "acme" });
-    expect(parseRoute("/practice/nit-practice/store", "")).toEqual({ page: "store" });
     expect(parseRoute("/practice/nit-practice/rating", "")).toEqual({ page: "rating" });
     expect(parseRoute("/practice/nit-practice/u/asha_r", "")).toEqual({ page: "profile", username: "asha_r" });
     expect(parseRoute("/practice/nit-practice/stories", "")).toEqual({ page: "stories" });
@@ -266,55 +265,6 @@ describe("interview experiences", () => {
     expect(await screen.findByText(/Staff will read it/)).toBeTruthy();
     const sent = calls.find((c) => c.method === "POST" && c.path === "/practice/nit-practice/experiences")!.body as Record<string, unknown>;
     expect(sent).toMatchObject({ company: "acme", role: "SDE Intern", verdict: "offer", anonymous: true, rounds: [{ kind: "Online test", asked: "Two DSA questions.", problemSlugs: ["two-sum", "lru"] }] });
-  });
-});
-
-describe("the coin store", () => {
-  it("reads in Hinglish when an item has it, and not before the learner asks", async () => {
-    const shop = { balance: 40, opensAt: null, textLanguages: ["en", "hi-Latn"], orders: [] };
-    const item = { id: "i1", title: "Poster", kind: "digital", plusDays: 0, couponPercent: 0, perMonth: null, priceCoins: 40, soldOut: false, left: null, bought: 0, perLearner: 1 };
-    routes["GET /practice/nit-practice/store"] = () => ({ body: { ...shop, items: [{ ...item, description: "For your wall" }] } });
-    open("/practice/nit-practice/store");
-    expect(await screen.findByText("For your wall")).toBeInTheDocument();
-    routes["GET /practice/nit-practice/store"] = () => ({ body: { ...shop, items: [{ ...item, description: "Deewar ke liye" }] } });
-    await userEvent.click(screen.getByRole("button", { name: "Read in Hinglish" }));
-    expect(await screen.findByText("Deewar ke liye")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Read in English" }));
-  });
-
-  it("spends coins on an item, asking where to send a posted one", async () => {
-    let balance = 500;
-    routes["GET /practice/nit-practice/store"] = () => ({
-      body: {
-        balance,
-        opensAt: null,
-        items: [
-          { id: "i1", title: "Plus, a week", description: "", kind: "plus", plusDays: 7, priceCoins: 300, soldOut: false, left: null, bought: 0, perLearner: 3 },
-          { id: "i2", title: "T-shirt", description: "Cotton.", kind: "physical", plusDays: 0, priceCoins: 400, soldOut: false, left: 4, bought: 0, perLearner: 1 },
-          { id: "i3", title: "Laptop stickers", description: "", kind: "digital", plusDays: 0, priceCoins: 900, soldOut: false, left: null, bought: 0, perLearner: 1 },
-        ],
-        orders: [],
-      },
-    });
-    routes["POST /practice/nit-practice/store/i2/redeem"] = () => {
-      balance = 100;
-      return { status: 201, body: { order: { id: "o1", title: "T-shirt", priceCoins: 400, status: "placed", note: "", createdAt: "2026-10-01T00:00:00Z", closedAt: null }, balance } };
-    };
-    const user = userEvent.setup();
-    open("/practice/nit-practice/store");
-    const tee = await screen.findByRole("article", { name: "T-shirt" });
-    expect(within(screen.getByRole("article", { name: "Laptop stickers" })).getByRole("button", { name: /Buy/ })).toHaveProperty("disabled", true);
-    await user.click(within(tee).getByRole("button", { name: /Buy · 400/ }));
-    await user.type(within(tee).getByLabelText("Postal address"), "12 MG Road, Pune 411001");
-    await user.click(within(tee).getByRole("button", { name: "Spend 400 coins" }));
-    expect(await screen.findByText("Done. 100 coins left.")).toBeTruthy();
-    expect(calls.find((c) => c.method === "POST")!.body).toEqual({ address: "12 MG Road, Pune 411001" });
-  });
-
-  it("says when a new account may spend", async () => {
-    routes["GET /practice/nit-practice/store"] = () => ({ body: { balance: 40, opensAt: "2026-10-20T00:00:00Z", items: [], orders: [] } });
-    open("/practice/nit-practice/store");
-    expect(await screen.findByText(/opens to new accounts after 14 days/)).toBeTruthy();
   });
 });
 

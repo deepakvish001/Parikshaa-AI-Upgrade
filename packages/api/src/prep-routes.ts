@@ -186,7 +186,7 @@ const quizView = z.object({
   open: z.boolean().describe("Once the sprint's tasks are done, or its days are over."),
   passPercent: z.number(),
   questions: z.array(z.object({ slug: z.string(), title: z.string(), question: S.candidateQuestion })).readonly().describe("Empty until open."),
-  count: z.number().describe("Questions in the quiz: the sprint's choice and number questions, ten at most."),
+  count: z.number().describe("Questions in the quiz: the sprint's choice and number questions, then its lessons' own, ten at most."),
   sittings: z.array(z.object({ score: z.number(), total: z.number(), passed: z.boolean(), takenAt: z.string() })).readonly(),
 });
 
@@ -341,16 +341,17 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
       schema: {
         tags: PREP,
         summary: "My dashboard: today's plan, streak, coins, the problem of the day",
-        description: "The day's first visit pays the check-in coin. Tasks left undone on days gone by are moved on before today's are listed.",
+        description: "The day's first visit pays the check-in coin. Tasks left undone on days gone by are moved on before today's are listed. With `textLang`, the titles of the plan's track and tasks, of the track to go on with and of the problem of the day in that language where they have one.",
         security: LEARNER,
         params: siteParams,
+        querystring: readingQuery,
         response: { 200: homeView, ...refusals },
       },
     },
     async (request, reply) => {
       const who = await signedIn(request, reply);
       if (who === null) return;
-      return reply.send(await prep.home(who.site, who.learner));
+      return reply.send(await prep.home(who.site, who.learner, { textLang: request.query.textLang }));
     },
   );
 
@@ -607,11 +608,11 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
 
   routes.get(
     "/practice/:site/plan",
-    { schema: { tags: PREP, summary: "My study plan", security: LEARNER, params: siteParams, response: { 200: z.object({ plan: planView.nullable() }), ...refusals } } },
+    { schema: { tags: PREP, summary: "My study plan", description: "With `textLang`, its track's and its tasks' titles in that language where they have one.", security: LEARNER, params: siteParams, querystring: readingQuery, response: { 200: z.object({ plan: planView.nullable() }), ...refusals } } },
     async (request, reply) => {
       const who = await signedIn(request, reply);
       if (who === null) return;
-      return reply.send({ plan: await prep.plan(who.site, who.learner) });
+      return reply.send({ plan: await prep.plan(who.site, who.learner, { textLang: request.query.textLang }) });
     },
   );
 
@@ -754,7 +755,7 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
       schema: {
         tags: PREP,
         summary: "Hand in a sprint's quiz",
-        description: "Answers by problem address: an option's index for a choice, a number for a number. Below the pass mark, each question got wrong is due for revision today and comes back as a task on the next study day. Passing pays coins once.",
+        description: "Answers by problem address: an option's index for a choice, a number for a number. Below the pass mark, each question got wrong is due for revision today and comes back as a task on the next study day. Passing pays coins once. A plan of the planner's is not changed, and pays a pass of the first sitting only (…/planner/sprints/{sprint}/quiz).",
         security: LEARNER,
         params: sprintParams,
         body: z.object({ answers: z.record(z.string().max(80), z.string().max(200)) }),
@@ -1062,23 +1063,6 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
       const who = await signedIn(request, reply);
       if (who === null) return;
       return reply.send(await prep.coins(who.site, who.learner));
-    },
-  );
-
-  routes.get(
-    "/practice/:site/coins/leaders",
-    {
-      schema: {
-        tags: PREP,
-        summary: "Learners by coins: closed, always empty",
-        security: OPEN,
-        params: siteParams,
-        response: { 200: z.object({ leaders: z.array(z.object({ rank: z.number(), name: z.string(), title: z.string().nullable(), username: z.string().nullable(), coins: z.number(), you: z.boolean() })).readonly(), closed: z.boolean() }), ...refusals },
-      },
-    },
-    async (request, reply) => {
-      await siteOf(request);
-      return reply.send({ leaders: [], closed: true });
     },
   );
 

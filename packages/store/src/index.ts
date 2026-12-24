@@ -15,6 +15,7 @@ export * from "./blobs.js";
 export * from "./proctor-store.js";
 export * from "./question-media.js";
 export * from "./practice-store.js";
+export type { CourseChapter, CourseOrder } from "./course-order.js";
 export * from "./candidate-store.js";
 export * from "./hire-store.js";
 export * from "./hire-application-store.js";
@@ -59,17 +60,20 @@ export * from "./peer-solution-store.js";
 export * from "./learn-search-store.js";
 export * from "./learn-counts-store.js";
 // TP2-TP8's lanes (docs/learn/launch/tp-all/SEAM.md): a store each, and what they keep of a learner.
+export * from "./learn-answers-shown.js";
 export * from "./learn-badges-store.js";
 export * from "./learn-social-store.js";
 export * from "./learn-planner-store.js";
 export * from "./learn-space-store.js";
 export * from "./learn-account-store.js";
+export * from "./learner-reset-store.js";
 export * from "./learn-export-store.js";
 export * from "./learn-help-store.js";
 export * from "./learn-contests-store.js";
 export * from "./learn-aptitude-store.js";
 export * from "./learn-ide-store.js";
 export * from "./learn-public-store.js";
+export * from "./learn-notice-store.js";
 export * from "./learner-data.js";
 // ---- TP1 L1 ----
 // ---- end L1 ----

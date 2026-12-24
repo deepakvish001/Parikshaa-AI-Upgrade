@@ -1,5 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { ActivityDay, ActivityTotals, BadgeArt, BadgeTone, CompanyWindow, ProfileBody, ProfileSectionId, SmartRule } from "@parikshaa/core/browser";
+import type { ActivityDay, BadgeArt, BadgeTone, CompanyWindow, ProfileBody, ProfileSectionId, ProfileTotals, SmartRule } from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
 import type { Difficulty, PracticeClient } from "../practice/client.ts";
 import { useLearnQuery } from "./data.tsx";
@@ -150,6 +150,8 @@ export interface Post {
   /** The lesson a comment is on, when it is not on a problem. */
   readonly lesson?: string | null;
   readonly anonymous: boolean;
+  /** A comment whose thread has replies by others not read yet. */
+  readonly news?: boolean;
 }
 export interface PostsPage {
   readonly intro: string;
@@ -185,7 +187,7 @@ export interface ProfileView {
   readonly sections: readonly ProfileSectionId[];
   readonly body: ProfileBody;
   readonly days: readonly ActivityDay[];
-  readonly totals: ActivityTotals | null;
+  readonly totals: ProfileTotals | null;
   readonly levels: Readonly<Record<Difficulty, LevelShare>> | null;
   readonly topics: readonly { readonly tag: string; readonly solved: number; readonly of: number }[];
   readonly badges: readonly ProfileBadge[];

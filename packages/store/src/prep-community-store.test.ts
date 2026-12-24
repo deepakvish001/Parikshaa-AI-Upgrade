@@ -1,6 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId, questionId, type OrgId, type Question } from "@parikshaa/core";
+import { LearnBadgesStore } from "./learn-badges-store.js";
 import { migrate } from "./migrate.js";
 import { practiceLearner, practiceStaff, PracticeStore } from "./practice-store.js";
 import { CommunitySlugTaken, PrepCommunityStore, type StoreItemDraft } from "./prep-community-store.js";
@@ -227,6 +228,25 @@ describe("the coin store", () => {
     await give(asha.id, 100, "g2");
     expect(await store.redeem(A, asha.id, stickers.id, "Pune", new Date())).toBe("limit");
     expect(await store.redeem(A, asha.id, "missing", "", new Date())).toBe("no_item");
+    expect(await store.redeem(A, asha.id, stickers.id, "", new Date(), { price: stickers.priceCoins + 1 })).toBe("price");
+  });
+
+  it("buys once for one key, however often and however closely it is sent", async () => {
+    const asha = await learner();
+    const ravi = await learner(A, "ravi@example.com");
+    await give(asha.id, 500, "g");
+    await give(ravi.id, 500, "r");
+    const stickers = (await store.saveItem(A, null, item({ perLearner: 5 })))!;
+    const buy = (who: string, key: string | null) => store.redeem(A, who, stickers.id, "", new Date(), { key });
+    const [one, two] = await Promise.all([buy(asha.id, "tap-00001"), buy(asha.id, "tap-00001")]);
+    expect((one as { id: string }).id).toBe((two as { id: string }).id);
+    expect((await prep.coins(practiceLearner(A, asha.id))).balance).toBe(400);
+    // Another learner's same key is another purchase; a sale without a key is one each time.
+    expect((await buy(ravi.id, "tap-00001")) as { id: string }).not.toMatchObject({ id: (one as { id: string }).id });
+    expect((await store.items(practiceStaff(A)))[0]!.stock).toBe(0);
+    // Sold out since: the same tap still gets its own order.
+    expect(await buy(asha.id, "tap-00001")).toMatchObject({ id: (one as { id: string }).id });
+    expect(await buy(asha.id, null)).toBe("sold_out");
   });
 
   it("sells a coupon for its buyer alone, and holds an item to its monthly limit", async () => {
@@ -274,8 +294,9 @@ describe("the coin store", () => {
     const stickers = (await store.saveItem(A, null, item()))!;
     const order = (await store.redeem(A, asha.id, stickers.id, "", at)) as { id: string };
     expect((await prep.coins(practiceLearner(A, asha.id))).balance).toBe(400);
-    expect(await store.closeOrder(A, order.id, "cancelled", "Out of stock", at)).toMatchObject({ status: "cancelled" });
-    expect(await store.closeOrder(A, order.id, "fulfilled", "", at)).toBeNull();
+    const orders = new LearnBadgesStore(sql);
+    expect(await orders.run(A, (t) => t.cancel(order.id, { by: "Ravi", reason: "Out of stock" }, at))).toBe(true);
+    expect(await orders.run(A, (t) => t.cancel(order.id, { learnerId: asha.id }, at))).toBe(false);
     expect((await prep.coins(practiceLearner(A, asha.id))).balance).toBe(500);
     expect((await store.items(practiceStaff(A))).find((i) => i.id === stickers.id)!.stock).toBe(2);
     expect(await store.storeOrders(practiceLearner(A, asha.id))).toHaveLength(2);
@@ -318,6 +339,10 @@ describe("a deleted account", () => {
     const mine = (await store.experiences(practiceStaff(A))).find((x) => x.id === e.id)!;
     expect(mine.authorName).toBe("Anonymous");
     expect((await store.storeOrders(practiceStaff(A)))[0]!.address).toBe("");
+    // A purchase that waited behind the deletion leaves no address after it.
+    await give(asha.id, 100, "g2");
+    expect(await store.redeem(A, asha.id, tee.id, "12 MG Road, Pune", new Date())).toBe("no_item");
+    expect((await store.storeOrders(practiceStaff(A))).map((o) => o.address)).toEqual([""]);
     expect((await store.experiences(practiceStaff(A))).find((x) => x.id === other.id)!.votes).toBe(0);
     expect(await prep.notes(practiceLearner(A, asha.id))).toEqual([]);
   });

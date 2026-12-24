@@ -1,13 +1,13 @@
 # Staging acceptance: owner ke test se pehle Claude ki jaanch
 
 [STAGING-FINISH.md](STAGING-FINISH.md) §9 ka suite (lane 1H, tracker row 142x). Deploy hua staging bahar se, ek learner ke
-browser ki tarah, 5 tiers me jaancha jaata hai. Har wave ke deploy ke baad T0–T2 (+T4); wave 1 ke baad aur aakhir me T0–T4
+browser ki tarah, 6 tiers me jaancha jaata hai. Har wave ke deploy ke baad T0–T2 (+T4); wave 1 ke baad aur aakhir me T0–T4
 poora. Pass hone par owner ko ek line + neeche ka "Owner test path".
 
 ## 1. Kab aur kaise chalta hai
 
 - **Apne aap:** `main` par push → *Deploy API (VM)* + *Deploy pages (Vercel)* → dono hare hon tab
-  `.github/workflows/staging-acceptance.yml` T0, T1, T2, T4 chalata (us commit ka suite, us commit ke sha se milaan).
+  `.github/workflows/staging-acceptance.yml` T0, T1, T2, T4, T5 chalata (us commit ka suite, us commit ke sha se milaan).
   Deploy fail ho to jaanch nahi chalti (wo deploy ka laal hai). Sirf docs/`.md` badle to dono deploy nahi chalte (ek hi
   paths filter), to jaanch bhi nahi; kisi commit ka ek hi deploy chale to staging do commit par hai: jaanch skip, notice ke saath.
 - **Haath se:** Actions → *Staging acceptance* → Run: `tiers` (jaise `t0 t1`), `t3` (box, sirf raat IST me), `seed`,
@@ -39,6 +39,7 @@ poora. Pass hone par owner ko ek line + neeche ka "Owner test path".
 | `STAGING_LEARNER_EMAIL` / `_PASSWORD` | pehle se bana (verified) learner: T3 usi se; T4 use sign in/out karke AI ke 403 `coming_soon` jaanchta | khaali: T3 naya learner banata, T4 ka wo check "waiting" |
 | `STAGING_EXPECT_HINGLISH=1` | T1 me Hinglish zaroori, chahe API `?textLang=` na samjhe | band: har item `?textLang=hi-Latn` se maanga jaata; jawab me `textLanguage` ho (1B) to apne aap zaroori, na ho to "waiting" |
 | `STAGING_EXPECT_VISUALS=1` | T1 me lesson visuals, T2 me player aur T3 me editorial ke dry runs zaroori, chahe API abhi visuals na de | band: koi lesson `visuals` me kuch de (3A) to apne aap zaroori; khaali `visuals: []` (2C ke baad, 3A se pehle) "waiting" |
+| `STAGING_PACE_MS` | T5 ke do pages ke beech kitna ruke | 4000 (localhost par 0) |
 | `STAGING_CHROME` | machine ka Chromium | Playwright ka |
 
 ## 2. Tiers
@@ -50,10 +51,25 @@ poora. Pass hone par owner ko ek line + neeche ka "Owner test path".
 | **T2** render | `staging/render.staging.ts` | seed se 66 pages (har stage 5 lessons, 5 problems, 1 hands-on) × 1440 dark, 390 dark, 320 dark + har stage ka ek lesson 1440 light Hinglish = 204 page-loads. Har page: 200; 0 console/page error; 0 4xx/5xx; 0 raw `\|…\|` line; har `<img>` load (`loading="lazy"` wali bhi, pehle eager karke); jis lesson me dry run hai wahan player (`figure.dry`, 1E/3C; API lesson ke visuals de tab, warna `page.playerWaiting`) aur koi player fallback nahi; axe 0 serious/critical; screen se chauda nahi (kaun sa element, wo bhi); heading < 4 s; UI ke apne shabd English (`[data-content]`, code, editor aur course ke apne titles ke bahar Hinglish shabd-suchi ke 0 hit); Sahayak button "Coming soon in paid plan" kholta; AI endpoints (`/tutor`, `/credits`) ko 0 request | nahi | 100% |
 | **T3** signed in | `staging/signed-in.staging.ts`, `staging/judge.staging.ts`, `staging/lesson-run.staging.ts` | naya learner: signup → Aaj → lesson done → reload par done → padhne ki bhasha reload par yaad (2D ke baad) → AI har endpoint 403 `coming_soon`, hint 1 (author ka) free, credits wahi (1B; pehle `GET /tutor` padhta: hint 1 sirf tab maangta jab wahi agla ho, kyunki `STAGING_LEARNER_*` wala learner har run me wahi hai aur hint 1 pichhle run me khul chuka ho sakta; agla hint AI ka ho to wo bhi 403 maanga jata) → sign out/in. Judge: har stage ka 1 problem × reference C++/Java/Python AC + repo ka galat WA + endless loop TLE + syntax CE; 14 custom checker × (AC + near miss WA); 3 anti-hash × (AC + unordered_map TLE); `canteen-queue-rotation` (tests storage me) AC; har verdict me chhupe test ka input/output nahi; solve ke baad editorial khulta, uske dry runs repo jitne (3A ke baad); endless loop ka TLE turant (Submit pehle fail par rukta, wave 3; 8 Dec se pehle 39 tests × 3 s ka 502); sabse zyada tests wale 3 problems (53, 50, 49) ka Java aur Python reference AC, submission ke 45 s budget (`SUBMIT_WALL_MS`) ke andar; har submission ka samay metric `judge.ms.<problem>.<what>` (intezaar ke bina), aur in 6 me koi budget ke aadhe se upar to finding (budget sahi program ke kareeb). Lesson Run (3D, `lesson-run`, learner "lesson-run"): S1 ka ek lesson (seed se), C++ aur Java ka code API se `ran` + repo ka expected output; browser me "Run this C++ code" → side tab, input pehle se bhara (publish ka "Input:" block), Output repo jaisa. 83 submissions; submit limit (429 `too_many_runs`: 10 ek saath, phir 5 s me ek) aur busy judge (503, Retry-After) par wahi submission dobara, intezaar report me (`judge.waitedMs`); bana learner poore run me ek (fail ke baad naya worker naya account nahi banata) | **haan**: `STAGING_T3=1` hi, raat IST | 100% sahi verdict |
 | **T4** negative | `staging/negative.staging.ts` | seed ke 60 problems: repo ke chhupe test ka input view me nahi (samples me poora sample bankar, ya baaki view me kahin bhi; jo chhupa test kisi sample ka hi doosra roop hai wo content note, leak nahi); S6–S12 ke 164 lessons 404; locked item nahi khulta (abhi 0 locked: launch free); editorial band dono bhasha me + band editorial ke saath dry runs nahi; `/plus` `ai: "soon"` (1B); AI endpoints signed-out ko kabhi jawab nahi; signed-in learner (`STAGING_LEARNER_*`) ko review, followups, doubt, notes (aur agla hint, agar author ka free wala nahi) 403 `coming_soon`, credits wahi | sirf us learner ka ek session (sign in, phir out) | 100% |
+| **T5** Learn ke pages | `staging/learn-pages.staging.ts` (jaanch `staging/visit.ts`) | TP2–TP8 ke 24 pages (plan, plan/new, achievements + rewards + rewards/coins + leaderboard, aptitude, contests, companies, experiences, profile, core-cs, blog, ide, saved-code, lists, notes, posts, reports, account, help, hall-of-fame, pricing, referral), signed in learner se, har page **ek hi load**, 1440 phir 390 px: apne naam se khula + h1, 0 console/page error, 0 fail request, koi hissa "load nahi hua" ya atka hua nahi, GET ke siwa kuch bheja nahi, axe 0 serious/critical, screen se chauda nahi. Jis page ka screen/feature site par band hai wo "waiting". Ek ek karke, `STAGING_PACE_MS` (4 s) ke antar se | sirf us learner ka session (sign in); padhna hi | 100% |
 
 "Waiting" (skip) tab, jab check jis lane par tika hai wo staging par nahi: Hinglish (1A + 1B), lesson visuals aur player
 (3A, phir 1E/3C), pictures (2H + 3B), padhne ki bhasha ka switch (2D), lesson code run (3D), T4 ka signed-in AI check
 (`STAGING_LEARNER_*` secrets, aur `/plus` `ai: "soon"`). Wo lane aate hi wahi test apne aap sakht ho jaata hai.
+
+**Host ka firewall (T5):** tez automated visits par Vercel ka browser check (`x-vercel-mitigated: challenge`) aata hai.
+T5 use page ka fault nahi kehta: "The host's firewall stopped this visit…" likh kar rukta, baaki pages us run me nahi
+kholta, aur check ko na dobara maangta na bypass karta. Aisa ho to T5 akela, baad me, `STAGING_PACE_MS` bada karke.
+T5 ko `STAGING_LEARNER_*` chahiye (warna sirf `STAGING_T3=1` par naya learner banata; dono na hon to poora tier waiting).
+
+**Apni machine par T5** (`packages/e2e` me, build ke baad; staging ko chhue bina):
+
+```bash
+PORT=4173 E2E_RUNNER=local node dist/server.js &                 # e2e database, use khaali karke
+node dist/learn-site-cli.js http://localhost:4173                # ek site + learner banata, STAGING_* values chhapta
+STAGING_URL=… STAGING_SITE=… STAGING_LEARNER_EMAIL=… STAGING_LEARNER_PASSWORD=… \
+  npx playwright test -c playwright.staging.config.ts --project t5
+```
 
 ## 3. T0 ka XFF probe: fail ho to
 
@@ -96,18 +112,18 @@ Agar Vercel client ka apna `X-Forwarded-For` aage bhej de, to har nakli pata nay
 
 Har run ki ek row (`staging-summary.md` ki pehli table wahi deti). Fail = nayi 142* row ya "Ruka hua kaam" (tracker).
 
-| Date | Web | API | T0 | T1 | T2 | T3 | T4 | Run |
-|---|---|---|---|---|---|---|---|---|
-| 2026-12-03 18:00 UTC | missing | missing | FAIL 1/8 (probe FAIL) | pass 7/7 (+2 waiting) | FAIL 0/20 (6 pages) | not run | FAIL 3/4 (+1 waiting) | local (sandbox, lane 1H) |
-| 2026-12-03 21:05 UTC | missing | missing | FAIL 1/8 (+1 waiting: probe nahi dobara) | pass 8/8 (+3 waiting) | FAIL 0/16 (S0 ke 5 lessons; 1C ke UI shabd + Sahayak, 3 par 320 px chaudai) | not run | FAIL 3/4 (+2 waiting; seed 2026-12-06) | local (sandbox, lane 1H, review fixes) |
-| 2026-12-04 07:31 UTC | b6882003 | b6882003 | FAIL 8/9 (probe: dono daur 401) | pass 9/9 (+2 waiting) | FAIL 192/204 (12 lesson pages 320/390: Previous/Next ka lamba title) | not run | pass 4/4 (+2 waiting) | [47289770332](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/47289770332) |
-| 2026-12-04 13:44 UTC | a475d8cb | a475d8cb | FAIL 8/9 (probe: tracker "Ruka hua kaam", VM logs) | pass 9/9 (+2 waiting) | pass 204/204 (#138) | not run (raat IST) | pass 4/4 (+2 waiting) | [47346643276](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/47346643276) |
-| 2026-12-04 17:02 UTC | a475d8cb | a475d8cb | not run | not run | not run | pass 76/76 (+2 waiting; pehli baar, raat IST) | not run | [47382273361](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/47382273361) |
-| 2026-12-08 06:40 UTC | bb39e27b | bb39e27b | FAIL 8/9 (XFF probe, owner ke VM logs) | pass 9/9 (+2 waiting) | pass 204/204 (wave 2) | not run (raat IST) | pass 4/4 (+2 waiting) | [48004036826](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48004036826) |
-| 2026-12-08 17:02 UTC | bb39e27b | bb39e27b | not run | not run | not run | FAIL 75/76 (S3 `passbook-commands` endless loop cpp: 502) | not run | [48113220890](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48113220890) |
-| 2026-12-08 17:33 UTC | bb39e27b | bb39e27b | not run | not run | not run | FAIL 76/77 (wahi 502, dohraya) | not run | [48118403399](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48118403399) |
-| 2026-12-09 04:06 UTC | 5180772a | 5180772a | FAIL 8/9 (XFF probe, wahi) | pass 9/9 (+2 waiting: visuals, pictures) | pass 204/204 | not run | pass 4/4 (+2 waiting) | [48225724260](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48225724260) (wave 3 deploy ke baad apne aap, visuals se pehle) |
-| 2026-12-09 05:17 UTC | 5180772a | 5180772a | FAIL 8/9 (XFF probe, wahi) | pass 10/10 (+1 waiting: pictures); visuals 112/112 | pass 204/204 (87 dry runs served = 87 players) | not run (raat IST) | pass 4/4 (+2 waiting) | [48234676772](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48234676772) (visuals write + reproject ke baad) |
+| Date | Web | API | T0 | T1 | T2 | T3 | T4 | T5 | Run |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-03 18:00 UTC | missing | missing | FAIL 1/8 (probe FAIL) | pass 7/7 (+2 waiting) | FAIL 0/20 (6 pages) | not run | FAIL 3/4 (+1 waiting) | – | local (sandbox, lane 1H) |
+| 2026-12-03 21:05 UTC | missing | missing | FAIL 1/8 (+1 waiting: probe nahi dobara) | pass 8/8 (+3 waiting) | FAIL 0/16 (S0 ke 5 lessons; 1C ke UI shabd + Sahayak, 3 par 320 px chaudai) | not run | FAIL 3/4 (+2 waiting; seed 2026-12-06) | – | local (sandbox, lane 1H, review fixes) |
+| 2026-12-04 07:31 UTC | b6882003 | b6882003 | FAIL 8/9 (probe: dono daur 401) | pass 9/9 (+2 waiting) | FAIL 192/204 (12 lesson pages 320/390: Previous/Next ka lamba title) | not run | pass 4/4 (+2 waiting) | – | [47289770332](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/47289770332) |
+| 2026-12-04 13:44 UTC | a475d8cb | a475d8cb | FAIL 8/9 (probe: tracker "Ruka hua kaam", VM logs) | pass 9/9 (+2 waiting) | pass 204/204 (#138) | not run (raat IST) | pass 4/4 (+2 waiting) | – | [47346643276](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/47346643276) |
+| 2026-12-04 17:02 UTC | a475d8cb | a475d8cb | not run | not run | not run | pass 76/76 (+2 waiting; pehli baar, raat IST) | not run | – | [47382273361](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/47382273361) |
+| 2026-12-08 06:40 UTC | bb39e27b | bb39e27b | FAIL 8/9 (XFF probe, owner ke VM logs) | pass 9/9 (+2 waiting) | pass 204/204 (wave 2) | not run (raat IST) | pass 4/4 (+2 waiting) | – | [48004036826](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48004036826) |
+| 2026-12-08 17:02 UTC | bb39e27b | bb39e27b | not run | not run | not run | FAIL 75/76 (S3 `passbook-commands` endless loop cpp: 502) | not run | – | [48113220890](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48113220890) |
+| 2026-12-08 17:33 UTC | bb39e27b | bb39e27b | not run | not run | not run | FAIL 76/77 (wahi 502, dohraya) | not run | – | [48118403399](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48118403399) |
+| 2026-12-09 04:06 UTC | 5180772a | 5180772a | FAIL 8/9 (XFF probe, wahi) | pass 9/9 (+2 waiting: visuals, pictures) | pass 204/204 | not run | pass 4/4 (+2 waiting) | – | [48225724260](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48225724260) (wave 3 deploy ke baad apne aap, visuals se pehle) |
+| 2026-12-09 05:17 UTC | 5180772a | 5180772a | FAIL 8/9 (XFF probe, wahi) | pass 10/10 (+1 waiting: pictures); visuals 112/112 | pass 204/204 (87 dry runs served = 87 players) | not run (raat IST) | pass 4/4 (+2 waiting) | – | [48234676772](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48234676772) (visuals write + reproject ke baad) |
 
 **9 Dec, wave 3 ka staging kram** (`content-import.yml` `main` `5180772a` par; Deploy API [48225298910](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48225298910) ne 0096 lagaya):
 visuals dry-run [48227282316](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48227282316) 1,672 items, 1,644 built, 28 FAIL (CONTENT-TODO Kaam 3; run "failure" isi wajah se) →

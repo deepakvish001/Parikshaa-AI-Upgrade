@@ -1,11 +1,12 @@
-import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Suspense, useCallback, useState } from "react";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, Circle, CircleCheck, Clock, Trophy, Users } from "lucide-react";
 import { Empty, Seg } from "@parikshaa/brand/kit";
-import { Markdown } from "@parikshaa/brand/markdown";
 import type { ContestKind } from "@parikshaa/core/browser";
-import { finishRun, openRunOf, readEditorial, startRun, useAfter, type AfterProblem, type ContestAfterView, type Run } from "./after-api.ts";
+import { lazy } from "../lazy-chunk.ts";
+import { finishRun, openRunOf, readEditorial, startRun, useAfter, type AfterEditorial, type AfterProblem, type ContestAfterView, type Run } from "./after-api.ts";
 import { useDifficultyHidden } from "../learn/hidden-tags.ts";
+import { langOf, useReadingOn, useTextLang } from "../learn/text-lang.ts";
 import { contestKey, useContest } from "./context.tsx";
 import { Badge, codeOf, count, Failed, Frame, Loading, plural } from "./parts.tsx";
 import { clockOf, lengthOf, rangeOf, useServerNow, whenOf } from "./time.ts";
@@ -171,10 +172,22 @@ const LANGS = [
   { id: "hi-Latn", label: "Hinglish" },
 ] as const;
 
+/** Learn's reader did not load, tried again already: nothing is drawn half (a marker would show as written). */
+function NotDrawn({ onLost }: { readonly doc: AfterEditorial; readonly kind: ContestKind; readonly slug: string; readonly refetch: () => void; readonly onLost: () => void }) {
+  return <Failed error={null} onRetry={onLost} what="the editorial" />;
+}
+const Drawn = lazy(() => import("./ContestEditorial.tsx").then((m) => ({ default: m.ContestEditorial })), NotDrawn);
+
 function Editorial({ kind, slug, letter }: { readonly kind: ContestKind; readonly slug: string; readonly letter: string }) {
   const { site, practice, token } = useContest();
-  const [lang, setLang] = useState<"en" | "hi-Latn" | null>(null);
-  const query = useQuery({ queryKey: contestKey(site, "editorial", kind, slug, letter, lang, token), queryFn: () => readEditorial(practice, kind, slug, letter, lang), staleTime: 5 * 60_000 });
+  // The reading language of the whole site: what was chosen in Learn is read here, and back.
+  const { textLang, chosen, setTextLang } = useTextLang();
+  const offered = useReadingOn();
+  const lang = chosen ? textLang : null;
+  const query = useQuery({ queryKey: contestKey(site, "editorial", kind, slug, letter, lang, token), queryFn: () => readEditorial(practice, kind, slug, letter, lang), staleTime: 5 * 60_000, placeholderData: keepPreviousData });
+  const { refetch } = query;
+  const again = useCallback(() => void refetch(), [refetch]);
+  const [tries, setTries] = useState(0);
   return (
     <section className="ct-card" aria-labelledby="ct-editorial-h">
       <div className="ct-actions">
@@ -182,15 +195,17 @@ function Editorial({ kind, slug, letter }: { readonly kind: ContestKind; readonl
           <BookOpen aria-hidden="true" />
           Editorial of {letter}
         </h2>
-        {query.data !== undefined && query.data.textLanguages.length > 1 ? <Seg label="Editorial's language" value={(lang ?? query.data.textLanguage) === "hi-Latn" ? "hi-Latn" : "en"} onChange={setLang} items={LANGS} /> : null}
+        {offered && query.data !== undefined && query.data.textLanguages.length > 1 ? <Seg label="Editorial's language" value={lang ?? query.data.textLanguage} onChange={setTextLang} items={LANGS} /> : null}
       </div>
       {query.isPending ? (
         <Loading label="Loading the editorial…" shape="doc" />
       ) : query.isError ? (
-        <Failed error={query.error} onRetry={() => void query.refetch()} what="the editorial" />
+        <Failed error={query.error} onRetry={again} what="the editorial" />
       ) : (
-        <div className="ct-editorial" data-content lang={query.data.textLanguage}>
-          <Markdown source={query.data.editorial} />
+        <div className="ct-editorial" data-content lang={langOf(query.data.textLanguage)}>
+          <Suspense fallback={<Loading label="Loading the editorial…" shape="doc" />}>
+            <Drawn key={tries} doc={query.data} kind={kind} slug={slug} refetch={again} onLost={() => setTries(tries + 1)} />
+          </Suspense>
         </div>
       )}
     </section>

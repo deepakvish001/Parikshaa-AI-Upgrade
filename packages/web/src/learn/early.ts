@@ -1,4 +1,5 @@
 import { deviceStore, type FlagStore } from "./flag.ts";
+import { FORGOT, RESET } from "./reset-link.ts";
 
 /**
  * Learn's first reads, asked for the moment the page's script runs (tracker row 144): the site's settings and what
@@ -137,6 +138,8 @@ export function earlyReads(site: string, pathname: string, search: string, signe
   const settings = forced ? [] : ["/learn-config"];
   const mine = signedIn ? ["/me"] : [];
   if (path === "signin" || path === "signup") return ["/sign-in-options", ...settings];
+  if (path === FORGOT) return ["/sign-in-options", ...settings];
+  if (path === RESET) return settings;
   if (path === "onboarding") return [...settings, ...mine];
 
   const config = parsed(read(store, `parikshaa.learn.config.${site}`));
@@ -191,7 +194,7 @@ export function earlyReads(site: string, pathname: string, search: string, signe
       const known = (of: string) => (catalog === null ? of === EARLY_GUESS.sheet : sheets.some((s) => s["slug"] === of));
       const first = catalog === null ? EARLY_GUESS.sheet : slugOf(live(sheets)[0]?.["slug"]);
       const of = slug === null ? (signedIn ? null : first) : known(slug) ? slug : null;
-      return [index, ...(signedIn && slug === null ? ["/plan"] : []), ...(of === null ? [] : [sheet(of)]), ...shell];
+      return [index, ...(signedIn && slug === null ? [`/plan?${lang}`] : []), ...(of === null ? [] : [sheet(of)]), ...shell];
     }
     case "roadmap": {
       const hub = slug ?? (catalog === null ? EARLY_GUESS.hub : slugOf(kept("hubs")[0]?.["slug"]));

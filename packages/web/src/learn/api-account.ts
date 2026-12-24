@@ -134,8 +134,9 @@ export class AccountApi {
   report(id: string): Promise<ReportThread> {
     return this.client.request(`/reports/${encodeURIComponent(id)}`);
   }
-  async seen(id: string): Promise<void> {
-    await this.client.request(`/reports/${encodeURIComponent(id)}/seen`, json("POST"));
+  /** Read as it was at `upTo`, its `updatedAt` on the page. */
+  async seen(id: string, upTo: string): Promise<void> {
+    await this.client.request(`/reports/${encodeURIComponent(id)}/seen`, json("POST", { upTo }));
   }
   reply(id: string, body: string): Promise<ReportThread> {
     return this.client.request(`/reports/${encodeURIComponent(id)}/messages`, json("POST", { body }));

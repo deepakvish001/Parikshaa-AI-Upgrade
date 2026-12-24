@@ -84,6 +84,8 @@ import type { PrepEngage } from "./prep-engage.js";
 import type { Sahayak } from "./sahayak.js";
 import type { PracticeIdentity } from "./practice-identity.js";
 import { registerPracticeIdentityRoutes } from "./practice-identity-routes.js";
+import type { LearnerReset } from "./learner-reset.js";
+import { registerLearnerResetRoutes } from "./learner-reset-routes.js";
 import type { InvitationService } from "./invitation-service.js";
 import { registerInvitationRoutes } from "./invitation-routes.js";
 import type { ResultsService } from "./results.js";
@@ -215,6 +217,8 @@ export interface ServerOptions {
   readonly practice?: PracticeService;
   /** Practice learners' email verification and Google sign-in. */
   readonly practiceIdentity?: PracticeIdentity;
+  /** A learner's forgotten password, by mail. Needs `practice`. */
+  readonly learnerReset?: LearnerReset;
   /** Tracks, the study plan, revision, notes, lists, the problem of the day and coins (ROADMAP §16). Needs `practice`. */
   readonly prep?: PrepService;
   /** Plus, credits and the tutor (ROADMAP §16). Needs `practice`. */
@@ -704,6 +708,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         not_configured: 409,
         no_coins: 402,
         sold_out: 409,
+        price_changed: 409,
         limit_reached: 409,
         too_new: 403,
         coupon_invalid: 422,
@@ -1594,6 +1599,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       if (learnSettings !== undefined) registerLearnEngageRoutes(routes, { practice: options.practice, settings: (orgId) => learnSettings.config(orgId), staff, bearer });
       if (options.learnSearch !== undefined) registerLearnSearchRoutes(routes, { practice: options.practice, search: options.learnSearch, bearer });
       if (options.learnHome !== undefined) registerLearnHomeRoutes(routes, { practice: options.practice, home: options.learnHome });
+      // The plan page may ask the tutor to read what a learner wrote (plan-ask.ts).
+      if (options.learnLanes !== undefined && options.prepPlus !== undefined) options.learnLanes.planner.ask.useTutor(options.prepPlus.tutor);
       if (options.learnLanes !== undefined) registerLearnLaneRoutes(routes, options.learnLanes, { staff, bearer, throttle });
       if (options.prepCampus !== undefined) registerPrepCampusRoutes(routes, { campus: options.prepCampus, service, staff });
       if (options.prepCommunity !== undefined) registerPrepCommunityRoutes(routes, { practice: options.practice, community: options.prepCommunity, packs: options.starterPacks, service, staff, bearer });
@@ -1638,7 +1645,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       // ---- end L6 ----
       // ---- TP1 L7 ----
       // ---- end L7 ----
-      if (identity !== undefined) registerPracticeIdentityRoutes(routes, { practice: options.practice, identity, service, bearer, staff });
+      if (identity !== undefined) registerPracticeIdentityRoutes(routes, { practice: options.practice, identity, service, bearer, staff, ...(options.learnerReset === undefined ? {} : { reset: options.learnerReset }) });
+      if (options.learnerReset !== undefined) registerLearnerResetRoutes(routes, { practice: options.practice, reset: options.learnerReset, throttle });
     }
 
     registerInvitationRoutes(routes, { invitations: options.invitations, throttle, staff });
