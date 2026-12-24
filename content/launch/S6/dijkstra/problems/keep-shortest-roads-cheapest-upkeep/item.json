@@ -1,0 +1,701 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "keep-shortest-roads-cheapest-upkeep",
+  "version": 1,
+  "title": "Which roads should stay open?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "graphs",
+      "shortest-path",
+      "greedy"
+    ],
+    "patterns": [
+      "dijkstra",
+      "shortest-path-dag"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a delivery company that keeps only some roads open, with our own numbers and tests; choosing one cheapest incoming edge in the shortest path graph is a classic idea, here with a separate upkeep value.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Shortest paths, DSU and MST",
+      "position": 112
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n m`. Each of the next `m` lines has `u v length upkeep`: a two-way road.",
+  "output_format": "Print the least total upkeep.",
+  "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `n − 1 ≤ m ≤ 3·10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ length, upkeep ≤ 10^6`\n- every area can be reached from area `1`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "upkeep",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one area there is nothing to keep, so print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-shortest-road.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the road that first gave each area its shortest distance, without comparing the upkeep of other equally short ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cheapest-network-only.py"
+      },
+      "expect": "WA",
+      "why": "Builds the cheapest set of roads that connects everything by upkeep, which can make some distances longer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-relax-until-still.py"
+      },
+      "expect": "TLE",
+      "why": "Goes over all roads again and again until nothing changes, which needs about n rounds on a long line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 6\n1 2 2 5\n1 3 4 1\n1 4 9 1\n2 3 2 7\n3 4 1 3\n2 4 3 2\n",
+          "expected": "8\n",
+          "explanation": "The distances are 2, 4 and 5. Area 2 needs the road from 1 (5), area 3 takes the road from 1 (1), and area 4 takes the road from 2 (2)."
+        },
+        {
+          "input": "3 2\n1 2 1 4\n2 3 1 6\n",
+          "expected": "10\n",
+          "explanation": "There is only one way to each area, so both roads stay."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n",
+          "note": "one area"
+        },
+        {
+          "input": "2 1\n1 2 5 8\n",
+          "note": "one road"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 2 1000000 1000000\n2 3 1000000 1000000\n",
+          "note": "largest values on a line"
+        },
+        {
+          "input": "2 2\n1 2 4 9\n2 1 4 3\n",
+          "note": "two roads between the same areas, equal length"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2 2 10\n2 3 2 10\n1 3 5 1\n",
+          "note": "a cheap but longer road cannot be used"
+        },
+        {
+          "input": "3 3\n1 2 2 10\n2 3 2 10\n1 3 4 1\n",
+          "note": "equal length direct road is cheaper"
+        },
+        {
+          "input": "4 4\n1 2 1 1\n1 3 1 1\n2 4 1 9\n3 4 1 2\n",
+          "note": "the cheap road is listed second"
+        },
+        {
+          "input": "4 4\n1 2 10 1\n2 3 1 1\n3 4 1 1\n1 4 1 100\n",
+          "note": "the cheapest connecting set would stretch a distance"
+        },
+        {
+          "input": "4 3\n4 3 1 2\n3 2 1 3\n2 1 1 4\n",
+          "note": "roads listed from the far end"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4\n1 2 1 7\n1 3 1 7\n1 4 1 7\n1 5 1 7\n",
+          "note": "every road is needed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          5,
+          "joined",
+          3
+        ],
+        [
+          2,
+          5,
+          7,
+          "joined",
+          2
+        ],
+        [
+          3,
+          6,
+          9,
+          "joined",
+          2
+        ],
+        [
+          4,
+          6,
+          12,
+          "joined",
+          3
+        ],
+        [
+          5,
+          7,
+          8,
+          "joined",
+          2
+        ],
+        [
+          6,
+          7,
+          14,
+          "joined",
+          2
+        ],
+        [
+          7,
+          8,
+          16,
+          "joined",
+          3
+        ],
+        [
+          8,
+          9,
+          9,
+          "joined",
+          1
+        ],
+        [
+          9,
+          10,
+          25,
+          "joined",
+          2
+        ],
+        [
+          10,
+          12,
+          24,
+          "joined",
+          2
+        ],
+        [
+          11,
+          8,
+          20,
+          "joined",
+          1
+        ],
+        [
+          12,
+          10,
+          18,
+          "joined",
+          1
+        ],
+        [
+          13,
+          15,
+          30,
+          "joined",
+          3
+        ],
+        [
+          14,
+          20,
+          40,
+          "joined",
+          2
+        ],
+        [
+          15,
+          25,
+          50,
+          "joined",
+          4
+        ],
+        [
+          16,
+          30,
+          60,
+          "joined",
+          100
+        ],
+        [
+          17,
+          4,
+          6,
+          "joined",
+          1
+        ],
+        [
+          18,
+          5,
+          4,
+          "joined",
+          9
+        ],
+        [
+          19,
+          6,
+          15,
+          "joined",
+          2
+        ],
+        [
+          20,
+          7,
+          10,
+          "joined",
+          1
+        ],
+        [
+          21,
+          9,
+          20,
+          "joined",
+          2
+        ],
+        [
+          22,
+          11,
+          22,
+          "joined",
+          3
+        ],
+        [
+          23,
+          14,
+          28,
+          "joined",
+          1
+        ],
+        [
+          24,
+          16,
+          32,
+          "joined",
+          2
+        ],
+        [
+          25,
+          18,
+          27,
+          "joined",
+          5
+        ],
+        [
+          26,
+          40,
+          80,
+          "joined",
+          3
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          30000,
+          "joined",
+          1000000
+        ],
+        [
+          32,
+          20000,
+          30000,
+          "joined",
+          1
+        ],
+        [
+          33,
+          2000,
+          30000,
+          "joined",
+          3
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20000,
+          19999,
+          "path",
+          1000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A road can help area v only if it is the last step of a shortest way to v. When is that true?",
+    "Every area except the hub needs at least one such last step. Is one enough for all of them?",
+    "Find the distances. For each area v other than 1, add the smallest upkeep among roads with dist[u] + length = dist[v]."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n + m)",
+      "summary": "Find the distances by improving over all roads until nothing changes, then pick the cheapest last road for every area."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log m)",
+      "space": "O(n + m)",
+      "summary": "Run Dijkstra on lengths, then for every area keep the cheapest road that ends a shortest way to it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "keep-shortest-roads-cheapest-u-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Distances are found first. Then each area takes its cheapest road that lies on a shortest way.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "nd",
+          "dist",
+          "keep",
+          "c"
+        ],
+        "steps": {
+          "relax": {
+            "caption": "From area {u}, area {v} is now {nd} km from the hub.",
+            "focus": {
+              "layer": "dist",
+              "at": "v"
+            }
+          },
+          "keep": {
+            "caption": "A road from area {u} ends a shortest way to area {v}. Keep upkeep {c}.",
+            "focus": {
+              "layer": "keep",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: 5 + 1 + 2."
+        },
+        "view": [
+          {
+            "id": "dist",
+            "layer": "array",
+            "label": "shortest distance of each area from the hub (-1 means not reached)",
+            "value": "dist"
+          },
+          {
+            "id": "keep",
+            "layer": "array",
+            "label": "upkeep of the chosen last road of each area",
+            "value": "keep"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "v"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Keep the fewest-cost edges so that all shortest distances from the source stay the same.",
+    "back": "Find dist. Each vertex v != source needs one edge with dist[u]+len = dist[v]; take the cheapest upkeep one for each v and add them."
+  },
+  "related": [
+    "highways-whose-closure-raises-toll",
+    "cheapest-truck-route-printed",
+    "smallest-toll-cap-within-deadline"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaun si roads khuli rakhein?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n m` hain. Agli `m` lines me `u v length upkeep` hai: ek two-way road.",
+      "output_format": "Sabse kam total upkeep print karo.",
+      "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `n − 1 ≤ m ≤ 3·10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ length, upkeep ≤ 10^6`\n- every area can be reached from area `1`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi area ho to kuch rakhna nahi, 0 print karo."
+      },
+      "hints": [
+        "Road area v ki madad tabhi karti hai jab wo v tak ke sabse chhote raaste ka aakhri kadam ho. Ye kab hota hai?",
+        "Hub ke alawa har area ko kam se kam ek aisa aakhri kadam chahiye. Kya har ek ke liye ek kaafi hai?",
+        "Distances nikaalo. 1 ke alawa har area v ke liye un roads me sabse chhota upkeep jodo jinme dist[u] + length = dist[v] ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari roads se behtar karte hue distances nikaalo, phir har area ki sabse sasti aakhri road chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "Length par Dijkstra chalao, phir har area ke liye sabse sasti wo road rakho jo us tak ke shortest raaste ko poora karti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Distances 2, 4 aur 5 hain. Area 2 ko 1 wali road (5) chahiye, area 3 ko 1 wali (1), aur area 4 ko 2 wali (2)."
+            },
+            {
+              "explanation": "Har area tak ek hi raasta hai, to dono roads rehti hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "keep-shortest-roads-cheapest-u-run",
+          "alt": "Pehla sample. Pehle distances milte hain. Phir har area shortest raaste wali sabse sasti road leta hai.",
+          "data": {
+            "steps": {
+              "relax": {
+                "caption": "Area {u} se area {v} ab hub se {nd} km hai."
+              },
+              "keep": {
+                "caption": "Area {u} se aane wali road area {v} tak shortest hai. Upkeep {c} rakho."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: 5 + 1 + 2."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Source se saare shortest distances same rahein, sabse sasti edges rakho.",
+        "back": "dist nikaalo. Har v (source chhod) ko ek edge chahiye jisme dist[u]+len = dist[v]; har v ki sabse sasti lo aur jodo."
+      }
+    }
+  }
+}

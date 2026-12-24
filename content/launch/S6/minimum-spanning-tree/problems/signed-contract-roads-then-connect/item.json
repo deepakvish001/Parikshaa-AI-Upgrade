@@ -1,0 +1,649 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "signed-contract-roads-then-connect",
+  "version": 1,
+  "title": "Roads already given to a contractor",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "graphs",
+      "greedy",
+      "union-find"
+    ],
+    "patterns": [
+      "kruskal",
+      "forced-edges",
+      "dsu"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of repair contracts signed before planning, with our own numbers and tests; a spanning tree grown around edges that are forced is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Shortest paths, DSU and MST",
+      "position": 404
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has four integers `u v c s`: a road between `u` and `v` with cost `c`; `s` is `1` if its contract is signed and `0` if not.",
+  "output_format": "Print one integer: the smallest total, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 40000`\n- `0 ≤ m ≤ 40000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ c ≤ 10^6`\n- `s` is `0` or `1`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 40000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one village and no road, print 0.",
+    "no_answer": "Print -1 when the villages cannot all be connected. This holds even if some contracts are signed."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-contracts.py"
+      },
+      "expect": "WA",
+      "why": "Runs the usual cheapest plan and forgets that signed roads must be paid."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-drops-loop-contracts.cpp"
+      },
+      "expect": "WA",
+      "why": "Pays a signed road only when it joins two new groups, though every signed contract has to be paid."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-relabel-every-time.py"
+      },
+      "expect": "TLE",
+      "why": "Looks through all roads again for every road it adds, which is about a billion steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 5\n1 2 9 1\n2 3 4 0\n1 3 5 0\n3 4 3 0\n2 4 8 0\n",
+          "expected": "16\n",
+          "explanation": "The signed road 1-2 costs 9. Then roads 3-4 (cost 3) and 2-3 (cost 4) connect the rest: 9 + 3 + 4 = 16."
+        },
+        {
+          "input": "3 3\n1 2 2 1\n2 3 6 1\n1 3 4 1\n",
+          "expected": "12\n",
+          "explanation": "All three roads are signed, so all are paid, even though two would be enough."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n",
+          "note": "one village"
+        },
+        {
+          "input": "2 1\n1 2 5 1\n",
+          "note": "two villages, one signed road"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0\n",
+          "note": "no road for two villages"
+        },
+        {
+          "input": "2 2\n1 2 10 1\n1 2 1 0\n",
+          "note": "same pair twice, one signed and costly"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n1 2 5 1\n2 3 5 1\n1 3 5 1\n",
+          "note": "signed roads but one village stays alone"
+        },
+        {
+          "input": "4 5\n1 2 4 0\n2 3 2 0\n1 3 3 0\n3 4 5 0\n2 4 7 0\n",
+          "note": "nothing is signed"
+        },
+        {
+          "input": "4 4\n1 2 8 1\n2 3 8 1\n3 1 8 1\n3 4 1 0\n",
+          "note": "a signed loop and one cheap road more"
+        },
+        {
+          "input": "3 3\n1 3 100 1\n1 2 1 0\n2 3 1 0\n",
+          "note": "signed road is the costliest way"
+        },
+        {
+          "input": "4 4\n1 2 3 1\n3 4 3 1\n2 3 9 0\n1 4 7 0\n",
+          "note": "signed roads make two halves that need a bridge"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n1 2 1000000 1\n2 3 1000000 1\n1 3 1000000 1\n1 2 1000000 1\n",
+          "note": "every road signed at the largest cost"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          5,
+          1,
+          30,
+          9
+        ],
+        [
+          2,
+          5,
+          8,
+          1,
+          20,
+          20
+        ],
+        [
+          3,
+          6,
+          9,
+          1,
+          50,
+          5
+        ],
+        [
+          4,
+          6,
+          6,
+          0,
+          40,
+          9
+        ],
+        [
+          5,
+          7,
+          12,
+          1,
+          10,
+          100
+        ],
+        [
+          6,
+          8,
+          14,
+          1,
+          70,
+          30
+        ],
+        [
+          7,
+          5,
+          10,
+          1,
+          100,
+          3
+        ],
+        [
+          8,
+          9,
+          14,
+          1,
+          30,
+          50
+        ],
+        [
+          9,
+          4,
+          3,
+          0,
+          30,
+          9
+        ],
+        [
+          10,
+          10,
+          18,
+          1,
+          25,
+          1000
+        ],
+        [
+          11,
+          7,
+          9,
+          0,
+          50,
+          20
+        ],
+        [
+          12,
+          8,
+          16,
+          1,
+          40,
+          8
+        ],
+        [
+          13,
+          3,
+          3,
+          1,
+          60,
+          4
+        ],
+        [
+          14,
+          9,
+          9,
+          0,
+          20,
+          90
+        ],
+        [
+          15,
+          10,
+          15,
+          1,
+          5,
+          7
+        ],
+        [
+          16,
+          6,
+          15,
+          1,
+          35,
+          11
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          30000,
+          40000,
+          1,
+          10,
+          1000000
+        ],
+        [
+          22,
+          40000,
+          40000,
+          0,
+          30,
+          1000000
+        ],
+        [
+          23,
+          1000,
+          40000,
+          1,
+          2,
+          1000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          39999,
+          40000,
+          1,
+          0,
+          1000000
+        ],
+        [
+          32,
+          40000,
+          40000,
+          1,
+          1,
+          1000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The signed roads are not a choice. What do they do for you before you choose anything?",
+    "Join the villages of all signed roads first and add all their costs, loops included.",
+    "Then treat each joined group as one place and pick from the other roads, cheapest first."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n + m)",
+      "summary": "Pay all signed roads and label the groups they make. Then again and again take the cheapest unsigned road between two different labels and relabel one group."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log m)",
+      "space": "O(n + m)",
+      "summary": "Union the ends of every signed road and add its cost, then run the cheapest-first greedy on the unsigned roads in the same disjoint set."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "signed-contract-roads-then-con-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The signed road joins villages 1 and 2 for 9. Then the unsigned roads of cost 3 and 4 are added.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "c",
+          "total",
+          "groups",
+          "parent"
+        ],
+        "steps": {
+          "pick": {
+            "caption": "The signed roads are already paid. Now unsigned road {u}-{v} with cost {c}: total {total}, groups {groups}.",
+            "focus": {
+              "layer": "parent",
+              "at": "u"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: 9 for the signed road, then 3 and 4."
+        },
+        "view": [
+          {
+            "id": "parent",
+            "layer": "array",
+            "label": "group link of each village (index 0 is not used)",
+            "value": "parent"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "v",
+              "c",
+              "total",
+              "groups"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Some edges must be used. How do you still find the cheapest connected plan?",
+    "back": "Add all forced costs and union their ends first (loops too), then run cheapest-first on the other edges with the same disjoint set."
+  },
+  "related": [
+    "flood-roads-cheapest-reconnect",
+    "flooded-villages-only-at-road-ends",
+    "smallest-cost-spread-road-plan"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Contract wali sadkein pehle se tay",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me se har ek me chaar integers `u v c s` hain: `u` aur `v` ke beech `c` kharche wali sadak; contract signed hai to `s` `1` hai, warna `0`.",
+      "output_format": "Ek integer print karo: sabse chhota total, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 40000`\n- `0 ≤ m ≤ 40000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ c ≤ 10^6`\n- `s` is `0` or `1`",
+      "statement_rules": {
+        "output_when_empty": "Ek gaon aur koi sadak nahi ho to 0 print karo.",
+        "no_answer": "Saare gaon jud hi na sakein to -1 print karo, chahe kuch contract signed hon."
+      },
+      "hints": [
+        "Signed sadkein choice nahi hain. Kuch chunne se pehle wo tumhare liye kya kar deti hain?",
+        "Pehle saari signed sadkon ke gaon jodo aur sabka kharcha jodo, loop wali bhi.",
+        "Phir har jude group ko ek jagah maano aur baaki sadkon me se saste pehle chuno."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari signed sadkon ka paisa do aur unse bane groups par label lagao. Phir baar baar do alag labels ke beech sabse sasti unsigned sadak lo aur ek group ka label badlo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har signed sadak ke ends jodo aur kharcha jodo, phir usi disjoint set me unsigned sadkon par sasta-pehle greedy chalao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Signed sadak 1-2 ke 9 lagte hain. Phir sadak 3-4 (kharcha 3) aur 2-3 (kharcha 4) baaki ko jodti hain: 9 + 3 + 4 = 16."
+            },
+            {
+              "explanation": "Teeno sadkein signed hain, isliye teeno ka paisa lagta hai, chahe do hi kaafi thi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "signed-contract-roads-then-con-run",
+          "alt": "Pehla sample. Signed sadak 9 me gaon 1 aur 2 ko jodti hai. Phir 3 aur 4 kharche wali unsigned sadkein judti hain.",
+          "data": {
+            "steps": {
+              "pick": {
+                "caption": "Signed sadkon ka paisa lag chuka. Ab unsigned sadak {u}-{v}, kharcha {c}: total {total}, groups {groups}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: signed sadak ke 9, phir 3 aur 4."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kuch edges lena zaroori hai. Phir bhi sabse sasta juda plan kaise nikaaloge?",
+        "back": "Pehle saare forced kharche jodo aur unke ends union karo (loop bhi), phir usi disjoint set par baaki edges saste-pehle chalao."
+      }
+    }
+  }
+}

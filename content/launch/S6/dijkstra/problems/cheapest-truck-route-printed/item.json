@@ -1,0 +1,629 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cheapest-truck-route-printed",
+  "version": 1,
+  "title": "Write the driver's route sheet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "graphs",
+      "shortest-path",
+      "heap"
+    ],
+    "patterns": [
+      "dijkstra",
+      "parent-array",
+      "path-reconstruction"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a route sheet for a truck driver, with our own numbers and tests; printing a shortest path with a fixed tie rule is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Shortest paths, DSU and MST",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has `u v toll`: a two-way highway.",
+  "output_format": "If there is a route, print the total toll on the first line and the towns of the route on the second line. Otherwise print `-1`.",
+  "constraints": "- `2 ≤ n ≤ 2·10^4`\n- `0 ≤ m ≤ 4·10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ toll ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 40000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "toll",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If town n cannot be reached from town 1, print only -1.",
+    "ties": "Least toll, then fewest highways, then the smallest town just before n, then the smallest town before that, and so on."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-parent-stays.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the first previous town found among routes of equal toll, ignoring the number of highways."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smallest-town-not-fewest.py"
+      },
+      "expect": "WA",
+      "why": "Breaks ties only by the smaller previous town and forgets to prefer fewer highways."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-settle-by-full-relaxation.py"
+      },
+      "expect": "TLE",
+      "why": "Goes over all highways again and again until nothing changes, which needs about n rounds on a long line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 6\n1 2 2\n2 5 6\n1 3 3\n3 4 1\n4 5 4\n1 5 9\n",
+          "expected": "8\n1 2 5\n",
+          "explanation": "Routes 1-2-5 and 1-3-4-5 both cost 8. The first uses 2 highways and the second uses 3. The direct highway costs 9."
+        },
+        {
+          "input": "3 1\n1 2 4\n",
+          "expected": "-1\n",
+          "explanation": "No highway reaches town 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 2 5\n",
+          "note": "one highway"
+        },
+        {
+          "input": "2 0\n",
+          "note": "no highway at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n3 2 1000000\n2 1 1000000\n",
+          "note": "largest tolls on a line"
+        },
+        {
+          "input": "2 2\n1 2 7\n2 1 4\n",
+          "note": "two highways between the same two towns"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\n1 2 1\n2 3 1\n3 5 1\n1 4 2\n4 5 1\n",
+          "note": "same toll, fewer highways wins over a smaller town"
+        },
+        {
+          "input": "4 4\n1 3 1\n3 4 2\n1 2 2\n2 4 1\n",
+          "note": "same toll and length, smaller town before n"
+        },
+        {
+          "input": "5 5\n1 3 1\n3 4 2\n1 2 2\n2 4 1\n4 5 7\n",
+          "note": "tie two steps back from the end"
+        },
+        {
+          "input": "3 3\n1 2 2\n2 3 2\n1 3 4\n",
+          "note": "direct highway ties with a two-highway way"
+        },
+        {
+          "input": "4 2\n1 2 3\n3 4 3\n",
+          "note": "town n is in another group"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 5\n1 2 1\n2 3 1\n3 4 1\n4 5 1\n5 6 1\n",
+          "note": "the route visits every town"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          5,
+          "joined",
+          3
+        ],
+        [
+          2,
+          5,
+          7,
+          "joined",
+          2
+        ],
+        [
+          3,
+          6,
+          9,
+          "joined",
+          2
+        ],
+        [
+          4,
+          6,
+          12,
+          "joined",
+          4
+        ],
+        [
+          5,
+          7,
+          8,
+          "loose",
+          3
+        ],
+        [
+          6,
+          7,
+          14,
+          "joined",
+          2
+        ],
+        [
+          7,
+          8,
+          16,
+          "joined",
+          3
+        ],
+        [
+          8,
+          9,
+          9,
+          "loose",
+          5
+        ],
+        [
+          9,
+          10,
+          25,
+          "joined",
+          3
+        ],
+        [
+          10,
+          12,
+          24,
+          "joined",
+          2
+        ],
+        [
+          11,
+          8,
+          20,
+          "joined",
+          1
+        ],
+        [
+          12,
+          10,
+          18,
+          "joined",
+          1
+        ],
+        [
+          13,
+          15,
+          30,
+          "joined",
+          4
+        ],
+        [
+          14,
+          20,
+          40,
+          "joined",
+          2
+        ],
+        [
+          15,
+          25,
+          50,
+          "joined",
+          9
+        ],
+        [
+          16,
+          30,
+          60,
+          "joined",
+          100
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          40000,
+          "joined",
+          1000000
+        ],
+        [
+          22,
+          20000,
+          40000,
+          "joined",
+          2
+        ],
+        [
+          23,
+          20000,
+          30000,
+          "loose",
+          1000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          19999,
+          "path",
+          1000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The toll alone does not give the route. What should each town remember?",
+    "Let each town remember the town it was reached from, and how many highways its best route has.",
+    "Change the remembered town when the toll improves, or when the toll is equal and the new way uses fewer highways, or the same number but a smaller town. Then walk back from n."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n + m)",
+      "summary": "Keep the triple (toll, highways, previous town) for every town and improve it over all highways until nothing changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log m)",
+      "space": "O(n + m)",
+      "summary": "Run a min-heap search that also stores the number of highways and the previous town, then follow the previous towns back from n."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "cheapest-truck-route-printed-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Town 5 is first marked 9 by the direct highway and then 8 through town 2. The route through town 4 also costs 8 but is longer.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "nd",
+          "dist",
+          "hops",
+          "came"
+        ],
+        "steps": {
+          "better": {
+            "caption": "From town {u}, town {v} now costs {nd}.",
+            "focus": {
+              "layer": "dist",
+              "at": "v"
+            }
+          },
+          "tie": {
+            "caption": "Same toll {nd}, but the way through town {u} is better. Remember {u}.",
+            "focus": {
+              "layer": "came",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: toll 8 with two highways."
+        },
+        "view": [
+          {
+            "id": "dist",
+            "layer": "array",
+            "label": "least toll to each town (-1 means not reached; index 0 is not used)",
+            "value": "dist"
+          },
+          {
+            "id": "came",
+            "layer": "array",
+            "label": "town each town was reached from",
+            "value": "came"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "v",
+              "nd"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you print a shortest route, with a fixed tie rule?",
+    "back": "Keep parent[v] when you improve dist[v]. On equal cost, compare the tie key and update only the parent. Walk back from the target and reverse."
+  },
+  "related": [
+    "truck-least-toll-every-town",
+    "nearest-warehouse-for-each-town",
+    "repair-desk-urgent-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Driver ke liye route sheet banao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me `u v toll` hai: ek two-way highway.",
+      "output_format": "Route ho to pehli line me total toll aur doosri line me route ke towns print karo. Nahi to `-1` print karo.",
+      "constraints": "- `2 ≤ n ≤ 2·10^4`\n- `0 ≤ m ≤ 4·10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ toll ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Town 1 se town n tak pahunch na ho to sirf -1 print karo.",
+        "ties": "Pehle sabse kam toll, phir sabse kam highways, phir n se pehle sabse chhota town, phir usse pehle sabse chhota, aur aise hi."
+      },
+      "hints": [
+        "Sirf toll se route nahi milta. Har town ko kya yaad rakhna chahiye?",
+        "Har town yaad rakhe ki wo kis town se aaya, aur uske best route me kitne highways hain.",
+        "Yaad wala town tab badlo jab toll sudhre, ya toll barabar ho aur highways kam hon, ya highways bhi barabar hon par town chhota ho. Phir n se peeche chalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har town ke liye (toll, highways, pichhla town) rakho aur saari highways se behtar karte raho jab tak kuch badle."
+        },
+        {
+          "name": "optimal",
+          "summary": "Min-heap search chalao jo highways ki ginti aur pichhla town bhi rakhe, phir n se pichhle towns ke sahare peeche chalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Routes 1-2-5 aur 1-3-4-5 dono 8 ke hain. Pehle me 2 highways hain aur doosre me 3. Seedha highway 9 ka hai."
+            },
+            {
+              "explanation": "Town 3 tak koi highway nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cheapest-truck-route-printed-run",
+          "alt": "Pehla sample. Town 5 pehle seedhe highway se 9 ka, phir town 2 se 8 ka padta hai. Town 4 wala route bhi 8 ka hai par lamba hai.",
+          "data": {
+            "steps": {
+              "better": {
+                "caption": "Town {u} se town {v} ab {nd} me padta hai."
+              },
+              "tie": {
+                "caption": "Toll wahi {nd} hai, par town {u} wala raasta behtar hai. {u} yaad rakho."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: toll 8, sirf do highways."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sabse sasta route print kaise karoge, tay tie rule ke saath?",
+        "back": "dist[v] sudhre to parent[v] rakho. Barabar cost par tie key milao aur sirf parent badlo. Target se peeche chalo aur ulta kar do."
+      }
+    }
+  }
+}

@@ -1,0 +1,552 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "power-line-loss-lookups",
+  "version": 1,
+  "title": "Loss lookups for the control room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1180,
+  "tags": {
+    "topics": [
+      "graphs",
+      "shortest-paths",
+      "matrix"
+    ],
+    "patterns": [
+      "floyd-warshall",
+      "all-pairs-shortest-path"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an electricity control room that looks up the loss between substations, with our own numbers and tests; all-pairs shortest path is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Shortest paths, DSU and MST",
+      "position": 202
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `q`. Each of the next `m` lines has `u v w`: a line between substations `u` and `v` with loss `w`. Each of the next `q` lines has two substations `a b`.",
+  "output_format": "Print `q` lines, the answer to each question.",
+  "constraints": "- `2 ≤ n ≤ 100`\n- `1 ≤ m ≤ 2000`\n- `1 ≤ q ≤ 10^4`\n- `1 ≤ u, v, a, b ≤ n`\n- `1 ≤ w ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 100
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If a and b are not joined, print -1. If a equals b, the loss is 0.",
+    "multiple_answers": "Two substations may have several lines between them. Use whichever gives the smallest total."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-middle-stop-loop-inside.cpp"
+      },
+      "expect": "WA",
+      "why": "Puts the loop over the middle stop innermost, so some pairs are finished before their parts are ready."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-line-wins.py"
+      },
+      "expect": "WA",
+      "why": "Lets a later line between the same two substations replace a cheaper earlier one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 6 2\n1 2 1\n2 3 1\n3 4 1\n1 3 5\n2 4 5\n1 4 9\n1 4\n4 2\n",
+          "expected": "3\n2\n",
+          "explanation": "From 1 to 4 the lines 1-2, 2-3 and 3-4 lose 3 units, less than the direct line with 9. From 4 to 2 the loss is 1 + 1 = 2."
+        },
+        {
+          "input": "3 1 2\n1 2 8\n1 3\n2 2\n",
+          "expected": "-1\n0\n",
+          "explanation": "No line reaches substation 3. From a substation to itself nothing is lost."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 1\n1 2 1\n2 1\n",
+          "note": "one line, one question"
+        },
+        {
+          "input": "2 1 1\n1 2 5\n1 1\n",
+          "note": "a question about the same substation"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 1\n1 2 1000000\n1 2\n",
+          "note": "the largest loss on a line"
+        },
+        {
+          "input": "2 2 1\n1 2 3\n1 2 9\n1 2\n",
+          "note": "two lines between one pair, the cheap one first"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4 2\n1 4 1\n4 2 1\n2 5 1\n5 3 1\n1 3\n3 1\n",
+          "note": "the best chain uses stops in a mixed order"
+        },
+        {
+          "input": "4 2 3\n1 2 4\n3 4 4\n1 4\n2 1\n4 3\n",
+          "note": "two separate groups"
+        },
+        {
+          "input": "3 3 2\n2 2 7\n1 2 2\n2 3 2\n2 2\n1 3\n",
+          "note": "a line from a substation to itself"
+        },
+        {
+          "input": "2 3 1\n1 2 9\n2 1 4\n1 2 6\n1 2\n",
+          "note": "the cheap line comes later"
+        },
+        {
+          "input": "6 6 1\n1 6 100\n6 5 2\n5 3 2\n3 4 2\n4 2 2\n2 1 2\n6 1\n",
+          "note": "a long chain beats a short expensive line"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1 3\n1 2 1\n3 4\n1 3\n4 2\n",
+          "note": "every answer is -1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          4,
+          4,
+          8,
+          20
+        ],
+        [
+          102,
+          4,
+          4,
+          8,
+          20
+        ],
+        [
+          103,
+          4,
+          4,
+          8,
+          20
+        ],
+        [
+          104,
+          6,
+          8,
+          10,
+          9
+        ],
+        [
+          105,
+          6,
+          8,
+          10,
+          9
+        ],
+        [
+          106,
+          6,
+          8,
+          10,
+          9
+        ],
+        [
+          107,
+          7,
+          12,
+          12,
+          100
+        ],
+        [
+          108,
+          7,
+          12,
+          12,
+          100
+        ],
+        [
+          109,
+          7,
+          12,
+          12,
+          100
+        ],
+        [
+          110,
+          8,
+          6,
+          12,
+          5
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          111,
+          100,
+          2000,
+          10000,
+          1000000
+        ],
+        [
+          112,
+          100,
+          2000,
+          10000,
+          1000000
+        ],
+        [
+          113,
+          100,
+          150,
+          10000,
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          114,
+          100,
+          2000,
+          10000,
+          3
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There are only 100 substations but 10000 questions. Work out every pair once, then only look up.",
+    "Start with a table of direct lines. Then allow substation 1 as a stop in the middle, then substation 2, and so on.",
+    "When stop `k` is allowed, compare `d[i][j]` with `d[i][k] + d[k][j]` for every pair. The loop over `k` must be the outer one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n · m)",
+      "space": "O(n + m)",
+      "summary": "For every question, start at a and keep improving the losses over all lines until nothing changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n³ + q)",
+      "space": "O(n²)",
+      "summary": "Build one table of smallest losses for all pairs by allowing the middle stops one at a time, then answer each question from it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "power-line-loss-lookups-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Allowing substation 2 and then substation 3 in the middle lowers several pairs, and the final table answers both questions.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "j",
+          "k",
+          "d"
+        ],
+        "steps": {
+          "shorter": {
+            "caption": "Going through substation {k+1} lowers the loss from {i+1} to {j+1} to {d[i][j]}.",
+            "focus": {
+              "layer": "d",
+              "at": "(i, j)"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the two questions are read straight from the table."
+        },
+        "view": [
+          {
+            "id": "d",
+            "layer": "grid",
+            "label": "smallest loss known for each pair (rows and columns start at substation 1)",
+            "value": "d"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "i",
+              "j"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Up to 100 nodes and very many shortest path questions. What do you build?",
+    "back": "Floyd-Warshall: for k, for i, for j: d[i][j] = min(d[i][j], d[i][k] + d[k][j]). O(n³) once, O(1) per question. k is the outer loop."
+  },
+  "related": [
+    "haveli-roof-rainwater",
+    "cashback-fares-to-last-airport"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Control room ke liye loss ki poochh-taachh",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `q` hain. Agli `m` lines me `u v w` hai: substations `u` aur `v` ke beech ki line, jiska loss `w` hai. Agli `q` lines me do substations `a b` hain.",
+      "output_format": "`q` lines print karo, har sawaal ka jawab.",
+      "constraints": "- `2 ≤ n ≤ 100`\n- `1 ≤ m ≤ 2000`\n- `1 ≤ q ≤ 10^4`\n- `1 ≤ u, v, a, b ≤ n`\n- `1 ≤ w ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Agar a aur b jude nahi hain to -1 print karo. Agar a aur b same hain to loss 0 hai.",
+        "multiple_answers": "Do substations ke beech kai lines ho sakti hain. Jo sabse chhota total de, wahi lo."
+      },
+      "hints": [
+        "Substations sirf 100 hain par sawaal 10000. Har jodi ek baar nikaal lo, phir sirf table dekho.",
+        "Seedhi lines ki table se shuru karo. Phir substation 1 ko beech ka stop banne do, phir substation 2 ko, aur aage.",
+        "Stop `k` allow hone par har jodi ke liye `d[i][j]` ko `d[i][k] + d[k][j]` se milaao. `k` wala loop sabse bahar hona chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye a se shuru karo aur saari lines par loss sudhaarte raho jab tak kuch badalna band na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Beech ke stops ek ek karke allow karke saari jodiyon ke sabse chhote loss ki ek table banao, phir har sawaal table se do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1 se 4 tak lines 1-2, 2-3 aur 3-4 se 3 units ka loss hota hai, jo seedhi line ke 9 se kam hai. 4 se 2 tak loss 1 + 1 = 2 hai."
+            },
+            {
+              "explanation": "Substation 3 tak koi line nahi hai. Substation se khud tak kuch loss nahi hota."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "power-line-loss-lookups-run",
+          "alt": "Pehla sample. Pehle substation 2 aur phir substation 3 ko beech me allow karne se kai jodiyan sasti hoti hain, aur aakhri table dono sawaalon ka jawab deti hai.",
+          "data": {
+            "steps": {
+              "shorter": {
+                "caption": "Substation {k+1} se hokar {i+1} se {j+1} ka loss ghatkar {d[i][j]} ho jaata hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: dono sawaal seedhe table se padhe gaye."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "100 tak nodes aur bahut saare shortest path sawaal. Kya banaoge?",
+        "back": "Floyd-Warshall: k, phir i, phir j: d[i][j] = min(d[i][j], d[i][k] + d[k][j]). Ek baar O(n³), har sawaal O(1). k sabse bahar wala loop."
+      }
+    }
+  }
+}

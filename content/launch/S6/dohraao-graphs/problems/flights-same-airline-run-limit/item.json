@@ -1,0 +1,601 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "flights-same-airline-run-limit",
+  "version": 1,
+  "title": "Not too many flights on one airline",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "graphs",
+      "bfs"
+    ],
+    "patterns": [
+      "bfs-on-state-graph"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a travel rule that limits flights of one airline in a row, with our own numbers and tests; breadth first search over (place, history) states is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Shortest paths, DSU and MST",
+      "position": 506
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `k`. Each of the next `m` lines has three integers `u v a`.",
+  "output_format": "Print one integer: the fewest flights, or `-1`.",
+  "constraints": "- `2 ≤ n ≤ 2000`, `0 ≤ m ≤ 5000`\n- `1 ≤ k ≤ 10`\n- `1 ≤ u, v ≤ n`, `u ≠ v`, `1 ≤ a ≤ 3`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 2000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no flights, city n cannot be reached, so print -1.",
+    "no_answer": "Print -1 when no allowed trip reaches city n."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-visit-per-city.py"
+      },
+      "expect": "WA",
+      "why": "Marks only the city, so a later arrival with a shorter run, which could go further, is thrown away."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-run-length.cpp"
+      },
+      "expect": "WA",
+      "why": "Marks the city and the last airline but not the run length, so it keeps only the first run it sees."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeat-all-flights.py"
+      },
+      "expect": "TLE",
+      "why": "Goes over all flights again and again until no state improves, one round for each step of a long route."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 6 2\n1 2 1\n2 3 1\n3 6 1\n2 5 2\n5 3 1\n4 6 2\n",
+          "expected": "4\n",
+          "explanation": "The trip 1, 2, 3, 6 uses airline 1 three times in a row. The trip 1, 2, 5, 3, 6 uses airlines 1, 2, 1, 1, which is allowed."
+        },
+        {
+          "input": "3 2 1\n1 2 3\n2 3 3\n",
+          "expected": "-1\n",
+          "explanation": "With k = 1, two flights of airline 3 may not follow each other, and there is no other way."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0 1\n",
+          "note": "two cities, no flight"
+        },
+        {
+          "input": "2 1 1\n1 2 3\n",
+          "note": "one direct flight"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3 3\n1 2 2\n2 3 2\n3 4 2\n",
+          "note": "exactly k flights of one airline"
+        },
+        {
+          "input": "4 3 2\n1 2 2\n2 3 2\n3 4 2\n",
+          "note": "one more than k"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5 2\n1 2 1\n2 3 1\n3 5 1\n3 4 2\n4 3 3\n",
+          "note": "a detour that only resets the run"
+        },
+        {
+          "input": "5 5 2\n1 2 1\n2 3 1\n1 4 2\n4 3 2\n3 5 1\n",
+          "note": "the first arrival has the wrong run"
+        },
+        {
+          "input": "3 2 2\n2 1 1\n3 2 1\n",
+          "note": "the flight goes the wrong way"
+        },
+        {
+          "input": "3 3 1\n1 2 1\n1 2 2\n2 3 1\n",
+          "note": "two airlines between the same cities"
+        },
+        {
+          "input": "4 4 1\n1 2 1\n2 3 2\n3 2 3\n2 4 2\n",
+          "note": "going back and forth to change airline"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4 1\n1 2 1\n2 1 2\n2 3 1\n1 2 2\n",
+          "note": "the answer is longer than the number of cities"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          4,
+          1,
+          "rand"
+        ],
+        [
+          2,
+          4,
+          6,
+          1,
+          "rand"
+        ],
+        [
+          3,
+          4,
+          8,
+          2,
+          "rand"
+        ],
+        [
+          4,
+          5,
+          8,
+          1,
+          "rand"
+        ],
+        [
+          5,
+          5,
+          10,
+          2,
+          "rand"
+        ],
+        [
+          6,
+          6,
+          12,
+          1,
+          "rand"
+        ],
+        [
+          7,
+          6,
+          9,
+          3,
+          "rand"
+        ],
+        [
+          8,
+          5,
+          6,
+          2,
+          "line"
+        ],
+        [
+          9,
+          6,
+          8,
+          2,
+          "line"
+        ],
+        [
+          10,
+          7,
+          10,
+          1,
+          "line"
+        ],
+        [
+          11,
+          7,
+          14,
+          2,
+          "rand"
+        ],
+        [
+          12,
+          8,
+          16,
+          1,
+          "rand"
+        ],
+        [
+          13,
+          5,
+          12,
+          3,
+          "rand"
+        ],
+        [
+          14,
+          4,
+          5,
+          1,
+          "cut"
+        ],
+        [
+          15,
+          8,
+          12,
+          2,
+          "line"
+        ],
+        [
+          16,
+          6,
+          7,
+          4,
+          "line"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          5000,
+          10,
+          "rand"
+        ],
+        [
+          22,
+          2000,
+          4500,
+          2,
+          "line"
+        ],
+        [
+          23,
+          800,
+          5000,
+          1,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          1999,
+          10,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Is being in city 5 after one flight of airline 2 the same as being there after three of them?",
+    "What you may do next depends on the city, the last airline and how long the current run is.",
+    "Search over these triples level by level. A flight of the same airline raises the run by one; another airline sets it to 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · 3^k · m)",
+      "space": "O(n · 3^k)",
+      "summary": "Search level by level over the city together with the list of the last k airlines used."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) · 3 · k)",
+      "space": "O(n · 3 · k)",
+      "summary": "Breadth first search over states (city, last airline, length of the run); a state is visited once, and the first time city n appears is the answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "flights-same-airline-run-limit-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Three flights of airline 1 in a row are not allowed with k = 2, so the search goes through city 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "city",
+          "last",
+          "run",
+          "v",
+          "a",
+          "length",
+          "steps",
+          "queue"
+        ],
+        "steps": {
+          "go": {
+            "caption": "From city {city} we take airline {a} to city {v}; the run is now {length}, after {steps+1} flights.",
+            "focus": {
+              "layer": "vars",
+              "at": "'length'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the direct airline 1 route breaks the rule, so a longer trip wins."
+        },
+        "view": [
+          {
+            "id": "queue",
+            "layer": "queue",
+            "label": "states found so far (city, airline, run, flights)",
+            "value": "queue"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "city",
+              "v",
+              "a",
+              "length",
+              "steps"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Fewest edges, but at most k edges of one colour in a row. How?",
+    "back": "BFS over states (node, last colour, run length). Same colour adds 1 to the run, another colour sets it to 1. O((n + m)·colours·k)."
+  },
+  "related": [
+    "people-two-friendships-away",
+    "signal-even-number-of-links"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi airline ki lagataar flights par rok",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `k` hain. Agli `m` lines me teen integers `u v a` hain.",
+      "output_format": "Ek integer print karo: kam se kam flights, ya `-1`.",
+      "constraints": "- `2 ≤ n ≤ 2000`, `0 ≤ m ≤ 5000`\n- `1 ≤ k ≤ 10`\n- `1 ≤ u, v ≤ n`, `u ≠ v`, `1 ≤ a ≤ 3`",
+      "statement_rules": {
+        "output_when_empty": "Koi flight na ho to city n tak nahi pahunch sakte, to -1 print karo.",
+        "no_answer": "Jab koi allowed safar city n tak na pahunche, to -1 print karo."
+      },
+      "hints": [
+        "Kya airline 2 ki ek flight ke baad city 5 me hona aur teen flights ke baad hona ek hi baat hai?",
+        "Aage kya kar sakte ho, ye city, aakhri airline aur chalu silsile ki lambai par tika hai.",
+        "In teeno ke jode par level by level search karo. Usi airline ki flight silsila ek badhati hai; doosri airline use 1 kar deti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "City ke saath pichhli k airlines ki poori list rakh kar level by level search karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "States (city, aakhri airline, silsile ki lambai) par BFS; har state ek baar, aur pehli baar city n aate hi wahi jawab."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Safar 1, 2, 3, 6 me airline 1 lagataar teen baar aati hai. Safar 1, 2, 5, 3, 6 me airlines 1, 2, 1, 1 hain, jo allowed hai."
+            },
+            {
+              "explanation": "k = 1 me airline 3 ki do flights lagataar nahi le sakte, aur doosra raasta nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "flights-same-airline-run-limit-run",
+          "alt": "Pehla sample. k = 2 me airline 1 ki teen lagataar flights mana hain, to search city 5 se hokar jati hai.",
+          "data": {
+            "steps": {
+              "go": {
+                "caption": "City {city} se airline {a} lekar city {v}; silsila ab {length} hai, {steps+1} flights ke baad."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: seedha airline 1 wala raasta rule todta hai, to lamba safar jeet-ta hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kam se kam edges, par ek rang ki lagataar k se zyada nahi. Kaise?",
+        "back": "States (node, aakhri rang, silsila) par BFS. Wahi rang silsila 1 badhata hai, doosra rang use 1 karta hai. O((n + m)·rang·k)."
+      }
+    }
+  }
+}

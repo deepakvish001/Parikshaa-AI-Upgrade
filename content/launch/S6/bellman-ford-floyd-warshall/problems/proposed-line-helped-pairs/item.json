@@ -1,0 +1,617 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "proposed-line-helped-pairs",
+  "version": 1,
+  "title": "How many pairs would the new line help?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1560,
+  "tags": {
+    "topics": [
+      "graphs",
+      "shortest-paths",
+      "matrix"
+    ],
+    "patterns": [
+      "floyd-warshall",
+      "add-one-edge"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an electricity board that compares proposals for one new line, with our own numbers and tests; updating all-pairs distances for one new edge is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Shortest paths, DSU and MST",
+      "position": 207
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `q`. Each of the next `m` lines has `u v w`, a line that exists. Each of the next `q` lines has `a b w`, a proposal.",
+  "output_format": "Print `q` lines, the count for each proposal.",
+  "constraints": "- `2 ≤ n ≤ 100`\n- `1 ≤ m ≤ 2000`\n- `1 ≤ q ≤ 300`\n- `1 ≤ w ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 100
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If a proposal helps no pair, print 0 for it.",
+    "ties": "A new chain with the same loss as before is not a gain."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-direction-only.py"
+      },
+      "expect": "WA",
+      "why": "Uses the new line only from a to b, so pairs that cross it from b to a are missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-equal-chains.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts a pair even when the chain over the new line is only as good as the old one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuilds-every-time.py"
+      },
+      "expect": "TLE",
+      "why": "Builds the whole table again for every proposal."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3 2\n1 2 3\n2 3 3\n3 4 3\n1 4 2\n1 2 5\n",
+          "expected": "3\n0\n",
+          "explanation": "With the line 1-4, pair 1,4 drops from 9 to 2, pair 1,3 from 6 to 5 and pair 2,4 from 6 to 5. A second line 1-2 with loss 5 is worse than the old one."
+        },
+        {
+          "input": "4 2 1\n1 2 1\n3 4 1\n2 3 9\n",
+          "expected": "4\n",
+          "explanation": "The two groups are not joined today. The new line joins every substation of one with every substation of the other: 2 × 2 = 4 pairs."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 1\n1 2 5\n1 2 4\n",
+          "note": "a cheaper second line"
+        },
+        {
+          "input": "2 1 1\n1 2 5\n2 1 5\n",
+          "note": "the same loss again is no gain"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 2\n1 2 1000000\n2 3 1000000\n2 2 1\n1 3 1000000\n",
+          "note": "a line from a substation to itself"
+        },
+        {
+          "input": "4 3 2\n1 2 2\n2 3 2\n3 4 2\n1 3 4\n1 3 3\n",
+          "note": "the new chain is equal for one pair and better for another"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 3\n1 2 10\n2 3 10\n1 3 1\n1 3 1\n1 2 1\n",
+          "note": "every proposal is judged alone"
+        },
+        {
+          "input": "4 2 2\n1 4 1\n2 3 1\n3 4 1\n4 3 1\n",
+          "note": "only the direction b to a helps the lower pair"
+        },
+        {
+          "input": "5 3 2\n1 2 1\n2 3 1\n3 4 1\n5 1 100\n1 5 100\n",
+          "note": "joining a lonely substation"
+        },
+        {
+          "input": "6 6 2\n1 2 2\n2 3 2\n3 4 2\n4 5 2\n5 6 2\n6 1 2\n1 4 1\n1 4 5\n",
+          "note": "a ring where the chord helps few pairs"
+        },
+        {
+          "input": "4 1 2\n1 1 5\n1 2 3\n3 4 3\n",
+          "note": "nothing is joined to anything useful yet"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 3\n1 2 1\n2 3 1\n1 3 1\n1 2 1\n1 3 9\n2 3 2\n",
+          "note": "no proposal helps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          5,
+          5,
+          5,
+          9
+        ],
+        [
+          102,
+          5,
+          5,
+          5,
+          9
+        ],
+        [
+          103,
+          5,
+          5,
+          5,
+          9
+        ],
+        [
+          104,
+          5,
+          5,
+          5,
+          9
+        ],
+        [
+          105,
+          5,
+          5,
+          5,
+          9
+        ],
+        [
+          106,
+          6,
+          9,
+          6,
+          30
+        ],
+        [
+          107,
+          6,
+          9,
+          6,
+          30
+        ],
+        [
+          108,
+          6,
+          9,
+          6,
+          30
+        ],
+        [
+          109,
+          6,
+          9,
+          6,
+          30
+        ],
+        [
+          110,
+          6,
+          9,
+          6,
+          30
+        ],
+        [
+          111,
+          7,
+          8,
+          5,
+          4
+        ],
+        [
+          112,
+          7,
+          8,
+          5,
+          4
+        ],
+        [
+          113,
+          7,
+          8,
+          5,
+          4
+        ],
+        [
+          114,
+          7,
+          8,
+          5,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          115,
+          100,
+          2000,
+          300,
+          1000000
+        ],
+        [
+          116,
+          100,
+          2000,
+          300,
+          1000000
+        ],
+        [
+          117,
+          100,
+          99,
+          300,
+          1000
+        ],
+        [
+          118,
+          100,
+          99,
+          300,
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          119,
+          100,
+          2000,
+          300,
+          1000000
+        ],
+        [
+          120,
+          100,
+          120,
+          300,
+          100
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Building the whole table again for every proposal repeats almost all of the work.",
+    "A better chain for a pair must use the new line, and using it once is enough.",
+    "Such a chain is: `x` to `a` the old way, the new line, then `b` to `y` the old way. Or the same with `a` and `b` swapped."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n² · m)",
+      "space": "O(n + m)",
+      "summary": "For every proposal, find all losses again from every substation with the new line added, and compare with today's."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n³ + q · n²)",
+      "space": "O(n²)",
+      "summary": "Build the table once. For each proposal, compare every pair with the best chain that goes through the new line in either direction."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "proposed-line-helped-pairs-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Four substations in a row. A cheap line between the ends helps three pairs.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "y",
+          "a",
+          "b",
+          "w",
+          "helped",
+          "answers",
+          "d"
+        ],
+        "steps": {
+          "gain": {
+            "caption": "Pair {x+1} and {y+1} has loss {d[x][y]} today, and the new line {a} to {b} beats it. Count is now {helped}.",
+            "focus": {
+              "layer": "d",
+              "at": "(x, y)"
+            }
+          },
+          "done": {
+            "caption": "The proposal {a} {b} {w} is finished with {helped} helped pairs.",
+            "focus": {
+              "layer": "vars",
+              "at": "'helped'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the first line helps three pairs and the second helps none."
+        },
+        "view": [
+          {
+            "id": "d",
+            "layer": "grid",
+            "label": "today's loss between substations (rows and columns start at substation 1)",
+            "value": "d"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "y",
+              "helped"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "All-pairs distances are known. One new undirected edge a-b of weight w arrives. New distance of x, y?",
+    "back": "min(d[x][y], d[x][a] + w + d[b][y], d[x][b] + w + d[a][y]). O(n²) per edge, no need to run Floyd-Warshall again."
+  },
+  "related": [
+    "power-line-loss-lookups",
+    "staff-pass-layover-fares"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nayi line kitni jodiyon ke kaam aayegi?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `q` hain. Agli `m` lines me `u v w` hai, jo line maujood hai. Agli `q` lines me `a b w` hai, ek proposal.",
+      "output_format": "`q` lines print karo, har proposal ki ginti.",
+      "constraints": "- `2 ≤ n ≤ 100`\n- `1 ≤ m ≤ 2000`\n- `1 ≤ q ≤ 300`\n- `1 ≤ w ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Proposal kisi jodi ke kaam na aaye to uske liye 0 print karo.",
+        "ties": "Pehle jitne hi loss wali nayi chain faayda nahi ginti."
+      },
+      "hints": [
+        "Har proposal ke liye poori table dobara banana lagbhag saara kaam dohraata hai.",
+        "Kisi jodi ki behtar chain ko nayi line leni hi padegi, aur ek baar lena kaafi hai.",
+        "Aisi chain hai: `x` se `a` purane raaste, phir nayi line, phir `b` se `y` purane raaste. Ya yahi `a` aur `b` adal-badal kar."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har proposal ke liye nayi line jodkar har substation se saare loss phir nikaalo, aur aaj walon se milaao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Table ek baar banao. Har proposal ke liye har jodi ko nayi line se dono direction me jaane wali best chain se milaao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Line 1-4 se jodi 1,4 ka loss 9 se 2, jodi 1,3 ka 6 se 5 aur jodi 2,4 ka 6 se 5 ho jaata hai. 5 loss wali doosri line 1-2 purani se buri hai."
+            },
+            {
+              "explanation": "Dono group aaj jude nahi hain. Nayi line ek group ke har substation ko doosre ke har substation se jodti hai: 2 × 2 = 4 jodiyan."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "proposed-line-helped-pairs-run",
+          "alt": "Pehla sample. Chaar substations ek line me hain. Dono siron ke beech sasti line teen jodiyon ke kaam aati hai.",
+          "data": {
+            "steps": {
+              "gain": {
+                "caption": "Jodi {x+1} aur {y+1} ka aaj loss {d[x][y]} hai, aur nayi line {a} se {b} isse behtar hai. Ginti ab {helped}."
+              },
+              "done": {
+                "caption": "Proposal {a} {b} {w} poora hua, {helped} jodiyon ko faayda."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: pehli line teen jodiyon ke kaam aati hai, doosri kisi ke nahi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "All-pairs distances pata hain. w weight ki nayi undirected edge a-b aayi. x, y ki nayi distance?",
+        "back": "min(d[x][y], d[x][a] + w + d[b][y], d[x][b] + w + d[a][y]). Har edge O(n²), Floyd-Warshall dobara nahi."
+      }
+    }
+  }
+}
