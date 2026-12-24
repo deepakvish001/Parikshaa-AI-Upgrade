@@ -43,7 +43,7 @@ Keep a map and two chains: one in order of use, one in order of saving. All live
 
 ## Writing The Solution
 
-Read the input, call `LiveScores`, and print what it returns.
+Make one `LiveScores`, run the operations of the input on it in order, and print each answer.
 
 [[code-tabs]]
 

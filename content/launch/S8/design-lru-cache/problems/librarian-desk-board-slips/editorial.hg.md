@@ -41,7 +41,7 @@ Book se chain ke node tak ek map rakho, chain dono taraf judi ho. Chain aakhri u
 
 ## Code likho
 
-Input padho, `BoardSlips` ko call karo, aur jo wo lautaye use print karo.
+Ek `BoardSlips` banao, input ke operations kram se us par chalao, aur har jawab print karo.
 
 [[code-tabs]]
 

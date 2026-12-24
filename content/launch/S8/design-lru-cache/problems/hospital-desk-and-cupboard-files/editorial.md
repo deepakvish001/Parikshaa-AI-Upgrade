@@ -36,7 +36,7 @@ Keep one ordered map for the desk and one for the cupboard. Remove the file from
 
 ## Writing The Solution
 
-Read the input, call `FileDesk`, and print what it returns.
+Make one `FileDesk`, run the operations of the input on it in order, and print each answer.
 
 [[code-tabs]]
 

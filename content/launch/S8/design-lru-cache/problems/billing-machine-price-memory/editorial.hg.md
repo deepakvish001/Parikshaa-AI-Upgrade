@@ -41,7 +41,7 @@ Map, aakhri use ke kram wali chain aur kul size rakho. Save par is item ki puran
 
 ## Code likho
 
-Input padho, `PriceMemory` ko call karo, aur jo wo lautaye use print karo.
+Ek `PriceMemory` banao, input ke operations kram se us par chalao, aur har jawab print karo.
 
 [[code-tabs]]
 

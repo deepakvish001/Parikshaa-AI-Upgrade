@@ -43,7 +43,7 @@ Ek map aur do chains rakho: ek use ke kram me, ek save ke kram me. Sabki life ba
 
 ## Code likho
 
-Input padho, `LiveScores` ko call karo, aur jo wo lautaye use print karo.
+Ek `LiveScores` banao, input ke operations kram se us par chalao, aur har jawab print karo.
 
 [[code-tabs]]
 

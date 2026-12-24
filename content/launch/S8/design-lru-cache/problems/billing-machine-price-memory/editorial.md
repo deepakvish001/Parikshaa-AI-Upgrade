@@ -41,7 +41,7 @@ Keep a map and a chain ordered by last use, plus the total size. On a save, remo
 
 ## Writing The Solution
 
-Read the input, call `PriceMemory`, and print what it returns.
+Make one `PriceMemory`, run the operations of the input on it in order, and print each answer.
 
 [[code-tabs]]
 

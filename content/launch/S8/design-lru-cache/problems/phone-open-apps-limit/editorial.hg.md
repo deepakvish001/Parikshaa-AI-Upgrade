@@ -41,7 +41,7 @@ App se chain ke node tak map rakho, chain dono taraf judi ho. Kholne par node ma
 
 ## Code likho
 
-Input padho, `OpenApps` ko call karo, aur jo wo lautaye use print karo.
+Ek `OpenApps` banao, input ke operations kram se us par chalao, aur har jawab print karo.
 
 [[code-tabs]]
 

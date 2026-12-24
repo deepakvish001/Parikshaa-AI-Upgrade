@@ -41,7 +41,7 @@ Keep a map from app to a node in a chain linked both ways. To open, unhook the n
 
 ## Writing The Solution
 
-Read the input, call `OpenApps`, and print what it returns.
+Make one `OpenApps`, run the operations of the input on it in order, and print each answer.
 
 [[code-tabs]]
 

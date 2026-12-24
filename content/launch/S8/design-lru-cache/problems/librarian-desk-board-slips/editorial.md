@@ -41,7 +41,7 @@ Keep a map from book to a node in a chain that links both ways. The chain is ord
 
 ## Writing The Solution
 
-Read the input, call `BoardSlips`, and print what it returns.
+Make one `BoardSlips`, run the operations of the input on it in order, and print each answer.
 
 [[code-tabs]]
 

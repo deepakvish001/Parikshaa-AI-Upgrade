@@ -36,7 +36,7 @@ Desk aur almari ke liye ek ek ordered map rakho. File jis map me ho wahan se hat
 
 ## Code likho
 
-Input padho, `FileDesk` ko call karo, aur jo wo lautaye use print karo.
+Ek `FileDesk` banao, input ke operations kram se us par chalao, aur har jawab print karo.
 
 [[code-tabs]]
 
