@@ -66,7 +66,7 @@ export class PlannerApi {
   /** The plan page (planner-ask.tsx): who would read what is written, what it was understood as, and what the plan would be. */
   askWho = () => this.client.request<{ ai: { credits: number } | null }>("/planner/ask");
   ask = (text: string, picks: PlanPicks, ai: boolean) => this.#send<PlanUnderstanding>("POST", "/ask", { text, picks, ai });
-  askPreview = (draft: PlanDraft, lang: TextLang) => this.#send<PlanPreview>("POST", `/ask/preview?textLang=${lang}`, { draft });
+  askPreview = (draft: PlanDraft, companies: readonly string[], lang: TextLang) => this.#send<PlanPreview>("POST", `/ask/preview?textLang=${lang}`, { draft, companies });
   dashboard = (lang: TextLang) => this.client.request<PlannerState>(`/planner?textLang=${lang}`);
   create = (draft: string) => this.#send<{ plan: PlannerDashboard }>("POST", "", { draft });
   sprint = (n: number, lang: TextLang) => this.client.request<SprintDetail>(`/planner/sprints/${n}?textLang=${lang}`);

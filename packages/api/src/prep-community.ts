@@ -51,6 +51,8 @@ export const READINESS_TOP = 50;
 /** Problems from target companies a study plan puts in its last days, at most. */
 export const PLAN_COMPANY_PROBLEMS = 10;
 export const EXPERIENCE_COINS = 100;
+/** Companies one learner may aim for. */
+const MOST_TARGETS = 10;
 /** A learner's orders on the store's page: the newest. */
 const ORDERS_SHOWN = 100;
 const orderView = ({ id, title, priceCoins, status, note, courier, tracking, createdAt, closedAt }: StoreOrder) => ({ id, title, priceCoins, status, note, courier, tracking, createdAt, closedAt });
@@ -244,8 +246,8 @@ export class PrepCommunity {
   async setTarget(site: PracticeSite, learner: Learner, slug: string, on: boolean): Promise<void> {
     const company = await this.#company(site, slug);
     const scope = practiceLearner(site.orgId, learner.id);
-    if (on && !(await this.#store.targets(scope)).includes(company.id) && (await this.#store.targets(scope)).length >= 10) {
-      throw new PracticeError("limit_reached", "Aim for 10 companies at most");
+    if (on && !(await this.#store.targets(scope)).includes(company.id) && (await this.#store.targets(scope)).length >= MOST_TARGETS) {
+      throw new PracticeError("limit_reached", `Aim for ${MOST_TARGETS} companies at most`);
     }
     await this.#store.setTarget({ ...scope, learnerId: learner.id }, company.id, on);
   }
@@ -270,13 +272,15 @@ export class PrepCommunity {
   /**
    * What the learner's target companies ask and they have not solved, for a plan: from each company in turn, its most
    * asked first, each problem once with the companies it was asked at. Published ones only, and without Plus or a
-   * Company Pass only the share a company page shows free.
+   * Company Pass only the share a company page shows free. `also`: companies about to join the targets, by address (the
+   * plan page's preview, for a visitor too).
    */
-  async targetQuestions(site: PracticeSite, learner: Learner): Promise<readonly { readonly problem: ProblemBrief; readonly askedBy: readonly string[] }[]> {
-    const scope = practiceLearner(site.orgId, learner.id);
-    const ids = await this.#store.targets(scope);
-    if (ids.length === 0) return [];
+  async targetQuestions(site: PracticeSite, learner: Learner | null, also: readonly string[] = []): Promise<readonly { readonly problem: ProblemBrief; readonly askedBy: readonly string[] }[]> {
+    const scope = practiceLearner(site.orgId, learner?.id ?? null);
+    const targets = await this.#store.targets(scope);
+    if (targets.length === 0 && also.length === 0) return [];
     const [progress, open, companies] = await Promise.all([this.#practice.progress(scope), this.#holdsPlus(site, learner), this.#store.companies(scope)]);
+    const ids = [...new Set([...targets, ...also.flatMap((slug) => companies.find((c) => c.slug === slug)?.id ?? [])])].slice(0, MOST_TARGETS);
     const solved = new Set(progress.solved.map((s) => s.problemId));
     const names = new Map(companies.map((c) => [c.id, c.name]));
     const lists = await Promise.all(ids.map(async (id) => ({ name: names.get(id) ?? "", problems: (await this.#ranked(site, id)).slice(0, open ? undefined : FREE_COMPANY_PROBLEMS) })));
