@@ -1,0 +1,606 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "block-spam-numbers-by-prefix",
+  "version": 1,
+  "title": "Block the spam numbers with the fewest rules",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "trie",
+      "strings",
+      "greedy"
+    ],
+    "patterns": [
+      "trie",
+      "prefix-set",
+      "shortest-allowed-prefix"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a telecom tower blocking spam callers with our own numbers and tests; covering bad strings by prefixes that no good string has is a classic idea, with our own minimum length rule.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S6 ladder",
+      "position": 16
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `b`, `g` and `m`. Then `b` lines with one spam number each, followed by `g` lines with one customer number each.",
+  "output_format": "Print one integer: the fewest rules, or `-1`.",
+  "constraints": "- `1 ≤ b ≤ 2 × 10^4`\n- `0 ≤ g ≤ 2 × 10^4`\n- `1 ≤ m ≤ 20`\n- every number has `1` to `20` digits\n- the same number is never both spam and a customer, but a list may repeat a number",
+  "constraints_structured": [
+    {
+      "name": "spam",
+      "type": "string",
+      "min": 1,
+      "max": 20,
+      "note": "digits"
+    },
+    {
+      "name": "good",
+      "type": "string",
+      "min": 1,
+      "max": 20,
+      "note": "digits"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no customers (g = 0), every rule of length m or more is safe.",
+    "no_answer": "Print -1 if some spam number cannot be blocked without blocking a customer, or is shorter than m."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-the-length.py"
+      },
+      "expect": "WA",
+      "why": "Lets a rule be shorter than m digits."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-rule-per-number.py"
+      },
+      "expect": "WA",
+      "why": "Counts one rule for every spam number, even when several of them can share one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-all-customers.py"
+      },
+      "expect": "TLE",
+      "why": "Checks every possible rule against every customer number, which is hundreds of millions of checks."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2 2\n9812\n9845\n7700\n9812\n9900\n7012\n",
+          "expected": "2\n",
+          "explanation": "The rule 98 blocks both 9812 and 9845 and no customer. The rule 77 blocks 7700. The customers 9900 and 7012 stay free."
+        },
+        {
+          "input": "1 1 1\n55\n556\n",
+          "expected": "-1\n",
+          "explanation": "Every start of 55 is also a start of the customer 556, so it cannot be blocked."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1\n7\n",
+          "note": "one spam number, no customer"
+        },
+        {
+          "input": "1 0 3\n12\n",
+          "note": "one spam number shorter than m"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 3\n123\n124\n",
+          "note": "m equals the length"
+        },
+        {
+          "input": "1 1 1\n5566\n55\n",
+          "note": "spam longer than a customer number"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 0 2\n4444\n4444\n4444\n",
+          "note": "a repeated spam number"
+        },
+        {
+          "input": "4 1 1\n80\n81\n82\n83\n9\n",
+          "note": "one rule for many"
+        },
+        {
+          "input": "3 0 3\n100\n200\n300\n",
+          "note": "m forces separate rules"
+        },
+        {
+          "input": "2 2 1\n121\n131\n122\n132\n",
+          "note": "customers force longer rules"
+        },
+        {
+          "input": "3 1 1\n1\n2\n3\n34\n",
+          "note": "one bad number spoils all"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 0 20\n11111111111111111111\n22222222222222222222\n33333333333333333333\n44444444444444444444\n55555555555555555555\n",
+          "note": "the answer is b"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          1,
+          3,
+          2
+        ],
+        [
+          2,
+          4,
+          4,
+          2,
+          4,
+          2
+        ],
+        [
+          3,
+          5,
+          3,
+          2,
+          4,
+          3
+        ],
+        [
+          4,
+          6,
+          5,
+          1,
+          4,
+          2
+        ],
+        [
+          5,
+          6,
+          2,
+          2,
+          5,
+          2
+        ],
+        [
+          6,
+          5,
+          6,
+          2,
+          5,
+          3
+        ],
+        [
+          7,
+          6,
+          6,
+          3,
+          5,
+          2
+        ],
+        [
+          8,
+          4,
+          8,
+          1,
+          6,
+          2
+        ],
+        [
+          9,
+          6,
+          1,
+          1,
+          4,
+          2
+        ],
+        [
+          10,
+          6,
+          4,
+          2,
+          4,
+          2
+        ],
+        [
+          11,
+          5,
+          5,
+          3,
+          4,
+          2
+        ],
+        [
+          12,
+          6,
+          6,
+          1,
+          3,
+          3
+        ],
+        [
+          13,
+          4,
+          6,
+          2,
+          3,
+          2
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          20000,
+          4,
+          20,
+          10
+        ],
+        [
+          22,
+          20000,
+          20000,
+          1,
+          12,
+          3
+        ],
+        [
+          23,
+          20000,
+          20000,
+          6,
+          16,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          20000,
+          8,
+          20,
+          10
+        ],
+        [
+          32,
+          20000,
+          20000,
+          12,
+          20,
+          10
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one spam number, which of its starts may be used as a rule?",
+    "A start is allowed if it has at least `m` digits and no customer number begins with it. The shortest allowed start blocks the most.",
+    "Put every start of every customer number in a set. For each spam number take its first allowed start, and count the different ones."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^c · b), c is the number of possible rules",
+      "space": "O(c)",
+      "summary": "List every allowed start of every spam number and try groups of rules from small to large."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total digits)",
+      "space": "O(total digits)",
+      "summary": "For each spam number use the shortest allowed start. Different spam numbers with the same start share one rule."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "block-spam-numbers-by-prefix-run",
+      "kind": "dry-run",
+      "alt": "The first sample with m = 2. Numbers 9812 and 9845 both use the rule 98. Number 7700 uses 77. So 2 rules.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "j",
+          "number",
+          "length",
+          "rules",
+          "m",
+          "spam"
+        ],
+        "steps": {
+          "spam": {
+            "caption": "Number {number}: its shortest safe start has {length} digits. Rules so far: {len(rules)}.",
+            "focus": {
+              "layer": "spam",
+              "at": "j"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of different rules."
+        },
+        "view": [
+          {
+            "id": "spam",
+            "layer": "array",
+            "label": "spam numbers",
+            "value": "spam"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "number",
+              "length"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Fewest prefixes that cover all bad strings and no good string?",
+    "back": "For each bad string take its shortest prefix that no good string has (and that is long enough). Count the different ones. Use a set of good prefixes or a trie."
+  },
+  "related": [
+    "flight-code-shortest-announcement",
+    "phone-suggestions-fewest-taps",
+    "least-lcm-split"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kam se kam rules se spam numbers block karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `b`, `g` aur `m` hain. Phir `b` lines me ek-ek spam number, aur uske baad `g` lines me ek-ek customer number.",
+      "output_format": "Ek integer print karo: sabse kam rules, ya `-1`.",
+      "constraints": "- `1 ≤ b ≤ 2 × 10^4`\n- `0 ≤ g ≤ 2 × 10^4`\n- `1 ≤ m ≤ 20`\n- har number me `1` se `20` digits hain\n- koi number spam aur customer dono nahi hota, par ek list me number dobara aa sakta hai",
+      "statement_rules": {
+        "output_when_empty": "Koi customer na ho (g = 0) to m ya usse lamba har rule safe hai.",
+        "no_answer": "Agar kisi spam number ko customer block kiye bina rok nahi sakte, ya wo m se chhota hai, to -1 print karo."
+      },
+      "hints": [
+        "Ek spam number ke kaunse shuru wale hisse rule ban sakte hain?",
+        "Shuru wala hissa tab allowed hai jab usme kam se kam `m` digits hon aur koi customer number usse shuru na ho. Sabse chhota allowed hissa sabse zyada block karta hai.",
+        "Har customer number ke har shuru ko ek set me daalo. Har spam number ka pehla allowed shuru lo aur alag-alag ko gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har spam number ke har allowed shuru ki list banao aur rules ke group chhote se bade try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har spam number ke liye sabse chhota allowed shuru lo. Jin numbers ka shuru same hai wo ek rule share karte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rule 98, 9812 aur 9845 dono ko block karta hai aur kisi customer ko nahi. Rule 77, 7700 ko rokta hai. Customers 9900 aur 7012 bache rehte hain."
+            },
+            {
+              "explanation": "55 ka har shuru customer 556 ka bhi shuru hai, to use block nahi kar sakte."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "block-spam-numbers-by-prefix-run",
+          "alt": "Pehla sample, m = 2. 9812 aur 9845 dono rule 98 use karte hain. 7700 rule 77 leta hai. To 2 rules.",
+          "data": {
+            "steps": {
+              "spam": {
+                "caption": "Number {number}: sabse chhota safe shuru {length} digits ka hai. Ab tak rules: {len(rules)}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: alag rules ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kam se kam prefixes jo saari bad strings cover karein aur koi good string nahi?",
+        "back": "Har bad string ka sabse chhota prefix lo jo kisi good string me nahi (aur kaafi lamba ho). Alag wale gino. Good prefixes ka set ya trie use karo."
+      }
+    }
+  }
+}
