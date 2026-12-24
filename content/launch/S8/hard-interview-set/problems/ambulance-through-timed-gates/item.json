@@ -1,0 +1,664 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ambulance-through-timed-gates",
+  "version": 1,
+  "title": "The ambulance and the timed gates",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1940,
+  "tags": {
+    "topics": [
+      "graphs",
+      "shortest-paths",
+      "heap"
+    ],
+    "patterns": [
+      "dijkstra",
+      "time-dependent-paths",
+      "modulo-time"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an ambulance on roads with gates that open and close, with our own tests; shortest paths where waiting is allowed is a classic idea, with our own full-crossing rule.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Pattern recognition, the hard set and the OA",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has five integers `u v w g r`: a road between `u` and `v`.",
+  "output_format": "Print one integer: the earliest arrival minute, or `-1`.",
+  "constraints": "- `2 ≤ n ≤ 20000`\n- `0 ≤ m ≤ 30000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ w, g ≤ 10^4`\n- `0 ≤ r ≤ 10^4`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "different from u"
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If junction n cannot be reached, print -1.",
+    "no_answer": "Print -1 when no route exists whose gates ever fit the crossing."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-checks-entry.py"
+      },
+      "expect": "WA",
+      "why": "Enters whenever the gate is open at that moment, even if it closes before the crossing ends."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ending-on-the-bell.cpp"
+      },
+      "expect": "WA",
+      "why": "Refuses a crossing that ends exactly when the gate closes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-relax-until-still.py"
+      },
+      "expect": "TLE",
+      "why": "Goes through all roads again and again, one round for each junction on a long route."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 5\n1 2 4 5 5\n1 3 2 2 3\n3 2 3 4 1\n2 4 3 3 4\n3 4 6 8 2\n",
+          "expected": "8\n",
+          "explanation": "Drive 1 to 3 (minute 0 to 2), then 3 to 4: entering at minute 2 ends at 8, exactly when the gate closes."
+        },
+        {
+          "input": "2 1\n1 2 5 4 1\n",
+          "expected": "-1\n",
+          "explanation": "The gate is open for only 4 minutes at a time, and the crossing needs 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0\n",
+          "note": "no road"
+        },
+        {
+          "input": "2 1\n1 2 3 3 0\n",
+          "note": "one road, open at once"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n2 1 10000 10000 10000\n",
+          "note": "longest times"
+        },
+        {
+          "input": "2 1\n1 2 10000 9999 10000\n",
+          "note": "the road can never be crossed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 2 3 5 5\n2 3 4 4 6\n",
+          "note": "must wait for the next cycle"
+        },
+        {
+          "input": "3 2\n1 2 2 5 1\n2 3 3 5 1\n",
+          "note": "the crossing ends exactly at the close"
+        },
+        {
+          "input": "3 3\n1 3 2 2 100\n1 2 3 3 0\n2 3 3 3 0\n",
+          "note": "a longer road beats a shorter one with a bad gate"
+        },
+        {
+          "input": "2 3\n1 2 9 9 0\n1 2 4 4 9\n1 2 8 8 0\n",
+          "note": "parallel roads"
+        },
+        {
+          "input": "4 2\n1 2 1 1 0\n3 4 1 1 0\n",
+          "note": "hospital is cut off"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n1 2 1 1 10000\n2 3 1 1 9999\n3 4 1 1 9998\n",
+          "note": "a long wait on every road"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          7,
+          14,
+          9
+        ],
+        [
+          2,
+          5,
+          14,
+          9
+        ],
+        [
+          3,
+          3,
+          14,
+          9
+        ],
+        [
+          4,
+          8,
+          14,
+          9
+        ],
+        [
+          5,
+          6,
+          14,
+          9
+        ],
+        [
+          6,
+          4,
+          14,
+          9
+        ],
+        [
+          7,
+          2,
+          14,
+          9
+        ],
+        [
+          8,
+          7,
+          14,
+          9
+        ],
+        [
+          9,
+          5,
+          14,
+          9
+        ],
+        [
+          10,
+          3,
+          14,
+          9
+        ],
+        [
+          11,
+          8,
+          14,
+          9
+        ],
+        [
+          12,
+          6,
+          14,
+          9
+        ],
+        [
+          13,
+          4,
+          14,
+          9
+        ],
+        [
+          14,
+          2,
+          14,
+          9
+        ],
+        [
+          15,
+          7,
+          14,
+          9
+        ],
+        [
+          16,
+          5,
+          14,
+          9
+        ],
+        [
+          17,
+          3,
+          14,
+          9
+        ],
+        [
+          18,
+          8,
+          14,
+          9
+        ],
+        [
+          19,
+          6,
+          14,
+          9
+        ],
+        [
+          20,
+          4,
+          14,
+          9
+        ],
+        [
+          21,
+          2,
+          14,
+          9
+        ],
+        [
+          22,
+          7,
+          14,
+          9
+        ],
+        [
+          23,
+          5,
+          14,
+          9
+        ],
+        [
+          24,
+          3,
+          14,
+          9
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          20000,
+          30000,
+          10000
+        ],
+        [
+          102,
+          20000,
+          30000,
+          5
+        ],
+        [
+          103,
+          3000,
+          30000,
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          20000,
+          0,
+          1,
+          "chain"
+        ],
+        [
+          202,
+          19000,
+          0,
+          1,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Arriving earlier at a junction can never hurt: you can always wait.",
+    "That means a shortest path search works, if you compute when you can actually start each road.",
+    "At time `t`, let `p = t mod c`. Start now if `p + w ≤ g`, else at `t + c - p`. A road with `w > g` is never usable."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n + m)",
+      "summary": "Improve arrival times through every road again and again until nothing changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log n)",
+      "space": "O(n + m)",
+      "summary": "Dijkstra on arrival times; each road adds the wait for the next open period that fits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "ambulance-through-timed-gates-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Roads are tried from the junction with the earliest time, waiting when a gate does not fit.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "t",
+          "u",
+          "v",
+          "start",
+          "arrive",
+          "best",
+          "w"
+        ],
+        "steps": {
+          "road": {
+            "caption": "From junction {u} at minute {t}, the road to {v} is entered at {start} and ends at {arrive}. The best time for {v} before this was {best[v]}.",
+            "focus": {
+              "layer": "best",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the earliest minute at junction 4."
+        },
+        "view": [
+          {
+            "id": "best",
+            "layer": "array",
+            "label": "best arrival minute at each junction (-1 is not reached, index 0 unused)",
+            "value": "best"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "t",
+              "u",
+              "v",
+              "start",
+              "arrive"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Shortest time when each road can be entered only in certain periods and you may wait.",
+    "back": "Dijkstra on arrival times: earlier is never worse, so compute the next valid start time per road. O((n + m) log n)."
+  },
+  "related": [
+    "shamiana-roof-outline",
+    "kabaddi-alliance-merge-cost"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ambulance aur time wale gates",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me paanch integers `u v w g r` hain: `u` aur `v` ke beech ek road.",
+      "output_format": "Ek integer print karo: sabse jaldi pahunchne ka minute, ya `-1`.",
+      "constraints": "- `2 ≤ n ≤ 20000`\n- `0 ≤ m ≤ 30000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ w, g ≤ 10^4`\n- `0 ≤ r ≤ 10^4`",
+      "statement_rules": {
+        "output_when_empty": "Junction n tak na pahunch sako to -1 print karo.",
+        "no_answer": "Jab koi aisa route na ho jiske gates me crossing kabhi fit ho, to -1 print karo."
+      },
+      "hints": [
+        "Junction par jaldi pahunchna kabhi nuksaan nahi karta: tum hamesha ruk sakte ho.",
+        "Isliye shortest path search chalegi, bas har road ka asli start time nikaalo.",
+        "Time `t` par `p = t mod c` lo. `p + w ≤ g` ho to abhi chalo, warna `t + c - p` par. `w > g` wali road kabhi kaam nahi aati."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har road se arrival times baar baar behtar karo jab tak kuch na badle."
+        },
+        {
+          "name": "optimal",
+          "summary": "Arrival times par Dijkstra; har road agle fit hone wale khule period ka intezaar jodti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1 se 3 (minute 0 se 2), phir 3 se 4: minute 2 par ghus kar 8 par khatam, theek gate band hote waqt."
+            },
+            {
+              "explanation": "Gate ek baar me sirf 4 minute khulta hai, aur crossing ko 5 chahiye."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ambulance-through-timed-gates-run",
+          "alt": "Pehla sample. Sabse pehle time wale junction se roads try hoti hain, aur gate fit na ho to intezaar.",
+          "data": {
+            "steps": {
+              "road": {
+                "caption": "Junction {u} se minute {t} par, {v} wali road me {start} par ghuste hain aur {arrive} par pahunchte hain. {v} ka pehle best {best[v]} tha."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: junction 4 par sabse pehla minute."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sabse kam time jab har road me kuch periods me hi ghus sakte ho aur ruk sakte ho.",
+        "back": "Arrival times par Dijkstra: jaldi pahunchna kabhi bura nahi, to har road ka agla valid start time nikalo. O((n + m) log n)."
+      }
+    }
+  }
+}

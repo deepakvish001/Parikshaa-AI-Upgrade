@@ -1,0 +1,14 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+vector<int> onceOnly(const vector<int>& ids, const vector<pair<int, int>>& queries) {
+    // TODO: your code here
+    return {};
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    // read the input, solve, print
+    return 0;
+}

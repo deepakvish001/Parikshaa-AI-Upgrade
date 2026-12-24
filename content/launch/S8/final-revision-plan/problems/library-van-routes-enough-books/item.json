@@ -1,0 +1,748 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "library-van-routes-enough-books",
+  "version": 1,
+  "title": "When can the branch offer enough books?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "union-find",
+      "heaps",
+      "offline-queries"
+    ],
+    "patterns": [
+      "union-find-with-waiting-queries",
+      "small-to-large-merge"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of library branches joined by book van routes; union-find with queries waiting on each group is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Mocks and final preparation",
+      "position": 306
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `q`. The second line has `n` integers `b_1, ..., b_n`. Each of the next `m` lines has `u_j v_j t_j`. Each of the next `q` lines has `x need`. Routes are not sorted by day.",
+  "output_format": "Print `q` integers on one line: the answer to each question.",
+  "constraints": "- `1 ≤ n, q ≤ 1.5·10^4`\n- `0 ≤ m ≤ 1.5·10^4`\n- `1 ≤ b_i ≤ 10^9`\n- `1 ≤ u_j, v_j, x ≤ n`\n- `1 ≤ t_j ≤ 10^9`\n- `1 ≤ need ≤ 10^14`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 15000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 15000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 15000
+    },
+    {
+      "name": "books",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "need",
+      "type": "int64",
+      "min": 1,
+      "max": 100000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print -1 for a question that is never satisfied, also when there are no routes.",
+    "ties": "Several routes may open on the same day; all of them count for that day."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-totals-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the group totals in int, which overflows when several large branches join."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-more-than-needed.py"
+      },
+      "expect": "WA",
+      "why": "Waits until the total is strictly greater than what was asked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-replay-for-each-question.py"
+      },
+      "expect": "TLE",
+      "why": "Joins all the routes again for every single question, about 225 million joins."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3 4\n3 5 2 6\n1 2 4\n3 4 7\n2 3 9\n1 8\n3 10\n4 6\n2 20\n",
+          "expected": "4 9 0 -1\n",
+          "explanation": "Branches 1 and 2 hold 8 books from day 4. Branch 3 has 8 from day 7 and all 16 from day 9. Branch 4 already owns 6. Nobody ever reaches 20."
+        },
+        {
+          "input": "2 1 2\n1 1\n1 2 5\n2 2\n1 3\n",
+          "expected": "5 -1\n",
+          "explanation": "After day 5 the two branches share 2 books, which is enough for the first question only."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1\n5\n1 5\n",
+          "note": "one branch, no route"
+        },
+        {
+          "input": "1 0 1\n5\n1 6\n",
+          "note": "one branch, too few"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 2\n1000000000 1000000000\n1 2 1000000000\n1 2000000000\n2 2000000001\n",
+          "note": "largest day and books"
+        },
+        {
+          "input": "2 2 2\n4 4\n1 1 1\n1 2 2\n1 8\n1 4\n",
+          "note": "a route from a branch to itself"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 2\n1 1 1\n2 3 9\n1 2 3\n1 3\n3 2\n",
+          "note": "routes given late first"
+        },
+        {
+          "input": "3 2 2\n1 2 4\n1 2 5\n2 3 5\n1 7\n3 6\n",
+          "note": "two routes on the same day"
+        },
+        {
+          "input": "2 2 1\n3 3\n1 2 8\n2 1 2\n1 6\n",
+          "note": "repeated route with a later day"
+        },
+        {
+          "input": "3 1 2\n2 2 9\n1 2 4\n3 9\n3 10\n",
+          "note": "a branch with no route"
+        },
+        {
+          "input": "3 2 4\n1 2 3\n1 2 1\n2 3 2\n1 1\n1 3\n1 6\n1 7\n",
+          "note": "many questions on one branch"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3 2\n1000000000 1000000000 1000000000 1000000000\n1 2 1\n2 3 2\n3 4 3\n1 4000000000\n4 1500000000\n",
+          "note": "totals beyond the int range"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          2,
+          4,
+          5,
+          5,
+          4
+        ],
+        [
+          2,
+          4,
+          4,
+          5,
+          9,
+          9,
+          5
+        ],
+        [
+          3,
+          5,
+          6,
+          6,
+          20,
+          4,
+          6
+        ],
+        [
+          4,
+          6,
+          5,
+          6,
+          9,
+          100,
+          7
+        ],
+        [
+          5,
+          7,
+          9,
+          8,
+          100,
+          6,
+          8
+        ],
+        [
+          6,
+          8,
+          4,
+          8,
+          3,
+          10,
+          4
+        ],
+        [
+          7,
+          6,
+          12,
+          8,
+          7,
+          3,
+          7
+        ],
+        [
+          8,
+          9,
+          8,
+          9,
+          50,
+          50,
+          6
+        ],
+        [
+          101,
+          3,
+          2,
+          4,
+          5,
+          5,
+          4
+        ],
+        [
+          102,
+          4,
+          4,
+          5,
+          9,
+          9,
+          5
+        ],
+        [
+          103,
+          5,
+          6,
+          6,
+          20,
+          4,
+          6
+        ],
+        [
+          104,
+          6,
+          5,
+          6,
+          9,
+          100,
+          7
+        ],
+        [
+          105,
+          7,
+          9,
+          8,
+          100,
+          6,
+          8
+        ],
+        [
+          106,
+          8,
+          4,
+          8,
+          3,
+          10,
+          4
+        ],
+        [
+          107,
+          6,
+          12,
+          8,
+          7,
+          3,
+          7
+        ],
+        [
+          108,
+          9,
+          8,
+          9,
+          50,
+          50,
+          6
+        ],
+        [
+          109,
+          3,
+          2,
+          4,
+          5,
+          5,
+          4
+        ],
+        [
+          110,
+          4,
+          4,
+          5,
+          9,
+          9,
+          5
+        ],
+        [
+          111,
+          5,
+          6,
+          6,
+          20,
+          4,
+          6
+        ],
+        [
+          112,
+          6,
+          5,
+          6,
+          9,
+          100,
+          7
+        ],
+        [
+          113,
+          7,
+          9,
+          8,
+          100,
+          6,
+          8
+        ],
+        [
+          114,
+          8,
+          4,
+          8,
+          3,
+          10,
+          4
+        ],
+        [
+          115,
+          6,
+          12,
+          8,
+          7,
+          3,
+          7
+        ],
+        [
+          116,
+          9,
+          8,
+          9,
+          50,
+          50,
+          6
+        ],
+        [
+          117,
+          3,
+          2,
+          4,
+          5,
+          5,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          15000,
+          15000,
+          15000,
+          1000000000,
+          1000000000,
+          15000
+        ],
+        [
+          52,
+          15000,
+          15000,
+          15000,
+          1000000000,
+          100,
+          100
+        ],
+        [
+          53,
+          1000,
+          15000,
+          15000,
+          1000,
+          1000000000,
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          61,
+          15000,
+          15000,
+          15000,
+          1000000000,
+          1000000000,
+          100000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Open the routes in order of their day. Which groups of branches change?",
+    "All branches of one group have the same total. A question waits until the total of its group reaches `need`.",
+    "Keep in each group a min-heap of waiting questions by `need`. On a merge, move the smaller heap into the bigger one and pop every question that is now satisfied."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · m · (n + m))",
+      "space": "O(n + m)",
+      "summary": "For every question, try the opening days in order and search the branches reachable on each day."
+    },
+    {
+      "name": "optimal",
+      "time": "O((m + q log q) log q + m log n)",
+      "space": "O(n + q)",
+      "summary": "Add routes by day with union-find. Each group keeps its total and a heap of waiting questions; after a merge, answer all that the new total satisfies."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "library-van-routes-enough-book-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Three routes open on days 4, 7 and 9.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "b",
+          "day",
+          "total",
+          "answer",
+          "need"
+        ],
+        "steps": {
+          "join": {
+            "caption": "Day {day}: group {b} joins group {a}, and the total of group {a} becomes {total[a]}.",
+            "focus": {
+              "layer": "total",
+              "at": "a"
+            }
+          },
+          "give": {
+            "caption": "A waiting question of group {a} is now satisfied by {total[a]} books, so its answer is day {day}.",
+            "focus": {
+              "layer": "total",
+              "at": "a"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the last question never gets enough books."
+        },
+        "view": [
+          {
+            "id": "total",
+            "layer": "array",
+            "label": "book total at each group head (index 0 unused)",
+            "value": "total"
+          },
+          {
+            "id": "answer",
+            "layer": "array",
+            "label": "answer of each question so far",
+            "value": "answer"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "day",
+              "a",
+              "b"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Edges appear over time; each query asks when its component first reaches a size. How, offline?",
+    "back": "Union-find over edges by day; each root keeps a min-heap of waiting queries; merge small into big and pop all the new total satisfies."
+  },
+  "related": [
+    "merge-bookings-online",
+    "k-nearest-after-updates"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Branch kab kaafi kitabein de payegi?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `q` hain. Doosri line me `n` integers `b_1, ..., b_n` hain. Agli `m` lines me `u_j v_j t_j` hain. Agli `q` lines me `x need` hain. Routes din ke hisaab se sorted nahi hain.",
+      "output_format": "Ek line me `q` integers print karo: har sawaal ka jawab.",
+      "constraints": "- `1 ≤ n, q ≤ 1.5·10^4`\n- `0 ≤ m ≤ 1.5·10^4`\n- `1 ≤ b_i ≤ 10^9`\n- `1 ≤ u_j, v_j, x ≤ n`\n- `1 ≤ t_j ≤ 10^9`\n- `1 ≤ need ≤ 10^14`",
+      "statement_rules": {
+        "output_when_empty": "Jo sawaal kabhi poora nahi hota uske liye -1 print karo, routes na hon tab bhi.",
+        "ties": "Ek hi din kai routes khul sakte hain; us din sab gine jaate hain."
+      },
+      "hints": [
+        "Routes ko din ke order me kholo. Branches ke kaun se groups badalte hain?",
+        "Ek group ki saari branches ka total ek hi hai. Sawaal tab tak wait karta hai jab tak uske group ka total `need` tak na pahunche.",
+        "Har group me `need` ke hisaab se waiting sawaalon ka min-heap rakho. Merge par chhota heap bade me daalo aur har poora hua sawaal pop karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye khulne ke din order me try karo aur har din pahunch wali branches khojo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Union-find se din ke order me routes jodo. Har group apna total aur waiting sawaalon ka heap rakhta hai; merge ke baad naye total se poore hone wale sab sawaalon ka jawab do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Branches 1 aur 2 ke paas din 4 se 8 kitabein hain. Branch 3 ke paas din 7 se 8 aur din 9 se saari 16. Branch 4 ke paas pehle se 6 hain. 20 tak koi nahi pahunchta."
+            },
+            {
+              "explanation": "Din 5 ke baad dono branches ke paas milkar 2 kitabein hain, jo sirf pehle sawaal ke liye kaafi hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "library-van-routes-enough-book-run",
+          "alt": "Pehla sample. Teen routes din 4, 7 aur 9 ko khulte hain.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Din {day}: group {b}, group {a} me judta hai, aur group {a} ka total {total[a]} ho jaata hai."
+              },
+              "give": {
+                "caption": "Group {a} ka ek waiting sawaal ab {total[a]} kitabon se poora hota hai, to jawab din {day} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: aakhri sawaal ko kabhi kaafi kitabein nahi milti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Edges time ke saath aate hain; har query poochhti hai uska component kab ek size tak pahunchega. Offline kaise?",
+        "back": "Din ke order me union-find; har root par waiting queries ka min-heap; chhota bade me merge karo aur naye total se poori hui sab pop karo."
+      }
+    }
+  }
+}

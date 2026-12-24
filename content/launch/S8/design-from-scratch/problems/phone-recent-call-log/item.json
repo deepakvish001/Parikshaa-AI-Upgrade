@@ -1,0 +1,605 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "phone-recent-call-log",
+  "version": 1,
+  "title": "The call log that forgets the oldest",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "design",
+      "queue"
+    ],
+    "patterns": [
+      "circular-buffer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a basic phone with room for a few recent calls, with our own numbers and tests; a fixed-size ring of entries is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The data structure design round",
+      "position": 602
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `q` and `k`. Each of the next `q` lines is `add number`, `at i` or `drop`.",
+  "output_format": "For every `at` and `drop`, print the returned number on its own line.",
+  "constraints": "- `1 ≤ q ≤ 10^5`\n- `1 ≤ k ≤ 10^5`\n- `1 ≤ number ≤ 10^9`\n- `1 ≤ i ≤ 10^5`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "may be larger than the number of calls"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one operation is at or drop, so something is always printed.",
+    "no_answer": "at(i) with fewer than i calls, and drop() on an empty log, give -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-full-log-keeps-start.java"
+      },
+      "expect": "WA",
+      "why": "Overwrites the oldest call when the log is full but does not move the start, so the order is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shift-every-call.py"
+      },
+      "expect": "TLE",
+      "why": "Moves every call one place when the oldest leaves, about 5 billion moves in the worst case."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-drop-the-newest.cpp"
+      },
+      "expect": "WA",
+      "why": "drop only lowers the count, so it forgets the newest call and returns the wrong number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8 3\nadd 111\nadd 222\nadd 333\nat 1\nadd 444\nat 3\ndrop\nat 3\n",
+          "expected": "333\n222\n222\n-1\n",
+          "explanation": "After the fourth call, 111 is gone. So the third newest is 222, which drop then removes. Only 2 calls remain."
+        },
+        {
+          "input": "4 1\ndrop\nadd 5\nadd 6\ndrop\n",
+          "expected": "-1\n6\n",
+          "explanation": "The log has one place, so 6 throws out 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\ndrop\n",
+          "note": "one drop on an empty log"
+        },
+        {
+          "input": "1 5\nat 1\n",
+          "note": "one question on an empty log"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1\nadd 7\nat 1\nadd 8\nat 1\nat 2\n",
+          "note": "a log with one place"
+        },
+        {
+          "input": "3 100000\nadd 1000000000\nat 100000\ndrop\n",
+          "note": "the largest numbers and i"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 2\nadd 1\nadd 2\nadd 3\nadd 4\nadd 5\nat 1\nat 2\ndrop\ndrop\n",
+          "note": "the ring wraps twice"
+        },
+        {
+          "input": "7 3\nadd 4\ndrop\ndrop\nadd 9\nat 1\ndrop\ndrop\n",
+          "note": "drop until empty and add again"
+        },
+        {
+          "input": "6 3\nadd 1\nadd 2\nadd 3\nat 3\nat 4\ndrop\n",
+          "note": "exactly full"
+        },
+        {
+          "input": "8 3\nadd 1\nadd 2\nadd 3\nadd 4\ndrop\nadd 5\nat 3\nat 1\n",
+          "note": "add after a drop in the middle of the ring"
+        },
+        {
+          "input": "5 2\nadd 6\nadd 6\ndrop\nat 1\nat 2\n",
+          "note": "the same number twice"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\ndrop\nat 4\ndrop\n",
+          "note": "only missing answers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          1,
+          "small"
+        ],
+        [
+          2,
+          10,
+          2,
+          "small"
+        ],
+        [
+          3,
+          12,
+          3,
+          "small"
+        ],
+        [
+          4,
+          16,
+          3,
+          "small"
+        ],
+        [
+          5,
+          20,
+          4,
+          "small"
+        ],
+        [
+          6,
+          25,
+          2,
+          "small"
+        ],
+        [
+          7,
+          30,
+          5,
+          "big"
+        ],
+        [
+          8,
+          40,
+          4,
+          "small"
+        ],
+        [
+          9,
+          40,
+          8,
+          "big"
+        ],
+        [
+          10,
+          50,
+          6,
+          "small"
+        ],
+        [
+          11,
+          14,
+          2,
+          "small"
+        ],
+        [
+          12,
+          45,
+          5,
+          "small"
+        ],
+        [
+          13,
+          60,
+          3,
+          "big"
+        ],
+        [
+          14,
+          60,
+          7,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          35000,
+          100000,
+          "big"
+        ],
+        [
+          22,
+          35000,
+          7,
+          "big"
+        ],
+        [
+          23,
+          35000,
+          1000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          50000,
+          "fill"
+        ],
+        [
+          32,
+          100000,
+          40000,
+          "fill"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When the oldest call leaves, do the others really have to move?",
+    "Use an array of size k and remember where the oldest call sits and how many calls there are.",
+    "The call that is d steps after the oldest is at position (start + d) % k. The i-th newest has d = held - i."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · k)",
+      "space": "O(k)",
+      "summary": "Keep the calls in a plain list from oldest to newest and remove from its front when needed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for each operation",
+      "space": "O(k)",
+      "summary": "A ring: an array of size k, the position of the oldest call and the number of calls held."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "phone-recent-call-log-run",
+      "kind": "dry-run",
+      "alt": "The first sample. A log of 3 places fills up, the fourth call writes over the oldest one, and then calls are read and dropped.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "self",
+          "number",
+          "i",
+          "place"
+        ],
+        "steps": {
+          "save": {
+            "caption": "The call from {number} is written at place {place}.",
+            "focus": {
+              "layer": "array1",
+              "at": "place"
+            }
+          },
+          "read": {
+            "caption": "The newest call number {i} sits at place {place}.",
+            "focus": {
+              "layer": "array1",
+              "at": "place"
+            }
+          },
+          "none": {
+            "caption": "Fewer than {i} calls are held, so the answer is -1.",
+            "focus": {
+              "layer": "array1",
+              "at": "self.start"
+            }
+          },
+          "out": {
+            "caption": "The oldest call, {number}, leaves from place {place}.",
+            "focus": {
+              "layer": "array1",
+              "at": "place"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)} for the at and drop operations."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "the ring of k places",
+            "value": "self.items"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "number",
+              "i"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Keep only the last k entries and drop the oldest in O(1). How?",
+    "back": "A ring of size k with start and held. New entry at (start + held) % k; when full, move start by one. The i-th newest is at (start + held - i) % k."
+  },
+  "related": [
+    "washing-machine-turns",
+    "mess-line-about-turn"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Call log jo sabse purani call bhool jaata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `q` aur `k` hain. Agli `q` lines me `add number`, `at i` ya `drop` hai.",
+      "output_format": "Har `at` aur `drop` ke liye lautaya gaya number alag line par print karo.",
+      "constraints": "- `1 ≤ q ≤ 10^5`\n- `1 ≤ k ≤ 10^5`\n- `1 ≤ number ≤ 10^9`\n- `1 ≤ i ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek operation at ya drop hai, to kuch na kuch print hota hi hai.",
+        "no_answer": "i se kam calls par at(i), aur khaali log par drop(), -1 dete hain."
+      },
+      "hints": [
+        "Sabse purani call jaati hai to kya baaki sabko sach me khisakna padta hai?",
+        "Size k ka array lo aur yaad rakho ki sabse purani call kahan hai aur kitni calls hain.",
+        "Sabse purani se d kadam aage wali call (start + d) % k par hai. i-wi sabse nayi ke liye d = held - i."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Calls ko purani se nayi tak ek saadi list me rakho aur zaroorat par aage se hatao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek ring: size k ka array, sabse purani call ki jagah aur abhi kitni calls hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chauthi call ke baad 111 chala gaya. To teesri sabse nayi 222 hai, jise drop hatata hai. Sirf 2 calls bachti hain."
+            },
+            {
+              "explanation": "Log me ek hi jagah hai, to 6, 5 ko bahar karta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "phone-recent-call-log-run",
+          "alt": "Pehla sample. 3 jagah wala log bharta hai, chauthi call sabse purani ke upar likhi jaati hai, phir calls padhi aur hatayi jaati hain.",
+          "data": {
+            "steps": {
+              "save": {
+                "caption": "{number} wali call jagah {place} par likhi gayi."
+              },
+              "read": {
+                "caption": "{i} number ki sabse nayi call jagah {place} par hai."
+              },
+              "none": {
+                "caption": "{i} se kam calls hain, to jawab -1."
+              },
+              "out": {
+                "caption": "Sabse purani call {number} jagah {place} se jaati hai."
+              }
+            },
+            "end": {
+              "caption": "at aur drop operations ke liye print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sirf aakhri k entries rakhni hain aur purani O(1) me hatani hai. Kaise?",
+        "back": "Size k ki ring, start aur held. Nayi entry (start + held) % k par; bhara ho to start ek aage. i-wi sabse nayi (start + held - i) % k par hai."
+      }
+    }
+  }
+}

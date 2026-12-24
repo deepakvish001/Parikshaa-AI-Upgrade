@@ -1,0 +1,633 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rider-board-who-leads",
+  "version": 1,
+  "title": "Who leads the rider board?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "design",
+      "heaps",
+      "ordered-set"
+    ],
+    "patterns": [
+      "ordered-set-by-score",
+      "lazy-deletion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a delivery app's weekly points board, with our own numbers and tests; a leaderboard with changing scores is a classic idea, here with penalties, leaving riders and ties won by the longest-held score.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The data structure design round",
+      "position": 503
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`. Each of the next `q` lines is one operation: `A rider points` (add) or `L rider` (leave).",
+  "output_format": "For every operation, print what the method returns, one per line.",
+  "constraints": "- `1 ≤ q ≤ 5·10^4`\n- `1 ≤ rider ≤ 10^5`\n- `-1000 ≤ points ≤ 1000`, `points ≠ 0`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "rider",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "min": -1000,
+      "max": 1000,
+      "note": "never 0"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When the board is empty after a leave, the answer is 0.",
+    "ties": "Among riders with the highest total, the one whose total has stayed unchanged the longest is the leader."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-tie-by-smaller-number.cpp"
+      },
+      "expect": "WA",
+      "why": "Breaks a tie by the smaller rider number, by ignoring the change number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stale-entry-trusted.py"
+      },
+      "expect": "WA",
+      "why": "Only checks that the rider is still on the board, so an old higher total still counts after a penalty."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-searches-all-riders.py"
+      },
+      "expect": "TLE",
+      "why": "Looks at every rider after each operation."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nA 7 50\nA 3 50\nA 7 -10\nA 7 10\nL 3\nL 7\n",
+          "expected": "7\n7\n3\n3\n7\n0\n",
+          "explanation": "Riders 7 and 3 both reach 50, and 7 had it first. After the penalty 3 leads. Rider 7 returns to 50 but now 3 has had 50 longer. Then both leave."
+        },
+        {
+          "input": "3\nA 5 -20\nL 9\nA 2 -30\n",
+          "expected": "5\n5\n5\n",
+          "explanation": "A negative total still leads when it is the highest. Rider 9 was never on the board."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nL 4\n",
+          "note": "leave on an empty board"
+        },
+        {
+          "input": "1\nA 1 1\n",
+          "note": "one rider"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nA 100000 1000\nA 99999 1000\nA 100000 -1000\n",
+          "note": "largest rider numbers and points"
+        },
+        {
+          "input": "3\nA 1 -1\nA 2 -1\nL 1\n",
+          "note": "smallest points"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nA 1 100\nA 2 60\nL 1\nA 1 10\n",
+          "note": "join again starts from zero"
+        },
+        {
+          "input": "4\nA 9 500\nA 4 20\nA 6 20\nA 9 -999\n",
+          "note": "the leader falls below everyone"
+        },
+        {
+          "input": "3\nA 8 5\nA 2 5\nA 8 1\n",
+          "note": "tie won by the older total, not the smaller number"
+        },
+        {
+          "input": "5\nA 1 10\nA 2 10\nA 1 1\nA 1 -1\nL 9\n",
+          "note": "a total that changes and returns loses its age"
+        },
+        {
+          "input": "4\nA 3 7\nL 3\nL 3\nA 4 -7\n",
+          "note": "the board empties and fills again"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nA 100000 1000\nA 1 1\nA 2 1\nA 3 1\n",
+          "note": "the same leader every time"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small",
+          8,
+          3,
+          2,
+          10
+        ],
+        [
+          2,
+          "small",
+          10,
+          3,
+          3,
+          10
+        ],
+        [
+          3,
+          "small",
+          12,
+          4,
+          2,
+          20
+        ],
+        [
+          4,
+          "small",
+          14,
+          2,
+          5,
+          30
+        ],
+        [
+          5,
+          "small",
+          16,
+          5,
+          1,
+          10
+        ],
+        [
+          6,
+          "small",
+          20,
+          3,
+          4,
+          20
+        ],
+        [
+          7,
+          "small",
+          24,
+          6,
+          2,
+          15
+        ],
+        [
+          8,
+          "small",
+          28,
+          4,
+          3,
+          25
+        ],
+        [
+          9,
+          "small",
+          32,
+          8,
+          5,
+          10
+        ],
+        [
+          10,
+          "small",
+          36,
+          3,
+          1,
+          30
+        ],
+        [
+          11,
+          "small",
+          40,
+          5,
+          10,
+          10
+        ],
+        [
+          12,
+          "small",
+          45,
+          10,
+          3,
+          20
+        ],
+        [
+          13,
+          "small",
+          50,
+          4,
+          2,
+          5
+        ],
+        [
+          14,
+          "small",
+          60,
+          7,
+          4,
+          15
+        ],
+        [
+          15,
+          "small",
+          70,
+          3,
+          2,
+          10
+        ],
+        [
+          16,
+          "small",
+          80,
+          12,
+          6,
+          20
+        ],
+        [
+          17,
+          "small",
+          90,
+          5,
+          100,
+          10
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "large",
+          50000,
+          100000,
+          1000,
+          5
+        ],
+        [
+          22,
+          "large",
+          50000,
+          100,
+          1000,
+          10
+        ],
+        [
+          23,
+          "large",
+          50000,
+          10,
+          2,
+          30
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "anti"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Penalties lower totals, so remembering only the best rider so far is not enough.",
+    "Keep the riders ordered by (higher total first, earlier change first).",
+    "With a heap, leave old entries inside and throw them away only when they reach the top: compare each with the rider's latest change number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · r), r is the number of riders",
+      "space": "O(r)",
+      "summary": "Keep each rider's total and change time in a map and search all riders for the leader after every operation."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log q) for each operation on average",
+      "space": "O(q)",
+      "summary": "A heap of (minus total, change number, rider) gives the leader on top; an entry is stale if the rider left or changed since, and stale tops are popped."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "rider-board-who-leads-run",
+      "kind": "dry-run",
+      "alt": "The first sample. A tie, a penalty and a rider who leaves each change or keep the leader.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "self",
+          "rider",
+          "points",
+          "old",
+          "lead"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Rider {rider}: {old} plus {points} makes {self.total[rider]}. The leader is now {lead}.",
+            "focus": {
+              "layer": "map1",
+              "at": "rider"
+            }
+          },
+          "gone": {
+            "caption": "Rider {rider} leaves the board. The leader is now {lead}.",
+            "focus": {
+              "layer": "map1",
+              "at": "lead"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, the leader after every operation."
+        },
+        "view": [
+          {
+            "id": "map1",
+            "layer": "map",
+            "label": "total of each rider on the board",
+            "value": "self.total"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "rider",
+              "lead"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A leaderboard where scores go up and down and riders leave. How do you always know the top?",
+    "back": "An ordered set of (score, age, id) with a map id -> current key; or a heap with lazy deletion checked by a version number. O(log n)."
+  },
+  "related": [
+    "repair-desk-urgent-first",
+    "merge-bookings-online",
+    "best-ticket-for-each"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rider board par sabse aage kaun?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q` hai. Agli `q` lines me har line ek operation hai: `A rider points` (add) ya `L rider` (leave).",
+      "output_format": "Har operation ke liye method ka jawab print karo, ek line me ek.",
+      "constraints": "- `1 ≤ q ≤ 5·10^4`\n- `1 ≤ rider ≤ 10^5`\n- `-1000 ≤ points ≤ 1000`, `points ≠ 0`",
+      "statement_rules": {
+        "output_when_empty": "Leave ke baad board khali ho to jawab 0 hai.",
+        "ties": "Sabse bade total wale riders me leader wo hai jiska total sabse der se badla nahi."
+      },
+      "hints": [
+        "Penalty total ghata deti hai, to sirf ab tak ka best yaad rakhna kaafi nahi.",
+        "Riders ko (bada total pehle, purana badlav pehle) kram me rakho.",
+        "Heap me purani entries padi rehne do aur top par aane par hi fenko: har entry ko rider ke latest badlav number se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har rider ka total aur badlav ka time map me rakho aur har operation ke baad saare riders me leader dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "(minus total, badlav number, rider) ka heap leader ko top par rakhta hai; rider chala gaya ho ya badal gaya ho to entry purani hai, aur purane tops pop hote hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rider 7 aur 3 dono 50 par hain, aur 7 ke paas pehle se tha. Penalty ke baad 3 aage hai. 7 wapas 50 par aata hai par ab 3 ke paas 50 zyada der se hai. Phir dono chale jaate hain."
+            },
+            {
+              "explanation": "Negative total bhi sabse bada ho to leader hai. Rider 9 board par tha hi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rider-board-who-leads-run",
+          "alt": "Pehla sample. Barabari, penalty aur rider ka jaana leader ko badalte ya wahi rakhte hain.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Rider {rider}: {old} me {points} jodne par {self.total[rider]}. Leader ab {lead} hai."
+              },
+              "gone": {
+                "caption": "Rider {rider} board se gaya. Leader ab {lead} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, har operation ke baad ka leader."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Scores badhte-ghatte hain aur riders chhodte hain. Top hamesha kaise pata rahe?",
+        "back": "(score, age, id) ka ordered set aur id -> current key ka map; ya version number se check hone wala lazy-deletion heap. O(log n)."
+      }
+    }
+  }
+}

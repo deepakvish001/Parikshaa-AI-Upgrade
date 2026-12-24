@@ -1,0 +1,672 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "library-donation-cartons-within-cartons",
+  "version": 1,
+  "title": "Cataloguing the donated cartons",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "design",
+      "iterators",
+      "stack"
+    ],
+    "patterns": [
+      "lazy-flatten",
+      "explicit-stack"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a library unpacking donated cartons that hold books and more cartons, with our own operations and tests; a lazy iterator over nested lists is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The data structure design round",
+      "position": 206
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `m` (number of cartons) and `q`. Line `i` of the next `m` lines has a number `t` and then the `t` things of carton `i`. Then `q` lines follow, each `has_next`, `next` or `skip`.\n\nEvery carton except carton `1` lies in exactly one carton, and that one has a smaller number.",
+  "output_format": "Print `q` lines, one answer for each operation.",
+  "constraints": "- `1 ≤ m ≤ 5·10^4`\n- all rows together hold at most `10^5` things\n- `1 ≤ book code ≤ 10^6`\n- `1 ≤ q ≤ 5·10^4`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "sum at most 1e5"
+    },
+    {
+      "name": "thing",
+      "type": "int",
+      "min": -50000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no book left, next prints -1, and has_next and skip print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-skips-the-current-carton.cpp"
+      },
+      "expect": "WA",
+      "why": "skip closes the top carton without first moving to the next book, so it may throw away an already finished or an outer carton."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-open-carton-means-a-book.py"
+      },
+      "expect": "WA",
+      "why": "has_next only checks that some carton is still open, so it says yes when only empty cartons are left."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unpacks-by-recursion.py"
+      },
+      "expect": "RE",
+      "why": "Opens cartons by calling itself, which crashes when cartons are nested tens of thousands deep."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 5\n2 -2 40\n2 10 -3\n1 20\nnext\nskip\nnext\nnext\nhas_next\n",
+          "expected": "10\n1\n40\n-1\n0\n",
+          "explanation": "Carton 1 holds carton 2 and book 40. The first book is 10. The next book, 20, lies in carton 3, so skip throws carton 3 away. Then comes 40, and nothing after it."
+        },
+        {
+          "input": "2 4\n2 -2 7\n0\nhas_next\nskip\nnext\nskip\n",
+          "expected": "1\n1\n-1\n0\n",
+          "explanation": "Carton 2 is empty, so the next book is 7 and it lies in carton 1. Skipping in carton 1 throws away everything."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\n0\nhas_next\nnext\nskip\n",
+          "note": "one empty carton"
+        },
+        {
+          "input": "1 3\n1 5\nnext\nnext\nhas_next\n",
+          "note": "one book"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n1 1000000\nnext\nhas_next\n",
+          "note": "largest book code"
+        },
+        {
+          "input": "4 3\n2 -2 -3\n1 -4\n0\n0\nhas_next\nnext\nskip\n",
+          "note": "only empty cartons"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n2 -2 9\n3 1 -3 2\n1 3\nskip\nnext\nnext\nhas_next\n",
+          "note": "skip before reading anything, inner carton"
+        },
+        {
+          "input": "3 5\n2 -2 -3\n1 1\n2 2 3\nnext\nskip\nnext\nhas_next\nskip\n",
+          "note": "the carton of the next book is reached after closing others"
+        },
+        {
+          "input": "4 3\n1 -2\n2 -3 8\n1 -4\n0\nnext\nnext\nhas_next\n",
+          "note": "books only after a chain of empty cartons"
+        },
+        {
+          "input": "4 5\n3 -2 -3 6\n1 1\n2 2 -4\n1 3\nskip\nskip\nskip\nnext\nhas_next\n",
+          "note": "skip twice"
+        },
+        {
+          "input": "2 4\n3 4 -2 6\n2 5 5\nnext\nhas_next\nskip\nnext\n",
+          "note": "has_next then skip"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 5\n1 -2\n1 -3\n0\nnext\nhas_next\nskip\nnext\nhas_next\n",
+          "note": "nothing but -1 and 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "random"
+        ],
+        [
+          2,
+          2,
+          8,
+          "random"
+        ],
+        [
+          3,
+          3,
+          10,
+          "random"
+        ],
+        [
+          4,
+          4,
+          12,
+          "random"
+        ],
+        [
+          5,
+          5,
+          12,
+          "deep"
+        ],
+        [
+          6,
+          6,
+          15,
+          "wide"
+        ],
+        [
+          7,
+          7,
+          15,
+          "empty"
+        ],
+        [
+          8,
+          8,
+          20,
+          "random"
+        ],
+        [
+          9,
+          10,
+          25,
+          "deep"
+        ],
+        [
+          10,
+          12,
+          25,
+          "random"
+        ],
+        [
+          11,
+          15,
+          30,
+          "wide"
+        ],
+        [
+          12,
+          4,
+          10,
+          "empty"
+        ],
+        [
+          13,
+          20,
+          40,
+          "random"
+        ],
+        [
+          14,
+          9,
+          20,
+          "random"
+        ],
+        [
+          15,
+          25,
+          40,
+          "deep"
+        ],
+        [
+          16,
+          30,
+          50,
+          "random"
+        ],
+        [
+          17,
+          6,
+          30,
+          "wide"
+        ],
+        [
+          18,
+          3,
+          8,
+          "deep"
+        ],
+        [
+          19,
+          16,
+          30,
+          "empty"
+        ],
+        [
+          20,
+          11,
+          25,
+          "random"
+        ],
+        [
+          21,
+          5,
+          9,
+          "random"
+        ],
+        [
+          22,
+          7,
+          14,
+          "random"
+        ],
+        [
+          23,
+          8,
+          16,
+          "deep"
+        ],
+        [
+          24,
+          9,
+          18,
+          "wide"
+        ],
+        [
+          25,
+          14,
+          28,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          50000,
+          "random"
+        ],
+        [
+          32,
+          30000,
+          50000,
+          "wide"
+        ],
+        [
+          33,
+          1000,
+          50000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          50000,
+          "deep"
+        ],
+        [
+          42,
+          30000,
+          50000,
+          "empty"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not unpack everything at the start: then it is hard to throw away one carton later.",
+    "Keep a pile of open cartons, each with the position you have reached in it. The top one is where you are now.",
+    "Write one helper: while the top carton is finished, close it; while the next thing is a carton, open it. After it, the next book is on top, and skip just closes the top."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · total)",
+      "space": "O(total · depth)",
+      "summary": "List every book with the chain of cartons around it. next takes the first of the list; skip removes all books whose chain has the first book's carton."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total + q) in all",
+      "space": "O(m)",
+      "summary": "Keep a stack of (carton, position). Before answering, close finished cartons and open cartons until a book is at the top; skip pops that frame."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "library-donation-cartons-withi-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Carton 2 is opened, one book is read, and skip throws away carton 3 before the last book is read.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "stack",
+          "carton",
+          "book",
+          "gone"
+        ],
+        "steps": {
+          "open": {
+            "caption": "The next thing was a carton, so it was opened. Now {len(stack)} cartons are open.",
+            "focus": {
+              "layer": "stack1",
+              "at": "len(stack) - 1"
+            }
+          },
+          "close": {
+            "caption": "Carton {carton} was finished and closed; {len(stack)} stay open.",
+            "focus": {
+              "layer": "stack1",
+              "at": "len(stack) - 1"
+            }
+          },
+          "take": {
+            "caption": "Catalogued book {book} from the top carton.",
+            "focus": {
+              "layer": "stack1",
+              "at": "len(stack) - 1"
+            }
+          },
+          "drop": {
+            "caption": "Threw away the rest of carton {gone}. Now {len(stack)} cartons are open.",
+            "focus": {
+              "layer": "stack1",
+              "at": "len(stack) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "No book is left, so the last answer is 0."
+        },
+        "view": [
+          {
+            "id": "stack1",
+            "layer": "stack",
+            "label": "open cartons as [carton, place reached], current on top",
+            "value": "list(stack)"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "carton",
+              "book",
+              "gone"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Lazy iterator over nested lists, with a skip of the current list?",
+    "back": "Stack of (list, position). Before answering: pop finished frames, push child lists, stop at a value. skip = that step, then pop. O(1) amortized."
+  },
+  "related": [
+    "annual-day-act-blocks",
+    "carrom-circle-knockout"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Daan me aaye cartons ki cataloguing",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `m` (cartons ki ginti) aur `q` hain. Agli `m` lines me line `i` par pehle number `t`, phir carton `i` ki `t` cheezein hain. Phir `q` lines hain, har ek `has_next`, `next` ya `skip`.\n\nCarton `1` ke alawa har carton theek ek carton me rakha hai, aur uska number chhota hai.",
+      "output_format": "`q` lines print karo, har operation ka ek jawab.",
+      "constraints": "- `1 ≤ m ≤ 5·10^4`\n- all rows together hold at most `10^5` things\n- `1 ≤ book code ≤ 10^6`\n- `1 ≤ q ≤ 5·10^4`",
+      "statement_rules": {
+        "output_when_empty": "Koi kitaab na bachi ho to next -1 print karta hai, aur has_next aur skip 0."
+      },
+      "hints": [
+        "Shuru me sab mat kholo: phir baad me ek carton phenkna mushkil hota hai.",
+        "Khule cartons ka dher rakho, har ek ke saath wo jagah jahan tak pahunche ho. Sabse upar wala wahi hai jisme tum abhi ho.",
+        "Ek helper likho: jab tak upar wala carton khatam hai, band karo; jab tak agli cheez carton hai, kholo. Uske baad agli kitaab upar hai, aur skip bas upar wala band karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har kitaab ko uske bahar ke cartons ki chain ke saath list karo. next list ka pehla leta hai; skip wo saari kitaabein hatata hai jinki chain me pehli kitaab wala carton hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "(carton, position) ka stack rakho. Jawab se pehle khatam cartons band karo aur cartons kholo jab tak upar kitaab na aaye; skip wahi frame pop karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Carton 1 me carton 2 aur kitaab 40 hain. Pehli kitaab 10 hai. Agli kitaab 20 carton 3 me hai, to skip carton 3 phenk deta hai. Phir 40 aati hai, aur uske baad kuch nahi."
+            },
+            {
+              "explanation": "Carton 2 khali hai, to agli kitaab 7 hai jo carton 1 me hai. Carton 1 me skip sab kuch phenk deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "library-donation-cartons-withi-run",
+          "alt": "Pehla sample. Carton 2 khulta hai, ek kitaab padhi jaati hai, skip carton 3 ka bacha hua phenkta hai, phir aakhri kitaab padhi jaati hai.",
+          "data": {
+            "steps": {
+              "open": {
+                "caption": "Agli cheez carton thi, to use khola. Ab {len(stack)} cartons khule hain."
+              },
+              "close": {
+                "caption": "Carton {carton} khatam hua aur band; {len(stack)} khule bache."
+              },
+              "take": {
+                "caption": "Upar wale carton se kitaab {book} catalogue hui."
+              },
+              "drop": {
+                "caption": "Carton {gone} ka bacha hua phenka. Ab {len(stack)} cartons khule hain."
+              }
+            },
+            "end": {
+              "caption": "Koi kitaab nahi bachi, isliye aakhri jawab 0 hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Nested lists par lazy iterator, current list skip karne ke saath?",
+        "back": "(list, position) ka stack. Jawab se pehle: khatam frame pop, child list push, value par ruko. skip = wahi step, phir pop. Amortized O(1)."
+      }
+    }
+  }
+}

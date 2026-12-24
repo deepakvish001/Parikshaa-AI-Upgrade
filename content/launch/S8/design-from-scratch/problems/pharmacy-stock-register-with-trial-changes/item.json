@@ -1,0 +1,690 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pharmacy-stock-register-with-trial-changes",
+  "version": 1,
+  "title": "Trial changes in the pharmacy register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "design",
+      "stack"
+    ],
+    "patterns": [
+      "undo-log",
+      "nested-transactions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a hospital pharmacist who writes trial changes and then keeps or cancels them, with our own numbers and tests; nested transactions over a table are a classic design idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The data structure design round",
+      "position": 606
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`. Each of the next `q` lines is `set med qty`, `remove med`, `get med`, `stocked`, `begin`, `rollback` or `commit`.",
+  "output_format": "For every `get`, `stocked`, `rollback` and `commit`, print the returned number on its own line.",
+  "constraints": "- `1 ≤ q ≤ 10^5`\n- `1 ≤ med ≤ 10^5`\n- `0 ≤ qty ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "med",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "qty",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one operation prints, so the output is never empty.",
+    "no_answer": "get gives -1 for a medicine that is not in the register. rollback and commit give 0 when no trial is open. A quantity of 0 is still an entry."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-undo-oldest-first.cpp"
+      },
+      "expect": "WA",
+      "why": "Walks the notes of a trial from the oldest to the newest with iterators, so a medicine edited twice gets the middle value back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-commit-closes-everything.py"
+      },
+      "expect": "WA",
+      "why": "commit closes every open trial, so an outer rollback no longer works."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copy-at-every-begin.py"
+      },
+      "expect": "TLE",
+      "why": "Copies the whole table of medicines at every begin, about 5 billion copies in all."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\nset 5 10\nbegin\nset 5 7\nbegin\nset 8 4\ncommit\nstocked\nrollback\nget 5\nstocked\n",
+          "expected": "1\n2\n1\n10\n1\n",
+          "explanation": "The inner commit keeps medicine 8 for now. The outer rollback then removes it and brings medicine 5 back to 10."
+        },
+        {
+          "input": "5\nrollback\nbegin\nremove 3\ncommit\ncommit\n",
+          "expected": "0\n1\n0\n",
+          "explanation": "There is no open trial at the start or at the end. Removing a missing medicine does nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ncommit\n",
+          "note": "commit with no trial"
+        },
+        {
+          "input": "1\nget 1\n",
+          "note": "one missing medicine"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nset 100000 1000000000\nget 100000\nstocked\nrollback\n",
+          "note": "largest id and quantity"
+        },
+        {
+          "input": "6\nset 1 0\nbegin\nremove 1\nrollback\nget 1\nstocked\n",
+          "note": "quantity zero is an entry"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nset 2 5\nbegin\nset 2 6\nset 2 7\nrollback\nget 2\n",
+          "note": "the same medicine edited twice in a trial"
+        },
+        {
+          "input": "8\nset 3 9\nbegin\nremove 3\nstocked\nset 3 1\nstocked\nrollback\nget 3\n",
+          "note": "removed and added again inside a trial"
+        },
+        {
+          "input": "9\nbegin\nset 1 1\nbegin\nset 1 2\ncommit\nget 1\nrollback\nget 1\nstocked\n",
+          "note": "commit inside, then rollback outside"
+        },
+        {
+          "input": "8\nbegin\nset 4 4\nbegin\nset 4 8\nrollback\ncommit\nget 4\nrollback\n",
+          "note": "rollback inside, commit outside"
+        },
+        {
+          "input": "8\nbegin\nset 6 6\ncommit\nbegin\nset 6 7\nrollback\nget 6\nstocked\n",
+          "note": "a new trial after a full commit"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nrollback\ncommit\nget 9\nstocked\n",
+          "note": "every answer says nothing is there"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          2,
+          "small"
+        ],
+        [
+          2,
+          12,
+          2,
+          "small"
+        ],
+        [
+          3,
+          15,
+          3,
+          "small"
+        ],
+        [
+          4,
+          18,
+          3,
+          "small"
+        ],
+        [
+          5,
+          22,
+          2,
+          "small"
+        ],
+        [
+          6,
+          26,
+          4,
+          "small"
+        ],
+        [
+          7,
+          30,
+          3,
+          "big"
+        ],
+        [
+          8,
+          36,
+          5,
+          "small"
+        ],
+        [
+          9,
+          40,
+          4,
+          "big"
+        ],
+        [
+          10,
+          50,
+          6,
+          "small"
+        ],
+        [
+          11,
+          38,
+          3,
+          "small"
+        ],
+        [
+          12,
+          44,
+          4,
+          "big"
+        ],
+        [
+          13,
+          50,
+          5,
+          "small"
+        ],
+        [
+          14,
+          56,
+          6,
+          "small"
+        ],
+        [
+          15,
+          62,
+          2,
+          "big"
+        ],
+        [
+          16,
+          20,
+          3,
+          "small"
+        ],
+        [
+          17,
+          26,
+          4,
+          "small"
+        ],
+        [
+          18,
+          32,
+          5,
+          "big"
+        ],
+        [
+          19,
+          38,
+          6,
+          "small"
+        ],
+        [
+          20,
+          44,
+          2,
+          "small"
+        ],
+        [
+          21,
+          50,
+          3,
+          "big"
+        ],
+        [
+          22,
+          56,
+          4,
+          "small"
+        ],
+        [
+          23,
+          62,
+          5,
+          "small"
+        ],
+        [
+          24,
+          20,
+          6,
+          "big"
+        ],
+        [
+          25,
+          26,
+          2,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          35000,
+          100000,
+          "big"
+        ],
+        [
+          22,
+          35000,
+          10,
+          "big"
+        ],
+        [
+          23,
+          35000,
+          500,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          5,
+          "flip"
+        ],
+        [
+          32,
+          99999,
+          5,
+          "flip"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Copying the whole register at every begin is too much. What is the least you need to remember to undo one edit?",
+    "For each edit made inside a trial, note the medicine and what it held before. Note also where in this list each trial started.",
+    "Rollback undoes notes from the newest back to the start mark. Commit only removes the mark, and the notes stay for the outer trial."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · M), M is the number of medicines",
+      "space": "O(q · M)",
+      "summary": "Save a full copy of the register at every begin and bring it back on rollback."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for each operation, counting each undone edit with the edit that made it",
+      "space": "O(q)",
+      "summary": "A log of old values, with one mark for each open trial."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "pharmacy-stock-register-with-t-run",
+      "kind": "dry-run",
+      "alt": "The first sample. A trial inside a trial is committed, and then the outer rollback cancels both sets of changes.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "self",
+          "med",
+          "qty",
+          "old"
+        ],
+        "steps": {
+          "edit": {
+            "caption": "Medicine {med} is set to {qty}.",
+            "focus": {
+              "layer": "array1",
+              "at": "med"
+            }
+          },
+          "strike": {
+            "caption": "Medicine {med} is struck off.",
+            "focus": {
+              "layer": "array1",
+              "at": "med"
+            }
+          },
+          "open": {
+            "caption": "A trial opens. Its mark is {len(self.log)} notes.",
+            "focus": {
+              "layer": "array1",
+              "at": "0"
+            }
+          },
+          "keep": {
+            "caption": "The inner trial is closed. Its notes stay for the outer trial.",
+            "focus": {
+              "layer": "array1",
+              "at": "0"
+            }
+          },
+          "undo": {
+            "caption": "Rollback gives medicine {med} its old value {old} again (-1 means not there).",
+            "focus": {
+              "layer": "array1",
+              "at": "med"
+            }
+          },
+          "ask": {
+            "caption": "Medicine {med} is read from the register.",
+            "focus": {
+              "layer": "array1",
+              "at": "med"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: commit, stocked, rollback, get and stocked in this order."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "quantity of medicines 0 to 10 (-1 means not there)",
+            "value": "self.qty[0:11]"
+          },
+          {
+            "id": "stack2",
+            "layer": "stack",
+            "label": "notes (medicine, old quantity)",
+            "value": "self.log"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "med"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Nested begin, rollback and commit over a table, without copying it. How?",
+    "back": "While a trial is open, push (key, old value) before each edit, and keep a mark of the log length for each trial. Rollback pops back to the mark, newest first. Commit drops only the mark."
+  },
+  "related": [
+    "carrom-turn-queue",
+    "mess-line-about-turn"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pharmacy register me trial badlav",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q` hai. Agli `q` lines me `set med qty`, `remove med`, `get med`, `stocked`, `begin`, `rollback` ya `commit` hai.",
+      "output_format": "Har `get`, `stocked`, `rollback` aur `commit` ka lautaya number alag line par print karo.",
+      "constraints": "- `1 ≤ q ≤ 10^5`\n- `1 ≤ med ≤ 10^5`\n- `0 ≤ qty ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek operation print karta hai, to output khaali nahi hota.",
+        "no_answer": "Jo dawa register me nahi, uske liye get -1 deta hai. Koi trial khula na ho to rollback aur commit 0 dete hain. Quantity 0 bhi entry hai."
+      },
+      "hints": [
+        "Har begin par poora register copy karna bahut bhaari hai. Ek edit ulatne ke liye kam se kam kya yaad rakhna padega?",
+        "Trial ke andar har edit par dawa aur uski pehli value likh lo. Ye bhi likho ki is list me har trial kahan se shuru hua.",
+        "Rollback sabse naye note se start mark tak ulatta hai. Commit sirf mark hatata hai, notes bahar wale trial ke liye rehte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har begin par register ki poori copy rakho aur rollback par wapas lao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Purani values ka ek log, aur har khule trial ka ek mark."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Andar wala commit dawa 8 ko abhi ke liye rakhta hai. Bahar wala rollback use hata deta hai aur dawa 5 ko wapas 10 karta hai."
+            },
+            {
+              "explanation": "Shuru me aur ant me koi trial khula nahi. Jo dawa nahi hai use hatane se kuch nahi hota."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "pharmacy-stock-register-with-t-run",
+          "alt": "Pehla sample. Trial ke andar trial commit hota hai, aur phir bahar ka rollback dono ke badlav cancel karta hai.",
+          "data": {
+            "steps": {
+              "edit": {
+                "caption": "Dawa {med} ki quantity {qty} likhi."
+              },
+              "strike": {
+                "caption": "Dawa {med} kaat di gayi."
+              },
+              "open": {
+                "caption": "Ek trial khula. Uska mark {len(self.log)} notes par hai."
+              },
+              "keep": {
+                "caption": "Andar wala trial band. Uske notes bahar wale trial ke liye rehte hain."
+              },
+              "undo": {
+                "caption": "Rollback dawa {med} ko purani value {old} wapas deta hai (-1 matlab nahi thi)."
+              },
+              "ask": {
+                "caption": "Dawa {med} register se padhi gayi."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: isi kram me commit, stocked, rollback, get aur stocked."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Table par nested begin, rollback aur commit, bina copy kiye. Kaise?",
+        "back": "Trial khula ho to har edit se pehle (key, purani value) push karo, aur har trial ke liye log ki lambai ka mark rakho. Rollback mark tak naye se purane pop karta hai. Commit sirf mark hatata hai."
+      }
+    }
+  }
+}
