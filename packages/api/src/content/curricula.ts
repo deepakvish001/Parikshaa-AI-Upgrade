@@ -358,6 +358,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s6-binary-trees",
             "title": "Binary trees",
+            "title_en": "Binary trees",
             "chapters": [
               "tree-basics-traversals",
               "heap-internals",
@@ -370,6 +371,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s6-bst-trie",
             "title": "BST, ordered sets aur trie",
+            "title_en": "BST, ordered sets and trie",
             "chapters": [
               "bst-basics",
               "ordered-sets-as-balanced-bst",
@@ -380,6 +382,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s6-graph-basics",
             "title": "Graphs ki neev",
+            "title_en": "Graph basics",
             "chapters": [
               "graph-representation",
               "bfs-and-dfs",
@@ -392,6 +395,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s6-shortest-paths-dsu",
             "title": "Shortest paths, DSU aur MST",
+            "title_en": "Shortest paths, DSU and MST",
             "chapters": [
               "bfs-shortest-paths-and-states",
               "dijkstra",
@@ -404,6 +408,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s6-review",
             "title": "S6 ka ladder",
+            "title_en": "The S6 ladder",
             "chapters": [
               "ladder-1400-1600"
             ]
@@ -417,6 +422,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s7-dp-foundations",
             "title": "DP ki neev",
+            "title_en": "DP foundations",
             "chapters": [
               "dp-introduction",
               "dp-from-recursion-drills",
@@ -427,6 +433,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s7-dp-classic",
             "title": "Classic DP parivaar",
+            "title_en": "Classic DP families",
             "chapters": [
               "dp-subset-sum",
               "dp-knapsack",
@@ -440,6 +447,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s7-dp-advanced-intro",
             "title": "DP ke aage ke roop",
+            "title_en": "Further forms of DP",
             "chapters": [
               "dp-intervals",
               "dp-on-trees-intro",
@@ -450,6 +458,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s7-dp-review",
             "title": "DP ka dohraao",
+            "title_en": "DP revision",
             "chapters": [
               "dp-pattern-recognition"
             ]
@@ -463,6 +472,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s8-interview-method",
             "title": "Interview ka tareeka",
+            "title_en": "The interview method",
             "chapters": [
               "coding-interview-process",
               "clean-code-and-self-testing",
@@ -472,6 +482,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s8-design-ds",
             "title": "Data structure design round",
+            "title_en": "The data structure design round",
             "chapters": [
               "design-lru-cache",
               "design-lfu-and-time-based",
@@ -485,6 +496,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s8-patterns",
             "title": "Pattern pehchaan, hard set aur OA",
+            "title_en": "Pattern recognition, the hard set and the OA",
             "chapters": [
               "pattern-recognition-playbook",
               "hard-interview-set",
@@ -494,6 +506,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s8-language-rounds",
             "title": "Bhasha ke rounds aur machine coding",
+            "title_en": "Language rounds and machine coding",
             "chapters": [
               "cpp-interview-deep-dive",
               "java-interview-deep-dive",
@@ -506,6 +519,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s8-mocks",
             "title": "Mocks aur aakhri taiyaari",
+            "title_en": "Mocks and final preparation",
             "chapters": [
               "mock-interviews-phone-screen",
               "mock-interviews-onsite",

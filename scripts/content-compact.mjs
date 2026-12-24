@@ -604,7 +604,7 @@ export function manifest(stage, curriculum = JSON.parse(readFileSync(join(ROOT, 
       title: `DSA + CP, stage ${stage}: ${english.join(", ")}`,
       created_on: "2026-12-25",
       generated_with: "Written by an AI coding assistant in the compact form (docs/content/COMPACT-PROBLEM.md), checked with scripts/content-validate.mjs on the runner; for the owner's review.",
-      originality: { statement: "Every item is our own: stories, statements, numbers, tests, solutions and editorials were written for Parikshaa. Classic ideas are used, never another site's or book's text or tests." },
+      originality: { statement: "Every item is our own: stories, statements, numbers, tests, solutions and editorials were written for Parikshaa. Classic ideas are used, never another site's or book's text or tests.", checks: ["scripts/content-validate.mjs (schema, languages, runner, duplicate check)", "node packages/api/dist/content-visuals-cli.js (every dry run built)", "read through by the writer"] },
       tracks: [{ ...track, modules: english, translations: { "hi-Latn": { ...track.translations["hi-Latn"], modules: level.modules.map((m) => m.title) } } }],
     },
   };
