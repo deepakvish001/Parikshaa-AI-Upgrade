@@ -64,6 +64,9 @@ const pages = renderPages(SITE, SEED, renderShare());
 const paperFor = new Set(pages.filter((p, i, all) => p.kind === "lesson" && all.findIndex((q) => q.kind === "lesson" && q.stage === p.stage) === i).map((p) => p.slug));
 
 async function seriousOrCritical(page: Page): Promise<string[]> {
+  // From the top, as the e2e specs do. Left where the last dry run was looked for, the bar that stays over the text half
+  // covers whatever scrolls under it, and a button of 28 px was read as a target of 17.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
   return result.violations
