@@ -160,10 +160,20 @@ test("on a phone, a button in a lesson that takes the keyboard stands clear of t
     });
   // Half under "On this page", then half under the phone's bar: focused, each comes out whole.
   for (const [n, bar, edge] of [[8, ".ll-toc-bar", "bottom"], [5, ".ln-tabs", "top"]] as const) {
-    await copy.nth(n).evaluate((el, [selector, side]) => {
-      const box = el.getBoundingClientRect();
-      window.scrollBy(0, box.top + box.height / 2 - document.querySelector(selector)!.getBoundingClientRect()[side]);
-    }, [bar, edge] as const);
+    // Until it is really so: the code's buttons are drawn anew while the page settles, and the first bar sticks to the
+    // top only once the page has scrolled, so its edge is known only then.
+    await expect(async () => {
+      const covered = await copy.nth(n).evaluate((el, [selector, side]) => {
+        const past = () => {
+          const box = el.getBoundingClientRect();
+          return box.top + box.height / 2 - document.querySelector(selector)!.getBoundingClientRect()[side];
+        };
+        window.scrollBy(0, past());
+        window.scrollBy(0, past());
+        return el.getBoundingClientRect().height > 0 && Math.abs(past()) < 2;
+      }, [bar, edge] as const);
+      expect(covered, `half under ${bar}`).toBe(true);
+    }).toPass({ timeout: 10_000 });
     expect(await clear(n), bar).toBe(false);
     await copy.nth(n).focus();
     await expect.poll(() => clear(n), bar).toBe(true);
