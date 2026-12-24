@@ -926,15 +926,15 @@ export class PrepStore {
     });
   }
 
-  /** What a learner sent for a problem: how many times, how many of them were wrong, and whether the accepted one counted in a contest. */
-  async tries(orgId: OrgId, learnerId: string, problemId: string): Promise<{ readonly sent: number; readonly wrong: number; readonly inContest: boolean }> {
+  /** What a learner sent for a problem: how many were wrong, and whether the accepted one counted in a contest. */
+  async tries(orgId: OrgId, learnerId: string, problemId: string): Promise<{ readonly wrong: number; readonly inContest: boolean }> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
-      const [r] = await tx.query<{ sent: string; wrong: string; in_contest: boolean | null }>(
-        `SELECT count(*) AS sent, count(*) FILTER (WHERE status <> 'passed') AS wrong, bool_or(contest_id IS NOT NULL) FILTER (WHERE status = 'passed') AS in_contest
+      const [r] = await tx.query<{ wrong: string; in_contest: boolean | null }>(
+        `SELECT count(*) FILTER (WHERE status <> 'passed') AS wrong, bool_or(contest_id IS NOT NULL) FILTER (WHERE status = 'passed') AS in_contest
            FROM practice_submissions WHERE org_id = $1 AND learner_id = $2 AND problem_id = $3`,
         [orgId, learnerId, problemId],
       );
-      return { sent: Number(r!.sent), wrong: Number(r!.wrong), inContest: r!.in_contest === true };
+      return { wrong: Number(r!.wrong), inContest: r!.in_contest === true };
     });
   }
 
