@@ -91,7 +91,7 @@ test("an aptitude question in Hinglish: the card's switch, the same option kept,
   await expect(page.locator(".la-q-head .tl-only")).toHaveText("English");
   await expect(page.getByText("This is in English only for now.")).toBeVisible();
 
-  // The bank lists the question by its Hinglish title.
+  // The bank lists the question by its Hinglish title (a site with quiz questions alone lists them there).
   await page.goto(`/practice/${site}/practice?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("link", { name: PRICE.title })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);

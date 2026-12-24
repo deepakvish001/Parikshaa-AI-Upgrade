@@ -84,26 +84,38 @@ test("on a phone, on paper: the bank and the calendar fit and pass axe", async (
 });
 
 test("practice views, filters in the address, the company panel and the ring (TP1 L5b)", async ({ page, request }) => {
-  // One DSA (code) problem besides the three MCQs: the ring counts DSA alone (owner, 17 Dec).
+  // Two code problems, one asked at Infosys, besides the three MCQs: the bank and the ring have code alone (owner, 17 Dec).
   const { site, day } = await seeded(page, request, "dark", true);
+  const staff = { headers: day.staff };
+  const json = async (sent: ReturnType<typeof request.get>) => {
+    const answer = await sent;
+    expect(answer.ok(), await answer.text()).toBe(true);
+    return answer.json();
+  };
+  const filed = (await json(request.post("/api/bank", { ...staff, data: { question: { kind: "code", stem: "Reachable rooms\n\nPrint how many rooms can be reached.", maxScore: 1, rubric: [], language: "python", languages: ["python"], starter: "", starters: { python: "" }, tests: [{ id: "t1", input: "1\n", expected: "1\n", weight: 1, hidden: false }, { id: "t2", input: "2\n", expected: "2\n", weight: 1, hidden: true }] }, difficulty: "hard", tags: ["graphs"] } }))) as { id: string };
+  await json(request.post("/api/practice-admin/problems", { ...staff, data: { bankQuestionId: filed.id } }));
+  const listed = (await json(request.get("/api/practice-admin/problems", staff))) as { problems: { id: string; slug: string }[] };
+  const infosys = ((await json(request.get("/api/practice-admin/companies", staff))) as { companies: { id: string; name: string }[] }).companies.find((c) => c.name === "Infosys")!;
+  await json(request.post(`/api/practice-admin/companies/${infosys.id}/reports`, { ...staff, data: { problemIds: [listed.problems.find((p) => p.slug === day.code!.slug)!.id], reportedOn: istDay() } }));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/practice/${site}/practice?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("status")).toHaveText("4 of 4 problems");
+  await expect(page.getByRole("status")).toHaveText("2 of 2 problems");
+  await expect(page.getByRole("link", { name: "Shortest paths" })).toHaveCount(0);
   // The learner's ring by level, DSA only: the code problem, none solved yet (the MCQ solved earlier does not count).
   await expect(page.getByRole("group", { name: "Problems solved by level" })).toBeVisible();
-  await expect(page.getByText("0 of 1 solved")).toBeVisible();
+  await expect(page.getByText("0 of 2 solved")).toBeVisible();
 
   // Views: by company (a section per company), most asked, back to all; each in the address.
   const views = page.getByRole("radiogroup", { name: "View" });
   await views.getByRole("radio", { name: "By company" }).click();
   await expect(page).toHaveURL(/[?&]view=company/);
-  await expect(page.locator("details.lp-group").filter({ hasText: "Infosys" })).toContainText("3 problems");
+  await expect(page.locator("details.lp-group").filter({ hasText: "Infosys" })).toContainText("1 problem");
   await views.getByRole("radio", { name: "Most asked" }).click();
   await expect(page.getByRole("columnheader", { name: "Asked" })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
   await views.getByRole("radio", { name: "All" }).click();
 
-  // The company panel: Infosys, asked 3 times lately, as a filter.
+  // The company panel: Infosys, as a filter.
   const panel = page.getByRole("complementary", { name: /^Top companies/ });
   // The rail's search box keeps its own height in the panel's column (no empty box under it).
   const box = await panel.locator(".lp-panel-search").boundingBox();
@@ -113,13 +125,13 @@ test("practice views, filters in the address, the company panel and the ring (TP
   expect(await seriousOrCritical(page)).toEqual([]);
   await panel.getByRole("button", { name: /Infosys/ }).click();
   await expect(page).toHaveURL(/[?&]company=infosys/);
-  await expect(page.getByRole("status")).toHaveText("3 of 4 problems");
+  await expect(page.getByRole("status")).toHaveText("1 of 2 problems");
   await panel.getByRole("button", { name: /Infosys/ }).click();
 
   // A link carrying filters opens the page filtered (the dashboard's topics, search's results).
   await page.goto(`/practice/${site}/practice?topic=graphs&learn_v2=1&learn_full=1`);
   await expect(page.getByRole("button", { name: "graphs", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("status")).toHaveText("1 of 4 problems");
+  await expect(page.getByRole("status")).toHaveText("1 of 2 problems");
 
   // The top bar's streak, signed in: it opens the problem of the day.
   await page.getByRole("link", { name: /^Streak: \d+ days?\. Open the problem of the day$/ }).click();

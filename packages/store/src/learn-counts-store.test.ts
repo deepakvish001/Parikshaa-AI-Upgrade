@@ -26,6 +26,7 @@ beforeEach(async () => {
       ('org-a', 'p-3', 'lis', 'LIS', '{"kind": "code"}', 'hard', '{dp}', true),
       ('org-a', 'p-4', 'draft', 'Draft', '{"kind": "code"}', 'easy', '{graphs}', false),
       ('org-a', 'p-6', 'quiz', 'Quiz', '{"kind": "mcq"}', 'easy', '{}', true),
+      ('org-a', 'p-7', 'number', 'Number', '{"kind": "numeric"}', 'easy', '{dp}', true),
       ('org-a', 'p-5', 'blank', 'Blank', '{"kind": "mcq"}', 'easy', '{"  ", "--"}', true),
       ('org-b', 'p-1', 'two-sum', 'Two sum', '{"kind": "mcq"}', 'easy', '{trees}', true);
     INSERT INTO practice_submissions (org_id, id, learner_id, problem_id, answer, status, created_at) VALUES
@@ -52,16 +53,17 @@ describe("LearnCountsStore", () => {
     expect(counts).toMatchObject({ learners: 2, problemsSolved: 4, problems: 2 });
   });
 
-  it("lists every published problem's tag as a slug, once a problem, with distinct solvers in the window, most practised first", async () => {
+  it("lists every published code problem's tag (a quiz-only site's questions) as a slug, once a problem, with distinct solvers in the window, most practised first", async () => {
     const topics = await new LearnCountsStore(sql).topicCounts(A, new Date("2026-11-16T00:00:00Z"));
     expect(topics).toEqual([
-      { tag: "dp", problems: 2, solvedSince: 2 },
-      { tag: "arrays", problems: 2, solvedSince: 0 },
+      // Not the MCQ p-2 nor the numeric p-7, though tagged dp and arrays: the list these open has code problems.
+      { tag: "dp", problems: 1, solvedSince: 2 },
+      { tag: "arrays", problems: 1, solvedSince: 0 },
       { tag: "hash-map", problems: 1, solvedSince: 0 },
     ]);
     // An older window counts the October pass too; another organisation sees only its own.
     const all = await new LearnCountsStore(sql).topicCounts(A, new Date("2026-01-01T00:00:00Z"));
-    expect(all.find((t) => t.tag === "arrays")).toEqual({ tag: "arrays", problems: 2, solvedSince: 1 });
+    expect(all.find((t) => t.tag === "arrays")).toEqual({ tag: "arrays", problems: 1, solvedSince: 1 });
     expect(await new LearnCountsStore(sql).topicCounts(B, new Date("2026-11-16T00:00:00Z"))).toEqual([{ tag: "trees", problems: 1, solvedSince: 1 }]);
   });
 });
