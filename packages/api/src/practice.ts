@@ -69,6 +69,7 @@ import {
   type VisualAnswer,
   type VisualView,
 } from "./content-view.js";
+import { courseHeadings, type CourseHeadings } from "./course-problems.js";
 import { publishedProblems, type PublishedProblems, type StampedCache } from "./published-content.js";
 import { CONTENT_LANE_DEFAULTS, JudgeQueue, type JudgeLane, type JudgeOptions } from "./judge-queue.js";
 import { editorialPrograms } from "./editorial-code.js";
@@ -198,6 +199,10 @@ export interface ProblemListItem {
   readonly status: "solved" | "attempted" | null;
   /** Asked with a reading language (`textLang`) only: the languages it has; its title is in the one asked for when it has it. */
   readonly textLanguages?: readonly TextLanguage[];
+  /** Its number in the course's order, from 1 (course-problems.ts); absent for one outside the course. */
+  readonly no?: number;
+  /** Its module's place in the course's `modules`. */
+  readonly module?: number;
 }
 
 /** How a learner asks to read a problem, a lesson or a list (plan P21): `textLang`, or unset for each row's own language. */
@@ -740,24 +745,27 @@ export class PracticeService {
 
   /**
    * The problem set. With a reading language (`textLang`, plan P21), each title in it where the problem has one, and
-   * each problem's languages; without, every item exactly as before.
+   * each problem's languages; without, every item exactly as before. While staff keep the course's order on, each of
+   * the course's problems with its number, and the course's headings beside the list.
    */
-  async problems(site: PracticeSite, learner: Learner | null, reading: ReadingOptions = {}): Promise<readonly ProblemListItem[]> {
+  async problems(site: PracticeSite, learner: Learner | null, reading: ReadingOptions = {}): Promise<{ readonly problems: readonly ProblemListItem[]; readonly course?: CourseHeadings }> {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
     // The published ones as briefs, kept while none has changed (published-content.ts); the counts, the learner's
     // standing and the companies they may see are read each time.
-    const [published, stats, progress, companies] = await Promise.all([
+    const [published, stats, progress, companies, config] = await Promise.all([
       this.#published.of(site.orgId),
       this.#store.problemStats(site.orgId),
       this.#store.progress(scope),
       this.#companies(site, learner),
+      this.#learnConfig(site.orgId),
     ]);
+    const course = config.features.courseOrder ? published.course : null;
     const want = reading.textLang;
     const titles = want === undefined ? null : published.titles;
     const statsOf = new Map(stats.map((s) => [s.problemId, s]));
     const solved = new Set(progress.solved.map((s) => s.problemId));
     const attempted = new Set(progress.attempted);
-    return published.briefs.map((p) => {
+    const problems = published.briefs.map((p): ProblemListItem => {
       const s = statsOf.get(p.id);
       const texts = titles?.get(p.id);
       return {
@@ -774,8 +782,10 @@ export class PracticeService {
         solvedBy: s?.solvedBy ?? 0,
         status: solved.has(p.id) ? "solved" : attempted.has(p.id) ? "attempted" : null,
         ...(want === undefined ? {} : { textLanguages: titleLanguages(texts) }),
+        ...course?.problems.get(p.id),
       };
     });
+    return course === null ? { problems } : { problems, course: courseHeadings(course, want) };
   }
 
   /**

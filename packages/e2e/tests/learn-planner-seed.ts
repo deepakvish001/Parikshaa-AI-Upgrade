@@ -12,8 +12,8 @@ export async function ok(request: APIRequestContext, method: "post" | "put", url
   return (await res.json()) as Record<string, any>;
 }
 
-/** The site, its track of nine items and the planner over it. */
-export async function seedPlanner(request: APIRequestContext, site: string): Promise<void> {
+/** The site, its track of nine items and the planner over it; `planPage`: with the page "What are you preparing for?" in place of the older landing. */
+export async function seedPlanner(request: APIRequestContext, site: string, planPage = false): Promise<void> {
   const owner = await seedOrganisation(hashPassword, site, "Nalanda Institute of Technology");
   const { token } = await ok(request, "post", "/auth/login", { email: owner.email, password: owner.password });
   await turnOnTwoStep(request, token as string, owner.password);
@@ -34,7 +34,7 @@ export async function seedPlanner(request: APIRequestContext, site: string): Pro
     request,
     "put",
     "/practice-admin/learn-config",
-    { version: 0, config: { ...DEFAULT_LEARN_CONFIG, launch: false, screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (s.id === "plan" ? { ...s, state: "on" } : s)), features: { ...DEFAULT_LEARN_CONFIG.features, planWizard: true, taskBar: true } } },
+    { version: 0, config: { ...DEFAULT_LEARN_CONFIG, launch: false, screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (s.id === "plan" ? { ...s, state: "on" } : s)), features: { ...DEFAULT_LEARN_CONFIG.features, planWizard: true, taskBar: true, planPage } } },
     staff,
   );
 }

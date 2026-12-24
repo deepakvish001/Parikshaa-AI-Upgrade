@@ -11,6 +11,7 @@ import {
   type PlannerSetup,
   type PlannerSubject,
   type PlannerTask,
+  type PlanPreview,
   type PlanStep,
   type ReviewItem,
   type ReviewSection,
@@ -41,6 +42,7 @@ import {
 } from "@parikshaa/store";
 import { LearnCatalog } from "./learn-catalog.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
+import { PlanAsk } from "./plan-ask.js";
 import { checkPlannerConfig, readPlanDraft, readPlannerConfig } from "./learn-planner-config.js";
 import { addWhatFits, halfOfLastPart, interleave, intoLastPart, layOut, minutesToFinish, onBreak, placeOf, REVISION_MINUTES, sprintDays, type Span, type Week } from "./learn-planner-days.js";
 import { addDays } from "./prep-plan.js";
@@ -138,6 +140,8 @@ export class LearnPlanner implements LaneService {
   readonly name = "planner";
   readonly base: LaneBase;
   readonly store: LearnPlannerStore;
+  /** The plan page: what a learner wrote, understood (plan-ask.ts). */
+  readonly ask: PlanAsk;
   readonly #catalog: LearnCatalog;
   readonly #configs = new Map<string, { readonly at: number; readonly config: Promise<PlannerConfig> }>();
   readonly #names = new Map<string, { readonly at: number; readonly names: Promise<ModuleNames> }>();
@@ -146,10 +150,13 @@ export class LearnPlanner implements LaneService {
   constructor(base: LaneBase) {
     this.base = base;
     this.store = new LearnPlannerStore(base.sql);
+    this.ask = new PlanAsk(base, this);
     this.#catalog = new LearnCatalog({ prep: base.prep, store: new LearnCatalogStore(base.sql) });
   }
 
   #today = () => isoDate(this.base.now());
+  /** Today in India, as the plans count days. */
+  today = (): string => this.#today();
   #scope = (site: PracticeSite, learner: Learner) => practiceLearner(site.orgId, learner.id) as LearnerScope;
 
   // --- what staff keep ----------------------------------------------------------------------------
@@ -281,6 +288,7 @@ export class LearnPlanner implements LaneService {
     const has = (p: { readonly subject: string; readonly level: string }) => subjects.some((s) => s.id === p.subject && s.levels.some((l) => l.id === p.level));
     return {
       landing: config.landing,
+      ask: config.ask,
       questions: config.questions,
       codeLangs: config.codeLangs,
       templates: config.templates
@@ -324,7 +332,7 @@ export class LearnPlanner implements LaneService {
   dropDraft = (site: PracticeSite, learner: Learner): Promise<void> => this.store.dropDraft(this.#scope(site, learner));
 
   /** The draft's subjects as the learner stands in them, in the site's order; one that is gone or off is refused. */
-  async #subjects(site: PracticeSite, learner: Learner, draft: PlanDraft, textLang?: TextLanguage) {
+  async #subjects(site: PracticeSite, learner: Learner | null, draft: PlanDraft, textLang?: TextLanguage) {
     if (draft.subjects.length === 0) throw new PracticeError("invalid", "Choose at least one subject");
     const config = await this.config(site.orgId);
     const codeLang = draft.codeLang ?? config.codeLangs[0]!;
@@ -430,6 +438,15 @@ export class LearnPlanner implements LaneService {
       subjects: withTree ? subjects.map((s) => s.view) : null,
       companies: withTree ? listed.slice(0, COMPANY_LISTED).map(({ key, title, kind, minutes, difficulty, askedBy }) => ({ key, title, kind, minutes, difficulty, askedBy })) : null,
       estimate: this.#planOf(draft, config, subjects, companies).estimate,
+    };
+  }
+
+  /** The plan page's preview, open to a visitor too: when the draft would end, and the sections it covers without what is taken out. */
+  async preview(site: PracticeSite, learner: Learner | null, draft: PlanDraft, textLang?: TextLanguage): Promise<PlanPreview> {
+    const subjects = await this.#subjects(site, learner, draft, textLang);
+    return {
+      estimate: this.#planOf(draft, subjects).estimate,
+      subjects: subjects.map(({ view: v }) => ({ id: v.id, name: v.name, level: v.level, minutes: v.minutes, done: v.done, sections: v.sections.map((s) => ({ title: s.title, minutes: s.minutes })) })),
     };
   }
 

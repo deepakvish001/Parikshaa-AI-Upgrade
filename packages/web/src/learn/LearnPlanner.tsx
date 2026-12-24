@@ -16,12 +16,14 @@ import "./planner-pages.css";
 const MeraPlan = lazy(() => import("./LearnPlan.tsx").then((m) => ({ default: m.MeraPlan })));
 const PlanLanding = lazy(() => import("./planner-landing.tsx").then((m) => ({ default: m.PlanLanding })));
 const SprintQuiz = lazy(() => import("./planner-quiz.tsx").then((m) => ({ default: m.SprintQuiz })));
+const PlanAskPage = lazy(() => import("./planner-ask.tsx").then((m) => ({ default: m.PlanAskPage })));
 const PlanWizard = lazy(() => import("./planner-wizard.tsx").then((m) => ({ default: m.PlanWizard })));
 
 /**
  * `plan` and the addresses below it (TP3; TUF-PARITY-PLAN §2 items 9-13, 15-18): with the `planWizard` feature on, the
- * landing with its demo while there is no plan, the wizard (`plan/new/<step>`), the dashboard, and the whole plan
- * sprint by sprint (`plan/sprints`, `plan/sprints/<n>`, a sprint's quiz at `plan/quiz/<n>`). A plan made before the planner opens as it always did, with
+ * page "What are you preparing for?" while there is no plan (planner-ask.tsx; with `planPage` off, the landing with its
+ * demo), the wizard (`plan/new/<step>`), the dashboard, and the whole plan sprint by sprint (`plan/sprints`,
+ * `plan/sprints/<n>`, a sprint's quiz at `plan/quiz/<n>`). A plan made before the planner opens as it always did, with
  * the way to a new one above it; with the feature off, so does everything.
  */
 export function Planner({ sub }: LanePageProps) {
@@ -35,13 +37,17 @@ export function Planner({ sub }: LanePageProps) {
 
 function Plan({ sub }: { readonly sub: string | null }) {
   const { signedIn } = useLearnData();
+  const { planPage } = useSettings().features;
   const state = usePlanner();
   const online = useOnline();
-  if (!signedIn) return sub === null ? <PlanLanding /> : <SignedOut title="Sign in to see your plan" />;
+  // The page "What are you preparing for?" (planner-ask.tsx) while there is no plan, and at `plan/ask` for a new one.
+  const asks = planPage && (sub === null || sub === "ask");
+  if (!signedIn) return asks ? <PlanAskPage running={null} /> : sub === null ? <PlanLanding /> : <SignedOut title="Sign in to see your plan" />;
   if (waitingForNetwork(state)) return <Offline waiting />;
   if (state.isPending) return <Loading shape="cards" />;
   if (state.isError) return <Failed error={state.error} onRetry={() => void state.refetch()} retrying={state.isFetching} />;
   const { mode, plan } = state.data;
+  if (asks && (sub === "ask" || mode === null)) return <PlanAskPage running={mode === null ? null : { name: plan?.name ?? null, done: plan?.overall.done ?? null, total: plan?.overall.total ?? null }} />;
   if (mode === "track") {
     return (
       <div className="lc-page">
@@ -65,7 +71,7 @@ function Plan({ sub }: { readonly sub: string | null }) {
   return (
     <div className="lc-page">
       {online ? null : <Offline />}
-      {sub === null ? <Dashboard plan={plan} /> : <WholePlan plan={plan} open={/^sprints\/(\d{1,3})$/.exec(sub)?.[1]} />}
+      {sub === null || sub === "ask" ? <Dashboard plan={plan} /> : <WholePlan plan={plan} open={/^sprints\/(\d{1,3})$/.exec(sub)?.[1]} />}
     </div>
   );
 }
@@ -99,6 +105,7 @@ function Dashboard({ plan }: { readonly plan: PlannerDashboard }) {
     },
     onError: (error) => notify({ tone: "error", text: saidBy(error) }),
   });
+  const { planPage } = useSettings().features;
   const canBreak = plan.breaks.on && plan.breaks.left > 0 && !plan.finished;
   return (
     <>
@@ -117,7 +124,7 @@ function Dashboard({ plan }: { readonly plan: PlannerDashboard }) {
           items={[
             ...(plan.finished || plan.onBreak !== null ? [] : [{ label: "Adjust plan", onSelect: () => setOpen("adjust") }]),
             ...(canBreak && plan.onBreak === null ? [{ label: "Take a break", onSelect: () => setOpen("break") }] : []),
-            { label: "Make a new plan", onSelect: () => go("plan/new") },
+            { label: "Make a new plan", onSelect: () => go(planPage ? "plan/ask" : "plan/new") },
             { label: "Stop this plan", danger: true, onSelect: () => setOpen("stop") },
           ]}
         />

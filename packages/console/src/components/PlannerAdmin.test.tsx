@@ -44,6 +44,28 @@ async function put(user: ReturnType<typeof userEvent.setup>, field: HTMLElement,
 }
 
 describe("Plan templates", () => {
+  it("edits the plan page's words and its examples, four at most", async () => {
+    const client = stub();
+    const user = userEvent.setup();
+    show(client);
+    const heading = await screen.findByLabelText("Question at the top");
+    await user.clear(heading);
+    await put(user, heading, "What is your goal?");
+    expect(screen.getByLabelText("New example")).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Remove example 4" }));
+    await user.clear(screen.getByLabelText("Text of example 1"));
+    await put(user, screen.getByLabelText("Text of example 1"), "Placement in 100 days");
+    await put(user, screen.getByLabelText("New example"), "SQL in 2 weeks");
+    await user.click(screen.getByRole("button", { name: "Add: New example" }));
+    await user.click(screen.getByRole("button", { name: "Save plan templates" }));
+    await waitFor(() => expect(client.saves).toHaveLength(1));
+    const { ask } = client.saves[0]!.config;
+    expect(ask.heading).toBe("What is your goal?");
+    expect(ask.examples).toHaveLength(4);
+    expect(ask.examples[0]).toMatchObject({ text: "Placement in 100 days" });
+    expect(ask.examples[3]).toEqual({ title: "SQL in 2 weeks", text: "SQL in 2 weeks" });
+  });
+
   it("edits the words, the questions and the order, and saves the whole setting at the version it read", async () => {
     const client = stub();
     const user = userEvent.setup();

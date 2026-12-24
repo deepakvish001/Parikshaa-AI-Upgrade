@@ -11,6 +11,14 @@ export const SETUP: PlannerSetup = {
     demo: true,
     steps: ["Your answers", "The plan is made", "Week by week", "A day's work", "The clock", "Where you stand", "A day that slips"].map((title) => ({ title, line: `${title}, in a line.` })),
   },
+  ask: {
+    heading: "What are you preparing for?",
+    placeholder: "Your goal, your date and how much time you have",
+    examples: [
+      { title: "Campus placement in 3 months", text: "Campus placement in 3 months, 2 hours a day." },
+      { title: "Starting from zero", text: "Starting from zero, 45 minutes a day." },
+    ],
+  },
   questions: [
     { id: "aim", text: "What are you preparing for?", options: [{ id: "first-job", label: "My first job" }, { id: "switch", label: "A job change" }] },
     { id: "experience", text: "How much work experience do you have?", options: [{ id: "student", label: "Still studying" }, { id: "0-2", label: "0 to 2 years" }] },

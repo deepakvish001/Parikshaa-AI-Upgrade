@@ -4,7 +4,8 @@ import { CODE_LANGS, type OrgId } from "@parikshaa/core";
 import { textLang } from "./content-view.js";
 import { LearnSettingsChanged } from "@parikshaa/store";
 import type { LearnPlanner } from "./learn-planner.js";
-import { isoDay, planDraftSchema, plannerConfigSchema, planStep } from "./learn-planner-config.js";
+import { registerPlanAskRoutes } from "./plan-ask-routes.js";
+import { isoDay, planAskWords, planDraftSchema, plannerConfigSchema, planStep } from "./learn-planner-config.js";
 import { LANE_ADMIN, LANE_LEARNER, LANE_OPEN, LANE_PRACTICE, LANE_STAFF, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
 import * as S from "./schemas.js";
 import { LoginThrottle } from "./staff-auth.js";
@@ -22,6 +23,7 @@ const reading = z.object({ textLang: textLang.optional() });
 
 const setupView = z.object({
   landing: z.object({ headline: z.string(), line: z.string(), cta: z.string(), demo: z.boolean(), steps: z.array(z.object({ title: z.string(), line: z.string() })).readonly() }),
+  ask: planAskWords.describe("The plan page's words and examples."),
   questions: z.array(z.object({ id: z.string(), text: z.string(), options: z.array(z.object({ id: z.string(), label: z.string() })).readonly() })).readonly(),
   codeLangs: z.array(z.enum(CODE_LANGS)).readonly().describe("The languages a plan's code may be in, the default first."),
   templates: z
@@ -62,7 +64,7 @@ const draftView = z.object({
   allowed: z.boolean().describe("False when a plan needs a paid plan this learner does not have."),
 });
 
-const estimateView = z.object({
+export const estimateView = z.object({
   tasks: z.number(),
   minutes: z.number(),
   startOn: z.string(),
@@ -240,6 +242,8 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
       return reply.send(await planner.setup(site));
     },
   );
+
+  registerPlanAskRoutes(routes, deps, planner.ask, open);
 
   routes.get(
     "/practice/:site/planner/draft",

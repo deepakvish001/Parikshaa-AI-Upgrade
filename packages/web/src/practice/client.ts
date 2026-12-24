@@ -69,6 +69,16 @@ export interface Session {
   readonly learner: Learner;
 }
 
+/** A module of the main course, as a heading of its problems in order. */
+export interface CoursePart {
+  /** Its place in the course, from 0. */
+  readonly index: number;
+  readonly title: string;
+  /** Its stage's name; null for a module outside the course's stages. */
+  readonly stage: string | null;
+  readonly lang: TextLanguage;
+}
+
 export interface ProblemSummary {
   readonly slug: string;
   readonly title: string;
@@ -88,6 +98,10 @@ export interface ProblemSummary {
   readonly status: Standing;
   /** Asked with a reading language only: the reading languages this problem has (its title is in the one asked for when it has it). */
   readonly textLanguages?: readonly TextLanguage[];
+  /** Its number in the main course's order, from 1; absent for one outside it, and on a site without that course. */
+  readonly no?: number;
+  /** The module it stands in there. */
+  readonly part?: CoursePart;
 }
 
 export interface Problem {
@@ -556,7 +570,17 @@ export class PracticeClient {
   }
 
   async problems(options: ReadingOptions = {}): Promise<readonly ProblemSummary[]> {
-    return (await this.#request<{ problems: ProblemSummary[] }>(`/problems${query({ textLang: options.textLang })}`)).problems;
+    const { problems, course } = await this.#request<{
+      problems: (Omit<ProblemSummary, "part"> & { module?: number })[];
+      course?: { modules: Omit<CoursePart, "index">[] };
+    }>(`/problems${query({ textLang: options.textLang })}`);
+    if (course === undefined) return problems;
+    // Each heading comes once, beside the list; a problem names it by its place.
+    const parts = course.modules.map((m, index): CoursePart => ({ ...m, index }));
+    return problems.map(({ module, ...p }) => {
+      const part = module === undefined ? undefined : parts[module];
+      return part === undefined ? p : { ...p, part };
+    });
   }
 
   problem(slug: string, contest?: string, options: ReadingOptions = {}): Promise<Problem> {

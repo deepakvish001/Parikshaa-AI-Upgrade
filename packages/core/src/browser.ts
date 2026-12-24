@@ -45,6 +45,7 @@ export type * from "./learn-badges.js";
 export type * from "./learn-social.js";
 // ---- Lane C ----
 export type * from "./learn-planner.js";
+export type * from "./plan-ask.js";
 // ---- Lane D ----
 export type * from "./learn-space.js";
 // ---- Lane E ----

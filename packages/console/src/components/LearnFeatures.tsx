@@ -44,6 +44,9 @@ const FEATURES: Readonly<Record<LearnFeatureId, FeatureWords>> = {
   contestShell: { name: "Contest pages inside Learn", what: "A contest's page, scoreboard and result open with Learn's side bar. The check, the lobby and the contest itself stay full pages.", first: "Changes the page learners register on: turn it on between contests." },
   // ---- Lane G ----
   moduleQuizzes: { name: "Module quizzes", what: "A short quiz after a module's last lesson." },
+  // ---- The plan page and Practice in the course's order ----
+  courseOrder: { name: "Practice in course order", what: "Practice lists the main course's problems from 1 to the last, under their stages and modules, with the rest in a second list. Off, one list as before." },
+  planPage: { name: "Plan page", what: "The first page of the planner: learners write what they are preparing for and check what was understood. Off, the planner opens on its older page. It needs Plan wizard on." },
   // ---- Lane H ----
   landing: { name: "Landing page", what: "The page written in the console opens at the site's address in place of the present one.", first: "Changes the first page everyone sees." },
   termsPage: { name: "Terms page", what: "The published Terms open to anyone, with a link at the foot of the outside pages and Learn's own.", first: "Have a lawyer read them before you publish." },
@@ -60,7 +63,7 @@ export const LearnFeatures = memo(function LearnFeatures({ features, onSet }: { 
         <strong>Features</strong>
         <span className="pill">{LEARN_FEATURE_IDS.filter((id) => features[id]).length} on</span>
       </div>
-      <p className="notice">Parts of Learn that sit inside its screens. Each is off until you turn it on, and learners see nothing of it until then.</p>
+      <p className="notice">Parts of Learn that sit inside its screens. A new part starts off, and learners see nothing of it until you turn it on. Practice in course order and Plan page start on.</p>
       {LEARN_FEATURE_IDS.map((id) => {
         const { name, what, first } = FEATURES[id];
         return (
