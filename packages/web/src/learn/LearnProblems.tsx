@@ -234,6 +234,12 @@ function Frame({ children, sql = false }: { readonly children: ReactNode; readon
 /** An SQL problem, as the list names it. */
 export const isSqlProblem = (p: ProblemSummary): boolean => p.languages?.includes("sql") === true;
 
+/** The problems among what is published: code. The other kinds (an MCQ, a number to work out) are quiz questions, and stand in Aptitude; a site that has nothing else lists them here. */
+export function problemsOnly(all: readonly ProblemSummary[]): readonly ProblemSummary[] {
+  const code = all.filter((p) => p.kind === "code");
+  return code.length > 0 ? code : all;
+}
+
 /** Each problem's patterns by staff's list: the API's (the default list's) while staff keep the default. */
 export function withPatterns(all: readonly ProblemSummary[], patterns: readonly PatternSetting[]): readonly ProblemSummary[] {
   if (patterns === DEFAULT_PATTERNS || JSON.stringify(patterns) === JSON.stringify(DEFAULT_PATTERNS)) return all;
@@ -244,6 +250,8 @@ export function Problems({ sql = false }: { readonly sql?: boolean }) {
   const { textLang } = useTextLang();
   const problems = useProblems();
   const tracks = useTracks();
+  // The same list while the answer is the same: the page works out its topics, companies and sections from it once.
+  const listed = useMemo(() => (problems.data === undefined ? [] : sql ? problems.data.filter(isSqlProblem) : problemsOnly(problems.data)), [problems.data, sql]);
   if (waitingForNetwork(problems)) {
     return (
       <Frame sql={sql}>
@@ -267,7 +275,7 @@ export function Problems({ sql = false }: { readonly sql?: boolean }) {
   }
   // The language the list on show was read in: while a switch waits for the other, still the one it came in.
   const listIn = shownIn(textLang, problems.isPlaceholderData);
-  return sql ? <Bank all={problems.data.filter(isSqlProblem)} listIn={listIn} tracks={[]} sql /> : <Bank all={problems.data} listIn={listIn} tracks={tracks.data ?? []} />;
+  return sql ? <Bank all={listed} listIn={listIn} tracks={[]} sql /> : <Bank all={listed} listIn={listIn} tracks={tracks.data ?? []} />;
 }
 
 /** Whether a problem's tag is the `?topic=`: the tag itself, or its slug (the dashboard's popular topics link by slug, and count the tag). A topic's name is another thing: `Math` has more problems than the tag `math`. */

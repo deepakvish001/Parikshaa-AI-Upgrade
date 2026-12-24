@@ -57,6 +57,8 @@ export class LearnCountsStore {
         // the expression would be worked out again for every row and every filter).
         `WITH raw AS (
            SELECT p.id, t.tag FROM practice_problems p CROSS JOIN LATERAL unnest(p.tags) AS t(tag) WHERE p.org_id = $1 AND p.published
+              -- As the list they open: code problems; quiz questions only of a site that has nothing else.
+              AND (p.question_kind = 'code' OR NOT EXISTS (SELECT 1 FROM practice_problems c WHERE c.org_id = $1 AND c.published AND c.question_kind = 'code'))
          ), slugs AS MATERIALIZED (
            SELECT every_tag.tag, trim(both '-' from regexp_replace(lower(trim(every_tag.tag)), '[^a-z0-9]+', '-', 'g')) AS slug
              FROM (SELECT DISTINCT tag FROM raw) every_tag
