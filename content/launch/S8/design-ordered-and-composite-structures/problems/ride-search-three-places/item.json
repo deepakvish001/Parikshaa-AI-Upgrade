@@ -1,0 +1,686 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ride-search-three-places",
+  "version": 1,
+  "title": "Three places the ride app suggests",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "design",
+      "trie",
+      "strings"
+    ],
+    "patterns": [
+      "trie-with-top-k",
+      "incremental-ranking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of destination suggestions in a ride app, with our own numbers and tests; autocomplete by popularity is a classic idea, here with ties won by the most recent ride.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The data structure design round",
+      "position": 507
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`. Each of the next `q` lines is one operation: `R place` (ride) or `S prefix` (suggest). Names and prefixes are lowercase letters.",
+  "output_format": "For every operation, print one line: the number for `ride`; for `suggest` the names separated by spaces, or `-` if there are none.",
+  "constraints": "- `1 ≤ q ≤ 4·10^4`\n- `1 ≤ length of place or prefix ≤ 12`\n- names and prefixes use only `a` to `z`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "place",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "prefix",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no place starts with the prefix, print -.",
+    "ties": "Equal ride counts: the place with the more recent ride comes first."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-older-ride-wins-ties.cpp"
+      },
+      "expect": "WA",
+      "why": "Places the ridden name after others with the same number of rides."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-listed-place-never-moves.py"
+      },
+      "expect": "WA",
+      "why": "Leaves a place where it is if the list already has it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scans-all-places.py"
+      },
+      "expect": "TLE",
+      "why": "Filters and sorts all places for every question."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nR pune\nR puri\nS pu\nR pune\nS p\nS x\n",
+          "expected": "1\n1\npuri pune\n2\npune puri\n-\n",
+          "explanation": "After one ride each, puri is newer, so it comes first. The second ride puts pune ahead. Nothing starts with x."
+        },
+        {
+          "input": "7\nR goa\nR gaya\nR gwalior\nR guna\nS g\nR goa\nS g\n",
+          "expected": "1\n1\n1\n1\nguna gwalior gaya\n2\ngoa guna gwalior\n",
+          "explanation": "All four have one ride, so the three most recent are shown. A second ride brings goa to the front."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nS a\n",
+          "note": "nothing has been ridden"
+        },
+        {
+          "input": "1\nR z\n",
+          "note": "one ride"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nR abcdefghijkl\nS abcdefghijkl\nS abcdefghijkk\n",
+          "note": "names of length 12"
+        },
+        {
+          "input": "3\nR ab\nS abc\nS ab\n",
+          "note": "a prefix longer than the name"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nR agra\nR agr\nS agr\nR agra\nS a\n",
+          "note": "a name that is a prefix of another"
+        },
+        {
+          "input": "9\nR aa\nR aa\nR ab\nR ab\nR ac\nR ac\nR ad\nR ad\nS a\n",
+          "note": "the fourth place climbs back"
+        },
+        {
+          "input": "5\nR kota\nR kota\nR kochi\nS ko\nS kot\n",
+          "note": "fewer rides never beats more, however recent"
+        },
+        {
+          "input": "7\nR ma\nR mb\nR mc\nR mb\nR mc\nR ma\nS m\n",
+          "note": "a listed place must move up"
+        },
+        {
+          "input": "4\nR ooty\nR ooty\nR ooty\nS o\n",
+          "note": "the same place again and again"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nS a\nR b\nS a\nS bb\n",
+          "note": "every question is empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small",
+          10,
+          2,
+          3,
+          4
+        ],
+        [
+          2,
+          "small",
+          14,
+          2,
+          3,
+          6
+        ],
+        [
+          3,
+          "small",
+          18,
+          3,
+          2,
+          5
+        ],
+        [
+          4,
+          "small",
+          20,
+          2,
+          4,
+          8
+        ],
+        [
+          5,
+          "small",
+          24,
+          1,
+          5,
+          5
+        ],
+        [
+          6,
+          "small",
+          28,
+          3,
+          3,
+          10
+        ],
+        [
+          7,
+          "small",
+          30,
+          2,
+          2,
+          6
+        ],
+        [
+          8,
+          "small",
+          36,
+          3,
+          4,
+          8
+        ],
+        [
+          9,
+          "small",
+          40,
+          2,
+          5,
+          12
+        ],
+        [
+          10,
+          "small",
+          45,
+          4,
+          2,
+          14
+        ],
+        [
+          11,
+          "small",
+          50,
+          2,
+          3,
+          10
+        ],
+        [
+          12,
+          "small",
+          60,
+          3,
+          3,
+          6
+        ],
+        [
+          13,
+          "small",
+          70,
+          2,
+          4,
+          20
+        ],
+        [
+          14,
+          "small",
+          80,
+          3,
+          5,
+          15
+        ],
+        [
+          15,
+          "small",
+          90,
+          4,
+          3,
+          30
+        ],
+        [
+          16,
+          "small",
+          100,
+          2,
+          6,
+          9
+        ],
+        [
+          17,
+          "small",
+          110,
+          3,
+          2,
+          12
+        ],
+        [
+          18,
+          "small",
+          120,
+          5,
+          3,
+          25
+        ],
+        [
+          19,
+          "small",
+          130,
+          2,
+          2,
+          5
+        ],
+        [
+          20,
+          "small",
+          140,
+          3,
+          4,
+          40
+        ],
+        [
+          21,
+          "small",
+          150,
+          2,
+          8,
+          10
+        ],
+        [
+          22,
+          "small",
+          160,
+          4,
+          4,
+          16
+        ],
+        [
+          23,
+          "small",
+          170,
+          3,
+          3,
+          20
+        ],
+        [
+          24,
+          "small",
+          180,
+          2,
+          5,
+          30
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "large",
+          40000,
+          26,
+          12,
+          20000
+        ],
+        [
+          52,
+          "large",
+          40000,
+          2,
+          12,
+          3000
+        ],
+        [
+          53,
+          "large",
+          40000,
+          3,
+          4,
+          120
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          61,
+          "anti"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Questions are about prefixes. Which structure has one node for every prefix?",
+    "Store at each prefix its best three places. A ride changes the lists of that place's prefixes only.",
+    "The ridden place only gets better, and it is now the most recent. Take it out of a list if present, put it before the first place with no more rides than it, and cut to three."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q²) name checks and sorts",
+      "space": "O(total name length)",
+      "summary": "Keep count and last ride of every place; for a question filter the places by prefix and sort them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L) for each operation",
+      "space": "O(total name length)",
+      "summary": "A trie (or a map by prefix) holds the best three per prefix; a ride repairs at most L short lists and a question reads one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "ride-search-three-places-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Rides change the order, and a recent ride wins a tie.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "self",
+          "place",
+          "total",
+          "prefix",
+          "found"
+        ],
+        "steps": {
+          "ride": {
+            "caption": "Ride to {place}: its total goes from {total - 1} to {total}, and each of its prefix lists is put in order again.",
+            "focus": {
+              "layer": "map1",
+              "at": "place"
+            }
+          },
+          "ask": {
+            "caption": "Suggest for \"{prefix}\" reads one stored list: {found}.",
+            "focus": {
+              "layer": "map1",
+              "at": "prefix"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "map1",
+            "layer": "map",
+            "label": "best places of each prefix",
+            "value": "self.best"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Autocomplete that returns the top 3 by popularity, with updates. What is stored?",
+    "back": "At every trie node (or prefix key) its best 3. When a word only gets better, remove it from the list, reinsert by rank and cut to 3."
+  },
+  "related": [
+    "best-ticket-for-each",
+    "repair-desk-urgent-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ride app ke teen suggestions",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q` hai. Agli `q` lines me har line ek operation hai: `R place` (ride) ya `S prefix` (suggest). Naam aur prefix lowercase letters me hain.",
+      "output_format": "Har operation ke liye ek line print karo: `ride` ke liye number; `suggest` ke liye naam spaces se alag, ya koi na ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 4·10^4`\n- `1 ≤ length of place or prefix ≤ 12`\n- naam aur prefix me sirf `a` se `z` tak",
+      "statement_rules": {
+        "output_when_empty": "Prefix se koi place shuru na ho to - print karo.",
+        "ties": "Barabar rides: jiski ride haal ki hai wo place pehle."
+      },
+      "hints": [
+        "Sawaal prefix ke hain. Kis structure me har prefix ka ek node hota hai?",
+        "Har prefix par uski best teen places rakho. Ek ride sirf us place ke prefixes ki lists badalti hai.",
+        "Ride wali place sirf behtar hoti hai, aur ab sabse haal ki hai. List me ho to nikalo, pehli aisi place se pehle daalo jiski rides usse zyada nahi, aur teen par kaato."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har place ki count aur aakhri ride rakho; sawaal par places ko prefix se chhaanto aur sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Trie (ya prefix wala map) har prefix ki best teen rakhta hai; ride zyada se zyada L chhoti lists theek karti hai aur sawaal ek list padhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek-ek ride ke baad puri nayi hai, to pehle. Doosri ride pune ko aage laati hai. x se kuch shuru nahi hota."
+            },
+            {
+              "explanation": "Chaaron ki ek ride hai, to teen sabse haal wali dikhti hain. Doosri ride goa ko aage laati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ride-search-three-places-run",
+          "alt": "Pehla sample. Rides kram badalti hain, aur haal ki ride tie jeetti hai.",
+          "data": {
+            "steps": {
+              "ride": {
+                "caption": "{place} ki ride: total {total - 1} se {total}, aur uske har prefix ki list dobara kram me aati hai."
+              },
+              "ask": {
+                "caption": "\"{prefix}\" ka suggest ek rakhi hui list padhta hai: {found}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Popularity se top 3 wala autocomplete, updates ke saath. Kya store karein?",
+        "back": "Har trie node (ya prefix key) par best 3. Word sirf behtar hota ho to list se nikalo, rank se daalo aur 3 par kaato."
+      }
+    }
+  }
+}

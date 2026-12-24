@@ -1,0 +1,676 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "shop-bill-folders-totals",
+  "version": 1,
+  "title": "Totals inside the bill folders",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "design",
+      "trie",
+      "trees"
+    ],
+    "patterns": [
+      "path-trie",
+      "subtree-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a shop that files bills in folders, with our own numbers and tests; a file system kept as a tree of names is a classic idea, here with live folder totals and moves.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The data structure design round",
+      "position": 508
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`. Each of the next `q` lines is one operation: `S path amount` (save), `T path` (total) or `M src dst` (move). A path starts with `/`; `/` alone is the root and appears only after `T`.",
+  "output_format": "For every operation, print what the method returns, one per line.",
+  "constraints": "- `1 ≤ q ≤ 2·10^4`\n- a path has 1 to 6 names (or is just `/`)\n- a name has 1 to 8 characters from `a` to `z` and `0` to `9`\n- `1 ≤ amount ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "min": 1,
+      "max": 54
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "total of an empty folder, or of a path where nothing exists, is 0.",
+    "no_answer": "save and move return 0 when they are not allowed, and then nothing changes."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sum-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the folder sums in an int, which overflows past about 2.1 billion."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-ancestors-not-told.py"
+      },
+      "expect": "WA",
+      "why": "After a move only the new parent gets the sum, not the folders above it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-up-every-bill.py"
+      },
+      "expect": "TLE",
+      "why": "Adds up all matching bills for every total."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nS /a/may/x 30\nS /a/may/y 12\nS /b/z 5\nT /a\nM /a/may /b/may\nT /a\nT /b\n",
+          "expected": "1\n1\n1\n42\n1\n0\n47\n",
+          "explanation": "Folder a holds 30 + 12 = 42. After its folder may moves into b, a is empty and b holds 5 + 42 = 47."
+        },
+        {
+          "input": "6\nS /a/x 4\nS /a/x/y 9\nS /a 1\nS /a/x 7\nM /a /a/b\nT /\n",
+          "expected": "1\n0\n0\n1\n0\n7\n",
+          "explanation": "x is a bill, so nothing can go inside it, and a is a folder, so it cannot become a bill. The second save of x replaces 4 by 7. A folder cannot move into itself."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nT /\n",
+          "note": "total of the empty root"
+        },
+        {
+          "input": "1\nS /a 1\n",
+          "note": "one bill"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nS /abcdefgh/abcdefgh/abcdefgh/abcdefgh/abcdefgh/z9999999 1000000\nT /abcdefgh\nT /abcdefgh/abcdefgh/abcdefgh/abcdefgh/abcdefgh/z9999999\n",
+          "note": "six names of eight characters"
+        },
+        {
+          "input": "3\nS /0 1\nT /0\nT /1\n",
+          "note": "smallest names and amounts"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nS /a/x 5\nS /b/x 6\nM /a/x /b/x\nM /a/x /c/x\nM /q /b/q\nT /a\nT /b\n",
+          "note": "move to a taken place or a missing parent"
+        },
+        {
+          "input": "5\nS /a/x 5\nS /b 3\nM /a /b/a\nM /a/x /b\nT /\n",
+          "note": "a bill cannot be a parent"
+        },
+        {
+          "input": "5\nS /ab/x 2\nS /abc/y 3\nM /ab /abc/ab\nT /abc\nT /ab\n",
+          "note": "a name that only starts like the source"
+        },
+        {
+          "input": "7\nS /a/b/c/d 9\nM /a/b /a/z\nT /a/b\nT /a/z/c\nT /a\nS /a/b 2\nT /a\n",
+          "note": "rename a deep folder and read old and new"
+        },
+        {
+          "input": "4\nS /a/b 1\nM /a /a\nM /a/b /a/b\nT /a\n",
+          "note": "moving onto itself"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nT /x\nM /x /y\nT /\nM /a /b\n",
+          "note": "every answer is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small",
+          8,
+          2,
+          2
+        ],
+        [
+          2,
+          "small",
+          12,
+          2,
+          3
+        ],
+        [
+          3,
+          "small",
+          16,
+          3,
+          2
+        ],
+        [
+          4,
+          "small",
+          20,
+          2,
+          3
+        ],
+        [
+          5,
+          "small",
+          24,
+          3,
+          3
+        ],
+        [
+          6,
+          "small",
+          30,
+          2,
+          4
+        ],
+        [
+          7,
+          "small",
+          36,
+          3,
+          3
+        ],
+        [
+          8,
+          "small",
+          40,
+          4,
+          2
+        ],
+        [
+          9,
+          "small",
+          50,
+          2,
+          3
+        ],
+        [
+          10,
+          "small",
+          60,
+          3,
+          4
+        ],
+        [
+          11,
+          "small",
+          70,
+          2,
+          2
+        ],
+        [
+          12,
+          "small",
+          80,
+          4,
+          3
+        ],
+        [
+          13,
+          "small",
+          90,
+          3,
+          2
+        ],
+        [
+          14,
+          "small",
+          100,
+          3,
+          3
+        ],
+        [
+          15,
+          "small",
+          110,
+          2,
+          5
+        ],
+        [
+          16,
+          "small",
+          120,
+          5,
+          2
+        ],
+        [
+          17,
+          "small",
+          130,
+          2,
+          6
+        ],
+        [
+          18,
+          "small",
+          140,
+          4,
+          3
+        ],
+        [
+          19,
+          "small",
+          150,
+          3,
+          4
+        ],
+        [
+          20,
+          "small",
+          160,
+          2,
+          3
+        ],
+        [
+          21,
+          "small",
+          170,
+          6,
+          3
+        ],
+        [
+          22,
+          "small",
+          180,
+          3,
+          5
+        ],
+        [
+          23,
+          "small",
+          190,
+          4,
+          4
+        ],
+        [
+          24,
+          "small",
+          200,
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "big",
+          20000
+        ],
+        [
+          52,
+          "large",
+          20000,
+          4,
+          6
+        ],
+        [
+          53,
+          "large",
+          20000,
+          8,
+          3
+        ],
+        [
+          54,
+          "big",
+          5000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          61,
+          "anti"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The paths form a tree. What should each node remember so that `total` is instant?",
+    "Keep in every node the sum of all bills below it. A save changes only the nodes on its path, by the difference.",
+    "A move takes one node off its old parent. Subtract its sum from the old ancestors and add it to the new ones; nothing inside the node changes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q²)",
+      "space": "O(total path length)",
+      "summary": "Keep a set of folder paths and a map from bill path to amount; total adds every matching bill, and move rewrites every matching path."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L) for each operation, L is the number of names in the path",
+      "space": "O(total path length)",
+      "summary": "A tree of names where each node stores the sum below it; saves add a difference along the path and a move shifts one node's sum between two chains of ancestors."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "shop-bill-folders-totals-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Two bills are saved, totals are read and a folder is moved.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "self",
+          "path",
+          "amount",
+          "change",
+          "found",
+          "src",
+          "dst",
+          "node"
+        ],
+        "steps": {
+          "save": {
+            "caption": "Save {amount} at {path}: every node on the path changes by {change}.",
+            "focus": {
+              "layer": "map1",
+              "at": "path[1:2]"
+            }
+          },
+          "ask": {
+            "caption": "Total of {path} is stored in its node: {found}.",
+            "focus": {
+              "layer": "map1",
+              "at": "path[1:2]"
+            }
+          },
+          "move": {
+            "caption": "Move {src} to {dst}: its sum {node.total} leaves the old folders and joins the new ones.",
+            "focus": {
+              "layer": "map1",
+              "at": "dst[1:2]"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, one answer for every operation."
+        },
+        "view": [
+          {
+            "id": "map1",
+            "layer": "map",
+            "label": "folders and bills directly under /",
+            "value": "self.root.kids"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "path",
+              "change"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "File system with live folder totals and moving folders. What does a node store?",
+    "back": "A tree of names; each node keeps the sum of its subtree. Save adds a difference along the path; move shifts one node's sum between ancestor chains. O(path length)."
+  },
+  "related": [
+    "merge-bookings-online",
+    "repair-desk-urgent-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bill folders ke andar ka total",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q` hai. Agli `q` lines me har line ek operation hai: `S path amount` (save), `T path` (total) ya `M src dst` (move). Path `/` se shuru hota hai; akela `/` root hai aur sirf `T` ke baad aata hai.",
+      "output_format": "Har operation ke liye method ka jawab print karo, ek line me ek.",
+      "constraints": "- `1 ≤ q ≤ 2·10^4`\n- path me 1 se 6 naam (ya sirf `/`)\n- naam me 1 se 8 characters, `a` se `z` aur `0` se `9`\n- `1 ≤ amount ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Khali folder ka, ya jahan kuch nahi us path ka total 0 hai.",
+        "no_answer": "Ijazat na ho to save aur move 0 lautate hain, aur kuch nahi badalta."
+      },
+      "hints": [
+        "Paths ek tree banate hain. Har node kya yaad rakhe ki `total` turant mile?",
+        "Har node me uske neeche ke saare bills ka sum rakho. Save sirf apne path ke nodes ko farq jitna badalta hai.",
+        "Move ek node ko purane parent se hataata hai. Uska sum purane ancestors se ghatao aur naye me jodo; node ke andar kuch nahi badalta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Folder paths ka set aur bill path se amount ka map rakho; total har milta bill jodta hai aur move har milta path dobara likhta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Naamon ka tree jisme har node neeche ka sum rakhta hai; save path par farq jodta hai aur move ek node ka sum ek ancestors chain se doosri me le jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Folder a me 30 + 12 = 42 hai. may folder b me jaane ke baad a khali hai aur b me 5 + 42 = 47."
+            },
+            {
+              "explanation": "x bill hai, to uske andar kuch nahi ja sakta, aur a folder hai, to bill nahi ban sakta. x ka doosra save 4 ko 7 karta hai. Folder apne andar move nahi ho sakta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "shop-bill-folders-totals-run",
+          "alt": "Pehla sample. Do bills save hote hain, total padhe jaate hain aur ek folder move hota hai.",
+          "data": {
+            "steps": {
+              "save": {
+                "caption": "{path} par {amount} save: path ka har node {change} se badalta hai."
+              },
+              "ask": {
+                "caption": "{path} ka total uske node me rakha hai: {found}."
+              },
+              "move": {
+                "caption": "{src} ko {dst} par le gaye: uska sum {node.total} purane folders se hat kar naye me juda."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, har operation ka ek jawab."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Live folder totals aur folder move wala file system. Node kya rakhe?",
+        "back": "Naamon ka tree; har node apne subtree ka sum rakhe. Save path par farq jodta hai; move ek node ka sum ancestor chains ke beech le jaata hai. O(path length)."
+      }
+    }
+  }
+}
