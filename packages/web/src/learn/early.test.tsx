@@ -72,7 +72,7 @@ describe("what an address reads first", () => {
     ["/practice", /Every problem, one place/],
     ["/sheet/dsa-cp", new RegExp(SHEET.title)],
     ["/sheet", new RegExp(SHEET.title)],
-    ["/roadmap", new RegExp(HUB.hub.title)],
+    ["/roadmap", /^Roadmaps$/],
     ["/roadmap/learn", new RegExp(HUB.hub.title)],
     ["/problems/two-sum", /Two sum/],
     ["/problems/two-sum/editorial", /Two sum/],

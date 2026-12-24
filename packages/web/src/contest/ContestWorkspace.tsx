@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Suspense, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { lazy } from "../lazy-chunk.ts";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, Camera, CircleAlert, CircleCheck, CircleX, CodeXml, Copy, FileText, Lock, Monitor, Play, Send, Smartphone, Sparkles, Timer, Wifi } from "lucide-react";
 import { FirstTime, FocusBar, OfflineBanner, PaneHead, Panes, Seg, useMedia, usePanes } from "@parikshaa/brand/kit";

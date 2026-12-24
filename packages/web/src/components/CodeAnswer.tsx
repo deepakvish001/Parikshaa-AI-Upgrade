@@ -1,4 +1,5 @@
-import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy } from "../lazy-chunk.ts";
 import { CircleCheck, CircleX, Lock, Maximize2, Minimize2, Minus, Moon, Play, Plus, RotateCcw, Send } from "lucide-react";
 import type { CandidateCodeQuestion } from "@parikshaa/core/browser";
 import { ApiError, type CodeSubmission, type RunOutcome, type SubmitOutcome } from "../api.ts";

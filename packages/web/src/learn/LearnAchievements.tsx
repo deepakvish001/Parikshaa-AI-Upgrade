@@ -1,4 +1,5 @@
-import { lazy, Suspense, useId, type ReactNode } from "react";
+import { Suspense, useId, type ReactNode } from "react";
+import { lazy } from "../lazy-chunk.ts";
 import { TabPanel, Tabs } from "@parikshaa/brand/ui";
 import type { LearnConfig } from "@parikshaa/core/browser";
 import { useLearn } from "./context.tsx";

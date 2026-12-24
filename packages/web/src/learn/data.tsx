@@ -481,7 +481,7 @@ export const useLessonTutor = (slug: string, enabled = true): UseQueryResult<Les
 export const usePotd = (month: string | null): UseQueryResult<PotdView> => useLearnQuery(["potd", month], (client) => client.potd(month ?? undefined), { session: false });
 
 /** The site's companies, to aim for. */
-export const useCompanies = (): UseQueryResult<readonly CompanyCard[]> => useLearnQuery(["companies"], (client) => client.companies());
+export const useCompanies = (enabled = true): UseQueryResult<readonly CompanyCard[]> => useLearnQuery(["companies"], (client) => client.companies(), { enabled });
 
 /** Problems due for revision today, 15 at most, with what each grade would set (K2-3). */
 export const useRevision = (): UseQueryResult<Revision> => useLearnQuery(["revise"], (client) => client.revision());

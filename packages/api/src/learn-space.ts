@@ -14,6 +14,7 @@ import {
   type ProfileBody,
   type ProfileSectionId,
   type SmartRule,
+  topicsOfTags,
   type SpaceSettings,
 } from "@parikshaa/core";
 import {
@@ -303,7 +304,8 @@ export class LearnSpace implements LaneService {
   async company(site: PracticeSite, learner: Learner | null, slug: string, asked: CompanyWindow | undefined) {
     const company = (await this.store.companies(site.orgId, learner?.id ?? null, slug))[0];
     if (company === undefined) throw new PracticeError("not_found", "No such company");
-    const [reports, pool, standing, settings, plus, experiences] = await Promise.all([
+    const [{ patterns }, reports, pool, standing, settings, plus, experiences] = await Promise.all([
+      this.base.settings(site.orgId),
       this.store.reports(site.orgId, this.#today(), company.id),
       this.#pool.get(site.orgId),
       learner === null ? [] : this.store.standing(site.orgId, learner.id),
@@ -318,7 +320,7 @@ export class LearnSpace implements LaneService {
     const levels = { easy: 0, medium: 0, hard: 0 };
     for (const { problem } of rows) {
       levels[problem.difficulty]++;
-      for (const tag of problem.tags) topics.set(tag, (topics.get(tag) ?? 0) + 1);
+      for (const name of topicsOfTags(problem.tags, patterns)) topics.set(name, (topics.get(name) ?? 0) + 1);
     }
     const shown = plus.active ? rows : rows.slice(0, FREE_COMPANY_PROBLEMS);
     const status = this.#rows(shown.map((r) => r.problem), standing);
@@ -408,7 +410,8 @@ export class LearnSpace implements LaneService {
     const today = this.#today();
     // Whole India days, back to the same date a year ago.
     const from = new Date(Date.parse(`${today}T00:00:00+05:30`) - 364 * DAY_MS);
-    const [days, standing, pool, posts, badges] = await Promise.all([
+    const [{ patterns }, days, standing, pool, posts, badges] = await Promise.all([
+      this.base.settings(orgId),
       this.store.activity(orgId, learnerId, from),
       this.store.standing(orgId, learnerId),
       this.#pool.get(orgId),
@@ -423,7 +426,7 @@ export class LearnSpace implements LaneService {
       const has = solvedIds.has(p.id);
       levels[p.difficulty].of++;
       if (has) levels[p.difficulty].solved++;
-      for (const tag of p.tags) {
+      for (const tag of topicsOfTags(p.tags, patterns)) {
         const t = topics.get(tag) ?? { solved: 0, of: 0 };
         topics.set(tag, { solved: t.solved + (has ? 1 : 0), of: t.of + 1 });
       }

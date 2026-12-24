@@ -1,4 +1,5 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type TouchEvent } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type TouchEvent } from "react";
+import { lazy } from "./lazy-chunk.ts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CandidateQuestion } from "@parikshaa/core/browser";
 import { DemoClient } from "./demo.ts";

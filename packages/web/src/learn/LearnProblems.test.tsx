@@ -45,7 +45,7 @@ const problem = (slug: string, title: string, extra: Partial<ProblemSummary> = {
 });
 const PROBLEMS: readonly ProblemSummary[] = [
   problem("pair-sum", "Pair with target sum", { difficulty: "medium", tags: ["arrays"], patterns: ["Two pointers"], companies: [{ slug: "infosys", name: "Infosys" }], status: "attempted", acceptance: 0.42, solvedBy: 120 }),
-  problem("valid-brackets", "Valid brackets", { tags: ["stack"], status: "solved", acceptance: 0.71 }),
+  problem("valid-brackets", "Valid brackets", { tags: ["stack"], patterns: ["Stacks and queues"], status: "solved", acceptance: 0.71 }),
   problem("bellman", "Shortest paths", { difficulty: "hard", tags: ["graphs"], acceptance: null, solvedBy: 0 }),
   ...Array.from({ length: 60 }, (_, i) => problem(`extra-${i}`, `Practice set ${String(i + 1).padStart(2, "0")}`, { tags: ["arrays"] })),
 ];
@@ -118,11 +118,11 @@ describe("the problems bank", () => {
     await userEvent.type(await screen.findByRole("searchbox", { name: en(PB.search) }), "pair");
     expect(screen.getByRole("status")).toHaveTextContent("1 of 63 problems");
     await userEvent.click(screen.getByRole("button", { name: en(PB.clear) }));
-    await userEvent.click(screen.getByRole("button", { name: /^stack/ }));
-    expect(screen.getByRole("button", { name: /^stack/ })).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(screen.getByRole("button", { name: /^Stacks and queues/ }));
+    expect(screen.getByRole("button", { name: /^Stacks and queues/ })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("link", { name: "Valid brackets" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("1 of 63 problems");
-    await userEvent.click(screen.getByRole("button", { name: /^stack/ }));
+    await userEvent.click(screen.getByRole("button", { name: /^Stacks and queues/ }));
     const levels = screen.getByRole("radiogroup", { name: en(PB.level) });
     await userEvent.click(within(levels).getByRole("radio", { name: "Hard" }));
     expect(screen.getByRole("status")).toHaveTextContent("1 of 63 problems");
@@ -281,9 +281,33 @@ describe("practice views, the address, the ring and the company panel (TP1 L5b)"
     expect(mostAsked(ASKED).map((p) => p.slug)).toEqual(["valid-brackets", "pair-sum"]);
   });
 
-  it("names each topic once with how many problems have it, in the order of names", () => {
-    const tagged = [problem("a", "A", { tags: ["graphs", "Arrays", "graphs"] }), problem("b", "B", { tags: ["arrays", "Arrays"] })];
-    expect(topicsOf(tagged)).toEqual([["arrays", 1], ["Arrays", 2], ["graphs", 1]]);
+  it("offers topics by name, most problems first: never a stage, a type or a language", () => {
+    const tagged = [
+      problem("a", "A", { tags: ["s1", "arrays", "64-bit", "two-pointers"], patterns: ["Two pointers"] }),
+      problem("b", "B", { tags: ["dsa", "c++", "arrays", "1-based"] }),
+      problem("c", "C", { tags: ["java", "classes-and-objects"] }),
+    ];
+    expect(topicsOf(tagged)).toEqual([["Arrays", 2], ["Two pointers", 1]]);
+    expect(filterProblems(tagged, { text: "", level: "all", status: "all", topic: "Arrays", pattern: "", company: "" })).toHaveLength(2);
+    // A bank without such names (SQL): its tags, without the subject and the stage.
+    expect(topicsOf([problem("q", "Q", { tags: ["sql", "joins"] }), problem("r", "R", { tags: ["sql", "s2", "filtering", "joins"] })])).toEqual([["joins", 2], ["filtering", 1]]);
+  });
+
+  it("shows the first twelve topics, the rest on asking, and the one an address names whatever its place", async () => {
+    const five = problem("five", "Five topics", { patterns: ["Topic A", "Topic B", "Topic C", "Topic D", "Topic O"] });
+    const many = Array.from({ length: 15 }, (_, i) => Array.from({ length: 15 - i }, (_, n) => problem(`t${i}-${n}`, `T ${i} ${n}`, { patterns: [`Topic ${String.fromCharCode(65 + i)}`] }))).flat();
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [...many, five] } });
+    at("/practice?topic=topic-o");
+    renderLearn();
+    const chips = await screen.findByRole("group", { name: en(PB.topics) });
+    const names = () => within(chips).getAllByRole("button").map((b) => b.firstChild!.textContent);
+    expect(names()).toEqual([..."ABCDEFGHIJKLO"].map((l) => `Topic ${l}`).concat("More topics (3)"));
+    expect(within(chips).getByRole("button", { name: /^Topic O/ })).toHaveAttribute("aria-pressed", "true");
+    // A row names three, then how many more.
+    expect(screen.getByRole("link", { name: "Five topics" }).closest("tr")).toHaveTextContent("Topic A · Topic B · Topic C +2 more");
+    await userEvent.click(within(chips).getByRole("button", { name: "More topics (3)" }));
+    expect(names()).toHaveLength(16);
+    expect(within(chips).getByRole("button", { name: "Fewer topics" })).toHaveAttribute("aria-expanded", "true");
   });
 
   it("draws a closed section's rows after the page, for the browser's find in page, and at once when it is opened", async () => {
@@ -335,8 +359,8 @@ describe("practice views, the address, the ring and the company panel (TP1 L5b)"
     expect(rows.map((r) => within(r).getByRole("link").textContent)).toEqual(["Valid brackets", "Pair with target sum"]);
     expect(screen.getByRole("columnheader", { name: PV.colAsked })).toBeInTheDocument();
     expect(rows[0]).toHaveTextContent("7");
-    // A row names three tags and its companies, then how many more.
-    expect(rows[1]).toHaveTextContent("arrays · hashing · two-pointers +2 more");
+    // A row names its topics as the chips do.
+    expect(rows[1]).toHaveTextContent("Two pointers · Arrays");
     expect(await violations(container)).toEqual([]);
 
     // A link from elsewhere (search, the dashboard) changes the address: the page reads it again.
@@ -344,7 +368,8 @@ describe("practice views, the address, the ring and the company panel (TP1 L5b)"
       window.history.pushState(null, "", `/practice/${SITE}/practice?topic=stack&level=easy`);
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
-    expect(screen.getByRole("button", { name: /^stack/ })).toHaveAttribute("aria-pressed", "true");
+    // The tag it asked for, which is narrower than the topic it belongs to.
+    expect(screen.getByRole("button", { name: "stack" })).toHaveAttribute("aria-pressed", "true");
     expect(within(screen.getByRole("radiogroup", { name: en(PB.level) })).getByRole("radio", { name: "Easy" })).toBeChecked();
     expect(within(screen.getByRole("radiogroup", { name: PV.view })).getByRole("radio", { name: PV.views.all })).toBeChecked();
     expect(screen.getByRole("status")).toHaveTextContent("1 of 3 problems");
@@ -424,6 +449,16 @@ describe("practice views, the address, the ring and the company panel (TP1 L5b)"
     expect(await violations(container)).toEqual([]);
     await userEvent.click(tcs);
     expect(window.location.search).toBe("");
+  });
+
+  it("gives the panel no place on a site with no company", async () => {
+    api.routes["GET /practice/demo/learn-config"] = () => ({ body: withScreens(["practice", "companies"]) });
+    api.routes["GET /practice/demo/companies"] = () => ({ body: { companies: [] } });
+    at("/practice");
+    const { container } = renderLearn(SITE, { launch: "switch" });
+    await screen.findByRole("status");
+    await waitFor(() => expect(container.querySelector(".lp-body")).not.toHaveClass("lp-with-panel"));
+    expect(screen.queryByText(/Top companies/)).toBeNull();
   });
 
   it("keeps the panel off while the Companies screen is off, and opens it as a section on a narrow screen", async () => {

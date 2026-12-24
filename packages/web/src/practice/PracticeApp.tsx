@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
+import { lazy } from "../lazy-chunk.ts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleCheck, CircleDashed, Flame, Lock, LogIn, MailWarning, MessageSquare, Search, ShieldCheck, Trophy } from "lucide-react";
 import type { CandidateCodeQuestion } from "@parikshaa/core/browser";

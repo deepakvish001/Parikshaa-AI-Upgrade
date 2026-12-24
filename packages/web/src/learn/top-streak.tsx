@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy } from "../lazy-chunk.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { useLearnData, useLearnQuery, useSettings } from "./data.tsx";
 import { Flame } from "./icons.tsx";

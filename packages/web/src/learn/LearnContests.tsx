@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect } from "react";
+import { Suspense, useCallback, useEffect } from "react";
+import { lazy } from "../lazy-chunk.ts";
 import { ContestList } from "../contest/ContestList.tsx";
 import { shell } from "../contest/routes.ts";
 import { useLearn } from "./context.tsx";

@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazy } from "../lazy-chunk.ts";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpen, Circle, CircleCheck, Medal, Scale, Trophy } from "lucide-react";
 import { Empty } from "@parikshaa/brand/kit";

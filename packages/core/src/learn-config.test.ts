@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as browser from "./browser.js";
-import { DEFAULT_COINS, DEFAULT_LEARN_CONFIG, DEFAULT_PATTERNS, DEFAULT_VIDEO_HOSTS, featureOn, LEARN_FEATURE_IDS, LEARN_SCREEN_IDS, learnConfigProblems, levelName, normalizeLearnConfig, patternsOfTags, socialProof, videoEmbeddable } from "./learn-config.js";
+import { DEFAULT_COINS, DEFAULT_LEARN_CONFIG, DEFAULT_PATTERNS, DEFAULT_VIDEO_HOSTS, featureOn, LEARN_FEATURE_IDS, LEARN_SCREEN_IDS, learnConfigProblems, levelName, normalizeLearnConfig, patternsOfTags, topicsOfTags, socialProof, videoEmbeddable } from "./learn-config.js";
 
 describe("Learn's settings (0097)", () => {
   it("defaults to what Learn did before the setting: launch mode, Aaj + Courses + Contests on, 2 freezes, today's coins", () => {
@@ -189,5 +189,13 @@ describe("Learn's settings (0097)", () => {
       // A default the site took off does not play inside.
       expect(videoEmbeddable("https://player.vimeo.com/video/1", { video: { hosts: ["www.youtube-nocookie.com"] } })).toBe(false);
     });
+  });
+});
+
+describe("topicsOfTags", () => {
+  it("names a problem's topics, staff's patterns first, and never a stage, a type or a language", () => {
+    expect(topicsOfTags(["s1", "arrays", "64-bit", "two-pointers", "java", "long-long"])).toEqual(["Two pointers", "Arrays"]);
+    expect(topicsOfTags(["s0", "1-based"])).toEqual([]);
+    expect(topicsOfTags(["arrays"], [{ name: "Arrays", words: ["arrays"] }])).toEqual(["Arrays"]);
   });
 });

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { lazy } from "../lazy-chunk.ts";
 import { BadgeMark } from "@parikshaa/brand/engage";
 import { Donut } from "@parikshaa/brand/kit";
 import type { ProfileBody, ProfileLink, ProfileSectionId } from "@parikshaa/core/browser";

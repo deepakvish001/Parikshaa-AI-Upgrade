@@ -1,4 +1,5 @@
 import { lazy, useState, type ComponentType } from "react";
+import { tried } from "../lazy-chunk.ts";
 import { keptFull, keptOn, screenPath, startEarly } from "./early.ts";
 
 /**
@@ -9,25 +10,31 @@ import { keptFull, keptOn, screenPath, startEarly } from "./early.ts";
  * In the site's first download, which is why it only names the chunks: nothing of Learn comes in it.
  */
 
-/** A chunk fetched once: `now` is its module when it is here already. A fetch that failed may be tried again. */
+/** A chunk fetched once: `now` is its module when it is here already. One that never came (lazy-chunk.ts tries it three times) fails at once for whoever asks right after, so that a page is not blank for as long again; then it may be asked for anew. */
 export interface Chunk<M> {
   readonly load: () => Promise<M>;
   readonly now: () => M | undefined;
 }
 
+const LOST_MS = 3000;
+
 export function chunk<M>(get: () => Promise<M>): Chunk<M> {
   let here: M | undefined;
   let coming: Promise<M> | undefined;
+  let lost: { readonly error: unknown; readonly at: number } | undefined;
   return {
     now: () => here,
-    load: () =>
-      (coming ??= get().then(
+    load: () => {
+      if (lost !== undefined && Date.now() - lost.at < LOST_MS) return Promise.reject(lost.error);
+      return (coming ??= tried(get).then(
         (m) => (here = m),
         (error: unknown) => {
           coming = undefined;
+          lost = { error, at: Date.now() };
           throw error;
         },
-      )),
+      ));
+    },
   };
 }
 

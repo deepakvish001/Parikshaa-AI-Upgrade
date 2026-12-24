@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { Suspense, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { lazy } from "../lazy-chunk.ts";
 import type { CatalogFaq, SheetItem, SheetLevelView, SheetOpening, SheetSection, SheetView } from "@parikshaa/core/browser";
 import { Donut, Empty, Meter, Seg } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";

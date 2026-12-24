@@ -1,7 +1,9 @@
-import { StrictMode, Suspense, lazy } from "react";
+import { StrictMode, Suspense } from "react";
+import { lazy } from "./lazy-chunk.ts";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { App } from "./App.tsx";
+import { Broken } from "./Broken.tsx";
 import { PracticeRoot } from "./PracticeRoot.tsx";
 import { handOffPending, isContestPath } from "./contest/routes.ts";
 import { deviceStore, learnV2On } from "./learn/flag.ts";
@@ -39,17 +41,19 @@ if (root === null) throw new Error("No #root element");
 const draw = () =>
   createRoot(root).render(
     <StrictMode>
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        {eyePage ? (
-          <Suspense fallback={<p role="status">Loading…</p>}>
-            <EyeApp />
-          </Suspense>
-        ) : practiceSite === null ? (
-          <App />
-        ) : (
-          <PracticeRoot site={practiceSite} learnV2={learnV2} />
-        )}
-      </QueryClientProvider>
+      <Broken>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          {eyePage ? (
+            <Suspense fallback={<p role="status">Loading…</p>}>
+              <EyeApp />
+            </Suspense>
+          ) : practiceSite === null ? (
+            <App />
+          ) : (
+            <PracticeRoot site={practiceSite} learnV2={learnV2} />
+          )}
+        </QueryClientProvider>
+      </Broken>
     </StrictMode>,
   );
 

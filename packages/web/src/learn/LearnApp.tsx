@@ -1,10 +1,13 @@
-import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { lazy } from "../lazy-chunk.ts";
+import { optional } from "./optional.ts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Ellipsis, House, LayoutGrid, Library, LogOut, MailWarning, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Sun, Undo2, UserRound, X } from "lucide-react";
 import { EDGE_FADE, moreEdges } from "@parikshaa/brand/edges";
 import { LogoMark } from "@parikshaa/brand/react";
 import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
+import { Broken } from "../Broken.tsx";
 import { isPracticeContestPage } from "../practice/contest-path.ts";
 import { LearnProvider, ScreenLink, useLearn, type LearnState, type Notice, type SahayakAbout } from "./context.tsx";
 import { DEFAULT_LEARN_CONFIG, type LearnConfig, type LearnFeatureId } from "@parikshaa/core/browser";
@@ -46,7 +49,7 @@ const EditorialPage = fromChunk(CHUNKS.editorial, (m) => m.EditorialPage);
 // The courses (courses.ts): the Courses page and a course's page, one chunk; Aaj in launch mode its own (TP1 S0c).
 const Courses = fromChunk(CHUNKS.course, (m) => m.Courses);
 // Learn's announcement (migration 0098): the quiet line above the page, with its CSS; nothing shows until it comes.
-const LearnBanner = lazy(() => import("./LearnBanner.tsx").then((m) => ({ default: m.LearnBanner })));
+const LearnBanner = optional(() => import("./LearnBanner.tsx").then((m) => ({ default: m.LearnBanner })));
 const Course = fromChunk(CHUNKS.course, (m) => m.Course);
 const LaunchToday = fromChunk(CHUNKS.today, (m) => m.LaunchToday);
 // A screen marked "Soon" (rare, so off the shell's chunk): with the courses, where its way home usually leads.
@@ -397,9 +400,11 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
           </a>
           <main id="ln-main" ref={main} tabIndex={-1} className="ln-focus-main">
             {noticeLine}
-            <Suspense fallback={<Loading shape="workspace" />}>
-              <FocusWorkspace key={focus[1]} slug={focus[1]!} from={from} launch={launch} ai={ai} setAi={setAi} />
-            </Suspense>
+            <Broken at={path}>
+              <Suspense fallback={<Loading shape="workspace" />}>
+                <FocusWorkspace key={focus[1]} slug={focus[1]!} from={from} launch={launch} ai={ai} setAi={setAi} />
+              </Suspense>
+            </Broken>
           </main>
           {searchDialog}
         </div>
@@ -433,7 +438,9 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
           </header>
           <main id="ln-main" ref={main} tabIndex={-1} className="ln-bare-main">
             {noticeLine}
-            <Suspense fallback={<Loading />}>{route === "onboarding" ? <Onboarding /> : <AccountPage mode={route} />}</Suspense>
+            <Broken at={path}>
+              <Suspense fallback={<Loading />}>{route === "onboarding" ? <Onboarding /> : <AccountPage mode={route} />}</Suspense>
+            </Broken>
           </main>
         </div>
       </LearnProvider>
@@ -464,7 +471,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
               <Suspense fallback={null}>
                 <LearnBanner />
               </Suspense>
-              {waiting ? <Loading /> : <Page route={route} path={path} config={config} />}
+              <Broken at={path}>{waiting ? <Loading /> : <Page route={route} path={path} config={config} />}</Broken>
             </div>
             {rail === null ? null : (
               <aside className="ln-rail" aria-label={t(T.rail)}>

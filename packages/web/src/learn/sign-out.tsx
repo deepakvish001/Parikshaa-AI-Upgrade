@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
+import { lazy } from "../lazy-chunk.ts";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLearn } from "./context.tsx";
 import { knownLearner, learnKey, useLearnData } from "./data.tsx";

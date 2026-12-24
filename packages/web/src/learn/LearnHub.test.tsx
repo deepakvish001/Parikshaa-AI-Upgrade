@@ -60,7 +60,7 @@ let api: FakeApi;
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
-  at("/roadmap");
+  at("/roadmap/learn");
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
   media(() => false);
   localStorage.setItem(SESSION, "pl_good");
@@ -125,7 +125,7 @@ describe("a hub", () => {
     expect(within(list[2]!).getByRole("link", { name: /See contests/ })).toHaveAttribute("href", `/practice/${SITE}/contests`);
     // Started already: no first-visit card.
     expect(screen.queryByRole("region", { name: en(HB.firstLabel) })).not.toBeInTheDocument();
-    expect(document.title).toBe("Roadmaps · Parikshaa Learn");
+    expect(document.title).toBe(`${HUB.hub.title} · Parikshaa Learn`);
     expect(await violations(container)).toEqual([]);
   });
 
@@ -217,10 +217,15 @@ describe("a hub's states", () => {
     expect(await violations(container)).toEqual([]);
   });
 
-  it("the bare address opens the catalog's first hub; a catalog with none says roadmaps are on their way", async () => {
+  it("the bare address opens the catalog's first hub under the screen's own name; a catalog with none says roadmaps are on their way", async () => {
+    at("/roadmap");
     const first = renderLearn(SITE);
-    expect(await screen.findByRole("heading", { level: 1, name: HUB.hub.title })).toBeInTheDocument();
-    expect(api.calls.some((c) => c.path === "/practice/demo/catalog/hubs/learn")).toBe(true);
+    // Not the hub's ("Courses"), which is another page of the side bar.
+    expect(await screen.findByRole("heading", { level: 1, name: "Roadmaps" })).toBeInTheDocument();
+    expect(screen.queryByText("Roadmaps", { selector: ".ln-eyebrow" })).toBeNull();
+    expect(document.title).toBe("Roadmaps · Parikshaa Learn");
+    await waitFor(() => expect(api.calls.some((c) => c.path === "/practice/demo/catalog/hubs/learn")).toBe(true));
+    expect(await screen.findByText(HUB.hub.subtitle)).toBeInTheDocument();
     first.unmount();
     api.routes["GET /practice/demo/catalog"] = () => ({ body: { ...CATALOG, hubs: [] } });
     localStorage.removeItem(`parikshaa.learn.catalog.${SITE}`);

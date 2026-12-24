@@ -1,4 +1,5 @@
-import { Suspense, lazy, useState } from "react";
+import { Suspense, useState } from "react";
+import { lazy } from "./lazy-chunk.ts";
 import { handOffPending, isContestPath } from "./contest/routes.ts";
 import { CHUNKS, fromChunk } from "./learn/screen-chunks.tsx";
 import { isPracticeContestPage } from "./practice/contest-path.ts";

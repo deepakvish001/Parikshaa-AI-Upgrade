@@ -571,6 +571,17 @@ export function patternsOfTags(tags: readonly string[], patterns: readonly Patte
   return patterns.filter((p) => p.words.some((w) => slugs.includes(w))).map((p) => p.name);
 }
 
+/** What a problem may be about that is no pattern: said beside staff's patterns wherever a learner reads topics. */
+const PLAIN_TOPICS: readonly PatternSetting[] = [
+  { name: "Arrays", words: ["arrays", "array"] },
+  { name: "Loops and conditions", words: ["loops", "for-loop", "while-loop", "nested-loops", "if-else", "conditions"] },
+  { name: "Functions", words: ["functions"] },
+  { name: "Simulation", words: ["simulation"] },
+];
+
+/** A problem's topics by name, for a learner to read: tags also say its stage (`s1`), its types (`64-bit`) and what to watch for, which are none. */
+export const topicsOfTags = (tags: readonly string[], patterns: readonly PatternSetting[] = DEFAULT_PATTERNS): readonly string[] => [...new Set([...patternsOfTags(tags, patterns), ...patternsOfTags(tags, PLAIN_TOPICS)])];
+
 /**
  * May a video play inside Learn: https, a host in `video.hosts` that is also one of `DEFAULT_VIDEO_HOSTS`; anything
  * else opens as a link. The page's content security policy lets frames come from the default hosts only (api

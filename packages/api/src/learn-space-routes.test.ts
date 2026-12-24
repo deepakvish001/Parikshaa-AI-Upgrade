@@ -66,7 +66,7 @@ beforeEach(async () => {
   await addStaff(wired.identity, org, "owner@nit.test", "owner");
   await rows(`
     INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty, tags, position, published) VALUES
-      ('${org}', 'p-1', 'two-sum', 'Two sum', '{"kind": "code"}', 'easy', '{arrays}', 1, true), ('${org}', 'p-2', 'lru-cache', 'LRU cache', '{"kind": "code"}', 'medium', '{design}', 2, true),
+      ('${org}', 'p-1', 'two-sum', 'Two sum', '{"kind": "code"}', 'easy', '{arrays,s1,64-bit,dsa}', 1, true), ('${org}', 'p-2', 'lru-cache', 'LRU cache', '{"kind": "code"}', 'medium', '{design}', 2, true),
       ('${org}', 'p-3', 'big-o', 'Big O', '{"kind": "mcq"}', 'easy', '{theory}', 3, true), ('${org}', 'p-4', 'secret', 'Secret', '{"kind": "code"}', 'hard', '{arrays}', 4, false);
     INSERT INTO prep_companies (org_id, id, slug, name, about) VALUES ('${org}', 'c-1', 'acme', 'Acme', 'Makes things'), ('${org}', 'c-2', 'beta', 'Beta', '');
     INSERT INTO prep_company_reports (org_id, id, company_id, problem_id, reported_on, source) VALUES
@@ -288,7 +288,8 @@ describe("the profile", () => {
     await solve(id, "p-2", "2025-11-19T06:00:00Z", "wrong_answer");
     const mine = await ok("GET", token, `${S}/space/profile`);
     expect(mine).toMatchObject({ name: "Asha", today: "2026-12-20", totals: { contributions: 2, activeDays: 2, bestRun: 2, contests: 0 }, levels: { easy: { solved: 1, of: 1 }, medium: { solved: 1, of: 1 }, hard: { solved: 0, of: 0 } }, open: { allowed: false, on: false, username: null } });
-    expect(mine.topics[0]).toMatchObject({ solved: 1, of: 1 });
+    // By name: not the stage, the type or the subject a problem is also tagged with.
+    expect(mine.topics).toEqual([{ tag: "Arrays", solved: 1, of: 1 }]);
     // Badges are Achievements' own, and not a section while that screen is off.
     expect(mine.sections).not.toContain("badges");
     await open([...ALL, "achievements"]);
