@@ -231,7 +231,7 @@ describe("the practice panel", () => {
     const client = stub();
     show(client, editor);
     const tabs = screen.getAllByRole("tab").map((t) => t.textContent);
-    expect(tabs).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog", "Contests", "Plan templates", "Aptitude and quizzes", "Landing and blog"]);
+    expect(tabs).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog", "Contests", "Plan templates", "Rating and practice", "Aptitude and quizzes", "Landing and blog"]);
     expect(screen.getByRole("tab", { name: "Problems" })).toHaveAttribute("aria-selected", "true");
     // No bank to copy from, and no site settings asked for.
     expect(await screen.findByText("Stable sort")).toBeInTheDocument();

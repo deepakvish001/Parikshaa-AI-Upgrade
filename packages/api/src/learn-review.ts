@@ -1,5 +1,5 @@
 import type { LearnConfig, LearnFeatureId, LearnScreenId, OrgId, ScreenState } from "@parikshaa/core";
-import { LearnSettingsChanged, staffScope, type LedgerStore, type PracticeStore } from "@parikshaa/store";
+import { ContestSettingsChanged, LearnSettingsChanged, staffScope, type LearnContestsStore, type LedgerStore, type PracticeStore } from "@parikshaa/store";
 import type { LearnSettings } from "./learn-settings.js";
 
 /**
@@ -17,7 +17,7 @@ export const REVIEW_SCREENS = [
 ] as const satisfies readonly LearnScreenId[];
 export const REVIEW_FEATURES = [
   "streakPanel", "rewards", "whatsNew", "leaderboard", "discussion", "planWizard", "taskBar", "publicProfile", "smartLists", "reportProblem", "outageCard", "loginHistory",
-  "contestVirtual", "contestOneList", "moduleQuizzes", "landing",
+  "contestRating", "contestVirtual", "contestOneList", "contestShell", "moduleQuizzes", "landing",
 ] as const satisfies readonly LearnFeatureId[];
 
 /** What stays as it is, and why: learn-review.test.ts fails for a feature that is in neither list. */
@@ -29,14 +29,17 @@ export const REVIEW_LEFT_OUT: Readonly<Partial<Record<LearnScreenId | LearnFeatu
   privacyPage: "the owner publishes the legal pages later",
   refundPage: "the owner publishes the legal pages later",
   oneDevice: "it would sign the reviewers' other devices out",
-  contestRating: "turned on only with rating by itself off",
 };
 
 const BY = "learn-review-cli";
 const TARGET = "learn_review";
 const TRIES = 4;
 
-/** `screens.plan` or `features.rewards`, with what it was: a screen's state, a feature's on or off. */
+/**
+ * `screens.plan` or `features.rewards`, with what it was: a screen's state, a feature's on or off. `contests.autoRate` is
+ * the contests' own setting (learn_contest_settings): the rating opens with it off, so that no past contest is rated,
+ * and pays coins, by itself.
+ */
 type Was = Readonly<Record<string, ScreenState | boolean>>;
 
 export type ReviewOutcome =
@@ -49,6 +52,7 @@ export interface ReviewDeps {
   readonly publicUrl: string;
   readonly practice: Pick<PracticeStore, "siteBySlug">;
   readonly settings: Pick<LearnSettings, "view" | "save">;
+  readonly contests: Pick<LearnContestsStore, "settings" | "saveSettings">;
   readonly ledger: Pick<LedgerStore, "appendAudit" | "listAudit">;
 }
 
@@ -64,7 +68,9 @@ export function isReviewPlace(publicUrl: string): boolean {
 }
 
 const show = (v: ScreenState | boolean) => (v === true ? "on" : v === false ? "off" : v);
-const read = (config: LearnConfig, key: string): ScreenState | boolean | undefined => {
+const AUTO_RATE = "contests.autoRate";
+const read = (config: LearnConfig, autoRate: boolean, key: string): ScreenState | boolean | undefined => {
+  if (key === AUTO_RATE) return autoRate;
   const [part, id] = key.split(".") as [string, string];
   return part === "screens" ? config.screens.find((s) => s.id === id)?.state : config.features[id as LearnFeatureId];
 };
@@ -77,7 +83,7 @@ function withSwitches(config: LearnConfig, next: Was): LearnConfig {
   };
 }
 
-const OPEN: Was = Object.fromEntries([...REVIEW_SCREENS.map((id) => [`screens.${id}`, "on"] as const), ...REVIEW_FEATURES.map((id) => [`features.${id}`, true] as const)]);
+const OPEN: Was = Object.fromEntries([...REVIEW_SCREENS.map((id) => [`screens.${id}`, "on"] as const), ...REVIEW_FEATURES.map((id) => [`features.${id}`, true] as const), [AUTO_RATE, false]]);
 
 export async function setReview(deps: ReviewDeps, input: { readonly site: string; readonly open: boolean; readonly dryRun: boolean }): Promise<ReviewOutcome> {
   if (!isReviewPlace(deps.publicUrl)) return { kind: "not_staging" };
@@ -86,27 +92,38 @@ export async function setReview(deps: ReviewDeps, input: { readonly site: string
   const { orgId } = site;
   for (let i = 1; ; i++) {
     const { config, version } = await deps.settings.view(orgId);
+    const contests = await deps.contests.settings(orgId);
+    const valueOf = (key: string) => read(config, contests.autoRate, key);
     const before = input.open ? null : await wasBefore(deps, orgId);
     const wanted: Record<string, ScreenState | boolean> = {};
     const kept: string[] = [];
     for (const [key, value] of Object.entries(before ?? OPEN)) {
-      const now = read(config, key);
+      const now = valueOf(key);
       if (now === undefined || now === value) continue;
       if (before !== null && now !== OPEN[key]) kept.push(`${key}: ${show(now)}`);
       else wanted[key] = value;
     }
     const changed = Object.keys(wanted);
-    const outcome: ReviewOutcome = { kind: "done", changes: changed.map((key) => `${key}: ${show(read(config, key)!)} → ${show(wanted[key]!)}`), kept, dryRun: input.dryRun, siteOpen: site.open };
+    const outcome: ReviewOutcome = { kind: "done", changes: changed.map((key) => `${key}: ${show(valueOf(key)!)} → ${show(wanted[key]!)}`), kept, dryRun: input.dryRun, siteOpen: site.open };
     if (input.dryRun) return outcome;
     const audit = (action: string, detail: Record<string, unknown>) =>
       deps.ledger.appendAudit(staffScope(orgId), { actorKind: "system", actorId: null, action, target: TARGET, detail: { by: "operator", via: BY, site: site.slug, changed: outcome.changes, ...detail } });
     // The opening's entry goes first: it holds what the switches were, and a save that then fails leaves nothing to undo.
-    if (input.open && changed.length > 0) await audit("learn.review_opened", { was: Object.fromEntries(changed.map((key) => [key, read(config, key)!])) });
+    if (input.open && changed.length > 0) await audit("learn.review_opened", { was: Object.fromEntries(changed.map((key) => [key, valueOf(key)!])) });
     try {
-      if (changed.length > 0) await deps.settings.save(orgId, withSwitches(config, wanted), version, BY);
+      const autoRate = wanted[AUTO_RATE];
+      const setAutoRate = async () => {
+        if (typeof autoRate !== "boolean") return;
+        const { title, lede, minField, rankCoins } = contests;
+        await deps.contests.saveSettings(orgId, { title, lede, minField, rankCoins, autoRate }, contests.version, BY, new Date());
+      };
+      // Off before the rating opens, and on again only once it is closed.
+      if (input.open) await setAutoRate();
+      if (changed.some((key) => key !== AUTO_RATE)) await deps.settings.save(orgId, withSwitches(config, wanted), version, BY);
+      if (!input.open) await setAutoRate();
     } catch (error) {
       // Someone saved the settings meanwhile: read theirs and work it out again.
-      if (error instanceof LearnSettingsChanged && i < TRIES) continue;
+      if ((error instanceof LearnSettingsChanged || error instanceof ContestSettingsChanged) && i < TRIES) continue;
       throw error;
     }
     // Closed even when there was nothing left to change: what was before is not to be given back twice.

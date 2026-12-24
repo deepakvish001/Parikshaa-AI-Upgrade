@@ -6,6 +6,7 @@ import { PracticeRoot } from "./PracticeRoot.tsx";
 import { handOffPending, isContestPath } from "./contest/routes.ts";
 import { deviceStore, learnV2On } from "./learn/flag.ts";
 import { openLearn } from "./learn/screen-chunks.tsx";
+import { isPracticeContestPage } from "./practice/contest-path.ts";
 import "./styles.css";
 
 // A practice site (ROADMAP §15) lives at /practice/<site>; PracticeRoot loads it.
@@ -53,7 +54,9 @@ const draw = () =>
   );
 
 // Learn's shell, its screen's code and what the page reads first are asked for together, and it is drawn when the
-// first two are here (learn/screen-chunks.tsx); not for the contest app, which PracticeRoot opens in its place. Not
+// first two are here (learn/screen-chunks.tsx); not for the contest app or a practice contest's older pages, which
+// PracticeRoot opens in its place. Not
 // awaited at the top: Learn's chunks import this one, and would wait for it to finish.
-if (learnV2 && practiceSite !== null && !isContestPath(practiceSite, window.location.pathname) && !handOffPending(practiceSite)) void openLearn(practiceSite).then(draw);
+const inLearn = learnV2 && practiceSite !== null && !isContestPath(practiceSite, window.location.pathname) && !handOffPending(practiceSite) && !isPracticeContestPage(practiceSite, window.location.pathname, window.location.search);
+if (inLearn) void openLearn(practiceSite).then(draw);
 else draw();

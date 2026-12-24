@@ -1966,3 +1966,24 @@ baaki baatein waisi hi. Faisle wali baatein tracker [Faisle](../PREP-TRACKER.md#
 14. **Baaki (C6 aur baad):** e2e + 2,000 load, asli browsers me proctoring, visual baselines; practice aur contest ki
     ek saajhi judge queue; C5a adapter ka `forJob` (2,000 ka code ZIP < 2 min naapna); `EVENT_NEEDS` core me (page
     aur server ek table); event ka client id jise server dedupe kare.
+
+## 14. Contest ke baad (TP6, lane F, 24 Dec 2026)
+
+Migration 0111; API `learn-contests.ts`; Learn `ContestHub.tsx`, `ContestAfter.tsx`; console Practice contests → "Rating and practice". Lobby, proctoring,
+judge aur board me kuch nahi badla. Sab kuch Learn settings → Features ke switch ke peeche hai, shuru me band.
+
+1. **Rating (`contestRating`):** dono tarah ke contest ki ek hi rating, `prep_ratings` me (`proctored` column). Proctored rated contest results publish
+   hone ke baad judta hai: jinhone kam se kam ek submission diya. Pehle padhne par ya ghante wale sweep me, publish ke kram me, ek hi baar (org ka lock).
+   Coins pehle, phir rating; ek learner ko ek contest ke coins ek hi baar. Badges (`first_contest`, `podium`, `rating_1600`) isi history se.
+   Coins aur ranking me wo khaate nahi aate jo tab tak delete ho gaye. Purane khule `/rating` board par wo koi nahi dikhta jiski kisi proctored
+   contest me rating bani, aur uska title tabhi dikhta jab usne apni profile public ki ho. Result baad me badle (appeal) to staff sirf sabse naye contest ki rating wapas le sakta, phir dobara rate kare. Learner ko sirf apni rating dikhti.
+2. **Release:** staff har contest ke problems + editorials kholta (`content:publish`, two-step). Aane wale kisi contest me wahi problem ho to 409
+   `in_other_contest`. Release ke baad result me har problem ka link, aur contest ke page par editorial sabke liye (practice page ka taala alag hai, waisa hi).
+3. **Dobara, ghadi ke saath (`contestVirtual`):** poora contest apne samay me, problems practice page par. Us samay ke submissions contest ke niyam se gine
+   jaate (ICPC penalty; IOI me problem poora ya kuch nahi), aur board par kaunsi jagah milti ye dikhta. Ek samay me ek run. Rating, coins nahi.
+   Doosra shuru karne par 409 `run_open` chalta hua run batata (naam, pata); wo Contests ke upar bhi dikhta, list purani ho ya nayi (`GET …/contest-runs`).
+   Pate: `contest/<slug>/practice`, practice contest ka `contest/practice/<slug>`.
+4. **Ek list (`contestOneList`):** proctored + practice contests, apni jagah aur rating ke farq ke saath. Practice contest ka page purani site ka hi hai: `contests/<slug>` aur
+   `problems/<slug>?contest=<slug>` Learn chalu hone par bhi wahi kholta (`practice/contest-path.ts`), device ki pasand badle bina; wahan se baaki sab link Learn me.
+5. **Learn ke andar (`contestShell`):** brief, scoreboard, result, practice aur integrity (finding + appeal) page Learn ke side bar ke saath. Check, lobby
+   aur contest hamesha poore page. Do contest ke beech me chalu karein, kisi contest ke dauraan nahi.

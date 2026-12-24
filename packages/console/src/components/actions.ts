@@ -217,6 +217,11 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "learn.outage_saved": "saved a status notice",
   "learn.outage_deleted": "deleted a status notice",
   // ---- Lane F ----
+  "contest.learn_settings_saved": "changed how contests show and rate in Learn",
+  "contest.problems_released": "released a past contest's problems and editorials",
+  "contest.runs_changed": "opened or closed practising a past contest",
+  "contest.rated": "rated a contest",
+  "contest.rating_undone": "took a contest's rating back",
   // ---- Lane G ----
   "learn.tools_settings_saved": "changed what aptitude, the code editor and core CS say and offer",
   "learn.aptitude_topic_created": "wrote an aptitude topic",

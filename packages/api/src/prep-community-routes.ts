@@ -145,7 +145,7 @@ const ratingView = z.object({
       rating: z.number().nullable().describe("Null until a first rated contest."),
       title: z.string(),
       contests: z.number(),
-      history: z.array(z.object({ contest: z.string(), slug: z.string(), rank: z.number(), field: z.number(), before: z.number(), after: z.number(), at: z.string() })).readonly(),
+      history: z.array(z.object({ contest: z.string(), kind: z.enum(["practice", "proctored"]), slug: z.string(), rank: z.number(), field: z.number(), before: z.number(), after: z.number(), at: z.string() })).readonly(),
       achievements: z.array(achievement).readonly(),
     })
     .nullable(),
@@ -566,7 +566,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
             joinedAt: z.string(),
             title: z.string(),
             rating: z.number().nullable(),
-            contests: z.array(z.object({ contest: z.string(), slug: z.string(), rank: z.number(), field: z.number(), before: z.number(), after: z.number(), at: z.string() })).readonly().describe("The last ten, newest first."),
+            contests: z.array(z.object({ contest: z.string(), kind: z.enum(["practice", "proctored"]), slug: z.string(), rank: z.number(), field: z.number(), before: z.number(), after: z.number(), at: z.string() })).readonly().describe("The last ten, newest first."),
             solved: z.object({ easy: z.number(), medium: z.number(), hard: z.number() }),
             streak: z.object({ current: z.number(), longest: z.number() }),
             achievements: z.array(z.string()).readonly().describe("Earned ones only."),

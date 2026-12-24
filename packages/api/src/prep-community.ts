@@ -1,6 +1,7 @@
 import type { OrgId } from "@parikshaa/core";
 import {
   CommunitySlugTaken,
+  RATINGS_MAX,
   UsernameTaken,
   practiceLearner,
   practiceStaff,
@@ -568,6 +569,11 @@ export class PrepCommunity {
 
   // --- ratings -------------------------------------------------------------------------------------------
 
+  /** Rate every practice contest that is due, before a proctored one takes its place in the same rating (learn-contests.ts). */
+  settleRatings(orgId: OrgId): Promise<void> {
+    return this.#rateEnded(orgId);
+  }
+
   /** Rate every contest that has ended and is not rated yet, in the order they ended. */
   async #rateEnded(orgId: OrgId): Promise<void> {
     const scope = practiceStaff(orgId);
@@ -578,6 +584,7 @@ export class PrepCommunity {
     if (pending.length === 0) return;
     const current = new Map<string, number>();
     for (const r of ratings) current.set(r.learnerId, r.after);
+    let seen = ratings.length;
     for (const contest of pending) {
       const submissions = await this.#practice.contestSubmissions(orgId, contest.id);
       const board = scoreboard(contest, submissions);
@@ -588,7 +595,8 @@ export class PrepCommunity {
         await this.#prep.award(orgId, row.learnerId, { rule: "contest_rank", amount: CONTEST_RANK_COINS[i]!, key: `contest_rank:${contest.id}` }, new Date(contest.endsAt));
       }
       const changes = rateContest(board.map((row) => ({ learnerId: row.learnerId, rank: row.rank, before: current.get(row.learnerId) ?? START_RATING })));
-      if (await this.#store.rate(orgId, contest.id, changes.map(({ learnerId, rank, before, after }) => ({ learnerId, rank, before, after })), new Date(contest.endsAt))) {
+      if (await this.#store.rate(orgId, contest.id, changes.map(({ learnerId, rank, before, after }) => ({ learnerId, rank, before, after })), new Date(contest.endsAt), seen < RATINGS_MAX ? seen : undefined)) {
+        seen += changes.length;
         for (const c of changes) current.set(c.learnerId, c.after);
       } else {
         // Someone else rated it at the same time: start again from what they wrote.
@@ -609,13 +617,15 @@ export class PrepCommunity {
   }
 
   /** A learner's rating, title and contest history, from every contest's ratings. */
-  #standing(learnerId: string, ratings: readonly { contestId: string; learnerId: string; rank: number; before: number; after: number; ratedAt: string }[], contests: readonly { id: string; title: string; slug: string }[]) {
+  #standing(learnerId: string, ratings: readonly { contestId: string; learnerId: string; rank: number; before: number; after: number; ratedAt: string; proctored?: { readonly title: string; readonly slug: string } }[], contests: readonly { id: string; title: string; slug: string }[]) {
     const byContest = new Map(contests.map((c) => [c.id, c]));
     const mine = ratings.filter((r) => r.learnerId === learnerId);
     const rating = mine.at(-1)?.after ?? null;
     const history = mine.map((r) => ({
-      contest: byContest.get(r.contestId)?.title ?? "",
-      slug: byContest.get(r.contestId)?.slug ?? "",
+      contest: byContest.get(r.contestId)?.title ?? r.proctored?.title ?? "",
+      // Its page is `contests/<slug>`, a proctored one's `contest/<slug>`.
+      kind: r.proctored === undefined ? ("practice" as const) : ("proctored" as const),
+      slug: byContest.get(r.contestId)?.slug ?? r.proctored?.slug ?? "",
       rank: r.rank,
       field: ratings.filter((x) => x.contestId === r.contestId).length,
       before: r.before,

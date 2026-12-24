@@ -199,8 +199,13 @@ export interface StoreOrder {
 
 export type RedeemRefusal = "no_item" | "sold_out" | "limit" | "month_limit" | "coins";
 
+/** What `ratings` reads at most: past it, `rate` cannot say whether something was missed. */
+export const RATINGS_MAX = 200_000;
+
 export interface Rating {
   readonly contestId: string;
+  /** A proctored contest's name (0111): `contestId` is then not one of the practice contests. */
+  readonly proctored?: { readonly title: string; readonly slug: string };
   readonly learnerId: string;
   readonly rank: number;
   readonly before: number;
@@ -806,12 +811,13 @@ export class PrepCommunityStore {
   async ratings(scope: PracticeScope, filter: { contestId?: string; learnerId?: string } = {}): Promise<readonly Rating[]> {
     return scoped(this.#sql, scope, async (tx) =>
       (
-        await tx.query<{ contest_id: string; learner_id: string; rank: number; before: number; after: number; rated_at: string | Date }>(
-          `SELECT contest_id, learner_id, rank, before, after, rated_at FROM prep_ratings
-            WHERE org_id = $1 AND ($2::text IS NULL OR contest_id = $2) AND ($3::text IS NULL OR learner_id = $3) ORDER BY rated_at, rank LIMIT 20000`,
+        await tx.query<{ contest_id: string; learner_id: string; rank: number; before: number; after: number; rated_at: string | Date; title: string | null; slug: string | null }>(
+          `SELECT r.contest_id, r.learner_id, r.rank, r.before, r.after, r.rated_at, e.title, e.slug
+             FROM prep_ratings r LEFT JOIN exam_contests e ON e.org_id = r.org_id AND e.id = r.proctored_contest_id
+            WHERE r.org_id = $1 AND ($2::text IS NULL OR r.contest_id = $2) AND ($3::text IS NULL OR r.learner_id = $3) ORDER BY r.rated_at, r.rank LIMIT ${RATINGS_MAX}`,
           [scope.orgId, filter.contestId ?? null, filter.learnerId ?? null],
         )
-      ).map((r) => ({ contestId: r.contest_id, learnerId: r.learner_id, rank: Number(r.rank), before: Number(r.before), after: Number(r.after), ratedAt: iso(r.rated_at) })),
+      ).map((r) => ({ contestId: r.contest_id, learnerId: r.learner_id, rank: Number(r.rank), before: Number(r.before), after: Number(r.after), ratedAt: iso(r.rated_at), ...(r.title === null || r.slug === null ? {} : { proctored: { title: r.title, slug: r.slug } }) })),
     );
   }
 
@@ -828,13 +834,24 @@ export class PrepCommunityStore {
     });
   }
 
-  /** Record a contest's rating changes, once: a second call finds it rated and changes nothing. */
-  async rate(orgId: OrgId, contestId: string, changes: readonly Omit<Rating, "contestId" | "ratedAt">[], at: Date): Promise<boolean> {
+  /**
+   * Record a contest's rating changes, once: a second call finds it rated and changes nothing. `seen` is how many
+   * rating rows the changes were worked out from: a proctored contest rated since (0111; learn-contests-store.ts
+   * `rate`) moved the ratings they start from, so nothing is written and the caller works them out again. `at` is the
+   * contest's end, or just after the latest rating's when that is later: the history's order is the order ratings rest on.
+   */
+  async rate(orgId: OrgId, contestId: string, changes: readonly Omit<Rating, "contestId" | "ratedAt">[], at: Date, seen?: number): Promise<boolean> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
       // Contests are rated one at a time, in order, so each starts from the ratings before it.
       await tx.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [`prep-rating:${orgId}`]);
+      if (seen !== undefined) {
+        const [now] = await tx.query<{ n: string }>(`SELECT count(*) AS n FROM prep_ratings WHERE org_id = $1`, [orgId]);
+        if (Number(now!.n) !== seen) return false;
+      }
       const done = await tx.query(`SELECT 1 FROM prep_ratings WHERE org_id = $1 AND contest_id = $2 LIMIT 1`, [orgId, contestId]);
       if (done.length > 0) return false;
+      const [last] = await tx.query<{ at: string | Date | null }>(`SELECT max(rated_at) AS at FROM prep_ratings WHERE org_id = $1`, [orgId]);
+      const when = new Date(Math.max(at.getTime(), last?.at == null ? 0 : new Date(last.at).getTime() + 1));
       for (const c of changes) {
         await tx.query(`INSERT INTO prep_ratings (org_id, contest_id, learner_id, rank, before, after, rated_at) VALUES ($1, $2, $3, $4, $5, $6, $7)`, [
           orgId,
@@ -843,7 +860,7 @@ export class PrepCommunityStore {
           c.rank,
           c.before,
           c.after,
-          at,
+          when,
         ]);
       }
       return true;

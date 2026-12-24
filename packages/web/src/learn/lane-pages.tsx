@@ -36,6 +36,7 @@ const Help = page("help", () => import("./LearnHelp.tsx"), (m) => m.Help);
 const Reports = page("reports", () => import("./LearnReports.tsx"), (m) => m.Reports);
 // ---- Lane F ----
 const Contests = page("contests", () => import("./LearnContests.tsx"), (m) => m.Contests);
+const ContestPage = page("contest", () => import("./LearnContests.tsx"), (m) => m.ContestPage);
 // ---- Lane G ----
 const Aptitude = page("aptitude", () => import("./LearnAptitudeTopics.tsx"), (m) => m.AptitudeHome);
 const CoreCs = page("core-cs", () => import("./LearnCoreCs.tsx"), (m) => m.CoreCs);
@@ -67,6 +68,7 @@ const PAGES: Readonly<Record<string, (sub: string | null) => ReactNode>> = {
   reports: (sub) => <Reports sub={sub} />,
   // ---- Lane F ----
   contests: () => <Contests />,
+  contest: (sub) => <ContestPage sub={sub} />,
   // ---- Lane G ----
   aptitude: (sub) => <Aptitude sub={sub} />,
   "core-cs": (sub) => <CoreCs sub={sub} />,

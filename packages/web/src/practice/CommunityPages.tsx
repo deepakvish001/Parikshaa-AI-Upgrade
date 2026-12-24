@@ -6,7 +6,7 @@ import { usePreferences } from "../i18n.tsx";
 import type { CompanyWindow, FlagReason, InterviewExperience, InterviewRound, PracticeClient } from "./client.ts";
 import { useTextLang } from "../learn/text-lang.ts";
 import { useCommunityText, type CommunityKey } from "./community-text.ts";
-import { DifficultyPill, Link, messageOf, SignInNeeded, useWhen, Who, type Context } from "./parts.tsx";
+import { DifficultyPill, Link, messageOf, SignInNeeded, useWhen, Who, type Context, type Nav } from "./parts.tsx";
 import "./prep.css";
 import "./community.css";
 
@@ -636,6 +636,17 @@ export function StorePage({ client, nav, learner, site }: Context) {
 
 // --- rating --------------------------------------------------------------------------------------------
 
+/** A rated contest's page: a proctored one's is the contest app's, which a load opens. */
+function RatedContest({ nav, contest: h }: { readonly nav: Nav; readonly contest: { readonly contest: string; readonly kind?: "practice" | "proctored"; readonly slug: string } }) {
+  return h.kind === "proctored" ? (
+    <a href={nav.href(`/contest/${h.slug}`)}>{h.contest}</a>
+  ) : (
+    <Link nav={nav} to={`/contests/${h.slug}`}>
+      {h.contest}
+    </Link>
+  );
+}
+
 export function RatingPage({ client, nav, learner, site }: Context) {
   const c = useCommunityText();
   const when = useWhen();
@@ -669,10 +680,8 @@ export function RatingPage({ client, nav, learner, site }: Context) {
                 ) : (
                   <ul className="coin-history">
                     {[...me.history].reverse().map((h) => (
-                      <li key={h.slug}>
-                        <Link nav={nav} to={`/contests/${h.slug}`}>
-                          {h.contest}
-                        </Link>
+                      <li key={`${h.kind}/${h.slug}`}>
+                        <RatedContest nav={nav} contest={h} />
                         <span className="notice">
                           {c("rating.rank", { rank: h.rank, field: h.field })} · {when(h.at, false)}
                         </span>
@@ -943,10 +952,8 @@ export function ProfilePage({ client, nav, site, username }: Context & { readonl
           <h2 id="contests-title">{c("rating.history")}</h2>
           <ul className="coin-history">
             {p.contests.map((h) => (
-              <li key={h.slug}>
-                <Link nav={nav} to={`/contests/${h.slug}`}>
-                  {h.contest}
-                </Link>
+              <li key={`${h.kind}/${h.slug}`}>
+                <RatedContest nav={nav} contest={h} />
                 <span className="notice">{c("rating.rank", { rank: h.rank, field: h.field })}</span>
                 <strong>{h.after}</strong>
               </li>

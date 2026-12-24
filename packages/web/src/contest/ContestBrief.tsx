@@ -4,6 +4,7 @@ import { ArrowRight, CalendarPlus, CircleAlert, CircleCheck, Clock, FileText, Mo
 import { OfflineBanner } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import { displayNameProblem, normalDisplayName } from "@parikshaa/core/browser";
+import { useSwitches } from "./after-api.ts";
 import type { ContestBrief as Brief } from "./client.ts";
 import { contestKey, useContest, useMe, useOnline } from "./context.tsx";
 import { NoticeText } from "./Notice.tsx";
@@ -236,6 +237,7 @@ function RegisterCard({ brief, now }: { readonly brief: Brief; readonly now: num
         <a className="ct-btn" href={href(`${base}/board`)} onClick={follow(`${base}/board`)}>
           Scoreboard
         </a>
+        {brief.state === "published" ? <PractiseLink base={base} /> : null}
       </div>
     );
   if (reg?.state === "registered") return <Registered brief={brief} now={now} />;
@@ -487,4 +489,14 @@ function Registered({ brief, now }: { readonly brief: Brief; readonly now: numbe
       ) : null}
     </div>
   );
+}
+
+/** To the contest's practice (ContestAfter.tsx), while the site has it on. */
+function PractiseLink({ base }: { readonly base: string }) {
+  const { href, follow } = useContest();
+  return useSwitches().contestVirtual ? (
+    <a className="ct-btn" href={href(`${base}/practice`)} onClick={follow(`${base}/practice`)}>
+      Practise this contest
+    </a>
+  ) : null;
 }

@@ -36,8 +36,9 @@ const FEATURES: Readonly<Record<LearnFeatureId, FeatureWords>> = {
   oneDevice: { name: "One device at a time", what: "Signing in somewhere signs the learner out everywhere else.", first: "Someone studying on a phone and a laptop has to sign in again at each change." },
   // ---- Lane F ----
   contestRating: { name: "Contest rating", what: "Proctored contests change a rating learners can see." },
-  contestVirtual: { name: "Practise a past contest", what: "Take a finished contest against its clock, and solve what was left." },
+  contestVirtual: { name: "Practise a past contest", what: "Take a finished contest against its clock, and solve what was left. A past practice contest is found only with One contest list on." },
   contestOneList: { name: "One contest list", what: "Practice contests are listed with the proctored ones." },
+  contestShell: { name: "Contest pages inside Learn", what: "A contest's page, scoreboard and result open with Learn's side bar. The check, the lobby and the contest itself stay full pages.", first: "Changes the page learners register on: turn it on between contests." },
   // ---- Lane G ----
   moduleQuizzes: { name: "Module quizzes", what: "A short quiz after a module's last lesson." },
   // ---- Lane H ----

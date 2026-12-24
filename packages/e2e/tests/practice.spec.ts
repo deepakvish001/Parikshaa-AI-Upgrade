@@ -219,7 +219,7 @@ for (const scheme of ["light", "dark"] as const) {
         ["Content", ["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Plan templates", "Aptitude and quizzes", "Landing and blog"]],
         ["Commerce", ["Plus", "Coin store", "Rewards", "Referral"]],
         ["Community", ["Companies", "Experiences", "Badges and streaks", "Leaderboard", "Moderation", "Lists and profiles", "Hall of fame"]],
-        ["Practice contests", []],
+        ["Practice contests", ["Contests", "Rating and practice"]],
         ["Learners", ["Learners", "Reports", "Help pages"]],
       ] as const) {
         await nav.getByRole("button", { name: group, exact: true }).click();

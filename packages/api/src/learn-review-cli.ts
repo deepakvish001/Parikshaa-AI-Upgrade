@@ -1,5 +1,5 @@
 import { parseArgs } from "node:util";
-import { connect, LearnSettingsStore, LedgerStore, PracticeStore } from "@parikshaa/store";
+import { connect, LearnContestsStore, LearnSettingsStore, LedgerStore, PracticeStore } from "@parikshaa/store";
 import { setReview } from "./learn-review.js";
 import { LearnSettings } from "./learn-settings.js";
 
@@ -43,7 +43,7 @@ if (dryRun === values.confirm) fail("Give exactly one of --dry-run (writes nothi
 const sql = connect(url, { max: 1 });
 try {
   const done = await setReview(
-    { publicUrl, practice: new PracticeStore(sql), settings: new LearnSettings({ store: new LearnSettingsStore(sql) }), ledger: new LedgerStore(sql) },
+    { publicUrl, practice: new PracticeStore(sql), settings: new LearnSettings({ store: new LearnSettingsStore(sql) }), contests: new LearnContestsStore(sql), ledger: new LedgerStore(sql) },
     { site, open: values.open, dryRun },
   );
   if (done.kind === "not_staging") fail(`${publicUrl} is not staging: this command runs on staging alone. Nothing was changed`);

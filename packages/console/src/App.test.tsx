@@ -1092,10 +1092,10 @@ describe("administration", () => {
     expect(within(nav).getByRole("button", { name: "Content" })).toHaveAttribute("aria-current", "page");
     const tabs = await screen.findByRole("tablist", { name: "Content" });
     expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog", "Plan templates", "Aptitude and quizzes", "Landing and blog"]);
-    // Practice contests are a group of one page: no strip, the page itself.
+      // Practice contests: the contests, and what follows one (TP6).
     await userEvent.click(within(nav).getByRole("button", { name: "Practice contests" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Practice contests" })).toBeInTheDocument();
-    expect(screen.queryByRole("tablist")).toBeNull();
+    expect(within(await screen.findByRole("tablist", { name: "Practice contests" })).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Contests", "Rating and practice"]);
     expect(within(nav).getByRole("button", { name: "Content" })).not.toHaveAttribute("aria-current");
   });
 

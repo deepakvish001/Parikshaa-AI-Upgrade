@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, CircleCheck, Clock, Trophy, Users } from "lucide-react";
 import { Empty, OfflineBanner, Seg } from "@parikshaa/brand/kit";
+import { useSwitches } from "./after-api.ts";
 import type { ContestCard } from "./client.ts";
 import { ContestProvider, contestKey, useContest, useHasContest, useOnline } from "./context.tsx";
 import { Badge, count, Failed, Frame, LevelBadge, Loading, plural } from "./parts.tsx";
@@ -98,6 +99,7 @@ function PracticeLink() {
 }
 
 function Card({ card }: { readonly card: ContestCard }) {
+  const { contestVirtual } = useSwitches();
   const { href, follow } = useContest();
   const chip = chipOf(card.startsAt);
   const registered = card.mine?.state === "registered";
@@ -152,9 +154,16 @@ function Card({ card }: { readonly card: ContestCard }) {
           </a>
         ) : null}
         {card.state === "ended" || card.state === "reviewing" || card.state === "published" ? (
-          <a className="ct-btn ct-btn-sm" href={href(`${brief}/result`)} onClick={follow(`${brief}/result`)}>
-            Result
-          </a>
+          <>
+            {contestVirtual && card.state === "published" ? (
+              <a className="ct-btn ct-btn-sm" href={href(`${brief}/practice`)} onClick={follow(`${brief}/practice`)}>
+                Practise
+              </a>
+            ) : null}
+            <a className="ct-btn ct-btn-sm" href={href(`${brief}/result`)} onClick={follow(`${brief}/result`)}>
+              Result
+            </a>
+          </>
         ) : (
           <a className="ct-btn ct-btn-ghost ct-btn-sm" href={href(brief)} onClick={follow(brief)}>
             Rules

@@ -1,7 +1,7 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { DEFAULT_LEARN_CONFIG, LEARN_FEATURE_IDS, orgId, type LearnConfig, type OrgId } from "@parikshaa/core";
-import { IdentityStore, LearnSettingsStore, LedgerStore, pgliteExecutor, PracticeStore, staffScope } from "@parikshaa/store";
+import { IdentityStore, LearnContestsStore, LearnSettingsStore, LedgerStore, pgliteExecutor, PracticeStore, staffScope } from "@parikshaa/store";
 import { isReviewPlace, REVIEW_FEATURES, REVIEW_LEFT_OUT, REVIEW_SCREENS, setReview, type ReviewDeps } from "./learn-review.js";
 import { LearnSettings } from "./learn-settings.js";
 import { freshDatabase } from "./testing/harness.js";
@@ -13,6 +13,7 @@ let db: PGlite;
 let settings: LearnSettings;
 let ledger: LedgerStore;
 let deps: ReviewDeps;
+let contests: LearnContestsStore;
 
 beforeEach(async () => {
   db = await freshDatabase();
@@ -23,7 +24,8 @@ beforeEach(async () => {
   await db.exec("SET ROLE parikshaa_app");
   settings = new LearnSettings({ store: new LearnSettingsStore(sql) });
   ledger = new LedgerStore(sql);
-  deps = { publicUrl: "https://staging.example.test", practice, settings, ledger };
+  contests = new LearnContestsStore(sql);
+  deps = { publicUrl: "https://staging.example.test", practice, settings, contests, ledger };
 });
 afterEach(() => db.close());
 
@@ -93,6 +95,22 @@ describe("opening for review", () => {
     expect((await run(false)).kept).toEqual(["screens.notes: soon"]);
     const after = await config();
     expect([state(after, "notes"), after.features.discussion, state(after, "plan")]).toEqual(["soon", false, "off"]);
+  });
+
+  it("opens contest ratings with rating by itself off, first, and gives that back last", async () => {
+    const { title, lede, minField, rankCoins, version } = await contests.settings(A);
+    await contests.saveSettings(A, { title: "Cups", lede, minField, rankCoins, autoRate: true }, version, "Olivia", new Date());
+    const order: string[] = [];
+    const seen: Partial<ReviewDeps> = {
+      contests: { settings: (org) => contests.settings(org), saveSettings: (...args) => (order.push(`autoRate ${args[1].autoRate}`), contests.saveSettings(...args)) },
+      settings: { view: (org) => settings.view(org), save: (...args) => (order.push(`rating ${(args[1] as LearnConfig).features.contestRating}`), settings.save(...args)) },
+    };
+    expect((await run(true, false, seen)).changes).toContain("contests.autoRate: on → off");
+    expect(await contests.settings(A)).toMatchObject({ title: "Cups", autoRate: false });
+    await run(false, false, seen);
+    expect(await contests.settings(A)).toMatchObject({ title: "Cups", autoRate: true });
+    expect(order).toEqual(["autoRate false", "rating true", "rating false", "autoRate true"]);
+    expect(title).not.toBe("Cups");
   });
 
   it("reads again when someone saves at the same moment, and loses neither", async () => {

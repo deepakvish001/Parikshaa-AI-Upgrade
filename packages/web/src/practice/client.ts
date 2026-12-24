@@ -1698,7 +1698,7 @@ export interface PublicProfile {
   readonly joinedAt: string;
   readonly title: string;
   readonly rating: number | null;
-  readonly contests: readonly { readonly contest: string; readonly slug: string; readonly rank: number; readonly field: number; readonly before: number; readonly after: number; readonly at: string }[];
+  readonly contests: readonly { readonly contest: string; readonly kind?: "practice" | "proctored"; readonly slug: string; readonly rank: number; readonly field: number; readonly before: number; readonly after: number; readonly at: string }[];
   readonly solved: { readonly easy: number; readonly medium: number; readonly hard: number };
   readonly streak: { readonly current: number; readonly longest: number };
   readonly achievements: readonly string[];
@@ -1711,7 +1711,7 @@ export interface RatingView {
     readonly rating: number | null;
     readonly title: string;
     readonly contests: number;
-    readonly history: readonly { readonly contest: string; readonly slug: string; readonly rank: number; readonly field: number; readonly before: number; readonly after: number; readonly at: string }[];
+    readonly history: readonly { readonly contest: string; readonly kind?: "practice" | "proctored"; readonly slug: string; readonly rank: number; readonly field: number; readonly before: number; readonly after: number; readonly at: string }[];
     readonly achievements: readonly Achievement[];
   } | null;
 }
