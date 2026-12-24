@@ -2,9 +2,9 @@ import { existsSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { api, asked, BASE, fetchIn, finding, metric, onSite, sample, SITE } from "./lib.js";
+import { api, asked, BASE, fetchIn, finding, metric, sample, SITE } from "./lib.js";
 import { learner, signInPage } from "./learner.js";
-import { Challenged, visit } from "./visit.js";
+import { Challenged, isChallenge, unlessChallenged, visit } from "./visit.js";
 
 /**
  * T5, the pages TP2 to TP8 built (docs/learn/launch/TUF-PARITY-PLAN.md §2), each visited once as a signed-in learner and only read
@@ -76,13 +76,15 @@ for (const target of PAGES) {
     test.skip(existsSync(stopped), "not tried: the host's firewall stopped an earlier visit of this run");
     await p.waitForTimeout(PACE_MS);
     try {
-      const first = await p.goto(`${BASE}/api/health`);
-      if (first?.headers()["x-vercel-mitigated"] === "challenge") throw new Challenged("/api/health");
-      await onSite(p);
-      const { screens, features } = config ?? (await settings(p));
-      const open = screens.find((s) => s.id === target.screen)?.state === "on" && (target.feature === undefined || features[target.feature] === true);
-      test.skip(!open, `waiting: ${target.feature ?? target.screen} is off on ${SITE}`);
-      const me = await learner(p, "pages");
+      const me = await unlessChallenged(p, async () => {
+        // The cheapest page of the site, to ask from: once, and never asked again to get past the host (lib.ts `onSite` waits for it).
+        const first = await p.goto(`${BASE}/api/health`);
+        if (first === null || !isChallenge(first)) expect(first?.status(), "the site answers").toBe(200);
+        const { screens, features } = config ?? (await settings(p));
+        const open = screens.find((s) => s.id === target.screen)?.state === "on" && (target.feature === undefined || features[target.feature] === true);
+        test.skip(!open, `waiting: ${target.feature ?? target.screen} is off on ${SITE}`);
+        return learner(p, "pages");
+      });
       await signInPage(p, me.token);
       // Staging's build opens Learn by itself; one made on this machine asks for it (web/src/learn/flag.ts).
       if (local) await p.addInitScript(() => localStorage.setItem("parikshaa.flag.learn_v2", "1"));

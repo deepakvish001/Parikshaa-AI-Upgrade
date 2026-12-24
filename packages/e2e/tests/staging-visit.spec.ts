@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { Challenged, visit } from "../staging/visit.js";
+import { Challenged, unlessChallenged, visit } from "../staging/visit.js";
 
 /**
  * What staging's page visits look for (staging/visit.ts), held to pages made for it: a whole one has no fault, each fault
@@ -60,4 +60,17 @@ test("the host's browser check is said to be that, on the page or on one of its 
     route.fulfill(new URL(route.request().url()).pathname.startsWith("/api/") ? challenge : { contentType: "text/html", body: html(`<main><h1>Help</h1></main><script>fetch("/api/help")</script>`) }),
   );
   await expect(visit(page, { url: AT, name: "Help", widths: [390] })).rejects.toThrow("browser check (/api/help)");
+});
+
+test("a check on the test's own request, as signing in, is said to be that too, and any other failure stays its own", async ({ page }) => {
+  await page.route("http://visit.test/**", (route) =>
+    new URL(route.request().url()).pathname === "/api/signin" ? route.fulfill({ status: 403, headers: { "x-vercel-mitigated": "challenge" }, body: "Security checkpoint" }) : route.fulfill({ contentType: "text/html", body: html("<h1>Help</h1>") }),
+  );
+  await page.goto(AT);
+  const signIn = async () => {
+    const status = await page.evaluate(async () => (await fetch("/api/signin", { method: "POST" })).status);
+    if (status !== 200) throw new Error("sign in: expected 200");
+  };
+  await expect(unlessChallenged(page, signIn)).rejects.toThrow("browser check (/api/signin)");
+  await expect(unlessChallenged(page, () => Promise.reject(new Error("another fault")))).rejects.toThrow("another fault");
 });
