@@ -1062,15 +1062,15 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
     {
       schema: {
         tags: PREP,
-        summary: "Learners by coins",
+        summary: "Learners by coins: closed, always empty",
         security: OPEN,
         params: siteParams,
-        response: { 200: z.object({ leaders: z.array(z.object({ rank: z.number(), name: z.string(), title: z.string().nullable(), username: z.string().nullable(), coins: z.number(), you: z.boolean() })).readonly() }), ...refusals },
+        response: { 200: z.object({ leaders: z.array(z.object({ rank: z.number(), name: z.string(), title: z.string().nullable(), username: z.string().nullable(), coins: z.number(), you: z.boolean() })).readonly(), closed: z.boolean() }), ...refusals },
       },
     },
     async (request, reply) => {
-      const site = await siteOf(request);
-      return reply.send({ leaders: await prep.coinLeaders(site, await maybeLearner(site, request)) });
+      await siteOf(request);
+      return reply.send({ leaders: [], closed: true });
     },
   );
 

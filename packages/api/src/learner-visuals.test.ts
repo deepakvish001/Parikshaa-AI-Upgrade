@@ -195,7 +195,18 @@ describe("a problem's dry runs, behind its editorial's lock", () => {
     // Solved, but opened from the running contest: shut, as its editorial is.
     expect((await json(`${L}/problems/which-is-fifo?contest=${running}`, asha)).visuals).toEqual([]);
     expect((await doc("which-is-fifo", "walk", asha, `?contest=${running}`)).statusCode).toBe(403);
-    // Outside the contest, the solve opens it.
+    // From its own page too: shut while any contest that includes it runs.
+    expect((await json(`${L}/problems/which-is-fifo`, asha)).visuals).toEqual([]);
+    expect((await doc("which-is-fifo", "walk", asha)).statusCode).toBe(403);
+    // Once the contest is over, the solve opens it.
+    const listed = (await json("/practice-admin/contests", owner)).contests as { id: string; slug: string }[];
+    const ended = await app.inject({
+      method: "PUT",
+      url: `/practice-admin/contests/${listed.find((c) => c.slug === running)!.id}`,
+      headers: bearer(owner),
+      payload: { slug: running, title: "Weekly running", description: "", startsAt: new Date(Date.now() - 60 * 60_000).toISOString(), endsAt: new Date(Date.now() - 60_000).toISOString(), problemIds: [ids.queue!] },
+    });
+    expect(ended.statusCode, ended.payload).toBe(200);
     expect((await doc("which-is-fifo", "walk", asha)).statusCode).toBe(200);
 
     // Contest-only: unpublished, so reached only through its contest.

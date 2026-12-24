@@ -320,8 +320,8 @@ describe("a learner's day", () => {
     const coins = await ok("GET", asha, `${S}/coins`);
     expect(coins.balance).toBe(115);
     expect(coins.history.map((h: { rule: string }) => h.rule)).toEqual(expect.arrayContaining(["lesson", "solve", "module"]));
-    const leaders = await ok("GET", null, `${S}/coins/leaders`);
-    expect(leaders.leaders).toEqual([{ rank: 1, name: "Asha", title: null, username: null, coins: 115, you: false }]);
+    // Coins rank nobody: the board is closed.
+    expect(await ok("GET", null, `${S}/coins/leaders`)).toEqual({ leaders: [], closed: true });
   });
 });
 

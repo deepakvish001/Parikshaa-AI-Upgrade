@@ -592,22 +592,15 @@ export class PrepCommunity {
     }
   }
 
-  /** The rating table, and the learner's own rating, history, title and achievements. */
+  /** The learner's own rating, history, title and achievements. The table of everyone's is closed: it named learners who were never asked. */
   async rating(site: PracticeSite, learner: Learner | null) {
     await this.#rateEnded(site.orgId);
+    const closedBoard = { board: [], closed: true };
+    if (learner === null) return { ...closedBoard, me: null };
     const scope = practiceStaff(site.orgId);
     const [ratings, contests] = await Promise.all([this.#store.ratings(scope), this.#practice.contests(scope)]);
-    const names = await this.#practice.learnerNames(site.orgId, [...new Set(ratings.map((r) => r.learnerId))]);
-    const latest = new Map<string, { rating: number; contests: number }>();
-    for (const r of ratings) latest.set(r.learnerId, { rating: r.after, contests: (latest.get(r.learnerId)?.contests ?? 0) + 1 });
-    const board = [...latest.entries()]
-      .filter(([id]) => names.has(id))
-      .sort((a, b) => b[1].rating - a[1].rating || (names.get(a[0]) ?? "").localeCompare(names.get(b[0]) ?? ""))
-      .slice(0, 100)
-      .map(([id, r], i) => ({ rank: i + 1, name: names.get(id)!, rating: r.rating, title: titleOf(r.rating), contests: r.contests, you: learner !== null && id === learner.id }));
-    if (learner === null) return { board, me: null };
     const me = this.#standing(learner.id, ratings, contests);
-    return { board, me: { ...me, achievements: await this.#achievements(site, learner.id, me.history) } };
+    return { ...closedBoard, me: { ...me, achievements: await this.#achievements(site, learner.id, me.history) } };
   }
 
   /** A learner's rating, title and contest history, from every contest's ratings. */
@@ -627,15 +620,14 @@ export class PrepCommunity {
     return { rating, title: titleOf(rating), contests: mine.length, history };
   }
 
-  /** Each learner's title (by their latest rating) and public username: shown beside their name wherever it appears. */
+  /** What others may see of each learner who made their profile public: the username, and the title by their latest rating. Nobody else is in the answer. */
   async people(orgId: OrgId, learnerIds: readonly string[]): Promise<ReadonlyMap<string, { readonly title: string | null; readonly username: string | null }>> {
     const ids = [...new Set(learnerIds)];
     if (ids.length === 0) return new Map();
-    const [ratings, usernames] = await Promise.all([this.#store.ratings(practiceStaff(orgId)), this.#store.publicUsernames(orgId, ids)]);
-    const wanted = new Set(ids);
-    const latest = new Map<string, number>();
-    for (const r of ratings) if (wanted.has(r.learnerId)) latest.set(r.learnerId, r.after);
-    return new Map(ids.map((id) => [id, { title: latest.has(id) ? titleOf(latest.get(id)!) : null, username: usernames.get(id) ?? null }]));
+    const usernames = await this.#store.publicUsernames(orgId, ids);
+    if (usernames.size === 0) return new Map();
+    const latest = await this.#store.latestRatings(orgId, [...usernames.keys()]);
+    return new Map([...usernames].map(([id, username]) => [id, { title: latest.has(id) ? titleOf(latest.get(id)!) : null, username }]));
   }
 
   // --- profiles and cards -----------------------------------------------------------------
