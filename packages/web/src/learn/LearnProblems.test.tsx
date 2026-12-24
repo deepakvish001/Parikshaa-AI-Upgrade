@@ -67,6 +67,25 @@ afterEach(() => {
 });
 
 describe("the problems bank", () => {
+  it("counts a sheet as its own page does, leaving quizzes out; a sheet of quizzes says how many", async () => {
+    api.routes["GET /practice/demo/tracks"] = () => ({
+      body: {
+        tracks: [
+          { slug: "dsa", title: "DSA for placements", description: "", modules: 3, items: 5, done: 2, progress: { done: 1, total: 2 } },
+          { slug: "cs", title: "CS quizzes", description: "", modules: 1, items: 4, done: 1, progress: { done: 0, total: 0 } },
+        ],
+      },
+    });
+    at("/practice");
+    renderLearn();
+    const sheet = (await screen.findByText("DSA for placements")).closest("a")!;
+    expect(sheet).toHaveTextContent("1 / 2");
+    expect(within(sheet).getByRole("progressbar")).toHaveAccessibleName("DSA for placements: 1 of 2 done");
+    const quizzes = screen.getByText("CS quizzes").closest("a")!;
+    expect(quizzes).toHaveTextContent("Quizzes: 4");
+    expect(within(quizzes).queryByRole("progressbar")).toBeNull();
+  });
+
   it("lists the sheets and the problems with the learner's standing in words, 50 to a page", async () => {
     at("/practice");
     const { container } = renderLearn();

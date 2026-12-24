@@ -19,6 +19,8 @@ export interface LearnState {
   readonly go: (id: string, replace?: boolean) => void;
   /** Open Sahayak's pane, about `about` when given, else about the screen's own subject (`setHere`). */
   readonly openSahayak: (about?: SahayakAbout) => void;
+  /** Close Sahayak all over the shell (a set's paper is open), and give it back. Left out, nothing closes it. */
+  readonly holdSahayak?: (hold: boolean) => void;
   /** What the screen on show is about, for Sahayak (a lesson); null when it is about nothing Sahayak can answer on. */
   readonly setHere: (about: SahayakAbout | null) => void;
   /** Say something above the page until the learner moves on or dismisses it; null clears it. */

@@ -106,6 +106,9 @@ describe("Today, signed in", () => {
     const now = await day();
     expect(within(now).getByText("Quiz")).toBeInTheDocument();
     expect(within(now).queryByText(/^Problem/)).toBeNull();
+    // One answer, no tests: the wrong try says only that.
+    expect(await within(now).findByText("Wrong answer")).toBeInTheDocument();
+    expect(within(now).queryByText(/tests/)).toBeNull();
   });
 
   it("puts the first open task in front, with its wrong answer from the judge and the way to resume or ask why", async () => {

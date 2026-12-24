@@ -249,7 +249,9 @@ function Now({ task, at, tasks }: { readonly task: PlanTask; readonly at: number
             {failed === null ? null : (
               <span className="ln-badge ln-tone-red">
                 <CircleX aria-hidden="true" />
-                {t(STATUS_WORD[failed.status] ?? A.stOther)} · {fill(t(A.tests), { passed: failed.passed, total: failed.total })}
+                {t(STATUS_WORD[failed.status] ?? A.stOther)}
+                {/* A quiz has one answer and no tests. */}
+                {task.quiz === true ? null : ` · ${fill(t(A.tests), { passed: failed.passed, total: failed.total })}`}
               </span>
             )}
             <span>{meta(task, t, noLevel)}</span>

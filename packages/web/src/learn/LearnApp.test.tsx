@@ -375,6 +375,37 @@ describe("Learn v2's shell", () => {
     expect(document.documentElement).toHaveAttribute("data-theme", "light");
   });
 
+  it("brings the item on show into the side bar's list by moving that list alone, and marks the edges that hide more", async () => {
+    const box = (top: number, bottom: number) => ({ top, bottom, left: 0, right: 200, width: 200, height: bottom - top, x: 0, y: top, toJSON: () => ({}) });
+    // A list 400 px high over 1,000 px of items; the one on show is at 600.
+    const rects = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const nav = this.closest(".ln-side-nav");
+      return this === nav || nav === null ? box(100, 500) : box(700 - nav.scrollTop, 734 - nav.scrollTop);
+    });
+    const sizes = [vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(1000), vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(400)];
+    const into = vi.fn();
+    Element.prototype.scrollIntoView = into;
+    at("/practice/demo/lists");
+    renderLearn();
+    const list = document.querySelector<HTMLElement>(".ln-side-nav")!;
+    expect(list.scrollTop).toBe(274);
+    fireEvent.scroll(list);
+    expect(list).toHaveAttribute("data-more", "start end");
+    list.scrollTop = 600;
+    fireEvent.scroll(list);
+    expect(list).toHaveAttribute("data-more", "start");
+    list.scrollTop = 0;
+    fireEvent.scroll(list);
+    expect(list).toHaveAttribute("data-more", "end");
+    // The page neither moved nor lost the focus to the bar.
+    expect(into).not.toHaveBeenCalled();
+    expect(list.contains(document.activeElement)).toBe(false);
+    sizes[0]!.mockReturnValue(400);
+    fireEvent.scroll(list);
+    expect(list).not.toHaveAttribute("data-more");
+    for (const spy of [rects, ...sizes]) spy.mockRestore();
+  });
+
   it("opens Sahayak beside the page, by its buttons and by Ctrl+J", async () => {
     renderLearn();
     const top = screen.getByRole("banner");

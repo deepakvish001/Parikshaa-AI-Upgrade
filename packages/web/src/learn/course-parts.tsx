@@ -5,11 +5,11 @@ import type { CatalogStats, CourseCard, CoverMotif, CoverTone, SheetCard } from 
 import type { Difficulty, TrackItem } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { useCatalogIndex, useCourseRead } from "./catalog.ts";
-import { courseFromCard, followedCard, itemPath, rememberedCourse, type CourseDef, type CourseNext, type CoursesTrackView } from "./courses.ts";
+import { courseFromCard, followedCard, isQuiz, itemPath, rememberedCourse, type CourseDef, type CourseNext, type CoursesTrackView } from "./courses.ts";
 import { Failed, isNotFound, Loading, Offline, useSite, useTrack, waitingForNetwork } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { useDifficultyHidden } from "./hidden-tags.ts";
-import { ArrowRight, BookOpen, CodeXml, icon } from "./icons.tsx";
+import { ArrowRight, BookOpen, CircleHelp, CodeXml, icon } from "./icons.tsx";
 import { LAUNCH_TRACK } from "./launch.ts";
 import type { Tri } from "./screens.ts";
 import { langOf } from "./text-lang.ts";
@@ -36,6 +36,8 @@ export const C = {
   done: ["Done"],
   lesson: ["Lesson"],
   problem: ["Problem"],
+  quizOne: ["Quiz"],
+  quizMany: ["Quizzes"],
   practice: ["Practice"],
   problems: ["Problems"],
   minutes: ["{n} min"],
@@ -46,6 +48,7 @@ export const C = {
   next: ["Up next"],
   readLesson: ["Read the lesson"],
   solveProblem: ["Solve the problem"],
+  answerQuiz: ["Answer the quiz"],
   allDone: ["Every chapter here is done. The next stage comes soon."],
   signedOut: ["You are not signed in, so the course shows without your progress."],
   signIn: ["Sign in to keep your progress"],
@@ -219,6 +222,9 @@ export function whereOf(next: CourseNext): string {
   return next.stage === null ? next.module.title : `${next.stage.stage.id} · ${next.module.title}`;
 }
 
+/** What an item is, in a word: an MCQ is a quiz, never a problem. */
+export const kindWord = (item: TrackItem): Tri => (item.kind === "lesson" ? C.lesson : isQuiz(item) ? C.quizOne : C.problem);
+
 /** The next lesson or problem, as a card with the way to open it (in course `at`, whose track is `track`). */
 export function NextCard({ next, at, track = LAUNCH_TRACK }: { readonly next: CourseNext; readonly at: string; readonly track?: string }) {
   const { t } = useLearn();
@@ -228,7 +234,7 @@ export function NextCard({ next, at, track = LAUNCH_TRACK }: { readonly next: Co
   return (
     <section className="ln-card lc-next" aria-labelledby={`${id}-next`}>
       <span className={`lc-next-ic ${item.kind === "lesson" ? "lc-k-lesson" : "lc-k-problem"}`} aria-hidden="true">
-        {item.kind === "lesson" ? <BookOpen /> : <CodeXml />}
+        {item.kind === "lesson" ? <BookOpen /> : isQuiz(item) ? <CircleHelp /> : <CodeXml />}
       </span>
       <div className="ln-grow lc-next-text">
         <p className="ln-eyebrow" id={`${id}-next`}>
@@ -236,12 +242,12 @@ export function NextCard({ next, at, track = LAUNCH_TRACK }: { readonly next: Co
         </p>
         <b className="lc-next-title">{item.title}</b>
         <span className="ln-faint">
-          {whereOf(next)} · {t(item.kind === "lesson" ? C.lesson : C.problem)}
+          {whereOf(next)} · {t(kindWord(item))}
           {item.difficulty === null || noLevel ? "" : ` · ${t(LEVEL_WORD[item.difficulty])}`} · {fill(t(C.minutes), { n: item.estMinutes })}
         </span>
       </div>
       <ScreenLink to={itemPath(item, at, track)} className="ln-btn ln-btn-pri">
-        {t(item.kind === "lesson" ? C.readLesson : C.solveProblem)}
+        {t(item.kind === "lesson" ? C.readLesson : isQuiz(item) ? C.answerQuiz : C.solveProblem)}
         <ArrowRight aria-hidden="true" />
       </ScreenLink>
     </section>
@@ -254,7 +260,7 @@ export function ItemRow({ item, at, track = LAUNCH_TRACK }: { readonly item: Tra
   return (
     <>
       <Standing item={item} />{" "}
-      <span className={`lc-kind ${item.kind === "lesson" ? "lc-k-lesson" : "lc-k-problem"}`}>{t(item.kind === "lesson" ? C.lesson : C.problem)}</span>{" "}
+      <span className={`lc-kind ${item.kind === "lesson" ? "lc-k-lesson" : "lc-k-problem"}`}>{t(kindWord(item))}</span>{" "}
       <ScreenLink to={itemPath(item, at, track)} className="lc-link ln-grow">
         {item.title}
       </ScreenLink>

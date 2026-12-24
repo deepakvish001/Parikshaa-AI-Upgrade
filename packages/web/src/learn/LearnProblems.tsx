@@ -2,7 +2,7 @@ import { memo, startTransition, useCallback, useEffect, useId, useMemo, useRef, 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Donut, Empty, Meter, Seg, Skel, useMedia } from "@parikshaa/brand/kit";
 import { DEFAULT_PATTERNS, patternsOfTags, tagSlug, type LevelNames, type PatternSetting } from "@parikshaa/core/browser";
-import type { CompanyCard, Difficulty, ProblemList, ProblemSummary, Standing } from "../practice/client.ts";
+import { progressOf, type CompanyCard, type Difficulty, type ProblemList, type ProblemSummary, type Standing, type TrackSummary } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, useCompanies, useLearnData, useLists, useOnline, useProblems, useProgress, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Bookmark, Building2, icon, ListChecks, Search, Target } from "./icons.tsx";
@@ -48,6 +48,7 @@ export const PB = {
   potd: ["Problem of the day"],
   sheets: ["Sheets"],
   sheetProgress: ["{title}: {done} of {items} done"],
+  sheetQuizzes: ["Quizzes: {n}"],
   problems: ["Problems"],
   search: ["Search problems"],
   level: ["Level"],
@@ -479,10 +480,7 @@ function Bank({
                     <ListChecks />
                   </span>
                   <b lang={langOf(x.textLanguage)}>{x.title}</b>
-                  <span className="lp-num ln-faint">
-                    {x.done} / {x.items}
-                  </span>
-                  <Meter label={fill(t(PB.sheetProgress), { title: x.title, done: x.done, items: x.items })} value={x.done} max={Math.max(1, x.items)} size="thin" />
+                  <SheetDone sheet={x} />
                 </ScreenLink>
               </li>
             ))}
@@ -637,6 +635,21 @@ function Bank({
  * The learner's DSA (code) problems by level: a ring with each level's share in words (the progress API, by subject).
  * MCQs and SQL never count (owner, 17 Dec). A site with no DSA problem has no ring at all: that is meant, not a gap.
  */
+/** A sheet's done of total, as its own page counts it; one of quizzes alone says how many. */
+function SheetDone({ sheet }: { readonly sheet: Pick<TrackSummary, "title" | "items" | "done" | "progress"> }) {
+  const { t } = useLearn();
+  const { done, total } = progressOf(sheet);
+  if (total === 0) return sheet.items === 0 ? null : <span className="lp-num ln-faint">{fill(t(PB.sheetQuizzes), { n: sheet.items })}</span>;
+  return (
+    <>
+      <span className="lp-num ln-faint">
+        {done} / {total}
+      </span>
+      <Meter label={fill(t(PB.sheetProgress), { title: sheet.title, done, items: total })} value={done} max={total} size="thin" />
+    </>
+  );
+}
+
 function ProgressCard({ levels }: { readonly levels: LevelNames }) {
   const progress = useProgress();
   const id = useId();
