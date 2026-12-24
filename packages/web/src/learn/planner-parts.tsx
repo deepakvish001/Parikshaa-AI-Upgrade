@@ -53,6 +53,9 @@ export const saidBy = (error: unknown): string =>
 export const KIND_WORD = { learn: "Lesson", practice: "Problem", revise: "Revision", custom: "Your task" } as const;
 export const kindOf = (task: Pick<PlannerTask, "kind" | "quiz">): string => (task.quiz ? "Quiz" : KIND_WORD[task.kind]);
 
+/** The steps shown while a plan is made: in the wizard, and in the landing's sample of it. */
+export const MAKING = ["Reading your answers", "Adding up the hours", "Putting the topics in order", "Filling your weeks", "Saving the plan"] as const;
+
 /** Where a task opens; null when it is only ticked. */
 export function useTaskAddress(): (task: PlannerTask) => string | null {
   const config = useSettings();

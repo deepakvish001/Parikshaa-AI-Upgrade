@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, BedDouble, BookOpen, CalendarRange, Check, ChevronLeft, ChevronRight, Clock, Feather, Gauge, GraduationCap, NotebookPen, RotateCcw, Settings2 } from "lucide-react";
+import { ArrowLeft, BedDouble, BookOpen, CalendarRange, Check, ChevronLeft, ChevronRight, CircleHelp, Clock, Feather, Gauge, GraduationCap, NotebookPen, RotateCcw, Settings2 } from "lucide-react";
 import { Empty, Seg } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import { ApiError } from "../api.ts";
@@ -9,6 +9,7 @@ import { daysBetween, istDay, longDay, taskScreen } from "./Aaj.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, SignedOut, useCompanies, useHome, useLearnData, useLearnQuery, useMe, useOnline, usePlan, useSettings, useTargets, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Building2, CodeXml, Snowflake, Target } from "./icons.tsx";
+import { screenOn } from "./screen-on.ts";
 import { screenById, type Tri } from "./screens.ts";
 import { fill } from "./text.ts";
 import type { TextLang } from "./text-lang.ts";
@@ -116,6 +117,7 @@ export const P = {
   fewer: ["Only the first {n} of {of}"],
   fewerOn: ["The plan holds the first {n} items."],
   sprints: ["sprints"],
+  quiz: ["Quiz"],
   tasks: ["tasks"],
   hours: ["hours in all"],
   perDay: ["min a day"],
@@ -368,7 +370,8 @@ const READING: readonly TextLang[] = ["en", "hi-Latn"];
 export function Onboarding() {
   const { t } = useLearn();
   const { signedIn } = useLearnData();
-  const { planWizard } = useSettings().features;
+  const settings = useSettings();
+  const planWizard = settings.features.planWizard && screenOn(settings, "plan");
   const { go } = useLearn();
   // With the planner on (TP3), a plan is made in its wizard: these questions would put a one-track plan in the place of a running one.
   useEffect(() => {
@@ -977,14 +980,17 @@ function PlanPage({ plan, offline }: { readonly plan: Plan; readonly offline: bo
                         {task.done ? <Check aria-hidden="true" /> : null}
                       </button>
                       <span className="lp-kind" aria-hidden="true">
-                        {KIND_ICON[task.kind]}
+                        {task.quiz === true ? <CircleHelp aria-hidden="true" /> : KIND_ICON[task.kind]}
                       </span>
                       {task.link === null ? <span className="ln-grow">{task.title}</span> : (
                         <ScreenLink to={taskScreen(task)} className="ln-grow lp-task-link">
                           {task.title}
                         </ScreenLink>
                       )}
-                      <span className="ln-faint">{task.estMinutes}m</span>
+                      <span className="ln-faint">
+                        {task.quiz === true ? `${t(P.quiz)}, ` : null}
+                        {task.estMinutes}m
+                      </span>
                     </li>
                   ))}
                 </ul>

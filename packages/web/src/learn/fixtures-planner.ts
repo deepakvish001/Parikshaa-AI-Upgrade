@@ -4,7 +4,13 @@ import type { Handler } from "./fake-api.tsx";
 /** Lane C's answers in the tests' fake API (docs/learn/launch/tp-all/SEAM.md): `"GET /practice/demo/…"`. fake-api.tsx spreads them in. No plan, unless a test says so. */
 
 export const SETUP: PlannerSetup = {
-  landing: { headline: "A roadmap built around your goal", line: "Answer a few questions and get a plan for every day.", cta: "Create my plan" },
+  landing: {
+    headline: "A study plan that fits your week",
+    line: "Say what you want and when you are free.",
+    cta: "Make my plan",
+    demo: true,
+    steps: ["Your answers", "The plan is made", "Week by week", "A day's work", "The clock", "Where you stand", "A day that slips"].map((title) => ({ title, line: `${title}, in a line.` })),
+  },
   questions: [
     { id: "aim", text: "What are you preparing for?", options: [{ id: "first-job", label: "My first job" }, { id: "switch", label: "A job change" }] },
     { id: "experience", text: "How much work experience do you have?", options: [{ id: "student", label: "Still studying" }, { id: "0-2", label: "0 to 2 years" }] },
@@ -18,7 +24,7 @@ export const SETUP: PlannerSetup = {
       blurb: "Lessons and problems.",
       recommended: true,
       levels: [
-        { id: "zero", label: "Start from zero", hint: "With every lesson", minutes: 6000, tasks: 200 },
+        { id: "zero", label: "New to coding", hint: "With every lesson", minutes: 6000, tasks: 200 },
         { id: "basics", label: "I know a language", hint: "From arrays on", minutes: 3000, tasks: 100 },
       ],
     },
@@ -76,7 +82,7 @@ export const plannerTask = (id: string, title: string, extra: Partial<PlannerTas
 });
 
 const TASKS = [
-  plannerTask("prefix-sums", "Prefix sums: the idea", { kind: "learn", done: true, spentSeconds: 1320, estMinutes: 35, difficulty: null, link: { kind: "lesson", slug: "prefix-sums" } }),
+  plannerTask("prefix-sums", "Prefix sums: the idea", { kind: "learn", done: true, spentSeconds: 1620, estMinutes: 35, difficulty: null, link: { kind: "lesson", slug: "prefix-sums" } }),
   plannerTask("range-sum", "Range sum"),
   plannerTask("container", "Widest container", { topic: "Two pointers", estMinutes: 60, difficulty: "hard" }),
 ];
@@ -91,7 +97,7 @@ export const DASHBOARD: PlannerDashboard = {
   weekendMinutes: 180,
   offDays: [],
   finished: false,
-  overall: { percent: 46, sprintsDone: 1, sprints: 3, done: 68, total: 148, spentMinutes: 2495, plannedMinutes: 5400 },
+  overall: { percent: 31, sprintsDone: 1, sprints: 3, done: 21, total: 66, spentMinutes: 830, plannedMinutes: 2280 },
   sprint: 2,
   sprints: [
     { n: 1, from: "2026-10-20", to: "2026-10-26", topics: ["Arrays", "Hashing"], minutes: 780, done: 20, total: 20, state: "done", wrapped: true },
@@ -103,7 +109,7 @@ export const DASHBOARD: PlannerDashboard = {
     { day: "2026-10-28", no: 2, state: "next", minutes: 120, done: 0, total: 3 },
     { day: "2026-10-29", no: 3, state: "off", minutes: 0, done: 0, total: 0 },
   ],
-  today: { day: "2026-10-27", tasks: TASKS, spentMinutes: 22, scheduledMinutes: 135 },
+  today: { day: "2026-10-27", tasks: TASKS, spentMinutes: 27, scheduledMinutes: 135 },
   missed: [],
   missedTotal: 0,
   onBreak: null,

@@ -37,7 +37,7 @@ for (const [name, viewport] of [
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(`/practice/${SITE}/plan?learn_v2=1`);
     await expect(page.getByRole("heading", { level: 1, name: DEFAULT_PLANNER_CONFIG.landing.headline })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Create my plan" })).toHaveAttribute("href", `/practice/${SITE}/signin?next=plan%2Fnew`);
+    await expect(page.getByRole("link", { name: "Make my plan" })).toHaveAttribute("href", `/practice/${SITE}/signin?next=plan%2Fnew`);
     await sound(page, "landing, signed out");
 
     const { token } = await ok(request, "post", `/practice/${SITE}/signup`, { name: "Meera Iyer", email: `meera-${viewport.width}@${SITE}.test`, password: PASSWORD });
@@ -53,10 +53,10 @@ for (const [name, viewport] of [
     await sound(page, "goal");
     // Left and opened again, the wizard goes on where it was.
     await page.getByRole("button", { name: "Continue" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Build your preparation" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Choose your subjects" })).toBeVisible();
     await page.goto(`/practice/${SITE}/plan`);
     await page.getByRole("link", { name: "Continue your plan" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Build your preparation" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Choose your subjects" })).toBeVisible();
     await expect(page.getByRole("checkbox", { name: /Placement DSA/ })).toBeChecked();
     await sound(page, "subjects");
     await page.getByRole("button", { name: "Continue" }).click();
@@ -70,19 +70,19 @@ for (const [name, viewport] of [
     await page.getByRole("checkbox", { name: /Trees/ }).check();
     await sound(page, "known");
     await page.getByRole("button", { name: "Continue" }).click();
-    await expect(page.getByText("3h 10m of study planned.")).toBeVisible();
+    await expect(page.getByText("3h 10m of study in all.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Put back: Trees" })).toBeVisible();
     await sound(page, "review");
-    await page.getByRole("button", { name: "Create my plan" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Your roadmap is ready" })).toBeVisible();
+    await page.getByRole("button", { name: "Make this plan" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Your plan is made" })).toBeVisible();
     await sound(page, "ready");
-    await page.getByRole("button", { name: "Go to dashboard" }).click();
+    await page.getByRole("button", { name: "Open my plan" }).click();
 
     // One lesson of 45 minutes a day: four days, and the sprint's revision.
     await expect(page.getByRole("heading", { level: 1, name: "Campus placement" })).toBeVisible();
     await expect(page.getByRole("progressbar", { name: "Plan done" })).toHaveAttribute("aria-valuenow", "0");
     await sound(page, "dashboard");
-    await page.getByRole("link", { name: /^Continue where you left off/ }).click();
+    await page.getByRole("link", { name: /^Go on with your plan/ }).click();
     await expect(page).toHaveURL(new RegExp(`/lessons/sorting-the-idea$`));
     const bar = page.getByRole("region", { name: "Your plan's task" });
     await expect(bar.getByRole("timer")).toHaveText(/0:0[2-9]/, { timeout: 15_000 });
@@ -97,7 +97,7 @@ for (const [name, viewport] of [
     await page.getByRole("checkbox", { name: "Done: Sorting: the idea" }).click();
     await expect(page.getByRole("progressbar", { name: "Plan done" })).not.toHaveAttribute("aria-valuenow", "0");
     await page.goto(`/practice/${SITE}/plan/sprints/1`);
-    await expect(page.getByRole("button", { name: "Complete sprint" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Close sprint" })).toBeDisabled();
     await sound(page, "the whole plan");
 
     await page.goto(`/practice/${SITE}/plan`);
@@ -121,7 +121,13 @@ for (const [name, viewport] of [
 
     await page.goto(`/practice/${SITE}/aaj`);
     if (viewport.width > 1180) {
-      await expect(page.getByRole("region", { name: "Daily planner" }).getByRole("tab", { name: /^Ongoing/ })).toBeVisible();
+      const card = page.getByRole("region", { name: "Daily planner" });
+      await expect(card.getByRole("tab", { name: /^Ongoing/ })).toBeVisible();
+      // The chosen tab looks chosen: underlined, on no button's background.
+      const looks = await card.getByRole("tab").evaluateAll((tabs) => tabs.map((t) => [t.getAttribute("aria-selected"), getComputedStyle(t).backgroundColor, getComputedStyle(t).borderBottomColor]));
+      expect(looks.map(([, back]) => back)).toEqual(Array(3).fill("rgba(0, 0, 0, 0)"));
+      expect(new Set(looks.filter(([on]) => on === "false").map(([, , line]) => line)).size).toBe(1);
+      expect(looks.find(([on]) => on === "true")![2]).not.toBe(looks.find(([on]) => on === "false")![2]);
       await sound(page, "home");
     }
   });

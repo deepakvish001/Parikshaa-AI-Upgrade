@@ -72,7 +72,7 @@ const NoPlan = () => (
     body="Answer a few questions and get a plan for every day."
     action={
       <ScreenLink to="plan/new" className="ln-btn ln-btn-pri">
-        Create my plan
+        Make a plan
       </ScreenLink>
     }
   />
@@ -102,11 +102,11 @@ function Dashboard({ plan }: { readonly plan: PlannerDashboard }) {
         <div className="lc-head-main">
           <h1 className="ln-page-h1">{plan.name}</h1>
           <p className="lc-sub">
-            Started on {fullDay(plan.startedOn)} · {plan.finished ? "All sprints done" : `Currently on Sprint ${plan.sprint}`}
+            Began {fullDay(plan.startedOn)} · {plan.finished ? "All sprints done" : `Sprint ${plan.sprint} now`}
           </p>
         </div>
         <ScreenLink to="plan/sprints" className="ln-btn">
-          View your plan
+          See every sprint
         </ScreenLink>
         <Menu
           label="Plan options"
@@ -146,13 +146,13 @@ function Dashboard({ plan }: { readonly plan: PlannerDashboard }) {
             <p className="ln-faint">Move them into the days ahead, or take a few days off and come back to them.</p>
             <dl className="lc-facts">
               <div>
-                <dt>Sprints completed</dt>
+                <dt>Sprints done</dt>
                 <dd>
                   {plan.overall.sprintsDone} of {plan.overall.sprints}
                 </dd>
               </div>
               <div>
-                <dt>Est. completion</dt>
+                <dt>Expected finish</dt>
                 <dd>{fullDay(plan.finishOn)}</dd>
               </div>
             </dl>
@@ -353,7 +353,7 @@ function Foot({ plan }: { readonly plan: PlannerDashboard }) {
   return (
     <section className="ln-card lc-foot" aria-label="Where to go on">
       <div className="lc-foot-date">
-        <span className="ln-faint">{plan.finished ? "Finished with" : "Est. completion"}</span>
+        <span className="ln-faint">{plan.finished ? "Finished with" : "Expected finish"}</span>
         <b>{plan.finished ? plural(plan.overall.sprints, "sprint") : fullDay(plan.finishOn)}</b>
         {plan.finished || plan.onBreak !== null ? null : plan.finishOn > plan.deadline ? (
           <span className="ln-badge ln-tone-red">After your target, {shortDay(plan.deadline)}</span>
@@ -366,8 +366,8 @@ function Foot({ plan }: { readonly plan: PlannerDashboard }) {
           Make your next plan
         </ScreenLink>
       ) : to === null || plan.next === null ? null : (
-        <ScreenLink to={to} className="ln-btn ln-btn-pri" label={`Continue where you left off: ${plan.next.title}`}>
-          Continue where you left off
+        <ScreenLink to={to} className="ln-btn ln-btn-pri" label={`Go on with your plan: ${plan.next.title}`}>
+          Go on with your plan
           <ArrowRight aria-hidden="true" />
         </ScreenLink>
       )}
@@ -413,6 +413,7 @@ function AdjustDialog({ plan, onClose }: { readonly plan: PlannerDashboard; read
       <div className="lc-dialog">
         <h2 className="lc-dialog-h">Adjust plan</h2>
         <p className="ln-faint">{plan.missedTotal === 0 ? "Your open tasks are laid out again from today." : `${plural(plan.missedTotal, "missed task")} first, then the rest, laid out again from today.`}</p>
+        {plan.sprints.find((s) => s.n === plan.sprint)?.state === "done" ? <p className="ln-faint">You are ahead. Later work comes forward into the free days of Sprint {plan.sprint}, which opens again.</p> : null}
         <MinutesPick label="Time on a study day" value={form.dailyMinutes} onChange={(dailyMinutes) => change({ dailyMinutes })} />
         <MinutesPick label="Time on Saturday and Sunday" value={form.weekendMinutes} same onChange={(weekendMinutes) => change({ weekendMinutes })} onSame={() => change({ weekendMinutes: null })} />
         <DaysOff value={form.offDays} onChange={(offDays) => change({ offDays })} />
@@ -641,12 +642,12 @@ function Wrap({ detail }: { readonly detail: SprintDetail }) {
     <div className="lc-wrap">
       <Timer aria-hidden="true" />
       <div className="lc-note-main">
-        <h3 className="ln-h3">Wrap up your sprint</h3>
-        <p className="ln-faint">{left === 0 ? "Everything is done. Close the sprint to see how it went." : `${plural(left, "task")} to go. Your wrap-up is ready when they are done.`}</p>
+        <h3 className="ln-h3">Close this sprint</h3>
+        <p className="ln-faint">{left === 0 ? "Everything is done. Close it to see how it went." : `${plural(left, "task")} to go. You can close the sprint when they are done.`}</p>
         {complete.isError ? <p role="alert">{saidBy(complete.error)}</p> : null}
       </div>
       <button type="button" className="ln-btn ln-btn-pri" disabled={left > 0 || complete.isPending} onClick={() => complete.mutate()}>
-        Complete sprint
+        Close sprint
       </button>
     </div>
   );

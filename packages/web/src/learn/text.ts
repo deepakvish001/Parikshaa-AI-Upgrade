@@ -145,6 +145,7 @@ export const A = {
   stOther: ["Not accepted"],
   kLearn: ["Lesson"],
   kPractice: ["Problem"],
+  kQuiz: ["Quiz"],
   kRevise: ["Revision"],
   kCustom: ["Your own task"],
   easy: ["Easy"],

@@ -53,6 +53,8 @@ describe("Plan templates", () => {
     expect(save).toBeDisabled();
     await user.clear(screen.getByLabelText("Headline"));
     await put(user, screen.getByLabelText("Headline"), "Your own roadmap");
+    await user.clear(screen.getByLabelText("Screen 2"));
+    await put(user, screen.getByLabelText("Screen 2"), "Your dates");
     await user.click(screen.getByRole("button", { name: "Move question 2 up" }));
     await put(user, screen.getByLabelText("New question"), "How do you learn best?");
     await user.click(screen.getByRole("button", { name: "Add: New question" }));
@@ -68,9 +70,21 @@ describe("Plan templates", () => {
     expect(client.saves[0]!.version).toBe(0);
     const { landing, questions } = client.saves[0]!.config;
     expect(landing.headline).toBe("Your own roadmap");
+    expect(landing.steps.map((s) => s.title).slice(0, 3)).toEqual(["Your answers", "Your dates", "Week by week"]);
     expect(questions.map((q) => q.id)).toEqual(["experience", "aim", "companies", "region", "how-do-you-learn-best"]);
     expect(questions.at(-1)!.options).toEqual([{ id: "by-reading", label: "By reading" }, { id: "by-doing", label: "By doing" }]);
     expect(await screen.findByText(/Saved by Ravi Kumar/)).toBeVisible();
+  });
+
+  it("takes the demo off the planner's page, its words kept", async () => {
+    const client = stub();
+    const user = userEvent.setup();
+    show(client);
+    await user.click(await screen.findByLabelText("Show the demo"));
+    expect(screen.queryByLabelText("Screen 1")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Save plan templates" }));
+    await waitFor(() => expect(client.saves).toHaveLength(1));
+    expect(client.saves[0]!.config.landing).toMatchObject({ demo: false, steps: DEFAULT_PLANNER_CONFIG.landing.steps });
   });
 
   it("shows what a subject comes to, sets a level's part, a goal's subjects and the break's rules", async () => {
@@ -80,7 +94,7 @@ describe("Plan templates", () => {
     const subjects = await screen.findByRole("region", { name: "Subjects and levels" });
     expect(await within(subjects).findByText("No content yet")).toBeVisible();
     openAll(container);
-    const zero = within(subjects).getByRole("group", { name: "Start from zero: 200 tasks, 100 hours" });
+    const zero = within(subjects).getByRole("group", { name: "New to coding: 200 tasks, 100 hours" });
     await user.clear(within(zero).getByLabelText("To section"));
     await user.type(within(zero).getByLabelText("Problems a topic, at most"), "4");
     await user.click(within(zero).getByLabelText("Hard problems"));

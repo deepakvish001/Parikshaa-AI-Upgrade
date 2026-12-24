@@ -7,7 +7,8 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, SignedOut, useDebounced, useLearnData, useOnline } from "./data.tsx";
 import { ArrowRight, Sparkles } from "./icons.tsx";
 import { DaysOff, MinutesPick } from "./planner-fields.tsx";
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Close, daysFrom, duration, fullDay, plural, plusDays, saidBy, today, Undo, useRefresh } from "./planner-parts.tsx";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Close, daysFrom, duration, fullDay, MAKING, plural, plusDays, saidBy, today, Undo, useRefresh } from "./planner-parts.tsx";
+import { useTextLang } from "./text-lang.ts";
 import "./planner-pages.css";
 
 /**
@@ -20,10 +21,10 @@ import "./planner-pages.css";
 const STEPS: readonly { readonly id: PlanStep; readonly title: string; readonly line: string }[] = [
   { id: "about", title: "About you", line: "Tell us who you are, so the plan is made around you." },
   { id: "goal", title: "Your goal", line: "What you are working towards, and by when." },
-  { id: "subjects", title: "Build your preparation", line: "Pick your subjects and where you stand in each." },
+  { id: "subjects", title: "Choose your subjects", line: "What to study, and how much of each you know." },
   { id: "hours", title: "Your week", line: "How long you can study, and the days you keep free." },
   { id: "known", title: "What you know already", line: "Leave out what you do not need. What you finished here is out already." },
-  { id: "review", title: "Review your roadmap", line: "Every topic of your plan with its time. Take out or put back anything." },
+  { id: "review", title: "Check the plan", line: "Each topic with its time. Take out or put back anything." },
   { id: "ready", title: "Your plan", line: "" },
 ];
 
@@ -93,6 +94,13 @@ function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup;
   const [id, setId] = useState(from === null || from.id === "" ? null : from.id);
   const [best, setBest] = useState(firstBest);
   const [plan, setPlan] = useState<PlannerDashboard | null>(null);
+  // The plan was made on this page: its draft is gone, from the copy here too.
+  const [done, setDone] = useState(false);
+  const onMade = () => {
+    setDone(true);
+    queryClient.setQueryData<DraftState>(learnKey(site, "planner", "draft", token), { allowed: true, best: null, draft: null });
+    void queryClient.invalidateQueries({ queryKey: learnKey(site, "planner", "plan") });
+  };
   const keep = (part: { readonly id?: string | null; readonly draft?: PlanDraft; readonly best?: string | null }) =>
     queryClient.setQueryData<DraftState>(learnKey(site, "planner", "draft", token), (was) => ({
       allowed: true,
@@ -108,7 +116,7 @@ function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup;
   const at = missing === -1 ? wanted : Math.min(wanted, missing);
   const here = STEPS[at]!;
   // The plan was made and the page opened again: there is no draft to make one of.
-  const made = from === null && step === "ready";
+  const made = from === null && step === "ready" && !done;
   useEffect(() => {
     if (made) go("plan", true);
     else if (step !== here.id) go(`plan/new/${here.id}`, true);
@@ -133,12 +141,28 @@ function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup;
     mutate({ to: toStep, of: settled });
   }, [settled, mutate, toStep]);
 
+  // Left before that moment (Close, a link, the browser's Back): saved on the way out.
+  const leaving = useRef({ draft, step: toStep });
+  useEffect(() => {
+    leaving.current = { draft, step: toStep };
+  });
+  useEffect(
+    () => () => {
+      const { draft: last, step: on } = leaving.current;
+      if (last !== first.current) mutate({ to: on, of: last });
+    },
+    [mutate],
+  );
+
   const discard = useMutation({
-    mutationFn: () => new PlannerApi(client).dropDraft(),
+    mutationFn: () => {
+      first.current = draft;
+      return new PlannerApi(client).dropDraft();
+    },
     onSuccess: async () => {
       go("plan");
       await refresh();
-      notify({ tone: "ok", text: "Draft discarded." });
+      notify({ tone: "ok", text: "Draft deleted." });
     },
     onError: (error) => notify({ tone: "error", text: saidBy(error) }),
   });
@@ -149,10 +173,7 @@ function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup;
     setDraft(next);
     keep({ draft: next });
   };
-  const back = () => {
-    if (draft !== first.current) mutate({ to: here.id, of: draft });
-    go(`plan/new/${STEPS[at - 1]!.id}`);
-  };
+  const back = () => go(`plan/new/${STEPS[at - 1]!.id}`);
   const ready = stepDone(here.id, draft, setup, now);
   const next = async () => {
     const to = STEPS[at + 1]!.id;
@@ -162,12 +183,13 @@ function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup;
     } catch {
       return;
     }
-    go(`plan/new/${to}`);
+    // In the review's place: Back from the plan just made must not offer to make it again.
+    go(`plan/new/${to}`, to === "ready");
   };
 
   // On its way to the address it belongs at.
   if (made || step !== here.id) return <Loading shape="cards" />;
-  if (here.id === "ready") return <Making id={id} plan={plan} onPlan={setPlan} />;
+  if (here.id === "ready") return <Making id={id} plan={plan} onMade={onMade} onPlan={setPlan} />;
   const steps = STEPS.length - 1;
   return (
     <div className="lc-wiz">
@@ -179,7 +201,7 @@ function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup;
           <p className="lc-sub">{here.line}</p>
         </div>
         <button type="button" className="ln-btn" disabled={discard.isPending} onClick={() => discard.mutate()}>
-          Discard my plan
+          Delete this draft
         </button>
         <ScreenLink to="plan" className="ln-btn">
           Close
@@ -222,7 +244,7 @@ function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup;
             </button>
           )}
           <button type="button" className="ln-btn ln-btn-pri" disabled={!ready || save.isPending} onClick={() => void next()}>
-            {here.id === "review" ? "Create my plan" : "Continue"}
+            {here.id === "review" ? "Make this plan" : "Continue"}
             <ChevronRight aria-hidden="true" />
           </button>
         </div>
@@ -366,18 +388,18 @@ function Subjects({ setup, draft, change }: { readonly setup: PlannerSetup; read
       {main.length === 0 ? null : (
         <section className="lc-subjects" aria-labelledby="lc-main-h">
           <h2 className="ln-h3" id="lc-main-h">
-            Recommended subjects
+            Suggested for you
           </h2>
           {main.map((s) => (
             <SubjectCard key={s.id} subject={s} level={picked.get(s.id)} onLevel={(l) => set(s.id, l)} />
           ))}
-          <p className="lc-hint">We ticked these for you. Change them as you like.</p>
+          <p className="lc-hint">Untick what you do not need.</p>
         </section>
       )}
       {more.length === 0 ? null : (
         <section className="lc-subjects" aria-labelledby="lc-more-h">
           <h2 className="ln-h3" id="lc-more-h">
-            Other subjects
+            More subjects
           </h2>
           {more.map((s) => (
             <SubjectCard key={s.id} subject={s} level={picked.get(s.id)} onLevel={(l) => set(s.id, l)} />
@@ -407,7 +429,7 @@ function SubjectCard({ subject, level, onLevel }: { readonly subject: PlannerSet
       </label>
       {!on ? null : (
         <fieldset className="lc-levels">
-          <legend>What is your current level?</legend>
+          <legend>How much do you know already?</legend>
           {subject.levels.map((l) => (
             <label key={l.id} className="lc-level-row">
               <input type="radio" name={`${id}-level`} checked={level === l.id} onChange={() => onLevel(l.id)} />
@@ -442,16 +464,17 @@ function Hours({ draft, change }: { readonly draft: PlanDraft; readonly change: 
 
 function useReview(draft: PlanDraft) {
   const { site, client, token } = useLearnData();
+  const { textLang } = useTextLang();
   const api = new PlannerApi(client);
   // The tree is of the subjects alone: taking a topic out changes the hours, not what there is.
   const picks = saved(draft);
   const tree = useQuery({
-    queryKey: learnKey(site, "planner", "tree", picks.subjects, picks.codeLang, token),
-    queryFn: () => api.review({ ...picks, removed: [], onlyFits: false }, true),
+    queryKey: learnKey(site, "planner", "tree", picks.subjects, picks.codeLang, textLang, token),
+    queryFn: () => api.review({ ...picks, removed: [], onlyFits: false }, true, textLang),
     staleTime: 5 * 60_000,
   });
   const steady = useDebounced(picks, 400);
-  const estimate = useQuery({ queryKey: learnKey(site, "planner", "estimate", steady, token), queryFn: () => api.review(steady, false), placeholderData: (before) => before, staleTime: 60_000 });
+  const estimate = useQuery({ queryKey: learnKey(site, "planner", "estimate", steady, token), queryFn: () => api.review(steady, false, "en"), placeholderData: (before) => before, staleTime: 60_000 });
   return { tree, estimate, fresh: steady === picks || JSON.stringify(steady) === JSON.stringify(picks) };
 }
 
@@ -471,7 +494,7 @@ function Roadmap({ step, draft, now, change }: { readonly step: "known" | "revie
       <section className="ln-card lc-banner" aria-label="Your plan so far">
         <Sparkles aria-hidden="true" />
         <p role="status">
-          {minutes === 0 ? <b>Nothing is left to plan. Put a topic back.</b> : <b>{duration(minutes)} of study planned.</b>}{" "}
+          {minutes === 0 ? <b>Nothing is left to plan. Put a topic back.</b> : <b>{duration(minutes)} of study in all.</b>}{" "}
           {e === undefined || minutes === 0 ? null : (
             <>
               {plural(e.tasks, "task")} in {plural(e.sprints, "sprint")}, done by {fullDay(e.finishOn)}.
@@ -482,7 +505,7 @@ function Roadmap({ step, draft, now, change }: { readonly step: "known" | "revie
         </p>
         {step === "review" ? (
           <ScreenLink to="plan/new/known" className="lc-link">
-            Already covered some topics? Remove them
+            Leave out what you know
             <ChevronRight aria-hidden="true" />
           </ScreenLink>
         ) : null}
@@ -628,21 +651,26 @@ function TreeSubject({ subject, removed, set, first }: { readonly subject: Revie
 
 // --- making the plan ------------------------------------------------------------------------------------
 
-const MAKING = ["Understanding your goal", "Estimating preparation time", "Arranging the topics", "Organising into sprints", "Writing your plan"] as const;
 const STEP_MS = 450;
 
 /**
  * The last step: the plan is asked for once (the server makes one plan of one draft however often it is asked), its
  * steps ticked as they go; then the plan's name, dates and size. The ticks end only when the plan is there.
  */
-function Making({ id, plan, onPlan }: { readonly id: string | null; readonly plan: PlannerDashboard | null; readonly onPlan: (plan: PlannerDashboard) => void }) {
+function Making({ id, plan, onMade, onPlan }: { readonly id: string | null; readonly plan: PlannerDashboard | null; readonly onMade: () => void; readonly onPlan: (plan: PlannerDashboard) => void }) {
   const { go } = useLearn();
   const { client } = useLearnData();
   const refresh = useRefresh();
   const head = useRef<HTMLHeadingElement>(null);
   const [ticks, setTicks] = useState(0);
   const [made, setMade] = useState<PlannerDashboard | null>(null);
-  const create = useMutation({ mutationFn: (draft: string) => new PlannerApi(client).create(draft), onSuccess: (answer) => setMade(answer.plan) });
+  const create = useMutation({
+    mutationFn: (draft: string) => new PlannerApi(client).create(draft),
+    onSuccess: (answer) => {
+      setMade(answer.plan);
+      onMade();
+    },
+  });
   const { mutate } = create;
   const asked = useRef(false);
   useEffect(() => {
@@ -690,10 +718,10 @@ function Making({ id, plan, onPlan }: { readonly id: string | null; readonly pla
     return (
       <section className="ln-card lc-making" aria-labelledby="lc-making-h">
         <h1 className="ln-page-h1" id="lc-making-h">
-          Creating your <mark>roadmap</mark>
+          Making your <mark>plan</mark>
         </h1>
         <p className="ln-faint" role="status">
-          Getting it ready. This takes a few seconds.
+          This takes a few seconds.
         </p>
         <ol className="lc-checks">
           {MAKING.map((word, i) => (
@@ -714,24 +742,24 @@ function Making({ id, plan, onPlan }: { readonly id: string | null; readonly pla
         <Check />
       </span>
       <h1 className="ln-page-h1" id="lc-ready-h" ref={head} tabIndex={-1}>
-        Your roadmap is ready
+        Your plan is made
       </h1>
       <p className="lc-sub">{plan.name}</p>
       <dl className="lc-ready">
         <div>
-          <dt>Start date</dt>
+          <dt>Starts</dt>
           <dd>{fullDay(plan.startedOn)}</dd>
         </div>
         <div>
-          <dt>End date</dt>
+          <dt>Ends</dt>
           <dd>{fullDay(plan.finishOn)}</dd>
         </div>
         <div>
-          <dt>Total sprints</dt>
+          <dt>Sprints</dt>
           <dd>{plan.overall.sprints}</dd>
         </div>
         <div>
-          <dt>Duration</dt>
+          <dt>Length</dt>
           <dd>{plural(daysFrom(plan.startedOn, plan.finishOn) + 1, "day")}</dd>
         </div>
       </dl>
@@ -743,7 +771,7 @@ function Making({ id, plan, onPlan }: { readonly id: string | null; readonly pla
           go("plan");
         }}
       >
-        Go to dashboard
+        Open my plan
         <ArrowRight aria-hidden="true" />
       </button>
     </section>

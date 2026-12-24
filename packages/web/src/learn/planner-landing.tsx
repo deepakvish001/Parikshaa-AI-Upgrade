@@ -1,30 +1,24 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Meter, Ring, useMedia } from "@parikshaa/brand/kit";
+import type { PlannerSetup } from "@parikshaa/core/browser";
 import { usePlannerDraft, usePlannerSetup } from "./api-planner.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, useCounts, useLearnData, useOnline, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Timer } from "./icons.tsx";
-import { Check, ChevronRight, Pause, Play } from "./planner-parts.tsx";
+import { Check, ChevronRight, MAKING, Pause, Play } from "./planner-parts.tsx";
 import "./planner-pages.css";
 
 /**
  * The planner's own page while there is no plan (TP3; TUF-PARITY-PLAN §2 item 9): what it does, shown by its real
  * screens with sample data, step after step by itself (a pause button beside it; still when the learner's device asks
- * for less motion), and the one way in. Its headline, line and button are the site's (the console's "Plan templates");
+ * for less motion), and the one way in. Its words, the demo's too, and whether the demo is there are the site's (the console's "Plan templates");
  * the number of plans is real and hidden below the site's floor.
  */
 
 const STEP_SECONDS = 6;
 
-const DEMO: readonly { readonly title: string; readonly line: string; readonly view: () => ReactNode }[] = [
-  { title: "About you", line: "Four short questions. Every answer is one tap.", view: AboutView },
-  { title: "Understanding your goals", line: "Your answers become a roadmap with dates.", view: GoalsView },
-  { title: "Weekly sprints", line: "A big goal, one week at a time.", view: SprintsView },
-  { title: "Learn and practise", line: "Each day says what to read and what to solve.", view: PractiseView },
-  { title: "Track your time", line: "The day's task and its clock stay above your code.", view: TimeView },
-  { title: "Progress", line: "See what is done, what is left and when you finish.", view: ProgressView },
-  { title: "Missed a day?", line: "Move the work ahead, or take a break. The date moves with you.", view: MissedView },
-];
+/** The demo's screens; their names and lines are the setting's (core DEMO_STEPS of them, in this order). */
+const SCREENS: readonly (() => ReactNode)[] = [AnswersView, MakingView, WeeksView, DayView, ClockView, StandingView, SlippedView];
 
 export function PlanLanding() {
   const { signedIn } = useLearnData();
@@ -56,7 +50,7 @@ export function PlanLanding() {
           </p>
         )}
       </header>
-      <Demo />
+      {landing.demo ? <Demo steps={landing.steps} /> : null}
       <div className="lc-land-foot">
         <ScreenLink to={way} className="ln-btn ln-btn-pri lc-land-cta">
           {draft === null ? landing.cta : "Continue your plan"}
@@ -64,7 +58,7 @@ export function PlanLanding() {
         </ScreenLink>
         <span className="lc-land-time">
           <Timer aria-hidden="true" />
-          {draft === null ? "Takes less than 3 minutes" : "Your draft is saved"}
+          {draft === null ? "Six short steps" : "Your draft is saved"}
         </span>
       </div>
     </div>
@@ -72,7 +66,7 @@ export function PlanLanding() {
 }
 
 /** The demo: its steps down the left (tabs), the chosen one's screen on the right. */
-function Demo() {
+function Demo({ steps }: { readonly steps: PlannerSetup["landing"]["steps"] }) {
   const still = useMedia("(prefers-reduced-motion: reduce)");
   const [at, setAt] = useState(0);
   const [stopped, setStopped] = useState(false);
@@ -80,7 +74,7 @@ function Demo() {
   const plays = !still && !stopped;
   useEffect(() => {
     if (!plays) return;
-    const timer = window.setTimeout(() => setAt((at + 1) % DEMO.length), STEP_SECONDS * 1000);
+    const timer = window.setTimeout(() => setAt((at + 1) % SCREENS.length), STEP_SECONDS * 1000);
     return () => window.clearTimeout(timer);
   }, [at, plays]);
   const pick = (i: number) => {
@@ -88,18 +82,18 @@ function Demo() {
     setAt(i);
   };
   const onKey = (event: KeyboardEvent) => {
-    const to = event.key === "ArrowDown" || event.key === "ArrowRight" ? (at + 1) % DEMO.length : event.key === "ArrowUp" || event.key === "ArrowLeft" ? (at + DEMO.length - 1) % DEMO.length : event.key === "Home" ? 0 : event.key === "End" ? DEMO.length - 1 : null;
+    const to = event.key === "ArrowDown" || event.key === "ArrowRight" ? (at + 1) % SCREENS.length : event.key === "ArrowUp" || event.key === "ArrowLeft" ? (at + SCREENS.length - 1) % SCREENS.length : event.key === "Home" ? 0 : event.key === "End" ? SCREENS.length - 1 : null;
     if (to === null) return;
     event.preventDefault();
     pick(to);
     list.current?.querySelectorAll<HTMLElement>('[role="tab"]')[to]?.focus();
   };
-  const View = DEMO[at]!.view;
+  const View = SCREENS[at]!;
   return (
     <section className="ln-card lc-demo" aria-label="How it works">
       <div className="lc-demo-steps" role="tablist" aria-label="Steps of the planner" aria-orientation="vertical" ref={list} onKeyDown={onKey}>
-        {DEMO.map((d, i) => (
-          <button key={d.title} type="button" role="tab" id={`lc-demo-${i}`} aria-selected={i === at} aria-controls="lc-demo-view" tabIndex={i === at ? 0 : -1} className={`lc-demo-step${i === at ? " lc-on" : ""}`} onClick={() => pick(i)}>
+        {steps.map((d, i) => (
+          <button key={i} type="button" role="tab" id={`lc-demo-${i}`} aria-selected={i === at} aria-controls="lc-demo-view" tabIndex={i === at ? 0 : -1} className={`lc-demo-step${i === at ? " lc-on" : ""}`} onClick={() => pick(i)}>
             <span className="lc-demo-dot" aria-hidden="true" />
             {d.title}
           </button>
@@ -107,7 +101,7 @@ function Demo() {
       </div>
       <div className="lc-demo-view" role="tabpanel" id="lc-demo-view" aria-labelledby={`lc-demo-${at}`} tabIndex={0}>
         <div className="lc-demo-top">
-          <p>{DEMO[at]!.line}</p>
+          <p>{steps[at]!.line}</p>
           <span className="ln-badge">Sample</span>
           {still ? null : (
             <button type="button" className="ln-icon-btn" aria-label={plays ? "Pause the demo" : "Play the demo"} onClick={() => setStopped(plays)}>
@@ -138,23 +132,23 @@ const Picked = ({ q, all, on }: { readonly q: string; readonly all: readonly str
   </div>
 );
 
-function AboutView() {
+function AnswersView() {
   return (
     <>
-      <Picked q="What are you preparing for?" all={["An internship", "My first job", "A job change"]} on="My first job" />
-      <Picked q="How much work experience do you have?" all={["Still studying", "0 to 2 years", "2 to 5 years"]} on="Still studying" />
-      <Picked q="Which companies are you aiming at?" all={["Campus recruiters", "Startups", "Product companies"]} on="Product companies" />
-      <Picked q="Where do you want to work?" all={["India", "Outside India"]} on="India" />
+      <Picked q="What are you preparing for?" all={["My first job", "A job change", "Coding contests"]} on="A job change" />
+      <Picked q="How much work experience do you have?" all={["Still studying", "0 to 2 years", "2 to 5 years"]} on="2 to 5 years" />
+      <Picked q="Which companies are you aiming at?" all={["Campus recruiters", "Startups", "Any of these"]} on="Startups" />
+      <Picked q="Which language will you code in?" all={["C++", "Java", "Python"]} on="Java" />
     </>
   );
 }
 
-function GoalsView() {
+function MakingView() {
   return (
     <ul className="lc-checks">
-      {["Understanding your goal", "Estimating preparation time", "Arranging the topics", "Organising into sprints", "Writing your plan"].map((w, i) => (
-        <li key={w} className={i < 3 ? "lc-check-done" : i === 3 ? "lc-check-now" : undefined}>
-          <span className="lc-day-dot">{i < 3 ? <Check /> : null}</span>
+      {MAKING.map((w, i) => (
+        <li key={w} className={i < 2 ? "lc-check-done" : i === 2 ? "lc-check-now" : undefined}>
+          <span className="lc-day-dot">{i < 2 ? <Check /> : null}</span>
           {w}
         </li>
       ))}
@@ -162,20 +156,21 @@ function GoalsView() {
   );
 }
 
-function SprintsView() {
+// One sample plan through the rest of the demo, its numbers agreeing: 8 sprints, 5 done, the day's five tasks 1h 50m.
+
+function WeeksView() {
   return (
     <ul className="lc-d-rows">
       {(
         [
-          ["Arrays, strings, hashing", "Completed", "done"],
-          ["Sorting and binary search", "In progress", "now"],
-          ["Linked lists, stacks, queues", "Upcoming", "next"],
-          ["Trees and BST", "Upcoming", "next"],
-          ["Graphs and DP", "Upcoming", "next"],
+          [4, "SQL joins and grouping", "Completed", "done"],
+          [5, "Hash maps and counting", "Completed", "done"],
+          [6, "Strings and sliding windows", "In progress", "now"],
+          [7, "Recursion and backtracking", "Upcoming", "next"],
         ] as const
-      ).map(([topic, word, state], i) => (
+      ).map(([n, topic, word, state]) => (
         <li key={topic}>
-          <span className="lc-sprint-n">Sprint {i + 1}</span>
+          <span className="lc-sprint-n">Sprint {n}</span>
           <span className="ln-grow">{topic}</span>
           <span className={`ln-badge lc-state-${state}`}>{word}</span>
         </li>
@@ -195,19 +190,20 @@ const Task = ({ name, time, done = false, now = false }: { readonly name: string
   </li>
 );
 
-function PractiseView() {
+function DayView() {
   return (
     <>
       <p className="lc-d-day">
-        <b>Sprint 1, Day 1</b> <span className="ln-badge lc-state-now">Today</span> <span className="lc-task-time">Est. 2h 15m</span>
+        <b>Sprint 6, Day 2</b> <span className="ln-badge lc-state-now">Today</span> <span className="lc-task-time">Est. 1h 50m</span>
       </p>
       <ul className="lc-tasks">
-        <Task name="Learn: two pointers" time="35m" done />
-        <Task name="Solve: a pair with a given sum" time="40m" />
-        <Task name="Solve: remove duplicates in place" time="40m" />
-        <Task name="Write down the edge cases" time="20m" />
+        <Task name="Read: a window that grows and shrinks" time="25m" done />
+        <Task name="Quiz: when a window must shrink" time="5m" done />
+        <Task name="Solve: longest run without a repeat" time="30m" />
+        <Task name="Solve: group words by their letters" time="35m" />
+        <Task name="Go over last week's mistakes" time="15m" />
       </ul>
-      {["Day 2", "Day 3, a day off", "Day 4"].map((d) => (
+      {["Day 3", "Day 4", "Day 5, kept free"].map((d) => (
         <p key={d} className="lc-d-day lc-d-quiet">
           {d} <ChevronRight />
         </p>
@@ -216,68 +212,68 @@ function PractiseView() {
   );
 }
 
-function TimeView() {
+function ClockView() {
   return (
     <div className="lc-d-work">
       <div className="lc-tb lc-d-bar">
-        <span className="lc-tb-btn">Task 2 / 4</span>
-        <span>Day, 2h 15m</span>
-        <span className="lc-tb-clock">18:03</span>
+        <span className="lc-tb-btn">Task 3 / 5</span>
+        <span>Day, 1h 50m</span>
+        <span className="lc-tb-clock">26:41</span>
         <Pause />
       </div>
       <ul className="lc-tasks">
-        <Task name="Learn: two pointers" time="22m" done />
-        <Task name="Solve: a pair with a given sum" time="18m" now />
-        <Task name="Solve: remove duplicates in place" time="40m" />
+        <Task name="Quiz: when a window must shrink" time="4m" done />
+        <Task name="Solve: longest run without a repeat" time="26m" now />
+        <Task name="Solve: group words by their letters" time="35m" />
       </ul>
     </div>
   );
 }
 
-function ProgressView() {
+function StandingView() {
   return (
     <div className="lc-overall">
-      <Ring label="Sample plan done" value={46} size={112} stroke={10}>
-        <b className="lc-ring-n">46%</b>
+      <Ring label="Sample plan done" value={64} size={112} stroke={10}>
+        <b className="lc-ring-n">64%</b>
       </Ring>
       <dl className="lc-stats">
         <div>
           <dt>Sprints</dt>
-          <dd>2 / 6</dd>
+          <dd>5 / 8</dd>
         </div>
         <div>
           <dt>Tasks</dt>
-          <dd>68 / 148</dd>
+          <dd>123 / 192</dd>
         </div>
         <div>
           <dt>Time</dt>
-          <dd>41h 35m / 90h</dd>
+          <dd>58h 20m / 87h</dd>
         </div>
       </dl>
       <div className="lc-d-meter">
-        <Meter label="Sample day done" value={3} max={4} valueText="3 of 4" tone="tick" />
-        <span className="ln-faint">Today, 3 of 4 tasks</span>
+        <Meter label="Sample day done" value={2} max={5} valueText="2 of 5" tone="tick" />
+        <span className="ln-faint">Today, 2 of 5 tasks</span>
       </div>
     </div>
   );
 }
 
-function MissedView() {
+function SlippedView() {
   return (
     <div className="lc-d-missed">
-      <b>Two tasks were missed</b>
+      <b>Five tasks were missed on Tuesday</b>
       <span className="lc-d-pills">
         <span className="lc-on">Adjust plan</span>
         <span>Take a break</span>
       </span>
       <dl className="lc-facts">
         <div>
-          <dt>Sprints completed</dt>
-          <dd>2 of 6</dd>
+          <dt>Sprints done</dt>
+          <dd>5 of 8</dd>
         </div>
         <div>
-          <dt>Est. completion</dt>
-          <dd>Two days later than before</dd>
+          <dt>Expected finish</dt>
+          <dd>One day later than before</dd>
         </div>
       </dl>
     </div>

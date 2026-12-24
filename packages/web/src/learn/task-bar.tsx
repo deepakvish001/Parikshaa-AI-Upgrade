@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import type { PlannerTask, TaskBarView } from "@parikshaa/core/browser";
 import { PlannerApi, useTaskBar } from "./api-planner.ts";
 import { ScreenLink } from "./context.tsx";
-import { useLearnData } from "./data.tsx";
+import { useLearnData, useSettings } from "./data.tsx";
 import { ChevronDown, duration, kindOf, Pause, Play, useTaskAddress } from "./planner-parts.tsx";
+import { screenOn } from "./screen-on.ts";
 
 /**
  * The plan's task this page belongs to, with its clock, above a problem and a lesson, while the `taskBar` feature is on
@@ -108,6 +109,7 @@ function Bar({ view }: { readonly view: TaskBarView }) {
 
 function TodaysList({ tasks, current, shown }: { readonly tasks: readonly PlannerTask[]; readonly current: PlannerTask; readonly shown: number }) {
   const address = useTaskAddress();
+  const planOpen = screenOn(useSettings(), "plan");
   return (
     <div className="lc-tb-list">
       <p className="lc-card-h">Today's tasks</p>
@@ -128,9 +130,11 @@ function TodaysList({ tasks, current, shown }: { readonly tasks: readonly Planne
           );
         })}
       </ul>
-      <ScreenLink to="plan" className="lc-link">
-        Open my plan
-      </ScreenLink>
+      {!planOpen ? null : (
+        <ScreenLink to="plan" className="lc-link">
+          Open my plan
+        </ScreenLink>
+      )}
     </div>
   );
 }
