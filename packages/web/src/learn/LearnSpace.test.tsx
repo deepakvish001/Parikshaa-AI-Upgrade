@@ -376,6 +376,19 @@ describe("My posts", () => {
 });
 
 describe("the profile", () => {
+  it("shows the badges Achievements gave, and no such section to others when there is none", async () => {
+    at("/profile");
+    const { unmount } = renderLearn();
+    const badges = await screen.findByRole("region", { name: "Badges" });
+    expect(within(badges).getAllByRole("listitem").map((li) => li.textContent)).toEqual(SPACE_PROFILE.badges.map((b) => b.title + b.line));
+    unmount();
+    api.routes[`GET ${S}/profiles/aarav`] = () => ({ body: { ...SPACE_OPEN, badges: [] } });
+    at("/profile/aarav");
+    renderLearn(undefined, { features: ["publicProfile"] });
+    expect(await screen.findByRole("region", { name: "Skills" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Badges" })).toBeNull();
+  });
+
   it("shows the year with its contests in words, what was solved, and a way to fill each part; no share while the site keeps it off", async () => {
     at("/profile");
     const { container } = renderLearn();
