@@ -6,19 +6,35 @@ def total_gap(n, parent, salary):
     children = [[] for _ in range(n + 1)]
     for i in range(2, n + 1):
         children[parent[i]].append(i)
-    seen = []
+    seen = []  # the different salaries on the path, sorted
+    count = {}  # salary -> how many on the path earn it
     total = 0
     stack = [1]
     while stack:
         node = stack.pop()
         if node < 0:
-            seen.pop(bisect.bisect_left(seen, salary[-node]))
+            s = salary[-node]
+            count[s] -= 1
+            if not count[s]:
+                del seen[bisect.bisect_left(seen, s)]
             continue
-        at = bisect.bisect_left(seen, salary[node])
+        s = salary[node]
+        at = bisect.bisect_left(seen, s)
         if seen:
-            best = abs(salary[node] - salary[parent[node]])
-            total += best  # viz: gap
-        seen.insert(at, salary[node])
+            if count.get(s):
+                best = 0
+            elif at == 0:
+                best = seen[0] - s
+            elif at == len(seen) or s - seen[at - 1] < seen[at] - s:
+                best = s - seen[at - 1]
+            else:
+                best = seen[at] - s
+            total += abs(s - salary[parent[node]])  # viz: gap
+        if count.get(s):
+            count[s] += 1
+        else:
+            count[s] = 1
+            seen.insert(at, s)
         stack.append(-node)
         stack.extend(children[node])
     return total

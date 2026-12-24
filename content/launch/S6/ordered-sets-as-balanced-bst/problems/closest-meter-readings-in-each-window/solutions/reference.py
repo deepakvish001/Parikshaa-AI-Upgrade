@@ -1,44 +1,51 @@
 import sys
-from bisect import bisect_left, bisect_right, insort
+from bisect import bisect_left, bisect_right
+from heapq import heappop, heappush
 
 
 def closest_readings(a, k):
     # Return (smallest_difference, how_many) for every group of k readings.
     vals = []
-    gaps = []
+    count = {}  # difference -> how many times it is in the group
+    heap = []  # differences; ones whose count fell to 0 are thrown away late
     answers = []
 
-    def drop(d):
-        gaps.pop(bisect_left(gaps, d))
+    def put(d):
+        c = count.get(d, 0)
+        if not c:
+            heappush(heap, d)
+        count[d] = c + 1
 
     for right, x in enumerate(a):
         i = bisect_right(vals, x)  # viz: add
         if 0 < i < len(vals):
-            drop(vals[i] - vals[i - 1])
+            count[vals[i] - vals[i - 1]] -= 1
         if i > 0:
-            insort(gaps, x - vals[i - 1])
+            put(x - vals[i - 1])
         if i < len(vals):
-            insort(gaps, vals[i] - x)
+            put(vals[i] - x)
         vals.insert(i, x)
         if right >= k:
             old = a[right - k]
             j = bisect_left(vals, old)
-            vals.pop(j)
+            del vals[j]
             if j > 0:
-                drop(old - vals[j - 1])
+                count[old - vals[j - 1]] -= 1
             if j < len(vals):
-                drop(vals[j] - old)
+                count[vals[j] - old] -= 1
             if 0 < j < len(vals):
-                insort(gaps, vals[j] - vals[j - 1])
+                put(vals[j] - vals[j - 1])
         if right >= k - 1:
-            answers.append((gaps[0], bisect_right(gaps, gaps[0])))
+            while not count[heap[0]]:
+                heappop(heap)
+            answers.append((heap[0], count[heap[0]]))
     return answers
 
 
 def main():
     data = list(map(int, sys.stdin.read().split()))
-    for smallest, how_many in closest_readings(data[2:], data[1]):
-        print(smallest, how_many)
+    answers = closest_readings(data[2:], data[1])
+    print("\n".join("%d %d" % pair for pair in answers))
 
 
 main()

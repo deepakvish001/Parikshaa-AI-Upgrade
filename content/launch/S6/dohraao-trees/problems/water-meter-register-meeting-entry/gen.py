@@ -5,7 +5,7 @@ A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().spli
 rng = random.Random(A[0])
 
 n, q, kind = A[1], A[2], A[3]
-top = 10**8 if n > 100 else 100
+top = 100 if n <= 100 else 10**8 if n <= 50000 else 10**5
 register = rng.sample(range(1, top + 1), n)
 if kind == "sorted":
     register.sort()
