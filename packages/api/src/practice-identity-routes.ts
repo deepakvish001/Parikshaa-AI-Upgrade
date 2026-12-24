@@ -3,6 +3,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { PracticeError, type PracticeService } from "./practice.js";
 import type { PracticeIdentity } from "./practice-identity.js";
+import { RateLimiter } from "./rate-limit.js";
 import * as S from "./schemas.js";
 import type { ExamService } from "./service.js";
 import type { Actor, Permission } from "./staff-auth.js";
@@ -52,6 +53,9 @@ export interface PracticeIdentityRouteDeps {
   readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | null) => Promise<Actor | null>;
 }
 
+/** Links confirmed from one address: a class behind one college address may do it together; a script may not go on. */
+const VERIFIES = { perSecond: 1 / 5, burst: 60 };
+
 /**
  * Practice sites' identity routes (ROADMAP §15): verifying a learner's email,
  * signing in with Google, and — for staff — how learners sign in, and whose
@@ -59,6 +63,7 @@ export interface PracticeIdentityRouteDeps {
  */
 export function registerPracticeIdentityRoutes(routes: Routes, deps: PracticeIdentityRouteDeps): void {
   const { practice, identity, service, bearer, staff } = deps;
+  const verifies = new RateLimiter(VERIFIES);
 
   const siteOf = async (request: FastifyRequest) => {
     const site = await practice.site((request.params as { site: string }).site);
@@ -86,6 +91,7 @@ export function registerPracticeIdentityRoutes(routes: Routes, deps: PracticeIde
       schema: {
         tags: PRACTICE,
         summary: "Confirm an email address from the emailed link",
+        description: "60 at once from one address, then 12 a minute: 429 with `Retry-After` past that.",
         security: OPEN,
         params: siteParams,
         body: z.object({ token: z.string().min(10).max(300) }),
@@ -93,6 +99,8 @@ export function registerPracticeIdentityRoutes(routes: Routes, deps: PracticeIde
       },
     },
     async (request, reply) => {
+      const allowed = verifies.take(request.ip);
+      if (!allowed.ok) return reply.code(429).header("retry-after", String(allowed.retryAfterSeconds)).send({ error: "rate_limited", message: `Too many requests; try again in ${allowed.retryAfterSeconds}s` });
       await identity.verify(await siteOf(request), request.body.token);
       return reply.send({ ok: true });
     },

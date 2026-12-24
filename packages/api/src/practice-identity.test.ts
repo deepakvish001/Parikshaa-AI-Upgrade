@@ -186,6 +186,18 @@ const emails = () => mail.sent.filter((m): m is EmailMessage => "subject" in m);
 const linkIn = (message: EmailMessage) => decodeURIComponent(/\?verify=([^\s"&]+)/.exec(message.text)![1]!);
 
 describe("verifying a learner's email", () => {
+  it("answers 429 to an address that keeps trying links, and to no other", async () => {
+    const tries = await Promise.all(Array.from({ length: 65 }, () => call("POST", null, "/practice/nit-practice/verify", { token: "l1.not-a-token" })));
+    const codes = tries.map((r) => r.statusCode);
+    expect(codes.filter((c) => c === 422).length).toBeGreaterThanOrEqual(60);
+    const refused = tries.filter((r) => r.statusCode === 429);
+    expect(refused.length).toBeGreaterThan(0);
+    expect(refused[0]!.json().error).toBe("rate_limited");
+    expect(Number(refused[0]!.headers["retry-after"])).toBeGreaterThan(0);
+    const other = await app.inject({ method: "POST", url: "/practice/nit-practice/verify", remoteAddress: "10.9.8.7", payload: { token: "l1.not-a-token" } });
+    expect(other.statusCode).toBe(422);
+  });
+
   it("sends a link on sign-up, and the link marks the address verified", async () => {
     const token = await signUp("asha@example.com", "Asha");
     await worker.tick();

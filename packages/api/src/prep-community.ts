@@ -321,7 +321,7 @@ export class PrepCommunity {
   async setLogo(orgId: OrgId, companyId: string, logo: { mime: string; data: string } | null): Promise<void> {
     if (!(await this.#store.companies(practiceStaff(orgId))).some((c) => c.id === companyId)) throw new PracticeError("not_found", "No such company");
     if (logo === null) return this.#store.setLogo(orgId, companyId, null, new Date(this.#now()));
-    const check = LOGO_TYPES[logo.mime as keyof typeof LOGO_TYPES];
+    const check = Object.hasOwn(LOGO_TYPES, logo.mime) ? LOGO_TYPES[logo.mime as keyof typeof LOGO_TYPES] : undefined;
     if (check === undefined) throw new PracticeError("invalid", "A logo is a PNG, JPEG or WebP image");
     const bytes = Uint8Array.from(Buffer.from(logo.data, "base64"));
     if (bytes.length === 0 || bytes.length > LOGO_MAX_BYTES) throw new PracticeError("invalid", "A logo is at most 100 KB");

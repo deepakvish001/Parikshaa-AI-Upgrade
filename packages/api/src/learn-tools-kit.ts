@@ -171,8 +171,11 @@ export async function importKit(lane: LearnAptitude, actor: Actor, value: unknow
       );
     for (const t of kit.topics) {
       const there = topicOf(t.slug);
-      const kept = there === undefined ? {} : (await all.staffTopic(orgId, there.id)).words;
-      const words: TopicDraft["words"] = { ...kept, [t.textLanguage]: t.text, ...(t.otherText === undefined ? {} : { [other(t.textLanguage)]: t.otherText }) };
+      const kept: TopicDraft["words"] = there === undefined ? {} : (await all.staffTopic(orgId, there.id)).words;
+      // The file's words over what is there; a language with neither stays out.
+      const said = (lang: TextLanguage) => (lang === t.textLanguage ? t.text : (t.otherText ?? kept[lang]));
+      const [en, hinglish] = [said("en"), said("hi-Latn")];
+      const words: TopicDraft["words"] = { ...(en === undefined ? {} : { en }), ...(hinglish === undefined ? {} : { "hi-Latn": hinglish }) };
       const topic = await all.saveTopic(actor, there?.id ?? null, { slug: t.slug, section: t.section, textLanguage: t.textLanguage, videoUrl: t.videoUrl ?? there?.videoUrl ?? "", published: there?.published ?? false, words }, there?.version ?? 0);
       for (const [kind, list] of [["set", t.sets], ["mock", t.mocks]] as const) {
         for (const s of list) await save({ kind, topicId: topic.id, number: s.number, afterLesson: null, textLanguage: t.textLanguage }, s, setOf(there?.id, kind, s.number), kind === "set" ? `Set ${s.number}` : `Mock test ${s.number}`);
