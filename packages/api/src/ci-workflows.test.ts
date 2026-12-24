@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -307,6 +307,9 @@ describe("visual-update.yml", () => {
   });
 });
 
+/** Both deploys: the environment's variable, else demo on staging, else nothing. */
+const ROOT_SITE_FOR = "${{ vars.ROOT_SITE || (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'demo' || '' }}";
+
 describe("deploy-web.yml: Learn v2 on staging (the launch preview)", () => {
   const deploy = job(workflow("deploy-web.yml"), "deploy");
   const build = deploy.steps.find((s) => s.name === "Build");
@@ -321,8 +324,8 @@ describe("deploy-web.yml: Learn v2 on staging (the launch preview)", () => {
       VITE_LEARN_V2: "${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'on' || vars.VITE_LEARN_V2 }}",
       GIT_SHA: "${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}",
       ROBOTS: "${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'noindex' || '' }}",
-      // The site at the address itself (vercel-output.ts `rootSite`): unset, the pages deploy as before.
-      ROOT_SITE: "${{ vars.ROOT_SITE }}",
+      // The site at the address itself (vercel-output.ts `rootSite`): demo on staging, and production's only when its variable says so.
+      ROOT_SITE: ROOT_SITE_FOR,
     });
     expect(build?.run).toContain("npm run vercel-output -w @parikshaa/api");
     const answers = deploy.steps.find((s) => s.name === "It answers");
@@ -337,7 +340,27 @@ describe("deploy-api.yml: the machine is told its commit", () => {
 
   it("passes the deployed commit to setup-server.sh, which /api/health then reports", () => {
     expect(update?.env?.["SHA"]).toBe("${{ github.sha }}");
-    expect(update?.run).toContain("sudo GIT_SHA='$SHA' ./scripts/setup-server.sh </dev/null");
+    expect(told({})).toEqual([0, "sudo GIT_SHA='abc123' ./scripts/setup-server.sh </dev/null"]);
+  });
+
+  /** The step run with an ssh that only prints the last line it was given. */
+  const told = (env: Record<string, string>): readonly [number | null, string] => {
+    const home = mkdtempSync(join(tmpdir(), "deploy-api-"));
+    try {
+      writeFileSync(join(home, "ssh"), `#!/bin/sh\nfor last; do :; done\nprintf '%s' "$last" | tail -n 1\n`, { mode: 0o755 });
+      const ran = spawnSync("bash", ["-c", update!.run!], { encoding: "utf8", env: { PATH: `${home}:${process.env["PATH"]}`, HOME: home, VM_SSH_KEY: "k", VM_KNOWN_HOSTS: "h", FETCH_TOKEN: "t", VM_USER: "ubuntu", VM_HOST: "vm.test", SHA: "abc123", ROOT_SITE: "", ROBOTS: "", ...env } });
+      return [ran.status, ran.stdout.trim()];
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  };
+
+  it("tells staging's machine its root site and to stay out of search engines, and production's only a root site its variable names", () => {
+    expect(update?.env).toMatchObject({ ROOT_SITE: ROOT_SITE_FOR, ROBOTS: "${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'noindex' || '' }}" });
+    expect(update?.run).not.toContain("${{");
+    expect(told({ ROOT_SITE: "demo", ROBOTS: "noindex" })).toEqual([0, "sudo GIT_SHA='abc123' ROOT_SITE='demo' ROBOTS=noindex ./scripts/setup-server.sh </dev/null"]);
+    expect(told({ ROOT_SITE: "learn" })).toEqual([0, "sudo GIT_SHA='abc123' ROOT_SITE='learn' ./scripts/setup-server.sh </dev/null"]);
+    for (const ROOT_SITE of ["demo'; id; '", "-x", "Demo", "a b", "demo\nid"]) expect(told({ ROOT_SITE }), ROOT_SITE).toEqual([1, "::error::ROOT_SITE must be a practice site's name, such as demo."]);
   });
 });
 

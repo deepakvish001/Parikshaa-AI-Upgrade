@@ -99,8 +99,9 @@ jobs:
           # Only production is for search engines.
           ROBOTS: ${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'noindex' || '' }}
           # The practice site whose landing page and blog open at the address itself; the API's machine needs the same
-          # ROOT_SITE. Unset: the address opens the exam app, as before.
-          ROOT_SITE: ${{ vars.ROOT_SITE }}
+          # ROOT_SITE (deploy-api.yml gives it the same way): the environment's variable, else demo on staging and its
+          # previews. Production without it opens the exam app, as before; so does staging until the landing is switched on.
+          ROOT_SITE: ${{ vars.ROOT_SITE || (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'demo' || '' }}
         run: |
           npm ci
           npm run build
