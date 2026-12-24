@@ -35,8 +35,9 @@ const rule = z.object({
   order: z.enum(SMART_ORDERS),
   limit: z.number().int().min(SMART_LIMIT.min).max(SMART_LIMIT.max),
 });
-const listCard = z.object({ id: z.string(), name: z.string(), note: z.string(), smart: z.boolean().describe("It fills itself, by a rule."), problems: z.number(), solved: z.number(), at: z.string().nullable().describe("Last changed; null for an empty Bookmarks.") });
+const listCard = z.object({ id: z.string(), name: z.string(), note: z.string(), smart: z.boolean().describe("It fills itself, by a rule."), problems: z.number(), quizzes: z.number().describe("Quiz questions saved in it; not among `problems`."), solved: z.number(), at: z.string().nullable().describe("Last changed; null for an empty Bookmarks.") });
 const problemRow = z.object({ slug: z.string(), title: z.string(), difficulty, tags: z.array(z.string()).readonly(), status: z.enum(["new", "tried", "solved"]), lastAt: z.string().nullable() });
+const locked = z.number().describe("How many more a rule naming a company would hold with company access.");
 const listName = z.string().trim().min(1).max(60);
 const listNote = z.string().max(200).default("");
 const listRef = z.object({ id: z.string(), name: z.string() });
@@ -78,7 +79,7 @@ const share = z.object({ solved: z.number(), of: z.number() });
 const levels = z.object({ easy: share, medium: share, hard: share });
 const topics = z.array(z.object({ tag: z.string(), solved: z.number(), of: z.number() })).readonly();
 const milestones = z.array(z.object({ id: z.enum(["problems", "streak", "contests", "writing"]), have: z.number(), steps: z.array(z.number()).readonly() })).readonly();
-const openState = z.object({ allowed: z.boolean(), on: z.boolean(), username: z.string().nullable(), views: z.number(), closedByStaff: z.string().nullable().describe("Staff's reason, when they hid it."), noticeOld: z.boolean() });
+const openState = z.object({ allowed: z.boolean(), on: z.boolean().describe("Others can open it, unless staff hid it."), under18: z.boolean().describe("They told a contest they are under 18: it stays closed."), username: z.string().nullable(), views: z.number(), closedByStaff: z.string().nullable().describe("Staff's reason, when they hid it."), noticeOld: z.boolean() });
 
 const settings = z.object({
   profile: z.object({ intro: z.string().max(200), sections: z.array(z.object({ id: sectionId, on: z.boolean() })).max(PROFILE_SECTION_IDS.length).readonly() }),
@@ -154,7 +155,7 @@ export function registerLearnSpaceRoutes(routes: LaneRoutes, deps: LaneRouteDeps
 
   routes.post(
     "/practice/:site/space/lists/preview",
-    { schema: { tags: LANE_PRACTICE, summary: "What a smart list would hold now", security: LANE_LEARNER, params: laneSite, body: z.object({ rule }), response: { 200: z.object({ total: z.number(), problems: z.array(problemRow).readonly().describe("The first five.") }), ...laneRefusals } } },
+    { schema: { tags: LANE_PRACTICE, summary: "What a smart list would hold now", security: LANE_LEARNER, params: laneSite, body: z.object({ rule }), response: { 200: z.object({ total: z.number(), problems: z.array(problemRow).readonly().describe("The first five."), locked }), ...laneRefusals } } },
     async (request, reply) => {
       const who = await guard.signedIn(request, reply);
       if (who === null || !(await guard.screen(who.site.orgId, "lists", reply)) || !(await guard.feature(who.site.orgId, "smartLists", reply))) return;
@@ -171,7 +172,7 @@ export function registerLearnSpaceRoutes(routes: LaneRoutes, deps: LaneRouteDeps
         summary: "One list's problems; a smart one's as they are now",
         security: LANE_LEARNER,
         params: listParams,
-        response: { 200: z.object({ id: z.string(), name: z.string(), note: z.string(), fixed: z.boolean().describe("Bookmarks: it keeps its name and stays."), rule: rule.nullable(), problems: z.array(problemRow).readonly() }), ...laneRefusals },
+        response: { 200: z.object({ id: z.string(), name: z.string(), note: z.string(), fixed: z.boolean().describe("Bookmarks: it keeps its name and stays."), rule: rule.nullable(), problems: z.array(problemRow).readonly(), quizzes: z.array(problemRow).readonly().describe("Quiz questions saved in it."), locked }), ...laneRefusals },
       },
     },
     async (request, reply) => {
@@ -270,6 +271,27 @@ export function registerLearnSpaceRoutes(routes: LaneRoutes, deps: LaneRouteDeps
       const site = await guard.site(request);
       if (!(await guard.screen(site.orgId, "companies", reply))) return;
       return reply.send(await lane.company(site, await guard.visitor(site, request), request.params.company, request.query.window));
+    },
+  );
+
+  routes.post(
+    "/practice/:site/space/companies/:company/list",
+    {
+      schema: {
+        tags: LANE_PRACTICE,
+        summary: "Save what a company's page shows in a window as a list of its name",
+        description: "The most asked hundred at most, and only what this learner may see there. Problems already in the list stay; asking again adds what is new.",
+        security: LANE_LEARNER,
+        params: laneSite.extend({ company: idParam }),
+        body: z.object({ window: window.optional() }),
+        response: { 200: listRef.extend({ added: z.number(), problems: z.number().describe("How many of the page's problems the list holds.") }), ...laneRefusals },
+      },
+    },
+    async (request, reply) => {
+      const who = await guard.signedIn(request, reply);
+      if (who === null || !(await guard.screen(who.site.orgId, "companies", reply))) return;
+      if (await slow(writes, who.learner.id, reply)) return;
+      return reply.send(await lane.saveCompany(who.site, who.learner, request.params.company, request.body.window));
     },
   );
 

@@ -66,7 +66,8 @@ beforeEach(async () => {
       ('${org}', 'p-3', 'big-o', 'Big O', '{"kind": "mcq"}', 'easy', '{theory}', 3, true), ('${org}', 'p-4', 'secret', 'Secret', '{"kind": "code"}', 'hard', '{arrays}', 4, false);
     INSERT INTO prep_companies (org_id, id, slug, name, about) VALUES ('${org}', 'c-1', 'acme', 'Acme', 'Makes things'), ('${org}', 'c-2', 'beta', 'Beta', '');
     INSERT INTO prep_company_reports (org_id, id, company_id, problem_id, reported_on, source) VALUES
-      ('${org}', 'r-1', 'c-1', 'p-1', '2026-12-01', 'staff'), ('${org}', 'r-2', 'c-1', 'p-2', '2026-10-05', 'staff'), ('${org}', 'r-3', 'c-1', 'p-4', '2026-12-01', 'staff');`);
+      ('${org}', 'r-1', 'c-1', 'p-1', '2026-12-01', 'staff'), ('${org}', 'r-2', 'c-1', 'p-2', '2026-10-05', 'staff'), ('${org}', 'r-3', 'c-1', 'p-4', '2026-12-01', 'staff'),
+      ('${org}', 'r-4', 'c-1', 'p-3', '2026-12-01', 'staff');`);
   owner = await signIn(app, "owner@nit.test");
   await enrolTotp(app, owner);
   await ok("PUT", owner, "/practice-admin/site", { slug: "nit-practice", title: "NIT", welcome: "", open: true });
@@ -123,6 +124,25 @@ describe("lists", () => {
     expect((await ok("GET", token, `${S}/space/lists`)).lists).toHaveLength(1);
   });
 
+  it("saved before under names that differ only in capitals are each their own; a quiz question is not one of the problems", async () => {
+    await open(ALL);
+    const { token } = await learner("Asha");
+    for (const [list, problem] of [["DP", "two-sum"], ["dp", "lru-cache"], ["bookmarks", "lru-cache"], ["Bookmarks", "two-sum"], ["Bookmarks", "big-o"]]) await ok("PUT", token, `${S}/lists/${list}/${problem}`);
+    const read = async () => (await ok("GET", token, `${S}/space/lists`)).lists as { id: string; name: string; problems: number; quizzes: number }[];
+    const lists = await read();
+    expect(new Set(lists.map((l) => l.id)).size).toBe(4);
+    expect(lists.find((l) => l.name === "Bookmarks")).toMatchObject({ problems: 1, quizzes: 1 });
+    const id = (name: string) => lists.find((l) => l.name === name)!.id;
+    const slugs = async (name: string) => (await ok("GET", token, `${S}/space/lists/${id(name)}`)).problems.map((p: { slug: string }) => p.slug);
+    expect([await slugs("DP"), await slugs("dp"), await slugs("Bookmarks"), await slugs("bookmarks")]).toEqual([["two-sum"], ["lru-cache"], ["two-sum"], ["lru-cache"]]);
+    expect(await ok("GET", token, `${S}/space/lists/${id("Bookmarks")}`)).toMatchObject({ quizzes: [{ slug: "big-o" }], locked: 0 });
+    // Its line may change; its name may not become the other's.
+    await ok("PUT", token, `${S}/space/lists/${id("bookmarks")}`, { name: "bookmarks", note: "old" });
+    await refused("slug_taken", "PUT", token, `${S}/space/lists/${id("dp")}`, { name: "DP" });
+    await ok("DELETE", token, `${S}/space/lists/${id("DP")}`);
+    expect((await read()).map((l) => l.name).sort()).toEqual(["Bookmarks", "bookmarks", "dp"]);
+  });
+
   it("that fill themselves hold the site's code problems by the rule, as they are now", async () => {
     await open(ALL, ["smartLists"]);
     const { token, id } = await learner("Asha");
@@ -162,10 +182,46 @@ describe("companies", () => {
     expect(all.companies[0]).toMatchObject({ slug: "acme", problems: { "30": 1, "60": 1, "90": 2, all: 2 }, experiences: 0, target: false });
     await ok("PUT", token, `${S}/companies/acme/target`, { on: true });
     const page = await ok("GET", token, `${S}/space/companies/acme?window=90`);
-    expect(page).toMatchObject({ name: "Acme", about: "Makes things", target: true, window: "90", counts: { "30": 1, "90": 2 }, solved: 1, locked: 0, levels: { easy: 1, medium: 1, hard: 0 } });
+    expect(page).toMatchObject({ name: "Acme", about: "Makes things", target: true, window: "90", counts: { "30": 1, "90": 2, all: 2 }, solved: 1, locked: 0, levels: { easy: 1, medium: 1, hard: 0 } });
     expect(page.problems).toMatchObject([{ slug: "two-sum", status: "solved", times: 1, lastAsked: "2026-12-01" }, { slug: "lru-cache", status: "new" }]);
     expect((await ok("GET", null, `${S}/space/companies/acme?window=30`)).problems).toHaveLength(1);
     await refused("not_found", "GET", null, `${S}/space/companies/none`);
+  });
+
+  it("save what the page shows as a list of its name, most asked first, once", async () => {
+    await open(ALL);
+    const { token } = await learner("Asha");
+    await refused("sign_in_required", "POST", null, `${S}/space/companies/acme/list`, {});
+    await refused("invalid", "POST", token, `${S}/space/companies/beta/list`, {});
+    const made = await ok("POST", token, `${S}/space/companies/acme/list`, { window: "30" });
+    expect(made).toMatchObject({ name: "Acme", added: 1, problems: 1 });
+    // The same list again: the 90 days' other problem is added, never the quiz question.
+    expect(await ok("POST", token, `${S}/space/companies/acme/list`, { window: "90" })).toEqual({ id: made.id, name: "Acme", added: 1, problems: 2 });
+    expect(await ok("GET", token, `${S}/space/lists/${made.id}`)).toMatchObject({ problems: { length: 2 }, quizzes: [] });
+  });
+
+  it("keep the paid lock on their page, in a list made from it and in a smart list alike", async () => {
+    await open(ALL, ["smartLists"]);
+    const { token } = await learner("Asha");
+    const n = [5, 6, 7, 8, 9, 10];
+    await rows(`
+      INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty, position, published) VALUES ${n.map((i) => `('${org}', 'p-${i}', 'extra-${i}', 'Extra ${i}', '{"kind": "code"}', 'hard', ${i}, true)`).join(", ")};
+      INSERT INTO prep_company_reports (org_id, id, company_id, problem_id, reported_on, source) VALUES ${n.map((i) => `('${org}', 'rx-${i}', 'c-1', 'p-${i}', '2026-12-02', 'staff')`).join(", ")};
+      INSERT INTO prep_settings (org_id, plus_enabled) VALUES ('${org}', true) ON CONFLICT (org_id) DO UPDATE SET plus_enabled = true;`);
+    const page = await ok("GET", token, `${S}/space/companies/acme?window=all`);
+    expect(page).toMatchObject({ locked: 3, counts: { all: 8 } });
+    const shown = page.problems.map((p: { slug: string }) => p.slug);
+    expect(shown).toHaveLength(5);
+    const rule = normalizeSmartRule({ status: "any", company: "acme", limit: 100 });
+    expect(await ok("POST", token, `${S}/space/lists/preview`, { rule })).toMatchObject({ total: 5, locked: 3 });
+    const smart = await ok("POST", token, `${S}/space/lists`, { name: "All of Acme", rule });
+    const list = await ok("GET", token, `${S}/space/lists/${smart.id}`);
+    expect(list.locked).toBe(3);
+    expect(list.problems.map((p: { slug: string }) => p.slug).sort()).toEqual([...shown].sort());
+    expect((await ok("GET", token, `${S}/space/lists`)).lists.at(-1)).toMatchObject({ name: "All of Acme", problems: 5 });
+    expect(await ok("POST", token, `${S}/space/companies/acme/list`, { window: "all" })).toMatchObject({ problems: 5 });
+    // A rule that names no company is about the whole site, and nothing of it is locked.
+    expect(await ok("POST", token, `${S}/space/lists/preview`, { rule: normalizeSmartRule({ limit: 100 }) })).toMatchObject({ total: 8, locked: 0 });
   });
 
   it("open on a window staff offer, whatever is asked", async () => {
@@ -281,6 +337,14 @@ describe("the profile", () => {
       INSERT INTO contest_registrations (org_id, id, contest_id, learner_id, display_name, adult_declared, birth_year, rules_version, eligibility_basis) VALUES ('${org}', 'g-1', 'ct-1', '${young.id}', 'Young One', false, 2010, '${"a".repeat(64)}', 'open');`);
     await refused("invalid", "PUT", young.token, `${S}/space/profile/open`, { on: true, username: "ravi", adult: true });
     expect((await ok("GET", young.token, `${S}/space/profile`)).open).toMatchObject({ on: false, username: null });
+    // Opened first and said after: closed from then on, and its owner is told.
+    await ok("PUT", token, `${S}/space/profile/open`, { on: true, username: "asha", adult: true });
+    await rows(`INSERT INTO contest_registrations (org_id, id, contest_id, learner_id, display_name, adult_declared, birth_year, rules_version, eligibility_basis) VALUES ('${org}', 'g-2', 'ct-1', '${id}', 'Asha', false, 2010, '${"a".repeat(64)}', 'open')`);
+    await refused("not_found", "GET", null, `${S}/space/profiles/asha`);
+    expect((await ok("GET", token, `${S}/space/profile`)).open).toMatchObject({ on: false, under18: true });
+    expect((await ok("GET", owner, "/practice-admin/space/profiles")).profiles).toEqual([]);
+    expect(await ok("PUT", token, `${S}/space/profile/open`, { on: false })).toMatchObject({ on: false, under18: true });
+    await rows(`DELETE FROM contest_registrations WHERE id = 'g-2'`);
     await ok("PUT", token, `${S}/space/profile/open`, { on: true, username: "asha", adult: true });
     const { profiles } = await ok("GET", owner, "/practice-admin/space/profiles");
     expect(profiles).toMatchObject([{ learnerId: id, username: "asha", hiddenAt: null }]);
@@ -292,6 +356,23 @@ describe("the profile", () => {
     // The account deleted: gone, its name free.
     await ok("DELETE", token, `${S}/me`);
     await refused("not_found", "GET", null, `${S}/space/profiles/asha`);
+  });
+});
+
+describe("an open profile's milestones", () => {
+  it("count the write-ups that carry the learner's name; the owner's own page counts all of them", async () => {
+    await open(ALL, ["publicProfile"]);
+    const { token } = await learner("Ravi");
+    await ok("PUT", token, `${S}/space/profile/open`, { on: true, username: "ravi", adult: true });
+    const have = async (who: string | null) => {
+      const page = await ok("GET", who, who === null ? `${S}/space/profiles/ravi` : `${S}/space/profile`);
+      return page.milestones.find((m: { id: string }) => m.id === "writing").have as number;
+    };
+    for (const anonymous of [true, false]) {
+      const sent = await ok("POST", token, `${S}/experiences`, { company: "acme", role: "SDE 1", interviewed: "2026-11", verdict: "offer", rounds: [{ kind: "Coding", asked: "Two sum", problemSlugs: [] }], tips: "", anonymous });
+      await ok("POST", owner, `/practice-admin/experiences/${sent.id}/decision`, { status: "published" });
+      expect([await have(null), await have(token)]).toEqual(anonymous ? [0, 1] : [1, 2]);
+    }
   });
 });
 

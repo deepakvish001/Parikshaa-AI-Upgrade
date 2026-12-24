@@ -47,6 +47,8 @@ const LIST_NAME = /^[\p{L}\p{N} _\-'&()]{1,60}$/u;
 const BOOKMARKS = "Bookmarks";
 /** As many as `PrepService.save` allows with saved problems; smart lists count too. */
 export const MAX_LISTS = 30;
+/** The most a company's page puts in a list at once. */
+const COMPANY_LIST = 100;
 /** A username that may be an address of Learn's: no `_`, unlike the older pages (LANE_ROUTE, web screens.ts). */
 const USERNAME = /^[a-z0-9][a-z0-9-]{2,29}$/;
 const RESERVED = new Set(["admin", "administrator", "staff", "support", "help", "moderator", "owner", "parikshaa", "official", "team", "root", "system", "null", "undefined", "me", "edit", "settings"]);
@@ -54,15 +56,30 @@ const RESERVED = new Set(["admin", "administrator", "staff", "support", "help", 
 const MILESTONES = { problems: [1, 10, 50, 100, 250], streak: [7, 30, 100], contests: [1, 5, 10], writing: [1, 3, 5] } as const;
 export type MilestoneFamily = keyof typeof MILESTONES;
 
-/** A list's address: made from its name, so an older list, which has no id, has one too. */
-export const listId = (name: string): string => createHash("sha256").update(name.toLowerCase()).digest("hex").slice(0, 20);
+/**
+ * A list's address: made from its name, so an older list, which has no id, has one too. From the exact name: the older
+ * route lets two lists differ only in capitals, and each keeps its own address.
+ */
+export const listId = (name: string): string => createHash("sha256").update(name).digest("hex").slice(0, 20);
 
 interface Pool {
-  /** Published code problems, in the site's order. */
+  /** Published code problems, in the site's order: the only ones called problems. */
   readonly code: readonly ProblemBrief[];
+  readonly codeById: ReadonlyMap<string, ProblemBrief>;
   /** Every published problem (a list may hold a quiz question saved from the older pages). */
   readonly byId: ReadonlyMap<string, ProblemBrief>;
   readonly bySlug: ReadonlyMap<string, ProblemBrief>;
+}
+
+/** The code problems a company was reported asking in a window, most asked first, then the latest, then by name. */
+function mostAsked(pool: Pool, reports: readonly ReportRow[], window: CompanyWindow) {
+  return reports
+    .flatMap((r) => {
+      const problem = pool.codeById.get(r.problemId);
+      const times = askedIn(r, window);
+      return problem === undefined || times === 0 ? [] : [{ problem, times, last: r.last }];
+    })
+    .sort((a, b) => b.times - a.times || b.last.localeCompare(a.last) || a.problem.title.localeCompare(b.problem.title));
 }
 
 class Kept<T> {
@@ -99,7 +116,8 @@ export class LearnSpace implements LaneService {
     const problems = new PracticeStore(base.sql);
     this.#pool = new Kept(base.now, async (orgId) => {
       const all = (await problems.problemBriefs(practiceLearner(orgId, null))).filter((p) => p.published);
-      return { code: all.filter((p) => p.kind === "code"), byId: new Map(all.map((p) => [p.id, p])), bySlug: new Map(all.map((p) => [p.slug, p])) };
+      const code = all.filter((p) => p.kind === "code");
+      return { code, codeById: new Map(code.map((p) => [p.id, p])), byId: new Map(all.map((p) => [p.id, p])), bySlug: new Map(all.map((p) => [p.slug, p])) };
     });
     this.#settings = new Kept(base.now, async (orgId) => normalizeSpaceSettings((await this.store.settings(orgId))?.config));
   }
@@ -136,39 +154,46 @@ export class LearnSpace implements LaneService {
     const smartNames = new Set(lists.filter((l) => l.rule !== null).map((l) => l.name));
     const names = [...new Set([BOOKMARKS, ...lists.map((l) => l.name), ...saved.map((s) => s.list)])].filter((name) => !smartNames.has(name));
     const own = names.map((name) => {
-      const ids = saved.filter((s) => s.list === name && pool.byId.has(s.problemId)).map((s) => s.problemId);
+      const all = saved.filter((s) => s.list === name && pool.byId.has(s.problemId)).map((s) => s.problemId);
+      const ids = all.filter((id) => pool.codeById.has(id));
       const row = lists.find((l) => l.name === name);
-      return { id: listId(name), name, note: row?.note ?? "", smart: false, problems: ids.length, solved: ids.filter((id) => solved.has(id)).length, at: saved.find((s) => s.list === name)?.addedAt ?? row?.updatedAt ?? null };
+      return { id: listId(name), name, note: row?.note ?? "", smart: false, problems: ids.length, quizzes: all.length - ids.length, solved: ids.filter((id) => solved.has(id)).length, at: saved.find((s) => s.list === name)?.addedAt ?? row?.updatedAt ?? null };
     });
     const smart = smartOn
       ? await Promise.all(
           lists
             .filter((l) => l.rule !== null)
             .map(async (l) => {
-              const picked = await this.#pick(site.orgId, normalizeSmartRule(l.rule), standing, saved.map((s) => s.problemId));
-              return { id: listId(l.name), name: l.name, note: l.note, smart: true, problems: picked.length, solved: picked.filter((p) => solved.has(p.id)).length, at: l.updatedAt };
+              const { picked } = await this.#pick(site, learner, normalizeSmartRule(l.rule), standing, saved.map((s) => s.problemId));
+              return { id: listId(l.name), name: l.name, note: l.note, smart: true, problems: picked.length, quizzes: 0, solved: picked.filter((p) => solved.has(p.id)).length, at: l.updatedAt };
             }),
         )
       : [];
     return { intro: settings.lists.intro, lists: [...own, ...smart], recipes: smartOn ? (await this.recipes(site.orgId)).filter((r) => r.shown).map(({ id, title, what, rule }) => ({ id, title, what, rule })) : null };
   }
 
-  /** The problems a rule means for this learner, now. */
-  async #pick(orgId: OrgId, rule: SmartRule, standing: Awaited<ReturnType<LearnSpaceStore["standing"]>>, saved: readonly string[]): Promise<readonly ProblemBrief[]> {
-    const pool = await this.#pool.get(orgId);
-    let asked: Map<string, number> | null = null;
-    if (rule.company !== null) {
-      const company = (await this.store.companies(orgId, null, rule.company))[0];
-      asked = new Map(company === undefined ? [] : (await this.store.reports(orgId, this.#today(), company.id)).filter((r) => askedIn(r, rule.window) > 0).map((r) => [r.problemId, askedIn(r, rule.window)]));
-    }
-    return smartPick(rule, pool.code, {
+  /**
+   * The problems a rule means for this learner, now. A rule that names a company sees of it what its page shows them:
+   * without the paid access a site may ask for, the few most asked; `locked` is how many more the rule would hold.
+   */
+  async #pick(site: PracticeSite, learner: Learner, rule: SmartRule, standing: Awaited<ReturnType<LearnSpaceStore["standing"]>>, saved: readonly string[]): Promise<{ readonly picked: readonly ProblemBrief[]; readonly locked: number }> {
+    const pool = await this.#pool.get(site.orgId);
+    const state = {
       solved: new Set(standing.flatMap((s) => (s.solved ? [s.problemId] : []))),
       tried: new Set(standing.map((s) => s.problemId)),
       saved: new Set(saved),
       lastAt: new Map(standing.map((s) => [s.problemId, Date.parse(s.lastAt)])),
-      asked,
+      asked: null,
       now: this.base.now(),
-    });
+    };
+    if (rule.company === null) return { picked: smartPick(rule, pool.code, state), locked: 0 };
+    const [company, access] = await Promise.all([this.store.companies(site.orgId, null, rule.company), this.base.plus.companyAccess(site, learner)]);
+    const reports = company[0] === undefined ? [] : await this.store.reports(site.orgId, this.#today(), company[0].id);
+    const asked = mostAsked(pool, reports, rule.window);
+    const of = (rows: typeof asked) => smartPick(rule, pool.code, { ...state, asked: new Map(rows.map((r) => [r.problem.id, r.times])) });
+    const all = of(asked);
+    const picked = access.active ? all : of(asked.slice(0, FREE_COMPANY_PROBLEMS));
+    return { picked, locked: all.length - picked.length };
   }
 
   #rows(problems: readonly ProblemBrief[], standing: Awaited<ReturnType<LearnSpaceStore["standing"]>>) {
@@ -190,18 +215,17 @@ export class LearnSpace implements LaneService {
 
   async list(site: PracticeSite, learner: Learner, id: string) {
     const [found, pool, standing] = await Promise.all([this.#find(site, learner, id), this.#pool.get(site.orgId), this.store.standing(site.orgId, learner.id)]);
-    const problems =
-      found.rule === null
-        ? found.saved.filter((s) => s.list === found.name).flatMap((s) => pool.byId.get(s.problemId) ?? [])
-        : await this.#pick(site.orgId, found.rule, standing, found.saved.map((s) => s.problemId));
-    return { id, name: found.name, note: found.note, fixed: found.name === BOOKMARKS, rule: found.rule, problems: this.#rows(problems, standing) };
+    const kept = found.rule === null ? found.saved.filter((s) => s.list === found.name).flatMap((s) => pool.byId.get(s.problemId) ?? []) : [];
+    const { picked, locked } =
+      found.rule === null ? { picked: kept.filter((p) => p.kind === "code"), locked: 0 } : await this.#pick(site, learner, found.rule, standing, found.saved.map((s) => s.problemId));
+    return { id, name: found.name, note: found.note, fixed: found.name === BOOKMARKS, rule: found.rule, problems: this.#rows(picked, standing), quizzes: this.#rows(kept.filter((p) => p.kind !== "code"), standing), locked };
   }
 
   /** What a rule would hold now, before the learner keeps it. */
   async preview(site: PracticeSite, learner: Learner, rule: SmartRule) {
     const [{ saved }, standing] = await Promise.all([this.store.lists(site.orgId, learner.id), this.store.standing(site.orgId, learner.id)]);
-    const picked = await this.#pick(site.orgId, normalizeSmartRule(rule), standing, saved.map((s) => s.problemId));
-    return { total: picked.length, problems: this.#rows(picked.slice(0, 5), standing) };
+    const { picked, locked } = await this.#pick(site, learner, normalizeSmartRule(rule), standing, saved.map((s) => s.problemId));
+    return { total: picked.length, problems: this.#rows(picked.slice(0, 5), standing), locked };
   }
 
   #name(name: string): string {
@@ -223,7 +247,7 @@ export class LearnSpace implements LaneService {
     const found = await this.#find(site, learner, id);
     const name = this.#name(input.name);
     if (found.name === BOOKMARKS && name !== BOOKMARKS) throw new PracticeError("invalid", "Bookmarks keeps its name");
-    if (found.name !== BOOKMARKS && name.toLowerCase() === BOOKMARKS.toLowerCase()) throw new PracticeError("slug_taken", "You have a list by this name");
+    if (name !== found.name && name.toLowerCase() === BOOKMARKS.toLowerCase()) throw new PracticeError("slug_taken", "You have a list by this name");
     // An ordinary list stays one, and a smart one smart: what each holds is kept in different places.
     const rule = found.rule === null ? null : normalizeSmartRule(input.rule ?? found.rule);
     await this.#saving(() => this.store.changeList(site.orgId, learner.id, found.name, { name, note: input.note.trim(), rule }));
@@ -236,9 +260,9 @@ export class LearnSpace implements LaneService {
     await this.store.deleteList(site.orgId, learner.id, found.name);
   }
 
-  async #saving(save: () => Promise<void>): Promise<void> {
+  async #saving<T>(save: () => Promise<T>): Promise<T> {
     try {
-      await save();
+      return await save();
     } catch (error) {
       if (error instanceof ListNameTaken) throw new PracticeError("slug_taken", error.message);
       throw error;
@@ -250,7 +274,7 @@ export class LearnSpace implements LaneService {
   async companies(site: PracticeSite, learner: Learner | null) {
     const [rows, reports, pool, settings] = await Promise.all([this.store.companies(site.orgId, learner?.id ?? null), this.store.reports(site.orgId, this.#today()), this.#pool.get(site.orgId), this.settings(site.orgId)]);
     const by = new Map<string, ReportRow[]>();
-    for (const r of reports) if (pool.byId.has(r.problemId)) by.set(r.companyId, [...(by.get(r.companyId) ?? []), r]);
+    for (const r of reports) if (pool.codeById.has(r.problemId)) by.set(r.companyId, [...(by.get(r.companyId) ?? []), r]);
     const windows = settings.companies.windows;
     return {
       title: settings.companies.title,
@@ -283,11 +307,7 @@ export class LearnSpace implements LaneService {
     ]);
     const windows = settings.companies.windows;
     const window = asked !== undefined && windows.includes(asked) ? asked : settings.companies.first;
-    const known = reports.filter((r) => pool.byId.has(r.problemId));
-    const rows = known
-      .filter((r) => askedIn(r, window) > 0)
-      .map((r) => ({ problem: pool.byId.get(r.problemId)!, times: askedIn(r, window), last: r.last }))
-      .sort((a, b) => b.times - a.times || b.last.localeCompare(a.last) || a.problem.title.localeCompare(b.problem.title));
+    const rows = mostAsked(pool, reports, window);
     const topics = new Map<string, number>();
     const levels = { easy: 0, medium: 0, hard: 0 };
     for (const { problem } of rows) {
@@ -305,7 +325,7 @@ export class LearnSpace implements LaneService {
       logo: this.#logo(site, company.slug, company.logoAt),
       target: company.target,
       window,
-      counts: Object.fromEntries(windows.map((w) => [w, known.filter((r) => askedIn(r, w) > 0).length])),
+      counts: Object.fromEntries(windows.map((w) => [w, mostAsked(pool, reports, w).length])),
       windows,
       solved: rows.filter((r) => solved.has(r.problem.id)).length,
       problems: shown.map((r, i) => ({ ...status[i]!, times: r.times, lastAsked: r.last })),
@@ -314,6 +334,18 @@ export class LearnSpace implements LaneService {
       topics: [...topics].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 12).map(([tag, problems]) => ({ tag, problems })),
       experiences,
     };
+  }
+
+  /** Keeps what a company's page shows this learner in a window as a list of its name; what the list had stays. */
+  async saveCompany(site: PracticeSite, learner: Learner, slug: string, window: CompanyWindow | undefined) {
+    const page = await this.company(site, learner, slug, window);
+    if (page.problems.length === 0) throw new PracticeError("invalid", "Nothing was reported in this window");
+    const name = page.name.normalize("NFC").replace(/[^\p{L}\p{N} _\-'&()]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60).trim() || "Company";
+    const bySlug = (await this.#pool.get(site.orgId)).bySlug;
+    const ids = page.problems.slice(0, COMPANY_LIST).map((p) => bySlug.get(p.slug)!.id);
+    const saved = await this.#saving(() => this.store.addToList(site.orgId, learner.id, name, ids, MAX_LISTS));
+    if (saved === null) throw new PracticeError("limit_reached", `Keep ${MAX_LISTS} lists at most`);
+    return { id: listId(saved.name), name: saved.name, added: saved.added, problems: ids.length };
   }
 
   // --- experiences -------------------------------------------------------------------------------------
@@ -362,8 +394,11 @@ export class LearnSpace implements LaneService {
 
   // --- the profile -------------------------------------------------------------------------------------
 
-  /** The year's activity and what was solved: read for the owner, and for a visitor of an open profile. */
-  async #record(orgId: OrgId, learnerId: string) {
+  /**
+   * The year's activity and what was solved: read for the owner, and for a visitor of an open profile. A visitor's
+   * counts only the write-ups that carry the learner's name: a number alone would tell who wrote the anonymous ones.
+   */
+  async #record(orgId: OrgId, learnerId: string, visitor = false) {
     const today = this.#today();
     // Whole India days, back to the same date a year ago.
     const from = new Date(Date.parse(`${today}T00:00:00+05:30`) - 364 * DAY_MS);
@@ -382,7 +417,7 @@ export class LearnSpace implements LaneService {
       }
     }
     const solved = levels.easy.solved + levels.medium.solved + levels.hard.solved;
-    const have: Record<MilestoneFamily, number> = { problems: solved, streak: totals.bestRun, contests: totals.contests, writing: posts.posts.filter((p) => p.status === "published").length };
+    const have: Record<MilestoneFamily, number> = { problems: solved, streak: totals.bestRun, contests: totals.contests, writing: posts.posts.filter((p) => p.status === "published" && !(visitor && p.anonymous)).length };
     return {
       today,
       days,
@@ -394,7 +429,7 @@ export class LearnSpace implements LaneService {
   }
 
   async profile(site: PracticeSite, learner: Learner) {
-    const [stored, record, settings, account, config] = await Promise.all([this.store.profile(site.orgId, learner.id), this.#record(site.orgId, learner.id), this.settings(site.orgId), this.base.community.myProfile(site, learner), this.base.settings(site.orgId)]);
+    const [under18, stored, record, settings, account, config] = await Promise.all([this.store.saidUnder18(site.orgId, learner.id), this.store.profile(site.orgId, learner.id), this.#record(site.orgId, learner.id), this.settings(site.orgId), this.base.community.myProfile(site, learner), this.base.settings(site.orgId)]);
     return {
       name: learner.name,
       joinedAt: learner.createdAt,
@@ -402,15 +437,17 @@ export class LearnSpace implements LaneService {
       sections: settings.profile.sections.filter((s) => s.on).map((s) => s.id),
       body: stored === null ? EMPTY_PROFILE : normalizeProfile(stored.body),
       ...record,
-      open: this.#open(stored, account.username, config.features.publicProfile),
+      open: this.#open(stored, account.username, config.features.publicProfile, under18),
     };
   }
 
-  #open(stored: StoredProfile | null, username: string | null, allowed: boolean) {
+  #open(stored: StoredProfile | null, username: string | null, allowed: boolean, under18: boolean) {
     return {
       /** Staff let learners open their profiles on this site. */
       allowed,
-      on: stored?.public ?? false,
+      on: (stored?.public ?? false) && !under18,
+      /** They told a contest they are under 18, before or after opening it: nobody else sees it, and it cannot be opened. */
+      under18,
       username,
       views: stored?.views ?? 0,
       closedByStaff: stored === null || stored.hiddenAt === null ? null : stored.hiddenReason || "Hidden by the site's team",
@@ -429,7 +466,7 @@ export class LearnSpace implements LaneService {
     if (!input.on) {
       const stored = await this.store.setOpen(site.orgId, learner.id, null, new Date(this.base.now()));
       if (account.username !== null && account.public) await this.base.community.saveProfile(site, learner, { username: account.username, public: false, bio: account.bio });
-      return this.#open(stored, account.username, (await this.base.settings(site.orgId)).features.publicProfile);
+      return this.#open(stored, account.username, (await this.base.settings(site.orgId)).features.publicProfile, await this.store.saidUnder18(site.orgId, learner.id));
     }
     const username = input.username.trim().toLowerCase();
     if (!USERNAME.test(username)) throw new PracticeError("invalid", "A username is 3 to 30 small letters, digits and -, starting with a letter or digit");
@@ -437,14 +474,14 @@ export class LearnSpace implements LaneService {
     if (await this.store.saidUnder18(site.orgId, learner.id)) throw new PracticeError("invalid", "You told a contest that you are under 18, so your profile stays private");
     // The name first: if it is taken, nothing is opened.
     await this.base.community.saveProfile(site, learner, { username, public: account.public, bio: account.bio });
-    return this.#open(await this.store.setOpen(site.orgId, learner.id, { notice: PROFILE_NOTICE_VERSION }, new Date(this.base.now())), username, true);
+    return this.#open(await this.store.setOpen(site.orgId, learner.id, { notice: PROFILE_NOTICE_VERSION }, new Date(this.base.now())), username, true, false);
   }
 
   /** An open profile, as anyone with its address sees it: only the sections the site shows and its owner did not keep back. */
   async publicProfile(site: PracticeSite, username: string, reader: { readonly learner: Learner | null; readonly ip: string }) {
     const stored = await this.store.openProfile(site.orgId, username.toLowerCase());
     if (stored === null) throw new PracticeError("not_found", "No such profile");
-    const [record, settings] = await Promise.all([this.#record(site.orgId, stored.learnerId), this.settings(site.orgId)]);
+    const [record, settings] = await Promise.all([this.#record(site.orgId, stored.learnerId, true), this.settings(site.orgId)]);
     const body = normalizeProfile(stored.body);
     const sections = settings.profile.sections.filter((s) => s.on && !body.keptBack.includes(s.id)).map((s) => s.id);
     const shows = (id: ProfileSectionId) => sections.includes(id);

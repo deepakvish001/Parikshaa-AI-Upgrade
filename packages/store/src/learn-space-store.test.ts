@@ -70,6 +70,26 @@ describe("lists", () => {
     expect(await names("l-2")).toEqual({ own: [], saved: ["Mine"] });
   });
 
+  it("take problems in the order given, by the name in any capitals; not a smart list's, and not one list too many", async () => {
+    const ids = ["p-2", "p-1"];
+    expect(await store.addToList(A, "l-1", "Acme", ids, 2)).toEqual({ name: "Acme", added: 2 });
+    expect((await store.lists(A, "l-1")).saved.filter((s) => s.list === "Acme").map((s) => s.problemId)).toEqual(ids);
+    // Again: nothing twice.
+    expect(await store.addToList(A, "l-1", "ACME", ids, 2)).toEqual({ name: "Acme", added: 0 });
+    expect(await store.addToList(A, "l-1", "Beta", ids, 2)).toBeNull();
+    await store.createList(A, "l-1", { name: "Left", note: "", rule: { status: "tried" } });
+    await expect(store.addToList(A, "l-1", "left", ids, 9)).rejects.toBeInstanceOf(ListNameTaken);
+  });
+
+  it("saved by the older route under names that differ only in capitals are changed one at a time", async () => {
+    await store.addToList(A, "l-1", "DP", ["p-1"], 9);
+    await learnScoped(sql, { orgId: A, actor: "learner", learnerId: "l-1" }, (tx) => tx.query(`INSERT INTO prep_saved (org_id, learner_id, list, problem_id) VALUES ('org-a', 'l-1', 'dp', 'p-2')`));
+    await store.changeList(A, "l-1", "dp", { name: "dp", note: "small", rule: null });
+    await expect(store.changeList(A, "l-1", "dp", { name: "DP", note: "", rule: null })).rejects.toBeInstanceOf(ListNameTaken);
+    await store.deleteList(A, "l-1", "dp");
+    expect((await names("l-1")).saved.sort()).toEqual(["Bookmarks", "DP"]);
+  });
+
   it("made twice at once: one stands", async () => {
     const both = await Promise.allSettled(["Same", "same"].map((name) => store.createList(A, "l-1", { name, note: "", rule: null })));
     expect(both.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
@@ -131,6 +151,12 @@ describe("the profile", () => {
     expect(await store.activity(A, "l-1", since)).toEqual([{ day: "2026-01-20", problems: 0, quizzes: 0, lessons: 0, contests: 1 }]);
     expect(await store.activity(A, "l-2", since)).toEqual([]);
     expect([await store.saidUnder18(A, "l-1"), await store.saidUnder18(A, "l-2")]).toEqual([false, true]);
+    // Opened or not, theirs is no longer one others can open, nor one a moderator is shown as open.
+    await learnScoped(sql, { orgId: A, actor: "staff" }, (tx) => tx.query(`INSERT INTO prep_profiles (org_id, learner_id, username, public) VALUES ('org-a', 'l-1', 'one', false), ('org-a', 'l-2', 'two', false)`));
+    for (const id of ["l-1", "l-2"]) await store.setOpen(A, id, { notice: 1 }, new Date("2026-11-01T00:00:00Z"));
+    expect(await store.openProfile(A, "one")).not.toBeNull();
+    expect(await store.openProfile(A, "two")).toBeNull();
+    expect((await store.openProfiles(A, 10)).map((p) => p.username)).toEqual(["one"]);
   });
 
   it("is private until opened, and gone from others when closed, hidden or deleted", async () => {

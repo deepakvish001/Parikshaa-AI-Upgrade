@@ -198,6 +198,8 @@ interface ProfileRow {
   hidden_reason: string;
 }
 const PROFILE_COLUMNS = "p.learner_id, p.body, p.public, p.adult_declared, p.notice_version, p.opened_at, p.views, p.hidden_at, p.hidden_by, p.hidden_reason";
+/** The same rows as `saidUnder18`, for a query that reads `learn_profiles p`. */
+const NOT_UNDER_18 = "NOT EXISTS (SELECT 1 FROM contest_registrations c WHERE c.org_id = p.org_id AND c.learner_id = p.learner_id AND NOT c.adult_declared)";
 const toProfile = (r: ProfileRow): StoredProfile => ({
   learnerId: r.learner_id,
   body: json(r.body),
@@ -307,7 +309,8 @@ export class LearnSpaceStore {
   /** Changes a list's name, line or rule; the problems saved under the old name move with it. */
   async changeList(orgId: OrgId, learnerId: string, name: string, next: { readonly name: string; readonly note: string; readonly rule: unknown }): Promise<void> {
     await this.#named(orgId, learnerId, async (tx) => {
-      if (next.name.toLowerCase() !== name.toLowerCase()) await this.#free(tx, orgId, learnerId, next.name);
+      // Its own name in other capitals is free, unless another list has just that (the older route allowed it).
+      if (next.name !== name) await this.#free(tx, orgId, learnerId, next.name, name);
       await tx.query(`DELETE FROM learn_lists WHERE org_id = $1 AND learner_id = $2 AND name = $3 AND name <> $4`, [orgId, learnerId, name, next.name]);
       await tx.query(
         `INSERT INTO learn_lists (org_id, learner_id, name, note, rule) VALUES ($1, $2, $3, $4, $5::jsonb)
@@ -315,6 +318,31 @@ export class LearnSpaceStore {
         [orgId, learnerId, next.name, next.note, next.rule === null ? null : JSON.stringify(next.rule)],
       );
       if (next.name !== name) await tx.query(`UPDATE prep_saved SET list = $4 WHERE org_id = $1 AND learner_id = $2 AND list = $3`, [orgId, learnerId, name, next.name]);
+    });
+  }
+
+  /**
+   * Puts problems in the ordinary list of this name, in any case of letters, or a new one. Those already in it stay as
+   * they are. Refused (ListNameTaken) when a smart list has the name; null when the learner has `most` lists already.
+   */
+  async addToList(orgId: OrgId, learnerId: string, name: string, problemIds: readonly string[], most: number): Promise<{ readonly name: string; readonly added: number } | null> {
+    return this.#named(orgId, learnerId, async (tx) => {
+      const lists = await tx.query<{ name: string; smart: boolean }>(
+        `SELECT name, bool_or(smart) AS smart FROM (SELECT name, rule IS NOT NULL AS smart FROM learn_lists WHERE org_id = $1 AND learner_id = $2
+           UNION ALL SELECT list, false FROM prep_saved WHERE org_id = $1 AND learner_id = $2) l GROUP BY name ORDER BY name = $3 DESC, name`,
+        [orgId, learnerId, name],
+      );
+      const found = lists.find((l) => l.name.toLowerCase() === name.toLowerCase());
+      if (found?.smart === true) throw new ListNameTaken();
+      if (found === undefined && lists.length >= most) return null;
+      const list = found?.name ?? name;
+      // A list reads newest first: a millisecond between them keeps the order they were given in.
+      const rows = await tx.query(
+        `INSERT INTO prep_saved (org_id, learner_id, list, problem_id, added_at)
+         SELECT $1, $2, $3, p.id, now() - p.n * interval '1 millisecond' FROM unnest($4::text[]) WITH ORDINALITY AS p (id, n) ON CONFLICT DO NOTHING RETURNING problem_id`,
+        [orgId, learnerId, list, problemIds],
+      );
+      return { name: list, added: rows.length };
     });
   }
 
@@ -326,11 +354,11 @@ export class LearnSpaceStore {
   }
 
   /** One change of a learner's lists' names at a time: `prep_saved` has no row a unique name could be held by. */
-  async #named(orgId: OrgId, learnerId: string, fn: (tx: SqlExecutor) => Promise<void>): Promise<void> {
+  async #named<T>(orgId: OrgId, learnerId: string, fn: (tx: SqlExecutor) => Promise<T>): Promise<T> {
     try {
-      await learnScoped(this.sql, learnerScope(orgId, learnerId), async (tx) => {
+      return await learnScoped(this.sql, learnerScope(orgId, learnerId), async (tx) => {
         await tx.query(`SELECT pg_advisory_xact_lock(hashtext('learn_lists'), hashtext($1))`, [learnerId]);
-        await fn(tx);
+        return fn(tx);
       });
     } catch (error) {
       if (isUnique(error)) throw new ListNameTaken();
@@ -338,11 +366,11 @@ export class LearnSpaceStore {
     }
   }
 
-  async #free(tx: SqlExecutor, orgId: OrgId, learnerId: string, name: string): Promise<void> {
+  async #free(tx: SqlExecutor, orgId: OrgId, learnerId: string, name: string, own: string | null = null): Promise<void> {
     const rows = await tx.query(
-      `SELECT 1 FROM learn_lists WHERE org_id = $1 AND learner_id = $2 AND lower(name) = lower($3)
-        UNION ALL SELECT 1 FROM prep_saved WHERE org_id = $1 AND learner_id = $2 AND lower(list) = lower($3) LIMIT 1`,
-      [orgId, learnerId, name],
+      `SELECT 1 FROM learn_lists WHERE org_id = $1 AND learner_id = $2 AND lower(name) = lower($3) AND name IS DISTINCT FROM $4::text
+        UNION ALL SELECT 1 FROM prep_saved WHERE org_id = $1 AND learner_id = $2 AND lower(list) = lower($3) AND list IS DISTINCT FROM $4::text LIMIT 1`,
+      [orgId, learnerId, name, own],
     );
     if (rows.length > 0) throw new ListNameTaken();
   }
@@ -401,14 +429,17 @@ export class LearnSpaceStore {
     return rows[0] === undefined ? null : toProfile(rows[0]);
   }
 
-  /** An open profile by its username: opened by its owner, not hidden by staff, its account not deleted; else null. */
+  /**
+   * An open profile by its username: opened by its owner, not hidden by staff, its account not deleted, and its owner
+   * has not told a contest they are under 18, before or since; else null.
+   */
   async openProfile(orgId: OrgId, username: string): Promise<(StoredProfile & { readonly name: string; readonly joinedAt: string }) | null> {
     const rows = await learnScoped(this.sql, staff(orgId), (tx) =>
       tx.query<ProfileRow & { name: string; joined_at: string | Date }>(
         `SELECT ${PROFILE_COLUMNS}, l.name, l.created_at AS joined_at FROM prep_profiles u
            JOIN learn_profiles p ON p.org_id = u.org_id AND p.learner_id = u.learner_id
            JOIN learners l ON l.org_id = u.org_id AND l.id = u.learner_id
-          WHERE u.org_id = $1 AND u.username = $2 AND p.public AND p.hidden_at IS NULL AND l.erased_at IS NULL`,
+          WHERE u.org_id = $1 AND u.username = $2 AND p.public AND p.hidden_at IS NULL AND l.erased_at IS NULL AND ${NOT_UNDER_18}`,
         [orgId, username],
       ),
     );
@@ -452,7 +483,7 @@ export class LearnSpaceStore {
     await learnScoped(this.sql, staff(orgId), (tx) => tx.query(`UPDATE learn_profiles SET views = views + 1 WHERE org_id = $1 AND learner_id = $2 AND public`, [orgId, learnerId]));
   }
 
-  /** The profiles learners opened, and those staff hid, newest first. */
+  /** The profiles others can open, and those staff hid, newest first. */
   async openProfiles(orgId: OrgId, limit: number): Promise<readonly OpenProfileRow[]> {
     return learnScoped(this.sql, staff(orgId), async (tx) =>
       (
@@ -460,7 +491,7 @@ export class LearnSpaceStore {
           `SELECT p.learner_id, u.username, l.name, p.opened_at, p.views, p.hidden_at, p.hidden_reason FROM learn_profiles p
              JOIN prep_profiles u ON u.org_id = p.org_id AND u.learner_id = p.learner_id
              JOIN learners l ON l.org_id = p.org_id AND l.id = p.learner_id
-            WHERE p.org_id = $1 AND (p.public OR p.hidden_at IS NOT NULL) AND l.erased_at IS NULL ORDER BY p.opened_at DESC NULLS LAST LIMIT $2`,
+            WHERE p.org_id = $1 AND ((p.public AND ${NOT_UNDER_18}) OR p.hidden_at IS NOT NULL) AND l.erased_at IS NULL ORDER BY p.opened_at DESC NULLS LAST LIMIT $2`,
           [orgId, limit],
         )
       ).map((r) => ({ learnerId: r.learner_id, username: r.username, name: r.name, openedAt: isoOrNull(r.opened_at), views: r.views, hiddenAt: isoOrNull(r.hidden_at), hiddenReason: r.hidden_reason })),
