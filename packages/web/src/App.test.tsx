@@ -453,6 +453,66 @@ describe("nothing a candidate types is lost", () => {
     expect(vi.mocked(client.saveDraft).mock.calls.at(-1)).toEqual(["q-short", "Must not be lost"]);
   });
 
+  it("waits for an answer that is on its way before it submits, and does not submit when that send fails", async () => {
+    const sends: { ok: () => void; fail: () => void }[] = [];
+    const { client } = stubClient({
+      saveDraft: vi.fn(() => new Promise<void>((resolve, reject) => sends.push({ ok: resolve, fail: () => reject(new ApiError(502, "request_failed")) }))),
+      saveAnswer: vi.fn(async () => {
+        throw new ApiError(502, "request_failed");
+      }),
+    });
+    renderApp(<App client={client} />);
+    await onShortAnswer();
+    await userEvent.type(shortAnswer(), "On its way");
+    await waitFor(() => expect(sends).toHaveLength(1), { timeout: AUTOSAVE_DELAY_MS + 1000 });
+    await userEvent.click(screen.getByRole("button", { name: "Submit attempt" }));
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Submit your attempt?" })).getByRole("button", { name: "Yes, submit" }));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(client.submit).not.toHaveBeenCalled();
+    // One at a time: the next send of the same answer waits for this one.
+    expect(sends).toHaveLength(1);
+    sends[0]!.fail();
+    await waitFor(() => expect(sends).toHaveLength(2));
+    sends[1]!.fail();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Not sent yet, so nothing was submitted.");
+    expect(client.submit).not.toHaveBeenCalled();
+    expect(JSON.parse(localStorage.getItem("parikshaa.drafts.attempt-1") ?? "{}").drafts["q-short"]).toEqual({ answer: "On its way", synced: false });
+
+    // Sent since: the notice goes by itself.
+    window.dispatchEvent(new Event("online"));
+    await waitFor(() => expect(sends).toHaveLength(3));
+    sends[2]!.ok();
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+  });
+
+  it("submitted, but the attempt cannot be read again: no open paper, and no word that nothing was submitted", async () => {
+    let down = false;
+    const stub = stubClient();
+    const read = vi.mocked(stub.client.state).getMockImplementation()!;
+    vi.mocked(stub.client.state).mockImplementation(async () => {
+      if (down) throw new ApiError(502, "request_failed");
+      return read();
+    });
+    const submit = vi.mocked(stub.client.submit).getMockImplementation()!;
+    vi.mocked(stub.client.submit).mockImplementation(async () => {
+      await submit();
+      down = true;
+    });
+    renderApp(<App client={stub.client} />);
+    await onShortAnswer();
+    await userEvent.type(shortAnswer(), "Done");
+    await userEvent.click(screen.getByRole("button", { name: "Submit attempt" }));
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Submit your attempt?" })).getByRole("button", { name: "Yes, submit" }));
+    expect(await screen.findByText("The server cannot be reached. Check your internet connection.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reload the page" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Submit attempt" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/nothing was submitted/)).not.toBeInTheDocument();
+    // Read again by itself once it can be.
+    down = false;
+    await waitFor(() => expect(screen.queryByText(/The server cannot be reached/)).not.toBeInTheDocument(), { timeout: 7000 });
+    expect(stub.client.submit).toHaveBeenCalledTimes(1);
+  }, 20_000);
+
   it("restores the server's drafts when the exam is reopened", async () => {
     const { client, setState } = stubClient();
     setState({ drafts: [{ questionId: "q-short", answer: "Typed on the other laptop", savedAt: 5 }] });
@@ -632,6 +692,30 @@ describe("a test taken section by section", () => {
     stub.setState({ parts: parts("fixed") });
     return { ...stub, parts, now };
   };
+
+  it("never shows a part already left when the attempt cannot be read again: pressed twice, the next would close unseen", async () => {
+    let down = false;
+    const stub = sectioned();
+    const read = vi.mocked(stub.client.state).getMockImplementation()!;
+    vi.mocked(stub.client.state).mockImplementation(async () => {
+      if (down) throw new ApiError(502, "request_failed");
+      return read();
+    });
+    const next = vi.mocked(stub.client.nextSection).getMockImplementation()!;
+    vi.mocked(stub.client.nextSection).mockImplementation(async () => {
+      await next();
+      down = true;
+    });
+    renderApp(<App client={stub.client} />);
+    await screen.findByRole("heading", { name: "Algorithms" });
+    await userEvent.click(screen.getByRole("button", { name: "Finish General and go on" }));
+    await userEvent.click(screen.getByRole("button", { name: "Leave General" }));
+    expect(await screen.findByText("The server cannot be reached. Check your internet connection.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Finish General and go on" })).not.toBeInTheDocument();
+    down = false;
+    expect(await screen.findByText(/Why does it terminate\?/, undefined, { timeout: 7000 })).toBeInTheDocument();
+    expect(stub.client.nextSection).toHaveBeenCalledTimes(1);
+  }, 20_000);
 
   it("shows only the current part, and warns before leaving it for good", async () => {
     const { client } = sectioned();

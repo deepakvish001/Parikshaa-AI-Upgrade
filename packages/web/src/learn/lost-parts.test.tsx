@@ -59,6 +59,15 @@ describe("a part that never comes", () => {
     expect(document.querySelector("#ln-main h1")).toBeInTheDocument();
   }, 20_000);
 
+  it("Sahayak beside a problem: the statement and the editor stay", async () => {
+    at("/problems/two-sum");
+    renderLearn();
+    await waitFor(() => expect(document.querySelector(".lw-editor")).toBeInTheDocument(), wait);
+    fireEvent.keyDown(window, { key: "j", ctrlKey: true });
+    expect(await screen.findByRole("heading", { name: "This page did not load" }, wait)).toBeInTheDocument();
+    expect(document.querySelector(".lw-editor")).toBeInTheDocument();
+  }, 20_000);
+
   it("search, the streak's panel and the question before signing out: closed again, and said above the page", async () => {
     localStorage.setItem("parikshaa.learn.demo.ide.l1", JSON.stringify({ tabs: [{ id: "a", name: "Code 1", language: "cpp", source: "// not saved", input: "", file: null }], active: "a" }));
     at("/sheet");

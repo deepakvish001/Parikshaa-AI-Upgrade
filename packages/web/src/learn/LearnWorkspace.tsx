@@ -8,6 +8,7 @@ import { limitsFor, type CandidateCodeQuestion, type CandidateQuestion } from "@
 import { ApiError, type RunOutcome } from "../api.ts";
 import { argumentsOf, LANGUAGE_NAMES, memory, readCodeAnswer, starterIn } from "../components/code-meta.ts";
 import type { CodeEditor as TheEditor } from "../components/CodeEditor.tsx";
+import { Broken } from "../Broken.tsx";
 import { PlainCode } from "../components/PlainCode.tsx";
 import type { Problem, Submission, TutorAnswer, Verdict } from "../practice/client.ts";
 import { ChoiceField, statementBody } from "./choice.tsx";
@@ -1170,9 +1171,7 @@ function CodePane({
     if (window.confirm(t(LW.resetConfirm))) write({ language, source: starterIn(question, language) });
   };
 
-  const plain = (
-    <textarea className="lw-plain" aria-label={t(sql ? LW.queryEditor : LW.editor)} spellCheck={false} value={source} onChange={(event) => write({ language, source: event.target.value })} />
-  );
+  const plain = <PlainCode className="lw-plain" label={t(sql ? LW.queryEditor : LW.editor)} value={source} disabled={false} onChange={(next) => write({ language, source: next })} />;
   const consoleTabs = [
     ["testcase", t(LW.testcase)],
     ["result", t(LW.result)],
@@ -1633,9 +1632,11 @@ function SahayakPane({
       </div>
       {/* Read only while the pane is open: a closed pane asks the API for nothing. */}
       {open ? (
-        <Suspense fallback={<Loading />}>
-          <SahayakPanel about={about} code={code} />
-        </Suspense>
+        <Broken>
+          <Suspense fallback={<Loading />}>
+            <SahayakPanel about={about} code={code} />
+          </Suspense>
+        </Broken>
       ) : null}
     </>
   );

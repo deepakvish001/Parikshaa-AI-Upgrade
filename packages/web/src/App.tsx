@@ -72,6 +72,18 @@ export const LITE_HEARTBEAT_MS = 60_000;
 /** How often unsent drafts are retried while the connection is down. */
 const RETRY_MS = 15_000;
 
+/** How often the attempt is read again after it was asked to move on and could not be read. */
+const REREAD_MS = 5_000;
+
+/** How long the end of the time waits for the last answers to go. */
+const LAST_SEND_MS = 10_000;
+
+/** How long Submit, and leaving a section, wait for the answers to go before they say that nothing was submitted. */
+const SEND_LIMIT_MS = 20_000;
+
+/** An answer is still only on this device, so nothing was submitted or left. */
+class NotSent extends Error {}
+
 /**
  * The attempt token, for this tab.
  *
@@ -389,7 +401,7 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
   const [hostCheck, setHostCheck] = useState(false);
 
   /** Send one question's text to the server, and record how that went. False when it waits on this device. */
-  const flush = useCallback(
+  const send = useCallback(
     async (questionId: string): Promise<boolean> => {
       const { drafts: current, attemptId: id, expiresAt: deadline, inProgress: open } = latest.current;
       const text = current[questionId];
@@ -403,6 +415,7 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
           saveLocalDraft(id, deadline, questionId, { answer: text, synced: true });
           setStatus((prior) => ({ ...prior, [questionId]: "synced" }));
         }
+        setHostCheck(false);
         return true;
       } catch (error) {
         if (refusalOf(error) !== null) {
@@ -420,6 +433,24 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
       }
     },
     [client, queryClient],
+  );
+
+  /**
+   * One send at a time for a question, each after the one before: an older text never lands last, and whoever waits for
+   * a question's answer hears of the last send, not of one it did not start.
+   */
+  const sending = useRef(new Map<string, Promise<boolean>>());
+  const flush = useCallback(
+    (questionId: string): Promise<boolean> => {
+      const before = sending.current.get(questionId);
+      const mine = before === undefined ? send(questionId) : before.then(() => send(questionId));
+      sending.current.set(questionId, mine);
+      void mine.finally(() => {
+        if (sending.current.get(questionId) === mine) sending.current.delete(questionId);
+      });
+      return mine;
+    },
+    [send],
   );
 
   const flushUnsent = useCallback(() => {
@@ -613,12 +644,14 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
   }, [inProgress, timeline]);
 
   /**
-   * Send anything still waiting, on the debounce or since a send that failed, so the server commits it.
-   * False when some of it is still only on this device.
+   * Send everything the server has not confirmed (on the debounce, waiting since a send that failed, or on its way now),
+   * so the server commits it. False when some of it is still only on this device, or a send hangs past the limit.
    */
-  const flushPending = async (): Promise<boolean> => {
+  const flushPending = (limitMs: number): Promise<boolean> =>
+    Promise.race([sendWaiting(), new Promise<false>((resolve) => setTimeout(() => resolve(false), limitMs))]);
+  const sendWaiting = async (): Promise<boolean> => {
     await timeline.flush();
-    const waiting = new Set(Object.entries(latest.current.status).flatMap(([questionId, s]) => (s === "offline" ? [questionId] : [])));
+    const waiting = new Set(Object.entries(latest.current.status).flatMap(([questionId, s]) => (s === "synced" ? [] : [questionId])));
     for (const [questionId, timer] of timers.current) {
       clearTimeout(timer);
       waiting.add(questionId);
@@ -629,10 +662,16 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
     return all;
   };
 
+  /*
+   * When the attempt was last asked to move on (submitted, a section left). A paper read before that may be one already
+   * left: never shown again until it is read anew, or its "go on" would close the next section unseen.
+   */
+  const [movedAt, setMovedAt] = useState(0);
   const submit = useMutation({
     mutationFn: async () => {
       // Submitting commits what the server has: with an answer still only on this device, it would be lost.
-      if (!(await flushPending())) throw new Error("not_sent");
+      if (!(await flushPending(SEND_LIMIT_MS))) throw new NotSent();
+      setMovedAt(Date.now());
       await client.submit();
     },
     // Refused (submitted already, closed): the state read next says which.
@@ -652,7 +691,8 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
   const advance = useMutation({
     mutationFn: async () => {
       // Leaving a section locks it: not while an answer of it is still only on this device.
-      if (!(await flushPending())) throw new Error("not_sent");
+      if (!(await flushPending(SEND_LIMIT_MS))) throw new NotSent();
+      setMovedAt(Date.now());
       await client.nextSection();
     },
     onSettled: async () => {
@@ -660,6 +700,12 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
       await queryClient.invalidateQueries({ queryKey: ["state"] });
     },
   });
+  const outdated = state.data !== undefined && state.error !== null && state.dataUpdatedAt < movedAt && !submit.isPending && !advance.isPending;
+  useEffect(() => {
+    if (!outdated) return;
+    const id = setInterval(() => void queryClient.invalidateQueries({ queryKey: ["state"] }), REREAD_MS);
+    return () => clearInterval(id);
+  }, [outdated, queryClient]);
   const now = useNow(inProgress && (state.data?.parts ?? []).some((p) => p.endsAt !== null));
 
   // One question at a time, as a computer-based test shows it: the one open now,
@@ -778,7 +824,8 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
         setTimeUpAt(expiresAt);
         setTimeUpReady(false);
         void (async () => {
-          await flushPending().catch(() => undefined);
+          // Not for ever: a send that hangs must not keep the attempt from being closed.
+          await flushPending(LAST_SEND_MS).catch(() => undefined);
           // Submitting after the end closes the attempt with what was saved in time, and no more.
           try {
             await client.submit();
@@ -818,8 +865,9 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
       </main>
     );
   }
-  // A paper on screen stays there when reading it again fails for the moment: only a refusal takes its place.
-  if (state.data === undefined || (state.error !== null && refusalOf(state.error) !== null)) {
+  // A paper on screen stays there when reading it again fails for the moment: only a refusal takes its place, or having
+  // asked to move on from it since.
+  if (state.data === undefined || outdated || (state.error !== null && refusalOf(state.error) !== null)) {
     const outside = state.error instanceof ApiError && state.error.code === "outside_network";
     const unreachable = state.error !== null && refusalOf(state.error) === null;
     const check = refusalCodeOf(state.error) === "security_check";
@@ -1323,9 +1371,14 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
             {t("exam.reload")}
           </button>
         </div>
-      ) : submit.isError || (advance.isError && refusalOf(advance.error) === null) ? (
+      ) : (submit.error instanceof NotSent || advance.error instanceof NotSent) && statuses.some((s) => s !== "synced") ? (
         <p className="exam-unsent" role="alert">
           {t("exam.notSent")}
+        </p>
+      ) : submit.isError && !(submit.error instanceof NotSent) && open ? (
+        // The paper was read again since, and is still open: the submit did not go through.
+        <p className="exam-unsent" role="alert">
+          {t("exam.notSubmitted")}
         </p>
       ) : null}
       {swipeHint ? (

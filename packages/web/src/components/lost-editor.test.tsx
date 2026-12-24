@@ -25,8 +25,17 @@ it("keeps the exam's page and answers in a plain text box, with the editor's key
     return <CodeAnswer question={question} value={value} disabled={false} onChange={setValue} onRun={onRun} />;
   }
   render(<Broken><p>Question 1 of 3</p><Exam /></Broken>);
+  const first = screen.getByRole<HTMLTextAreaElement>("textbox", { name: /code/i });
+  first.focus();
+  fireEvent.change(first, { target: { value: "print" } });
+  first.setSelectionRange(2, 4);
   // The three tries are over.
   await new Promise((done) => setTimeout(done, 3200));
+  // Typed in all along: the box that took its place has the focus and the caret, or the next keys would be shortcuts.
+  const second = screen.getByRole<HTMLTextAreaElement>("textbox", { name: /code/i });
+  expect(second).not.toBe(first);
+  expect(second).toHaveFocus();
+  expect([second.value, second.selectionStart, second.selectionEnd]).toEqual(["print", 2, 4]);
   expect(screen.getByText("Question 1 of 3")).toBeInTheDocument();
   const box = screen.getByRole("textbox", { name: /code/i });
   fireEvent.change(box, { target: { value: "print(5)" } });

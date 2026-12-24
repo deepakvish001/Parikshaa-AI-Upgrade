@@ -330,13 +330,22 @@ export const topicNames = (p: Pick<ProblemSummary, "patterns" | "tags" | "langua
   return topics.length > 0 ? topics : readableTags(p.tags);
 };
 
-/** The chips: the topics by name (of a bank without any, its tags), each with how many problems, most first. */
+/**
+ * The chips: the topics by name (of a bank without any, its tags), each with how many problems its filter keeps. The ones
+ * most problems are about come first; a problem that only carries a chip's name as a tag is counted, as the filter keeps
+ * it, and moves no chip up.
+ */
 export function topicsOf(all: readonly ProblemSummary[]): readonly (readonly [name: string, problems: number])[] {
-  const count = new Map<string, number>();
-  const add = (names: readonly string[]) => names.forEach((name) => count.set(name, (count.get(name) ?? 0) + 1));
-  for (const p of all) add(topicsToRead(p, p.patterns));
-  if (count.size === 0) for (const p of all) add(readableTags(p.tags));
-  return [...count].sort((a, b) => b[1] - a[1] || byName(a[0], b[0]));
+  const tally = (names: (p: ProblemSummary) => readonly string[]) => {
+    const count = new Map<string, number>();
+    for (const p of all) for (const name of new Set(names(p))) count.set(name, (count.get(name) ?? 0) + 1);
+    return count;
+  };
+  let about = tally((p) => topicsToRead(p, p.patterns));
+  if (about.size === 0) about = tally((p) => readableTags(p.tags));
+  // As filterProblems: a tag, its slug, or the topics the row names.
+  const kept = tally((p) => [...topicNames(p), ...p.tags.flatMap((tag) => [tag, tagSlug(tag)])]);
+  return [...about].sort((a, b) => b[1] - a[1] || byName(a[0], b[0])).map(([name]) => [name, kept.get(name)!] as const);
 }
 
 const CHIPS = 12;

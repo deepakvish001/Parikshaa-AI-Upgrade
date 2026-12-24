@@ -222,16 +222,7 @@ export function CodeAnswer({ question, number = 1, value, disabled, onChange, on
     setTimeout(() => toggle.current?.focus(), 0);
   };
 
-  const plain = (
-    <textarea
-      className="code"
-      aria-label={t("code.editorFor", { n: number })}
-      spellCheck={false}
-      value={source}
-      disabled={disabled}
-      onChange={(e) => write({ language, source: e.target.value })}
-    />
-  );
+  const plain = <PlainCode className="code" label={t("code.editorFor", { n: number })} value={source} disabled={disabled} onChange={(next) => write({ language, source: next })} />;
 
   const editor = (
     <div className="ws-editor" onPasteCapture={() => (pastedAt.current = Date.now())}>

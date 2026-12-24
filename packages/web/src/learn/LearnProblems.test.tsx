@@ -302,6 +302,19 @@ describe("practice views, the address, the ring and the company panel (TP1 L5b)"
     expect(topicsOf([problem("a", "A", { tags: ["arrays"], patterns: ["Arrays"] })])).toEqual([["Arrays", 1]]);
   });
 
+  it("puts on each chip the number its filter keeps, in a bank of code and SQL problems", () => {
+    const bank = [
+      problem("q", "Q", { languages: ["sql"], tags: ["sql", "joins", "ties"] }),
+      problem("r", "R", { languages: ["sql"], tags: ["sql", "joins"] }),
+      problem("a", "A", { tags: ["arrays", "ties"] }),
+      problem("b", "B", { tags: ["arrays", "ties"] }),
+      problem("c", "C", { tags: ["ties", "64-bit"] }),
+    ];
+    const chips = topicsOf(bank);
+    expect(chips).toEqual([["Arrays", 2], ["joins", 2], ["ties", 4]]);
+    for (const [name, n] of chips) expect(filterProblems(bank, { text: "", level: "all", status: "all", topic: name, pattern: "", company: "" }), name).toHaveLength(n);
+  });
+
   it("shows the first twelve topics, the rest on asking, and the one an address names whatever its place", async () => {
     const five = problem("five", "Five topics", { patterns: ["Topic A", "Topic B", "Topic C", "Topic D", "Topic O"] });
     const many = Array.from({ length: 15 }, (_, i) => Array.from({ length: 15 - i }, (_, n) => problem(`t${i}-${n}`, `T ${i} ${n}`, { patterns: [`Topic ${String.fromCharCode(65 + i)}`] }))).flat();
