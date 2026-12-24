@@ -31,6 +31,8 @@ const STEPS: readonly { readonly id: PlanStep; readonly title: string; readonly 
 const EMPTY: PlanDraft = { answers: {}, template: null, codeLang: null, deadline: null, subjects: [], dailyMinutes: 120, weekendMinutes: null, offDays: [], removed: [], onlyFits: false };
 const LANG_WORD = { cpp: "C++", java: "Java", python: "Python" } as const;
 const SPANS = [30, 60, 90, 180] as const;
+/** The draft's saves and its deletion go one at a time, in the order they were asked: an earlier save never lands last. */
+const IN_TURN = { id: "planner-draft" } as const;
 
 /** The first draft: the site's recommended subjects ticked, their levels still to choose. */
 export const firstDraft = (setup: PlannerSetup): PlanDraft => ({
@@ -124,6 +126,7 @@ function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup;
 
   // Saved a moment after the last choice, and at once on "Continue".
   const save = useMutation({
+    scope: IN_TURN,
     mutationFn: ({ to, of }: { to: PlanStep; of: PlanDraft }) => new PlannerApi(client).saveDraft(to, saved(of)),
     onSuccess: (answer) => {
       setId(answer.id);
@@ -155,6 +158,7 @@ function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup;
   );
 
   const discard = useMutation({
+    scope: IN_TURN,
     mutationFn: () => {
       first.current = draft;
       return new PlannerApi(client).dropDraft();
@@ -175,13 +179,19 @@ function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup;
   };
   const back = () => go(`plan/new/${STEPS[at - 1]!.id}`);
   const ready = stepDone(here.id, draft, setup, now);
+  // Only "Continue" itself holds "Continue" back. The save after the last choice comes on its own, and a button it turned
+  // off at the moment of the press would lose that press.
+  const [going, setGoing] = useState(false);
   const next = async () => {
     const to = STEPS[at + 1]!.id;
     first.current = draft;
+    setGoing(true);
     try {
       await save.mutateAsync({ to, of: draft });
     } catch {
       return;
+    } finally {
+      setGoing(false);
     }
     // In the review's place: Back from the plan just made must not offer to make it again.
     go(`plan/new/${to}`, to === "ready");
@@ -243,7 +253,7 @@ function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup;
               Previous
             </button>
           )}
-          <button type="button" className="ln-btn ln-btn-pri" disabled={!ready || save.isPending} onClick={() => void next()}>
+          <button type="button" className="ln-btn ln-btn-pri" disabled={!ready || going} onClick={() => void next()}>
             {here.id === "review" ? "Make this plan" : "Continue"}
             <ChevronRight aria-hidden="true" />
           </button>
