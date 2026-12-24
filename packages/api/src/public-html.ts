@@ -31,6 +31,8 @@ export interface PublicFrame {
   readonly nav: readonly PublicNavLink[];
   /** The exam app's address, where the landing page has taken its place; else null. */
   readonly examHref: string | null;
+  /** Whether what a button names is open to learners: one that leads to a screen that is off is not drawn. */
+  readonly opens: (to: string) => boolean;
 }
 
 interface Head {
@@ -89,7 +91,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}.tabs>label{display:inline-flex
 .cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:36px;align-items:start}.posts{list-style:none;margin:16px 0 0;padding:0}.posts li{padding:20px 0;border-bottom:1px solid var(--line)}.posts h3{font-size:20px;margin:8px 0 6px}.posts h3 a{color:var(--ink);text-decoration:none}.posts h3 a:hover{text-decoration:underline}.posts p{margin:0 0 8px;color:var(--ink2)}
 .text{max-width:70ch}.text h2{font-size:26px;margin:38px 0 10px}.text h3{font-size:20px;margin:28px 0 8px}.text h4,.text h5{margin:22px 0 6px}.text p,.text li{overflow-wrap:anywhere}.text p{margin:0 0 16px}.text hr{border:0;border-top:1px solid var(--line);margin:28px 0}blockquote,.call{margin:20px 0;padding:14px 18px;border-left:3px solid var(--line2);background:var(--panel)}.call{border-left-color:var(--pen)}.call-warning{border-left-color:var(--gold)}.call-t{font-weight:700;margin:0 0 4px!important}blockquote p:last-child,.call p:last-child{margin-bottom:0}
 .price{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)!important}
-footer{border-top:1px solid var(--line);background:var(--panel);overflow:hidden}footer .w{padding-top:34px}footer ul{display:flex;flex-wrap:wrap;gap:0 22px;list-style:none;margin:0;padding:0}footer li a{display:inline-flex;align-items:center;min-height:40px;color:var(--ink2)}.big{font-size:clamp(56px,17vw,210px);line-height:.95;font-weight:700;color:var(--sunk);margin:26px 0 -.14em;white-space:nowrap;user-select:none}
+footer{border-top:1px solid var(--line);background:var(--panel);overflow:hidden}footer .w{padding-top:34px}footer ul{display:flex;flex-wrap:wrap;gap:0 22px;list-style:none;margin:0;padding:0}footer li a{display:inline-flex;align-items:center;min-height:40px;color:var(--ink2)}.big{font-size:clamp(56px,17vw,210px);line-height:.95;font-weight:700;color:var(--sunk);margin:26px 0 -.14em;white-space:nowrap;user-select:none}.big:before{content:"parikshaa"}
 @media (max-width:760px){.fan{grid-template-columns:1fr 1fr;gap:12px}.fan li{margin:0}.demo,.cols{grid-template-columns:minmax(0,1fr)}.demo>div+div{border-left:0;border-top:1px solid var(--line)}main section{padding:40px 0}}
 @media (max-width:360px){.w{padding:0 14px}}
 `.replace(/\n/g, "");
@@ -130,12 +132,14 @@ function shell(f: PublicFrame, head: Head, main: string): string {
 <main id="main">${main}</main>
 <footer><div class="w"><nav aria-label="Footer"><ul>${f.nav.map((n) => `<li><a href="${e(n.href.startsWith("/practice/") ? n.href : inside(f, n.href))}">${e(n.label)}</a></li>`).join("")}<li><a href="/practice/${e(f.slug)}">Open the practice site</a></li>${
     f.examHref === null ? "" : `<li><a href="${e(f.examHref)}">I have an exam code</a></li>`
-  }</ul></nav><p class="big" aria-hidden="true">parikshaa</p></div></footer></body></html>`;
+  }</ul></nav><div class="big" aria-hidden="true"></div></div></footer></body></html>`;
 }
 
 const words = (f: PublicFrame, text: PublicText) => publicWords(text, f.lang);
-const buttons = (f: PublicFrame, list: readonly PublicButton[]) =>
-  list.length === 0 ? "" : `<div class="btns">${list.map((b, i) => `<a class="btn${i === 0 ? " main" : ""}" href="${e(learnHref(f.slug, b.to))}">${e(words(f, b.label))}</a>`).join("")}</div>`;
+const buttons = (f: PublicFrame, all: readonly PublicButton[]) => {
+  const list = all.filter((b) => f.opens(b.to));
+  return list.length === 0 ? "" : `<div class="btns">${list.map((b, i) => `<a class="btn${i === 0 ? " main" : ""}" href="${e(learnHref(f.slug, b.to))}">${e(words(f, b.label))}</a>`).join("")}</div>`;
+};
 const headOf = (f: PublicFrame, s: PublicSection, level: 1 | 2) =>
   `${s.eyebrow.en === "" && s.eyebrow.hg === "" ? "" : `<p class="eye">${e(words(f, s.eyebrow))}</p>`}<h${level}>${e(words(f, s.title))}</h${level}>${words(f, s.body) === "" ? "" : `<div class="lead">${markdownHtml(words(f, s.body), level + 1)}</div>`}`;
 const wrap = (id: string, inner: string, cls = "") => `<section id="${id}"><div class="w${cls}">${inner}</div></section>`;
@@ -365,7 +369,7 @@ export function postHtml(f: PublicFrame, v: PostView): string {
     .map((x) => `<li><a href="${e(`${v.blogPath}?${new URLSearchParams({ tag: x, ...(f.lang === "en" ? {} : { lang: "hg" }) }).toString()}`)}">${e(tagName(x))}</a></li>`)
     .join("")}</ul><div class="text">${markdownHtml(words(f, v.body))}</div></article>${
     v.next.length === 0 ? "" : `<h2 style="margin-top:52px;font-size:24px">Read next</h2><ul class="posts">${v.next.map((n) => `<li><h3><a href="${e(inside(f, `${v.blogPath}/${n.slug}`))}">${e(words(f, n.title))}</a></h3><p>${e(words(f, n.summary))}</p></li>`).join("")}</ul>`
-  }<div class="btns"><a class="btn main" href="/practice/${e(f.slug)}/practice">Practise a problem</a></div>`;
+  }<div class="btns"><a class="btn main" href="/practice/${e(f.slug)}/${f.opens("practice") ? "practice" : "courses"}">Start learning</a></div>`;
   return shell(
     f,
     {

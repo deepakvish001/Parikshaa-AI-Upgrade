@@ -7,7 +7,7 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { isNotFound, useDebounced, useLearnData } from "./data.tsx";
 import { ArrowRight, icon, Search } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
-import { Buttons, dayOf, inWords, langAttr, Panel, PublicFrame, sectionOf, servedLang, Waiting } from "./public-parts.tsx";
+import { Buttons, dayOf, inWords, langAttr, Panel, PublicFrame, sectionOf, servedLang, useStart, Waiting } from "./public-parts.tsx";
 import { chooseTextLang, useReadingOn, useTextLang, type TextLang } from "./text-lang.ts";
 
 /**
@@ -90,6 +90,7 @@ function List() {
   const [offset, setOffset] = useState(0);
   const q = useDebounced(typed.trim(), 250);
   const search = useId();
+  const start = useStart();
   const blog = useBlog(q, tag, offset);
   if (blog.data === undefined) return <Waiting title="Blog" query={blog} shape="list" />;
   const { page, posts, total, tags } = blog.data;
@@ -180,7 +181,7 @@ function List() {
             ) : featured.length > 0 ? (
               <p className="ln-faint">That is all for now.</p>
             ) : (
-              <Empty title="The first post is being written" body="Until then, there are problems to solve." headingLevel={3} action={<ScreenLink to="practice" className="ln-btn ln-btn-pri">Open the problems</ScreenLink>} />
+              <Empty title="The first post is being written" body="Until then, there is plenty to learn." headingLevel={3} action={<ScreenLink to={start} className="ln-btn ln-btn-pri">Start learning</ScreenLink>} />
             )}
             {total <= PER_PAGE ? null : (
               <nav className="lh-acts" aria-label="Pages">
@@ -212,6 +213,7 @@ function Post({ slug }: { readonly slug: string }) {
   const { textLang } = useTextLang();
   const reading = useReadingOn();
   const post = useBlogPost(slug);
+  const start = useStart();
   const title = post.data === undefined ? null : inWords(post.data.card.title, textLang);
   useEffect(() => {
     setTitle?.(title);
@@ -268,8 +270,8 @@ function Post({ slug }: { readonly slug: string }) {
         </section>
       )}
       <div className="lh-acts">
-        <ScreenLink to="practice" className="ln-btn ln-btn-pri">
-          Practise a problem
+        <ScreenLink to={start} className="ln-btn ln-btn-pri">
+          Start learning
           <ArrowRight />
         </ScreenLink>
       </div>

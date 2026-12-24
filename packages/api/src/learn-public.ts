@@ -2,6 +2,7 @@ import { randomInt } from "node:crypto";
 import {
   BLOG_LIMITS,
   HALL_CONSENT,
+  LEARN_SCREEN_IDS,
 
   readBlogDraft,
   readingMinutes,
@@ -112,6 +113,12 @@ export class LearnPublic implements LaneService {
       home: landing ? this.#path(site.slug, "") : `/practice/${site.slug}`,
       nav,
       examHref: landing && site.slug === this.rootSite ? "/exam" : null,
+      opens: (to) => {
+        const head = to.split("/")[0]!;
+        const id = head === "course" ? "courses" : head;
+        // A lesson, a problem and any address that is not a screen of Learn's open as they are.
+        return !(LEARN_SCREEN_IDS as readonly string[]).includes(id) || screenIsOn(config, id as LearnScreenId);
+      },
     };
   }
 

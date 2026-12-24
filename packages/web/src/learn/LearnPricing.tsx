@@ -4,7 +4,7 @@ import { usePricing } from "./api-public.ts";
 import { ScreenLink } from "./context.tsx";
 import { usePlus } from "./data.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
-import { Buttons, CompareTable, dayOf, inWords, Panel, PublicFrame, Questions, rupees, SectionHead, usePlusHref, Waiting } from "./public-parts.tsx";
+import { Buttons, CompareTable, dayOf, inWords, Panel, PublicFrame, Questions, rupees, SectionHead, usePlusHref, useStart, Waiting } from "./public-parts.tsx";
 
 /**
  * Plans and prices (TUF-PARITY-PLAN §2 row 84): the plan the learner holds, the plans on sale, free beside Plus, and
@@ -25,6 +25,7 @@ function Active({ plus }: { readonly plus: PlusOverview }) {
 
 function Plans({ plus }: { readonly plus: PlusOverview }) {
   const href = usePlusHref();
+  const start = useStart();
   const plans = plus.products.filter((p) => p.kind !== "credits");
   if (!plus.enabled || plans.length === 0) {
     return (
@@ -33,8 +34,8 @@ function Plans({ plus }: { readonly plus: PlusOverview }) {
         body={plus.enabled ? "Free features stay free." : "Everything open on this site is free to use."}
         headingLevel={3}
         action={
-          <ScreenLink to="practice" className="ln-btn ln-btn-pri">
-            Start practising
+          <ScreenLink to={start} className="ln-btn ln-btn-pri">
+            Start learning
           </ScreenLink>
         }
       />

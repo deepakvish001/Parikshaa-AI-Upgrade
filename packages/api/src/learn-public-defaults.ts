@@ -34,7 +34,7 @@ const FAQ: readonly PublicItem[] = [
 
 const CLOSING = section("cta", t("Open the first problem", "Pehla problem kholiye"), {
   body: t("It takes a minute to start, and what you do today counts tomorrow.", "Shuru karne me ek minute lagta hai, aur aaj ka kaam kal kaam aata hai."),
-  buttons: [button(t("Start practising", "Practice shuru karein"), "practice"), button(t("See the sheets", "Sheets dekhein"), "sheet")],
+  buttons: [button(t("Start practising", "Practice shuru karein"), "courses"), button(t("See the sheets", "Sheets dekhein"), "sheet")],
 });
 
 export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
@@ -48,7 +48,7 @@ export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
       section("hero", t("Practise until the interview feels familiar", "Itni practice ki interview jaana-pehchaana lage"), {
         eyebrow: t("Learn, practise, revise", "Seekho, practice karo, dohrao"),
         body: t("Read a lesson, solve the problem it leads to, and see it again on the day you would forget it.", "Lesson padho, uska problem solve karo, aur jis din bhoolne wale ho us din dobara dekho."),
-        buttons: [button(t("Start learning", "Seekhna shuru karein"), "practice"), button(t("See the sheets", "Sheets dekhein"), "sheet")],
+        buttons: [button(t("Start learning", "Seekhna shuru karein"), "courses"), button(t("See the sheets", "Sheets dekhein"), "sheet")],
         items: [
           item(t("Your goal", "Aapka goal"), t("Pick a date and the hours you have.", "Taareekh aur apne ghante chuno.")),
           item(t("Today's tasks", "Aaj ke kaam"), t("A lesson, two problems, one revision.", "Ek lesson, do problems, ek revision.")),
@@ -80,8 +80,8 @@ export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
     sections: [
       section("hero", t("Blog"), { body: t("Guides on practice, interviews and placements.", "Practice, interview aur placement par guides.") }),
       section("promo", t("Read, then solve one", "Padho, phir ek solve karo"), {
-        body: t("Every topic here has problems to try it on.", "Yahan ke har topic ke problems bhi hain."),
-        buttons: [button(t("Open the problems", "Problems kholein"), "practice")],
+        body: t("Reading helps most when you try it the same day.", "Padha hua usi din karke dekho, tab yaad rehta hai."),
+        buttons: [button(t("Start with a course", "Course se shuru karein"), "courses")],
       }),
     ],
   },
@@ -98,7 +98,7 @@ export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
           item(t("I already have Plus. What if I buy again?"), t("The new days start when the current ones end, so none are lost.")),
         ],
       }),
-      section("cta", t("Not sure yet?"), { body: t("Start free. Your progress stays when you upgrade."), buttons: [button(t("Start for free"), "practice")] }),
+      section("cta", t("Not sure yet?"), { body: t("Start free. Your progress stays when you upgrade."), buttons: [button(t("Start for free"), "courses")] }),
     ],
   },
   "hall-of-fame": {

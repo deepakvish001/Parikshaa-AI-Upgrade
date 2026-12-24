@@ -8,7 +8,7 @@ import type { LearnLanes } from "./learn-lanes.js";
 import { DEFAULT_PAGES } from "./learn-public-defaults.js";
 import { landsHere } from "./learn-public-routes.js";
 import { PUBLIC_LIMIT } from "./learn-public-routes.js";
-import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire, type Harness } from "./testing/harness.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
  * TP8's routes (migration 0109): everything off until a switch is on; the pages' drafts, publishing and HTML; the
@@ -67,7 +67,7 @@ async function learner(name: string, email = `p${++people}@example.com`): Promis
 beforeAll(async () => {
   process.env["ROOT_SITE"] = SITE;
   db = await freshDatabase();
-  const wired: Harness = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, now: () => clock });
+  const wired = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, now: () => clock });
   delete process.env["ROOT_SITE"];
   ({ app, learnLanes: lanes } = wired);
   org = await addOrganisation(wired.identity, "org-a", "NIT");

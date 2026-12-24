@@ -5,7 +5,8 @@ import { Markdown } from "@parikshaa/brand/markdown";
 import type { PublicButton, PublicItem, PublicPage, PublicSection, PublicSectionId, PublicText } from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, Loading, Offline, useOnline, waitingForNetwork } from "./data.tsx";
+import { addressOn } from "./dash.ts";
+import { Failed, Loading, Offline, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
 import { icon } from "./icons.tsx";
 import { langOf, type TextLang } from "./text-lang.ts";
 import "./learn-public.css";
@@ -43,14 +44,22 @@ export function PublicLink({ button, className }: { readonly button: PublicButto
   );
 }
 
+/** Those that lead somewhere open: a button to a screen that is off is not drawn, as on the open web (public-html.ts). */
 export function Buttons({ buttons }: { readonly buttons: readonly PublicButton[] }) {
-  return buttons.length === 0 ? null : (
+  const config = useSettings();
+  const open = buttons.filter((b) => b.to.startsWith("/") || b.to.startsWith("https://") || addressOn(config, b.to));
+  return open.length === 0 ? null : (
     <div className="lh-acts">
-      {buttons.map((b, i) => (
+      {open.map((b, i) => (
         <PublicLink key={`${b.to}-${i}`} button={b} className={`ln-btn${i === 0 ? " ln-btn-pri" : ""}`} />
       ))}
     </div>
   );
+}
+
+/** Where "start" leads: the problems while they are open, else the courses. */
+export function useStart(): string {
+  return addressOn(useSettings(), "practice") ? "practice" : "courses";
 }
 
 /** A section's heading and words. The page's first is its `h1`. */
