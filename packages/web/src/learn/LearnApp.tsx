@@ -631,7 +631,7 @@ function SideNav({
                           <span className={mini ? "ln-sr" : "ln-soon"}>{t(AI.soon)}</span>
                         </>
                       ) : null}
-                      <NewCount n={news(screen.id)} dot={mini} />
+                      <NewCount n={news(screen.id)} corner={mini} />
                     </ScreenLink>
                   </li>
                 ))}
@@ -744,14 +744,14 @@ function TopBar({
 }) {
   const { t } = useLearn();
   const news = useNews();
-  const all = news("reports") + news("posts");
   return (
     <header className="ln-top">
       {phone ? (
         <>
-          <button type="button" className="ln-icon-btn" onClick={openMore} aria-label={all === 0 ? t(T.menu) : `${t(T.menu)}, ${all} new`} title={t(T.menu)} aria-haspopup="dialog">
+          <button type="button" className="ln-icon-btn" onClick={openMore} title={t(T.menu)} aria-haspopup="dialog">
             <MenuIcon aria-hidden="true" />
-            {all === 0 ? null : <span className="ln-new ln-new-dot" aria-hidden="true" />}
+            <span className="ln-sr">{t(T.menu)}</span>
+            <NewCount n={news("reports") + news("posts")} corner />
           </button>
           <ScreenLink to="aaj" className="ln-top-logo" label={t(T.home)}>
             <LogoMark size={26} />
@@ -1132,7 +1132,7 @@ function BottomTabs({
         <button type="button" className={`ln-tab${more ? " ln-on" : ""}`} onClick={openMore} aria-haspopup="dialog" aria-expanded={more}>
           <LayoutGrid aria-hidden="true" />
           <span>{t(T.more)}</span>
-          <NewCount n={news("reports") + news("posts")} dot />
+          <NewCount n={news("reports") + news("posts")} corner />
         </button>
       )}
     </nav>

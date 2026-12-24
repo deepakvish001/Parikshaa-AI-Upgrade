@@ -10,14 +10,14 @@ export function useNews(): (screen: string) => number {
   return (screen) => (news === null ? 0 : screen === "reports" ? news.reports : screen === "posts" ? news.posts : 0);
 }
 
-/** A count, or (`dot`) only that there is one; the number is said to a screen reader either way. Nothing for none. */
-export function NewCount({ n, dot = false }: { readonly n: number; readonly dot?: boolean }): ReactNode {
+/** A count beside an entry, or (`corner`) small, on the corner of an icon; said to a screen reader as "3 new". Nothing for none. */
+export function NewCount({ n, corner = false }: { readonly n: number; readonly corner?: boolean }): ReactNode {
   if (n === 0) return null;
   return (
     <>
       {" "}
-      <span className={dot ? "ln-new ln-new-dot" : "ln-new"} aria-hidden="true">
-        {dot ? null : n > 99 ? "99+" : n}
+      <span className={corner ? "ln-new ln-new-corner" : "ln-new"} aria-hidden="true">
+        {n > 99 ? "99+" : n}
       </span>
       <span className="ln-sr">{n} new</span>
     </>

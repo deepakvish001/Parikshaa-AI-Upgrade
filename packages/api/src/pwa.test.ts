@@ -148,8 +148,8 @@ describe("notifications", () => {
     expect(await ok("POST", asha, `${S}/push`, { endpoint: `${FCM}one`, keys })).toEqual({ devices: 1 });
     // The same browser again (new keys) is still one browser.
     expect(await ok("POST", asha, `${S}/push`, { endpoint: `${FCM}one`, keys: { ...keys, auth: "y".repeat(22) } })).toEqual({ devices: 1 });
-    expect(await ok("POST", asha, `${S}/push`, { endpoint: `${FCM}two`, keys })).toEqual({ devices: 2 });
-    expect(await ok("GET", asha, `${S}/reminders`)).toEqual({ enabled: false, hour: 19, email: true, push: true, devices: 2 });
+    expect(await ok("POST", asha, `${S}/push`, { endpoint: `${FCM}two`, keys })).toEqual({ devices: 2, notices: [{ kind: "editorials", on: false }] });
+    expect(await ok("GET", asha, `${S}/reminders`)).toEqual({ enabled: false, hour: 19, email: true, push: true, devices: 2, notices: [{ kind: "editorials", on: false }] });
     expect(await ok("DELETE", asha, `${S}/push`, { endpoint: `${FCM}two` })).toEqual({ devices: 1 });
 
     // A browser handed to someone else: the endpoint is theirs now, and Asha's ends.
@@ -233,7 +233,7 @@ describe("a server without notifications", () => {
     expect(await ok("GET", null, `${S}/push/key`)).toEqual({ key: null });
     const asha = await signUp("asha@example.com", "Asha");
     expect((await call("POST", asha, `${S}/push`, { endpoint: `${FCM}one`, keys })).statusCode).toBe(503);
-    expect(await ok("GET", asha, `${S}/reminders`)).toEqual({ enabled: false, hour: 19, email: true, push: false, devices: 0 });
+    expect(await ok("GET", asha, `${S}/reminders`)).toEqual({ enabled: false, hour: 19, email: true, push: false, devices: 0, notices: [{ kind: "editorials", on: false }] });
   });
 });
 

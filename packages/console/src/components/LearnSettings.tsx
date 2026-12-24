@@ -7,7 +7,7 @@ import { SkeletonRows } from "./kit.tsx";
 
 // The features, and the promo, topic and pattern lists (TP1 L5a): chunks of their own, loaded when the settings are.
 const LearnFeatures = lazy(() => import("./LearnFeatures.tsx").then((m) => ({ default: m.LearnFeatures })));
-const LearnNotices = lazy(() => import("./LearnNotices.tsx").then((m) => ({ default: m.LearnNotices })));
+const LearnNotices = lazy(() => import("./LearnFeatures.tsx").then((m) => ({ default: m.LearnNotices })));
 const LearnLists = lazy(() => import("./LearnPromos.tsx").then((m) => ({ default: m.LearnLists })));
 
 /**
@@ -324,9 +324,6 @@ export function LearnSettings({ client, canManage }: { readonly client: ConsoleC
 
         <Suspense fallback={<SkeletonRows rows={5} columns={2} label="Loading Learn's features…" />}>
           <LearnFeatures features={draft.features} onSet={setFeature} />
-        </Suspense>
-
-        <Suspense fallback={<SkeletonRows rows={3} columns={2} label="Loading the messages to learners…" />}>
           <LearnNotices draft={draft} setDraft={setDraft} />
         </Suspense>
 

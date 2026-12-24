@@ -59,7 +59,7 @@ interface Line {
   readonly to: string;
 }
 
-const OWN: Readonly<Record<"comment" | "experience" | "story" | "solution", string>> = { comment: "comment on", experience: "interview write-up,", story: "placement story,", solution: "solution to" };
+const OWN: Readonly<Record<"comment" | "experience" | "story" | "solution", string>> = { comment: "comment on @", experience: "interview write-up (@)", story: "placement story (@)", solution: "solution to @" };
 const DECIDED: Readonly<Record<string, string>> = {
   hidden: "was hidden by our team",
   shown: "can be read by others again",
@@ -96,7 +96,7 @@ export function noticeLines(facts: readonly NoticeFact[], config: LearnConfig): 
       const said = DECIDED[f.outcome];
       if (said === undefined) continue;
       const why = f.reason === null ? null : firstLine(f.reason);
-      lines.set(`decisions:${f.about}:${f.refId}`, () => ({ text: `Your ${OWN[f.about]} ${f.title} ${said}${why === null ? "" : `: ${why}`}`, quote: null, to: screenOn(config, "posts") ? "posts" : "aaj" }));
+      lines.set(`decisions:${f.about}:${f.refId}`, () => ({ text: `Your ${OWN[f.about].replace("@", () => f.title)} ${said}${why === null ? "" : `: ${why}`}`, quote: null, to: screenOn(config, "posts") ? "posts" : "aaj" }));
     } else {
       lines.set(`editorials:${f.contest}:${f.slug}`, () => ({
         text: `The problems and editorials of ${f.title} are out`,

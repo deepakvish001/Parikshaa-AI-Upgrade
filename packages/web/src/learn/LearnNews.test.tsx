@@ -46,10 +46,10 @@ describe("the counts", () => {
     expect(within(side).getByRole("button", { name: "My space 122 new" })).toHaveAttribute("aria-expanded", "false");
     expect(calls("GET", "/me")).toHaveLength(1);
     expect(calls("GET", "/reports")).toHaveLength(0);
-    // The narrow bar has room for a dot; the number is still said.
+    // The narrow bar has it small, on the icon.
     await userEvent.click(within(side).getByRole("button", { name: T.collapse[0] }));
-    expect(within(side).getByRole("link", { name: "My reports 2 new" }).querySelector(".ln-new-dot")).not.toBeNull();
-    expect(container.querySelector(".ln-new")).not.toHaveTextContent("2");
+    expect(within(side).getByRole("link", { name: "My reports 2 new" }).querySelector(".ln-new-corner")).toHaveTextContent("2");
+    expect(await serious(container)).toEqual([]);
   });
 
   it("are on a phone's menu and what opens it, and nowhere when nothing is new or it could not be counted", async () => {
@@ -57,7 +57,7 @@ describe("the counts", () => {
     news(1, 2);
     at("/help");
     const { unmount } = renderLearn();
-    const menu = await screen.findByRole("button", { name: `${T.menu[0]}, 3 new` });
+    const menu = await screen.findByRole("button", { name: `${T.menu[0]} 3 new` });
     expect(screen.getByRole("button", { name: `${T.more[0]} 3 new` })).toBeInTheDocument();
     await userEvent.click(menu);
     const sheet = screen.getByRole("dialog", { name: T.more[0] });

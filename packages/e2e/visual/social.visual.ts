@@ -28,7 +28,9 @@ test.beforeAll(async ({ request }, info) => {
       ok(request.post(talk, { headers: bearer(s.learners[who]), data: { body, spoiler: false, clientKey: `${who}-${body.length}-visual`, ...more } }));
     const thread = await say("asha", "Why must the number be read as **text** first?\n\n- `input()` gives a string\n- `print` takes anything");
     await say("ravi", "Because the judge compares what you print, not a number.", { parentId: thread["id"] });
-    await say("meena", "Then `int()` is not needed here at all.", { parentId: thread["id"] });
+    const last = await say("meena", "Then `int()` is not needed here at all.", { parentId: thread["id"] });
+    // Read by Asha already, or the first of these tests would read it for the rest ("New replies" is learn-news.visual.ts's).
+    await ok(request.post(`/api/practice/${s.site}/discussion-posts/${thread["id"] as string}/seen`, { headers: bearer(s.learners.asha), data: { upTo: last["id"] } }));
     const answer = await say("ravi", "Two lines do it:\n\n```python\nn = input()\nprint(n)\n```", { spoiler: true });
     await ok(request.put(`/api/practice/${s.site}/discussion-posts/${thread["id"] as string}/like`, { headers: bearer(s.learners.ravi), data: { on: true } }));
     await ok(request.post(`/api/practice/${s.site}/discussion-posts/${answer["id"] as string}/report`, { headers: bearer(s.learners.meena), data: { reason: "gives_answer", note: "The whole program" } }));

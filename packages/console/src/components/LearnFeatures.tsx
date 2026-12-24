@@ -2,6 +2,9 @@ import { memo, useState } from "react";
 import { Dialog } from "@parikshaa/brand/ui";
 import { LEARN_FEATURE_IDS, type LearnFeatureId, type LearnFeatures as Switches } from "@parikshaa/core/browser";
 
+/** In this chunk, which the settings page loads anyway. */
+export { LearnNotices } from "./LearnNotices.tsx";
+
 /**
  * Learn's features (core learn-config.ts `features`): the parts of Learn that are not a screen of their own, each with a
  * switch, off until staff turn it on. A lane names its own here (docs/learn/launch/tp-all/SEAM.md); a feature without a name fails the typecheck.

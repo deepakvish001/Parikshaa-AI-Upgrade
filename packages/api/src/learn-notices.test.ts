@@ -355,7 +355,7 @@ describe("the message", () => {
     const { experiences } = await ok("GET", owner, `${A}/experiences`);
     await ok("POST", owner, `${A}/experiences/${experiences[0].id}/decision`, { status: "published" });
     await tick();
-    expect(sent.map((m) => m.subject)).toEqual(["Your interview write-up, Acme, Analyst is published"]);
+    expect(sent.map((m) => m.subject)).toEqual(["Your interview write-up (Acme, Analyst) is published"]);
   });
 
   it("tells those who took part when a contest's editorials are out, once", async () => {
