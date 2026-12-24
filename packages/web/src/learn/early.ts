@@ -10,10 +10,10 @@ import { deviceStore, type FlagStore } from "./flag.ts";
  * takes the answer in place of a request of its own, once. So everything that guards a read still does:
  *
  * - a screen the settings turn off is still not shown: nothing asks for its answer, and the shell drops it
- *   (`dropEarly`) when it goes home. What is asked for early is only what its page asks, with the learner's session;
+ *   (`dropScreenEarly`) when it goes home. What is asked for early is only what its page asks, with the learner's session;
  * - a new session (signing in or out) never gets an answer given to another: the session must match, and any write
  *   (a solve, a tick, signing in) drops what is left, so an answer from before it is never shown after it;
- * - an answer nobody took in half a minute is not used. A request that failed to go is made again by the client.
+ * - an answer nobody took in half a minute is given up. A request that failed to go is made again by the client.
  *
  * A guess that turns out wrong (the course Aaj follows, before this device knows the catalog) costs one unused
  * request, on a device's first visit only: later the kept settings and catalog say (data.tsx, catalog.ts).
@@ -34,6 +34,8 @@ interface Early {
 }
 
 const waiting = new Map<string, Early>();
+/** Gives up what nobody took: an answer left unread would hold its connection for as long as the page is open. */
+let expiry: ReturnType<typeof setTimeout> | undefined;
 
 const headersFor = (token: string | null): Record<string, string> => (token === null ? {} : { authorization: `Bearer ${token}` });
 
@@ -49,9 +51,10 @@ function ask(url: string, token: string | null): void {
 /** The answer already on its way for this request, taken once; undefined when there is none for this session (or it is too old). */
 export function takeEarly(url: string, token: string | null): Promise<Response> | undefined {
   const early = waiting.get(url);
-  if (early === undefined || early.token !== token) return undefined;
+  if (early === undefined) return undefined;
   waiting.delete(url);
-  if (Date.now() - early.at > EARLY_FOR_MS) {
+  // Another session's (it ended or began since) is nobody's now, as one that is too old.
+  if (early.token !== token || Date.now() - early.at > EARLY_FOR_MS) {
     early.stop.abort();
     return undefined;
   }
@@ -62,11 +65,21 @@ export function takeEarly(url: string, token: string | null): Promise<Response> 
 /** The addresses still waiting to be taken (for the tests). */
 export const earlyWaiting = (): readonly string[] => [...waiting.keys()];
 
-/** Forget every answer not taken yet: the page went elsewhere, or something was written. */
-export function dropEarly(): void {
-  for (const early of waiting.values()) early.stop.abort();
-  waiting.clear();
+/** Forget the answers not taken yet: every one (something was written), or those at the addresses `these` says. */
+export function dropEarly(these: (url: string) => boolean = () => true): void {
+  for (const [url, early] of waiting) {
+    if (!these(url)) continue;
+    early.stop.abort();
+    waiting.delete(url);
+  }
+  if (waiting.size === 0) clearTimeout(expiry);
 }
+
+/** What every screen's page reads: the shell's own, and the catalog, which the home screen reads too. */
+const ANY_SCREEN = /\/(?:learn-config|me|plus|announcement|catalog\?[^/]*)$/;
+
+/** Forget what only the address's screen would have read: the settings hide it, and the page goes home with the rest. */
+export const dropScreenEarly = (): void => dropEarly((url) => !ANY_SCREEN.test(url));
 
 /* ---------------- what an address reads ---------------- */
 
@@ -91,6 +104,8 @@ const parsed = (raw: string | null): Record<string, unknown> | null => {
 };
 const listOf = (value: unknown): readonly Record<string, unknown>[] =>
   Array.isArray(value) ? value.filter((x): x is Record<string, unknown> => typeof x === "object" && x !== null) : [];
+/** Today's month in India, from this device's clock: the first month the problem of the day's screen asks for. */
+export const istMonth = (now = Date.now()): string => new Date(now + 5.5 * 3_600_000).toISOString().slice(0, 7);
 const slugOf = (value: unknown): string | null => (typeof value === "string" && ONE.test(value) ? value : null);
 
 /** The part of an address after `/practice/<site>`: "aaj" for the site's root. */
@@ -128,10 +143,11 @@ export function earlyReads(site: string, pathname: string, search: string, signe
   const sub = SUB.exec(path);
   const head = sub?.[1] ?? path;
   const slug = sub?.[2] ?? null;
-  // A problem in its workspace is a page without the shell's banner; its editorial is in the shell.
+  // A problem in its workspace is a page without the shell, so without its banner and the learner's menu; its
+  // editorial is in the shell.
   const focus = head === "problems" && sub?.[3] === undefined;
   if (sub?.[3] !== undefined && head !== "problems") return settings;
-  const shell = [...settings, ...mine, "/plus", ...(focus ? [] : ["/announcement"])];
+  const shell = [...settings, ...(focus ? [] : mine), "/plus", ...(focus ? [] : ["/announcement"])];
   // The settings as last read here say the screen is not on: nothing of it is asked for until the site says otherwise.
   const setting = (id: string) => (forced ? undefined : listOf(config?.["screens"]).find((s) => s["id"] === id));
   const here = setting(head);
@@ -165,13 +181,13 @@ export function earlyReads(site: string, pathname: string, search: string, signe
     case "course":
       return slug === null ? [index, ...shell] : [course(slug), track(trackOf(slug)), index, ...shell];
     case "sheet": {
-      // Which sheet: the address's when the catalog has it (else it is a track's), the first live one without one (a
-      // learner's own plan may choose another).
+      // Which sheet: the address's when the catalog has it (else it is a track's), the first live one without one. A
+      // learner's own plan may choose another, so there the plan is asked for, and the page asks for the sheet it names.
       const sheets = kept("sheets");
       const known = (of: string) => (catalog === null ? of === EARLY_GUESS.sheet : sheets.some((s) => s["slug"] === of));
       const first = catalog === null ? EARLY_GUESS.sheet : slugOf(live(sheets)[0]?.["slug"]);
       const of = slug === null ? (signedIn ? null : first) : known(slug) ? slug : null;
-      return [index, ...(of === null ? [] : [sheet(of)]), ...shell];
+      return [index, ...(signedIn && slug === null ? ["/plan"] : []), ...(of === null ? [] : [sheet(of)]), ...shell];
     }
     case "roadmap": {
       const hub = slug ?? (catalog === null ? EARLY_GUESS.hub : slugOf(kept("hubs")[0]?.["slug"]));
@@ -189,7 +205,7 @@ export function earlyReads(site: string, pathname: string, search: string, signe
       // items) is read once the lesson is on the page, or on a slow phone it would hold the lesson itself back.
       return slug === null ? shell : [`/lessons/${slug}?${lang}&embeds=1`, ...shell];
     case "potd":
-      return ["/potd", ...shell];
+      return [`/potd?month=${istMonth()}`, ...shell];
     default:
       return shell;
   }
@@ -204,4 +220,6 @@ export function startEarly(site: string, { pathname, search, hash }: Pick<Locati
   if (new URLSearchParams(hash.replace(/^#/, "")).has("session") || query.has("verify") || query.has("signin_error")) return;
   const token = read(store, `parikshaa.practice.${site}.session`);
   for (const path of earlyReads(site, pathname, search, token !== null, store)) ask(`/api/practice/${encodeURIComponent(site)}${path}`, token);
+  clearTimeout(expiry);
+  expiry = setTimeout(dropEarly, EARLY_FOR_MS);
 }

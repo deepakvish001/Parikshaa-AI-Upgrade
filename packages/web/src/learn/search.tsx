@@ -131,7 +131,8 @@ export function optionsOf(groups: readonly SearchGroup[], levels: { readonly eas
     };
     switch (group.type) {
       case "course":
-        for (const c of group.items) add(c.slug, c.title, c.kind === "sheet" ? "Sheet" : c.kind === "roadmap" ? "Roadmap" : "Course", c.path, langOfHit(c));
+        // A course, a sheet and a roadmap may share a slug (dsa-cp): the kind tells them apart.
+        for (const c of group.items) add(`${c.kind}:${c.slug}`, c.title, c.kind === "sheet" ? "Sheet" : c.kind === "roadmap" ? "Roadmap" : "Course", c.path, langOfHit(c));
         break;
       case "lesson":
         for (const l of group.items) add(l.slug, l.title, `Lesson · ${l.minutes} min`, l.path, langOfHit(l));
@@ -193,7 +194,7 @@ export function SearchDialog({ nav, onClose }: { readonly nav: readonly LearnScr
   for (const g of hits) if (g.options.length > 0) sections.push({ key: g.type, heading: HEADING[g.type], options: g.options });
 
   const items = sections.flatMap((s) => s.options);
-  const moved = active.key === null ? -1 : items.findIndex((o) => o.key === active.key);
+  const moved = active.key === null ? -1 : items[active.at]?.key === active.key ? active.at : items.findIndex((o) => o.key === active.key);
   const chosenAt = moved >= 0 ? moved : Math.min(active.at, items.length - 1);
   const chosen = items[chosenAt];
   // Asking: the words have settled and the API has not answered them yet.
