@@ -163,7 +163,7 @@ describe("the program beside its question", () => {
   it("is coloured as Learn colours it", async () => {
     const brand = join(__dirname, "../../brand/src/highlight.ts");
     const { highlight } = (await import(/* @vite-ignore */ brand)) as { highlight: (code: string, kind: "c" | "java") => (string | [string, string])[][] };
-    const text = (html: string) => html.replace(/<[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+    const text = (html: string) => html.split(/<\/?span[^>]*>/).join("").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
     const java = DEFAULT_PAGES.landing.sections.find((s) => s.id === "demo")!.items[0]!.code;
     const cpp = '#include <map>\n/* a\n   b */ int x1 = 0x1F; // "no"\nstd::cout << "a \\" b" << \'c\' << 2.5;';
     for (const [code, kind] of [[java, "java"], [SCENE_CODE, "c"], [cpp, "c"]] as const) {
