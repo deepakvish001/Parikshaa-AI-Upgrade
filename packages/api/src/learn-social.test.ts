@@ -607,6 +607,7 @@ describe("a discussion", () => {
       expect((await ok("GET", mod, `${A}/solutions?problem=${problem.id}`)).solutions).toHaveLength(1);
       expect((await ok("GET", mod, `${A}/experiences/flags`)).flagged).toEqual([]);
       expect((await ok("GET", mod, `${A}/stories?status=pending`)).stories).toHaveLength(1);
+      expect(await ok("GET", mod, `${A}/discussion/summary`)).toMatchObject({ stories: { open: 1, oldestAt: expect.any(String) } });
       const steps = [["PUT", `${A}/solutions/share-0001-abcdefgh`, { hidden: true, reason: "Copied from another site." }], ["POST", `${A}/stories/st-1/decision`, { status: "rejected" }]] as const;
       for (const [method, url, body] of steps) {
         expect((await call(method, viewer, url, body)).statusCode, url).toBe(403);

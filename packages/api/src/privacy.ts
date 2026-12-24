@@ -90,16 +90,16 @@ export function noticeOf(settings: PrivacySettings): Notice {
 // --- a proctored contest's notice (docs/learn/CONTEST.md §7.3, §12.2; lane C1c) ---------------------------------------------
 
 /** The version of the contest's lines: hashed with them, so a consent commits to the wording it was shown. */
-export const PROCTOR_NOTICE_VERSION = 2;
+export const PROCTOR_NOTICE_VERSION = 3;
 /** The guardian's notice's version (§12.2). */
-export const GUARDIAN_NOTICE_VERSION = 1;
+export const GUARDIAN_NOTICE_VERSION = 2;
 
 /** What heads a contest's `automatic` lines, as the page shows them. */
 export const AUTOMATIC_HEADING = { en: "In this contest, these things happen by themselves:", hi: "इस प्रतियोगिता में ये चीज़ें अपने आप होती हैं:" } as const;
 
 /** The contest's settings its notice depends on, besides its proctoring policy. */
 export interface NoticeContest {
-  /** Rated: a confirmed finding may reach the learner's public record. */
+  /** Rated: the notice says what becomes of a confirmed finding (it is kept, not published). */
   readonly rated: boolean;
   /** Days after the results are published that photos are kept (exam_contests.media_keep_days). */
   readonly mediaKeepDays: number;
@@ -143,24 +143,25 @@ const ERASURE: Lines = {
   hi: "अगर आप अपना खाता मिटाते हैं, तो आपका नाम तुरंत हट जाता है। इस प्रतियोगिता में आपके बारे में जो दर्ज हुआ वह इसकी समीक्षा पूरी होने तक (परिणाम प्रकाशित और आपके बारे में हर निष्कर्ष तय) रखा जाता है, पर प्रतियोगिता के 180 दिन से ज़्यादा कभी नहीं; फिर उसे मिटा दिया जाता है।",
 };
 
-/** The rated contest's line on the public record, as the organisation's number of reviewers makes it true. */
+/** What becomes of a confirmed finding, as the organisation's number of reviewers makes it true. There is no public record: a page for one needs a new notice. */
 function recordLine(minReviewers: number | undefined): Lines {
+  const kept = {
+    en: "you are told by email and can appeal. The finding is kept with this contest's records, where you, the reviewers and the contest's organisers can read it. It is not published.",
+    hi: "तो आपको ईमेल से बताया जाता है और आप अपील कर सकते हैं। यह फ़ैसला इस प्रतियोगिता के रिकॉर्ड के साथ रखा जाता है, जहाँ आप, समीक्षक और प्रतियोगिता के आयोजक इसे पढ़ सकते हैं। इसे प्रकाशित नहीं किया जाता।",
+  };
   if (minReviewers === 1) {
     return {
-      en: "If the organisation's reviewer confirms that a rule was broken (it has one reviewer, who decides and checks a finding alone, and the record says it was a single review), you are told by email, and it stands after your appeal, heard no sooner than a day after you make it, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.",
-      hi: "अगर संस्था का समीक्षक पुष्टि करे कि नियम टूटा (उसके पास एक ही समीक्षक है, जो अकेले फ़ैसला करता और जाँचता है, और रिकॉर्ड पर लिखा होता है कि यह एक ही समीक्षक का फ़ैसला था), आपको ईमेल से बताया जाए, और आपकी अपील के बाद भी, जो आपके अपील करने के कम से कम एक दिन बाद सुनी जाती है, वह फ़ैसला बना रहे, तो वह आपके सार्वजनिक Parikshaa ईमानदारी रिकॉर्ड पर दिखेगा: कौन-सी प्रतियोगिता, कब, और क्या। उससे पहले कुछ भी प्रकाशित नहीं होता।",
+      en: `If the organisation's reviewer confirms that a rule was broken (it has one reviewer, who decides and checks a finding alone, and the record says it was a single review), ${kept.en} An appeal is heard no sooner than a day after you make it.`,
+      hi: `अगर संस्था का समीक्षक पुष्टि करे कि नियम टूटा (उसके पास एक ही समीक्षक है, जो अकेले फ़ैसला करता और जाँचता है, और रिकॉर्ड पर लिखा होता है कि यह एक ही समीक्षक का फ़ैसला था), ${kept.hi} अपील आपके करने के कम से कम एक दिन बाद सुनी जाती है।`,
     };
   }
   if (minReviewers !== undefined && minReviewers >= 2) {
     return {
-      en: "If a reviewer confirms that a rule was broken, a second reviewer agrees, you are told by email, and it stands after your appeal, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.",
-      hi: "अगर कोई समीक्षक पुष्टि करे कि नियम टूटा, दूसरा समीक्षक सहमत हो, आपको ईमेल से बताया जाए, और आपकी अपील के बाद भी वह फ़ैसला बना रहे, तो वह आपके सार्वजनिक Parikshaa ईमानदारी रिकॉर्ड पर दिखेगा: कौन-सी प्रतियोगिता, कब, और क्या। उससे पहले कुछ भी प्रकाशित नहीं होता।",
+      en: `If a reviewer confirms that a rule was broken and a second reviewer agrees, ${kept.en}`,
+      hi: `अगर कोई समीक्षक पुष्टि करे कि नियम टूटा और दूसरा समीक्षक सहमत हो, ${kept.hi}`,
     };
   }
-  return {
-    en: "If reviewers confirm that a rule was broken, you are told by email, and it stands after your appeal, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.",
-    hi: "अगर समीक्षक पुष्टि करें कि नियम टूटा, आपको ईमेल से बताया जाए, और आपकी अपील के बाद भी वह फ़ैसला बना रहे, तो वह आपके सार्वजनिक Parikshaa ईमानदारी रिकॉर्ड पर दिखेगा: कौन-सी प्रतियोगिता, कब, और क्या। उससे पहले कुछ भी प्रकाशित नहीं होता।",
-  };
+  return { en: `If reviewers confirm that a rule was broken, ${kept.en}`, hi: `अगर समीक्षक पुष्टि करें कि नियम टूटा, ${kept.hi}` };
 }
 
 /** Whether a policy takes any photo or picture: of the candidate, the screen or the desk. */
@@ -261,7 +262,7 @@ export function contestNoticeOf(settings: PrivacySettings, policy: ProctoringPol
 
 /**
  * The guardian's notice (§12.2): what their child's contest records and why their consent is asked, in English, Hindi
- * and Hinglish, from the same policy. Under 18, a finding on the public record names the learner's username only.
+ * and Hinglish, from the same policy.
  */
 export function guardianNoticeOf(settings: PrivacySettings, policy: ProctoringPolicy, contest: NoticeContest): GuardianNotice {
   const automatic = guardianAutomatic(policy);
@@ -348,9 +349,9 @@ export function guardianNoticeOf(settings: PrivacySettings, policy: ProctoringPo
   });
   if (contest.rated) {
     lines.push({
-      en: "If reviewers confirm that a rule was broken and it stands after an appeal, it may be shown on their public Parikshaa record, under their username only, never their name.",
-      hi: "अगर समीक्षक पुष्टि करें कि नियम टूटा और अपील के बाद भी वह बना रहे, तो वह उनके सार्वजनिक Parikshaa रिकॉर्ड पर दिख सकता है, सिर्फ़ उनके यूज़रनेम से, उनके नाम से कभी नहीं।",
-      hiLatn: "Agar reviewers pakka karein ki niyam toota aur appeal ke baad bhi woh bana rahe, to woh unke public Parikshaa record par dikh sakta hai, sirf unke username se, unke naam se kabhi nahi.",
+      en: "If reviewers confirm that a rule was broken, they are told by email and can appeal. The finding is kept with this contest's records. It is not published.",
+      hi: "अगर समीक्षक पुष्टि करें कि नियम टूटा, तो उन्हें ईमेल से बताया जाता है और वे अपील कर सकते हैं। यह फ़ैसला इस प्रतियोगिता के रिकॉर्ड के साथ रखा जाता है। इसे प्रकाशित नहीं किया जाता।",
+      hiLatn: "Agar reviewers pakka karein ki niyam toota, to unhe email se bataya jaata hai aur woh appeal kar sakte hain. Yeh faisla is contest ke records ke saath rakha jaata hai. Ise publish nahi kiya jaata.",
     });
   }
   lines.push({

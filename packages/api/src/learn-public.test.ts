@@ -117,3 +117,11 @@ describe("Markdown as HTML", () => {
     expect(plainText("## Two & more\n\n```\ncode\n```\n\nSome **words** here to cut", 30)).toBe("Two & more Some words here…");
   });
 });
+
+describe("the default pages' buttons", () => {
+  it("say what they open", () => {
+    const opens: Readonly<Record<string, RegExp>> = { courses: /course|^Start learning$/, sheet: /sheet/ };
+    for (const [id, page] of Object.entries(DEFAULT_PAGES))
+      for (const b of page.sections.flatMap((s) => s.buttons)) expect(b.label.en, `${id}: ${b.to}`).toMatch(opens[b.to] ?? /^$/);
+  });
+});

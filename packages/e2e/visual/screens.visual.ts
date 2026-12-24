@@ -249,6 +249,9 @@ for (const scheme of ["light", "dark"] as const) {
       await signIn(page);
       await page.goto("/console/?gallery");
       await expect(page.getByRole("heading", { name: "Design system" })).toBeVisible();
+      // Its parts come in a chunk after the heading.
+      await expect(page.locator(".drop-zone").first()).toBeVisible();
+      await page.waitForLoadState("networkidle");
       await settle(page);
       await expectWhole(page, `design-system-${scheme}.png`);
     });

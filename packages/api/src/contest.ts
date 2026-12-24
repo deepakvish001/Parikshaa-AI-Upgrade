@@ -1645,14 +1645,13 @@ export class ContestService {
     return { learner, contest, registration };
   }
 
-  /** Ask a guardian: a one-time link to their email or phone (never the learner's own, nor another learner's). */
-  async askGuardian(access: LearnerAccess, slug: string, body: { readonly channel: "email" | "phone"; readonly contact: string; readonly guardianName: string }) {
+  /** Ask a guardian: a one-time link to their email (never the learner's own, nor another learner's). */
+  async askGuardian(access: LearnerAccess, slug: string, body: { readonly channel: "email"; readonly contact: string; readonly guardianName: string }) {
     const { learner, contest, registration } = await this.#minor(access, slug);
     const orgId = access.site.orgId;
-    const contact = body.channel === "email" ? body.contact.trim().toLowerCase() : body.contact.replace(/[^\d+]/g, "");
-    if (body.channel === "email" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact)) throw new ContestError(422, "invalid_contact", "That is not an email address");
-    if (body.channel === "phone" && !/^\+?\d{10,15}$/.test(contact)) throw new ContestError(422, "invalid_contact", "That is not a phone number");
-    if ((body.channel === "email" && contact === learner.email.toLowerCase()) || (await this.#contests.isLearnerContact(staffScope(orgId), contact))) {
+    const contact = body.contact.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact)) throw new ContestError(422, "invalid_contact", "That is not an email address");
+    if (contact === learner.email.toLowerCase() || (await this.#contests.isLearnerContact(staffScope(orgId), contact))) {
       throw new ContestError(422, "guardian_contact_is_learner", "That is a learner's own address: give your parent's or guardian's");
     }
     const before = await this.#contests.guardian(staffScope(orgId), registration.id);
@@ -1700,7 +1699,7 @@ export class ContestService {
       );
       return;
     }
-    // A phone's text message is the delivery lane's (SmsSender); until it is wired here, staff can see the request.
+    // No mail set up here, or a request by phone from before links went by email alone: staff can see the request.
     this.#o.warn?.(`A guardian's link for ${contest.slug} by ${channel} was not sent: no ${channel === "email" ? "email" : "SMS"} sender here`);
   }
 
@@ -2197,7 +2196,7 @@ export function rulesOf(c: ContestRecord, policy: ProctoringPolicy): readonly st
     "Your own work only: nobody else, no other device, and no AI or website may help you. The assistant and editorials are closed during the contest.",
     ...(policy.fullscreen?.enforce === true ? [`The contest is taken in full screen${policy.fullscreen.autoSubmitAfter !== null ? `; leaving it ${policy.fullscreen.autoSubmitAfter} times submits your contest` : ""}.`] : []),
     "What the proctoring records is looked at by people; nothing is decided about you without a person, a second person's agreement, and your chance to appeal.",
-    ...(c.rated ? [] : ["This contest is unrated: it is on nobody's public record."]),
+    ...(c.rated ? [] : ["This contest is unrated: it changes nobody's contest rating."]),
   ];
   return rules;
 }

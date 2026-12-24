@@ -22,6 +22,8 @@ const REASON: Readonly<Record<ReportReason, string>> = {
   other: "Something else",
 };
 type View = ModerationView | "muted";
+const useSummary = (api: LearnSocialApi) => useQuery({ queryKey: ["practice", "social", "summary"], queryFn: () => api.summary(), retry: false });
+const count = (n: number | undefined) => (n === undefined || n === 0 ? "" : ` (${n})`);
 const EMPTY: Readonly<Record<ModerationView, string>> = {
   reported: "Nothing is reported. Posts learners report come here, personal details first.",
   held: "Nothing is held. A post with three reports, or one for personal details, waits here out of sight.",
@@ -58,9 +60,11 @@ const PARTS = [
 function Parts({ client, can, api }: LaneTabProps & { readonly api: LearnSocialApi }) {
   const id = useId();
   const [part, setPart] = useState<(typeof PARTS)[number]["id"]>("discussion");
+  const { data } = useSummary(api);
+  const waiting = { discussion: 0, "write-ups": data?.writeUps?.open ?? 0, stories: data?.stories?.open ?? 0, solutions: 0 };
   return (
     <>
-      <Tabs label="What learners share" idBase={id} items={PARTS} value={part} onChange={setPart} />
+      <Tabs label="What learners share" idBase={id} items={PARTS.map((p) => ({ ...p, label: `${p.label}${count(waiting[p.id])}` }))} value={part} onChange={setPart} />
       {PARTS.map((p) => (
         <TabPanel key={p.id} idBase={id} id={p.id} value={part}>
           {p.id !== part ? null : p.id === "discussion" ? (
@@ -91,8 +95,7 @@ function Queue({ api }: { readonly api: LearnSocialApi }) {
   const [typed, setTyped] = useState("");
   const q = useSettled(typed.trim());
   const [said, setSaid] = useState("");
-  const summary = useQuery({ queryKey: ["practice", "social", "summary"], queryFn: () => api.summary(), retry: false });
-  const count = (n: number | undefined) => (n === undefined || n === 0 ? "" : ` (${n})`);
+  const summary = useSummary(api);
   const tabs = [
     { id: "reported", label: `Reported${count(summary.data?.open)}` },
     { id: "held", label: `Held${count(summary.data?.held)}` },

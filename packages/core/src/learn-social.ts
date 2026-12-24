@@ -370,10 +370,18 @@ export interface ModerationPage {
   readonly posts: readonly ModeratedPost[];
   readonly next: string | null;
 }
-export interface ModerationSummary {
+/** How many of a kind wait for a moderator, and since when. */
+export interface Waiting {
   readonly open: number;
-  readonly held: number;
   readonly oldestAt: string | null;
+}
+/** `open`, `oldestAt`: reported posts. */
+export interface ModerationSummary extends Waiting {
+  readonly held: number;
+  /** Interview write-ups with an open report. */
+  readonly writeUps: Waiting;
+  /** Success stories nobody has read yet (a story cannot be reported: each is read before it shows). */
+  readonly stories: Waiting;
 }
 export interface BoardMemberRow {
   readonly learnerId: string;

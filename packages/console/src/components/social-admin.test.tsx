@@ -36,7 +36,7 @@ function stub(routes: Record<string, Answer>) {
   const sent: { readonly call: string; readonly body: unknown }[] = [];
   const all: Record<string, Answer> = {
     "GET /practice-admin/social/settings": () => SETTINGS,
-    "GET /practice-admin/discussion/summary": () => ({ on: true, open: 1, held: 1, oldestAt: "2026-12-21T10:00:00.000Z" }),
+    "GET /practice-admin/discussion/summary": () => ({ on: true, open: 1, held: 1, oldestAt: "2026-12-21T10:00:00.000Z", writeUps: { open: 0, oldestAt: null }, stories: { open: 0, oldestAt: null } }),
     "GET /practice-admin/discussion": (_, url) => ({ posts: url.searchParams.get("view") === "all" ? [] : [POST], next: null }),
     "GET /practice-admin/discussion/posts/p1": () => ({ post: POST, thread: [POST, { ...POST, id: "p2", isReply: true, body: "A reply", state: "up", reports: [] }], mutes: [] }),
     "GET /practice-admin/discussion/mutes": () => ({ mutes: [{ id: "m1", learnerId: "l1", name: "Asha Rao", reason: "Rude replies, again.", startsAt: "2026-12-20T00:00:00Z", endsAt: "2026-12-27T00:00:00Z", by: "Mo" }] }),
@@ -81,10 +81,21 @@ describe("Home's line for a moderator", () => {
   it("says how many reported posts wait and since when, and opens them", async () => {
     const { container, onOpen } = line({ on: true, open: 3, held: 1, oldestAt: new Date(Date.now() - 2 * 86_400_000).toISOString() });
     expect(await screen.findByText("3 reported posts are waiting")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(/oldest was reported .*2 days/);
+    expect(screen.getByRole("status")).toHaveTextContent(/oldest came 2 days ago/);
     expect(await violations(container)).toEqual([]);
     await userEvent.click(screen.getByRole("button", { name: "Open Moderation" }));
     expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+  it("counts reported write-ups and new stories beside them, and without them while the discussion is off", async () => {
+    const day = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
+    const all = { on: true, open: 1, held: 0, oldestAt: day(2), writeUps: { open: 2, oldestAt: day(5) }, stories: { open: 1, oldestAt: day(1) } };
+    const both = line(all);
+    expect(await screen.findByText("1 reported post, 2 reported write-ups and 1 new story are waiting")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("The oldest came 5 days ago.");
+    both.unmount();
+    line({ ...all, on: false, writeUps: { open: 0, oldestAt: null } });
+    expect(await screen.findByText("1 new story is waiting")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("The oldest came yesterday.");
   });
   it.each([["none wait", { on: true, open: 0, held: 0, oldestAt: null }], ["the discussion is off", { on: false, open: 2, held: 0, oldestAt: "2026-12-21T10:00:00.000Z" }]])("says nothing while %s", async (_, answer) => {
     const { container, request } = line(answer);
@@ -95,18 +106,21 @@ describe("Home's line for a moderator", () => {
 
 describe("what else learners share", () => {
   it("is on the Moderation page: reported write-ups, stories and peer solutions, from the problems that have them", async () => {
+    let stories = 1;
     const { client, sent } = stub({
+      "GET /practice-admin/discussion/summary": () => ({ on: true, open: 0, held: 0, oldestAt: null, writeUps: { open: 0, oldestAt: null }, stories: { open: stories, oldestAt: null } }),
       "GET /practice-admin/solutions/problems": () => ({ problems: [{ id: "p-1", slug: "two-sum", title: "Two sum", listed: 1 }] }),
       "GET /practice-admin/solutions": () => ({ solutions: [{ id: "sh-1", problem: "two-sum", learner: "Asha Rao", language: "cpp", source: "int main(){}", createdAt: "2026-12-10T10:00:00.000Z", hiddenAt: null, hiddenBy: null }] }),
     });
-    const decideStory = vi.fn(async () => undefined);
+    const decideStory = vi.fn(async () => void (stories = 0));
     Object.assign(client, { flaggedExperiences: async () => [], stories: async () => [{ id: "st-1", company: "Acme", role: "SDE", authorName: "Asha", story: "It went well.", status: "pending" }], decideStory });
     const { container } = show(Moderation, client);
     await userEvent.click(await screen.findByRole("tab", { name: "Interview write-ups" }));
     expect(await screen.findByText("No write-up is reported.")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("tab", { name: "Success stories" }));
+    await userEvent.click(await screen.findByRole("tab", { name: "Success stories (1)" }));
     await userEvent.click(await screen.findByRole("button", { name: "Don't publish" }));
     await waitFor(() => expect(decideStory).toHaveBeenCalledWith("st-1", "rejected"));
+    expect(await screen.findByRole("tab", { name: "Success stories" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("tab", { name: "Peer solutions" }));
     await userEvent.click(await screen.findByRole("button", { name: /Two sum/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Hide: Asha Rao's solution" }));

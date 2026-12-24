@@ -1,6 +1,12 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
 /**
+ * The drop zone's centred lines, which stand on half a pixel where a line is an odd number of pixels wide: the browser
+ * rounds that either way by what it drew before, and the same page has two pictures. In a shot each starts on a whole pixel, rounded up.
+ */
+const CENTRED = ".drop-zone > :is(label, span)";
+
+/**
  * A page or panel taller than the window, with nothing of the window drawn over it: a sticky bar keeps its own place in the
  * page (it takes the same room, so nothing moves), and Learn's phone bar is not drawn. A shot of the window itself, which
  * is where the bars are checked, is a plain `toHaveScreenshot` without `fullPage`.
@@ -21,10 +27,19 @@ export async function expectWhole(target: Page | Locator, name: string, options:
     }, on);
   const sheet = await page.addStyleTag({ content: STYLE });
   await still(true);
+  const lines = page.locator(CENTRED);
+  await lines.evaluateAll((all) => {
+    for (const el of all as HTMLElement[]) {
+      const { left } = el.getBoundingClientRect();
+      el.style.position = "relative";
+      el.style.left = `${Math.round(left) - left}px`;
+    }
+  });
   try {
     if ("goto" in target) await expect(target).toHaveScreenshot(name, { ...options, fullPage: true });
     else await expect(target).toHaveScreenshot(name, options);
   } finally {
+    await lines.evaluateAll((all) => (all as HTMLElement[]).forEach((el) => el.removeAttribute("style")));
     await still(false);
     await sheet.evaluate((el) => (el as Element).remove());
   }

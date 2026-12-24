@@ -30,7 +30,9 @@ describe("contestNoticeOf", () => {
     expect(text).toContain("Which keys and menus were blocked");
     expect(text).toContain("Your network address and your browser's name");
     expect(text).toContain("How your code was typed");
-    expect(text).toContain("public Parikshaa integrity record");
+    expect(text).toContain("The finding is kept with this contest's records");
+    expect(text).toContain("It is not published.");
+    expect(text).not.toMatch(/public Parikshaa|integrity record/);
     expect(text).not.toMatch(/screen, shared|camera's picture|second camera|Photos and screen pictures/);
     expect(notice.contest.automatic).toEqual([]);
     expect(notice.contest.hi.lines).toHaveLength(notice.contest.lines.length);
@@ -62,8 +64,8 @@ describe("contestNoticeOf", () => {
     expect(AUTOMATIC_HEADING.en).toBe("In this contest, these things happen by themselves:");
   });
 
-  it("leaves the public record out of an unrated contest's", () => {
-    expect(contestNoticeOf(SETTINGS, PROCTORING_PRESETS.strict, { rated: false, mediaKeepDays: 90 }).contest.lines.join("\n")).not.toContain("public Parikshaa");
+  it("leaves what becomes of a finding out of an unrated contest's", () => {
+    expect(contestNoticeOf(SETTINGS, PROCTORING_PRESETS.strict, { rated: false, mediaKeepDays: 90 }).contest.lines.join("\n")).not.toContain("The finding is kept");
   });
 
   it("changes its hash whenever what it says changes, and only then", () => {
@@ -96,7 +98,7 @@ describe("contestNoticeOf, what it promises", () => {
   it("says who confirms a finding as the organisation's number of reviewers makes it true", () => {
     const line = (minReviewers?: number) => {
       const notice = contestNoticeOf(SETTINGS, PROCTORING_PRESETS.strict, { ...RATED, ...(minReviewers === undefined ? {} : { minReviewers }) });
-      return { en: notice.contest.lines.find((l) => l.includes("public Parikshaa"))!, hash: notice.hash, hi: notice.contest.hi.lines.join("\n") };
+      return { en: notice.contest.lines.find((l) => l.includes("The finding is kept"))!, hash: notice.hash, hi: notice.contest.hi.lines.join("\n") };
     };
     const single = line(1);
     expect(single.en).toContain("it has one reviewer, who decides and checks a finding alone");
@@ -117,15 +119,16 @@ describe("contestNoticeOf, what it promises", () => {
 });
 
 describe("guardianNoticeOf", () => {
-  it("tells a guardian, in English, Hindi and Hinglish, what the contest records, how to withdraw, and that the record names a username only", () => {
+  it("tells a guardian, in English, Hindi and Hinglish, what the contest records, how to withdraw, and that no finding is published", () => {
     const notice = guardianNoticeOf(SETTINGS, PROCTORING_PRESETS.maximum, RATED);
-    expect(notice.version).toBe(1);
+    expect(notice.version).toBe(2);
     expect(notice.hi).toHaveLength(notice.lines.length);
     expect(notice.hiLatn).toHaveLength(notice.lines.length);
     const text = notice.lines.join("\n");
     expect(text).toContain("under 18");
     expect(text).toContain("grievance@parikshaa.test");
-    expect(text).toContain("under their username only, never their name");
+    expect(text).toContain("It is not published.");
+    expect(text).not.toContain("public Parikshaa");
     expect(text).toContain("takes a photo every 30 seconds");
     expect(notice.hiLatn.join("\n")).toContain("sahmati");
     expect(guardianNoticeOf(SETTINGS, PROCTORING_PRESETS.maximum, RATED).hash).toBe(notice.hash);

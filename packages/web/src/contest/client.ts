@@ -707,7 +707,7 @@ export class ContestClient {
     return this.#json(this.#contest(slug, "/guardian"), { as: "learner" });
   }
 
-  askGuardian(slug: string, guardian: { readonly channel: "email" | "phone"; readonly contact: string; readonly guardianName: string }): Promise<GuardianConsent> {
+  askGuardian(slug: string, guardian: { readonly channel: "email"; readonly contact: string; readonly guardianName: string }): Promise<GuardianConsent> {
     return this.#json(this.#contest(slug, "/guardian"), { as: "learner", body: guardian });
   }
 
