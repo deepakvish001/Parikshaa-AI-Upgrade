@@ -27,5 +27,12 @@ export async function openHelpSite(request: APIRequestContext) {
     features: { ...DEFAULT_LEARN_CONFIG.features, reportProblem: true, outageCard: true },
   };
   await put("/learn-config", { config, version: 0 });
-  return { slug, headers, email: owner.email, password: owner.password, recoveryCode: recoveryCodes[0]! };
+  const post = async (path: string, data: object) => {
+    const res = await request.post(`/api${path}`, { headers, data });
+    expect(res.status(), await res.text()).toBe(201);
+    return (await res.json()) as { id: string; slug: string };
+  };
+  const filed = await post("/bank", { question: { kind: "mcq", stem: "Queue order\n\nWhich comes out of a queue first?", maxScore: 1, rubric: [], options: ["The first in", "The last in"], correctIndex: 0 }, difficulty: "medium", tags: ["queues"] });
+  const { slug: problem } = await post("/practice-admin/problems", { bankQuestionId: filed.id });
+  return { slug, problem, headers, email: owner.email, password: owner.password, recoveryCode: recoveryCodes[0]! };
 }

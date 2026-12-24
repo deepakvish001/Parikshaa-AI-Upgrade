@@ -22,7 +22,8 @@ async function fine(page: Page, name: string): Promise<void> {
 async function fits(page: Page, name: string): Promise<void> {
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${name} at ${width}`).toBeLessThanOrEqual(0);
+    // Asked again for a moment: the side menu goes only once the page has heard of its new width.
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { message: `${name} at ${width}`, timeout: 3000 }).toBeLessThanOrEqual(0);
   }
 }
 
@@ -96,6 +97,29 @@ test("a learner finds help, reports what is wrong and reads the reply; their acc
   await expect(learner.getByText("Saved", { exact: true })).toBeVisible();
   await fine(learner, "preferences");
   await fits(learner, "preferences");
+  // A second save, then other pages without a reload: what was in the cache undoes neither.
+  await learner.getByRole("switch", { name: "Hide difficulty tags" }).click();
+  await expect(learner.locator("html")).toHaveAttribute("data-hide-difficulty", "");
+  await expect(learner.getByText("Saved", { exact: true })).toBeVisible();
+  await learner.setViewportSize({ width: 390, height: 844 });
+  await learner.getByRole("link", { name: "Privacy and data" }).click();
+  await expect(learner.getByRole("heading", { level: 1, name: "Privacy and data" })).toBeVisible();
+  await expect(learner.getByRole("navigation", { name: "Account pages" }).getByRole("link", { name: "Privacy and data" })).toBeInViewport({ ratio: 1 });
+  await learner.setViewportSize({ width: 1440, height: 900 });
+  await learner.waitForTimeout(500);
+  await expect(learner.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(learner.locator("html")).toHaveAttribute("data-hide-difficulty", "");
+
+  // A problem's page: the notice in a line above the panes, and the level nowhere.
+  await learner.goto(to(`problems/${site.problem}`));
+  await expect(learner.getByRole("status", { name: "Status" })).toContainText("Running code is slow");
+  await expect(learner.locator(".lw-meta")).toBeVisible();
+  await expect(learner.locator("html")).toHaveAttribute("data-hide-difficulty", "");
+  await expect(learner.locator(".kit-fbar")).not.toContainText(/Easy|Medium|Hard/);
+  await expect(learner.locator(".lw-lvl")).toBeHidden();
+  await fine(learner, "a problem with a notice");
+  await fits(learner, "a problem with a notice");
+
   const signIn = await request.post(`/api/practice/${site.slug}/signin`, { headers: ownAddress(), data: { email: "asha@students.test", password: PASSWORD } });
   const other = await learnerPage(browser, site.slug, (await signIn.json()).token as string);
   await other.goto(to("courses"));

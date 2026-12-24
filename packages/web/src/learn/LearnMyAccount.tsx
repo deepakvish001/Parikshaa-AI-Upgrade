@@ -82,7 +82,7 @@ const W = {
   hideDifficulty: "Hide difficulty tags",
   hideDifficultyHint: "Try each problem without knowing if it is easy or hard.",
   hideCompanies: "Hide company tags",
-  hideCompaniesHint: "A problem's page does not say which companies asked it.",
+  hideCompaniesHint: "A problem does not say which companies asked it, on its page or in a list.",
   language: "Language",
   reading: "Lessons and problems in",
   readingHint: "Where a Hinglish version exists. Menus stay in English.",
