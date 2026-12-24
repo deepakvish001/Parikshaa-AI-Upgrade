@@ -1,0 +1,532 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cashback-fares-to-last-airport",
+  "version": 1,
+  "title": "Cheapest trip with cashback flights",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "graphs",
+      "shortest-paths"
+    ],
+    "patterns": [
+      "bellman-ford",
+      "negative-edges"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an airline that gives cashback on some flights, with our own numbers and tests; shortest path with negative edges is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Shortest paths, DSU and MST",
+      "position": 201
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has three integers `u v w`: a flight from airport `u` to airport `v` with net fare `w`.",
+  "output_format": "Print the smallest total net fare, or the word `unreachable`.",
+  "constraints": "- `2 ≤ n ≤ 500`\n- `1 ≤ m ≤ 2000`\n- `1 ≤ u, v ≤ n`\n- `-10^6 ≤ w ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 500
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000,
+      "note": "no round trip has a negative total"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If airport n cannot be reached from airport 1, print unreachable.",
+    "no_answer": "unreachable. A total of -1 or 0 is a real fare, not a sign that there is no trip."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-closes-airports-early.py"
+      },
+      "expect": "WA",
+      "why": "Uses Dijkstra and never reopens an airport, so a later cashback flight cannot improve it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-pass-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Passes over the flights only once, so a route listed in the wrong order is never completed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4\n2 4 4\n1 2 5\n1 3 8\n3 2 -6\n",
+          "expected": "6\n",
+          "explanation": "The route 1, 3, 2, 4 costs 8 - 6 + 4 = 6. The shorter route 1, 2, 4 costs 9."
+        },
+        {
+          "input": "3 2\n1 2 7\n3 2 -5\n",
+          "expected": "unreachable\n",
+          "explanation": "No flight goes into airport 3, so there is no trip to it. A flight out of 3 does not help."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 2 5\n",
+          "note": "one flight"
+        },
+        {
+          "input": "2 1\n2 1 5\n",
+          "note": "the only flight goes the wrong way"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 2 -1000000\n",
+          "note": "the largest cashback"
+        },
+        {
+          "input": "3 3\n1 2 -1000000\n2 1 1000000\n2 3 1000000\n",
+          "note": "a round trip of total zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n1 2 2\n1 3 5\n3 2 -4\n2 4 10\n",
+          "note": "a later cashback flight changes an airport that looked final"
+        },
+        {
+          "input": "5 4\n4 5 1\n3 4 1\n2 3 1\n1 2 1\n",
+          "note": "flights listed from the far end"
+        },
+        {
+          "input": "2 2\n1 2 9\n1 2 3\n",
+          "note": "two flights between the same airports"
+        },
+        {
+          "input": "2 2\n1 1 0\n1 2 4\n",
+          "note": "a flight from an airport to itself"
+        },
+        {
+          "input": "4 3\n1 4 6\n2 3 -9\n3 4 -9\n",
+          "note": "a cashback among airports nobody can reach"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 2 4\n2 3 -5\n",
+          "note": "the answer is minus one, a real fare"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          5,
+          7,
+          "any"
+        ],
+        [
+          102,
+          5,
+          7,
+          "any"
+        ],
+        [
+          103,
+          5,
+          7,
+          "any"
+        ],
+        [
+          104,
+          6,
+          12,
+          "any"
+        ],
+        [
+          105,
+          6,
+          12,
+          "any"
+        ],
+        [
+          106,
+          6,
+          12,
+          "any"
+        ],
+        [
+          107,
+          7,
+          16,
+          "any"
+        ],
+        [
+          108,
+          7,
+          16,
+          "any"
+        ],
+        [
+          109,
+          7,
+          16,
+          "any"
+        ],
+        [
+          110,
+          8,
+          20,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          111,
+          500,
+          2000,
+          "any"
+        ],
+        [
+          112,
+          500,
+          2000,
+          "any"
+        ],
+        [
+          113,
+          300,
+          2000,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          114,
+          500,
+          2000,
+          "back"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A flight that pays you can make a longer route cheaper than a short one, even after you thought a city was finished.",
+    "If the best fare to `u` is known, flight `u v w` offers `v` the fare `best[u] + w`. Try every flight.",
+    "One pass over all flights may not be enough. A cheapest trip has at most `n - 1` flights, so `n - 1` passes are enough."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential",
+      "space": "O(n)",
+      "summary": "Try every route from airport 1 that does not visit an airport twice, and keep the cheapest one that ends at n."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · m)",
+      "space": "O(n + m)",
+      "summary": "Keep the best known fare to every airport. Pass over all flights and lower fares, up to n - 1 times, and stop early when a pass changes nothing."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "cashback-fares-to-last-airport-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Airport 2 first gets fare 5, then the cashback flight from 3 lowers it to 2. In the next pass airport 4 gets 6.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "w",
+          "best"
+        ],
+        "steps": {
+          "lower": {
+            "caption": "Flight {u} to {v} with fare {w} gives airport {v} the fare {best[v]}.",
+            "focus": {
+              "layer": "best",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the cheapest trip goes 1, 3, 2, 4."
+        },
+        "view": [
+          {
+            "id": "best",
+            "layer": "map",
+            "label": "best fare to each airport so far",
+            "value": "best"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "v",
+              "w"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Shortest path when some edges are negative and no negative cycle exists. What do you use?",
+    "back": "Bellman-Ford: relax every edge, at most n - 1 passes, stop early when nothing changes. O(n·m). Dijkstra can fail here."
+  },
+  "related": [
+    "mela-stall-hops",
+    "shortest-profit-streak"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cashback wali flights se sabse sasta safar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me har ek me teen integers `u v w` hain: airport `u` se airport `v` ki flight, jiska net fare `w` hai.",
+      "output_format": "Sabse chhota total net fare print karo, ya `unreachable`.",
+      "constraints": "- `2 ≤ n ≤ 500`\n- `1 ≤ m ≤ 2000`\n- `1 ≤ u, v ≤ n`\n- `-10^6 ≤ w ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Agar airport 1 se airport n tak pahunch hi nahi sakte, to unreachable print karo.",
+        "no_answer": "unreachable. Total -1 ya 0 bhi asli fare hai, iska matlab ye nahi ki trip nahi hai."
+      },
+      "hints": [
+        "Paise dene wali flight ek lambe route ko chhote route se sasta bana sakti hai, chahe tumne kisi airport ko pehle hi final maan liya ho.",
+        "Agar `u` tak ka best fare pata hai, to flight `u v w` airport `v` ko `best[u] + w` offer karti hai. Har flight try karo.",
+        "Saari flights par ek pass kaafi nahi hota. Sabse saste trip me zyada se zyada `n - 1` flights hoti hain, isliye `n - 1` passes kaafi hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Airport 1 se har wo route try karo jo kisi airport par do baar nahi jaata, aur n par khatam hone wala sabse sasta rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har airport ka ab tak ka best fare rakho. Saari flights par pass karke fare kam karo, zyada se zyada n - 1 baar, aur jis pass me kuch na badle wahin ruk jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Route 1, 3, 2, 4 ka kharcha 8 - 6 + 4 = 6 hai. Chhota route 1, 2, 4 9 ka padta hai."
+            },
+            {
+              "explanation": "Airport 3 me koi flight aati hi nahi, to wahan ka koi trip nahi hai. 3 se nikalne wali flight kaam nahi aati."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cashback-fares-to-last-airport-run",
+          "alt": "Pehla sample. Airport 2 ko pehle fare 5 milta hai, phir 3 se aane wali cashback flight use 2 kar deti hai. Agle pass me airport 4 ko 6 milta hai.",
+          "data": {
+            "steps": {
+              "lower": {
+                "caption": "Flight {u} se {v}, fare {w}, airport {v} ko fare {best[v]} deti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse sasta trip 1, 3, 2, 4 hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kuch edges negative hain aur negative cycle nahi hai. Shortest path kaise nikaaloge?",
+        "back": "Bellman-Ford: har edge relax karo, zyada se zyada n - 1 passes, kuch na badle to ruk jao. O(n·m). Yahan Dijkstra galat ho sakta hai."
+      }
+    }
+  }
+}

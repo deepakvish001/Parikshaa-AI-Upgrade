@@ -1,0 +1,710 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lines-fail-one-by-one",
+  "version": 1,
+  "title": "Storm night at the grid",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1830,
+  "tags": {
+    "topics": [
+      "graphs",
+      "shortest-paths",
+      "matrix"
+    ],
+    "patterns": [
+      "floyd-warshall",
+      "reverse-offline",
+      "add-one-edge"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of power lines failing during a storm, with our own numbers and tests; processing deletions backwards as additions is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Shortest paths, DSU and MST",
+      "position": 211
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `q`. Each of the next `m` lines has `u v w`. The last line has `q` different line numbers, in the order they fail.",
+  "output_format": "Print `q` lines, each with the number of cut off pairs and the sum of losses.",
+  "constraints": "- `2 ≤ n ≤ 150`\n- `1 ≤ m ≤ 2000`\n- `1 ≤ q ≤ min(m, 300)`\n- `1 ≤ w ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 150
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "failed",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "line numbers, all different"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When every pair is cut off, the sum is 0.",
+    "multiple_answers": "Two lines between the same substations are different lines; one can fail while the other works."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-prints-in-repair-order.py"
+      },
+      "expect": "WA",
+      "why": "Collects the reports while repairing lines and prints them without turning them around."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-repairs-before-counting.cpp"
+      },
+      "expect": "WA",
+      "why": "Repairs the line before taking the report, so each report describes the grid one failure earlier."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuilds-after-each-failure.py"
+      },
+      "expect": "TLE",
+      "why": "Builds the whole all-pairs table again after every failure."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3 2\n1 2 1\n2 3 2\n1 3 5\n2 1\n",
+          "expected": "0 12\n2 5\n",
+          "explanation": "Without line 2 the losses are 1, 6 and 5 for the pairs 12, 23 and 13, so the sum is 12. After line 1 fails too, only the pair 13 is joined, with loss 5."
+        },
+        {
+          "input": "4 3 2\n1 2 1\n2 3 1\n3 4 1\n2 1\n",
+          "expected": "4 2\n5 1\n",
+          "explanation": "After line 2 fails, only the pairs 12 and 34 are joined, each with loss 1. After line 1 fails too, only 34 is joined."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 1\n1 2 7\n1\n",
+          "note": "the only line fails"
+        },
+        {
+          "input": "2 2 1\n1 2 3\n1 2 9\n1\n",
+          "note": "one of two parallel lines fails"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 3\n1 2 1000000\n2 3 1000000\n1 3 1000000\n3 1 2\n",
+          "note": "all lines fail"
+        },
+        {
+          "input": "4 4 1\n1 2 1000000\n2 3 1000000\n3 4 1000000\n1 4 1\n4\n",
+          "note": "the longest path sum"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 2\n2 2 1\n1 2 4\n2 3 4\n1 3\n",
+          "note": "a line from a substation to itself fails"
+        },
+        {
+          "input": "3 3 1\n1 2 1\n2 3 1\n1 3 50\n3\n",
+          "note": "a failure that changes nothing"
+        },
+        {
+          "input": "3 4 3\n1 2 1\n1 2 2\n1 2 3\n2 3 5\n1 2 3\n",
+          "note": "parallel lines fail cheap first"
+        },
+        {
+          "input": "6 7 2\n1 2 1\n2 3 1\n4 5 1\n5 6 1\n3 4 1\n1 3 9\n4 6 9\n5 1\n",
+          "note": "the grid splits into two halves"
+        },
+        {
+          "input": "5 5 3\n1 2 2\n2 3 2\n3 4 2\n4 5 2\n5 1 2\n4 1 3\n",
+          "note": "a ring loses two sides"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2 2\n1 1 5\n2 2 5\n2 1\n",
+          "note": "every report is all pairs cut off"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          4,
+          6,
+          4,
+          20
+        ],
+        [
+          102,
+          4,
+          6,
+          4,
+          20
+        ],
+        [
+          103,
+          4,
+          6,
+          4,
+          20
+        ],
+        [
+          104,
+          4,
+          6,
+          4,
+          20
+        ],
+        [
+          105,
+          4,
+          6,
+          4,
+          20
+        ],
+        [
+          106,
+          4,
+          6,
+          4,
+          20
+        ],
+        [
+          107,
+          4,
+          6,
+          4,
+          20
+        ],
+        [
+          108,
+          4,
+          6,
+          4,
+          20
+        ],
+        [
+          109,
+          6,
+          10,
+          8,
+          9
+        ],
+        [
+          110,
+          6,
+          10,
+          8,
+          9
+        ],
+        [
+          111,
+          6,
+          10,
+          8,
+          9
+        ],
+        [
+          112,
+          6,
+          10,
+          8,
+          9
+        ],
+        [
+          113,
+          6,
+          10,
+          8,
+          9
+        ],
+        [
+          114,
+          6,
+          10,
+          8,
+          9
+        ],
+        [
+          115,
+          6,
+          10,
+          8,
+          9
+        ],
+        [
+          116,
+          8,
+          14,
+          10,
+          100
+        ],
+        [
+          117,
+          8,
+          14,
+          10,
+          100
+        ],
+        [
+          118,
+          8,
+          14,
+          10,
+          100
+        ],
+        [
+          119,
+          8,
+          14,
+          10,
+          100
+        ],
+        [
+          120,
+          8,
+          14,
+          10,
+          100
+        ],
+        [
+          121,
+          8,
+          14,
+          10,
+          100
+        ],
+        [
+          122,
+          8,
+          14,
+          10,
+          100
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          123,
+          150,
+          2000,
+          300,
+          1000000
+        ],
+        [
+          124,
+          150,
+          2000,
+          300,
+          1000000
+        ],
+        [
+          125,
+          150,
+          2000,
+          300,
+          1000000
+        ],
+        [
+          126,
+          150,
+          300,
+          300,
+          1000
+        ],
+        [
+          127,
+          150,
+          300,
+          300,
+          1000
+        ],
+        [
+          128,
+          150,
+          300,
+          300,
+          1000
+        ],
+        [
+          129,
+          150,
+          160,
+          150,
+          100
+        ],
+        [
+          130,
+          150,
+          160,
+          150,
+          100
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          131,
+          150,
+          2000,
+          300,
+          1000000
+        ],
+        [
+          132,
+          150,
+          2000,
+          300,
+          1000000
+        ],
+        [
+          133,
+          150,
+          400,
+          300,
+          100
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Removing a line from the all-pairs table is hard. What about adding one?",
+    "All failures are given at once. Start with the grid after the last failure and repair lines in reverse order.",
+    "Adding line `a b w`: each pair may improve to `d[x][a] + w + d[b][y]` or `d[x][b] + w + d[a][y]`. Collect the answers backwards, then reverse them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n · m · n)",
+      "space": "O(n + m)",
+      "summary": "After each failure, find every loss again from every substation over the lines that still work."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n³ + q · n²)",
+      "space": "O(n² + m)",
+      "summary": "Build the table for the grid with all failed lines removed, then walk the failures backwards, recording the two numbers and adding the line back."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "lines-fail-one-by-one-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The search starts with two lines down and repairs them one at a time in reverse order.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "number",
+          "cuts",
+          "totals"
+        ],
+        "steps": {
+          "count": {
+            "caption": "With line {number} and all later failures down, {cuts[len(cuts)-1]} pairs are cut off.",
+            "focus": {
+              "layer": "totals",
+              "at": "len(cuts)-1"
+            }
+          },
+          "repair": {
+            "caption": "Line {number} is added back, and the rows of the table improve through it.",
+            "focus": {
+              "layer": "vars",
+              "at": "'number'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the reports come out in the order of the failures."
+        },
+        "view": [
+          {
+            "id": "totals",
+            "layer": "array",
+            "label": "sums recorded so far, last failure first",
+            "value": "totals"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "number"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Edges are deleted one by one and you need all-pairs answers after each. Trick?",
+    "back": "Go offline and reverse: deletions become additions. Floyd-Warshall on the final graph, then each added edge updates the table in O(n²)."
+  },
+  "related": [
+    "proposed-line-helped-pairs",
+    "staff-pass-layover-fares",
+    "flattest-fest-stage-plot"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Grid par toofan wali raat",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `q` hain. Agli `m` lines me `u v w` hai. Aakhri line me `q` alag line numbers hain, fail hone ke order me.",
+      "output_format": "`q` lines print karo, har ek me kati jodiyon ki ginti aur losses ka jod.",
+      "constraints": "- `2 ≤ n ≤ 150`\n- `1 ≤ m ≤ 2000`\n- `1 ≤ q ≤ min(m, 300)`\n- `1 ≤ w ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Jab har jodi kati ho to jod 0 hai.",
+        "multiple_answers": "Do substations ke beech ki do lines alag lines hain; ek fail ho sakti hai aur doosri chalti reh sakti hai."
+      },
+      "hints": [
+        "All-pairs table se line hataana mushkil hai. Jodna kaisa rahega?",
+        "Saare failures ek saath diye hain. Aakhri failure ke baad wale grid se shuru karo aur lines ulte order me theek karo.",
+        "Line `a b w` jodne par har jodi `d[x][a] + w + d[b][y]` ya `d[x][b] + w + d[a][y]` tak sudhar sakti hai. Jawab ulte jama karo, phir palat do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har failure ke baad bachi hui lines par har substation se saare loss phir nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari failed lines hataakar table banao, phir failures ulte chalo, do numbers likho aur line wapas jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Line 2 ke bina jodiyon 12, 23 aur 13 ke loss 1, 6 aur 5 hain. Jod 12 hai. Line 1 bhi fail ho to sirf jodi 13 judi hai, loss 5."
+            },
+            {
+              "explanation": "Line 2 fail hone par sirf jodiyan 12 aur 34 judi hain, dono ka loss 1. Line 1 bhi fail ho to sirf 34."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lines-fail-one-by-one-run",
+          "alt": "Pehla sample. Do lines down ke saath shuru hokar unhe ulte order me ek ek karke theek kiya jaata hai.",
+          "data": {
+            "steps": {
+              "count": {
+                "caption": "Line {number} aur baad ke failures ke saath {cuts[len(cuts)-1]} jodiyan kati hain."
+              },
+              "repair": {
+                "caption": "Line {number} wapas judti hai, aur table ki rows usse sudharti hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: reports failures ke order me aati hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Edges ek ek delete hoti hain aur har baar all-pairs jawab chahiye. Trick?",
+        "back": "Offline aur ulta chalo: delete judna ban jaata hai. Aakhri graph par Floyd-Warshall, phir har judne wali edge table ko O(n²) me update karti hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,618 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "staff-pass-layover-fares",
+  "version": 1,
+  "title": "Where the staff pass lets you change planes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1520,
+  "tags": {
+    "topics": [
+      "graphs",
+      "shortest-paths",
+      "matrix"
+    ],
+    "patterns": [
+      "floyd-warshall",
+      "offline-queries",
+      "intermediate-node-limit"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of airline staff whose pass limits where they may change planes, with our own numbers and tests; the middle-stop order of the all-pairs table is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Shortest paths, DSU and MST",
+      "position": 206
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `q`. Each of the next `m` lines has `u v w`: a flight from `u` to `v` with fare `w`. Each of the next `q` lines has `a b t`.",
+  "output_format": "Print `q` lines, one answer for each question.",
+  "constraints": "- `2 ≤ n ≤ 200`\n- `1 ≤ m ≤ 5000`\n- `1 ≤ q ≤ 50000`\n- `1 ≤ w ≤ 10^6`\n- `0 ≤ t ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 200
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no allowed trip exists, print -1. If a equals b, print 0, since no flight is needed.",
+    "multiple_answers": "There may be several flights between the same two airports; use the best one."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-the-level.py"
+      },
+      "expect": "WA",
+      "why": "Builds the full table first and answers every question from it, as if every pass had the highest level."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-level-late.cpp"
+      },
+      "expect": "WA",
+      "why": "Answers the questions of level t before airport t is opened."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-search-per-question.py"
+      },
+      "expect": "TLE",
+      "why": "Searches the whole network again for each of the 50000 questions."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 5 3\n1 2 4\n2 3 4\n1 4 1\n4 3 1\n1 3 20\n1 3 0\n1 3 2\n1 3 4\n",
+          "expected": "20\n8\n2\n",
+          "explanation": "Level 0 allows only the direct flight for 20. Level 2 allows a change at airport 2: 4 + 4 = 8. Level 4 allows airport 4: 1 + 1 = 2."
+        },
+        {
+          "input": "3 2 3\n2 1 5\n1 3 5\n2 3 0\n2 3 1\n2 2 0\n",
+          "expected": "-1\n10\n0\n",
+          "explanation": "There is no direct flight from 2 to 3. With level 1 the change at airport 1 is allowed. From 2 to 2 nothing is needed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 1\n1 2 3\n1 2 0\n",
+          "note": "a direct flight with level 0"
+        },
+        {
+          "input": "2 1 1\n1 2 3\n2 1 2\n",
+          "note": "the flight goes the other way"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 2\n1 3 2\n3 2 2\n1 2 2\n1 2 3\n",
+          "note": "level t exactly equals the airport needed"
+        },
+        {
+          "input": "2 1 2\n1 2 1000000\n1 2 0\n1 2 2\n",
+          "note": "the largest fare"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4 4\n1 2 1\n2 3 1\n3 4 1\n1 4 50\n1 4 4\n1 4 0\n1 4 3\n1 4 1\n",
+          "note": "questions not sorted by level"
+        },
+        {
+          "input": "5 2 2\n5 4 3\n4 1 3\n5 1 3\n5 1 4\n",
+          "note": "the start airport has a large number and is still allowed"
+        },
+        {
+          "input": "4 3 3\n1 4 2\n4 3 2\n3 2 2\n1 2 3\n1 2 4\n4 2 3\n",
+          "note": "a trip that needs two changes in falling order"
+        },
+        {
+          "input": "2 3 1\n1 2 9\n1 2 4\n1 2 7\n1 2 0\n",
+          "note": "parallel flights"
+        },
+        {
+          "input": "3 3 2\n2 2 5\n2 3 1\n1 2 1\n2 2 0\n1 3 2\n",
+          "note": "a flight from an airport to itself"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1 3\n1 2 1\n2 1 4\n3 4 4\n1 4 0\n",
+          "note": "no question can be answered"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          4,
+          7,
+          12,
+          30
+        ],
+        [
+          102,
+          4,
+          7,
+          12,
+          30
+        ],
+        [
+          103,
+          4,
+          7,
+          12,
+          30
+        ],
+        [
+          104,
+          4,
+          7,
+          12,
+          30
+        ],
+        [
+          105,
+          4,
+          7,
+          12,
+          30
+        ],
+        [
+          106,
+          6,
+          12,
+          15,
+          20
+        ],
+        [
+          107,
+          6,
+          12,
+          15,
+          20
+        ],
+        [
+          108,
+          6,
+          12,
+          15,
+          20
+        ],
+        [
+          109,
+          6,
+          12,
+          15,
+          20
+        ],
+        [
+          110,
+          6,
+          12,
+          15,
+          20
+        ],
+        [
+          111,
+          7,
+          20,
+          20,
+          100
+        ],
+        [
+          112,
+          7,
+          20,
+          20,
+          100
+        ],
+        [
+          113,
+          7,
+          20,
+          20,
+          100
+        ],
+        [
+          114,
+          7,
+          20,
+          20,
+          100
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          115,
+          200,
+          5000,
+          50000,
+          1000000
+        ],
+        [
+          116,
+          200,
+          5000,
+          50000,
+          1000000
+        ],
+        [
+          117,
+          200,
+          400,
+          50000,
+          1000
+        ],
+        [
+          118,
+          200,
+          400,
+          50000,
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          119,
+          200,
+          5000,
+          50000,
+          1000000
+        ],
+        [
+          120,
+          200,
+          5000,
+          50000,
+          10
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There are only 201 different pass levels. Think about how the answers change when the level grows by one.",
+    "Level `t` differs from level `t - 1` in one thing: airport `t` may now be used to change planes.",
+    "Sort the questions by `t`. Keep one table, open airports 1, 2, 3, … in order, and answer each question when its level is reached."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n · m)",
+      "space": "O(n + m)",
+      "summary": "For every question, spread fares from a, flying on from an airport only if it is a or its number is at most t."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n³ + q)",
+      "space": "O(n² + q)",
+      "summary": "Group the questions by level and run the all-pairs table once, answering level t right after airport t is allowed as a middle stop."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "staff-pass-layover-fares-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The three questions ask the same airports with levels 0, 2 and 4, and are answered at those levels.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "t",
+          "index",
+          "found"
+        ],
+        "steps": {
+          "open": {
+            "caption": "Level {t}: airport {t} may now be used to change planes.",
+            "focus": {
+              "layer": "vars",
+              "at": "'t'"
+            }
+          },
+          "answer": {
+            "caption": "Question {index+1} has level {t}, so its answer is read now: {found[index]}.",
+            "focus": {
+              "layer": "found",
+              "at": "index"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the fare falls as the pass level rises."
+        },
+        "view": [
+          {
+            "id": "found",
+            "layer": "map",
+            "label": "answers found so far (question number: fare)",
+            "value": "found"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "t"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Shortest path where middle stops must be numbered at most t, for many (a, b, t). How?",
+    "back": "Floyd-Warshall: after processing k = t, the table is exactly the answer for limit t. Group questions by t and answer them on the way. O(n³ + q)."
+  },
+  "related": [
+    "power-line-loss-lookups",
+    "fewest-flights-within-budget",
+    "bank-flow-window-median"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Staff pass kahan plane badalne deta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `q` hain. Agli `m` lines me `u v w` hai: `u` se `v` ki flight, fare `w`. Agli `q` lines me `a b t` hai.",
+      "output_format": "`q` lines print karo, har sawaal ka ek jawab.",
+      "constraints": "- `2 ≤ n ≤ 200`\n- `1 ≤ m ≤ 5000`\n- `1 ≤ q ≤ 50000`\n- `1 ≤ w ≤ 10^6`\n- `0 ≤ t ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Koi allowed trip na ho to -1 print karo. a aur b same hon to 0 print karo, kyunki flight ki zaroorat hi nahi.",
+        "multiple_answers": "Do airports ke beech kai flights ho sakti hain; sabse achhi wali lo."
+      },
+      "hints": [
+        "Pass ke level sirf 201 alag ho sakte hain. Socho level ek badhne par jawab kaise badalte hain.",
+        "Level `t` aur level `t - 1` me ek hi farak hai: ab airport `t` par bhi plane badal sakte hain.",
+        "Sawaalon ko `t` se group karo. Ek hi table rakho, airports 1, 2, 3, … kram se kholo, aur har sawaal ka jawab uska level aate hi do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye a se fares phailao, aur kisi airport se aage tabhi udo jab wo a ho ya uska number t tak ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sawaalon ko level se group karo aur all-pairs table ek baar chalao, airport t ko beech ka stop banate hi level t ke jawab do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Level 0 me sirf 20 wali direct flight hai. Level 2 me airport 2 par badal sakte hain: 4 + 4 = 8. Level 4 me airport 4 bhi: 1 + 1 = 2."
+            },
+            {
+              "explanation": "2 se 3 ki direct flight nahi hai. Level 1 me airport 1 par badalna allowed hai. 2 se 2 ke liye kuch nahi chahiye."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "staff-pass-layover-fares-run",
+          "alt": "Pehla sample. Teeno sawaal unhi airports ke hain, levels 0, 2 aur 4 ke saath, aur unhi levels par jawab milta hai.",
+          "data": {
+            "steps": {
+              "open": {
+                "caption": "Level {t}: ab airport {t} par bhi plane badal sakte hain."
+              },
+              "answer": {
+                "caption": "Sawaal {index+1} ka level {t} hai, to uska jawab abhi padha: {found[index]}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: pass ka level badhne par fare ghatta hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Beech ke stops ka number t tak ho, aise bahut saare (a, b, t) sawaal. Kaise?",
+        "back": "Floyd-Warshall: k = t process karne ke baad table theek limit t ka jawab hai. Sawaalon ko t se group karo aur raaste me jawab do. O(n³ + q)."
+      }
+    }
+  }
+}
