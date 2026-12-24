@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Dialog } from "@parikshaa/brand/ui";
+import { OfflineBanner } from "@parikshaa/brand/kit";
 import { ApiError } from "../api.ts";
 import type { ProctorTransport } from "../proctor/transport.ts";
 import { ContestClient, type ContestBrief, type ContestNotice } from "./client.ts";
@@ -185,11 +186,15 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
   const [autoSubmit, setAutoSubmit] = useState<"no" | "busy" | "waiting">("no");
   const flushCode = useRef<(() => Promise<void>) | null>(null);
 
+  // The host asks to check the browser: nothing reaches the contest until the page is loaded again.
+  const [hostCheck, setHostCheck] = useState(false);
+
   /** A refusal of any attempt request that changes the page: another device, disqualified, a token gone. */
   const onAttemptError = useCallback(
     (error: unknown) => {
       if (!(error instanceof ApiError)) return;
-      if (error.code === "session_superseded") setSuperseded(true);
+      if (error.code === "security_check") setHostCheck(true);
+      else if (error.code === "session_superseded") setSuperseded(true);
       else if (error.code === "disqualified") setShut("disqualified");
       else if (error.status === 401) setSession(null);
     },
@@ -303,6 +308,7 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
   // What the beat says changes the page: the start reached, a pause, a postponement, the attempt submitted.
   const beat = proctor.beat;
   useEffect(() => {
+    if (beat !== null) setHostCheck(false);
     if (beat === null || view === undefined) return;
     if (beat.state !== view.state || beat.revealAt !== view.revealAt || beat.endsAt !== view.endsAt || beat.paused !== view.paused) void attempt.refetch();
     // Only when the beat brings news.
@@ -384,9 +390,21 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
 
   const superseding = superseded ? <SupersededScreen onTakeover={() => void takeBack()} busy={takingBack === "busy"} failed={takingBack === "failed"} /> : null;
 
+  const checking = hostCheck ? (
+    <div className="ct-hostcheck">
+      <OfflineBanner title="A quick security check is needed.">
+        Nothing is sent until you reload; your code is saved on this device.{inWorkspace && policy.fullscreen != null ? " Reloading from full screen counts as one exit." : ""}{" "}
+        <button type="button" className="ct-btn ct-btn-pri" onClick={() => window.location.reload()}>
+          Reload the page
+        </button>
+      </OfflineBanner>
+    </div>
+  ) : null;
+
   if (inWorkspace && view !== undefined)
     return (
       <>
+        {checking}
         <ContestWorkspace
           slug={slug}
           client={attemptClient}
@@ -418,6 +436,7 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
 
   return (
     <>
+      {checking}
       <div inert={superseded || autoDue || undefined}>
         <LobbyFrame title={brief.title} revealAt={view?.revealAt ?? brief.startsAt} steps={steps} current={current}>
           {session !== null && attempt.isError && !superseded ? (

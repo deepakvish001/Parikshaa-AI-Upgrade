@@ -207,6 +207,11 @@ describe("the contest client", () => {
     expect(seen[1]!.headers["authorization"]).toBe("Bearer attempt-later");
   });
 
+  it("tells the host's check of the browser from the contest's refusal", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("<!doctype html>", { status: 403, headers: { "x-vercel-mitigated": "challenge" } })));
+    await expect(client().contests()).rejects.toMatchObject({ status: 403, code: "security_check" });
+  });
+
   it("throws the server's refusal with its code and the rest of its answer", async () => {
     answer(409, { error: "device_in_use", since: "2027-01-10T04:20:00.000Z", lastSeenAt: "2027-01-10T04:31:00.000Z", sameNetwork: true });
     const refused = await client()

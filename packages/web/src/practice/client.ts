@@ -13,17 +13,17 @@ import type {
   SearchType,
   SheetView,
 } from "@parikshaa/core/browser";
-import { ApiError, type RunOutcome, type SubmitOutcome } from "../api.ts";
+import { ApiError, stoppedByHost, type RunOutcome, type SubmitOutcome } from "../api.ts";
 import type { ContestCard } from "../contest/client.ts";
 import { dropEarly, takeEarly } from "../learn/early.ts";
 import { keepQueued, ownerOf, queuedAnswers, queuedOffline } from "./offline-queue.ts";
 
 /**
- * The error of a refused call. The host may stop a call to check the browser first (403 with this header, and a page in
- * place of the API's answer). A browser passes that check only by loading a page: asked again, the call is refused again.
+ * The error of a refused call. One the host stopped to check the browser first has a code and words of its own: asked
+ * again, it is refused again.
  */
 function refused(response: Response, body: Readonly<Record<string, unknown>> = {}): ApiError {
-  if (response.status === 403 && response.headers.get("x-vercel-mitigated") === "challenge") {
+  if (stoppedByHost(response)) {
     return new ApiError(403, "security_check", { message: "A quick security check is needed. Reload the page to go on." });
   }
   return new ApiError(response.status, typeof body["error"] === "string" ? body["error"] : "request_failed", body);

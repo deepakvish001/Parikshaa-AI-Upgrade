@@ -69,6 +69,9 @@ describe("a contest page's transport", () => {
     expect(refusalOf(new ApiError(400, "bad_detail"))).toBe(400);
     expect(refusalOf(new ApiError(401, "unauthorized"))).toBe(401);
     for (const wait of [408, 423, 425, 429, 500, 502, 503]) expect(refusalOf(new ApiError(wait, "later"))).toBeNull();
+    // The host's check of the browser is not the contest's refusal: what was sent waits, it is not dropped.
+    expect(refusalOf(new ApiError(403, "security_check"))).toBeNull();
+    expect(refusalOf(new ApiError(403, "forbidden"))).toBe(403);
     expect(refusalOf(new TypeError("Failed to fetch"))).toBeNull();
     expect(refusalOf(new Error("offline"))).toBeNull();
     expect(refusalOf(null)).toBeNull();
