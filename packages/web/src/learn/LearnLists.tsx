@@ -5,14 +5,14 @@ import { Dialog } from "@parikshaa/brand/ui";
 import type { CompanyWindow, SmartRule } from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
 import type { Difficulty } from "../practice/client.ts";
-import { isOff, refusal, SpaceApi, useSpaceCompanies, useSpaceList, useSpaceLists, type ListCard, type ListsPage, type ListView, type SmartRecipe } from "./api-space.ts";
+import { isOff, refusal, SpaceApi, useSpaceCompanies, useSpaceList, useSpaceLists, type ListCard, type ListsPage, type ListView, type ProblemRow, type SmartRecipe } from "./api-space.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Offline, useDebounced, useLearnData, useLearnQuery, useOnline, useProblems, useSettings } from "./data.tsx";
 import { Bookmark, Search, Sparkles } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
 import { Lists as OlderLists } from "./LearnMine.tsx";
 import { screenOn } from "./screen-on.ts";
-import { Bin, Cross, dateOf, Head, LevelTag, Nothing, Pen, pending, PlusMark, ProblemTable, Wrong } from "./space-parts.tsx";
+import { Bin, count, Cross, dateOf, Head, LevelTag, LockedMore, Nothing, Pen, pending, PlusMark, ProblemTable, Wrong } from "./space-parts.tsx";
 
 /**
  * My lists (lane D; TUF-PARITY-PLAN §2 item 65): every list with how much of it is solved, a list's own page
@@ -114,6 +114,7 @@ function ListLink({ list: l }: { readonly list: ListCard }) {
       <span className="ln-faint lds-card-foot">
         <span>
           {l.solved} of {l.problems} solved
+          {l.quizzes === 0 ? "" : `, and ${count(l.quizzes, "quiz question", "quiz questions")}`}
         </span>{" "}
         {l.at === null ? null : <span className="ln-dated">{dateOf(l.at)}</span>}
       </span>
@@ -155,6 +156,20 @@ function One({ id, smartOn }: { readonly id: string; readonly smartOn: boolean }
   const l = list.data;
   const solved = l.problems.filter((p) => p.status === "solved").length;
   const left = l.problems.filter((p) => p.status !== "solved");
+  const takeOut =
+    l.rule !== null
+      ? {}
+      : {
+          extra: {
+            head: "Take out",
+            quiet: true,
+            cell: (p: ProblemRow) => (
+              <button type="button" className="ln-icon-btn ln-sm" aria-label={`Take ${p.title} out`} title={`Take ${p.title} out`} disabled={!online || remove.isPending} onClick={() => remove.mutate(p)}>
+                <Cross aria-hidden="true" />
+              </button>
+            ),
+          },
+        };
   return (
     <div className="ln-stack lds-page">
       {online ? null : <Offline />}
@@ -196,25 +211,21 @@ function One({ id, smartOn }: { readonly id: string; readonly smartOn: boolean }
             headingLevel={3}
           />
         ) : (
-          <ProblemTable
-            label={l.name}
-            rows={l.problems}
-            {...(l.rule === null
-              ? {
-                  extra: {
-                    head: "Take out",
-                    quiet: true,
-                    cell: (p) => (
-                      <button type="button" className="ln-icon-btn ln-sm" aria-label={`Take ${p.title} out`} title={`Take ${p.title} out`} disabled={!online || remove.isPending} onClick={() => remove.mutate(p)}>
-                        <Cross aria-hidden="true" />
-                      </button>
-                    ),
-                  },
-                }
-              : {})}
-          />
+          <ProblemTable label={l.name} rows={l.problems} {...takeOut} />
         )}
+        <LockedMore n={l.locked} />
       </section>
+      {l.quizzes.length === 0 ? null : (
+        <section className="ln-card" aria-labelledby="lds-quizzes">
+          <div className="lds-tablehead">
+            <h2 className="ln-h3" id="lds-quizzes">
+              Quiz questions
+            </h2>
+            <span className="ln-faint">{l.quizzes.length}</span>
+          </div>
+          <ProblemTable label={`Quiz questions in ${l.name}`} noun="Question" rows={l.quizzes} {...takeOut} />
+        </section>
+      )}
       {open === "edit" && l.rule === null ? <Edit list={l} onClose={() => setOpen(null)} /> : null}
       {open === "edit" && l.rule !== null ? <Smart list={{ ...l, rule: l.rule }} recipes={[]} onClose={() => setOpen(null)} /> : null}
       {open === "add" ? <Add list={l} onClose={() => setOpen(null)} /> : null}
@@ -492,6 +503,7 @@ function Smart({ recipes, list, onClose }: { readonly recipes: NonNullable<Lists
         </fieldset>
         <p className="lds-preview" role="status">
           {preview.isError ? "Could not check what it holds. You can still save it." : preview.data === undefined ? "Checking what it holds…" : preview.data.total === 0 ? "Nothing matches right now." : `Holds ${preview.data.total} now: ${preview.data.problems.map((p) => p.title).join(", ")}${preview.data.total > preview.data.problems.length ? " and more" : ""}.`}
+          {preview.data === undefined || preview.data.locked === 0 ? "" : ` ${count(preview.data.locked, "more problem", "more problems")} with company access.`}
         </p>
         <NameFields name={name} setName={setName} note={note} setNote={setNote} fixed={false} />
         {save.isError ? <Wrong>{refusal(save.error, "The list was not saved. Try again.")}</Wrong> : null}

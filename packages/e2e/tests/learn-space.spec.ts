@@ -73,6 +73,13 @@ test("lists, a company, a write-up and the profile on a laptop", async ({ page, 
   await page.getByRole("radio", { name: /30 days/ }).click();
   await expect(page.getByRole("table", { name: "What Infosys was reported asking" }).getByRole("row")).toHaveCount(4);
   await clean(page);
+  // The quiz questions it was reported asking are not among them. What is shown is kept as a list.
+  await expect(page.getByRole("status").filter({ hasText: "/ 3 solved" })).toBeVisible();
+  await page.getByRole("button", { name: "Save as a list" }).click();
+  await expect(page.getByRole("table", { name: "Infosys", exact: true }).getByRole("row")).toHaveCount(4);
+  await page.goto(at("/companies/infosys"));
+  await page.getByRole("link", { name: "See all" }).click();
+  await expect(page.getByRole("combobox", { name: "Company" })).toHaveValue("infosys");
   await page.getByRole("link", { name: /Infosys, Systems engineer/ }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Online test" })).toBeVisible();
   await clean(page);
@@ -86,6 +93,13 @@ test("lists, a company, a write-up and the profile on a laptop", async ({ page, 
   await page.getByLabel("Month of the interview").fill("2026-08");
   await page.getByRole("combobox", { name: "Kind of round" }).selectOption("Coding");
   await page.getByRole("textbox", { name: "What was asked" }).fill("Reverse a linked list, then in groups of k.");
+  await expect(page.getByText("Draft kept")).toBeVisible();
+  // Left within the app before the last words were kept, and come back to; then across a reload.
+  await page.getByRole("textbox", { name: "Role" }).fill("Backend intern, Pune");
+  await page.getByRole("link", { name: "All write-ups" }).click();
+  await page.getByRole("link", { name: "Write about yours" }).click();
+  await expect(page.getByRole("textbox", { name: "Role" })).toHaveValue("Backend intern, Pune");
+  await page.getByRole("textbox", { name: "Role" }).fill("Backend intern");
   await expect(page.getByText("Draft kept")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("textbox", { name: "Role" })).toHaveValue("Backend intern");

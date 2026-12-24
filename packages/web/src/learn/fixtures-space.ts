@@ -8,9 +8,9 @@ export const RECIPE = { id: "finish", title: "Tried, not solved", what: "Problem
 export const SPACE_LISTS: ListsPage = {
   intro: "Problems you put together.",
   lists: [
-    { id: "b1", name: "Bookmarks", note: "", smart: false, problems: 2, solved: 1, at: "2026-10-20T10:00:00Z" },
-    { id: "a1", name: "Acme test", note: "Sunday round", smart: false, problems: 0, solved: 0, at: "2026-10-21T10:00:00Z" },
-    { id: "s1", name: "Left over", note: "", smart: true, problems: 1, solved: 0, at: "2026-10-22T10:00:00Z" },
+    { id: "b1", name: "Bookmarks", note: "", smart: false, problems: 2, quizzes: 1, solved: 1, at: "2026-10-20T10:00:00Z" },
+    { id: "a1", name: "Acme test", note: "Sunday round", smart: false, problems: 0, quizzes: 0, solved: 0, at: "2026-10-21T10:00:00Z" },
+    { id: "s1", name: "Left over", note: "", smart: true, problems: 1, quizzes: 0, solved: 0, at: "2026-10-22T10:00:00Z" },
   ],
   recipes: [RECIPE],
 };
@@ -24,6 +24,8 @@ export const SPACE_LIST: ListView = {
     { slug: "pair-sum", title: "Pair sum", difficulty: "easy", tags: ["arrays", "hashing"], status: "solved", lastAt: "2026-10-20T10:00:00Z" },
     { slug: "lru-cache", title: "LRU cache", difficulty: "medium", tags: ["design"], status: "new", lastAt: null },
   ],
+  quizzes: [{ slug: "big-o", title: "Big O walk", difficulty: "easy", tags: ["theory"], status: "new", lastAt: null }],
+  locked: 0,
 };
 const ACME: ExperienceItem = { id: "e-1", company: { slug: "acme", name: "Acme" }, role: "SDE intern", interviewed: "2026-09", verdict: "offer", rounds: ["Coding", "HR"], excerpt: "Two sum, then its follow-up", author: "Anonymous", votes: 4, mine: false, at: "2026-10-01T10:00:00Z" };
 export const SPACE_COMPANIES: CompaniesPage = {
@@ -110,7 +112,7 @@ export const SPACE_PROFILE: MyProfile = {
     { id: "contests", have: 1, steps: [1, 5] },
     { id: "writing", have: 0, steps: [1, 3] },
   ],
-  open: { allowed: false, on: false, username: null, views: 0, closedByStaff: null, noticeOld: false },
+  open: { allowed: false, on: false, under18: false, username: null, views: 0, closedByStaff: null, noticeOld: false },
 };
 export const SPACE_OPEN: OpenProfile = { ...SPACE_PROFILE, username: "aarav", sections: ["badges", "skills", "projects", "topics"], days: [], totals: null, levels: null };
 

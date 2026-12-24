@@ -35,6 +35,22 @@ export async function seedLearnSpace(request: APIRequestContext, input: { readon
     await sql.query(`INSERT INTO learners (org_id, id, email, name, password_hash) VALUES ($1, $2, $3, 'Another learner', '!')`, [input.org, `${input.site}-other`, `other@${input.site}.test`]);
     const [company] = await sql.query<{ id: string }>(`SELECT id FROM prep_companies WHERE org_id = $1 LIMIT 1`, [input.org]);
     const [learner] = await sql.query<{ id: string }>(`SELECT id FROM learners WHERE org_id = $1 AND email = $2`, [input.org, input.learner.email]);
+    // What Infosys asked: three code problems (the day's own reports are of quiz questions, which its page leaves out).
+    for (const [n, title, level, tag] of [
+      [1, "Longest even run", "easy", "arrays"],
+      [2, "Bridges of a city", "hard", "graphs"],
+    ] as const) {
+      await sql.query(
+        `INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty, tags, position, published)
+         SELECT org_id, id || $2, $3, $4, question, $5, ARRAY[$6], position + $7::int, true FROM practice_problems WHERE org_id = $1 AND slug = $8`,
+        [input.org, `-${n}`, `space-asked-${n}`, title, level, tag, n, day.code!.slug],
+      );
+    }
+    await sql.query(
+      `INSERT INTO prep_company_reports (org_id, id, company_id, problem_id, reported_on, source)
+       SELECT org_id, 'space-' || id, $2, id, (now() AT TIME ZONE 'Asia/Kolkata')::date - 3, 'staff' FROM practice_problems WHERE org_id = $1 AND (slug LIKE 'space-asked-%' OR slug = $3)`,
+      [input.org, company!.id, day.code!.slug],
+    );
     const rounds = JSON.stringify([
       { kind: "Online test", asked: "Two coding problems in an hour: one on **two pointers**, one on hashing.", problemSlugs: day.code === null ? [] : [day.code.slug] },
       { kind: "HR", asked: "Why this company, and where in India you would work.", problemSlugs: [] },

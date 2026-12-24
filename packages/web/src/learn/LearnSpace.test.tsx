@@ -45,7 +45,7 @@ describe("My lists", () => {
     await heading("My lists");
     const list = await screen.findByRole("list", { name: "Your lists" }, wait);
     expect(within(list).getAllByRole("link")).toHaveLength(3);
-    expect(within(list).getByRole("link", { name: /Bookmarks/ })).toHaveTextContent("1 of 2 solved");
+    expect(within(list).getByRole("link", { name: /Bookmarks/ })).toHaveTextContent("1 of 2 solved, and 1 quiz question");
     await userEvent.click(screen.getByRole("radio", { name: "Smart" }));
     expect(within(list).getAllByRole("link")).toHaveLength(1);
     await clean(container);
@@ -119,6 +119,19 @@ describe("My lists", () => {
   });
 });
 
+describe("what a list holds apart from problems", () => {
+  it("names quiz questions as such, and says how many more a company's lock keeps back", async () => {
+    api.routes[`GET ${S}/lists/b1`] = () => ({ body: { ...SPACE_LIST, locked: 7 } });
+    at("/lists/b1");
+    const { container } = renderLearn();
+    await heading("Bookmarks");
+    expect(within(screen.getByRole("table", { name: "Bookmarks" })).queryByRole("link", { name: "Big O walk" })).toBeNull();
+    expect(within(screen.getByRole("table", { name: "Quiz questions in Bookmarks" })).getByRole("link", { name: "Big O walk" })).toBeVisible();
+    expect(screen.getByText("7 more problems with company access.")).toBeVisible();
+    await clean(container);
+  });
+});
+
 describe("My lists while staff have the screen off (the preview)", () => {
   it("is the older page, which keeps the list chosen on it after a change", async () => {
     api.routes[`GET ${S}/lists`] = () => ({ status: 403, body: { error: "off", message: "This is not open on this site" } });
@@ -169,8 +182,14 @@ describe("Companies", () => {
     await clean(container);
     await userEvent.click(screen.getByRole("radio", { name: /60 days/ }));
     await waitFor(() => expect(asked).toEqual([null, "60"]));
+    // A list is made of the window shown, and opens.
+    api.routes[`POST ${S}/companies/acme/list`] = () => ({ body: { id: "b1", name: "Acme", added: 1, problems: 2 } });
     await userEvent.click(screen.getByRole("button", { name: "Aim for it" }));
     await waitFor(() => expect(sent("PUT", "/practice/demo/companies/acme/target")).toEqual([{ on: true }]));
+    expect(screen.getByRole("link", { name: "See all" })).toHaveAttribute("href", "/practice/demo/experiences?company=acme");
+    await userEvent.click(screen.getByRole("button", { name: "Save as a list" }));
+    await waitFor(() => expect(window.location.pathname).toBe("/practice/demo/lists/b1"));
+    expect(sent("POST", `${S}/companies/acme/list`)).toEqual([{ window: "60" }]);
   });
 
   it("says so when there is no such company, when the page is off, and when it fails", async () => {
@@ -262,6 +281,62 @@ describe("Interview experiences", () => {
     expect(sent("POST", "/practice/demo/experiences")[0]).toMatchObject({ company: "acme", role: "SDE", interviewed: "2026-09", anonymous: true, rounds: [{ kind: "Coding", asked: "Graphs", problemSlugs: ["graph-walk"] }] });
     // The draft is gone once sent.
     expect(sent("PUT", `${S}/experiences/draft`).at(-1)).toEqual({ body: null });
+  }, 20_000);
+
+  it("opens on the company in the address, keeps it there, and starts one's own about it", async () => {
+    api.routes["GET /practice/demo/companies"] = () => ({ body: { companies: [{ slug: "acme", name: "Acme", problems: 1, experiences: 0 }] } });
+    const asked: string[] = [];
+    api.routes[`GET ${S}/experiences`] = (url) => {
+      asked.push(url.search);
+      return { body: SPACE_EXPERIENCES };
+    };
+    at("/experiences?company=acme");
+    renderLearn();
+    const company = await screen.findByRole("combobox", { name: "Company" }, wait);
+    expect(company).toHaveValue("acme");
+    expect(asked[0]).toContain("company=acme");
+    // Below the floor, no count is said of the site; a filter says what it found.
+    expect(within(company).getByRole("option", { name: "Acme" })).toBeInTheDocument();
+    expect(screen.getByText("13 write-ups")).toBeVisible();
+    await userEvent.selectOptions(company, "");
+    expect(window.location.search).toBe("");
+    await waitFor(() => expect(screen.queryByText("13 write-ups")).toBeNull());
+    await userEvent.selectOptions(company, "acme");
+    expect(window.location.search).toBe("?company=acme");
+    await userEvent.click(screen.getByRole("link", { name: "Write about yours" }));
+    await heading("Write about your interview");
+    expect(await screen.findByRole("option", { name: "Acme" }, wait)).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Company" })).toHaveValue("acme");
+  });
+
+  it("keeps the last words when the form is left at once, and opens on them again", async () => {
+    const kept = () => (sent("PUT", `${S}/experiences/draft`).at(-1) as { body: unknown } | undefined)?.body;
+    at("/experiences/new");
+    renderLearn();
+    await userEvent.type(await screen.findByRole("textbox", { name: "Role" }, wait), "Backend intern");
+    await userEvent.click(screen.getByRole("link", { name: "All write-ups" }));
+    await userEvent.click(await screen.findByRole("link", { name: "Write about yours" }, wait));
+    expect(await screen.findByRole("textbox", { name: "Role" }, wait)).toHaveValue("Backend intern");
+    await waitFor(() => expect(kept()).toMatchObject({ role: "Backend intern" }));
+    await userEvent.type(screen.getByRole("textbox", { name: /Advice/ }), "x");
+    await waitFor(() => expect(kept()).toMatchObject({ role: "Backend intern", tips: "x" }), wait);
+  }, 20_000);
+
+  it("not sent: keeps the last words first, and says they are safe only when they are", async () => {
+    api.routes["GET /practice/demo/companies"] = () => ({ body: { companies: [{ slug: "acme", name: "Acme", problems: 1, experiences: 0 }] } });
+    api.routes[`GET ${S}/experiences/draft`] = () => ({ body: { body: { company: "acme", role: "SDE", interviewed: "2026-09", verdict: "offer", rounds: [{ kind: "Coding", asked: "First", problemSlugs: [] }], tips: "", anonymous: true }, updatedAt: "2026-10-27T10:00:00Z" } });
+    api.routes["POST /practice/demo/experiences"] = () => ({ status: 503, body: { error: "unavailable" } });
+    const kept = () => sent("PUT", `${S}/experiences/draft`).at(-1);
+    at("/experiences/new");
+    renderLearn();
+    await userEvent.type(await screen.findByRole("textbox", { name: "What was asked" }, wait), " and more");
+    await userEvent.click(screen.getByRole("button", { name: "Send to our team" }));
+    expect(await screen.findByRole("alert", {}, wait)).toHaveTextContent("Your draft is safe");
+    expect(kept()).toMatchObject({ body: { rounds: [{ asked: "First and more" }] } });
+    api.routes[`PUT ${S}/experiences/draft`] = () => ({ status: 503, body: { error: "unavailable" } });
+    await userEvent.type(screen.getByRole("textbox", { name: "What was asked" }), "!");
+    await userEvent.click(screen.getByRole("button", { name: "Send to our team" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Your words stay on this page"), wait);
   }, 20_000);
 
   it("asks a visitor to sign in before they write", async () => {
@@ -357,6 +432,14 @@ describe("the profile", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Sharing" }, wait));
     await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Close to others" }));
     await waitFor(() => expect(sent("PUT", `${S}/profile/open`).at(-1)).toEqual({ on: false }));
+  });
+
+  it("says why it stays private for one who told a contest they are under 18, and offers no sharing", async () => {
+    api.routes[`GET ${S}/profile`] = () => ({ body: { ...SPACE_PROFILE, open: { ...SPACE_PROFILE.open, allowed: true, under18: true } } });
+    at("/profile");
+    renderLearn();
+    expect(await screen.findByText(/You told a contest that you are under 18/, {}, wait)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
   });
 
   it("another learner's shows what they show and nothing to edit, and asks search engines to pass", async () => {

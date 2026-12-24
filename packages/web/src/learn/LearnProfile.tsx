@@ -49,6 +49,7 @@ function Own({ p }: { readonly p: MyProfile }) {
     <div className="ln-stack lds-page">
       {online ? null : <Offline />}
       {open.closedByStaff === null ? null : <p className="lds-note">Our team closed your profile to others: {open.closedByStaff}</p>}
+      {open.under18 ? <p className="lds-note">You told a contest that you are under 18, so your profile stays private.</p> : null}
       <Card
         p={p}
         handle={open.on ? open.username : null}
@@ -59,7 +60,7 @@ function Own({ p }: { readonly p: MyProfile }) {
               <Pen aria-hidden="true" />
               Edit profile
             </button>
-            {open.allowed || open.on ? (
+            {(open.allowed && !open.under18) || open.on ? (
               <button type="button" className="ln-btn ln-btn-pri" aria-haspopup="dialog" disabled={!online} onClick={() => setEditing("open")}>
                 <LinkMark aria-hidden="true" />
                 {open.on ? "Sharing" : "Share"}

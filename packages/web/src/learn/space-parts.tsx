@@ -5,7 +5,7 @@ import type { Difficulty } from "../practice/client.ts";
 import { isOff, type ProblemRow, type Verdict } from "./api-space.ts";
 import { ScreenLink } from "./context.tsx";
 import { Failed, isNotFound, Loading, Offline, useSettings, waitingForNetwork } from "./data.tsx";
-import { ArrowRight, Building2, icon } from "./icons.tsx";
+import { ArrowRight, Building2, icon, Lock } from "./icons.tsx";
 import "./learn-space.css";
 
 /** What My Space's pages share (lane D): the states before a page's data, problem rows, a pager, and the pictures of an empty page. */
@@ -102,7 +102,7 @@ export function Logo({ name, logo, size = 36 }: { readonly name: string; readonl
 const STANDING: Readonly<Record<ProblemRow["status"], string>> = { solved: "Solved", tried: "Tried, not solved", new: "Not started" };
 
 /** Problems as the practice page lists them: status, name, level, topics, and what the page adds at the end. */
-export function ProblemTable({ label, rows, extra }: { readonly label: string; readonly rows: readonly ProblemRow[]; readonly extra?: { readonly head: string; readonly cell: (row: ProblemRow, i: number) => ReactNode; readonly quiet?: boolean } }) {
+export function ProblemTable({ label, rows, noun = "Problem", extra }: { readonly label: string; readonly noun?: string; readonly rows: readonly ProblemRow[]; readonly extra?: { readonly head: string; readonly cell: (row: ProblemRow, i: number) => ReactNode; readonly quiet?: boolean } }) {
   return (
     <table className="lds-table" aria-label={label}>
       <thead>
@@ -110,7 +110,7 @@ export function ProblemTable({ label, rows, extra }: { readonly label: string; r
           <th scope="col">
             <span className="ln-sr">Status</span>
           </th>
-          <th scope="col">Problem</th>
+          <th scope="col">{noun}</th>
           <th scope="col">Level</th>
           <th scope="col" className="lds-c-topics">
             Topics
@@ -220,5 +220,16 @@ export function Nothing({ of, title, body, children, headingLevel = 2 }: { reado
       <Art of={of} />
       <Empty title={title} body={body} headingLevel={headingLevel} {...(children === undefined ? {} : { action: children })} />
     </div>
+  );
+}
+
+/** What a company's paid lock keeps back, under a table; nothing when nothing is. */
+export function LockedMore({ n }: { readonly n: number }) {
+  return n === 0 ? null : (
+    <p className="lds-tablehead">
+      <span>
+        <Lock aria-hidden="true" className="lds-inline" /> {count(n, "more problem", "more problems")} with company access.
+      </span>
+    </p>
   );
 }

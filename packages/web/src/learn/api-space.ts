@@ -15,7 +15,9 @@ export interface ListCard {
   readonly name: string;
   readonly note: string;
   readonly smart: boolean;
+  /** Code problems; the quiz questions saved in it are counted apart. */
   readonly problems: number;
+  readonly quizzes: number;
   readonly solved: number;
   readonly at: string | null;
 }
@@ -46,6 +48,9 @@ export interface ListView {
   readonly fixed: boolean;
   readonly rule: SmartRule | null;
   readonly problems: readonly ProblemRow[];
+  readonly quizzes: readonly ProblemRow[];
+  /** How many more a rule naming a company would hold with company access. */
+  readonly locked: number;
 }
 export type ByWindow = Readonly<Partial<Record<CompanyWindow, number>>>;
 export interface CompanyItem {
@@ -161,6 +166,8 @@ export interface Milestone {
 export interface OpenState {
   readonly allowed: boolean;
   readonly on: boolean;
+  /** They told a contest they are under 18: it stays closed. */
+  readonly under18: boolean;
   readonly username: string | null;
   readonly views: number;
   readonly closedByStaff: string | null;
@@ -201,10 +208,12 @@ export class SpaceApi {
   makeList = (list: { readonly name: string; readonly note: string; readonly rule: SmartRule | null }) => this.client.request<{ readonly id: string; readonly name: string }>("/space/lists", send("POST", list));
   changeList = (id: string, list: { readonly name: string; readonly note: string; readonly rule?: SmartRule }) => this.client.request<{ readonly id: string; readonly name: string }>(`/space/lists/${enc(id)}`, send("PUT", list));
   deleteList = (id: string) => this.client.request<null>(`/space/lists/${enc(id)}`, { method: "DELETE" });
-  preview = (rule: SmartRule) => this.client.request<{ readonly total: number; readonly problems: readonly ProblemRow[] }>("/space/lists/preview", send("POST", { rule }));
+  preview = (rule: SmartRule) => this.client.request<{ readonly total: number; readonly problems: readonly ProblemRow[]; readonly locked: number }>("/space/lists/preview", send("POST", { rule }));
 
   companies = () => this.client.request<CompaniesPage>("/space/companies");
   company = (slug: string, window: CompanyWindow | null) => this.client.request<CompanyView>(`/space/companies/${enc(slug)}${window === null ? "" : `?window=${window}`}`);
+
+  saveCompany = (slug: string, window: CompanyWindow) => this.client.request<{ readonly id: string; readonly name: string; readonly added: number; readonly problems: number }>(`/space/companies/${enc(slug)}/list`, send("POST", { window }));
 
   experiences = (f: ExperienceFilter, size: number) => {
     const query = new URLSearchParams({ sort: f.sort, page: String(f.page), size: String(size) });

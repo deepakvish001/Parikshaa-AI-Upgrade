@@ -6,7 +6,7 @@ import { Dialog } from "@parikshaa/brand/ui";
 import type { FlagReason } from "../practice/client.ts";
 import { PAGE_SIZE, refusal, SpaceApi, useExperience, useExperiences, type ExperienceFilter, type ExperienceView, type Verdict, type WriteUp } from "./api-space.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Offline, SignedOut, useDebounced, useLearnData, useLearnQuery, useOnline, useProblems, useSettings } from "./data.tsx";
+import { Offline, SignedOut, learnKey, useDebounced, useLearnData, useLearnQuery, useOnline, useProblems, useSettings } from "./data.tsx";
 import { Flag, Search } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
 import { screenOn } from "./screen-on.ts";
@@ -26,9 +26,20 @@ export function Experiences({ sub }: LanePageProps) {
 const ANY: ExperienceFilter = { company: "", verdict: "", round: "", q: "", sort: "recent", page: 0 };
 const VERDICTS: readonly Verdict[] = ["offer", "reject", "waiting"];
 
+/** The company in the address (`?company=acme`): what a company's page links to, and what the filter keeps there. */
+const companyAsked = (): string => new URLSearchParams(window.location.search).get("company") ?? "";
+function keepCompany(company: string): void {
+  const query = new URLSearchParams(window.location.search);
+  if (company === "") query.delete("company");
+  else query.set("company", company);
+  const rest = query.toString();
+  window.history.replaceState(window.history.state, "", `${window.location.pathname}${rest === "" ? "" : `?${rest}`}`);
+}
+
 function All() {
   const online = useOnline();
-  const [filter, setFilter] = useState<ExperienceFilter>(ANY);
+  const [filter, setFilter] = useState<ExperienceFilter>(() => ({ ...ANY, company: companyAsked() }));
+  useEffect(() => keepCompany(filter.company), [filter.company]);
   const [text, setText] = useState("");
   const q = useDebounced(text.trim(), 250);
   const query = useExperiences({ ...filter, q });
@@ -38,7 +49,7 @@ function All() {
   const d = query.data;
   const filtered = q !== "" || filter.company !== "" || filter.verdict !== "" || filter.round !== "";
   const write = (
-    <ScreenLink to="experiences/new" className="ln-btn ln-btn-pri">
+    <ScreenLink to={`experiences/new${filter.company === "" ? "" : `?company=${encodeURIComponent(filter.company)}`}`} className="ln-btn ln-btn-pri">
       <Pen aria-hidden="true" />
       Write about yours
     </ScreenLink>
@@ -78,7 +89,7 @@ function All() {
                 }}
               />
             </label>
-            <Pick label="Company" any="Every company" value={filter.company} onChange={(company) => set({ company })} options={d.companies.map((c) => [c.slug, `${c.name}, ${c.n}`])} />
+            <Pick label="Company" any="Every company" value={filter.company} onChange={(company) => set({ company })} options={d.companies.map((c) => [c.slug, d.counts.experiences === null ? c.name : `${c.name}, ${c.n}`])} />
             <Pick label="Result" any="Any result" value={filter.verdict} onChange={(verdict) => set({ verdict })} options={VERDICTS.map((v) => [v, VERDICT[v]])} />
             <Pick label="Round" any="Any round" value={filter.round} onChange={(round) => set({ round })} options={d.rounds.map((r) => [r, r])} />
             <Seg<"recent" | "helpful">
@@ -92,7 +103,7 @@ function All() {
             />
           </div>
           <p className="ln-faint lds-hint" role="status">
-            {count(d.total, "write-up", "write-ups")}
+            {filtered ? count(d.total, "write-up", "write-ups") : ""}
           </p>
           {d.items.length === 0 ? (
             <Empty
@@ -314,9 +325,19 @@ const BLANK: WriteUp = { company: "", role: "", interviewed: "", verdict: "waiti
 /** How long after the last key a draft is kept. */
 export const DRAFT_MS = 1500;
 
+type Draft = Awaited<ReturnType<SpaceApi["draft"]>>;
+/** Drafts go to the server one after another, so an older one never lands on a newer, nor on one thrown away. */
+let line: Promise<unknown> = Promise.resolve();
+function inLine<T>(send: () => Promise<T>): Promise<T> {
+  const mine = line.then(send, send);
+  line = mine.catch(() => undefined);
+  return mine;
+}
+
 function Write() {
   const { signedIn } = useLearnData();
   const page = useExperiences(ANY);
+  // Read once: from then on the form writes what it holds into this copy, so coming back opens on the last words.
   const draft = useLearnQuery(["space", "draft"], (c) => new SpaceApi(c).draft(), { staleTime: Infinity });
   if (!signedIn) {
     return (
@@ -328,20 +349,27 @@ function Write() {
   }
   const wait = pending(page, { title: "Write about your interview", shape: "doc" }) ?? pending(draft, { title: "Write about your interview", shape: "doc" });
   if (wait !== null || page.data === undefined || draft.data === undefined) return wait;
-  return <Form start={draft.data.body} kinds={page.data.rounds} guide={page.data.guide} />;
+  return <Form draft={draft.data} kinds={page.data.rounds} guide={page.data.guide} />;
 }
 
-function Form({ start, kinds, guide }: { readonly start: WriteUp | null; readonly kinds: readonly string[]; readonly guide: readonly string[] }) {
-  const { client } = useLearnData();
+function Form({ draft, kinds, guide }: { readonly draft: Draft; readonly kinds: readonly string[]; readonly guide: readonly string[] }) {
+  const { client, token } = useLearnData();
   const { site, go, notify } = useLearn();
   const online = useOnline();
   const config = useSettings();
   const queryClient = useQueryClient();
+  const start = draft.body;
+  // Left before the server had it (`updatedAt` is null): it is sent now.
+  const owed = start !== null && draft.updatedAt === null;
   // The companies' page may be off while this one is on: the older list has the names either way.
   const companies = useLearnQuery(["companies"], (c) => c.companies(), { session: false, enabled: true });
-  const [w, setW] = useState<WriteUp>(start ?? BLANK);
-  const [kept, setKept] = useState<"no" | "saving" | "yes" | "failed">(start === null ? "no" : "yes");
-  const touched = useRef(false);
+  const [w, setW] = useState<WriteUp>(() => start ?? { ...BLANK, company: companyAsked() });
+  const [kept, setKept] = useState<"no" | "saving" | "yes" | "failed">(start === null || owed ? "no" : "yes");
+  /** Written since it was last given to the server; and sent or thrown away, after which nothing is kept. */
+  const touched = useRef(owed);
+  const done = useRef(false);
+  const words = useRef(w);
+  words.current = w;
   const set = (change: Partial<WriteUp>) => {
     touched.current = true;
     setKept("no");
@@ -349,28 +377,55 @@ function Form({ start, kinds, guide }: { readonly start: WriteUp | null; readonl
   };
   const round = (i: number, change: Partial<WriteUp["rounds"][number]>) => set({ rounds: w.rounds.map((r, at) => (at === i ? { ...r, ...change } : r)) });
 
+  /** Keeps `body` on this device at once and on the server when it answers; false when the server did not take it. */
+  const keep = async (): Promise<boolean> => {
+    const body = words.current;
+    touched.current = false;
+    const key = learnKey(site, "space", "draft", token);
+    queryClient.setQueryData<Draft>(key, { body, updatedAt: null });
+    setKept("saving");
+    try {
+      const { updatedAt } = await inLine(() => new SpaceApi(client).saveDraft(body));
+      // Unless more was written, or it was sent or thrown away, meanwhile.
+      queryClient.setQueryData<Draft>(key, (now) => (now !== undefined && JSON.stringify(now.body) === JSON.stringify(body) ? { ...now, updatedAt } : now));
+      setKept((k) => (k === "saving" ? "yes" : k));
+      return true;
+    } catch {
+      setKept((k) => (k === "saving" ? "failed" : k));
+      touched.current = true;
+      return false;
+    }
+  };
   useEffect(() => {
     if (!touched.current || !online) return;
     const timer = setTimeout(() => {
       // Sent or thrown away since: the draft stays gone.
-      if (!touched.current) return;
-      setKept("saving");
-      new SpaceApi(client).saveDraft(w).then(
-        () => setKept((k) => (k === "saving" ? "yes" : k)),
-        () => setKept((k) => (k === "saving" ? "failed" : k)),
-      );
+      if (touched.current && !done.current) void keep();
     }, DRAFT_MS);
     return () => clearTimeout(timer);
+    // `keep` is made anew each time; what it uses is listed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [w, client, online]);
+  // Left before the last words were kept: they are kept on the way out.
+  const leaving = useRef<() => void>(() => undefined);
+  leaving.current = () => {
+    if (touched.current && !done.current) void keep();
+  };
+  useEffect(() => () => leaving.current(), []);
 
   const forget = () => queryClient.removeQueries({ queryKey: ["practice", site, "space", "draft"] });
   const send = useMutation({
     mutationFn: async () => {
       touched.current = false;
       const sent = await client.shareExperience(w);
+      done.current = true;
       // Sent: the draft has done its work. If this fails, only a stale draft stays.
-      await new SpaceApi(client).saveDraft(null).catch(() => undefined);
+      await inLine(() => new SpaceApi(client).saveDraft(null)).catch(() => undefined);
       return sent;
+    },
+    // Not sent: the last words are kept now, and the message below says whether they were.
+    onError: async () => {
+      await keep();
     },
     onSuccess: (sent) => {
       forget();
@@ -381,8 +436,11 @@ function Form({ start, kinds, guide }: { readonly start: WriteUp | null; readonl
   });
   const drop = useMutation({
     mutationFn: () => {
-      touched.current = false;
-      return new SpaceApi(client).saveDraft(null);
+      done.current = true;
+      return inLine(() => new SpaceApi(client).saveDraft(null));
+    },
+    onError: () => {
+      done.current = false;
     },
     onSuccess: () => {
       forget();
@@ -484,7 +542,7 @@ function Form({ start, kinds, guide }: { readonly start: WriteUp | null; readonl
             </label>
             <p className="ln-faint lds-hint">{w.anonymous ? "Others see “Anonymous”. Our team knows it is yours." : "Everyone who reads it sees the name on your account."}</p>
           </section>
-          {send.isError ? <Wrong>{refusal(send.error, "It was not sent. Your draft is safe; try again.")}</Wrong> : null}
+          {send.isError ? <Wrong>{refusal(send.error, kept === "yes" ? "It was not sent. Your draft is safe; try again." : "It was not sent. Your words stay on this page; try again.")}</Wrong> : null}
           <div className="lds-foot">
             <span className="ln-faint ln-grow" role="status">
               {kept === "saving" ? "Keeping your draft…" : kept === "yes" ? "Draft kept" : kept === "failed" ? "The draft was not kept. It stays on this page." : ""}

@@ -2,13 +2,13 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Donut, Empty, Seg } from "@parikshaa/brand/kit";
 import type { CompanyWindow } from "@parikshaa/core/browser";
-import { refusal, useSpaceCompanies, useSpaceCompany, type CompaniesPage, type CompanyItem, type CompanyView } from "./api-space.ts";
+import { refusal, SpaceApi, useSpaceCompanies, useSpaceCompany, type CompaniesPage, type CompanyItem, type CompanyView } from "./api-space.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Offline, SignedOut, useLearnData, useOnline, useSettings } from "./data.tsx";
-import { ArrowRight, Lock, MessagesSquare, Search, Target } from "./icons.tsx";
+import { ArrowRight, MessagesSquare, Search, Target } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
 import { screenOn } from "./screen-on.ts";
-import { count, dateOf, Head, Logo, Nothing, Pager, pending, ProblemTable } from "./space-parts.tsx";
+import { count, dateOf, Head, LockedMore, Logo, Nothing, Pager, pending, ProblemTable } from "./space-parts.tsx";
 import { StoryLink } from "./story-link.tsx";
 
 /**
@@ -159,10 +159,10 @@ function Company({ c, window, setWindow }: { readonly c: CompanyView; readonly w
   const wrong = (error: unknown) => notify({ tone: "error", text: refusal(error, "That did not go through. Try again.") });
   const aim = useMutation({ mutationFn: () => client.setTarget(c.slug, !c.target), onError: wrong, onSettled: refresh });
   const start = useMutation({
-    mutationFn: () => client.startCompanyList(c.slug),
-    onSuccess: ({ list, added }) => {
-      notify({ tone: "ok", text: `${count(added, "problem is", "problems are")} in your list ${list}.` });
-      if (screenOn(config, "lists")) go("lists");
+    mutationFn: () => new SpaceApi(client).saveCompany(c.slug, window),
+    onSuccess: ({ id, name, problems }) => {
+      notify({ tone: "ok", text: `${count(problems, "problem is", "problems are")} in your list ${name}.` });
+      if (screenOn(config, "lists")) go(`lists/${id}`);
     },
     onError: wrong,
     onSettled: refresh,
@@ -177,7 +177,7 @@ function Company({ c, window, setWindow }: { readonly c: CompanyView; readonly w
           <Target aria-hidden="true" />
           {c.target ? "Aiming for it" : "Aim for it"}
         </button>
-        <button type="button" className="ln-btn ln-btn-pri" disabled={!online || start.isPending || (c.counts["all"] ?? total) === 0} onClick={() => (signedIn ? start.mutate() : setAsk(true))}>
+        <button type="button" className="ln-btn ln-btn-pri" disabled={!online || start.isPending || total === 0} onClick={() => (signedIn ? start.mutate() : setAsk(true))}>
           Save as a list
         </button>
       </Head>
@@ -221,13 +221,7 @@ function Company({ c, window, setWindow }: { readonly c: CompanyView; readonly w
                 }}
               />
             )}
-            {c.locked === 0 ? null : (
-              <p className="lds-tablehead">
-                <span>
-                  <Lock aria-hidden="true" className="lds-inline" /> {count(c.locked, "more problem", "more problems")} with company access.
-                </span>
-              </p>
-            )}
+            <LockedMore n={c.locked} />
           </section>
           {screenOn(config, "experiences") ? <Stories c={c} /> : null}
         </div>
@@ -284,7 +278,7 @@ function Stories({ c }: { readonly c: CompanyView }) {
           Interviews at {c.name}
         </h2>
         {c.experiences.total === 0 ? null : (
-          <ScreenLink to="experiences" className="ln-btn ln-btn-ghost ln-btn-sm">
+          <ScreenLink to={`experiences?company=${encodeURIComponent(c.slug)}`} className="ln-btn ln-btn-ghost ln-btn-sm">
             See all
             <ArrowRight aria-hidden="true" />
           </ScreenLink>
@@ -298,7 +292,7 @@ function Stories({ c }: { readonly c: CompanyView }) {
             body="Sat one of its interviews? Say what was asked."
             headingLevel={3}
             action={
-              <ScreenLink to="experiences/new" className="ln-btn">
+              <ScreenLink to={`experiences/new?company=${encodeURIComponent(c.slug)}`} className="ln-btn">
                 Write about yours
               </ScreenLink>
             }
