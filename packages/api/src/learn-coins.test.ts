@@ -85,7 +85,7 @@ describe("a question's coins", () => {
     await admin(`INSERT INTO learn_sets (org_id, id, kind, after_lesson, title, minutes, published, updated_by) VALUES ($1, 'set-1', 'module_quiz', 'queues', 'Quiz', 10, true, 'Ravi')`, [org]);
     await admin(`INSERT INTO learn_set_items (org_id, set_id, position, problem_id) VALUES ($1, 'set-1', 0, $2), ($1, 'set-1', 1, $3)`, [org, first.id, second.id]);
     const { config, version } = await ok("GET", owner, `${A}/learn-config`);
-    await ok("PUT", owner, `${A}/learn-config`, { version, config: { ...config, features: { ...config.features, moduleQuizzes: true } } });
+    await ok("PUT", owner, `${A}/learn-config`, { version, config: { ...config, screens: config.screens.map((s: { id: string }) => (s.id === "account" ? { ...s, state: "on" } : s)), features: { ...config.features, moduleQuizzes: true } } });
     await ok("POST", owner, `${A}/lessons`, { title: "Queues", slug: "queues", body: "First in, first out.", estMinutes: 5, published: true });
     const asha = await learner();
     const paper = await ok("POST", asha.token, `${S}/sets/set-1/attempts`);
@@ -103,11 +103,11 @@ describe("a question's coins", () => {
     const [asked, asha, ravi] = [await question("BFS uses"), await learner(), await learner("Ravi")];
     // The exam under a contest is another suite's: only the rows that say who sat what matter here.
     await admin("SET session_replication_role = replica");
-    await admin(`INSERT INTO exam_contests (org_id, id, exam_id, slug, title, state, starts_at, ends_at, preset, created_by) VALUES ($1, 'cup', 'x-1', 'cup', 'Cup', 'reviewing', now() - interval '2 days', now() - interval '1 day', 'standard', 'o')`, [org]);
+    await admin(`INSERT INTO exam_contests (org_id, id, exam_id, slug, title, state, starts_at, ends_at, preset, created_by) VALUES ($1, 'cup', 'x-1', 'cup', 'Cup', 'reviewing', now() - interval '26 hours', now() - interval '1 day', 'standard', 'o')`, [org]);
     await admin(`INSERT INTO learn_contest_mcq_sources (org_id, contest_id, question_id, problem_id) VALUES ($1, 'cup', 'q-1', $2)`, [org, asked.id]);
     await admin(`INSERT INTO contest_registrations (org_id, id, contest_id, learner_id, display_name, adult_declared, rules_version, eligibility_basis, invitation_id, attempt_id) VALUES ($1, 'r-1', 'cup', $2, 'Asha', true, repeat('0', 64), 'open', 'i-1', 'a-1')`, [org, asha.id]);
     await admin("SET session_replication_role = DEFAULT");
-    const store = async (state: string) => admin(`UPDATE exam_contests SET state = $1 WHERE id = 'cup'`, [state]);
+    const store = async (state: string) => admin(`UPDATE exam_contests SET state = $1, results_published_at = CASE WHEN $1 = 'published' THEN now() END WHERE id = 'cup'`, [state]);
     await store("published");
     expect(await send(asha, asked.slug, "1")).toMatchObject({ status: "passed", reward: { coins: 0 } });
     expect((await send(ravi, asked.slug, "1")).reward.coins).toBe(2);
@@ -144,7 +144,7 @@ describe("an order bought with coins", () => {
     expect((await call("DELETE", other.token, `${S}/rewards/claims/${order.id}`)).statusCode).toBe(404);
     await ok("DELETE", asha.token, `${S}/rewards/claims/${order.id}`);
     expect((await call("DELETE", asha.token, `${S}/rewards/claims/${order.id}`)).statusCode).toBe(409);
-    expect((await call("POST", owner, `${A}/orders/${order.id}/refuse`, { reason: "None left" })).statusCode).toBe(409);
+    expect((await call("POST", owner, `${A}/orders/${order.id}/refuse`, { reason: "None of them is left" })).statusCode).toBe(409);
     expect(await view()).toMatchObject({ balance: 1000, orders: [{ status: "cancelled", note: "" }], items: [{ left: 1, bought: 0 }] });
     expect(await admin(`SELECT address FROM prep_store_orders`)).toEqual([{ address: "" }]);
     // Bought again and sent: it stays bought, and says how it comes.

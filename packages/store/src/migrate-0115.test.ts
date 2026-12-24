@@ -36,7 +36,7 @@ beforeAll(async () => {
       ('org-a', 'a-1', 's-1', 'l-1', '[{"problemId": "p-1", "marks": 1, "negative": 0}, {"problemId": "p-2", "marks": 1, "negative": 0}]', '2026-12-01T10:00:00Z', '2026-12-01T10:10:00Z', 0, 2, '[]'),
       ('org-a', 'a-2', 's-1', 'l-1', '[{"problemId": "p-1", "marks": 1, "negative": 0}, {"problemId": "p-gone", "marks": 1, "negative": 0}]', '2026-12-02T10:00:00Z', '2026-12-02T10:10:00Z', 0, 2, '[]'),
       ('org-a', 'a-3', 's-1', 'l-2', '[{"problemId": "p-3", "marks": 1, "negative": 0}]', '2026-12-02T10:00:00Z', NULL, NULL, NULL, NULL);
-    INSERT INTO prep_plans (org_id, id, learner_id, mode, name, level, deadline, daily_minutes) VALUES ('org-a', 'plan', 'l-2', 'sprints', 'Plan', 'beginner', '2027-01-30', 60);
+    INSERT INTO prep_plans (org_id, id, learner_id, mode, name, level, starts_on, deadline, daily_minutes) VALUES ('org-a', 'plan', 'l-2', 'sprints', 'Plan', 'beginner', '2026-12-01', '2027-01-30', 60);
     INSERT INTO prep_sprint_quizzes (org_id, id, learner_id, plan_id, sprint, score, total, results) VALUES ('org-a', 'q-1', 'l-2', 'plan', 1, 1, 2, '{"p-4": true, "p-5": false}');
   `);
   await migrate(sql);

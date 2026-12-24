@@ -595,7 +595,7 @@ describe("a discussion", () => {
       for (const role of ["author", "recruiter", "viewer", "content_reviewer"] as const) {
         const token = await staffIn(`${role}@nit.test`, role, role);
         for (const [method, url] of urls) expect((await call(method, token, url)).statusCode, `${role} ${url}`).toBe(403);
-        expect((await call("POST", token, `${A}/discussion/posts/${post.id}/hide`, { reason: "Not kind." })).statusCode).toBe(403);
+        expect((await call("POST", token, `${A}/discussion/posts/${post.id}/hide`, { reason: "Not a kind reply." })).statusCode).toBe(403);
       }
       // What learners share elsewhere is a moderator's to decide too, each with its line in the audit log.
       await ok("PUT", owner, `${A}/learn-config`, { config: { ...DEFAULT_LEARN_CONFIG, peerSolutions: "on" }, version: version++ });

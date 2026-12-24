@@ -213,7 +213,7 @@ function Orders({ orders, online, onBack }: { readonly orders: readonly CoinOrde
   const id = useId();
   if (orders.length === 0) return null;
   return (
-    <section className="ln-card la-list" aria-labelledby={id}>
+    <section className="ln-card la-list la-orders" aria-labelledby={id}>
       <h3 id={id}>My orders</h3>
       <ul>
         {orders.map((o) => {
