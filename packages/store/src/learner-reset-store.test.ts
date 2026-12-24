@@ -71,7 +71,7 @@ describe("learn_password_resets", () => {
     expect(await store.complete(A, HASH, "new", at(60))).toBeNull();
     const learners = new PracticeStore(sql);
     await learners.createSession("l-1", "s-1", at(10_000));
-    const push = (org: OrgId, learner: string) => new PrepEngageStore(sql).addPush({ orgId: org, actor: "staff" }, learner, { endpoint: `https://push.test/${learner}`, p256dh: "k", auth: "a" });
+    const push = (org: OrgId, learner: string) => new PrepEngageStore(sql).addPush({ orgId: org, actor: "staff" }, learner, { endpoint: `https://push.test/${learner}`, p256dh: "k", auth: "a" }, null);
     const pushes = (org: OrgId, learner: string) => new PrepEngageStore(sql).pushes({ orgId: org, actor: "staff" }, learner);
     await push(A, "l-1");
     await push(B, "l-2");

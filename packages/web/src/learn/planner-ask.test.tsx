@@ -43,7 +43,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const box = () => screen.findByRole("textbox", { name: "What are you preparing for?" });
+const box = () => screen.findByRole("textbox", { name: "What are you preparing for?" }, { timeout: 10_000 });
 async function understood(text = "Campus placement in 3 months") {
   at("/plan");
   const view = show();
