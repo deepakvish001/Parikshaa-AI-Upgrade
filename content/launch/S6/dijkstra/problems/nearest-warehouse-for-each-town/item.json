@@ -1,0 +1,653 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "nearest-warehouse-for-each-town",
+  "version": 1,
+  "title": "Which warehouse serves each town?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "graphs",
+      "shortest-path",
+      "heap"
+    ],
+    "patterns": [
+      "dijkstra",
+      "multi-source"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a transport firm with several warehouses, with our own numbers and tests; shortest paths from many starts at once is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Shortest paths, DSU and MST",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n m k`. The second line has `k` different integers, the warehouse towns. Each of the next `m` lines has `u v km`: a two-way road.",
+  "output_format": "Print `n` integers on one line: the warehouse of towns `1, 2, ..., n`.",
+  "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `0 ≤ m ≤ 4·10^4`\n- `1 ≤ k ≤ n`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ km ≤ 10^4`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 40000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "km",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A town that no warehouse can reach prints 0.",
+    "ties": "Among warehouses at the same shortest distance, the smallest town number wins."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-claim-wins.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the warehouse that reached the town first even when a smaller one is equally near."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-roads-counted-not-km.py"
+      },
+      "expect": "WA",
+      "why": "Counts every road as one step and ignores its length."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-settle-by-full-relaxation.py"
+      },
+      "expect": "TLE",
+      "why": "Goes over all roads again and again until nothing changes, which needs about n rounds on a long line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 5 2\n5 1\n1 2 3\n2 3 4\n3 4 2\n4 5 5\n5 6 1\n",
+          "expected": "1 1 1 5 5 5\n",
+          "explanation": "Town 3 is 7 km from warehouse 1 and 7 km from warehouse 5, so warehouse 1 serves it. Town 4 is nearer to warehouse 5."
+        },
+        {
+          "input": "3 1 1\n2\n1 3 4\n",
+          "expected": "0 2 0\n",
+          "explanation": "The only road joins towns 1 and 3, so the warehouse in town 2 reaches neither."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1\n1\n",
+          "note": "one town with its warehouse"
+        },
+        {
+          "input": "2 1 1\n2\n1 2 5\n",
+          "note": "two towns, one warehouse"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 3\n3 1 2\n1 2 1\n2 3 1\n",
+          "note": "every town is a warehouse"
+        },
+        {
+          "input": "3 0 1\n3\n",
+          "note": "no roads at all"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 2\n3 1\n1 2 4\n2 3 4\n",
+          "note": "the larger warehouse is listed first and ties"
+        },
+        {
+          "input": "5 4 2\n4 1\n1 2 6\n4 2 6\n2 3 1\n3 5 1\n",
+          "note": "the tie travels on to towns beyond"
+        },
+        {
+          "input": "4 4 2\n1 4\n1 2 10\n4 3 1\n3 2 1\n1 3 9\n",
+          "note": "fewer roads but longer"
+        },
+        {
+          "input": "5 4 2\n2 1\n2 5 4\n1 3 1\n3 4 1\n4 5 2\n",
+          "note": "tie found late through a longer chain"
+        },
+        {
+          "input": "5 3 1\n2\n1 2 2\n3 4 2\n4 5 2\n",
+          "note": "a part of the map with no warehouse"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 1 1\n6\n1 2 3\n",
+          "note": "almost every town gets zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          5,
+          2,
+          "joined",
+          3
+        ],
+        [
+          2,
+          5,
+          6,
+          2,
+          "joined",
+          3
+        ],
+        [
+          3,
+          6,
+          8,
+          3,
+          "joined",
+          2
+        ],
+        [
+          4,
+          7,
+          9,
+          2,
+          "joined",
+          4
+        ],
+        [
+          5,
+          8,
+          8,
+          3,
+          "loose",
+          3
+        ],
+        [
+          6,
+          8,
+          14,
+          3,
+          "joined",
+          2
+        ],
+        [
+          7,
+          10,
+          15,
+          2,
+          "joined",
+          3
+        ],
+        [
+          8,
+          10,
+          20,
+          4,
+          "joined",
+          5
+        ],
+        [
+          9,
+          12,
+          18,
+          5,
+          "joined",
+          2
+        ],
+        [
+          10,
+          15,
+          25,
+          4,
+          "loose",
+          3
+        ],
+        [
+          11,
+          9,
+          15,
+          3,
+          "joined",
+          1
+        ],
+        [
+          12,
+          12,
+          24,
+          2,
+          "joined",
+          1
+        ],
+        [
+          13,
+          20,
+          35,
+          6,
+          "joined",
+          4
+        ],
+        [
+          14,
+          25,
+          40,
+          5,
+          "joined",
+          2
+        ],
+        [
+          15,
+          30,
+          60,
+          8,
+          "joined",
+          10
+        ],
+        [
+          16,
+          40,
+          70,
+          10,
+          "joined",
+          100
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          40000,
+          5000,
+          "joined",
+          10000
+        ],
+        [
+          22,
+          20000,
+          40000,
+          2,
+          "joined",
+          3
+        ],
+        [
+          23,
+          20000,
+          25000,
+          100,
+          "loose",
+          10000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          19999,
+          1,
+          "path",
+          10000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A separate search from every warehouse is too slow when there are thousands of them.",
+    "Let one search start from all warehouses together, each at distance 0.",
+    "Every town stores its distance and its warehouse. An equal distance with a smaller warehouse number replaces the old warehouse."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n + m)",
+      "summary": "Keep the pair (distance, warehouse) for each town and improve it over all roads until nothing changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log m)",
+      "space": "O(n + m)",
+      "summary": "Put all warehouses in the heap at distance 0 and run one search that carries the warehouse number along."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "nearest-warehouse-for-each-tow-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Warehouses 1 and 5 spread out together. Town 3 is 7 km from each, and the smaller number wins.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "nd",
+          "dist",
+          "owner"
+        ],
+        "steps": {
+          "nearer": {
+            "caption": "Town {v} is {nd} km away through town {u}, served by warehouse {owner[v]}.",
+            "focus": {
+              "layer": "owner",
+              "at": "v"
+            }
+          },
+          "tie": {
+            "caption": "Same {nd} km, but warehouse {owner[v]} has the smaller number.",
+            "focus": {
+              "layer": "owner",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: town 3 is 7 km from both, so warehouse 1 takes it."
+        },
+        "view": [
+          {
+            "id": "dist",
+            "layer": "array",
+            "label": "distance from the nearest warehouse (-1 means not reached; index 0 is not used)",
+            "value": "dist"
+          },
+          {
+            "id": "owner",
+            "layer": "array",
+            "label": "warehouse of each town",
+            "value": "owner"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "v",
+              "nd"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many sources, find the nearest one for every node. How?",
+    "back": "Put all sources in the heap at distance 0 and run one Dijkstra that carries the source id. On equal distance keep the smaller id."
+  },
+  "related": [
+    "truck-least-toll-every-town",
+    "cheapest-truck-route-printed",
+    "haveli-roof-rainwater"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har town ko kaunsa warehouse sambhalega?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n m k` hain. Doosri line me `k` alag integers hain, warehouse wale towns. Agli `m` lines me `u v km` hai: ek two-way road.",
+      "output_format": "Ek line me `n` integers print karo: towns `1, 2, ..., n` ka warehouse.",
+      "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `0 ≤ m ≤ 4·10^4`\n- `1 ≤ k ≤ n`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ km ≤ 10^4`",
+      "statement_rules": {
+        "output_when_empty": "Jis town tak koi warehouse na pahunche uske liye 0 print karo.",
+        "ties": "Barabar sabse kam distance wale warehouses me sabse chhota town number jeetta hai."
+      },
+      "hints": [
+        "Hazaaron warehouses hon to har ek se alag search bahut slow hai.",
+        "Ek hi search saare warehouses se saath shuru karo, sab distance 0 par.",
+        "Har town apna distance aur warehouse rakhe. Barabar distance par chhota warehouse number purane ko hata deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har town ke liye (distance, warehouse) pair rakho aur saari roads se behtar karo jab tak kuch badle."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare warehouses ko distance 0 par heap me daalo aur ek search chalao jo warehouse number saath le jaaye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Town 3 warehouse 1 se bhi 7 km hai aur 5 se bhi, to warehouse 1 sambhalta hai. Town 4 warehouse 5 ke zyada paas hai."
+            },
+            {
+              "explanation": "Ek hi road towns 1 aur 3 ko jodti hai, to town 2 ka warehouse dono tak nahi pahunchta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "nearest-warehouse-for-each-tow-run",
+          "alt": "Pehla sample. Warehouses 1 aur 5 saath failte hain. Town 3 dono se 7 km hai, aur chhota number jeetta hai.",
+          "data": {
+            "steps": {
+              "nearer": {
+                "caption": "Town {v} ab town {u} se {nd} km door hai, warehouse {owner[v]} sambhalega."
+              },
+              "tie": {
+                "caption": "Wahi {nd} km, par warehouse {owner[v]} ka number chhota hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: town 3 dono se 7 km door hai, to warehouse 1 leta hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut saare sources hain, har node ke liye sabse paas wala chahiye. Kaise?",
+        "back": "Saare sources distance 0 par heap me daalo aur ek Dijkstra chalao jo source id saath le jaaye. Barabar distance par chhoti id rakho."
+      }
+    }
+  }
+}
