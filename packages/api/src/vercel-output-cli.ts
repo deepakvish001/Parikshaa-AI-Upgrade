@@ -10,7 +10,9 @@ import { writeVercelOutput } from "./vercel-output.js";
  *
  * Writes `.vercel/output` at the repository's root, where the Vercel CLI looks.
  * ROBOTS=noindex keeps the whole site out of search engines (staging and its
- * previews); production leaves it unset.
+ * previews); production leaves it unset. ROOT_SITE, the API's own setting of
+ * that name (docs/STAGING.md), puts that site's landing page and blog at the
+ * address itself; unset, the address opens the exam app as before.
  */
 
 const apiOrigin = process.env["API_ORIGIN"];
@@ -28,7 +30,7 @@ if (robots !== "" && robots !== "noindex") {
 const root = (path: string) => fileURLToPath(new URL(`../../../${path}`, import.meta.url));
 try {
   const out = root(".vercel/output");
-  await writeVercelOutput({ web: root("packages/web/dist"), console: root("packages/console/dist"), out, apiOrigin, noindex: robots === "noindex" });
+  await writeVercelOutput({ web: root("packages/web/dist"), console: root("packages/console/dist"), out, apiOrigin, noindex: robots === "noindex", rootSite: (process.env["ROOT_SITE"] ?? "") !== "" });
   process.stdout.write(`Written ${out}, with /api going to ${new URL(apiOrigin).origin}${robots === "noindex" ? ", kept out of search engines" : ""}\n`);
 } catch (error) {
   process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);

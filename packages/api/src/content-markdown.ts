@@ -397,8 +397,8 @@ export function linkHref(href: string): string | null {
   return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
 }
 
-/** For the tests: the cells of a table row, as the renderer reads them. */
-export { cells };
+/** For the tests: the cells of a table row, as the renderer reads them. For the public pages (public-markdown.ts): a text's blocks. */
+export { blocks, calloutOf, cells };
 
 /** A link as Learn draws it: `[label](href)`, with an http(s) href (the rest show their label as text). */
 export interface RenderedLink {
