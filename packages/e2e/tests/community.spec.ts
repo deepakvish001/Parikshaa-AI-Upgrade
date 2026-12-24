@@ -72,12 +72,14 @@ test("a post with a solution is kept back, reported, held, and decided by a mode
   // Ravi has not solved it: the solution never reaches his browser. He reports it.
   const other = await browser.newContext();
   const ravi = await other.newPage();
-  const answers: string[] = [];
+  // Each answer's text is still being read when the page already shows it: all are waited for below.
+  const reads: Promise<string>[] = [];
   ravi.on("response", (r) => {
-    if (r.url().includes("/discussion/")) void r.text().then((t) => answers.push(t)).catch(() => undefined);
+    if (r.url().includes("/discussion/")) reads.push(r.text().catch(() => ""));
   });
   await as(ravi, s, s.learners.ravi, `problems/${s.problem}?tab=discussion`);
   await expect(ravi.getByText("This post has a solution.")).toBeVisible();
+  const answers = (await Promise.all(reads)).filter((text) => text !== "");
   expect(answers.length).toBeGreaterThan(0);
   expect(answers.join()).not.toContain("print(input())");
   await ravi.getByRole("button", { name: "More for the post by Learner 1" }).click();

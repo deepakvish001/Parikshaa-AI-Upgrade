@@ -1,4 +1,5 @@
-import { lazy, Suspense, useId, useState, type ReactNode } from "react";
+import { Suspense, useId, useState, type ReactNode } from "react";
+import { lazy } from "../lazy-chunk.ts";
 import { useMutation } from "@tanstack/react-query";
 import { Empty, Meter, Ring } from "@parikshaa/brand/kit";
 import { Dialog, Menu } from "@parikshaa/brand/ui";

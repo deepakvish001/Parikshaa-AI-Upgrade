@@ -420,7 +420,10 @@ export class LearnDiscussionStore {
     return this.#staff(orgId, async (tx) => {
       const [r] = await tx.query<{ open: number; oldest: string | Date | null }>(`SELECT count(DISTINCT comment_id)::int AS open, min(created_at) AS oldest FROM learn_comment_reports WHERE org_id = $1 AND resolved_at IS NULL`, [orgId]);
       const [h] = await tx.query<{ n: number }>(`SELECT count(*)::int AS n FROM practice_comments WHERE org_id = $1 AND held_at IS NOT NULL AND deleted_at IS NULL`, [orgId]);
-      return { open: r?.open ?? 0, oldestAt: isoOrNull(r?.oldest ?? null), held: h?.n ?? 0 };
+      const [w] = await tx.query<{ open: number; oldest: string | Date | null }>(`SELECT count(DISTINCT experience_id)::int AS open, min(created_at) AS oldest FROM prep_experience_flags WHERE org_id = $1 AND resolved_at IS NULL`, [orgId]);
+      const [s] = await tx.query<{ open: number; oldest: string | Date | null }>(`SELECT count(*)::int AS open, min(created_at) AS oldest FROM prep_stories WHERE org_id = $1 AND status = 'pending'`, [orgId]);
+      const waiting = (row: { open: number; oldest: string | Date | null } | undefined) => ({ open: row?.open ?? 0, oldestAt: isoOrNull(row?.oldest ?? null) });
+      return { ...waiting(r), held: h?.n ?? 0, writeUps: waiting(w), stories: waiting(s) };
     });
   }
 

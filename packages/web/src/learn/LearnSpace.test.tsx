@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fakeApi, LISTS, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
+import { CHECK, fakeApi, LISTS, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
 import { SPACE_COMPANIES, SPACE_COMPANY, SPACE_EXPERIENCE, SPACE_EXPERIENCES, SPACE_LIST, SPACE_LIST_ROUTES, SPACE_LISTS, SPACE_OPEN, SPACE_POSTS, SPACE_PROFILE } from "./fixtures-space.ts";
 import { ruleWords } from "./LearnLists.tsx";
 import { plain } from "./space-parts.tsx";
@@ -356,6 +356,16 @@ describe("Interview experiences", () => {
     await userEvent.type(screen.getByRole("textbox", { name: "What was asked" }), "!");
     await userEvent.click(screen.getByRole("button", { name: "Send to our team" }));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Your words stay on this page"), wait);
+  }, 20_000);
+
+  it("says what is not saved, and offers Reload, when the host checks the browser first", async () => {
+    api.routes[`PUT ${S}/experiences/draft`] = () => CHECK;
+    at("/experiences/new");
+    renderLearn();
+    await userEvent.type(await screen.findByRole("textbox", { name: /Advice/ }, wait), "Sleep well");
+    expect(await screen.findByRole("alert", {}, wait)).toHaveTextContent("What you wrote last is not saved yet: copy it");
+    expect(screen.getByRole("button", { name: "Reload" })).toBeVisible();
+    expect(screen.getByRole("textbox", { name: /Advice/ })).toHaveValue("Sleep well");
   }, 20_000);
 
   it("asks a visitor to sign in before they write", async () => {

@@ -254,6 +254,8 @@ describe("the lobby", () => {
     });
     renderApp();
     expect(await screen.findByRole("heading", { name: "A parent's or guardian's consent" })).toBeInTheDocument();
+    // Email alone: no text message is ever sent.
+    expect(screen.queryByText(/phone|SMS/i)).toBeNull();
     await userEvent.type(screen.getByLabelText("Their name"), "Meena");
     await userEvent.type(screen.getByLabelText("Their email"), "meena@example.com");
     await userEvent.click(screen.getByRole("button", { name: "Send them the link" }));
@@ -261,6 +263,19 @@ describe("the lobby", () => {
     expect(api.calls.find((c) => c.method === "POST" && c.path.endsWith("/guardian"))?.body).toEqual({ channel: "email", contact: "meena@example.com", guardianName: "Meena" });
     state = "given";
     await waitFor(() => expect(screen.getByRole("heading", { name: "What is collected, and your consent" })).toBeInTheDocument(), { timeout: 15_000 });
+  });
+
+  it("asks again for a guardian who was asked by phone, which no message ever reached", async () => {
+    const b = lobbyBrief({
+      proctoring: PROCTORING_PRESETS.standard,
+      preset: "standard",
+      registration: { ...CHECKED, adultDeclared: false, birthYear: 2010, guardian: { required: true, state: "pending", channel: "phone", contactMasked: "+91*****99", guardianName: "Meena", codeExpiresAt: null, sendsLeft: 4, triesLeft: 5, decidedAt: null } },
+    });
+    routes(b, { [`GET /practice/${SITE}/proctored-contests/${SLUG}/guardian`]: () => ({ body: { ...b.registration!.guardian!, notice: null } }) });
+    renderApp();
+    expect(await screen.findByText("The link goes by email now. Give your guardian's email address.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Their email")).toBeInTheDocument();
+    expect(screen.queryByText(/A link went to/)).toBeNull();
   });
 
   it("says when the lobby is not open yet", async () => {
@@ -408,6 +423,22 @@ describe("the live contest's ways out", () => {
     await waitFor(() => expect(window.location.pathname).toBe(`/practice/${SITE}/contest/${SLUG}`));
     expect(proctorEvents().filter((e) => e.kind === "fullscreen_exit")).toEqual([{ kind: "fullscreen_exit", clientAt: expect.any(Number), detail: { n: 1 } }]);
     expect(JSON.parse(localStorage.getItem("parikshaa.contest.at1.fullscreen")!)).toEqual({ counted: 1, inFullscreen: false });
+  });
+
+  it("says to reload when the host checks the browser first, what that counts as, and goes once the contest answers", async () => {
+    await toWorkspace(PROCTORING_PRESETS.standard);
+    const answers = globalThis.fetch;
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("<!doctype html>", { status: 403, headers: { "x-vercel-mitigated": "challenge" } })));
+    await act(async () => void window.dispatchEvent(new Event("online")));
+    expect(await screen.findByText(/A quick security check is needed/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reload the page" })).toBeInTheDocument();
+    expect(screen.getByText(/Reloading from full screen counts as one exit/)).toBeInTheDocument();
+    // The workspace stays: nothing the learner wrote goes.
+    expect(screen.getByRole("link", { name: "Leave the contest" })).toBeInTheDocument();
+    vi.stubGlobal("fetch", answers);
+    await act(async () => void window.dispatchEvent(new Event("online")));
+    await waitFor(() => expect(screen.queryByText(/A quick security check is needed/)).not.toBeInTheDocument());
+    await act(async () => document.exitFullscreen());
   });
 
   it("counts a reload from full screen as an exit, and goes on from the count kept", async () => {

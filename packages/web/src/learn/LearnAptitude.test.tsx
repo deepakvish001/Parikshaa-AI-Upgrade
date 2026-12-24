@@ -114,6 +114,7 @@ describe("aptitude's sections and topics", () => {
       ["Operating Systems", [["operating-systems-process-management", "Process Management", 1]]],
     ]);
     expect(tagWords("time-and-work")).toBe("Time and work");
+    expect([tagWords("dsa"), tagWords("sql"), tagWords("dp-on-trees")]).toEqual(["DSA", "SQL", "DP on trees"]);
     expect(tagWords("Process Management")).toBe("Process Management");
   });
 });

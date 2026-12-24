@@ -105,8 +105,7 @@ function CaseBody({ detail }: { readonly detail: CaseDetail }) {
           ))}
         </ol>
         <p className="ct-small ct-muted">
-          A finding shows on your public record only if the contest is rated, after the appeal window closes or the appeal
-          is decided against you. Nothing is published before that.
+          Only you and the people who run and review this contest can read this. A finding is not published.
         </p>
       </section>
 

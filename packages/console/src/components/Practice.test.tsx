@@ -293,6 +293,11 @@ describe("the practice panel", () => {
     expect(await screen.findByText("asha@example.com")).toBeInTheDocument();
     // What they write is moderated on a page of its own (Moderation.tsx, social-admin.test.tsx).
     expect(screen.queryByRole("tab", { name: "Discussion" })).toBeNull();
+    // A learner's streak and badges, from their row, and back.
+    await userEvent.click(screen.getByRole("button", { name: "Open Asha's streak and badges, asha@example.com" }));
+    expect(await screen.findByRole("region", { name: "Asha: streak and badges" })).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: /All learners|Back/ }));
+    expect(await screen.findByText("asha@example.com")).toBeInTheDocument();
   });
 });
 

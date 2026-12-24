@@ -354,7 +354,7 @@ export function FlaggedExperiences({ client, canWrite, always = false }: { clien
   const flagged = useQuery({ queryKey: ["prep", "experience-flags"], queryFn: () => client.flaggedExperiences() });
   const resolve = useMutation({
     mutationFn: ({ id, keep }: { id: string; keep: boolean }) => client.resolveFlags(id, keep),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["prep"] }),
+    onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: ["prep"] }), queryClient.invalidateQueries({ queryKey: ["practice", "social", "summary"] })]),
   });
   if (always && flagged.isPending) return <SkeletonRows rows={3} columns={3} label="Loading reported write-ups…" />;
   if (always && flagged.isError) {
@@ -426,7 +426,7 @@ export function Stories({ client, canWrite }: { client: ConsoleClient; canWrite:
   const list = useQuery({ queryKey: ["prep", "stories", status], queryFn: () => client.stories(status) });
   const decide = useMutation({
     mutationFn: ({ id, to }: { id: string; to: "published" | "rejected" }) => client.decideStory(id, to),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["prep", "stories"] }),
+    onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: ["prep", "stories"] }), queryClient.invalidateQueries({ queryKey: ["practice", "social", "summary"] })]),
   });
   return (
     <section className="card prep-card" aria-label="Success stories">

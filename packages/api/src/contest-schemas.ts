@@ -977,13 +977,13 @@ export const enterConflict = z.union([
 ]);
 
 export const guardianAskBody = z.object({
-  channel: z.enum(["email", "phone"]),
+  channel: z.literal("email").describe("Email alone: no text message is sent."),
   contact: z
     .string()
     .trim()
     .min(3)
     .max(254)
-    .describe("The guardian's email address or phone number, where the one-time link goes: never the learner's own, nor another learner's on the site (422 guardian_contact_is_learner)."),
+    .describe("The guardian's email address, where the one-time link goes: never the learner's own, nor another learner's on the site (422 guardian_contact_is_learner)."),
   guardianName: z.string().trim().min(1).max(120),
 });
 export const guardianConsentResponse = guardianView.extend({ notice: guardianNoticeSchema.nullable() });

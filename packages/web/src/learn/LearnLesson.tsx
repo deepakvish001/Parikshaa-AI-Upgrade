@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
+import { tried } from "../lazy-chunk.ts";
 import { Drawer } from "@parikshaa/brand/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Empty } from "@parikshaa/brand/kit";
@@ -256,11 +257,10 @@ export function saveLesson(lesson: SavedLesson, on: boolean): boolean {
 /**
  * Lane 3D's "Run" beside the lesson's code (CodeRun.tsx: a side tab with the editor, an input box and what the program
  * printed), in a chunk of its own, fetched with the lesson; till it comes, the same text drawn plain. Where the chunk
- * does not come (offline, a deploy since the page loaded), plain for good: Learn has no error boundary, and a lazy
- * import that fails would take the whole page down.
+ * does not come (offline, a deploy since the page loaded), plain for good: the lesson is whole without it.
  */
 const CodeRun = lazy<ComponentType<CodeRunProps>>(() =>
-  import("./CodeRun.tsx").then(
+  tried(() => import("./CodeRun.tsx")).then(
     (m) => ({ default: m.CodeRun }),
     () => ({ default: ({ children }: CodeRunProps) => children(() => null) }),
   ),

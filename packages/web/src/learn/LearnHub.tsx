@@ -94,7 +94,7 @@ export function Hub({ hub }: { readonly hub: string | null }) {
   if (hub !== null) return <HubAt slug={hub} />;
   // The bare address: the catalog's first hub.
   const first = catalog.index?.hubs[0]?.slug;
-  if (first !== undefined) return <HubAt slug={first} />;
+  if (first !== undefined) return <HubAt slug={first} bare />;
   if (catalog.index !== undefined) {
     return (
       <div className="ln-stack">
@@ -112,7 +112,8 @@ export function Hub({ hub }: { readonly hub: string | null }) {
   return <Before read={read} title={t(ROADMAP.title)} />;
 }
 
-function HubAt({ slug }: { readonly slug: string }) {
+/** `bare`: the Roadmaps screen itself, which shows the first hub under its own name, as the side bar calls it. */
+function HubAt({ slug, bare = false }: { readonly slug: string; readonly bare?: boolean }) {
   const { t, setTitle } = useLearn();
   const [roadmap, setRoadmap] = useState<string | undefined>(askedRoadmap);
   const query = useHub(slug, roadmap);
@@ -129,7 +130,7 @@ function HubAt({ slug }: { readonly slug: string }) {
     keepRoadmap(undefined);
     setRoadmap(undefined);
   }, [staleRoadmap]);
-  const name = view?.hub.title ?? null;
+  const name = bare ? null : (view?.hub.title ?? null);
   useEffect(() => {
     if (name === null || setTitle === undefined) return undefined;
     setTitle(name);
@@ -138,6 +139,7 @@ function HubAt({ slug }: { readonly slug: string }) {
   if (view !== undefined) {
     return (
       <HubPage
+        bare={bare}
         view={view}
         selected={roadmap ?? view.roadmap?.slug}
         switching={query.data === undefined}
@@ -174,7 +176,7 @@ function HubAt({ slug }: { readonly slug: string }) {
   return <Before read={read} title={t(ROADMAP.title)} />;
 }
 
-function HubPage({ view, selected, switching, onRoadmap }: { readonly view: HubView; readonly selected: string | undefined; readonly switching: boolean; readonly onRoadmap: (slug: string) => void }) {
+function HubPage({ bare, view, selected, switching, onRoadmap }: { readonly bare: boolean; readonly view: HubView; readonly selected: string | undefined; readonly switching: boolean; readonly onRoadmap: (slug: string) => void }) {
   const { t } = useLearn();
   const { signedIn } = useLearnData();
   const online = useOnline();
@@ -189,10 +191,16 @@ function HubPage({ view, selected, switching, onRoadmap }: { readonly view: HubV
     <div className="ln-stack lh-page">
       {online ? null : <Offline />}
       <header className="lh-head">
-        <p className="ln-eyebrow">{t(ROADMAP.title)}</p>
-        <h1 className="ln-page-h1" data-content lang={lang}>
-          {view.hub.title}
-        </h1>
+        {bare ? (
+          <h1 className="ln-page-h1">{t(ROADMAP.title)}</h1>
+        ) : (
+          <>
+            <p className="ln-eyebrow">{t(ROADMAP.title)}</p>
+            <h1 className="ln-page-h1" data-content lang={lang}>
+              {view.hub.title}
+            </h1>
+          </>
+        )}
         {view.hub.subtitle === "" ? null : (
           <p className="lh-sub" data-content lang={lang}>
             {view.hub.subtitle}

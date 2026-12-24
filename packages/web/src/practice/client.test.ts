@@ -58,3 +58,22 @@ describe("reading a problem or a lesson", () => {
     expect(urls).toEqual(["/api/practice/demo/problems", "/api/practice/demo/tracks?textLang=en"]);
   });
 });
+
+describe("a refused call", () => {
+  const client = new PracticeClient("demo", null);
+  const answers = (init: ResponseInit, body = "<!doctype html>") => vi.stubGlobal("fetch", vi.fn(async () => new Response(body, init)));
+
+  it("is the host's check of the browser when the header says so: a code of its own, and words that say to reload", async () => {
+    answers({ status: 403, headers: { "x-vercel-mitigated": "challenge" } });
+    const check = { status: 403, code: "security_check", detail: { message: "A quick security check is needed. Reload the page to go on." } };
+    await expect(client.home()).rejects.toMatchObject(check);
+    await expect(client.myLabPdf("c1")).rejects.toMatchObject(check);
+  });
+
+  it("is the API's own refusal otherwise", async () => {
+    answers({ status: 403 });
+    await expect(client.home()).rejects.toMatchObject({ status: 403, code: "request_failed" });
+    answers({ status: 403 }, JSON.stringify({ error: "off" }));
+    await expect(client.home()).rejects.toMatchObject({ status: 403, code: "off" });
+  });
+});

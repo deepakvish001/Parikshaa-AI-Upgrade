@@ -369,9 +369,10 @@ export function registerLearnSocialRoutes(routes: LaneRoutes, deps: LaneRouteDep
     },
   );
 
+  const waiting = z.object({ open: z.number(), oldestAt: z.string().nullable() });
   routes.get(
     "/practice-admin/discussion/summary",
-    { schema: { tags: LANE_ADMIN, summary: "How many reported posts wait, and since when", security: LANE_STAFF, response: { 200: z.object({ on: z.boolean().describe("Whether the discussion is on."), open: z.number(), held: z.number(), oldestAt: z.string().nullable() }), ...laneRefusals } } },
+    { schema: { tags: LANE_ADMIN, summary: "What waits for a moderator, and since when", description: "Reported posts (`open`, `oldestAt`; `held` of them all), reported interview write-ups, and success stories nobody has read.", security: LANE_STAFF, response: { 200: z.object({ on: z.boolean().describe("Whether the discussion is on."), open: z.number(), held: z.number(), oldestAt: z.string().nullable(), writeUps: waiting, stories: waiting }), ...laneRefusals } } },
     async (request, reply) => {
       const actor = await moderator(request, reply);
       if (actor === null) return;

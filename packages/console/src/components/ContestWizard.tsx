@@ -325,7 +325,6 @@ export const AUTOMATIC_HEADING = "In this contest, these things happen by themse
 
 /** The contest's settings its notice depends on besides the policy (api/src/privacy.ts NoticeContest). */
 export interface NoticeContest {
-  readonly rated: boolean;
   readonly mediaKeepDays: number;
   /** The organisation's number of reviewers (§12.1): 1 makes the record line say it is a single review. Unknown: "reviewers". */
   readonly minReviewers?: number;
@@ -336,15 +335,15 @@ const AUDIO =
 const ERASURE =
   "If you delete your account, your name goes at once. What this contest recorded of you is kept until its review ends (its results published and every finding about you decided), and never more than 180 days after the contest; then it is deleted.";
 
-/** The rated contest's line on the public record, as the organisation's number of reviewers makes it true. */
+/** What becomes of a confirmed finding, as the organisation's number of reviewers makes it true. */
 function recordLine(minReviewers: number | undefined): string {
   if (minReviewers === 1) {
-    return "If the organisation's reviewer confirms that a rule was broken (it has one reviewer, who decides and checks a finding alone, and the record says it was a single review), you are told by email, and it stands after your appeal, heard no sooner than a day after you make it, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.";
+    return "If the organisation's reviewer confirms that a rule was broken (it has one reviewer, who decides and checks a finding alone, and the record says it was a single review), you are told by email and can appeal. The finding is kept with this contest's records, where you, the reviewers and the contest's organisers can read it. It is not published. An appeal is heard no sooner than a day after you make it.";
   }
   if (minReviewers !== undefined && minReviewers >= 2) {
-    return "If a reviewer confirms that a rule was broken, a second reviewer agrees, you are told by email, and it stands after your appeal, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.";
+    return "If a reviewer confirms that a rule was broken and a second reviewer agrees, you are told by email and can appeal. The finding is kept with this contest's records, where you, the reviewers and the contest's organisers can read it. It is not published.";
   }
-  return "If reviewers confirm that a rule was broken, you are told by email, and it stands after your appeal, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.";
+  return "If reviewers confirm that a rule was broken, you are told by email and can appeal. The finding is kept with this contest's records, where you, the reviewers and the contest's organisers can read it. It is not published.";
 }
 
 /**
@@ -378,7 +377,7 @@ export function noticeLines(policy: ProctoringPolicy, contest: NoticeContest): {
     "Your network address and your browser's name, kept locked with your other data and shown only to the reviewers, so the contest runs on one device at a time and a reviewer can see where it was taken from.",
   );
   lines.push("How your code was typed: a very large amount appearing at once is shown to a reviewer.");
-  if (contest.rated) lines.push(recordLine(contest.minReviewers));
+  lines.push(recordLine(contest.minReviewers));
   if (photos) {
     const n = contest.mediaKeepDays;
     lines.push(
@@ -748,8 +747,8 @@ function Basics({ form: f, set, problems: p, slugTouched, onSlug }: { form: Form
         <input type="checkbox" checked={f.rated} onChange={(e) => set("rated", e.target.checked)} aria-describedby="ct-rated-note" /> Rated
       </label>
       <p id="ct-rated-note" className="notice small">
-        A rated contest takes problems from the private pool only, and its confirmed cases can reach a learner&apos;s public record. Unrated: published problems are allowed (learners
-        could have solved them already), and nothing reaches a public record.
+        A rated contest takes problems from the private pool only, and counts for contest ratings where the site has them on. Unrated: published problems are allowed (learners
+        could have solved them already), and nobody&apos;s rating changes.
       </p>
     </>
   );
@@ -957,7 +956,7 @@ function Proctoring({
   );
   const auto = automatic(policy, { mcq: hasMcqs });
   // The organisation's number of reviewers, once the draft is saved: before, the record line says "reviewers", true either way.
-  const told = noticeLines(policy, { rated: f.rated, mediaKeepDays: whole(f.mediaKeepDays) || 90, ...(minReviewers === undefined ? {} : { minReviewers }) });
+  const told = noticeLines(policy, { mediaKeepDays: whole(f.mediaKeepDays) || 90, ...(minReviewers === undefined ? {} : { minReviewers }) });
   return (
     <>
       <fieldset className="field">
@@ -1262,7 +1261,7 @@ function Eligibility({ client, form: f, set, problems: p }: { client: ConsoleCli
         <input type="checkbox" checked={f.adultsOnly} onChange={(e) => set("adultsOnly", e.target.checked)} aria-describedby="ct-adults-note" /> 18 and over only
       </label>
       <p id="ct-adults-note" className="notice small">
-        Off: a learner under 18 takes it once a parent or guardian agrees, by a one-time code sent to them. Their public record never shows their name.
+        Off: a learner under 18 takes it once a parent or guardian agrees, by a one-time link sent to their email.
       </p>
       <div className="grid">
         <Field id="ct-identity-top" label="Identities reviewed before results" note="From the top of the board; anyone with a high case is reviewed too." problem={p["identityReviewTop"]}>

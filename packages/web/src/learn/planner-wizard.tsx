@@ -1,10 +1,10 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Empty, Meter } from "@parikshaa/brand/kit";
 import type { PlanDraft, PlannerDashboard, PlannerSetup, PlanStep, ReviewModule, ReviewSubject } from "@parikshaa/core/browser";
 import { PlannerApi, usePlanner, usePlannerDraft, usePlannerSetup, type DraftState } from "./api-planner.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, learnKey, Loading, Offline, SignedOut, useDebounced, useLearnData, useOnline } from "./data.tsx";
+import { Failed, isSecurityCheck, learnKey, Loading, Offline, reloadPage, SignedOut, useDebounced, useLearnData, useOnline } from "./data.tsx";
 import { ArrowRight, Sparkles } from "./icons.tsx";
 import { DaysOff, MinutesPick } from "./planner-fields.tsx";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Close, daysFrom, duration, fullDay, MAKING, plural, plusDays, saidBy, today, Undo, useRefresh } from "./planner-parts.tsx";
@@ -231,6 +231,12 @@ function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup;
         </p>
       ) : null}
 
+      {isSecurityCheck(save.error) ? (
+        <p className="ln-notice ln-notice-error" role="alert">
+          A quick security check is needed. Your last changes are not saved yet: reload the page, then make them again.
+        </p>
+      ) : null}
+
       <footer className="lc-bar">
         <Meter label="Steps done" value={at + 1} max={steps} valueText={`Step ${at + 1} of ${steps}`} size="thin" />
         <div className="lc-bar-in">
@@ -242,7 +248,11 @@ function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup;
               {save.isPending ? "Saving…" : save.isError ? "Not saved yet" : id === null ? "" : "Draft saved"}
             </span>
           </span>
-          {save.isError ? (
+          {isSecurityCheck(save.error) ? (
+            <button type="button" className="ln-btn" onClick={reloadPage}>
+              Reload
+            </button>
+          ) : save.isError ? (
             <button type="button" className="ln-btn" onClick={() => mutate({ to: here.id, of: draft })}>
               Save again
             </button>
@@ -708,7 +718,8 @@ function Making({ id, plan, onMade, onPlan }: { readonly id: string | null; read
     }, still ? 0 : STEP_MS);
     return () => window.clearTimeout(timer);
   }, [ticks, made, plan, create.isError, last, onPlan]);
-  useEffect(() => {
+  // With the heading, not a moment after it: nobody lands on the page before the focus does.
+  useLayoutEffect(() => {
     if (plan !== null) head.current?.focus();
   }, [plan]);
 
@@ -722,8 +733,8 @@ function Making({ id, plan, onMade, onPlan }: { readonly id: string | null; read
             <ScreenLink to="plan/new/review" className="ln-btn">
               Back to the review
             </ScreenLink>
-            <button type="button" className="ln-btn ln-btn-pri" onClick={() => id !== null && mutate(id)}>
-              Try again
+            <button type="button" className="ln-btn ln-btn-pri" onClick={isSecurityCheck(create.error) ? reloadPage : () => id !== null && mutate(id)}>
+              {isSecurityCheck(create.error) ? "Reload" : "Try again"}
             </button>
           </span>
         }

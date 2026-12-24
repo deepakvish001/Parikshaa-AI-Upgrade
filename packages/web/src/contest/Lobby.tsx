@@ -126,9 +126,8 @@ export function GuardianStep({ slug, onDone }: { readonly slug: string; readonly
   const key = contestKey(site, "guardian", slug);
   const state = useQuery({ queryKey: key, queryFn: () => client.guardian(slug), refetchInterval: (q) => (q.state.data?.state === "pending" ? 5000 : false) });
   const [name, setName] = useState("");
-  const [channel, setChannel] = useState<"email" | "phone">("email");
   const [contact, setContact] = useState("");
-  const ask = useMutation({ mutationFn: () => client.askGuardian(slug, { channel, contact: contact.trim(), guardianName: name.trim() }), onSuccess: (next) => queryClient.setQueryData(key, next) });
+  const ask = useMutation({ mutationFn: () => client.askGuardian(slug, { channel: "email", contact: contact.trim(), guardianName: name.trim() }), onSuccess: (next) => queryClient.setQueryData(key, next) });
   const resend = useMutation({ mutationFn: () => client.resendGuardian(slug), onSuccess: (next) => queryClient.setQueryData(key, next) });
   const given = state.data?.state === "given";
   useEffect(() => {
@@ -139,17 +138,20 @@ export function GuardianStep({ slug, onDone }: { readonly slug: string; readonly
     if (name.trim() !== "" && contact.trim() !== "" && !ask.isPending) ask.mutate();
   };
   const view = state.data;
-  const asking = view === undefined || view.state === "none" || view.state === "refused" || view.state === "expired" || view.state === "revoked";
+  // A request by phone, from before links went by email alone: no text message was ever sent, so it is asked again.
+  const byPhone = view?.state === "pending" && view.channel === "phone";
+  const asking = view === undefined || byPhone || view.state === "none" || view.state === "refused" || view.state === "expired" || view.state === "revoked";
   return (
     <>
       <StepHead title="A parent's or guardian's consent">
-        You said you are under 18. The contest opens for you once a parent or guardian agrees, on a page of their own: we send
+        You said you are under 18. The contest opens for you once a parent or guardian agrees, on a page of their own: we email
         them a link.
       </StepHead>
       {state.isError ? <Problem>Could not load where the consent stands. Try again in a moment.</Problem> : null}
       {view?.state === "refused" ? <p className="ct-callout">They did not agree. You can ask them again, or ask someone else who is your guardian.</p> : null}
       {view?.state === "expired" ? <p className="ct-callout">The link expired before they answered. Send a new one.</p> : null}
-      {view?.state === "pending" ? (
+      {byPhone ? <p className="ct-callout">The link goes by email now. Give your guardian's email address.</p> : null}
+      {view?.state === "pending" && !byPhone ? (
         <div className="ct-stack" role="status">
           <p>
             A link went to <b>{view.contactMasked ?? "your guardian"}</b>
@@ -169,23 +171,12 @@ export function GuardianStep({ slug, onDone }: { readonly slug: string; readonly
             <label htmlFor={`${id}-name`}>Their name</label>
             <input id={`${id}-name`} required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />
           </div>
-          <fieldset className="ct-fieldset">
-            <legend>Send the link by</legend>
-            <label className="ct-check">
-              <input type="radio" name={`${id}-ch`} checked={channel === "email"} onChange={() => setChannel("email")} />
-              <span>Email</span>
-            </label>
-            <label className="ct-check">
-              <input type="radio" name={`${id}-ch`} checked={channel === "phone"} onChange={() => setChannel("phone")} />
-              <span>Phone (SMS)</span>
-            </label>
-          </fieldset>
           <div className="ct-field">
-            <label htmlFor={`${id}-contact`}>{channel === "email" ? "Their email" : "Their phone number"}</label>
-            <input id={`${id}-contact`} required type={channel === "email" ? "email" : "tel"} value={contact} onChange={(e) => setContact(e.target.value)} />
+            <label htmlFor={`${id}-contact`}>Their email</label>
+            <input id={`${id}-contact`} required type="email" value={contact} onChange={(e) => setContact(e.target.value)} />
             <span className="ct-help">Not your own: the link is for them alone.</span>
           </div>
-          {ask.isError ? <Problem>{codeOf(ask.error) === "guardian_contact_is_learner" ? "That is your own email or phone, or another learner's. Give your guardian's." : "Sending did not work. Try again in a moment."}</Problem> : null}
+          {ask.isError ? <Problem>{codeOf(ask.error) === "guardian_contact_is_learner" ? "That is your own email, or another learner's. Give your guardian's." : "Sending did not work. Try again in a moment."}</Problem> : null}
           <button type="submit" className="ct-btn ct-btn-pri" disabled={ask.isPending}>
             Send them the link
           </button>

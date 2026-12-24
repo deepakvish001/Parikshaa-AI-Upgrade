@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Suspense, useEffect, useId, useMemo, useRef, useState, type ComponentProps, type ComponentType, type KeyboardEvent, type ReactNode } from "react";
+import { lazy } from "../lazy-chunk.ts";
 import type { EditorView } from "@codemirror/view";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Empty, FocusBar, PaneHead, Panes, PHONE_QUERY, useMedia, usePanes, type KitLink } from "@parikshaa/brand/kit";
@@ -6,6 +7,9 @@ import { Markdown } from "@parikshaa/brand/markdown";
 import { limitsFor, type CandidateCodeQuestion, type CandidateQuestion } from "@parikshaa/core/browser";
 import { ApiError, type RunOutcome } from "../api.ts";
 import { argumentsOf, LANGUAGE_NAMES, memory, readCodeAnswer, starterIn } from "../components/code-meta.ts";
+import type { CodeEditor as TheEditor } from "../components/CodeEditor.tsx";
+import { Broken } from "../Broken.tsx";
+import { PlainCode } from "../components/PlainCode.tsx";
 import type { Problem, Submission, TutorAnswer, Verdict } from "../practice/client.ts";
 import { ChoiceField, statementBody } from "./choice.tsx";
 import { ScreenLink, useLearn, type SahayakAbout } from "./context.tsx";
@@ -263,9 +267,10 @@ const FileText = icon(
 
 /**
  * The editor the practice site already uses (CodeMirror), in its own chunk,
- * loaded only when a code problem opens; a plain text box stands in until then.
+ * loaded only when a code problem opens; a plain text box stands in until then, and stays where it never comes.
  */
-const CodeEditor = lazy(() => import("../components/CodeEditor.tsx").then((m) => ({ default: m.CodeEditor })));
+const PlainEditor = (props: ComponentProps<typeof TheEditor>) => <PlainCode {...props} className="lw-plain" />;
+const CodeEditor = lazy<ComponentType<ComponentProps<typeof TheEditor>>>(() => import("../components/CodeEditor.tsx").then((m) => ({ default: m.CodeEditor })), PlainEditor);
 /** SQL's tables and results (K2-7), a chunk of its own: loaded when an SQL problem opens. */
 const sqlChunk = () => import("./LearnSql.tsx");
 const SqlSchema = lazy(() => sqlChunk().then((m) => ({ default: m.SqlSchema })));
@@ -1166,9 +1171,7 @@ function CodePane({
     if (window.confirm(t(LW.resetConfirm))) write({ language, source: starterIn(question, language) });
   };
 
-  const plain = (
-    <textarea className="lw-plain" aria-label={t(sql ? LW.queryEditor : LW.editor)} spellCheck={false} value={source} onChange={(event) => write({ language, source: event.target.value })} />
-  );
+  const plain = <PlainCode className="lw-plain" label={t(sql ? LW.queryEditor : LW.editor)} value={source} disabled={false} onChange={(next) => write({ language, source: next })} />;
   const consoleTabs = [
     ["testcase", t(LW.testcase)],
     ["result", t(LW.result)],
@@ -1629,9 +1632,11 @@ function SahayakPane({
       </div>
       {/* Read only while the pane is open: a closed pane asks the API for nothing. */}
       {open ? (
-        <Suspense fallback={<Loading />}>
-          <SahayakPanel about={about} code={code} />
-        </Suspense>
+        <Broken>
+          <Suspense fallback={<Loading />}>
+            <SahayakPanel about={about} code={code} />
+          </Suspense>
+        </Broken>
       ) : null}
     </>
   );

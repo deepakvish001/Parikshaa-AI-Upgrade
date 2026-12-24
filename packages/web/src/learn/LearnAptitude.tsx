@@ -182,10 +182,12 @@ const slugify = (text: string) =>
     .slice(0, 120)
     .replace(/-+$/, "");
 
+/** Names said by their letters. */
+const SHORT = new Set(["dsa", "sql", "dbms", "os", "cn", "oop", "oops", "hr", "bfs", "dfs", "dp", "bst", "stl", "gcd", "lcm", "lru", "io", "ai", "cs"]);
 /** A tag as words: `time-and-work` → "Time and work"; a name already in words stays as it is. */
 export function tagWords(tag: string): string {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(tag)) return tag;
-  const words = tag.replace(/-/g, " ");
+  const words = tag.split("-").map((w) => (SHORT.has(w) ? w.toUpperCase() : w)).join(" ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 

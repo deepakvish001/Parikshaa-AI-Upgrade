@@ -343,11 +343,11 @@ describe("deploy-api.yml: the machine is told its commit", () => {
     expect(told({})).toEqual([0, "sudo GIT_SHA='abc123' ./scripts/setup-server.sh </dev/null"]);
   });
 
-  /** The step run with an ssh that only prints the last line it was given. */
+  /** The step run with an ssh that reads what it is sent, as the real one does (else the sender may be cut off: 141), and prints the last line it was given. */
   const told = (env: Record<string, string>): readonly [number | null, string] => {
     const home = mkdtempSync(join(tmpdir(), "deploy-api-"));
     try {
-      writeFileSync(join(home, "ssh"), `#!/bin/sh\nfor last; do :; done\nprintf '%s' "$last" | tail -n 1\n`, { mode: 0o755 });
+      writeFileSync(join(home, "ssh"), `#!/bin/sh\ncat >/dev/null\nfor last; do :; done\nprintf '%s' "$last" | tail -n 1\n`, { mode: 0o755 });
       const ran = spawnSync("bash", ["-c", update!.run!], { encoding: "utf8", env: { PATH: `${home}:${process.env["PATH"]}`, HOME: home, VM_SSH_KEY: "k", VM_KNOWN_HOSTS: "h", FETCH_TOKEN: "t", VM_USER: "ubuntu", VM_HOST: "vm.test", SHA: "abc123", ROOT_SITE: "", ROBOTS: "", ...env } });
       return [ran.status, ran.stdout.trim()];
     } finally {

@@ -294,6 +294,8 @@ describe("a proctored contest, from its draft to its published results", () => {
     await refused("POST", `${SITE}/proctored-contests/december-cup/registration`, learnerC, { displayName: "Chitra", adult: false, rulesVersion: brief.rulesVersion }, 422, "birth_year_required");
     const mine = await ok<{ guardian: { required: boolean; state: string } | null }>("POST", `${SITE}/proctored-contests/december-cup/registration`, learnerC, { displayName: "Chitra", adult: false, birthYear: 2011, rulesVersion: brief.rulesVersion }, 201);
     expect(mine.guardian).toMatchObject({ required: true, state: "none" });
+    // By email alone: a phone would wait for a message nobody sends.
+    await refused("POST", `${SITE}/proctored-contests/december-cup/guardian`, learnerC, { channel: "phone", contact: "+919999999999", guardianName: "Meena" }, 400, "invalid_request");
     // The learner's own address, or another learner's, is not a guardian's.
     await refused("POST", `${SITE}/proctored-contests/december-cup/guardian`, learnerC, { channel: "email", contact: "chitra@example.com", guardianName: "Me" }, 422, "guardian_contact_is_learner");
     await refused("POST", `${SITE}/proctored-contests/december-cup/guardian`, learnerC, { channel: "email", contact: "asha@example.com", guardianName: "Asha" }, 422, "guardian_contact_is_learner");

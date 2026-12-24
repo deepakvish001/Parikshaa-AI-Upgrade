@@ -94865,10 +94865,11 @@
     },
     "/practice-admin/discussion/summary": {
       "get": {
-        "summary": "How many reported posts wait, and since when",
+        "summary": "What waits for a moderator, and since when",
         "tags": [
           "Practice (staff)"
         ],
+        "description": "Reported posts (`open`, `oldestAt`; `held` of them all), reported interview write-ups, and success stories nobody has read.",
         "security": [
           {
             "staffAuth": []
@@ -94897,13 +94898,53 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "writeUps": {
+                      "type": "object",
+                      "properties": {
+                        "open": {
+                          "type": "number"
+                        },
+                        "oldestAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "open",
+                        "oldestAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "stories": {
+                      "type": "object",
+                      "properties": {
+                        "open": {
+                          "type": "number"
+                        },
+                        "oldestAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "open",
+                        "oldestAt"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
                     "on",
                     "open",
                     "held",
-                    "oldestAt"
+                    "oldestAt",
+                    "writeUps",
+                    "stories"
                   ],
                   "additionalProperties": false
                 }
@@ -288936,7 +288977,7 @@
         "tags": [
           "Practice"
         ],
-        "description": "A one-time link goes to the guardian's email or phone; they read their notice and agree or refuse on its page. A request still pending is replaced. 409 not_needed for an adult's registration; 422 guardian_contact_is_learner when the contact is the learner's own email or phone, or another learner's on the site.",
+        "description": "A one-time link goes to the guardian's email; they read their notice and agree or refuse on its page. A request still pending is replaced. 409 not_needed for an adult's registration; 422 guardian_contact_is_learner when the contact is the learner's own email, or another learner's on the site.",
         "requestBody": {
           "required": true,
           "content": {
@@ -288946,16 +288987,16 @@
                 "properties": {
                   "channel": {
                     "type": "string",
+                    "description": "Email alone: no text message is sent.",
                     "enum": [
-                      "email",
-                      "phone"
+                      "email"
                     ]
                   },
                   "contact": {
                     "type": "string",
                     "minLength": 3,
                     "maxLength": 254,
-                    "description": "The guardian's email address or phone number, where the one-time link goes: never the learner's own, nor another learner's on the site (422 guardian_contact_is_learner)."
+                    "description": "The guardian's email address, where the one-time link goes: never the learner's own, nor another learner's on the site (422 guardian_contact_is_learner)."
                   },
                   "guardianName": {
                     "type": "string",

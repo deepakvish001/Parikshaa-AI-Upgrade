@@ -13,10 +13,21 @@ import type {
   SearchType,
   SheetView,
 } from "@parikshaa/core/browser";
-import { ApiError, type RunOutcome, type SubmitOutcome } from "../api.ts";
+import { ApiError, stoppedByHost, type RunOutcome, type SubmitOutcome } from "../api.ts";
 import type { ContestCard } from "../contest/client.ts";
 import { dropEarly, takeEarly } from "../learn/early.ts";
 import { keepQueued, ownerOf, queuedAnswers, queuedOffline } from "./offline-queue.ts";
+
+/**
+ * The error of a refused call. One the host stopped to check the browser first has a code and words of its own: asked
+ * again, it is refused again.
+ */
+function refused(response: Response, body: Readonly<Record<string, unknown>> = {}): ApiError {
+  if (stoppedByHost(response)) {
+    return new ApiError(403, "security_check", { message: "A quick security check is needed. Reload the page to go on." });
+  }
+  return new ApiError(response.status, typeof body["error"] === "string" ? body["error"] : "request_failed", body);
+}
 
 /**
  * A practice site's API (ROADMAP §15), as a learner uses it: `/practice/<site>`
@@ -441,7 +452,7 @@ export class PracticeClient {
     };
     const response = await (early ?? fetch(url, { ...init, headers }));
     const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-    if (!response.ok) throw new ApiError(response.status, typeof body["error"] === "string" ? body["error"] : "request_failed", body);
+    if (!response.ok) throw refused(response, body);
     return body as T;
   }
 
@@ -915,7 +926,7 @@ export class PracticeClient {
     const response = await fetch(`${this.#base}/classes/${encodeURIComponent(classId)}/lab.pdf`, {
       headers: this.#token === null ? {} : { authorization: `Bearer ${this.#token}` },
     });
-    if (!response.ok) throw new ApiError(response.status, "request_failed", {});
+    if (!response.ok) throw refused(response);
     return response.blob();
   }
 
@@ -1069,7 +1080,7 @@ export class PracticeClient {
     const response = await fetch(`${this.#base}/achievements/${encodeURIComponent(achievement)}/card?format=${format}&lang=${lang}`, {
       headers: this.#token === null ? {} : { authorization: `Bearer ${this.#token}` },
     });
-    if (!response.ok) throw new ApiError(response.status, "request_failed", {});
+    if (!response.ok) throw refused(response);
     return response.blob();
   }
 }

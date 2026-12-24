@@ -1,4 +1,7 @@
-import { lazy, Suspense, useLayoutEffect, type ReactNode } from "react";
+import { Suspense, useLayoutEffect, type ReactNode } from "react";
+import { Broken } from "../Broken.tsx";
+import { lazy } from "../lazy-chunk.ts";
+import { optional } from "./optional.ts";
 import { useLearnData, useSettings } from "./data.tsx";
 import { hideKeptTags } from "./hidden-tags.ts";
 import { screenOn } from "./screen-on.ts";
@@ -10,21 +13,24 @@ import { screenOn } from "./screen-on.ts";
  */
 
 // ---- Lane A ----
-const MilestoneCard = lazy(() => import("./milestone-card.tsx").then((m) => ({ default: m.MilestoneCard })));
-const WhatsNew = lazy(() => import("./whats-new.tsx").then((m) => ({ default: m.WhatsNew })));
+const MilestoneCard = optional(() => import("./milestone-card.tsx").then((m) => ({ default: m.MilestoneCard })));
+const WhatsNew = optional(() => import("./whats-new.tsx").then((m) => ({ default: m.WhatsNew })));
 // ---- Lane B ----
-const Discussion = lazy(() => import("./discussion.tsx").then((m) => ({ default: m.Discussion })));
+const discussion = () => import("./discussion.tsx").then((m) => ({ default: m.Discussion }));
+/** At a lesson's foot the lesson is whole without it; in a problem's tab it is all there is, so its loss is said there. */
+const LessonDiscussion = optional(discussion);
+const Discussion = lazy(discussion);
 // ---- Lane C ----
-const PlannerCard = lazy(() => import("./planner-card.tsx").then((m) => ({ default: m.PlannerCard })));
-const TaskBar = lazy(() => import("./task-bar.tsx").then((m) => ({ default: m.TaskBar })));
+const PlannerCard = optional(() => import("./planner-card.tsx").then((m) => ({ default: m.PlannerCard })));
+const TaskBar = optional(() => import("./task-bar.tsx").then((m) => ({ default: m.TaskBar })));
 // ---- Lane D ----
-const ExperiencesCard = lazy(() => import("./experiences-card.tsx").then((m) => ({ default: m.ExperiencesCard })));
+const ExperiencesCard = optional(() => import("./experiences-card.tsx").then((m) => ({ default: m.ExperiencesCard })));
 // ---- Lane E ----
-const OutageCard = lazy(() => import("./outage-card.tsx").then((m) => ({ default: m.OutageCard })));
-const PrefsSync = lazy(() => import("./prefs-sync.tsx").then((m) => ({ default: m.PrefsSync })));
-const ReportProblem = lazy(() => import("./report-problem.tsx").then((m) => ({ default: m.ReportProblem })));
+const OutageCard = optional(() => import("./outage-card.tsx").then((m) => ({ default: m.OutageCard })));
+const PrefsSync = optional(() => import("./prefs-sync.tsx").then((m) => ({ default: m.PrefsSync })));
+const ReportProblem = optional(() => import("./report-problem.tsx").then((m) => ({ default: m.ReportProblem })));
 // ---- Lane G ----
-const ModuleQuiz = lazy(() => import("./module-quiz.tsx").then((m) => ({ default: m.ModuleQuiz })));
+const ModuleQuiz = optional(() => import("./module-quiz.tsx").then((m) => ({ default: m.ModuleQuiz })));
 // ---- end lanes ----
 
 export interface SlotAbout {
@@ -93,7 +99,7 @@ export function LessonEndSlot({ slug }: { readonly slug: string }): ReactNode {
   const c = useSettings();
   return slot(
     c.features.moduleQuizzes ? <ModuleQuiz key="g" slug={slug} /> : null, // Lane G
-    c.features.discussion ? <Discussion key="b" kind="lesson" slug={slug} /> : null, // Lane B
+    c.features.discussion ? <LessonDiscussion key="b" kind="lesson" slug={slug} /> : null, // Lane B
   );
 }
 
@@ -107,6 +113,6 @@ export interface ProblemTab {
 export function useProblemTabs(): readonly ProblemTab[] {
   const c = useSettings();
   return [
-    ...(c.features.discussion ? [{ id: "discussion", label: "Discussion", panel: (slug) => slot(<Discussion key="b" kind="problem" slug={slug} />) } satisfies ProblemTab] : []), // Lane B
+    ...(c.features.discussion ? [{ id: "discussion", label: "Discussion", panel: (slug) => <Broken at={slug}>{slot(<Discussion key="b" kind="problem" slug={slug} />)}</Broken> } satisfies ProblemTab] : []), // Lane B
   ];
 }

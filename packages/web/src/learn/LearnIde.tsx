@@ -349,8 +349,8 @@ function Bench({ offer, file, learner }: { readonly offer: IdeOffer; readonly fi
           </Suspense>
         </div>
         <div className="lg-status" role="group" aria-label={ID.status}>
-          <span>UTF-8</span>
-          <span>{fill(ID.spaces, { n: indent })}</span>
+          <span className="lg-status-fixed">UTF-8</span>
+          <span className="lg-status-fixed">{fill(ID.spaces, { n: indent })}</span>
           <span>{fill(ID.position, cursor)}</span>
           <span>{lines === 1 ? ID.line : fill(ID.lines, { n: lines })}</span>
           <span className="lg-status-acts">

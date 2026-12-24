@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { lazy } from "../lazy-chunk.ts";
 import { Empty, Meter, Seg } from "@parikshaa/brand/kit";
 import type { AptitudeHub, CheatSection, SetCard, TopicCard, TopicPage } from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";

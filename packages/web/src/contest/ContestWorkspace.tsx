@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Suspense, useEffect, useId, useMemo, useRef, useState, type ComponentProps, type ComponentType, type FormEvent, type ReactNode } from "react";
+import { lazy } from "../lazy-chunk.ts";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, Camera, CircleAlert, CircleCheck, CircleX, CodeXml, Copy, FileText, Lock, Monitor, Play, Send, Smartphone, Sparkles, Timer, Wifi } from "lucide-react";
 import { FirstTime, FocusBar, OfflineBanner, PaneHead, Panes, Seg, useMedia, usePanes } from "@parikshaa/brand/kit";
@@ -8,6 +9,7 @@ import { limitsFor, type CandidateCodeQuestion, type ProctoringPolicy } from "@p
 import { ApiError, type RunOutcome } from "../api.ts";
 import { diffOp, TimelineSender } from "../code-timeline.ts";
 import { LANGUAGE_NAMES, memory, readCodeAnswer, splitStem, starterIn } from "../components/code-meta.ts";
+import { PlainCode } from "../components/PlainCode.tsx";
 import type { AttemptProblem, CandidateWarning, Clarification, ContestAttempt, ContestClient, ContestVerdict, OwnSubmission, PublicBoard, Verdict } from "./client.ts";
 import { BoardView } from "./ContestBoard.tsx";
 import { contestKey, useContest } from "./context.tsx";
@@ -33,7 +35,10 @@ import "./contest-workspace.css";
  */
 
 const loadEditor = () => import("../components/CodeEditor.tsx");
-const CodeEditor = lazy(() => loadEditor().then((m) => ({ default: m.CodeEditor })));
+type EditorProps = ComponentProps<Awaited<ReturnType<typeof loadEditor>>["CodeEditor"]>;
+/** Where the editor never comes, a plain text box: a lost download must not end the contest's page, and the camera and the share with it. */
+const Plain = (props: EditorProps) => <PlainCode {...props} className="ct-plain" />;
+const CodeEditor = lazy<ComponentType<EditorProps>>(() => loadEditor().then((m) => ({ default: m.CodeEditor })), Plain);
 
 /**
  * Fetch the code editor ahead, from the lobby: at the start every learner opens the workspace at once, and nothing

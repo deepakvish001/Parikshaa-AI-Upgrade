@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useState } from "react";
+import { Suspense, useCallback, useState } from "react";
+import { lazy } from "../lazy-chunk.ts";
 import { Empty } from "@parikshaa/brand/kit";
 import { useSwitches } from "./after-api.ts";
 import { ContestBoardPage } from "./ContestBoard.tsx";

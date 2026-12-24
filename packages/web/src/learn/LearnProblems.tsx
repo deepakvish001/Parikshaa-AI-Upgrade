@@ -1,7 +1,7 @@
 import { memo, startTransition, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Donut, Empty, Meter, Seg, Skel, useMedia } from "@parikshaa/brand/kit";
-import { DEFAULT_PATTERNS, patternsOfTags, tagSlug, type LevelNames, type PatternSetting } from "@parikshaa/core/browser";
+import { DEFAULT_PATTERNS, patternsOfTags, readableTags, tagSlug, topicsToRead, type LevelNames, type PatternSetting } from "@parikshaa/core/browser";
 import { progressOf, type CompanyCard, type Difficulty, type ProblemList, type ProblemSummary, type Standing } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, useCompanies, useLearnData, useLists, useOnline, useProblems, useProgress, useTracks, waitingForNetwork } from "./data.tsx";
@@ -109,6 +109,8 @@ export const PV = {
   retry: "Try again",
   panel: "Top companies",
   panelSearch: "Search companies",
+  moreTopics: "More topics ({n})",
+  fewerTopics: "Fewer topics",
   region: "Region",
   global: "Global",
   india: "India",
@@ -268,8 +270,8 @@ export function Problems({ sql = false }: { readonly sql?: boolean }) {
   return sql ? <Bank all={problems.data.filter(isSqlProblem)} listIn={listIn} tracks={[]} sql /> : <Bank all={problems.data} listIn={listIn} tracks={tracks.data ?? []} />;
 }
 
-/** Whether a problem's tag is the `?topic=`: the tag itself, or its slug (the dashboard's popular topics link by slug). */
-export const sameTopic = (tag: string, topic: string): boolean => tag === topic || tagSlug(tag) === tagSlug(topic);
+/** Whether a problem's tag is the `?topic=`: the tag itself, or its slug (the dashboard's popular topics link by slug, and count the tag). A topic's name is another thing: `Math` has more problems than the tag `math`. */
+export const sameTopic = (tag: string, topic: string): boolean => tag === topic || tagSlug(tag) === topic;
 
 /** The problems a filter keeps, in the site's order. */
 export function filterProblems(
@@ -282,7 +284,7 @@ export function filterProblems(
       (words === "" || p.title.toLowerCase().includes(words)) &&
       (level === "all" || p.difficulty === level) &&
       (status === "all" || (status === "todo" ? p.status === null : p.status === status)) &&
-      (topic === null || p.tags.some((tag) => sameTopic(tag, topic))) &&
+      (topic === null || p.tags.some((tag) => sameTopic(tag, topic)) || topicNames(p).includes(topic)) &&
       (pattern === "" || p.patterns.includes(pattern)) &&
       (company === "" || p.companies.some((c) => c.slug === company)),
   );
@@ -322,28 +324,59 @@ export const mostAsked = (shown: readonly ProblemSummary[]): readonly ProblemSum
 /** Names in the reader's order, as `localeCompare` puts them (one collator: a bank has thousands of topics). */
 const byName = new Intl.Collator().compare;
 
-/** Every topic of the bank by name, with how many of its problems have it. */
+/** What a problem is about, as a learner reads it: its topics by name, else its tags without those that name none. */
+export const topicNames = (p: Pick<ProblemSummary, "patterns" | "tags" | "languages">): readonly string[] => {
+  const topics = topicsToRead(p, p.patterns);
+  return topics.length > 0 ? topics : readableTags(p.tags);
+};
+
+/**
+ * The chips: the topics by name (of a bank without any, its tags), each with how many problems its filter keeps. The ones
+ * most problems are about come first; a problem that only carries a chip's name as a tag is counted, as the filter keeps
+ * it, and moves no chip up.
+ */
 export function topicsOf(all: readonly ProblemSummary[]): readonly (readonly [name: string, problems: number])[] {
-  const count = new Map<string, number>();
-  for (const p of all) for (const tag of new Set(p.tags)) count.set(tag, (count.get(tag) ?? 0) + 1);
-  return [...count].sort((a, b) => byName(a[0], b[0]));
+  const tally = (names: (p: ProblemSummary) => readonly string[]) => {
+    const count = new Map<string, number>();
+    for (const p of all) for (const name of new Set(names(p))) count.set(name, (count.get(name) ?? 0) + 1);
+    return count;
+  };
+  let about = tally((p) => topicsToRead(p, p.patterns));
+  if (about.size === 0) about = tally((p) => readableTags(p.tags));
+  // As filterProblems: a tag, its slug, or the topics the row names.
+  const kept = tally((p) => [...topicNames(p), ...p.tags.flatMap((tag) => [tag, tagSlug(tag)])]);
+  return [...about].sort((a, b) => b[1] - a[1] || byName(a[0], b[0])).map(([name]) => [name, kept.get(name)!] as const);
 }
 
-/** The topics, each a filter that is on or off. */
-const TopicChips = memo(function TopicChips({ topics, topic, choose }: { readonly topics: ReturnType<typeof topicsOf>; readonly topic: string | null; readonly choose: (topic: string | null) => void }) {
+const CHIPS = 12;
+
+/**
+ * The topics, each a filter that is on or off; the one an address asked for is there whatever its place. One that was on
+ * stays while the page is open: switched off, it is still there for the keyboard's focus, and to switch on again.
+ */
+const TopicChips = memo(function TopicChips({ topics, on, choose }: { readonly topics: ReturnType<typeof topicsOf>; readonly on: string | null; readonly choose: (topic: string | null) => void }) {
   const { t } = useLearn();
+  const [whole, setWhole] = useState(false);
+  const [been, setBeen] = useState<readonly string[]>([]);
+  if (on !== null && !been.includes(on)) setBeen([...been, on]);
   if (topics.length === 0) return null;
+  const first = topics.filter(([name], i) => i < CHIPS || been.includes(name));
+  const hidden = topics.length - first.length;
+  const chip = (name: string, n?: number) => (
+    <button key={name} type="button" className="lp-chip" aria-pressed={name === on} onClick={() => choose(name === on ? null : name)}>
+      {name}
+      {n === undefined ? null : <span className="lp-chip-n">{n}</span>}
+    </button>
+  );
   return (
     <div className="lp-topics" role="group" aria-label={t(PB.topics)}>
-      {topics.map(([name, n]) => {
-        const on = topic !== null && sameTopic(name, topic);
-        return (
-          <button key={name} type="button" className="lp-chip" aria-pressed={on} onClick={() => choose(on ? null : name)}>
-            {name}
-            <span className="lp-chip-n">{n}</span>
-          </button>
-        );
-      })}
+      {been.filter((name) => !topics.some(([topic]) => topic === name)).map((name) => chip(name))}
+      {(whole ? topics : first).map(([name, n]) => chip(name, n))}
+      {hidden > 0 ? (
+        <button type="button" className="lp-chip" aria-expanded={whole} onClick={() => setWhole((w) => !w)}>
+          {whole ? PV.fewerTopics : fill(PV.moreTopics, { n: hidden })}
+        </button>
+      ) : null}
     </div>
   );
 });
@@ -436,7 +469,7 @@ function Bank({
   const listed = useMemo(() => rows.slice(at * size, at * size + size), [rows, at, size]);
   const groups = useMemo(() => grouped?.groups.slice(at * size, at * size + size) ?? [], [grouped, at, size]);
 
-  const panelOn = !sql && screenOn(config, "companies");
+  const panelOn = useCompanyPanel(!sql && screenOn(config, "companies"));
   return (
     <div className="ln-stack lp-page">
       {online ? null : <Offline />}
@@ -607,7 +640,7 @@ function Bank({
                   </label>
                 )}
               </div>
-              <TopicChips topics={topics} topic={topic} choose={chooseTopic} />
+              <TopicChips topics={topics} on={topic} choose={chooseTopic} />
               <div className="lp-count">
                 <p className="ln-faint" role="status">
                   {fill(t(PB.count), { shown: shown.length, n: all.length })}
@@ -746,9 +779,9 @@ const ProblemTable = memo(function ProblemTable({
                 <ScreenLink to={problemPath(p.slug)} className="lp-link">
                   <span lang={langOf(servedIn(listIn, p.textLanguages))}>{p.title}</span>
                 </ScreenLink>
-                {p.tags.length === 0 && p.companies.length === 0 ? null : (
+                {topicNames(p).length === 0 && p.companies.length === 0 ? null : (
                   <span className="lp-meta ln-faint">
-                    <Names names={p.tags} />
+                    <Names names={topicNames(p)} />
                     {p.companies.length === 0 ? null : (
                       <span className="lp-co">
                         <Names names={p.companies.map((c) => c.name)} lead={fill(t(PB.companiesAsked), { names: "" })} />
@@ -912,6 +945,12 @@ function Pager({ at, pages, size, setAt, setSize }: { readonly at: number; reado
   );
 }
 
+/** Whether the company panel has its place: not once the site is known to have no company with a problem. */
+function useCompanyPanel(on: boolean): boolean {
+  const companies = useCompanies(on);
+  return on && !(companies.isSuccess && !companies.data.some((c) => c.problems > 0));
+}
+
 /** The companies most asked lately, Global or India, each a filter (a rail on a wide screen, a section that opens on a narrow one). */
 function CompanyPanel({ chosen, choose }: { readonly chosen: string; readonly choose: (slug: string) => void }) {
   const companies = useCompanies();
@@ -921,13 +960,12 @@ function CompanyPanel({ chosen, choose }: { readonly chosen: string; readonly ch
   const [region, setRegion] = useState<"global" | "india">("global");
   const [whole, setWhole] = useState(false);
   const listed = (companies.data ?? ([] as readonly CompanyCard[])).filter((c) => c.problems > 0);
-  if (companies.isSuccess && listed.length === 0) return null;
   const india = listed.some((c) => c.region === "india");
   const inRegion = listed.filter((c) => !india || (c.region ?? "global") === region);
   const words = find.trim().toLowerCase();
   const found = inRegion.filter((c) => words === "" || c.name.toLowerCase().includes(words)).sort((a, b) => b.problems - a.problems || a.name.localeCompare(b.name));
   const visible = whole || words !== "" ? found : found.slice(0, PANEL_FIRST);
-  const heading = `${PV.panel} (${listed.length})`;
+  const heading = companies.isSuccess ? `${PV.panel} (${listed.length})` : PV.panel;
 
   const body = companies.isPending ? (
     <div className="lp-panel-skel" aria-busy="true">

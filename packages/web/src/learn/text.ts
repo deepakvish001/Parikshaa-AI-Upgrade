@@ -96,6 +96,12 @@ export const D = {
   failedTitle: ["This did not load"],
   failedBody: ["Nothing of yours is lost. Try again in a moment."],
   retry: ["Try again"],
+  // The host checks the browser before it lets calls through: only loading the page passes that, never asking again.
+  checkTitle: ["A quick security check is needed"],
+  checkBody: ["Reload the page to go on. What you saved is safe."],
+  reload: ["Reload"],
+  // A dialog or a panel whose own file did not come.
+  lostPart: ["That did not open. Check your connection and try again."],
   // A site that is closed or was never there: the API answers `not_found` for the site itself (owner, staging, 10 Nov 2026).
   siteMissingTitle: ["This practice site is closed or does not exist"],
   siteMissingBody: ["Check the address with your college or company. Trying again will not help until they open the site."],

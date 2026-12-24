@@ -39,7 +39,8 @@ describe("the outside pages' rules (core learn-public.ts)", () => {
     // No guardian's link goes to a phone (contest.ts #sendGuardianLink).
     expect(words("terms")).toContain("a link sent to their email.");
     expect(words("terms")).not.toContain("email or phone");
-    for (const told of ["year of birth", "guardian's name and their email address or phone number", "postal address", "a username, a short text", "A comment you write", "like or dislike", "Sahayak", "microphone", "No sound is recorded or sent", "leaderboard", "push service", "[to fill: the company that sends text or WhatsApp messages", "The text of the comments you wrote is deleted", "cohort, attendance or lab list", "sign-in history", "code editor and save", "badges and rewards", "claim a reward", "report a problem", "only if you join it", "stays closed", "download a copy"]) {
+    expect(words("privacy")).not.toContain("address or phone number");
+    for (const told of ["year of birth", "guardian's name and their email address. We use", "postal address", "a username, a short text", "A comment you write", "like or dislike", "Sahayak", "microphone", "No sound is recorded or sent", "leaderboard", "push service", "[to fill: the company that sends text or WhatsApp messages", "The text of the comments you wrote is deleted", "cohort, attendance or lab list", "sign-in history", "code editor and save", "badges and rewards", "claim a reward", "report a problem", "only if you join it", "stays closed", "download a copy"]) {
       expect(words("privacy"), told).toContain(told);
     }
   });
@@ -115,5 +116,13 @@ describe("Markdown as HTML", () => {
 
   it("gives a plain start for a search result", () => {
     expect(plainText("## Two & more\n\n```\ncode\n```\n\nSome **words** here to cut", 30)).toBe("Two & more Some words here…");
+  });
+});
+
+describe("the default pages' buttons", () => {
+  it("say what they open", () => {
+    const opens: Readonly<Record<string, RegExp>> = { courses: /course|^Start learning$/, sheet: /sheet/ };
+    for (const [id, page] of Object.entries(DEFAULT_PAGES))
+      for (const b of page.sections.flatMap((s) => s.buttons)) expect(b.label.en, `${id}: ${b.to}`).toMatch(opens[b.to] ?? /^$/);
   });
 });

@@ -142,6 +142,44 @@ test("the sheet and a lesson on a laptop: standing from the API, done, quiz and 
   await expect(page).toHaveURL(new RegExp(`/practice/${site}/problems/${day.now.slug}`));
 });
 
+test("on a phone, a button in a lesson that takes the keyboard stands clear of the bars over the text", async ({ page, request }) => {
+  const { site, day } = await seeded(page, request, "dark");
+  const part = (n: number) => `## Part ${n}\n\nRead this line first.\n\n\`\`\`cpp\nint a = ${n};\n\`\`\`\n`;
+  const made = await request.post("/api/practice-admin/lessons", { headers: day.staff, data: { title: "Many short programs", body: Array.from({ length: 16 }, (_, n) => part(n + 1)).join("\n"), estMinutes: 5, published: true } });
+  expect(made.ok(), await made.text()).toBe(true);
+  const { slug } = (await made.json()) as { slug: string };
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/practice/${site}/lessons/${slug}?learn_v2=1&learn_full=1`);
+  const copy = page.getByRole("button", { name: "Copy code" });
+  await expect(copy).toHaveCount(16);
+  await expect(page.locator(".ll-toc-bar")).toBeVisible();
+  const clear = (n: number) =>
+    copy.nth(n).evaluate((el) => {
+      const { top, bottom } = el.getBoundingClientRect();
+      return top >= document.querySelector(".ll-toc-bar")!.getBoundingClientRect().bottom && bottom <= document.querySelector(".ln-tabs")!.getBoundingClientRect().top;
+    });
+  // Half under "On this page", then half under the phone's bar: focused, each comes out whole.
+  for (const [n, bar, edge] of [[8, ".ll-toc-bar", "bottom"], [5, ".ln-tabs", "top"]] as const) {
+    // Until it is really so: the code's buttons are drawn anew while the page settles, and the first bar sticks to the
+    // top only once the page has scrolled, so its edge is known only then.
+    await expect(async () => {
+      const covered = await copy.nth(n).evaluate((el, [selector, side]) => {
+        const past = () => {
+          const box = el.getBoundingClientRect();
+          return box.top + box.height / 2 - document.querySelector(selector)!.getBoundingClientRect()[side];
+        };
+        window.scrollBy(0, past());
+        window.scrollBy(0, past());
+        return el.getBoundingClientRect().height > 0 && Math.abs(past()) < 2;
+      }, [bar, edge] as const);
+      expect(covered, `half under ${bar}`).toBe(true);
+    }).toPass({ timeout: 10_000 });
+    expect(await clear(n), bar).toBe(false);
+    await copy.nth(n).focus();
+    await expect.poll(() => clear(n), bar).toBe(true);
+  }
+});
+
 test("on a phone, on paper: the sheet and a lesson fit and pass axe; signed out the lesson still reads", async ({ page, request }) => {
   const { site, day } = await seeded(page, request, "light");
   await page.setViewportSize({ width: 390, height: 844 });

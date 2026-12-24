@@ -1,4 +1,5 @@
-import { lazy, useState, type ComponentType } from "react";
+import { useState, type ComponentType } from "react";
+import { LOST_MS, renewed, tried } from "../lazy-chunk.ts";
 import { keptFull, keptOn, screenPath, startEarly } from "./early.ts";
 
 /**
@@ -9,7 +10,7 @@ import { keptFull, keptOn, screenPath, startEarly } from "./early.ts";
  * In the site's first download, which is why it only names the chunks: nothing of Learn comes in it.
  */
 
-/** A chunk fetched once: `now` is its module when it is here already. A fetch that failed may be tried again. */
+/** A chunk fetched once: `now` is its module when it is here already. One that never came (lazy-chunk.ts tries it three times) fails at once for whoever asks right after, so that a page is not blank for as long again; then it may be asked for anew. */
 export interface Chunk<M> {
   readonly load: () => Promise<M>;
   readonly now: () => M | undefined;
@@ -18,16 +19,20 @@ export interface Chunk<M> {
 export function chunk<M>(get: () => Promise<M>): Chunk<M> {
   let here: M | undefined;
   let coming: Promise<M> | undefined;
+  let lost: { readonly error: unknown; readonly at: number } | undefined;
   return {
     now: () => here,
-    load: () =>
-      (coming ??= get().then(
+    load: () => {
+      if (lost !== undefined && Date.now() - lost.at < LOST_MS) return Promise.reject(lost.error);
+      return (coming ??= tried(get).then(
         (m) => (here = m),
         (error: unknown) => {
           coming = undefined;
+          lost = { error, at: Date.now() };
           throw error;
         },
-      )),
+      ));
+    },
   };
 }
 
@@ -37,12 +42,12 @@ export function chunk<M>(get: () => Promise<M>): Chunk<M> {
  * for 300 ms after a fallback, so a page that was ready waited behind an empty one.
  */
 export function fromChunk<M, P extends object = object>(from: Chunk<M>, pick: (m: M) => ComponentType<P>): ComponentType<P> {
-  const Later = lazy(() => from.load().then((m) => ({ default: pick(m) })));
+  const Later = renewed<ComponentType<P>>(() => from.load().then((m) => ({ default: pick(m) })));
   return function FromChunk(props: P) {
     // Settled for as long as it is drawn, so its state is never lost to a change of component.
     const [Here] = useState<ComponentType<P>>(() => {
       const m = from.now();
-      return m === undefined ? (Later as unknown as ComponentType<P>) : pick(m);
+      return m === undefined ? (Later as ComponentType<P>) : pick(m);
     });
     return <Here {...props} />;
   };

@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../api.ts";
 import { LearnProvider, type LearnState } from "./context.tsx";
 import { arrival, Failed, keepNext, safeNext, LearnDataProvider, learnKey, Loading, Offline, SignedOut, useContests, useHome, useLearnData, useLesson, useMe, useOnline, useProblem, useProblems, useSubmissions, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
-import { inTextLang } from "./fake-api.tsx";
+import { fakeApi, inTextLang, renderLearn } from "./fake-api.tsx";
 import { chooseTextLang, TEXT_KEY, TEXT_MISSED } from "./text-lang.ts";
 import { D, fill } from "./text.ts";
 
@@ -399,5 +399,28 @@ describe("content in the reading language (tracker row 142q, H5)", () => {
     rerender({ slug: "two-pointers" });
     await waitFor(() => expect(result.current.isPending).toBe(true));
     expect(result.current.data).toBeUndefined();
+  });
+});
+
+describe("a server that answers 403 in a page of its own (an edge that is asked too much)", () => {
+  it.each(["/sheet", "/sheet/dsa", "/aptitude", "/aptitude/percentages", "/roadmap", "/practice", "/plan"])("%s ends in words and Try again, never in a wait without end", async (path) => {
+    fakeApi();
+    localStorage.setItem(SESSION, "pl_good");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("<!doctype html><title>403: Forbidden</title>", { status: 403, headers: { "content-type": "text/html" } })));
+    window.history.replaceState(null, "", `/practice/${SITE}${path}`);
+    renderLearn();
+    expect(await screen.findByRole("button", { name: "Try again" }, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.queryByText(/a slow connection takes a few seconds/)).toBeNull();
+  });
+
+  it("offers Reload, not Try again, when the host wants to check the browser first: only a page load passes that", async () => {
+    fakeApi();
+    localStorage.setItem(SESSION, "pl_good");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("<!doctype html><title>Checking</title>", { status: 403, headers: { "content-type": "text/html", "x-vercel-mitigated": "challenge" } })));
+    window.history.replaceState(null, "", `/practice/${SITE}/sheet/dsa`);
+    renderLearn();
+    expect(await screen.findByRole("heading", { name: D.checkTitle[0] }, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reload" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 import type { CandidateQuestion, ProctoringPolicy, TimelineOp } from "@parikshaa/core/browser";
-import { ApiError, type Announcement, type RunOutcome } from "../api.ts";
+import { ApiError, stoppedByHost, type Announcement, type RunOutcome } from "../api.ts";
 import { fitsKeepalive, type PageEvent, type SnapshotTrigger } from "../proctor/transport.ts";
 import { syncClockFromHeader } from "./time.ts";
 
@@ -636,6 +636,7 @@ export class ContestClient {
     });
     syncClockFromHeader(response.headers?.get("date") ?? null);
     if (!response.ok) {
+      if (stoppedByHost(response)) throw new ApiError(403, "security_check");
       const body = (await response.json().catch(() => ({}))) as { error?: string } & Record<string, unknown>;
       const { error, ...detail } = body;
       throw new ApiError(response.status, error ?? "request_failed", detail);
@@ -707,7 +708,7 @@ export class ContestClient {
     return this.#json(this.#contest(slug, "/guardian"), { as: "learner" });
   }
 
-  askGuardian(slug: string, guardian: { readonly channel: "email" | "phone"; readonly contact: string; readonly guardianName: string }): Promise<GuardianConsent> {
+  askGuardian(slug: string, guardian: { readonly channel: "email"; readonly contact: string; readonly guardianName: string }): Promise<GuardianConsent> {
     return this.#json(this.#contest(slug, "/guardian"), { as: "learner", body: guardian });
   }
 

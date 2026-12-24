@@ -458,7 +458,7 @@ function Cases({
       </div>
       {minReviewers === 1 ? (
         <p className="notice small">
-          <span className="pill attention">Single review</span> This organisation decides each case with one person: every case says so, to staff, the learner and any public record.
+          <span className="pill attention">Single review</span> This organisation decides each case with one person: every case says so, to staff and to the learner.
         </p>
       ) : null}
       {cases.isPending ? (

@@ -106,7 +106,7 @@ function BriefBody({ brief }: { readonly brief: Brief }) {
           </p>
           <p className="ct-row-badges">
             <LevelBadge preset={brief.preset} />
-            {brief.rated ? null : <Badge>Unrated: not on anyone's public record</Badge>}
+            {brief.rated ? null : <Badge>Unrated</Badge>}
           </p>
           {brief.description.trim() === "" ? null : (
             <p className="ct-lede" data-content>
@@ -373,7 +373,7 @@ function RegisterForm({ brief, again }: { readonly brief: Brief; readonly again:
                 onChange={(e) => setBirthYear(e.target.value.replace(/\D/g, ""))}
               />
               <span className="ct-help" id={`${id}-year-help`}>
-                {touched && !yearOk ? "Write the year as four digits." : "In the lobby you give a parent's or guardian's email or phone; they agree on a page of their own."}
+                {touched && !yearOk ? "Write the year as four digits." : "In the lobby you give a parent's or guardian's email; they agree on a page of their own."}
               </span>
             </div>
           ) : null}
