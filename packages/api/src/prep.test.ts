@@ -475,6 +475,8 @@ describe("the end of a sprint, and a day off", () => {
       [3, true],
       [3, true],
     ]);
+    // It said which were wrong, and may be taken again: sent on its own page one is right, and pays no first try.
+    expect(await ok("POST", asha, `${S}/problems/${problems.graphs!.slug}/submit`, { answer: "1" }, 200)).toMatchObject({ status: "passed", firstSolve: true, reward: { coins: 0, reasons: [] } });
   });
 
   it("gathers a sprint's revision notes from the learner's own notes", async () => {
