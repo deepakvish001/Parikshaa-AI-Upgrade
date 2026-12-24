@@ -30,7 +30,7 @@ describe("times and words", () => {
     const sound =
       "Your microphone: how loud it is around you is measured on your own device. No sound is recorded or sent; only that speech or noise was heard, and when, is kept for a reviewer.";
     const record =
-      "If reviewers confirm that a rule was broken, you are told by email, and it stands after your appeal, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.";
+      "If reviewers confirm that a rule was broken, you are told by email and can appeal. The finding is kept with this contest's records, where you, the reviewers and the contest's organisers can read it. It is not published.";
     const kept = (n: number) =>
       `Photos and screen pictures are deleted ${n} days after the results are published. Those a reviewer is still looking at are kept until the review ends, and never more than 180 days after the contest. Your scores and confirmed findings stay.`;
     const erased =
@@ -63,10 +63,10 @@ describe("times and words", () => {
   });
 
   it("says who checks a finding as the organisation's number of reviewers makes it true (§12.1)", () => {
-    const recordOf = (minReviewers: number) => noticeLines(PROCTORING_PRESETS.standard, { rated: true, mediaKeepDays: 30, minReviewers }).lines.find((l) => l.includes("integrity record"));
+    const recordOf = (minReviewers: number) => noticeLines(PROCTORING_PRESETS.standard, { rated: true, mediaKeepDays: 30, minReviewers }).lines.find((l) => l.includes("The finding is kept"));
     expect(recordOf(1)).toMatch(/^If the organisation's reviewer confirms that a rule was broken \(it has one reviewer, who decides and checks a finding alone/);
     expect(recordOf(1)).toContain("heard no sooner than a day after you make it");
-    expect(recordOf(2)).toMatch(/^If a reviewer confirms that a rule was broken, a second reviewer agrees/);
+    expect(recordOf(2)).toMatch(/^If a reviewer confirms that a rule was broken and a second reviewer agrees/);
     expect(recordOf(3)).toBe(recordOf(2));
   });
 
@@ -156,7 +156,7 @@ describe("a draft", () => {
 
     expect(within(told).queryByText(AUTOMATIC_HEADING)).toBeNull();
     // The saved draft knows the organisation's reviewers (three): a second one agrees before anything is published.
-    expect(within(told).getByText(/^If a reviewer confirms that a rule was broken, a second reviewer agrees/)).toBeInTheDocument();
+    expect(within(told).getByText(/^If a reviewer confirms that a rule was broken and a second reviewer agrees/)).toBeInTheDocument();
     expect(within(told).getByText(/^If you delete your account, your name goes at once/)).toBeInTheDocument();
 
     await userEvent.click(within(levels).getByRole("radio", { name: /Standard/ }));

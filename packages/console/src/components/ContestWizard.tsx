@@ -336,15 +336,15 @@ const AUDIO =
 const ERASURE =
   "If you delete your account, your name goes at once. What this contest recorded of you is kept until its review ends (its results published and every finding about you decided), and never more than 180 days after the contest; then it is deleted.";
 
-/** The rated contest's line on the public record, as the organisation's number of reviewers makes it true. */
+/** What becomes of a confirmed finding in a rated contest, as the organisation's number of reviewers makes it true. */
 function recordLine(minReviewers: number | undefined): string {
   if (minReviewers === 1) {
-    return "If the organisation's reviewer confirms that a rule was broken (it has one reviewer, who decides and checks a finding alone, and the record says it was a single review), you are told by email, and it stands after your appeal, heard no sooner than a day after you make it, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.";
+    return "If the organisation's reviewer confirms that a rule was broken (it has one reviewer, who decides and checks a finding alone, and the record says it was a single review), you are told by email and can appeal. The finding is kept with this contest's records, where you, the reviewers and the contest's organisers can read it. It is not published. An appeal is heard no sooner than a day after you make it.";
   }
   if (minReviewers !== undefined && minReviewers >= 2) {
-    return "If a reviewer confirms that a rule was broken, a second reviewer agrees, you are told by email, and it stands after your appeal, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.";
+    return "If a reviewer confirms that a rule was broken and a second reviewer agrees, you are told by email and can appeal. The finding is kept with this contest's records, where you, the reviewers and the contest's organisers can read it. It is not published.";
   }
-  return "If reviewers confirm that a rule was broken, you are told by email, and it stands after your appeal, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.";
+  return "If reviewers confirm that a rule was broken, you are told by email and can appeal. The finding is kept with this contest's records, where you, the reviewers and the contest's organisers can read it. It is not published.";
 }
 
 /**

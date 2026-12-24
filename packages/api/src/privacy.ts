@@ -145,23 +145,20 @@ const ERASURE: Lines = {
 
 /** What becomes of a confirmed finding, as the organisation's number of reviewers makes it true. There is no public record: a page for one needs a new notice. */
 function recordLine(minReviewers: number | undefined): Lines {
-  const kept = {
-    en: "you are told by email and can appeal. The finding is kept with this contest's records, where you, the reviewers and the contest's organisers can read it. It is not published.",
-    hi: "तो आपको ईमेल से बताया जाता है और आप अपील कर सकते हैं। यह फ़ैसला इस प्रतियोगिता के रिकॉर्ड के साथ रखा जाता है, जहाँ आप, समीक्षक और प्रतियोगिता के आयोजक इसे पढ़ सकते हैं। इसे प्रकाशित नहीं किया जाता।",
-  };
+  const kept = "तो आपको ईमेल से बताया जाता है और आप अपील कर सकते हैं। यह फ़ैसला इस प्रतियोगिता के रिकॉर्ड के साथ रखा जाता है, जहाँ आप, समीक्षक और प्रतियोगिता के आयोजक इसे पढ़ सकते हैं। इसे प्रकाशित नहीं किया जाता।";
   if (minReviewers === 1) {
     return {
-      en: `If the organisation's reviewer confirms that a rule was broken (it has one reviewer, who decides and checks a finding alone, and the record says it was a single review), ${kept.en} An appeal is heard no sooner than a day after you make it.`,
-      hi: `अगर संस्था का समीक्षक पुष्टि करे कि नियम टूटा (उसके पास एक ही समीक्षक है, जो अकेले फ़ैसला करता और जाँचता है, और रिकॉर्ड पर लिखा होता है कि यह एक ही समीक्षक का फ़ैसला था), ${kept.hi} अपील आपके करने के कम से कम एक दिन बाद सुनी जाती है।`,
+      en: "If the organisation's reviewer confirms that a rule was broken (it has one reviewer, who decides and checks a finding alone, and the record says it was a single review), you are told by email and can appeal. The finding is kept with this contest's records, where you, the reviewers and the contest's organisers can read it. It is not published. An appeal is heard no sooner than a day after you make it.",
+      hi: `अगर संस्था का समीक्षक पुष्टि करे कि नियम टूटा (उसके पास एक ही समीक्षक है, जो अकेले फ़ैसला करता और जाँचता है, और रिकॉर्ड पर लिखा होता है कि यह एक ही समीक्षक का फ़ैसला था), ${kept} अपील आपके करने के कम से कम एक दिन बाद सुनी जाती है।`,
     };
   }
   if (minReviewers !== undefined && minReviewers >= 2) {
     return {
-      en: `If a reviewer confirms that a rule was broken and a second reviewer agrees, ${kept.en}`,
-      hi: `अगर कोई समीक्षक पुष्टि करे कि नियम टूटा और दूसरा समीक्षक सहमत हो, ${kept.hi}`,
+      en: "If a reviewer confirms that a rule was broken and a second reviewer agrees, you are told by email and can appeal. The finding is kept with this contest's records, where you, the reviewers and the contest's organisers can read it. It is not published.",
+      hi: `अगर कोई समीक्षक पुष्टि करे कि नियम टूटा और दूसरा समीक्षक सहमत हो, ${kept}`,
     };
   }
-  return { en: `If reviewers confirm that a rule was broken, ${kept.en}`, hi: `अगर समीक्षक पुष्टि करें कि नियम टूटा, ${kept.hi}` };
+  return { en: "If reviewers confirm that a rule was broken, you are told by email and can appeal. The finding is kept with this contest's records, where you, the reviewers and the contest's organisers can read it. It is not published.", hi: `अगर समीक्षक पुष्टि करें कि नियम टूटा, ${kept}` };
 }
 
 /** Whether a policy takes any photo or picture: of the candidate, the screen or the desk. */
