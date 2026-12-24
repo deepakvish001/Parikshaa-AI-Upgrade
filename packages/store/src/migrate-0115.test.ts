@@ -31,7 +31,7 @@ beforeAll(async () => {
     INSERT INTO learners (org_id, id, email, name, password_hash) VALUES ('org-a', 'l-1', 'one@example.com', 'One', 'x'), ('org-a', 'l-2', 'two@example.com', 'Two', 'x');
     INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty)
       SELECT 'org-a', 'p-' || n, 'p-' || n, 'P', '{"kind": "mcq"}', 'easy' FROM generate_series(1, 5) n;
-    INSERT INTO learn_sets (org_id, id, kind, after_lesson, title) VALUES ('org-a', 's-1', 'module_quiz', 'queues', 'Quiz');
+    INSERT INTO learn_sets (org_id, id, kind, after_lesson, title, updated_by) VALUES ('org-a', 's-1', 'module_quiz', 'queues', 'Quiz', 'Ravi');
     INSERT INTO learn_set_attempts (org_id, id, set_id, learner_id, paper, started_at, submitted_at, score, max_score, marked) VALUES
       ('org-a', 'a-1', 's-1', 'l-1', '[{"problemId": "p-1", "marks": 1, "negative": 0}, {"problemId": "p-2", "marks": 1, "negative": 0}]', '2026-12-01T10:00:00Z', '2026-12-01T10:10:00Z', 0, 2, '[]'),
       ('org-a', 'a-2', 's-1', 'l-1', '[{"problemId": "p-1", "marks": 1, "negative": 0}, {"problemId": "p-gone", "marks": 1, "negative": 0}]', '2026-12-02T10:00:00Z', '2026-12-02T10:10:00Z', 0, 2, '[]'),

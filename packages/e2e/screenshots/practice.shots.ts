@@ -208,10 +208,10 @@ test("a practice site: problems, the workspace, a contest, progress and the cons
   const learn = await (await request.get("/api/practice-admin/learn-config", { headers: staff })).json();
   const opened = await request.put("/api/practice-admin/learn-config", { headers: staff, data: { config: { ...learn.config, features: { ...learn.config.features, discussion: true } }, version: learn.version } });
   expect(opened.status(), await opened.text()).toBe(200);
-  await comment(asha, published["twoSum"]!.slug, "Is it fine to sort the array first? That changes the indices.");
-  await request.post("/api/practice-admin/comments", {
+  const asked = (await (await comment(asha, published["twoSum"]!.slug, "Is it fine to sort the array first? That changes the indices.")).json()) as { id: string };
+  await request.post(`/api/practice-admin/discussion/posts/${asked.id}/reply`, {
     headers: staff,
-    data: { problemSlug: published["twoSum"]!.slug, body: "Sorting loses the original indices — keep them alongside, or think about what a lookup table could do in one pass." },
+    data: { body: "Sorting loses the original indices — keep them alongside, or think about what a lookup table could do in one pass." },
   });
 
   await page.addInitScript(([key, token]) => localStorage.setItem(key!, token!), [`parikshaa.practice.${SITE}.session`, asha]);
@@ -329,8 +329,6 @@ test("a practice site: problems, the workspace, a contest, progress and the cons
   await ok(request.post(`/api/practice-admin/experiences/${story.id}/decision`, { headers: staff, data: { status: "published" } }));
   await ok(request.put("/api/practice-admin/plus", { headers: staff, data: { plusEnabled: true, tutorEnabled: true, freeModules: 1, monthlyCredits: 20 } }));
   await ok(request.post("/api/practice-admin/plus/products", { headers: staff, data: { title: "Plus · 3 months", kind: "plus", days: 90, pricePaise: 49_900 } }), 201);
-  await ok(request.post("/api/practice-admin/store/items", { headers: staff, data: { title: "Plus for a week", description: "Every track and the tutor, for seven days.", kind: "plus", plusDays: 7, priceCoins: 60 } }), 201);
-  await ok(request.post("/api/practice-admin/store/items", { headers: staff, data: { title: "Arena T-shirt", description: "Delivered on campus.", kind: "physical", priceCoins: 500, stock: 40 } }), 201);
   await ok(request.post(`/api/practice/${SITE}/lessons/${arrays.slug}/done`, { headers: learnerHeaders }));
   const me = (await ok(request.get(`/api/practice/${SITE}/me`, { headers: learnerHeaders }))) as { learner?: { id: string }; id?: string };
   await ok(request.post(`/api/practice-admin/learners/${me.learner?.id ?? me.id}/plus`, { headers: staff, data: { days: 30 } }));
@@ -361,8 +359,6 @@ test("a practice site: problems, the workspace, a contest, progress and the cons
   await prep("/companies", "prep-10-companies");
   await prep(`/companies/${infosys.slug}`, "prep-11-company", true);
   await prep("/experiences", "prep-12-experiences", true);
-  await prep("/store", "prep-13-store");
-  await prep("/coins", "prep-14-coins");
   await prep("/plus", "prep-15-plus");
   await prep("/rating", "prep-16-rating");
   await page.setViewportSize({ width: 390, height: 844 });

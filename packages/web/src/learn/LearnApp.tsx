@@ -170,6 +170,9 @@ const isBare = (route: string | null): route is BareRoute => BARE.some((id) => i
 /** A problem's workspace is a focus screen (DESIGN-SYSTEM §7): its own bar and panes, no side bar (K2-5). */
 const FOCUS = /^problems\/([a-z0-9][a-z0-9-]{0,120})$/;
 
+/** A page's box is new with its address, but not between Achievements' tabs: the arrow keys that move there keep their place. */
+const pageOf = (route: string | null): string => (route === null ? "none" : /^achievements(\/|$)/.test(route) ? "achievements" : route);
+
 /** What coins buy: also where the older site's coin store and coins pages were (`store`, `coins`). */
 const SPEND = "achievements/rewards/coins";
 /** The screen an address shows: "aaj" for the site's root, null for one Learn does not have. */
@@ -478,7 +481,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
         <div className="ln-col">
           <TopBar screen={screen} title={title} phone={phone} ai={ai} {...toggle} openMore={() => setMore(true)} openSearch={() => setSearch(true)} />
           <main id="ln-main" ref={main} tabIndex={-1} className={`ln-main${rail === null ? "" : " ln-has-rail"}`}>
-            <div className="ln-page" key={route ?? "none"}>
+            <div className="ln-page" key={pageOf(route)}>
               {noticeLine}
               <VerifyBanner />
               <ShellSlot />

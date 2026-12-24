@@ -68,7 +68,6 @@ test.beforeAll(async ({ request }, info) => {
     const company = await ok(request.post("/api/practice-admin/companies", { headers: staff, data: { name: "Infosys", about: "Online test, then two technical rounds and HR." } }), 201);
     const companySlug = company["slug"] as string;
     await ok(request.post(`/api/practice-admin/companies/${company["id"] as string}/reports`, { headers: staff, data: { problemIds: [stable.id, search.id], reportedOn: today } }), 201);
-    await ok(request.post("/api/practice-admin/store/items", { headers: staff, data: { title: "Arena T-shirt", description: "Delivered on campus.", kind: "physical", priceCoins: 500, stock: 40 } }), 201);
 
     const signedUp = await ok(request.post(`/api/practice/${SITE}/signup`, { data: { name: "Asha Verma", email: "asha@students.prep-visual.test", password: "practice every single day" } }), 201);
     const learnerToken = signedUp["token"] as string;
@@ -106,7 +105,7 @@ async function open(page: Page, path: string) {
 }
 
 /** What the date changes: the plan's and the home's dates, when a company last asked, a write-up's month, when the store opens. */
-const DATED = [".prep-head .notice", ".company-problems .notice", ".experience header .notice", ".coin-history .notice", ".potd-day", ".store-opens"];
+const DATED = [".prep-head .notice", ".company-problems .notice", ".experience header .notice", ".coin-history .notice", ".potd-day"];
 
 /**
  * The dated words set to one date before the picture, then masked: masking
@@ -128,7 +127,6 @@ const masks = (page: Page) => [
   page.locator(".experience header .notice"),
   page.locator(".coin-history .notice"),
   page.locator(".potd-day"),
-  page.locator(".store-opens"),
 ];
 
 const PAGES: readonly (readonly [string, () => string])[] = [
@@ -138,7 +136,6 @@ const PAGES: readonly (readonly [string, () => string])[] = [
   ["plan", () => "/plan"],
   ["companies", () => "/companies"],
   ["company", () => `/companies/${companySlug}`],
-  ["store", () => "/store"],
 ];
 const ON_A_PHONE = new Set(["home", "track", "plan"]);
 

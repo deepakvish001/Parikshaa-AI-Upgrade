@@ -49,7 +49,8 @@ describe("the lanes' screens", () => {
   it("have addresses below them, one or two parts, which open once the screen is on; off, they stay the current site's", () => {
     for (const route of ["achievements/leaderboard", "companies/infosys/30-days", "help/cannot-run-code", "aptitude/ages/set-1", "plan/new"]) {
       expect(routeOf("demo", `/practice/demo/${route}`), route).toBe(route);
-      expect(launchRoute(route), route).toBeNull();
+      // Below Achievements the current site has nothing to offer (what coins buy is Learn's page alone): it goes home.
+      expect(launchRoute(route), route).toBe(route.startsWith("achievements/") ? "courses" : null);
       expect(launchRoute(route, FULL_CONFIG), route).toBe(route);
       expect(screenOfRoute(route)?.id, route).toBe(route.split("/")[0]);
       expect(safeNext(route), route).toBe(route);

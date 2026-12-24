@@ -299,7 +299,7 @@ describe("the profile", () => {
     await solve(id, "p-2", "2026-12-19T06:00:00Z");
     await solve(id, "p-2", "2025-11-19T06:00:00Z", "wrong_answer");
     const mine = await ok("GET", token, `${S}/space/profile`);
-    expect(mine).toMatchObject({ name: "Asha", today: "2026-12-20", totals: { contributions: 2, activeDays: 2, bestRun: 2, contests: 0 }, levels: { easy: { solved: 1, of: 1 }, medium: { solved: 1, of: 1 }, hard: { solved: 0, of: 0 } }, open: { allowed: false, on: false, username: null } });
+    expect(mine).toMatchObject({ name: "Asha", today: "2026-12-20", totals: { contributions: 2, activeDays: 2, bestRun: 2, currentRun: 2, contests: 0 }, levels: { easy: { solved: 1, of: 1 }, medium: { solved: 1, of: 1 }, hard: { solved: 0, of: 0 } }, open: { allowed: false, on: false, username: null } });
     // By name: not the stage, the type or the subject a problem is also tagged with.
     expect(mine.topics).toEqual([{ tag: "Arrays", solved: 1, of: 1 }]);
     // Badges are Achievements' own, and not a section while that screen is off.
@@ -312,6 +312,21 @@ describe("the profile", () => {
     const saved = await ok("PUT", token, `${S}/space/profile`, BODY);
     expect(saved.other).toEqual([]);
     expect((await ok("GET", token, `${S}/space/profile`)).body).toEqual(saved);
+  });
+
+  it("says the streak the flame and Achievements say, a day off inside it and all", async () => {
+    await open([...ALL, "achievements"], ["streakPanel", "rewards"]);
+    const { token, id } = await learner("Asha");
+    await solve(id, "p-1", "2026-12-18T06:00:00Z");
+    await solve(id, "p-2", "2026-12-20T05:00:00Z");
+    await ok("POST", token, `${S}/streak/freeze`, { day: "yesterday" });
+    const flame = await ok("GET", token, `${S}/streak`);
+    expect(flame).toMatchObject({ current: 2, longest: 2 });
+    // Two days of work with a day off between them: one streak, though the days are not in a row.
+    const { totals, days } = await ok("GET", token, `${S}/space/profile`);
+    expect(days.map((d: { day: string }) => d.day)).toEqual(["2026-12-18", "2026-12-20"]);
+    expect(totals).toMatchObject({ activeDays: 2, currentRun: flame.current, bestRun: flame.longest });
+    expect((await ok("GET", token, `${S}/rewards`)).streak).toMatchObject({ current: totals.currentRun, longest: totals.bestRun });
   });
 
   it("opens to others only when its owner says so, without what they keep back, and closes at once", async () => {

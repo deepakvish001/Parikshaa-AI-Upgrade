@@ -82,7 +82,7 @@ describe("a question's coins", () => {
 
   it("are not paid for a question of a set handed in, and are while the set is only open", async () => {
     const [first, second] = [await question("BFS uses"), await question("DFS does not use")];
-    await admin(`INSERT INTO learn_sets (org_id, id, kind, after_lesson, title, minutes, published) VALUES ($1, 'set-1', 'module_quiz', 'queues', 'Quiz', 10, true)`, [org]);
+    await admin(`INSERT INTO learn_sets (org_id, id, kind, after_lesson, title, minutes, published, updated_by) VALUES ($1, 'set-1', 'module_quiz', 'queues', 'Quiz', 10, true, 'Ravi')`, [org]);
     await admin(`INSERT INTO learn_set_items (org_id, set_id, position, problem_id) VALUES ($1, 'set-1', 0, $2), ($1, 'set-1', 1, $3)`, [org, first.id, second.id]);
     const { config, version } = await ok("GET", owner, `${A}/learn-config`);
     await ok("PUT", owner, `${A}/learn-config`, { version, config: { ...config, features: { ...config.features, moduleQuizzes: true } } });
