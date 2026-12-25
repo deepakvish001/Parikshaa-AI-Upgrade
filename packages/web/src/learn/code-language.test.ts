@@ -174,3 +174,17 @@ describe("the launch lessons (content/launch)", () => {
     expect(lost).toEqual([]);
   });
 });
+
+describe("a course in C or in Python", () => {
+  const refs = ["c", "cpp", "java", "python", "javascript"].map((l) => `\`\`\`${l}\n// ${l}\n\`\`\``).join("\n\n");
+  it("shows its own reference of the five, and leaves a lone block of another language", () => {
+    expect(forLanguage(`## The code\n\n${refs}\n`, "python").match(/```[a-z]+/g)).toEqual(["```python"]);
+    expect(forLanguage(`## The code\n\n${refs}\n`, "c").match(/```[a-z]+/g)).toEqual(["```c"]);
+    expect(forLanguage("## Slow\n\n```python\nx = 1\n```\n", "c")).toContain("```python");
+  });
+  it("leaves out a quiz question that speaks of C++ or Java alone", () => {
+    expect(inLanguageQuiz({ stem: "In C++, what does `cout << 1` print?" }, "c")).toBe(false);
+    expect(inLanguageQuiz({ stem: "In C, what does `printf` return?" }, "c")).toBe(true);
+    expect(inLanguageQuiz({ stem: "What is 7 % 2?" }, "python")).toBe(true);
+  });
+});

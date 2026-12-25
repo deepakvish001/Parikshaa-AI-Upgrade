@@ -21,8 +21,9 @@ export interface BuiltInCatalog {
 export const BUILT_IN_BY = "built-in";
 
 /**
- * The launch catalog (dsa-cp v1): hub `learn`, roadmap `dsa-cp` with 4 steps, 8 courses
- * (track-cpp, track-java, cpp, java, dsa-cpp, dsa-java, cp-cpp, cp-java; default track-cpp) with a section per stage, and the sheet `dsa-cp` (a section per stage).
+ * The launch catalog (dsa-cp v1): hub `learn`, roadmap `dsa-cp` with 4 steps, 8 courses of it
+ * (track-cpp, track-java, cpp, java, dsa-cpp, dsa-java, cp-cpp, cp-java; default track-cpp) with a section per stage, the sheet `dsa-cp` (a section per stage), and the courses of
+ * tracks of their own: learn-c, learn-cpp, learn-java, learn-python, sql.
  */
 export const LAUNCH_CATALOG: BuiltInCatalog = {
   template: "dsa-cp-launch",
@@ -97,6 +98,11 @@ export const LAUNCH_CATALOG: BuiltInCatalog = {
     {"id":"course-cp-java-s11","kind":"section","parentId":"course-cp-java","slug":null,"position":2,"textLanguage":"en","title":"CP 3: Expert to Candidate Master (CF 1900-2200)","subtitle":"","body":"","translations":{"hi-Latn":{"title":"CP 3: Expert se Candidate Master (CF 1900-2200)"}},"meta":{},"source":{"stage":"S11"},"published":true},
     {"id":"course-cp-java-s12","kind":"section","parentId":"course-cp-java","slug":null,"position":3,"textLanguage":"en","title":"Contest craft and ICPC: team, notebook and regionals","subtitle":"","body":"","translations":{"hi-Latn":{"title":"Contest craft aur ICPC: team, notebook aur regionals"}},"meta":{},"source":{"stage":"S12"},"published":true},
     {"id":"course-cp-java-s13","kind":"section","parentId":"course-cp-java","slug":null,"position":4,"textLanguage":"en","title":"CP 4: Candidate Master to Master (CF 2200-2500)","subtitle":"","body":"","translations":{"hi-Latn":{"title":"CP 4: Candidate Master se Master (CF 2200-2500)"}},"meta":{},"source":{"stage":"S13"},"published":true},
+    {"id":"course-learn-c","kind":"course","parentId":null,"slug":"learn-c","position":8,"textLanguage":"en","title":"Learn C by solving","subtitle":"320 problems: the basics, pointers, memory by hand and interview questions, in C.","body":"","translations":{"hi-Latn":{"title":"Sawaal hal karke C","subtitle":"320 sawaal: neev, pointers, haath se memory aur interview ke sawaal, C me."}},"meta":{"group":"lang","codeLang":"c","tone":"coin","motif":"lines","label":"C","badge":"new","stats":{"minutes":null},"default":false,"pinnable":true,"faq":[]},"source":{"type":"track","track":"learn-c","from":null,"to":null},"published":true},
+    {"id":"course-learn-cpp","kind":"course","parentId":null,"slug":"learn-cpp","position":9,"textLanguage":"en","title":"Learn C++ by solving","subtitle":"460 problems: the basics, classes, memory, templates and the whole STL.","body":"","translations":{"hi-Latn":{"title":"Sawaal hal karke C++","subtitle":"460 sawaal: neev, classes, memory, templates aur poora STL."}},"meta":{"group":"lang","codeLang":"cpp","tone":"coin","motif":"dots","label":"C++ · STL","badge":"new","stats":{"minutes":null},"default":false,"pinnable":true,"faq":[]},"source":{"type":"track","track":"learn-cpp","from":null,"to":null},"published":true},
+    {"id":"course-learn-java","kind":"course","parentId":null,"slug":"learn-java","position":10,"textLanguage":"en","title":"Learn Java by solving","subtitle":"470 problems: the basics, OOP, Collections, streams and threads.","body":"","translations":{"hi-Latn":{"title":"Sawaal hal karke Java","subtitle":"470 sawaal: neev, OOP, Collections, streams aur threads."}},"meta":{"group":"lang","codeLang":"java","tone":"coin","motif":"waves","label":"Java · Collections","badge":"new","stats":{"minutes":null},"default":false,"pinnable":true,"faq":[]},"source":{"type":"track","track":"learn-java","from":null,"to":null},"published":true},
+    {"id":"course-learn-python","kind":"course","parentId":null,"slug":"learn-python","position":11,"textLanguage":"en","title":"Learn Python by solving","subtitle":"420 problems: the basics, its data types, functions, classes and the standard library.","body":"","translations":{"hi-Latn":{"title":"Sawaal hal karke Python","subtitle":"420 sawaal: neev, data types, functions, classes aur standard library."}},"meta":{"group":"lang","codeLang":"python","tone":"coin","motif":"grid","label":"Python","badge":"new","stats":{"minutes":null},"default":false,"pinnable":true,"faq":[]},"source":{"type":"track","track":"learn-python","from":null,"to":null},"published":true},
+    {"id":"course-sql","kind":"course","parentId":null,"slug":"sql","position":12,"textLanguage":"en","title":"SQL, from zero to the top","subtitle":"220 problems: from your first SELECT to window functions and recursion.","body":"","translations":{"hi-Latn":{"title":"SQL, zero se top tak","subtitle":"220 sawaal: pehle SELECT se window functions aur recursion tak."}},"meta":{"group":"sql","codeLang":null,"tone":"teal","motif":"waves","label":"SQL","badge":"new","stats":{"minutes":null},"default":false,"pinnable":true,"faq":[]},"source":{"type":"track","track":"sql","from":null,"to":null},"published":true},
     {"id":"sheet-dsa-cp","kind":"sheet","parentId":null,"slug":"dsa-cp","position":0,"textLanguage":"en","title":"DSA and CP sheet","subtitle":"Every published lesson and problem of the course, module by module.","body":"","translations":{"hi-Latn":{"title":"DSA aur CP sheet","subtitle":"Course ka har chhapa hua lesson aur sawaal, module dar module."}},"meta":{"group":"sheet","codeLang":null,"tone":"teal","motif":"lines","label":"Sheet","badge":null,"stats":{"minutes":null},"default":false,"pinnable":true,"faq":[],"levels":[{"tier":1,"label":"Warm-up","difficulties":["easy"]},{"tier":2,"label":"Steady","difficulties":["medium"]},{"tier":3,"label":"Stretch","difficulties":["hard"]}],"opening":"list"},"source":{"type":"track","track":"dsa-cp","from":null,"to":null},"published":true},
     {"id":"sheet-dsa-cp-s0","kind":"section","parentId":"sheet-dsa-cp","slug":null,"position":0,"textLanguage":"en","title":"Getting started: from zero to your first program","subtitle":"","body":"","translations":{"hi-Latn":{"title":"Shuruaat: zero se pehla program"}},"meta":{},"source":{"stage":"S0"},"published":true},
     {"id":"sheet-dsa-cp-s1","kind":"section","parentId":"sheet-dsa-cp","slug":null,"position":1,"textLanguage":"en","title":"Foundations 1: variables, input, decisions and loops","subtitle":"","body":"","translations":{"hi-Latn":{"title":"Neev 1: variables, input, faisle aur loops"}},"meta":{},"source":{"stage":"S1"},"published":true},
@@ -116,6 +122,10 @@ export const LAUNCH_CATALOG: BuiltInCatalog = {
   cards: [
     {"stepId":"step-dsa-cp-1","position":0,"targetId":"course-cpp","widget":null},
     {"stepId":"step-dsa-cp-1","position":1,"targetId":"course-java","widget":null},
+    {"stepId":"step-dsa-cp-1","position":2,"targetId":"course-learn-c","widget":null},
+    {"stepId":"step-dsa-cp-1","position":3,"targetId":"course-learn-cpp","widget":null},
+    {"stepId":"step-dsa-cp-1","position":4,"targetId":"course-learn-java","widget":null},
+    {"stepId":"step-dsa-cp-1","position":5,"targetId":"course-learn-python","widget":null},
     {"stepId":"step-dsa-cp-2","position":0,"targetId":"course-dsa-cpp","widget":null},
     {"stepId":"step-dsa-cp-2","position":1,"targetId":"course-dsa-java","widget":null},
     {"stepId":"step-dsa-cp-2","position":2,"targetId":"sheet-dsa-cp","widget":null},
@@ -140,4 +150,9 @@ export const LAUNCH_COURSES: readonly { readonly slug: string; readonly codeLang
   { slug: "dsa-java", codeLang: "java" },
   { slug: "cp-cpp", codeLang: "cpp" },
   { slug: "cp-java", codeLang: "java" },
+  { slug: "learn-c", codeLang: "c" },
+  { slug: "learn-cpp", codeLang: "cpp" },
+  { slug: "learn-java", codeLang: "java" },
+  { slug: "learn-python", codeLang: "python" },
+  { slug: "sql", codeLang: null },
 ];

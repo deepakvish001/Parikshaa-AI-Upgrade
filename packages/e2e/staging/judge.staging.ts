@@ -58,7 +58,7 @@ interface Submission {
  * What practice.ts gives one Submit on the runner (`SUBMIT_WALL_MS`: its compile and tests, a test starting only while
  * its whole limit fits). Kept here as a number: the staging run does not load the API's code.
  */
-const SUBMIT_BUDGET_MS = 45_000;
+const SUBMIT_BUDGET_MS = 60_000;
 /** How many of the problems with the most tests are judged in Java and Python (the slow starts). */
 const MANY_TESTS = 3;
 

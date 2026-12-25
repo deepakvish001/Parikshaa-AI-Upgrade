@@ -94,7 +94,7 @@ describe("a course from the catalog", () => {
     expect(course.stats).toEqual(card.stats);
     expect(course.stages).toEqual([]);
     // A language Learn does not filter code by is every language; a course filled by hand has no range.
-    expect(courseFromCard({ ...card, codeLang: "python", from: null, to: null })).toMatchObject({ lang: null, from: null, to: null });
+    expect(courseFromCard({ ...card, codeLang: "rust" as "java", from: null, to: null })).toMatchObject({ lang: null, from: null, to: null });
     expect(courseFromCard({ ...card, track: null }).track).toBe(LAUNCH_TRACK);
   });
 
@@ -115,8 +115,8 @@ describe("a course from the catalog", () => {
     expect(chapterPlaces(cpp.stages).get("what-is-a-program")).toEqual({ stage: 0, at: 1 });
   });
 
-  it("spans its track when every other course of the track starts and ends on one of its stages: only the tracks", () => {
-    expect(COURSE_SLUGS.filter((slug) => def(slug).everyStage)).toEqual(["track-cpp", "track-java"]);
+  it("spans its track when every other course of the track starts and ends on one of its stages: only the tracks, and a course of a track of its own", () => {
+    expect(COURSE_SLUGS.filter((slug) => def(slug).everyStage)).toEqual(["track-cpp", "track-java", "learn-c", "learn-cpp", "learn-java", "learn-python", "sql"]);
     // With the track's only course, or one filled by hand, it is its own whole.
     expect(spansTrack(DETAILS[2]!, [DETAILS[2]!])).toBe(true);
     expect(spansTrack({ ...DETAILS[2]!, from: null, to: null }, DETAILS)).toBe(true);
@@ -130,7 +130,7 @@ describe("a course from the catalog", () => {
     for (const slug of COURSE_SLUGS) expect(courseFromAddress(`?course=${slug}`), slug).toBe(slug);
     for (const bad of ["?course=", "?course=../x", "?course=Cpp", "?course=a%20b", "", "?track=dsa-cp"]) expect(courseFromAddress(bad), bad).toBeNull();
     expect(COURSE_SLUGS.map(langOfCourse)).toEqual(COURSE_SLUGS.map((slug) => def(slug).lang));
-    expect(langOfCourse("python")).toBeNull();
+    expect(["python", "c", "rust"].map(langOfCourse)).toEqual(["python", null, null]);
     expect(langOfCourse(null)).toBeNull();
   });
 

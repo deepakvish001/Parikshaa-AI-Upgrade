@@ -44,7 +44,7 @@ interface Source {
 
 const published = (kind: string) => LAUNCH_CATALOG.nodes.filter((n) => n.kind === kind && n.published).sort((a, b) => a.position - b.position);
 const COURSE_NODES = published("course");
-/** The eight launch courses' slugs, in the catalog's order. */
+/** The built-in courses' slugs, in the catalog's order: the launch track's eight, then the courses of tracks of their own. */
 export const COURSE_SLUGS: readonly string[] = COURSE_NODES.map((n) => n.slug!);
 
 const zero = { sections: 0, modules: 0, lessons: 0, problems: 0, quizzes: 0, minutes: 0 };
@@ -104,6 +104,8 @@ const BARE: readonly CourseDetail[] = COURSE_NODES.map(bare);
 export function courseDetail(slug: string, track: TrackView | null = null, signedIn = true): CourseDetail {
   const detail = BARE.find((d) => d.slug === slug);
   if (detail === undefined) throw new Error(`No launch course ${slug}`);
+  // `track` is the launch track: a course of another one (the language tracks, SQL) has nothing here.
+  if (detail.track !== "dsa-cp") return { ...detail, progress: signedIn ? { done: 0, total: 0 } : null };
   const course = courseFromDetail(detail, spansTrack(detail, BARE));
   const laid = courseOf(track, course);
   const items = courseModules(track, course).flatMap((m) => m.items);

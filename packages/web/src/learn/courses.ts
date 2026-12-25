@@ -1,6 +1,6 @@
 import type { CardBadge, CatalogStats, CourseCard, CourseDetail, CoverMotif, CoverTone } from "@parikshaa/core/browser";
 import type { TrackItem, TrackView } from "../practice/client.ts";
-import type { CodeLang } from "./code-language.ts";
+import { isCodeLang, type CodeLang } from "./code-language.ts";
 import type { FlagStore } from "./flag.ts";
 import { LAUNCH_TRACK } from "./launch.ts";
 import type { Tri } from "./screens.ts";
@@ -82,7 +82,7 @@ export interface CourseDef {
 }
 
 /** The code languages a course page filters code by (code-language.ts); any other is every language. */
-const codeLang = (lang: string | null | undefined): CodeLang | null => (lang === "cpp" || lang === "java" ? lang : null);
+const codeLang = (lang: string | null | undefined): CodeLang | null => (isCodeLang(lang) ? lang : null);
 
 const langOnlyOf = (map: Readonly<Record<string, string>>): Readonly<Record<string, CodeLang>> =>
   Object.fromEntries(Object.entries(map).flatMap(([slug, lang]) => {

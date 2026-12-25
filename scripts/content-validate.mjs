@@ -877,7 +877,7 @@ export async function visualGate(_context) {
 const TL_SHARE = { c: 0.25, cpp: 0.25 };
 const tlShare = (lang) => TL_SHARE[lang] ?? 0.5;
 /** One Submit's budget on the runner (packages/api/src/practice.ts, SUBMIT_WALL_MS): a test starts only while its whole limit still fits. */
-const SUBMIT_BUDGET_MS = 45_000;
+const SUBMIT_BUDGET_MS = 60_000;
 /** The most of it a reference may need here, its last test's limit included, so a slower server still judges a right program to the end. */
 const BUDGET_SHARE = 0.6;
 

@@ -30,7 +30,7 @@ const STEPS: readonly { readonly id: PlanStep; readonly title: string; readonly 
 ];
 
 const EMPTY: PlanDraft = { answers: {}, template: null, codeLang: null, deadline: null, subjects: [], dailyMinutes: 120, weekendMinutes: null, offDays: [], removed: [], onlyFits: false };
-const LANG_WORD = { cpp: "C++", java: "Java", python: "Python" } as const;
+const LANG_WORD = { c: "C", cpp: "C++", java: "Java", python: "Python" } as const;
 const SPANS = [30, 60, 90, 180] as const;
 /** The draft's saves and its deletion go one at a time, in the order they were asked: an earlier save never lands last. */
 const IN_TURN = { id: "planner-draft" } as const;

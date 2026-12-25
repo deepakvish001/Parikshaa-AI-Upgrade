@@ -555,7 +555,8 @@ function dsa(original: DsaItem, built: Built, format: TextFormat, drawn: Readonl
     stem: item.statement,
     maxScore: 10,
     rubric: [],
-    language: "python",
+    // A language track's problem is in its own language alone.
+    language: item.languages.includes("python") ? "python" : item.languages[0]!,
     languages: [...item.languages],
     starters: { ...item.starters } as Record<string, string>,
     inputFormat: item.input_format,

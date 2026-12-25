@@ -45,12 +45,25 @@ const COURSES = [
   ["cp-java", "cp", "java", "S9", "S13", "CP in Java", "CP, Java me", "Codeforces 1300 to 2500, contest craft and ICPC, in Java.", "Codeforces 1300 se 2500, contest craft aur ICPC, Java me.", "ai", "dots", "CP · Java"],
 ];
 
+/**
+ * The language tracks and the SQL course (docs/content/LANGUAGE-TRACKS.md, curriculum/sql.json), each the whole of a track of its
+ * own that is not staged: [slug, group, codeLang, track, English title, Hinglish title, English line, Hinglish line, tone, motif, label].
+ * They come after the launch courses, and show once their problems are live.
+ */
+const TRACK_COURSES = [
+  ["learn-c", "lang", "c", "learn-c", "Learn C by solving", "Sawaal hal karke C", "320 problems: the basics, pointers, memory by hand and interview questions, in C.", "320 sawaal: neev, pointers, haath se memory aur interview ke sawaal, C me.", "coin", "lines", "C"],
+  ["learn-cpp", "lang", "cpp", "learn-cpp", "Learn C++ by solving", "Sawaal hal karke C++", "460 problems: the basics, classes, memory, templates and the whole STL.", "460 sawaal: neev, classes, memory, templates aur poora STL.", "coin", "dots", "C++ · STL"],
+  ["learn-java", "lang", "java", "learn-java", "Learn Java by solving", "Sawaal hal karke Java", "470 problems: the basics, OOP, Collections, streams and threads.", "470 sawaal: neev, OOP, Collections, streams aur threads.", "coin", "waves", "Java · Collections"],
+  ["learn-python", "lang", "python", "learn-python", "Learn Python by solving", "Sawaal hal karke Python", "420 problems: the basics, its data types, functions, classes and the standard library.", "420 sawaal: neev, data types, functions, classes aur standard library.", "coin", "grid", "Python"],
+  ["sql", "sql", null, "sql", "SQL, from zero to the top", "SQL, zero se top tak", "220 problems: from your first SELECT to window functions and recursion.", "220 sawaal: pehle SELECT se window functions aur recursion tak.", "teal", "waves", "SQL"],
+];
+
 /** What Aaj and the bare /course follow while a device has opened no course (the catalog's default course). */
 const DEFAULT_COURSE = "track-cpp";
 
 /** The roadmap's steps: [English title, Hinglish title, English line, Hinglish line, cards (course or sheet slugs)]. */
 const STEPS = [
-  ["Start with a language", "Ek bhasha se shuru karo", "C++ or Java from zero: programs, arrays, strings, STL or Collections.", "C++ ya Java shuru se: program, arrays, strings, STL ya Collections.", ["course:cpp", "course:java"]],
+  ["Start with a language", "Ek bhasha se shuru karo", "C++ or Java from zero: programs, arrays, strings, STL or Collections.", "C++ ya Java shuru se: program, arrays, strings, STL ya Collections.", ["course:cpp", "course:java", "course:learn-c", "course:learn-cpp", "course:learn-java", "course:learn-python"]],
   ["Learn DSA", "DSA seekho", "Array techniques to graphs and DP, then interview rounds.", "Array techniques se graphs aur DP, phir interview rounds.", ["course:dsa-cpp", "course:dsa-java", "sheet:dsa-cp"]],
   ["Compete", "Contest karo", "Codeforces 1300 to 2500, contest craft and ICPC.", "Codeforces 1300 se 2500, contest craft aur ICPC.", ["course:cp-cpp", "course:cp-java"]],
   ["Everything in one", "Sab ek saath", "All 14 stages in one course, in C++ or in Java.", "Saare 14 stage ek course me, C++ ya Java me.", ["course:track-cpp", "course:track-java"]],
@@ -113,6 +126,21 @@ export function launchCatalog(curriculum) {
     stages.slice(index(from), index(to) + 1).forEach((stage, position) => {
       nodes.push(node({ id: `${id}-${stage.id.toLowerCase()}`, kind: "section", parentId: id, position, title: stage.en, translations: { "hi-Latn": { title: stage.hg } }, source: { stage: stage.id } }));
     });
+  });
+  TRACK_COURSES.forEach(([slug, group, codeLang, track, en, hg, enSub, hgSub, tone, motif, label], i) => {
+    nodes.push(
+      node({
+        id: `course-${slug}`,
+        kind: "course",
+        slug,
+        position: COURSES.length + i,
+        title: en,
+        subtitle: enSub,
+        translations: { "hi-Latn": { title: hg, subtitle: hgSub } },
+        meta: { group, codeLang, tone, motif, label, badge: "new", stats: { minutes: null }, default: false, pinnable: true, faq: [] },
+        source: { type: "track", track, from: null, to: null },
+      }),
+    );
   });
   nodes.push(
     node({
@@ -178,8 +206,9 @@ export interface BuiltInCatalog {
 export const BUILT_IN_BY = ${json(BY)};
 
 /**
- * The launch catalog (${curriculum.id} v${curriculum.version}): hub \`learn\`, roadmap \`${curriculum.id}\` with ${STEPS.length} steps, ${COURSES.length} courses
- * (${COURSES.map((c) => c[0]).join(", ")}; default ${DEFAULT_COURSE}) with a section per stage, and the sheet \`${curriculum.id}\` (a section per stage).
+ * The launch catalog (${curriculum.id} v${curriculum.version}): hub \`learn\`, roadmap \`${curriculum.id}\` with ${STEPS.length} steps, ${COURSES.length} courses of it
+ * (${COURSES.map((c) => c[0]).join(", ")}; default ${DEFAULT_COURSE}) with a section per stage, the sheet \`${curriculum.id}\` (a section per stage), and the courses of
+ * tracks of their own: ${TRACK_COURSES.map((c) => c[0]).join(", ")}.
  */
 export const LAUNCH_CATALOG: BuiltInCatalog = {
   template: ${json(catalog.template)},
@@ -197,7 +226,7 @@ ${catalog.cards.map((c) => `    ${json(c)},`).join("\n")}
  * has read the site's catalog (web catalog-id.ts), small enough to load without the catalog itself.
  */
 export const LAUNCH_COURSES: readonly { readonly slug: string; readonly codeLang: CatalogCodeLang | null }[] = [
-${COURSES.map((c) => `  { slug: ${json(c[0])}, codeLang: ${json(c[2])} },`).join("\n")}
+${[...COURSES, ...TRACK_COURSES].map((c) => `  { slug: ${json(c[0])}, codeLang: ${json(c[2])} },`).join("\n")}
 ];
 `;
 }

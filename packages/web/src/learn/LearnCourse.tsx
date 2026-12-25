@@ -54,8 +54,8 @@ export const CS = {
 } as const satisfies Record<string, Tri>;
 
 /** The chips' names: the catalog's groups Learn knows, and the code languages. Any other group shows as the staff named it. */
-const GROUP_NAMES: Readonly<Record<string, Tri>> = { track: ["Full track"], lang: ["Language basics"], dsa: ["DSA"], cp: ["CP"], sheet: ["Sheets"] };
-const CODE_NAMES: Readonly<Record<string, string>> = { cpp: "C++", java: "Java", python: "Python" };
+const GROUP_NAMES: Readonly<Record<string, Tri>> = { track: ["Full track"], lang: ["Language basics"], dsa: ["DSA"], cp: ["CP"], sql: ["SQL"], sheet: ["Sheets"] };
+const CODE_NAMES: Readonly<Record<string, string>> = { c: "C", cpp: "C++", java: "Java", python: "Python" };
 
 const COURSES_SCREEN = screenById("courses")!;
 
@@ -413,6 +413,8 @@ function CoursePage({ view, course, detail }: { readonly view: TrackView | null;
   const online = useOnline();
   const laid = courseOf(view, course);
   const lang = langOf(detail.textLanguage);
+  // A course of a track of its own (the language tracks, SQL) has no stages: its modules, one after another.
+  const plain = laid.stages.length === 0;
   // The stage at hand is open to begin with: the next thing's, else the last with anything published.
   const current = laid.next?.stage ?? lastStage(laid);
   return (
@@ -427,7 +429,7 @@ function CoursePage({ view, course, detail }: { readonly view: TrackView | null;
           <p className="lc-sub" data-content lang={lang}>
             {t(course.sub)}
           </p>
-          {laid.total === 0 ? null : <p className="lc-sub">{fill(t(C.counts), { stages: laid.stages.length, lessons: laid.lessons, problems: laid.problems })}</p>}
+          {laid.total === 0 ? null : <p className="lc-sub">{plain ? fill(t(C.countsModules), { modules: laid.other.length, problems: laid.problems }) : fill(t(C.counts), { stages: laid.stages.length, lessons: laid.lessons, problems: laid.problems })}</p>}
           <TextLangSwitch className="lc-tl" languages={detail.textLanguages} served={detail.textLanguage} />
         </div>
         <Ring label={t(C.courseProgress)} value={laid.done} max={Math.max(1, laid.total)} valueText={fill(t(C.progress), { done: laid.done, items: laid.total })} size={96} stroke={9} tone={laid.total > 0 && laid.done === laid.total ? "tick" : "pen"}>
@@ -448,18 +450,20 @@ function CoursePage({ view, course, detail }: { readonly view: TrackView | null;
         <NextCard next={laid.next} at={course.id} track={course.track} />
       )}
 
-      <section aria-label={t(C.stages)}>
-        <ol className="lc-stages">
-          {laid.stages.map((stage, i) => (
-            <StageBlock key={`${i}-${stage.stage.id}`} stage={stage} next={laid.next} open={stage === current} at={course.id} track={course.track} lang={lang} />
-          ))}
-        </ol>
-      </section>
+      {plain ? null : (
+        <section aria-label={t(C.stages)}>
+          <ol className="lc-stages">
+            {laid.stages.map((stage, i) => (
+              <StageBlock key={`${i}-${stage.stage.id}`} stage={stage} next={laid.next} open={stage === current} at={course.id} track={course.track} lang={lang} />
+            ))}
+          </ol>
+        </section>
+      )}
 
       {laid.other.length === 0 ? null : (
         <section className="lc-other" aria-labelledby="lc-other-h">
           <h2 className="ln-h3" id="lc-other-h">
-            {t(C.more)}
+            {t(plain ? C.moduleList : C.more)}
           </h2>
           {laid.other.map((module, i) => (
             <ModuleBlock key={moduleKey(module, i)} module={module} next={laid.next} at={course.id} track={course.track} />

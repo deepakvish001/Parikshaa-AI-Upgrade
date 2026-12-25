@@ -91,12 +91,12 @@ export function placeQuery(search: string): string {
 
 /**
  * A course's code language from its slug, without loading the catalog (catalog-id.ts `codeLangOf`, until the catalog
- * is read): `cpp`, `java`, or ending in `-cpp` or `-java` (the API refuses a course slug whose ending says another
+ * is read): `cpp`, `java`, or ending in `-c`, `-cpp`, `-java` or `-python` (the API refuses a course slug whose ending says another
  * language than its own).
  */
-export function langOfCourse(id: string | null): "cpp" | "java" | null {
-  const match = id === null ? null : /(?:^|-)(cpp|java)$/.exec(id);
-  return match === null ? null : (match[1] as "cpp" | "java");
+export function langOfCourse(id: string | null): "c" | "cpp" | "java" | "python" | null {
+  const match = id === null ? null : /(?:^|-)(cpp|java|python)$|-(c)$/.exec(id);
+  return match === null ? null : ((match[1] ?? match[2]) as "c" | "cpp" | "java" | "python");
 }
 
 export const LEARN_FULL_FLAG = "learn_full";

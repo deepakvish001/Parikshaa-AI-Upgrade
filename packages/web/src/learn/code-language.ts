@@ -6,12 +6,13 @@
  * problem workspace can use it without the courses and the curriculum.
  */
 
-export type CodeLang = "cpp" | "java";
+export type CodeLang = "c" | "cpp" | "java" | "python";
+export const isCodeLang = (lang: unknown): lang is CodeLang => lang === "c" || lang === "cpp" || lang === "java" || lang === "python";
 
 /** Where the learner's own code language is kept (Preferences, device-prefs.ts). */
 export const CODE_KEY = "parikshaa.learn.code";
 /** The language the learner chose in Preferences, for a problem opened outside a course; null while they chose none. */
-export function chosenCodeLang(): CodeLang | null {
+export function chosenCodeLang(): "cpp" | "java" | null {
   try {
     const value = localStorage.getItem(CODE_KEY);
     return value === "cpp" || value === "java" ? value : null;
@@ -22,7 +23,7 @@ export function chosenCodeLang(): CodeLang | null {
 
 const listeners = new Set<() => void>();
 /** Keep the account's code language on this device; a page being read follows it (`onCodeLang`). */
-export function chooseCodeLang(lang: CodeLang | null): void {
+export function chooseCodeLang(lang: "cpp" | "java" | null): void {
   try {
     if (lang === null) localStorage.removeItem(CODE_KEY);
     else localStorage.setItem(CODE_KEY, lang);
@@ -42,8 +43,10 @@ const FENCE = /^\s*(```|~~~)\s*([\w+-]*)\s*$/;
 const CODE_FENCES: Readonly<Record<string, string>> = { c: "c", cpp: "cpp", "c++": "cpp", cc: "cpp", cxx: "cpp", java: "java", python: "python", py: "python", javascript: "javascript", js: "javascript" };
 /** A fence's code language, or null for anything else (`text`, `bash`, `sql`, none). */
 const codeOf = (tag: string): string | null => CODE_FENCES[tag.toLowerCase()] ?? null;
-/** A heading or a lead-in names a language: C++ by its name, Java as a word (so "JavaScript" does not). */
-const NAMES: Readonly<Record<CodeLang, RegExp>> = { cpp: /C\+\+/, java: /\bJava\b/ };
+/** A heading or a lead-in names a language: C++ by its name, C alone (not C++), Java as a word (so "JavaScript" does not). */
+const NAMES: Readonly<Record<CodeLang, RegExp>> = { c: /\bC\b(?!\+\+|#)/, cpp: /C\+\+/, java: /\bJava\b/, python: /\bPython\b/ };
+/** The languages the lessons are written in, beside each other: what a course in `lang` leaves out. */
+const othersOf = (lang: CodeLang): readonly CodeLang[] => (["cpp", "java"] as const).filter((l) => l !== lang);
 
 interface Fence {
   readonly start: number;
@@ -75,7 +78,8 @@ interface Fence {
  */
 export function forLanguage(markdown: string, lang: CodeLang | null): string {
   if (lang === null) return markdown;
-  const other: CodeLang = lang === "cpp" ? "java" : "cpp";
+  const others = othersOf(lang);
+  const isOther = (l: string | null): boolean => others.some((o) => o === l);
   const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
   const fences: Fence[] = [];
   const starts: number[] = [0];
@@ -93,13 +97,14 @@ export function forLanguage(markdown: string, lang: CodeLang | null): string {
   const drop = new Array<boolean>(lines.length).fill(false);
   const blank = (i: number) => lines[i]!.trim() === "";
   const names = (text: string, l: CodeLang) => NAMES[l].test(text);
+  const namesOther = (text: string) => others.some((o) => names(text, o)) && !names(text, lang);
   starts.forEach((start, n) => {
     const end = starts[n + 1] ?? lines.length;
     const heading = lines[start]!.startsWith("## ") ? lines[start]!.slice(3) : "";
     const here = fences.filter((f) => f.start >= start && f.start < end);
     if (!here.some((f) => codeOf(f.lang) === lang)) {
       // Rule 1, or rule 4.
-      if (names(heading, other) && !names(heading, lang)) drop.fill(true, start, end);
+      if (namesOther(heading)) drop.fill(true, start, end);
       return;
     }
     const skipBlank = (i: number) => {
@@ -124,11 +129,11 @@ export function forLanguage(markdown: string, lang: CodeLang | null): string {
       const run = runOf(f);
       run.forEach((g) => seen.add(g));
       if (run.length < 2 || !run.some((g) => codeOf(g.lang) === lang)) continue;
-      for (const g of run) if (codeOf(g.lang) !== lang && codeOf(g.lang) !== other) drop.fill(true, g.start, skipBlank(g.end + 1));
+      for (const g of run) if (codeOf(g.lang) !== lang && !isOther(codeOf(g.lang))) drop.fill(true, g.start, skipBlank(g.end + 1));
     }
     // Rule 2: each block in the other language, with what belongs to it.
     for (const f of here) {
-      if (codeOf(f.lang) !== other) continue;
+      if (!isOther(codeOf(f.lang))) continue;
       let k = skipBlank(f.end + 1);
       // Its caption: a one-line *paragraph*.
       if (k < end && /^\s*\*[^*].*\*\s*$/.test(lines[k]!) && (k + 1 >= end || blank(k + 1))) k = skipBlank(k + 1);
@@ -143,7 +148,7 @@ export function forLanguage(markdown: string, lang: CodeLang | null): string {
       const alone = lead > start && (blank(lead - 1) || (lead - 1 === start && heading !== ""));
       if (alone && !fences.some((g) => g.end === lead)) {
         const text = lines[lead]!.trim();
-        if ((/^\*\*.+\*\*$/.test(text) || /:$/.test(text)) && names(text, other) && !names(text, lang)) from = lead;
+        if ((/^\*\*.+\*\*$/.test(text) || /:$/.test(text)) && namesOther(text)) from = lead;
       }
       drop.fill(true, from, k);
     }
@@ -154,6 +159,8 @@ export function forLanguage(markdown: string, lang: CodeLang | null): string {
 /** Code that is one language's alone, beyond its name: C++'s streams, headers and `vector`; Java's `System.out`, `Scanner`, collections and JVM. */
 const CODE_MARKS: Readonly<Record<CodeLang, RegExp>> = {
   cpp: /C\+\+|\bcout\b|\bcin\b|\bcerr\b|#include|\bstd::|\bvector\b|\bg\+\+/,
+  c: /\bC\b(?!\+\+|#)|\bprintf\b|\bscanf\b|\bmalloc\b/,
+  python: /\bPython\b|\bprint\(|\bdef \w/,
   java: /\bJava\b|\bSystem\.(?:out|err|in)\b|\bScanner\b|\bArrayList\b|\bHashMap\b|\bJVM\b/,
 };
 
@@ -165,7 +172,6 @@ const CODE_MARKS: Readonly<Record<CodeLang, RegExp>> = {
  */
 export function inLanguageQuiz(question: { readonly stem: string; readonly options?: readonly string[] }, lang: CodeLang | null): boolean {
   if (lang === null) return true;
-  const other: CodeLang = lang === "cpp" ? "java" : "cpp";
   const text = [question.stem, ...(question.options ?? [])].join("\n");
-  return !(CODE_MARKS[other].test(text) && !CODE_MARKS[lang].test(text));
+  return !(othersOf(lang).some((o) => CODE_MARKS[o].test(text)) && !CODE_MARKS[lang].test(text));
 }

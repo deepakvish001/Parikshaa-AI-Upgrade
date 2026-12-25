@@ -7,8 +7,10 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId, type OrgId } from "@parikshaa/core";
 import { ContentStore, IdentityStore, pgliteExecutor, PracticeStore, practiceStaff, PrepStore } from "@parikshaa/store";
 import { manifestProblems } from "./content-bundle.js";
-import { formatReport, importStages } from "./content-import.js";
+import { formatReport, importStages, readFolder } from "./content-import.js";
+import { projectIn, projectionProblems } from "./content-publish.js";
 import { ContentUploads } from "./content-uploads.js";
+import type { DsaItem } from "./content/types.js";
 import { fakeRunner, MANIFEST, storyMcq } from "./testing/content-fixtures.js";
 import { freshDatabase } from "./testing/harness.js";
 
@@ -104,6 +106,27 @@ describe("a manifest's reuse", () => {
 });
 
 describe("the language tracks of content/launch", () => {
+  it("hold 600 problems, each in its track's one language, that publish in English and Hinglish", () => {
+    const LANGUAGE: Readonly<Record<string, string>> = { C: "c", CPP: "cpp", JAVA: "java", PYTHON: "python" };
+    const counts = TRACKS.map((t) => {
+      const { items } = readFolder(join(LAUNCH, t)).bundle;
+      for (const b of items) {
+        const item = b.item as unknown as DsaItem;
+        const tests = item.test_plan[0]!.tests!.map((x, i) => ({ id: `samples-${i + 1}`, group: "samples", hidden: false, input: x.input, expected: x.expected ?? "" }));
+        for (const lang of ["en", "hi-Latn"] as const) {
+          const projection = projectIn("dsa-problem", item, { tests: [...tests, { id: "edge-1", group: "edge", hidden: true, input: "1\n", expected: "1\n" }] }, lang);
+          if (projection?.kind !== "problem") throw new Error(`${b.file}: no ${lang}`);
+          expect(projectionProblems(projection).map((p) => p.message), b.file).toEqual([]);
+          expect(projection.problem.question, b.file).toMatchObject({ language: LANGUAGE[t], languages: [LANGUAGE[t]] });
+          // The editorial's code is the track's, never the Python program that makes the expected outputs.
+          if (t !== "PYTHON") expect(projection.problem.editorial, b.file).toContain(`\`\`\`${LANGUAGE[t]!}\n`);
+        }
+      }
+      return items.length;
+    });
+    expect(counts).toEqual([120, 160, 170, 150]);
+  }, 120_000);
+
   it("reuse only problems the DSA course has, none of a timed test, 200 to 300 a track", () => {
     const course = new Set<string>();
     for (const stage of ["S0", "S1", "S2", "S3"])
