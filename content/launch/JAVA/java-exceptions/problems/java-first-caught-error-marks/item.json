@@ -1,0 +1,395 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-first-caught-error-marks",
+  "version": 1,
+  "title": "The marks register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 800,
+  "tags": {
+    "topics": [
+      "exceptions"
+    ],
+    "patterns": [
+      "try-catch",
+      "number-format-exception"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of catching the failure of parsing a number.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Value objects and errors",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Then `n` entries follow, one on each line. An entry has no spaces.",
+  "output_format": "One line for every entry, as described, and then one line `total T` with the sum of the valid marks (`0` when there are none).",
+  "constraints": "- `1 ≤ n ≤ 2000`\n- every entry has 1 to 20 printable characters and no spaces",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "word",
+      "type": "string",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no entry is a mark, the last line is `total 0`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-digits-pattern-only.java"
+      },
+      "expect": "RE",
+      "why": "It checks that the word is made of digits but forgets that a long run of digits does not fit in an int."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-parses-as-long.java"
+      },
+      "expect": "WA",
+      "why": "It reads with Long.parseLong, so numbers too large for an int are accepted as marks."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n45\nAB\n007\n-5\n",
+          "expected": "mark 45\nskip AB\nmark 7\nmark -5\ntotal 47\n",
+          "explanation": "`AB` is not a number. `007` is the number 7, and -5 is a valid penalty, so the total is 45 + 7 - 5 = 47."
+        },
+        {
+          "input": "3\n4o\n2147483648\n+12\n",
+          "expected": "skip 4o\nskip 2147483648\nmark 12\ntotal 12\n",
+          "explanation": "`4o` holds a letter, 2147483648 is one more than the largest `int`, and `+12` is 12."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n",
+          "note": "one mark"
+        },
+        {
+          "input": "1\nAB\n",
+          "note": "one word that is not a mark"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2147483647\n-2147483648\n",
+          "note": "both ends of int"
+        },
+        {
+          "input": "2\n2147483648\n-2147483649\n",
+          "note": "one past both ends"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n+\n-\n--4\n",
+          "note": "signs alone"
+        },
+        {
+          "input": "4\n000\n-0\n+0\n0000000012\n",
+          "note": "zeros in many forms"
+        },
+        {
+          "input": "3\n12.0\n1,000\n1e3\n",
+          "note": "decimal and grouped numbers"
+        },
+        {
+          "input": "2\n12345678901234567890\n00000000000000000009\n",
+          "note": "very long run of digits"
+        },
+        {
+          "input": "3\n5-\n5+\n+-5\n",
+          "note": "sign at the wrong place"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2147483647\n2147483647\n2147483647\n",
+          "note": "total goes past int"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          "bad"
+        ],
+        [
+          5,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          6,
+          "mix"
+        ],
+        [
+          7,
+          6,
+          "big"
+        ],
+        [
+          8,
+          8,
+          "mix"
+        ],
+        [
+          9,
+          9,
+          "mix"
+        ],
+        [
+          10,
+          7,
+          "bad"
+        ],
+        [
+          11,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          5,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "bad"
+        ],
+        [
+          23,
+          1999,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "big"
+        ],
+        [
+          32,
+          1500,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which `Integer` method turns a word into an `int`, and what does it do when it cannot?",
+    "It throws `NumberFormatException`. Put the call inside `try` and handle that in `catch`.",
+    "Return the `mark` line from the `try` block and the `skip` line from the `catch` block."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(1)",
+      "summary": "Check every character by hand and also check the range of the number before converting it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(1)",
+      "summary": "Let `Integer.parseInt` try the word and catch `NumberFormatException` when it fails."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `Integer.parseInt` do with a word that is not an int, and how do you survive it?",
+    "back": "It throws `NumberFormatException`, also for numbers that are too large; call it inside `try` and handle it in `catch`."
+  },
+  "related": [
+    "java-finally-has-the-last-word",
+    "java-bad-entries-skip-not-stop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Marks ka register",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Phir `n` entries hain, har line par ek. Entry mein koi space nahi hai.",
+      "output_format": "Har entry ke liye ek line, jaisa upar likha hai, aur phir ek line `total T` jisme valid marks ka sum hai (koi na ho to `0`).",
+      "constraints": "- `1 ≤ n ≤ 2000`\n- every entry has 1 to 20 printable characters and no spaces",
+      "statement_rules": {
+        "output_when_empty": "Jab koi bhi entry mark na ho, to aakhri line `total 0` hai."
+      },
+      "hints": [
+        "`Integer` ka kaunsa method word ko `int` banata hai, aur jab na bana paaye to kya karta hai?",
+        "Wo `NumberFormatException` throw karta hai. Call ko `try` mein rakho aur `catch` mein use sambhalo.",
+        "`try` block se `mark` wali line return karo aur `catch` block se `skip` wali."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har character haath se check karo aur convert karne se pehle number ki range bhi check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "`Integer.parseInt` ko word try karne do aur fail ho to `NumberFormatException` catch karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`AB` number nahi hai. `007` number 7 hai, aur -5 valid penalty hai, isliye total 45 + 7 - 5 = 47."
+            },
+            {
+              "explanation": "`4o` mein ek letter hai, 2147483648 sabse bade `int` se ek zyaada hai, aur `+12` matlab 12."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`Integer.parseInt` aise word ke saath kya karta hai jo int nahi, aur isse kaise bachte ho?",
+        "back": "Wo `NumberFormatException` throw karta hai, bahut bade number par bhi; use `try` mein call karo aur `catch` mein sambhalo."
+      }
+    }
+  }
+}

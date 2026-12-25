@@ -1,0 +1,506 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-all-or-nothing-booking",
+  "version": 1,
+  "title": "The whole sweet order or nothing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "exceptions"
+    ],
+    "patterns": [
+      "custom-exceptions",
+      "multi-catch",
+      "finally-rollback"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop story and tests; the classic idea of an all or nothing update that is rolled back on failure.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Value objects and errors",
+      "position": 111
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds `n` numbers, the pieces on each tray. Then `q` orders follow. Each starts with `k`, the number of lines, followed by `k` pairs `tray qty`.",
+  "output_format": "One line for every order:\n\n- `PACKED total` when it succeeds;\n- `REFUSED NO TRAY t, back b` or `REFUSED BAD QTY x, back b`;\n- `SHORT tray t by m, back b`.\n\nHere `b` is the number of pieces this order put back. After all orders, print one line with the `n` tray counts.",
+  "constraints": "- `1 ≤ n ≤ 100`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 100`, and the sum of all `k` is at most `10000`\n- `0 ≤` pieces on a tray `≤ 100000`\n- `-1000 ≤ tray, qty ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "tray",
+      "type": "int",
+      "min": -1000,
+      "max": 100000
+    },
+    {
+      "name": "qty",
+      "type": "int",
+      "min": -1000,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one order."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-rollback-only-when-short.java"
+      },
+      "expect": "WA",
+      "why": "The pieces go back only for a sold out tray, so a bad line leaves the earlier pieces gone."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-finally-always-restores.java"
+      },
+      "expect": "WA",
+      "why": "The finally block puts the pieces back even after a successful order."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-check-all-before-taking.java"
+      },
+      "expect": "WA",
+      "why": "Every line is checked against the full tray first, so two lines on one tray can take more than it holds."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 2\n5 3\n2 1 2 2 1\n2 1 2 2 5\n",
+          "expected": "PACKED 3\nSHORT tray 2 by 3, back 2\n3 2\n",
+          "explanation": "The first order takes 2 and 1 pieces. The second takes 2 from tray 1, then asks 5 from tray 2 which has 2, so the 2 pieces go back."
+        },
+        {
+          "input": "1 3\n4\n2 1 3 1 3\n2 1 1 7 1\n1 1 0\n",
+          "expected": "SHORT tray 1 by 2, back 3\nREFUSED NO TRAY 7, back 1\nREFUSED BAD QTY 0, back 0\n4\n",
+          "explanation": "Two lines use the same tray and together need too much. Every failed order leaves the tray as it was."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n1 1 1\n",
+          "note": "one tray, exact fit"
+        },
+        {
+          "input": "1 1\n0\n1 1 1\n",
+          "note": "empty tray"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n100000\n1 1 100000\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "1 1\n100000\n2 1 99999 1 2\n",
+          "note": "one more than the tray"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n3 3\n2 1 1 3 -5\n",
+          "note": "tray checked before quantity"
+        },
+        {
+          "input": "2 3\n3 3\n1 0 1\n1 -1000 1\n2 2 1 3 1\n",
+          "note": "negative and zero trays"
+        },
+        {
+          "input": "3 2\n5 5 5\n3 1 5 2 5 3 -1\n3 1 5 2 5 3 5\n",
+          "note": "negative quantity after good lines"
+        },
+        {
+          "input": "2 3\n2 2\n2 1 2 2 2\n1 1 1\n1 2 1\n",
+          "note": "emptied by one order, short for the next"
+        },
+        {
+          "input": "1 2\n6\n3 1 2 1 2 1 2\n1 1 1\n",
+          "note": "same tray repeated until exact"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n1 1\n1 5 1\n1 1 0\n1 2 2\n",
+          "note": "every order refused"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "tight"
+        ],
+        [
+          2,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          6,
+          "same"
+        ],
+        [
+          4,
+          2,
+          6,
+          "zero"
+        ],
+        [
+          5,
+          4,
+          8,
+          "tight"
+        ],
+        [
+          6,
+          5,
+          8,
+          "mix"
+        ],
+        [
+          7,
+          1,
+          8,
+          "same"
+        ],
+        [
+          8,
+          3,
+          10,
+          "tight"
+        ],
+        [
+          9,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          10,
+          2,
+          10,
+          "zero"
+        ],
+        [
+          11,
+          4,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          3,
+          "same"
+        ],
+        [
+          13,
+          5,
+          12,
+          "tight"
+        ],
+        [
+          14,
+          2,
+          9,
+          "mix"
+        ],
+        [
+          15,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          3,
+          7,
+          "zero"
+        ],
+        [
+          17,
+          6,
+          12,
+          "tight"
+        ],
+        [
+          18,
+          2,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          2000,
+          "tight"
+        ],
+        [
+          23,
+          50,
+          1000,
+          "mix"
+        ],
+        [
+          24,
+          100,
+          100,
+          "long"
+        ],
+        [
+          25,
+          100,
+          2000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          2000,
+          "big"
+        ],
+        [
+          32,
+          100,
+          2000,
+          "same"
+        ],
+        [
+          33,
+          1,
+          2000,
+          "same"
+        ],
+        [
+          34,
+          100,
+          100,
+          "long"
+        ],
+        [
+          35,
+          100,
+          2000,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Remember how far the order got: which lines have already taken pieces?",
+    "A `finally` block runs on success too, so it must know whether the order was completed.",
+    "Count the lines done; set a flag `ok` only after the loop. In `finally`, if `ok` is false, add back the pieces of the done lines."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total lines * n)",
+      "space": "O(n)",
+      "summary": "Copy all trays before each order and copy them back if the order fails."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total lines + q)",
+      "space": "O(1)",
+      "summary": "Count the finished lines and, in finally, return only their pieces when the order did not complete."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How can a finally block undo work only when the work failed?",
+    "back": "Set a flag as the last step of the try block; in finally, undo only if the flag is still false, and only the steps that were done."
+  },
+  "related": [
+    "java-own-exception-short-balance",
+    "java-wrap-the-cause-report",
+    "java-return-inside-try-trap-log"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Poora mithai order ya kuch nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri line mein `n` numbers, har tray ke pieces. Phir `q` orders. Har ek `k` (lines ki ginti) se shuru hota hai, phir `k` pairs `tray qty`.",
+      "output_format": "Har order ke liye ek line:\n\n- success par `PACKED total`;\n- `REFUSED NO TRAY t, back b` ya `REFUSED BAD QTY x, back b`;\n- `SHORT tray t by m, back b`.\n\nYahan `b` is order ke wapas rakhe pieces hain. Saare orders ke baad ek line mein `n` trays ki ginti print karo.",
+      "constraints": "- `1 ≤ n ≤ 100`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 100`, aur saare `k` ka jod zyada se zyada `10000`\n- `0 ≤` tray ke pieces `≤ 100000`\n- `-1000 ≤ tray, qty ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek order hamesha hota hai."
+      },
+      "hints": [
+        "Yaad rakho order kahan tak pahuncha: kin lines ne pieces le liye hain?",
+        "`finally` success par bhi chalta hai, isliye use pata hona chahiye ki order poora hua ya nahi.",
+        "Ho chuki lines gino; loop ke baad hi `ok` flag set karo. `finally` mein, `ok` false ho to un lines ke pieces wapas jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har order se pehle saari trays ki copy lo aur order fail ho to copy wapas rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poori hui lines gino aur order complete na ho to finally mein sirf unke pieces wapas karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla order 2 aur 1 pieces leta hai. Doosra tray 1 se 2 leta hai, phir tray 2 se 5 maangta hai jismein 2 hain, isliye wo 2 pieces wapas jaate hain."
+            },
+            {
+              "explanation": "Do lines ek hi tray use karti hain aur milkar zyada maangti hain. Har fail order tray ko pehle jaisa chhodta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "finally block sirf fail hone par kaam wapas kaise kare?",
+        "back": "try block ke aakhri step mein flag set karo; finally mein flag false ho tabhi undo karo, aur sirf wahi steps jo ho chuke the."
+      }
+    }
+  }
+}

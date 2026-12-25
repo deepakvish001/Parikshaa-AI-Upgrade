@@ -1,0 +1,485 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-erasure-safe-type-filter",
+  "version": 1,
+  "title": "The library's sorting shelves",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "generics"
+    ],
+    "patterns": [
+      "type-erasure",
+      "class-token"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a Class token that survives erasure.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Generics",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of: `add book t p`, `add comic t p` (title `t`, `p` pages), `add note w`, `add num x`, `add null`, `all X`, or `get X i`. `X` is a shelf letter and `i` counts from 1.",
+  "output_format": "For `add`, the letters of the shelves that took the item, in the order `BCWI`, or `-` if none did. For `all`, the array's type, its length and, if not empty, its first and last item (a book is `title:pages`, a comic `title:pages*`). The program then sets the first place of that array to `null`. For `get`, the item, or `-` if the shelf has fewer than `i` items.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- titles and notes are 1 to 10 small letters\n- `1 ≤ p ≤ 1000`\n- `-10^9 ≤ x ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`all` on an empty shelf prints only the type and `0`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-exact-class-only.java"
+      },
+      "expect": "WA",
+      "why": "Compares the classes exactly, so a comic is refused by the book shelf."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-object-array-cast.java"
+      },
+      "expect": "RE",
+      "why": "Casts an Object array to T[], which fails as soon as the caller uses it as a Book[]."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-cached-array.java"
+      },
+      "expect": "WA",
+      "why": "Returns the same array until a new item arrives, so the caller's change is seen later."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nadd comic moti 20\nadd book gita 90\nall B\nall B\n",
+          "expected": "BC\nB\nBook[] 2 moti:20* gita:90\nBook[] 2 moti:20* gita:90\n",
+          "explanation": "The comic goes to both book shelves. The program blanked a place in the first array, but the shelf is unchanged."
+        },
+        {
+          "input": "4\nadd null\nadd num -5\nget I 1\nget W 1\n",
+          "expected": "-\nI\n-5\n-\n",
+          "explanation": "No shelf takes `null`. The token goes only to the `Integer` shelf, and the notes shelf is empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nall C\n",
+          "note": "all on an empty shelf"
+        },
+        {
+          "input": "1\nget B 1\n",
+          "note": "get on an empty shelf"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd num -1000000000\nadd num 1000000000\nall I\nget I 2\n",
+          "note": "the limits of a token"
+        },
+        {
+          "input": "3\nadd book abcdefghij 1000\nadd note abcdefghij\nall B\n",
+          "note": "the longest words and pages"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd book gita 10\nget C 1\nall C\nall B\n",
+          "note": "the parent is not a child"
+        },
+        {
+          "input": "4\nadd note aa\nall W\nall W\nget W 1\n",
+          "note": "repeated reads of notes"
+        },
+        {
+          "input": "3\nadd null\nadd null\nall W\n",
+          "note": "nulls only"
+        },
+        {
+          "input": "4\nadd comic a 1\nadd comic b 2\nall C\nget B 2\n",
+          "note": "comics only"
+        },
+        {
+          "input": "4\nadd num 1\nget I 1\nget I 2\nget I 2000\n",
+          "note": "one past the end"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nadd null\nget W 3\nget I 1\n",
+          "note": "nothing is ever taken"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          "adds"
+        ],
+        [
+          4,
+          12,
+          "reads"
+        ],
+        [
+          5,
+          10,
+          "books"
+        ],
+        [
+          6,
+          14,
+          "books"
+        ],
+        [
+          7,
+          12,
+          "reads"
+        ],
+        [
+          8,
+          16,
+          "mix"
+        ],
+        [
+          9,
+          18,
+          "adds"
+        ],
+        [
+          10,
+          20,
+          "mix"
+        ],
+        [
+          11,
+          15,
+          "books"
+        ],
+        [
+          12,
+          20,
+          "reads"
+        ],
+        [
+          13,
+          25,
+          "mix"
+        ],
+        [
+          14,
+          25,
+          "adds"
+        ],
+        [
+          15,
+          30,
+          "books"
+        ],
+        [
+          16,
+          30,
+          "reads"
+        ],
+        [
+          17,
+          7,
+          "books"
+        ],
+        [
+          18,
+          9,
+          "adds"
+        ],
+        [
+          19,
+          40,
+          "mix"
+        ],
+        [
+          20,
+          5,
+          "reads"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "adds"
+        ],
+        [
+          23,
+          2000,
+          "reads"
+        ],
+        [
+          24,
+          2000,
+          "books"
+        ],
+        [
+          25,
+          1999,
+          "mix"
+        ],
+        [
+          26,
+          1500,
+          "reads"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "adds"
+        ],
+        [
+          32,
+          2000,
+          "books"
+        ],
+        [
+          33,
+          2000,
+          "reads"
+        ],
+        [
+          34,
+          1000,
+          "mix"
+        ],
+        [
+          35,
+          2000,
+          "mix"
+        ],
+        [
+          36,
+          800,
+          "books"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`item instanceof T` does not compile. What object knows the type at run time?",
+    "`Class` has methods to test an object and to cast it.",
+    "`java.lang.reflect.Array.newInstance(type, n)` makes an array of the right real type."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep a list per shelf, test each item with `isInstance` and build a fresh array of the right type for every `all`."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "The class token tests and casts items; reflection builds arrays that really are `type[]`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "`T` is erased at run time. How can a generic class still check the type of an object or make a `T[]`?",
+    "back": "Keep a `Class<T>` token: `isInstance`, `cast`, and `Array.newInstance(type, n)`."
+  },
+  "related": [
+    "java-typed-registry-after-erasure",
+    "java-sum-with-extends-wildcard",
+    "java-generic-box-for-any-item"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Library ki chhantne wali shelves",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek in mein se hai: `add book t p`, `add comic t p` (title `t`, `p` pages), `add note w`, `add num x`, `add null`, `all X`, ya `get X i`. `X` shelf ka letter hai aur `i` 1 se ginta hai.",
+      "output_format": "`add` ke liye un shelves ke letters jinhone item liya, `BCWI` ke order mein, ya kisi ne nahi liya to `-`. `all` ke liye array ka type, uski length aur, khaali na ho to, pehla aur aakhri item (book `title:pages`, comic `title:pages*`). Phir program us array ki pehli jagah par `null` rakh deta hai. `get` ke liye item, ya shelf mein `i` se kam items hon to `-`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- titles and notes are 1 to 10 small letters\n- `1 ≤ p ≤ 1000`\n- `-10^9 ≤ x ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Khaali shelf par `all` sirf type aur `0` print karta hai."
+      },
+      "hints": [
+        "`item instanceof T` compile nahi hota. Run time par type kaunsa object jaanta hai?",
+        "`Class` mein object ko jaanchne aur cast karne ke methods hain.",
+        "`java.lang.reflect.Array.newInstance(type, n)` sahi asli type ka array banata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shelf ki list rakho, har item ko `isInstance` se jaancho aur har `all` par sahi type ka naya array banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Class token items ko jaanchta aur cast karta hai; reflection sach mein `type[]` wale array banata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Comic dono book shelves par jaata hai. Program ne pehle array ki ek jagah khaali ki, par shelf nahi badli."
+            },
+            {
+              "explanation": "Koi shelf `null` nahi leti. Token sirf `Integer` shelf par jaata hai, aur notes ki shelf khaali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Run time par `T` mit jaata hai. Generic class object ka type kaise jaanche ya `T[]` kaise banaye?",
+        "back": "`Class<T>` token rakho: `isInstance`, `cast`, aur `Array.newInstance(type, n)`."
+      }
+    }
+  }
+}

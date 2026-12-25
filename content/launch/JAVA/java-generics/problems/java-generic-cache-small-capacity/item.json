@@ -1,0 +1,510 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-generic-cache-small-capacity",
+  "version": 1,
+  "title": "The enquiry desk notepad",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "generics"
+    ],
+    "patterns": [
+      "generic-class",
+      "cache",
+      "linked-hash-map"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own bus depot story and tests; the classic recently-used cache, changed so that updating a value does not refresh an entry.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Generics",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `c` and `q`. Then `q` lines follow. `P r x` writes platform `x` for route `r`. `G r` reads route `r`. `N name code` writes a driver's bus code. `F name` reads it.",
+  "output_format": "For `G` and `F` print the value, or `none`. For `P` and `N` print the removed key, or `-` if nothing was removed. At the end print the two sizes on one line, routes first.",
+  "constraints": "- `1 ≤ c ≤ 1000`\n- `1 ≤ q ≤ 20000`\n- `1 ≤ r, x ≤ 10^6`\n- `name` and `code` have `1` to `8` lowercase letters",
+  "constraints_structured": [
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The last line with the two sizes is always printed.",
+    "no_answer": "A read of a missing key prints `none`; a write that removes nothing prints `-`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-update-refreshes.java"
+      },
+      "expect": "WA",
+      "why": "Uses a map in access order, so changing a value also counts as a use."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-reads-do-not-count.java"
+      },
+      "expect": "WA",
+      "why": "Removes the oldest written entry and ignores that it was read since."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-evicts-on-update.java"
+      },
+      "expect": "WA",
+      "why": "Removes an entry from a full notepad even when the key is already there."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 6\nP 5 1\nP 8 2\nP 5 3\nP 9 4\nG 5\nG 8\n",
+          "expected": "-\n-\n-\n5\nnone\n2\n2 0\n",
+          "explanation": "Changing route `5` is not a use, so it is still the oldest and leaves when route `9` comes. Route `8` stays."
+        },
+        {
+          "input": "2 6\nN ravi ka\nN asha kb\nF ravi\nN om kc\nF asha\nF ravi\n",
+          "expected": "-\n-\nka\nasha\nnone\nka\n0 2\n",
+          "explanation": "Reading `ravi` makes `asha` the oldest, so `om` pushes `asha` out."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nG 1\n",
+          "note": "one read of an empty cache"
+        },
+        {
+          "input": "1 1\nN a b\n",
+          "note": "one write"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5\nP 1000000 1000000\nP 1000000 1\nP 1 2\nG 1000000\nG 1\n",
+          "note": "capacity one"
+        },
+        {
+          "input": "1000 4\nP 1 1\nP 2 2\nG 1\nG 2\n",
+          "note": "large capacity, never full"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\nP 1 10\nP 2 20\nP 2 30\nG 1\n",
+          "note": "updating a full cache removes nothing"
+        },
+        {
+          "input": "2 4\nP 1 10\nP 2 20\nG 7\nP 3 30\n",
+          "note": "a missed read changes nothing"
+        },
+        {
+          "input": "3 6\nP 200 1\nP 300 2\nP 400 3\nG 200\nP 500 4\nG 300\n",
+          "note": "reading the oldest saves it"
+        },
+        {
+          "input": "1 4\nP 1 1\nN one two\nG 1\nF one\n",
+          "note": "the two caches do not share room"
+        },
+        {
+          "input": "1 4\nN a x\nN b y\nN a z\nF a\n",
+          "note": "a removed key comes back as new"
+        },
+        {
+          "input": "3 5\nP 500000 7\nG 500000\nP 500000 8\nG 500000\nP 600000 9\n",
+          "note": "large route numbers found again"
+        },
+        {
+          "input": "2 5\nN p a\nN q b\nN p c\nN s d\nF p\n",
+          "note": "write, update, write, then the updated one leaves"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\nF x\nG 2\nP 2 2\nN y z\n",
+          "note": "only dashes and none"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          15,
+          "tight"
+        ],
+        [
+          4,
+          3,
+          20,
+          "tight"
+        ],
+        [
+          5,
+          3,
+          20,
+          "read"
+        ],
+        [
+          6,
+          4,
+          25,
+          "write"
+        ],
+        [
+          7,
+          2,
+          20,
+          "hit"
+        ],
+        [
+          8,
+          3,
+          25,
+          "routes"
+        ],
+        [
+          9,
+          4,
+          30,
+          "mix"
+        ],
+        [
+          10,
+          5,
+          30,
+          "tight"
+        ],
+        [
+          11,
+          2,
+          30,
+          "read"
+        ],
+        [
+          12,
+          3,
+          30,
+          "write"
+        ],
+        [
+          13,
+          6,
+          40,
+          "mix"
+        ],
+        [
+          14,
+          2,
+          25,
+          "tight"
+        ],
+        [
+          15,
+          1,
+          20,
+          "tight"
+        ],
+        [
+          16,
+          4,
+          40,
+          "read"
+        ],
+        [
+          17,
+          5,
+          40,
+          "routes"
+        ],
+        [
+          18,
+          3,
+          40,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          20000,
+          "read"
+        ],
+        [
+          23,
+          1000,
+          20000,
+          "write"
+        ],
+        [
+          24,
+          10,
+          20000,
+          "routes"
+        ],
+        [
+          25,
+          1,
+          20000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          500,
+          20000,
+          "tight"
+        ],
+        [
+          32,
+          1000,
+          20000,
+          "big"
+        ],
+        [
+          33,
+          1000,
+          20000,
+          "new"
+        ],
+        [
+          34,
+          50,
+          20000,
+          "tight"
+        ],
+        [
+          35,
+          200,
+          20000,
+          "hit"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You need to find a key fast and also know which key was used longest ago.",
+    "A `LinkedHashMap` remembers the order in which keys were added, and changing a value keeps the place.",
+    "On a successful read, remove the key and put it back. On a new key in a full map, remove the first key."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * c)",
+      "space": "O(c)",
+      "summary": "Keep the keys in a list in order of use and search the list on every action."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(c)",
+      "summary": "A linked hash map finds keys at once and keeps them in the order of last use."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you build a small cache that forgets the least recently used entry?",
+    "back": "A `LinkedHashMap`: move a key to the end when it is used, and remove the first key when a new one needs room."
+  },
+  "related": [
+    "java-generic-stack-own-build",
+    "java-generic-pair-of-anything",
+    "java-generic-event-bus-topics"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Enquiry desk ka notepad",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `c` aur `q` hain. Phir `q` lines aati hain. `P r x` route `r` ke liye platform `x` likhta hai. `G r` route `r` padhta hai. `N name code` driver ka bus code likhta hai. `F name` use padhta hai.",
+      "output_format": "`G` aur `F` ke liye value print karo, ya `none`. `P` aur `N` ke liye hatayi gayi key print karo, ya kuch na hata ho to `-`. Ant mein ek line mein dono sizes print karo, pehle routes.",
+      "constraints": "- `1 ≤ c ≤ 1000`\n- `1 ≤ q ≤ 20000`\n- `1 ≤ r, x ≤ 10^6`\n- `name` aur `code` mein `1` se `8` lowercase letters",
+      "statement_rules": {
+        "output_when_empty": "Dono sizes wali aakhri line hamesha print hoti hai.",
+        "no_answer": "Gayab key padhne par `none` print hota hai; jo write kuch na hataye wo `-` print karta hai."
+      },
+      "hints": [
+        "Key jaldi dhoondni bhi hai aur ye bhi pata hona chahiye ki sabse pehle kaunsi use hui thi.",
+        "`LinkedHashMap` keys ke add hone ka order yaad rakhta hai, aur value badalne par jagah wahi rehti hai.",
+        "Successful read par key hata kar wapas daalo. Bhare map mein nayi key aaye to pehli key hatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Keys ko use ke order mein ek list mein rakho aur har action par list mein dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Linked hash map key turant dhoondta hai aur unhe aakhri use ke order mein rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Route `5` ko badalna use nahi hai, to wo abhi bhi sabse purana hai aur route `9` aane par nikal jaata hai. Route `8` rehta hai."
+            },
+            {
+              "explanation": "`ravi` ko padhne se `asha` sabse purani ho jaati hai, to `om` `asha` ko bahar karta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Aisa chhota cache kaise banao jo sabse purane use wali entry bhool jaaye?",
+        "back": "`LinkedHashMap`: use hone par key ko end mein bhejo, aur nayi key ko jagah chahiye to pehli key hatao."
+      }
+    }
+  }
+}

@@ -1,0 +1,512 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-generic-event-bus-topics",
+  "version": 1,
+  "title": "Messages at the village fair",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "generics"
+    ],
+    "patterns": [
+      "event-bus",
+      "wildcards",
+      "snapshot-iteration"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a publish and subscribe bus.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Generics",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `s` (stalls, numbered from 1) and `q`. Then `q` lines follow, each `op b topic x`. `b` is `w` (word bus) or `n` (number bus). `op` is `sub`, `unsub`, `once` or `relay`, and then `x` is a stall; or `op` is `pub`, and then `x` is the event: a word on bus `w`, a whole number on bus `n`.",
+  "output_format": "One line for every operation. `sub` and `unsub` print `yes` or `no`; `once` and `relay` print `ok`. `pub` prints the number returned, then one entry for each listener that was called: `s=event` for the stall's own listener, `!s=event` for a `once` listener and `+s=event` for a `relay` listener, where `s` is the stall.",
+  "constraints": "- `1 ≤ s ≤ 8`\n- `1 ≤ q ≤ 2000`\n- topics and words are 1 to 10 small letters\n- `-10^9 ≤ number event ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A `pub` on a topic with no listeners prints `0`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-live-index-loop.java"
+      },
+      "expect": "WA",
+      "why": "Walks the list that the listeners are changing, so some are skipped and new ones are called at once."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-duplicates-allowed.java"
+      },
+      "expect": "WA",
+      "why": "subscribe adds the same listener again, so a stall hears one message twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-size-read-after.java"
+      },
+      "expect": "WA",
+      "why": "publish returns the size of the list after the listeners have changed it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 5\nsub w sweets 1\nonce w sweets 2\nsub w sweets 1\npub w sweets jalebi\npub w sweets ladoo\n",
+          "expected": "yes\nok\nno\n2 1=jalebi !2=jalebi\n1 1=ladoo\n",
+          "explanation": "Stall 1 is added once; the second try is refused. The `once` listener of stall 2 hears the first message and leaves."
+        },
+        {
+          "input": "3 4\nrelay n gate 3\npub n gate 7\npub n gate 8\npub n exit 9\n",
+          "expected": "ok\n1 +3=7\n1 3=8\n0\n",
+          "explanation": "The relay listener hears `7` and subscribes stall 3, which gets messages only from the next one. Topic `exit` has nobody."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\npub w a b\n",
+          "note": "publish with nobody"
+        },
+        {
+          "input": "1 1\nunsub n a 1\n",
+          "note": "unsubscribe something never added"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 2\nsub w abcdefghij 8\npub w abcdefghij zzzzzzzzzz\n",
+          "note": "the last stall and the longest words"
+        },
+        {
+          "input": "1 3\nsub n a 1\npub n a -1000000000\npub n a 1000000000\n",
+          "note": "the ends of the number range"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 5\nonce w a 1\nonce w a 2\nonce w a 3\npub w a x\npub w a y\n",
+          "note": "several once listeners side by side"
+        },
+        {
+          "input": "2 4\nsub w a 1\nsub n a 2\npub w a x\npub n a 5\n",
+          "note": "same topic name on two buses"
+        },
+        {
+          "input": "2 4\nsub w a 1\nrelay w a 1\npub w a x\npub w a y\n",
+          "note": "relay for a stall already subscribed"
+        },
+        {
+          "input": "3 6\nsub w a 1\nsub w a 2\nunsub w a 1\nsub w a 1\nsub w a 3\npub w a x\n",
+          "note": "unsubscribe then join at the end"
+        },
+        {
+          "input": "3 5\nonce n a 1\nsub n a 2\nonce n a 3\npub n a 1\npub n a 2\n",
+          "note": "once before and after a lasting listener"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\nunsub w a 1\nunsub w b 2\npub w a q\n",
+          "note": "every answer is no or zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          2,
+          "one"
+        ],
+        [
+          4,
+          15,
+          4,
+          "one"
+        ],
+        [
+          5,
+          10,
+          3,
+          "self"
+        ],
+        [
+          6,
+          14,
+          3,
+          "self"
+        ],
+        [
+          7,
+          12,
+          2,
+          "hand"
+        ],
+        [
+          8,
+          16,
+          3,
+          "hand"
+        ],
+        [
+          9,
+          10,
+          4,
+          "plain"
+        ],
+        [
+          10,
+          18,
+          4,
+          "plain"
+        ],
+        [
+          11,
+          20,
+          3,
+          "full"
+        ],
+        [
+          12,
+          20,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          25,
+          8,
+          "one"
+        ],
+        [
+          14,
+          30,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          2,
+          "hand"
+        ],
+        [
+          16,
+          25,
+          5,
+          "self"
+        ],
+        [
+          17,
+          30,
+          8,
+          "plain"
+        ],
+        [
+          18,
+          30,
+          8,
+          "full"
+        ],
+        [
+          19,
+          9,
+          1,
+          "one"
+        ],
+        [
+          20,
+          11,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          8,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          8,
+          "one"
+        ],
+        [
+          23,
+          2000,
+          8,
+          "plain"
+        ],
+        [
+          24,
+          2000,
+          5,
+          "hand"
+        ],
+        [
+          25,
+          2000,
+          8,
+          "self"
+        ],
+        [
+          26,
+          1999,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          8,
+          "full"
+        ],
+        [
+          32,
+          2000,
+          8,
+          "self"
+        ],
+        [
+          33,
+          2000,
+          8,
+          "hand"
+        ],
+        [
+          34,
+          2000,
+          1,
+          "one"
+        ],
+        [
+          35,
+          2000,
+          8,
+          "one"
+        ],
+        [
+          36,
+          2000,
+          3,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep one list of listeners for every topic.",
+    "A list must not be walked while listeners change it.",
+    "In `publish`, copy the topic's list first and walk the copy."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * L)",
+      "space": "O(L)",
+      "summary": "Keep a list per topic, copy it at every publish and call the copy; `L` is the length of the longest list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * L)",
+      "space": "O(L)",
+      "summary": "A map from topic to list, a contains check on subscribe, and a copy of the list before delivery."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A listener may unsubscribe while an event is being delivered. How does `publish` stay correct?",
+    "back": "Walk a copy of the listener list; changes go to the real list and count from the next event."
+  },
+  "related": [
+    "java-pour-with-super-wildcard",
+    "java-generic-cache-small-capacity",
+    "java-bounded-leaderboard-of-comparables"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gaon ke mele ke messages",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `s` (stalls, 1 se numbered) aur `q` hain. Phir `q` lines hain, har ek `op b topic x`. `b` `w` (word bus) ya `n` (number bus) hai. `op` `sub`, `unsub`, `once` ya `relay` ho to `x` ek stall hai; `op` `pub` ho to `x` event hai: bus `w` par ek word, bus `n` par ek poora number.",
+      "output_format": "Har operation ke liye ek line. `sub` aur `unsub` `yes` ya `no` print karte hain; `once` aur `relay` `ok`. `pub` pehle return hua number print karta hai, phir har call hue listener ki ek entry: stall ke apne listener ke liye `s=event`, `once` listener ke liye `!s=event` aur `relay` listener ke liye `+s=event`, jahan `s` stall hai.",
+      "constraints": "- `1 ≤ s ≤ 8`\n- `1 ≤ q ≤ 2000`\n- topics and words are 1 to 10 small letters\n- `-10^9 ≤ number event ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Jis topic par koi listener nahi, uska `pub` `0` print karta hai."
+      },
+      "hints": [
+        "Har topic ke liye listeners ki ek list rakho.",
+        "Jis list ko listeners badal rahe hon, us par seedha loop mat chalao.",
+        "`publish` mein pehle topic ki list copy karo aur copy par loop chalao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har topic ki list rakho, har publish par use copy karke copy ko call karo; `L` sabse lambi list ki lambai hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Topic se list ka map, subscribe par contains check, aur bhejne se pehle list ki copy."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stall 1 ek baar judta hai; doosri koshish mana ho jaati hai. Stall 2 ka `once` listener pehla message sunkar chala jaata hai."
+            },
+            {
+              "explanation": "Relay listener `7` sunta hai aur stall 3 ko subscribe karta hai, jise agle message se milta hai. Topic `exit` par koi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Event bhejte waqt listener unsubscribe kar sakta hai. `publish` sahi kaise rahe?",
+        "back": "Listeners ki list ki copy par loop chalao; badlaav asli list mein jaate hain aur agle event se gine jaate hain."
+      }
+    }
+  }
+}
