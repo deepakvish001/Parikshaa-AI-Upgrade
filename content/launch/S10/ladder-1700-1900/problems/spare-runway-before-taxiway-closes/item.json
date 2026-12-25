@@ -1,0 +1,671 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "spare-runway-before-taxiway-closes",
+  "version": 1,
+  "title": "One spare runway before a closure",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "graphs",
+      "trees"
+    ],
+    "patterns": [
+      "bridges",
+      "low-link",
+      "rerooting-maximum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own airport story with our own numbers and tests; bridges of a graph and subtree sums are classic ideas, combined with the choice of one extra runway.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S10 ladder",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `m` and `r`: junctions, taxiways and junctions that already have a runway. The second line has `plane[1..n]`. The third line has the `r` runway junctions. Each of the next `m` lines has `u v`, the ends of one taxiway. Two junctions may be joined by more than one taxiway.",
+  "output_format": "Print two integers: the number of stranded planes in the worst case, and the junction for the new runway.",
+  "constraints": "- `1 ≤ n ≤ 4·10^4`, `0 ≤ m ≤ 4·10^4`\n- `1 ≤ r ≤ n`, the runway junctions are different\n- `0 ≤ plane[i] ≤ 10^9`\n- `u ≠ v`, the airport is connected",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 40000
+    },
+    {
+      "name": "plane",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no closure can strand a plane, print 0 and the smallest junction that achieves it.",
+    "ties": "Among junctions with the same worst number, print the smallest."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-skips-the-parent-junction.cpp"
+      },
+      "expect": "WA",
+      "why": "Skips every taxiway that leads back to the parent junction, so two parallel taxiways look like one that can cut the airport."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-old-runways.py"
+      },
+      "expect": "WA",
+      "why": "Counts the planes of a far side even when that side already has a runway."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-stops-at-heaviest-side.cpp"
+      },
+      "expect": "WA",
+      "why": "Puts the new runway at the top junction of the heaviest far side and never looks deeper inside it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-planes.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the planes of a far side in a 32-bit integer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-close-everything.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every junction and every closure with a fresh search, which is far too slow for 40000 junctions."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 5 1\n0 2 3 9 3 5\n1\n1 2\n2 3\n3 4\n1 5\n5 6\n",
+          "expected": "8 4\n",
+          "explanation": "Without a new runway, closing `1 2` strands 14 planes. A runway at junction 4 saves all closures on that arm, and the worst left is closing `1 5`, which strands 8. No junction does better."
+        },
+        {
+          "input": "4 4 1\n7 7 7 7\n2\n1 2\n2 3\n3 4\n4 1\n",
+          "expected": "0 1\n",
+          "explanation": "The four taxiways form a ring, so one closure never cuts anything off. Every junction gives 0, and the smallest is 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1\n5\n1\n",
+          "note": "one junction"
+        },
+        {
+          "input": "2 1 1\n3 8\n1\n1 2\n",
+          "note": "two junctions, one taxiway"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 3\n4 5 6\n1 2 3\n1 2\n2 3\n",
+          "note": "every junction already has a runway"
+        },
+        {
+          "input": "2 2 1\n0 9\n1\n1 2\n2 1\n",
+          "note": "two parallel taxiways"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4 1\n0 5 5 6 6\n1\n1 2\n2 3\n1 4\n4 5\n",
+          "note": "two heavy arms, only one can be saved"
+        },
+        {
+          "input": "7 6 1\n0 1 1 20 1 9 9\n1\n1 2\n2 3\n3 4\n2 5\n1 6\n6 7\n",
+          "note": "the best place is deep inside the heaviest arm"
+        },
+        {
+          "input": "4 3 1\n0 0 0 0\n3\n1 2\n2 3\n3 4\n",
+          "note": "no planes at all"
+        },
+        {
+          "input": "5 5 1\n1 1 1 1 50\n1\n1 2\n2 3\n3 1\n3 4\n4 5\n",
+          "note": "a ring with a tail"
+        },
+        {
+          "input": "5 4 2\n9 9 9 9 9\n1 5\n1 2\n2 3\n3 4\n4 5\n",
+          "note": "runways at both ends of a line"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3 1\n1000000000 1000000000 1000000000 1000000000\n1\n1 2\n1 3\n1 4\n",
+          "note": "the largest sum on a few junctions"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          "random",
+          2
+        ],
+        [
+          101,
+          "random",
+          3
+        ],
+        [
+          102,
+          "deep",
+          4
+        ],
+        [
+          103,
+          "path",
+          5
+        ],
+        [
+          104,
+          "star",
+          6
+        ],
+        [
+          105,
+          "cycle",
+          7
+        ],
+        [
+          106,
+          "arms",
+          8
+        ],
+        [
+          107,
+          "dense",
+          3
+        ],
+        [
+          108,
+          "random",
+          4
+        ],
+        [
+          109,
+          "random",
+          5
+        ],
+        [
+          110,
+          "deep",
+          6
+        ],
+        [
+          111,
+          "path",
+          7
+        ],
+        [
+          112,
+          "star",
+          8
+        ],
+        [
+          113,
+          "cycle",
+          2
+        ],
+        [
+          114,
+          "arms",
+          4
+        ],
+        [
+          115,
+          "dense",
+          5
+        ],
+        [
+          116,
+          "random",
+          6
+        ],
+        [
+          117,
+          "random",
+          7
+        ],
+        [
+          118,
+          "deep",
+          8
+        ],
+        [
+          119,
+          "path",
+          2
+        ],
+        [
+          120,
+          "star",
+          3
+        ],
+        [
+          121,
+          "cycle",
+          5
+        ],
+        [
+          122,
+          "arms",
+          6
+        ],
+        [
+          123,
+          "dense",
+          7
+        ],
+        [
+          124,
+          "random",
+          8
+        ],
+        [
+          125,
+          "random",
+          2
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          300,
+          "random",
+          40000
+        ],
+        [
+          301,
+          "big",
+          40000
+        ],
+        [
+          302,
+          "deep",
+          40000
+        ],
+        [
+          303,
+          "dense",
+          40000
+        ],
+        [
+          304,
+          "path",
+          40000
+        ],
+        [
+          305,
+          "star",
+          40000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          400,
+          "chain",
+          40000
+        ],
+        [
+          401,
+          "chain",
+          40000
+        ],
+        [
+          402,
+          "arms",
+          40000
+        ],
+        [
+          403,
+          "big",
+          40000
+        ],
+        [
+          404,
+          "deep",
+          40000
+        ],
+        [
+          405,
+          "cycle",
+          40000
+        ],
+        [
+          406,
+          "random",
+          40000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Closing a taxiway matters only if it cuts the airport into two parts. Which taxiways do that?",
+    "Look from a junction that already has a runway. Each such taxiway then has a far side, and only a far side without a runway can strand planes. A new runway saves exactly the far sides that contain it.",
+    "The saved closures lie on one path from the start. Walk the search tree from the top and carry down the worst value found in the branches you did not enter."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m · (n + m))",
+      "space": "O(n + m)",
+      "summary": "Try every junction for the new runway, close every taxiway in turn, and search from all runways to count the stranded planes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "Search once from a runway junction, find the taxiways that disconnect the airport, value each by the planes on its runway-free far side, and pass the best unsaved value down the tree."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "spare-runway-before-taxiway-cl-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The search starts at junction 1 and each branch reports the worst closure inside it, from the far ends back to the start.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "p",
+          "order",
+          "value",
+          "deep",
+          "total"
+        ],
+        "steps": {
+          "up": {
+            "caption": "Junction {u}: its branch holds {total[u]} planes, and the worst closure inside it strands {deep[u]}.",
+            "focus": {
+              "layer": "deep",
+              "at": "u"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the worst number and the junction."
+        },
+        "view": [
+          {
+            "id": "deep",
+            "layer": "array",
+            "label": "worst value inside each branch (index 0 is not used)",
+            "value": "deep"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "p"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "One edge will be removed and you may add one safe node first. Which edges matter?",
+    "back": "Only bridges. Root at a safe node; each bridge is valued by its unsafe subtree. A new safe node cancels the values on its root path, so pass the best off-path value down."
+  },
+  "related": [
+    "worst-road-count-on-tanker-route",
+    "longest-rule-list-that-works"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek extra runway, phir ek taxiway band",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `m` aur `r`: junctions, taxiways aur pehle se runway wale junctions. Doosri line me `plane[1..n]`. Teesri line me `r` runway junctions. Agli `m` lines me har ek me `u v`, ek taxiway ke do sire. Do junctions ke beech ek se zyada taxiway ho sakti hai.",
+      "output_format": "Do integers print karo: sabse bure case me phanse planes, aur naye runway ka junction.",
+      "constraints": "- `1 ≤ n ≤ 4·10^4`, `0 ≤ m ≤ 4·10^4`\n- `1 ≤ r ≤ n`, the runway junctions are different\n- `0 ≤ plane[i] ≤ 10^9`\n- `u ≠ v`, the airport is connected",
+      "statement_rules": {
+        "output_when_empty": "Agar koi bhi closure plane nahi phansa sakti, to 0 aur sabse chhota junction print karo jisse ye hota hai.",
+        "ties": "Same worst number wale junctions me sabse chhota print karo."
+      },
+      "hints": [
+        "Taxiway band hone se farak tabhi padta hai jab airport do hisson me kat jaaye. Kaunsi taxiways aisa karti hain?",
+        "Pehle se runway wale ek junction se dekho. Har aisi taxiway ka ek door wala side hota hai, aur sirf bina runway wala door side hi planes phansa sakta hai. Naya runway theek un door sides ko bachata hai jinme wo hai.",
+        "Bachne wali closures start se ek path par hoti hain. Search tree ko upar se neeche chalo aur jin branches me nahi gaye unki sabse buri value saath le jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Naye runway ke liye har junction try karo, baari baari har taxiway band karo, aur saare runways se search karke phanse planes gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek runway wale junction se ek baar search karo, airport todne wali taxiways dhoondo, har ek ko uske bina-runway door side ke planes se value do, aur sabse buri unsaved value tree me neeche bhejo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bina naye runway ke, `1 2` band karne se 14 planes phans jaate hain. Junction 4 par runway us arm ki saari closures bacha leta hai, aur bachi sabse buri closure `1 5` hai, jo 8 phansati hai. Koi junction isse behtar nahi."
+            },
+            {
+              "explanation": "Chaaro taxiways ek ring banati hain, to ek closure se kuch nahi katta. Har junction 0 deta hai, aur sabse chhota 1 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "spare-runway-before-taxiway-cl-run",
+          "alt": "Pehla sample. Search junction 1 se shuru hoti hai aur har branch apne andar ki sabse buri closure batati hai, door ke siron se start ki taraf.",
+          "data": {
+            "steps": {
+              "up": {
+                "caption": "Junction {u}: iski branch me {total[u]} planes hain, aur iske andar ki sabse buri closure {deep[u]} phansati hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse bura number aur junction."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek edge hategi aur pehle ek safe node jod sakte ho. Kaunsi edges matter karti hain?",
+        "back": "Sirf bridges. Safe node par root karo; har bridge ki value uska unsafe subtree. Naya safe node apne root path ki values khatam karta hai, to path ke bahar ki sabse badi value neeche bhejo."
+      }
+    }
+  }
+}
