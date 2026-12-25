@@ -1,0 +1,454 @@
+=== meta
+n: 1
+slug: classic-mirror-banner-one-card
+title: The banner with one extra card
+title_hg: Banner me ek faltu card
+level: L1
+rating: 1150
+topics: strings, two-pointers
+patterns: two-pointers, palindrome-one-deletion
+fn: cardToRemove
+related: classic-held-key-name-check, classic-trim-matching-end-flags
+origin: Our own story of a school banner made of letter cards, with our own tests; checking a palindrome with at most one deleted letter is a classic idea.
+=== statement.en
+For the annual day, Meera hangs letter cards in a row. The row is the string `s`. The teacher wants a row that reads the same from left to right and from right to left. Meera may take away **at most one** card, and the other cards close the gap without changing order.
+
+**Find which card to take away.** Cards are numbered from `1` on the left.
+
+- If `s` already reads the same both ways, the answer is `0`.
+- Else, if taking away one card makes it read the same both ways, the answer is the number of that card. If several cards work, any one of them is accepted.
+- Else, the answer is `-1`.
+
+Write the function `cardToRemove(s)` (in Python and C: `card_to_remove`).
+=== statement.hg
+Annual day ke liye Meera letter cards ko ek line me latkati hai. Ye line string `s` hai. Teacher chahte hain ki line left se right aur right se left ek jaisi padhi jaye. Meera **zyada se zyada ek** card hata sakti hai, aur baaki cards order badle bina gap bhar dete hain.
+
+**Batao kaun sa card hatana hai.** Cards left se `1` se gine jaate hain.
+
+- Agar `s` pehle se dono taraf se ek jaisi hai, to jawab `0` hai.
+- Warna, agar ek card hatane se wo dono taraf se ek jaisi ho jaati hai, to jawab us card ka number hai. Kai cards chalte hon to koi bhi ek maana jayega.
+- Warna jawab `-1` hai.
+
+Function `cardToRemove(s)` likho (Python aur C me: `card_to_remove`).
+=== input.en
+One line with the string `s` of lowercase English letters.
+=== input.hg
+Ek line me lowercase English letters ki string `s`.
+=== output.en
+Print one integer: `0`, the number of a card to take away, or `-1`.
+=== output.hg
+Ek integer print karo: `0`, hataye jaane wale card ka number, ya `-1`.
+=== constraints
+- `1 ≤ |s| ≤ 10^5`
+- `s` has only the letters `a` to `z`
+=== vars
+s string 1 1e5
+=== rules.en
+output_when_empty: s always has at least one letter. A single letter reads the same both ways, so print 0.
+multiple_answers: If several cards work, print any one of them.
+=== rules.hg
+output_when_empty: s me kam se kam ek letter hamesha hota hai. Ek letter dono taraf se same hai, to 0 print karo.
+multiple_answers: Kai cards chalte hon to koi bhi ek print karo.
+=== hints.en
+- Compare the first and last letters, then move inwards. While they are equal, is there any reason to remove one of them?
+- At the first pair that differs, only two cards are worth removing: the left one or the right one.
+- Try both: check whether the middle part without the left letter, or without the right letter, reads the same both ways. Do not guess from the next letter alone.
+=== hints.hg
+- Pehle aur aakhri letter milao, phir andar badho. Jab tak wo same hain, kya unme se kisi ko hatane ki zaroorat hai?
+- Pehli alag jodi par sirf do cards hatane layak hain: left wala ya right wala.
+- Dono try karo: check karo ki left letter chhod kar, ya right letter chhod kar, beech ka hissa dono taraf se same hai ya nahi. Sirf agla letter dekhkar andaza mat lagao.
+=== brute
+time: O(n²)
+space: O(n)
+en: Check the row itself, then remove each card in turn and compare the rest with its reverse.
+hg: Pehle poori line check karo, phir har card ek-ek karke hatao aur baaki ko uske ulte se milao.
+code:
+def main():
+    s = sys.stdin.readline().strip()
+    if s == s[::-1]:
+        print(0)
+        return
+    for p in range(len(s)):
+        t = s[:p] + s[p + 1:]
+        if t == t[::-1]:
+            print(p + 1)
+            return
+    print(-1)
+
+
+main()
+=== optimal
+time: O(n)
+space: O(1)
+en: Walk two pointers inwards while the letters match. At the first mismatch, test the part without the left letter and then without the right letter. An interviewer may next ask for at most k removals, which needs DP.
+hg: Do pointers ko andar chalao jab tak letters milte hain. Pehle mismatch par left letter ke bina, phir right letter ke bina hissa check karo. Interviewer aage k removals pooch sakta hai, jisme DP lagti hai.
+=== py
+def card_to_remove(s):
+    #> # TODO: your code here ~ return -1
+    def mirror(a, b):
+        while a < b:
+            if s[a] != s[b]:
+                return False
+            a += 1
+            b -= 1
+        return True
+
+    i, j = 0, len(s) - 1
+    while i < j and s[i] == s[j]:
+        i, j = i + 1, j - 1  # viz: match
+    if i >= j:
+        return 0
+    if mirror(i + 1, j):
+        return i + 1
+    if mirror(i, j - 1):
+        return j + 1
+    return -1
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    print(card_to_remove(sys.stdin.readline().strip()))
+    #<
+
+
+main()
+=== cpp
+//> 
+static bool mirrorPart(const string& s, int a, int b) {
+    while (a < b) {
+        if (s[a] != s[b]) return false;
+        a++;
+        b--;
+    }
+    return true;
+}
+//<
+
+int cardToRemove(const string& s) {
+    //> // TODO: your code here ~ return -1;
+    int i = 0, j = (int)s.size() - 1;
+    while (i < j && s[i] == s[j]) {
+        i++, j--;  // viz: match
+    }
+    if (i >= j) return 0;
+    if (mirrorPart(s, i + 1, j)) return i + 1;
+    if (mirrorPart(s, i, j - 1)) return j + 1;
+    return -1;
+    //<
+}
+
+int main() {
+    //> // read the input, solve, print
+    string s;
+    cin >> s;
+    cout << cardToRemove(s) << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    //> 
+    static boolean mirrorPart(String s, int a, int b) {
+        while (a < b) {
+            if (s.charAt(a) != s.charAt(b)) return false;
+            a++;
+            b--;
+        }
+        return true;
+    }
+    //<
+
+    static int cardToRemove(String s) {
+        //> // TODO: your code here ~ return -1;
+        int i = 0, j = s.length() - 1;
+        while (i < j && s.charAt(i) == s.charAt(j)) {
+            i++; j--;  // viz: match
+        }
+        if (i >= j) return 0;
+        if (mirrorPart(s, i + 1, j)) return i + 1;
+        if (mirrorPart(s, i, j - 1)) return j + 1;
+        return -1;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        System.out.println(cardToRemove(in.next()));
+        //<
+    }
+}
+=== c
+//> 
+static int mirror_part(const char* s, int a, int b) {
+    while (a < b) {
+        if (s[a] != s[b]) return 0;
+        a++;
+        b--;
+    }
+    return 1;
+}
+//<
+
+int card_to_remove(const char* s) {
+    //> /* TODO: your code here */ ~ return -1;
+    int i = 0, j = (int)strlen(s) - 1;
+    while (i < j && s[i] == s[j]) {
+        i++;
+        j--;
+    }
+    if (i >= j) return 0;
+    if (mirror_part(s, i + 1, j)) return i + 1;
+    if (mirror_part(s, i, j - 1)) return j + 1;
+    return -1;
+    //<
+}
+
+static char text[100005];
+
+int main(void) {
+    //> /* read the input, solve, print */
+    if (scanf("%100000s", text) != 1) return 0;
+    printf("%d\n", card_to_remove(text));
+    //<
+    return 0;
+}
+=== js
+const s = require("fs").readFileSync(0, "utf8").trim();
+
+function cardToRemove(s) {
+  //> // TODO: your code here ~ return -1;
+  const mirror = (a, b) => {
+    while (a < b) {
+      if (s[a] !== s[b]) return false;
+      a++;
+      b--;
+    }
+    return true;
+  };
+  let i = 0, j = s.length - 1;
+  while (i < j && s[i] === s[j]) {
+    i++;
+    j--;
+  }
+  if (i >= j) return 0;
+  if (mirror(i + 1, j)) return i + 1;
+  if (mirror(i, j - 1)) return j + 1;
+  return -1;
+  //<
+}
+
+//> // read the input, solve, print
+console.log(cardToRemove(s));
+//<
+=== checker
+import sys
+
+s = open(sys.argv[1]).read().split()[0]
+want = open(sys.argv[2]).read().split()
+got = open(sys.argv[3]).read().split()
+
+
+def fail(why):
+    print(why)
+    sys.exit(1)
+
+
+if len(got) != 1:
+    fail("print exactly one integer")
+g = got[0]
+if not g.lstrip("-").isdigit() or len(g) > 12:
+    fail("not an integer")
+g = int(g)
+w = int(want[0])
+if w <= 0:
+    if g != w:
+        fail("wrong answer")
+else:
+    if not 1 <= g <= len(s):
+        fail("card number out of range or wrong")
+    t = s[:g - 1] + s[g:]
+    if t != t[::-1]:
+        fail("removing this card does not work")
+=== wrong guess-from-next-letter cpp WA
+why: Decides which side to drop by looking only at the next letter, so it misses a case where the other side is the right one.
+<<<
+    if (mirrorPart(s, i + 1, j)) return i + 1;
+    if (mirrorPart(s, i, j - 1)) return j + 1;
+---
+    if (s[i + 1] == s[j]) return mirrorPart(s, i + 1, j) ? i + 1 : -1;
+    if (mirrorPart(s, i, j - 1)) return j + 1;
+>>>
+=== wrong only-left-side py WA
+why: Only tries to remove the left letter of the mismatched pair.
+<<<
+    if mirror(i, j - 1):
+        return j + 1
+---
+    if False:
+        return j + 1
+>>>
+=== wrong no-zero-case cpp WA
+why: Forgets the answer 0 and names a middle card even when the row already reads the same both ways.
+<<<
+    if (i >= j) return 0;
+---
+    if (i >= j) return (int)s.size() / 2 + 1;
+>>>
+=== gen
+kind, n = A[1], A[2]
+
+
+def half(k, letters):
+    return "".join(rng.choice(letters) for _ in range(k))
+
+
+def pal(m, letters):
+    h = half(m // 2, letters)
+    return h + (rng.choice(letters) if m % 2 else "") + h[::-1]
+
+
+letters = rng.choice(["ab", "abc", "abcdefghijklmnopqrstuvwxyz"])
+if kind == "pal":
+    s = pal(n, letters)
+elif kind == "one":
+    t = pal(max(n - 1, 0), letters)
+    p = rng.randint(0, len(t))
+    s = t[:p] + rng.choice(letters) + t[p:]
+elif kind == "two":
+    t = list(pal(n, letters))
+    for _ in range(2):
+        t[rng.randrange(n)] = rng.choice(letters)
+    s = "".join(t)
+elif kind == "same":
+    s = list("a" * n)
+    if rng.random() < 0.7:
+        s[rng.randrange(n)] = "b"
+    s = "".join(s)
+elif kind == "trap":
+    w = half(max((n - 6) // 4, 0), "ab")
+    inner = "ac" + pal(max(n - 2 * len(w) - 5, 1), "b") + "ca"
+    s = w + inner + "c" + w[::-1]
+elif kind == "trapl":
+    w = half(max((n - 6) // 4, 0), "ab")
+    inner = "ac" + pal(max(n - 2 * len(w) - 5, 1), "b") + "ca"
+    s = w + "c" + inner + w[::-1]
+elif kind == "middle":
+    h = half(n // 2 - 1, "ab")
+    s = h + "xy" + h[::-1]
+else:
+    s = half(n, letters)
+print(s)
+=== valid
+s = line()
+need(1 <= len(s) <= 10**5, "the length is out of range")
+need(all("a" <= c <= "z" for c in s), "only lowercase letters")
+=== dry
+watch: s, i, j
+vars: i, j
+array: list(s) | the cards
+step: match | list(s) @ i | Both ends matched, so move inwards: i is now {i} and j is {j}. | Dono sire mil gaye, to andar badho: ab i {i} hai aur j {j}.
+end_en: Printed {join($out)}: card 5 is the one to remove.
+end_hg: Print hua {join($out)}: card 5 hatana hai.
+alt_en: The first sample. Four pairs match from both ends. Then q and x differ, and removing card 5 works.
+alt_hg: Pehla sample. Dono siron se chaar jodiyan milti hain. Phir q aur x alag hain, aur card 5 hatane se kaam ho jaata hai.
+=== sample
+abcdqxyxdcba
+->
+5
+en: Without card 5, the letter q, the row is abcdxyxdcba, which reads the same both ways.
+hg: Card 5, yaani letter q, hatane par line abcdxyxdcba banti hai, jo dono taraf se same hai.
+=== sample
+abcd
+->
+-1
+en: No single removal makes abcd read the same both ways.
+hg: Koi bhi ek card hatane se abcd dono taraf se same nahi banti.
+=== tests minimal
+# one card
+a
+---
+# two different cards
+ab
+=== tests boundary
+# two equal cards
+zz
+---
+# three different cards
+abc
+=== tests edge
+# only the right side works although the next letter matches on the left
+acbcac
+---
+# only the left side works
+cacbca
+---
+# the extra card is the first one
+xabba
+---
+# the extra card is the last one
+abbax
+---
+# needs two removals
+abcdea
+=== tests output_edge
+# already a mirror row
+racecar
+=== args random_small
+1 one 3
+2 one 6
+3 one 9
+4 pal 7
+5 pal 8
+6 two 6
+7 two 9
+8 rand 4
+9 rand 7
+10 same 5
+11 trap 9
+12 trapl 9
+13 middle 8
+14 one 12
+=== args random_large nobrute
+21 one 100000
+22 two 100000
+23 pal 99999
+=== args anti nobrute
+31 trap 100000
+32 trapl 100000
+33 same 100000
+=== card.en
+front: Palindrome after removing at most one letter: what do you do at the first mismatch?
+back: Try both: the rest without the left letter, or without the right one. Each is one linear check, so O(n) time and O(1) space.
+=== card.hg
+front: Zyada se zyada ek letter hatakar palindrome: pehle mismatch par kya karoge?
+back: Dono try karo: left letter ke bina, ya right letter ke bina baaki hissa. Har check linear hai, to O(n) time aur O(1) space.
+=== editorial.en
+task: Find a card whose removal makes the row read the same both ways, or say that none is needed or none works.
+sample: The first four pairs match: a with a, b with b, c with c, d with d. Then q and x differ. Dropping q leaves xyx in the middle, which is a mirror. So the answer is card 5.
+points: - `s` is the row of cards, and card numbers start at 1.
+- `0` means no card has to go. `-1` means one removal is not enough.
+- Several cards can be right, and any of them is accepted.
+note: Removing a card never changes the order of the others, so the outer matching pairs stay where they are.
+example: the right side is the only choice
+walk: Take `acbcac`. The first a meets the last c at once, so one of these two must go. Dropping the left a leaves cbcac, which is not a mirror. Dropping the last c leaves acbca, which is. So the answer is card 6.
+why: The second letter is c, the same as the last letter. A quick guess would drop the left card here and fail.
+brute: Remove every card in turn and compare the rest with its reverse. That is 100000 copies of 100000 letters, about 10 billion steps, too slow.
+optimal: Keep `i` at the left end and `j` at the right end. While the letters match, move both inwards, because keeping a matched outer pair is never worse. If they meet, answer 0. At the first mismatch, the removed card must be `i` or `j`. Check the range `i+1..j`, then `i..j-1`. If neither is a mirror, answer -1.
+mistake: choosing a side by looking only at the next letter. Both sides may look possible, and only a full check tells them apart.
+last: At the first mismatch, try both sides, and try each only once.
+=== editorial.hg
+task: Aisa card dhoondo jise hatane se line dono taraf se same ho jaye, ya batao ki zaroorat nahi ya koi card kaam nahi karta.
+sample: Pehli chaar jodiyan milti hain: a se a, b se b, c se c, d se d. Phir q aur x alag hain. q hatane par beech me xyx bachta hai, jo mirror hai. To jawab card 5 hai.
+points: - `s` cards ki line hai, aur card ke number 1 se shuru hote hain.
+- `0` matlab koi card hatana nahi. `-1` matlab ek card hatana kaafi nahi.
+- Kai cards sahi ho sakte hain, aur koi bhi maana jaata hai.
+note: Card hatane se baaki cards ka order nahi badalta, isliye bahar ki mili hui jodiyan apni jagah rehti hain.
+example: sirf right side hi chalta hai
+walk: `acbcac` lo. Pehla a seedha aakhri c se takrata hai, to in dono me se ek jayega. Left wala a hatao to cbcac bachta hai, jo mirror nahi hai. Aakhri c hatao to acbca bachta hai, jo mirror hai. To jawab card 6 hai.
+why: Doosra letter c hai, aakhri letter jaisa. Jaldi me andaza lagane wala yahan left card hata dega aur galat ho jayega.
+brute: Har card ek-ek karke hatao aur baaki ko ulte se milao. Ye 100000 letters ki 100000 copies hain, karib 10 billion steps, bahut slow.
+optimal: `i` ko left sire par aur `j` ko right sire par rakho. Jab tak letters milte hain, dono ko andar lao, kyunki mili hui bahari jodi rakhna kabhi nuksaan nahi karta. Dono mil gaye to jawab 0. Pehle mismatch par hatne wala card `i` ya `j` hi hoga. Range `i+1..j` check karo, phir `i..j-1`. Dono mirror na hon to jawab -1.
+mistake: sirf agla letter dekhkar side chun lena. Dono side sahi lag sakti hain, aur poora check hi fark batata hai.
+last: Pehle mismatch par dono side try karo, aur har ek sirf ek baar.
