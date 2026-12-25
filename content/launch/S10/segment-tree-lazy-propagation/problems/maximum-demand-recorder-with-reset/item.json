@@ -1,0 +1,706 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "maximum-demand-recorder-with-reset",
+  "version": 1,
+  "title": "The recorders that remember the peak",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "arrays",
+      "segment-tree"
+    ],
+    "patterns": [
+      "lazy-propagation",
+      "historic-maximum",
+      "tag-composition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of maximum demand recorders that a meter reader can reset, with our own numbers and tests; keeping a historic maximum under lazy updates is a classic idea, with a reset added.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Range query structures",
+      "position": 308
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `n` integers `load`. Each of the next `q` lines is `1 l r x`, `2 l r x`, `3 l r` or `4 l r`.",
+  "output_format": "For every entry of type 3, print the answer on its own line.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ q ≤ 2·10^4`\n- `-10^6 ≤ load[i], x ≤ 10^6`\n- `1 ≤ l ≤ r ≤ n`\n- at least one entry has type 3",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "load",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always a value to report, and it can be negative or 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-peak-only-from-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Combines two waiting changes by looking only at where the load ends, so a high point on the way is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-set-forgets-earlier-set.py"
+      },
+      "expect": "WA",
+      "why": "Does not keep the highest value that a waiting set had reached."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reset-keeps-waiting-history.py"
+      },
+      "expect": "WA",
+      "why": "A reset wipes the recorder of the node but leaves the waiting history for the children."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-transformer-at-a-time.py"
+      },
+      "expect": "TLE",
+      "why": "Updates every transformer of the range one by one, about 1 billion steps at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 8\n5 2 8\n3 1 3\n1 1 2 10\n2 1 1 1\n3 1 2\n4 1 2\n3 1 2\n1 1 3 -4\n3 3 3\n",
+          "expected": "8\n15\n12\n8\n",
+          "explanation": "After adding 10 the loads are 15 12 8. Transformer 1 drops to 1 but its recorder keeps 15. The reset makes recorders 1 and 2 show 1 and 12. Transformer 3 has seen at most 8."
+        },
+        {
+          "input": "1 3\n4\n2 1 1 -6\n4 1 1\n3 1 1\n",
+          "expected": "-6\n",
+          "explanation": "After the reset the recorder shows the current load, which is negative."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n-7\n3 1 1\n",
+          "note": "one reading"
+        },
+        {
+          "input": "1 5\n0\n1 1 1 9\n1 1 1 -20\n3 1 1\n4 1 1\n3 1 1\n",
+          "note": "rise and fall"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 5\n1000000 -1000000\n1 1 2 1000000\n3 1 2\n2 1 2 -1000000\n4 1 2\n3 1 2\n",
+          "note": "largest values"
+        },
+        {
+          "input": "3 4\n4 4 4\n1 1 3 0\n2 1 3 4\n4 2 2\n3 1 3\n",
+          "note": "add zero and set same"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 5\n0 0 0 0 0 0 0 0\n1 1 8 7\n1 1 8 -9\n1 1 8 1\n3 3 3\n3 1 8\n",
+          "note": "up and down under one waiting tag"
+        },
+        {
+          "input": "8 5\n1 1 1 1 1 1 1 1\n2 1 8 10\n2 1 8 -5\n1 1 8 3\n3 2 2\n3 1 8\n",
+          "note": "set then add under one waiting tag"
+        },
+        {
+          "input": "8 7\n1 2 3 4 5 6 7 8\n1 1 8 50\n1 1 8 -50\n4 1 8\n1 1 8 2\n1 1 8 -4\n3 1 1\n3 1 8\n",
+          "note": "reset then changes under a waiting tag"
+        },
+        {
+          "input": "4 6\n3 3 3 3\n2 1 4 100\n1 1 4 -100\n4 1 4\n3 2 2\n2 2 3 1\n3 1 4\n",
+          "note": "changes then reset without a question between"
+        },
+        {
+          "input": "8 8\n5 -5 5 -5 5 -5 5 -5\n1 2 7 6\n2 4 5 -9\n4 3 6\n3 1 8\n3 4 5\n1 1 8 2\n3 3 6\n3 2 2\n",
+          "note": "parts of blocks"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 5\n-5 -6 -7 -8\n3 1 4\n1 1 4 -3\n3 2 4\n4 1 4\n3 1 4\n",
+          "note": "every answer is negative"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "any",
+          1,
+          6,
+          1
+        ],
+        [
+          2,
+          "any",
+          2,
+          10,
+          1
+        ],
+        [
+          3,
+          "full",
+          3,
+          15,
+          3
+        ],
+        [
+          4,
+          "noreset",
+          5,
+          20,
+          3
+        ],
+        [
+          5,
+          "any",
+          8,
+          30,
+          10
+        ],
+        [
+          6,
+          "any",
+          9,
+          6,
+          10
+        ],
+        [
+          7,
+          "full",
+          16,
+          10,
+          100
+        ],
+        [
+          8,
+          "noreset",
+          7,
+          15,
+          100
+        ],
+        [
+          9,
+          "any",
+          1,
+          20,
+          1
+        ],
+        [
+          10,
+          "any",
+          2,
+          30,
+          1
+        ],
+        [
+          11,
+          "full",
+          3,
+          6,
+          3
+        ],
+        [
+          12,
+          "noreset",
+          5,
+          10,
+          3
+        ],
+        [
+          13,
+          "any",
+          8,
+          15,
+          10
+        ],
+        [
+          14,
+          "any",
+          9,
+          20,
+          10
+        ],
+        [
+          15,
+          "full",
+          16,
+          30,
+          100
+        ],
+        [
+          16,
+          "noreset",
+          7,
+          6,
+          100
+        ],
+        [
+          17,
+          "any",
+          1,
+          10,
+          1
+        ],
+        [
+          18,
+          "any",
+          2,
+          15,
+          1
+        ],
+        [
+          19,
+          "full",
+          3,
+          20,
+          3
+        ],
+        [
+          20,
+          "noreset",
+          5,
+          30,
+          3
+        ],
+        [
+          21,
+          "any",
+          8,
+          6,
+          10
+        ],
+        [
+          22,
+          "any",
+          9,
+          10,
+          10
+        ],
+        [
+          23,
+          "full",
+          16,
+          15,
+          100
+        ],
+        [
+          24,
+          "noreset",
+          7,
+          20,
+          100
+        ],
+        [
+          25,
+          "any",
+          1,
+          30,
+          1
+        ],
+        [
+          26,
+          "any",
+          2,
+          6,
+          1
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          "big"
+        ],
+        [
+          102,
+          "wide"
+        ],
+        [
+          103,
+          "any",
+          50000,
+          20000,
+          1000000
+        ],
+        [
+          104,
+          "tiny"
+        ],
+        [
+          105,
+          "climb"
+        ],
+        [
+          106,
+          "noreset",
+          50000,
+          20000,
+          1000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          "climb"
+        ],
+        [
+          202,
+          "big"
+        ],
+        [
+          203,
+          "wide"
+        ],
+        [
+          204,
+          "climb"
+        ],
+        [
+          205,
+          "big"
+        ],
+        [
+          206,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A waiting change on a block is a whole list of changes. To update a recorder, which single fact about that list do you need?",
+    "You need the highest point the load reached while the list ran, not only where it ended. Both \"add\" and \"set\" can be written as y → max(y + a, b).",
+    "Each node keeps the largest current load and the largest recorder. A tag keeps the final function, the highest function reached, and whether the old recorder still counts."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "Keep the load and the recorder of every transformer and update them one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n)",
+      "summary": "A tag holds the final rule y to max(y + a, b), the highest such rule along the way, and a flag for a reset. Two tags combine in constant time, and a node's maxima move through them directly."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "maximum-demand-recorder-with-r-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Loads rise and fall, recorders keep the peaks, and one reset forgets them.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "t",
+          "l",
+          "r",
+          "answers"
+        ],
+        "steps": {
+          "op": {
+            "caption": "Entry of type {t} on transformers {l} to {r}: 1 adds, 2 sets, 3 reads the peak, 4 resets the recorders.",
+            "focus": {
+              "layer": "vars",
+              "at": "'t'"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers printed are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "answers so far",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "t",
+              "l",
+              "r"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Range add and set; report the highest value ever seen, with resets. What must the lazy tag hold?",
+    "back": "Final rule y -> max(y+a, b), the highest rule on the way max(y+A, B), and a wiped flag. Compose: A = max(A, a + A2), B = max(B, b + A2, B2), before updating a and b."
+  },
+  "related": [
+    "min-flips-sorted-signal",
+    "fair-removal-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Peak yaad rakhne wale recorder",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `n` integers `load` hain. Agli `q` lines me se har ek `1 l r x`, `2 l r x`, `3 l r` ya `4 l r` hai.",
+      "output_format": "Type 3 ki har entry ke liye jawab alag line me print karo.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ q ≤ 2·10^4`\n- `-10^6 ≤ load[i], x ≤ 10^6`\n- `1 ≤ l ≤ r ≤ n`\n- kam se kam ek entry type 3 ka hai",
+      "statement_rules": {
+        "output_when_empty": "Batane ke liye hamesha ek value hoti hai, aur wo negative ya 0 ho sakti hai."
+      },
+      "hints": [
+        "Block par ruka hua badlav asal me badlavon ki poori list hai. Recorder update karne ke liye us list ka kaunsa fact chahiye?",
+        "List chalte waqt load kahan tak upar gaya, wo chahiye, sirf kahan khatam hua wo nahi. \"add\" aur \"set\" dono y → max(y + a, b) likhe ja sakte hain.",
+        "Har node sabse bada current load aur sabse bada recorder rakhe. Tag aakhri function, raaste ka sabse bada function, aur ye rakhe ki purana recorder abhi gina jaata hai ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har transformer ka load aur recorder rakho aur ek ek karke update karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tag me aakhri niyam y se max(y + a, b), raaste ka sabse ooncha niyam, aur reset ka flag hota hai. Do tags constant time me judte hain, aur node ke max seedhe unse guzarte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "10 jodne ke baad loads 15 12 8 hain. Transformer 1 gir kar 1 par aata hai par recorder 15 rakhta hai. Reset ke baad recorders 1 aur 2 par 1 aur 12 hain. Transformer 3 ne zyada se zyada 8 dekha hai."
+            },
+            {
+              "explanation": "Reset ke baad recorder current load dikhata hai, jo negative hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "maximum-demand-recorder-with-r-run",
+          "alt": "Pehla sample. Load upar neeche hota hai, recorders peak yaad rakhte hain, aur ek reset unhe bhula deta hai.",
+          "data": {
+            "steps": {
+              "op": {
+                "caption": "Type {t} ki entry transformers {l} se {r} par: 1 jodti hai, 2 set karti hai, 3 peak padhti hai, 4 recorders reset karti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hue jawab {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Range add aur set; ab tak ki sabse badi value batao, resets ke saath. Lazy tag me kya?",
+        "back": "Aakhri niyam y -> max(y+a, b), raaste ka sabse ooncha max(y+A, B), aur wiped flag. Jodna: A = max(A, a + A2), B = max(B, b + A2, B2), a aur b badalne se pehle."
+      }
+    }
+  }
+}
