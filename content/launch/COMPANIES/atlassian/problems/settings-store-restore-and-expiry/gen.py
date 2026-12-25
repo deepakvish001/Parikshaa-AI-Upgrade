@@ -17,6 +17,10 @@ for i in range(1, q + 1):
         else:
             out.append("COUNT" if rng.random() < 0.5 else f"GET {keys}")
         continue
+    if kind == "walk":
+        # a long chain of SETs of few keys, then only COUNTs
+        out.append(f"SET {rng.randint(1, keys)} {rng.randint(1, 9)} {10**6}" if i <= q // 2 else "COUNT")
+        continue
     if kind == "branch":
         if i <= q // 3:
             out.append(f"SET {i} {v} {life}")

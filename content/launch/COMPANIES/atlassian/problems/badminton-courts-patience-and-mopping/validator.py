@@ -33,8 +33,8 @@ def ints(count=None, lo=None, hi=None):
 
 
 n, k, c = ints(3, 0, 10**9)
-need(1 <= n <= 25000, "n is out of range")
-need(1 <= k <= 25000, "k is out of range")
+need(1 <= n <= 100000, "n is out of range")
+need(1 <= k <= 100000, "k is out of range")
 last = 0
 for i in range(n):
     a, d, p = ints(3, 0, 10**9)

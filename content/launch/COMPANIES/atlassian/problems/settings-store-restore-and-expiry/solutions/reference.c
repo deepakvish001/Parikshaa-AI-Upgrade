@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static int val_[100005], end_[100005], alive_ = 0, fen_[30005], size_;
+static int val_[100005], end_[100005], alive_ = 0, fen_[60005], size_;
 static void add_(int at, int d) {
     for (; at <= size_; at += at & -at) fen_[at] += d;
 }
