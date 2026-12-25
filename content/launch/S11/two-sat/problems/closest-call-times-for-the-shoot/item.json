@@ -1,0 +1,750 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "closest-call-times-for-the-shoot",
+  "version": 1,
+  "title": "Call times as close as they can be",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2080,
+  "tags": {
+    "topics": [
+      "graphs",
+      "strongly-connected-components",
+      "two-sat",
+      "two-pointers"
+    ],
+    "patterns": [
+      "two-sat",
+      "two-pointers",
+      "sliding-window-over-choices"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a film shoot, with our own tests; it combines the classic 2-SAT feasibility check with a sliding window over the sorted choices.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs III",
+      "position": 302
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `m`. Each of the next `n` lines has `x y`, the two call times of an actor. Each of the next `m` lines has a ban `a p b q`.",
+  "output_format": "Print one integer: the smallest spread, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 300`\n- `0 ≤ m ≤ 1000`\n- `0 ≤ x, y ≤ 10^9`\n- `1 ≤ a, b ≤ n`, `a ≠ b`, `p` and `q` are `1` or `2`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "times",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "bans",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every plan breaks a ban, print -1.",
+    "ties": "Only the spread is printed, so plans with the same spread need no tie rule."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stop-at-first-window.py"
+      },
+      "expect": "WA",
+      "why": "Takes the earliest possible latest time and stops, although a later window can be narrower."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-shrink-per-step.py"
+      },
+      "expect": "WA",
+      "why": "Moves the left end at most once for each new time, so it skips narrower windows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ban-one-way.py"
+      },
+      "expect": "WA",
+      "why": "Adds only one of the two arrows of a ban, so the second actor is never told about it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-pair-of-ends.py"
+      },
+      "expect": "TLE",
+      "why": "For every earliest time it grows the latest time from the start again, about n squared feasibility checks."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 1\n1 10\n4 12\n1 1 2 1\n",
+          "expected": "2\n",
+          "explanation": "The times 1 and 4 are banned together. Choosing 10 and 12 gives spread 2, better than 10 and 4 (spread 6) or 1 and 12 (spread 11)."
+        },
+        {
+          "input": "2 4\n5 6\n7 8\n1 1 2 1\n1 1 2 2\n1 2 2 1\n1 2 2 2\n",
+          "expected": "-1\n",
+          "explanation": "All four pairs of choices are banned, so no plan exists."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n7 100\n",
+          "note": "one actor"
+        },
+        {
+          "input": "2 0\n5 5\n5 5\n",
+          "note": "two actors, both options equal"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n0 1000000000\n0 1000000000\n1 1 2 1\n1 2 2 2\n1 2 2 1\n",
+          "note": "largest possible spread is forced"
+        },
+        {
+          "input": "2 1\n0 0\n0 0\n1 1 2 1\n",
+          "note": "all times zero and a ban"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n0 20\n9 21\n1 2 2 1\n1 1 2 2\n",
+          "note": "the first window that works is not the narrowest"
+        },
+        {
+          "input": "3 2\n4 4\n4 4\n4 9\n3 1 1 1\n3 1 2 2\n",
+          "note": "ties between call times"
+        },
+        {
+          "input": "2 2\n1 2\n3 50\n2 1 1 1\n2 1 1 2\n",
+          "note": "a ban must reach the second actor too"
+        },
+        {
+          "input": "3 4\n1 100\n2 101\n3 102\n1 1 2 1\n1 1 2 2\n2 2 3 1\n3 2 1 2\n",
+          "note": "rules force a chain of late options"
+        },
+        {
+          "input": "2 3\n1 8\n2 9\n1 1 2 1\n2 1 1 1\n1 1 2 1\n",
+          "note": "same ban written many times"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n10 30\n20 30\n30 40\n1 2 3 1\n",
+          "note": "spread zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          0,
+          "small"
+        ],
+        [
+          2,
+          2,
+          2,
+          "small"
+        ],
+        [
+          3,
+          3,
+          4,
+          "small"
+        ],
+        [
+          4,
+          4,
+          5,
+          "small"
+        ],
+        [
+          5,
+          4,
+          8,
+          "small"
+        ],
+        [
+          6,
+          5,
+          7,
+          "small"
+        ],
+        [
+          7,
+          5,
+          10,
+          "planted"
+        ],
+        [
+          8,
+          6,
+          9,
+          "planted"
+        ],
+        [
+          9,
+          6,
+          14,
+          "planted"
+        ],
+        [
+          10,
+          7,
+          12,
+          "planted"
+        ],
+        [
+          11,
+          8,
+          16,
+          "planted"
+        ],
+        [
+          12,
+          7,
+          20,
+          "planted"
+        ],
+        [
+          13,
+          4,
+          3,
+          "ties"
+        ],
+        [
+          14,
+          6,
+          8,
+          "ties"
+        ],
+        [
+          15,
+          3,
+          3,
+          "far"
+        ],
+        [
+          16,
+          6,
+          10,
+          "far"
+        ],
+        [
+          17,
+          8,
+          14,
+          "far"
+        ],
+        [
+          18,
+          5,
+          6,
+          "late"
+        ],
+        [
+          19,
+          6,
+          6,
+          "late"
+        ],
+        [
+          20,
+          6,
+          10,
+          "late"
+        ],
+        [
+          21,
+          4,
+          4,
+          "unsat"
+        ],
+        [
+          22,
+          6,
+          9,
+          "unsat"
+        ],
+        [
+          23,
+          5,
+          8,
+          "nested"
+        ],
+        [
+          24,
+          8,
+          20,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          25,
+          300,
+          1000,
+          "planted",
+          "nobrute"
+        ],
+        [
+          26,
+          300,
+          600,
+          "far",
+          "nobrute"
+        ],
+        [
+          27,
+          300,
+          1000,
+          "far",
+          "nobrute"
+        ],
+        [
+          28,
+          300,
+          300,
+          "planted",
+          "nobrute"
+        ],
+        [
+          29,
+          300,
+          1000,
+          "ties",
+          "nobrute"
+        ],
+        [
+          30,
+          300,
+          1000,
+          "small",
+          "nobrute"
+        ],
+        [
+          31,
+          300,
+          100,
+          "far",
+          "nobrute"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          32,
+          300,
+          1000,
+          "unsat",
+          "nobrute"
+        ],
+        [
+          33,
+          300,
+          4,
+          "unsat",
+          "nobrute"
+        ],
+        [
+          34,
+          300,
+          1000,
+          "late",
+          "nobrute"
+        ],
+        [
+          35,
+          300,
+          4,
+          "late",
+          "nobrute"
+        ],
+        [
+          36,
+          300,
+          500,
+          "late",
+          "nobrute"
+        ],
+        [
+          37,
+          300,
+          1000,
+          "nested",
+          "nobrute"
+        ],
+        [
+          38,
+          300,
+          0,
+          "nested",
+          "nobrute"
+        ],
+        [
+          39,
+          250,
+          1000,
+          "unsat",
+          "nobrute"
+        ],
+        [
+          40,
+          200,
+          600,
+          "late",
+          "nobrute"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix an earliest and a latest time allowed. Can you then say whether a valid plan exists inside that window?",
+    "A call time outside the window is simply a choice that is switched off. What is left is one yes-or-no choice per actor with bans on pairs.",
+    "A window that works still works when it grows. So sort all 2n times and move two pointers instead of testing every pair of ends."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · (n + m))",
+      "space": "O(n + m)",
+      "summary": "Try both options for every actor, keep the plans that break no ban and take the smallest spread."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · (n + m))",
+      "space": "O(n + m)",
+      "summary": "Sort the 2n times. A window is feasible if 2-SAT, with outside options forced off, has a solution. Feasibility only grows with the window, so two pointers need at most 4n checks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "closest-call-times-for-the-sho-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Four call times are added in order; once a valid plan fits, the left end moves up and the best spread drops to 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "times",
+          "points",
+          "value",
+          "v",
+          "left",
+          "best",
+          "present",
+          "inside"
+        ],
+        "steps": {
+          "grow": {
+            "caption": "Time {value} is in the window; {present} actors have an option. A valid plan exists, so try to shrink.",
+            "focus": {
+              "layer": "inside",
+              "at": "v"
+            }
+          },
+          "keep": {
+            "caption": "Spread from {points[left][0]} to {value} is the best so far.",
+            "focus": {
+              "layer": "points",
+              "at": "left"
+            }
+          }
+        },
+        "end": {
+          "caption": "The smallest spread is {best}."
+        },
+        "view": [
+          {
+            "id": "points",
+            "layer": "array",
+            "label": "(call time, choice) in order of time",
+            "value": "points"
+          },
+          {
+            "id": "inside",
+            "layer": "array",
+            "label": "1 if this choice is inside the window",
+            "value": "inside"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "value",
+              "left",
+              "present",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Each item has two values and bans on pairs of choices. How do you make max minus min of the chosen values smallest?",
+    "back": "A window is a 2-SAT test with outside choices forced off. Feasibility grows with the window, so use two pointers over the sorted values."
+  },
+  "related": [
+    "longest-rule-list-that-works",
+    "earliest-and-latest-gate-turn",
+    "close-one-lane-to-end-every-loop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Call times jitne paas ho sakein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `m` hain. Agli `n` lines me har actor ke do call times `x y` hain. Uske baad `m` lines me ek-ek ban `a p b q` hai.",
+      "output_format": "Ek integer print karo: sabse chhota spread, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 300`\n- `0 ≤ m ≤ 1000`\n- `0 ≤ x, y ≤ 10^9`\n- `1 ≤ a, b ≤ n`, `a ≠ b`, `p` aur `q` `1` ya `2` hain",
+      "statement_rules": {
+        "output_when_empty": "Agar har plan koi ban todta hai, to -1 print karo.",
+        "ties": "Sirf spread print hota hai, to barabar spread wale plans ke liye koi tie rule nahi chahiye."
+      },
+      "hints": [
+        "Sabse pehla aur sabse late allowed time fix kar do. Kya ab bata sakte ho ki is window ke andar koi valid plan hai?",
+        "Window ke bahar wala call time bas ek band kiya hua choice hai. Bacha kya: har actor ka ek yes-ya-no choice aur jodon par bans.",
+        "Jo window chalti hai wo badi hone par bhi chalti hai. To saare 2n times sort karo aur har jode ko test karne ke bajay do pointers chalao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har actor ke dono options try karo, jo plans koi ban nahi todte unhe rakho aur sabse chhota spread lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "2n times sort karo. Window tab feasible hai jab bahar ke options ko off karke 2-SAT ka solution ho. Window badhne par feasibility bani rehti hai, to do pointers se zyada se zyada 4n checks lagte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Time 1 aur 4 ek saath ban hain. 10 aur 12 lene par spread 2 aata hai, jo 10 aur 4 (spread 6) ya 1 aur 12 (spread 11) se behtar hai."
+            },
+            {
+              "explanation": "Choices ke chaaron jode ban hain, to koi plan nahi banta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "closest-call-times-for-the-sho-run",
+          "alt": "Pehla sample. Chaar call times kram se judte hain; valid plan milte hi left end aage badhta hai aur best spread 2 ho jata hai.",
+          "data": {
+            "steps": {
+              "grow": {
+                "caption": "Time {value} window me aaya; {present} actors ke paas option hai. Valid plan hai, to chhota karke dekho."
+              },
+              "keep": {
+                "caption": "{points[left][0]} se {value} tak ka spread ab tak ka best hai."
+              }
+            },
+            "end": {
+              "caption": "Sabse chhota spread {best} hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har item ki do values aur choices ke jodon par bans. Chuni hui values ka max minus min sabse chhota kaise karoge?",
+        "back": "Window ek 2-SAT test hai jisme bahar ke choices off hain. Window badhne par feasibility rehti hai, to sorted values par do pointers chalao."
+      }
+    }
+  }
+}
