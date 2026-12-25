@@ -1,0 +1,696 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "first-to-last-complaint-span-sum",
+  "version": 1,
+  "title": "How long the trouble lasted, all houses together",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "offline-queries",
+      "fenwick-tree"
+    ],
+    "patterns": [
+      "offline-sweep-right-end",
+      "previous-occurrence",
+      "telescoping-gaps",
+      "fenwick-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a complaint register; the first-to-last distance of each value is split into gaps between neighbouring copies, which extends the classic previous-occurrence sweep.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Range query structures",
+      "position": 405
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has the `n` house ids. Each of the next `q` lines has `l` and `r`.",
+  "output_format": "Print `q` lines, one sum for each question.",
+  "constraints": "- `1 ≤ n ≤ 100000`\n- `1 ≤ q ≤ 20000`\n- `1 ≤ house id ≤ 100000`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "house",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print 0 when every house in the stretch has only one entry there.",
+    "ties": "Every house is counted once, with its own first and last entry."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gap-put-at-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Stores a gap at its later end, so a gap that starts before l is counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-span-from-whole-register.py"
+      },
+      "expect": "WA",
+      "why": "Uses the first and last entry of the whole register, cut at the range ends."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-sum.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the sums in 32-bit integers, and they pass 2^31."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rescan.py"
+      },
+      "expect": "TLE",
+      "why": "Reads the stretch again for every question, about a thousand million steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 2\n4 8 4 8 4\n1 5\n2 4\n",
+          "expected": "6\n2\n",
+          "explanation": "In entries 1 to 5, house 4 spans 5 - 1 = 4 and house 8 spans 4 - 2 = 2. In entries 2 to 4, only house 8 appears twice."
+        },
+        {
+          "input": "4 2\n1 2 3 1\n1 4\n2 4\n",
+          "expected": "3\n0\n",
+          "explanation": "House 1 spans 4 - 1 = 3. From entry 2 on, it has only one entry."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n1 1\n",
+          "note": "one entry"
+        },
+        {
+          "input": "2 2\n3 3\n1 2\n2 2\n",
+          "note": "two entries of one house"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n100000 1 100000\n1 3\n2 3\n",
+          "note": "largest ids"
+        },
+        {
+          "input": "6 3\n2 2 2 2 2 2\n1 6\n3 5\n4 4\n",
+          "note": "every entry one house"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 4\n1 2 1 2 1 2 1 2\n1 8\n2 7\n3 4\n5 8\n",
+          "note": "interleaved houses"
+        },
+        {
+          "input": "6 3\n1 2 3 3 2 1\n1 6\n2 5\n3 4\n",
+          "note": "nested houses"
+        },
+        {
+          "input": "7 3\n5 6 6 6 6 6 5\n2 7\n1 6\n1 7\n",
+          "note": "a gap crosses the left edge"
+        },
+        {
+          "input": "5 2\n9 1 9 1 9\n1 4\n2 5\n",
+          "note": "a gap crosses the right edge"
+        },
+        {
+          "input": "4 3\n1 1 2 2\n1 4\n1 4\n2 3\n",
+          "note": "repeated question"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n1 2 3 4\n1 4\n2 3\n4 4\n",
+          "note": "all answers zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "random"
+        ],
+        [
+          2,
+          3,
+          "one"
+        ],
+        [
+          3,
+          5,
+          "few"
+        ],
+        [
+          4,
+          8,
+          "distinct"
+        ],
+        [
+          5,
+          12,
+          "twice"
+        ],
+        [
+          6,
+          3,
+          "random"
+        ],
+        [
+          7,
+          5,
+          "one"
+        ],
+        [
+          8,
+          8,
+          "few"
+        ],
+        [
+          9,
+          12,
+          "distinct"
+        ],
+        [
+          10,
+          1,
+          "twice"
+        ],
+        [
+          11,
+          5,
+          "random"
+        ],
+        [
+          12,
+          8,
+          "one"
+        ],
+        [
+          13,
+          12,
+          "few"
+        ],
+        [
+          14,
+          1,
+          "distinct"
+        ],
+        [
+          15,
+          3,
+          "twice"
+        ],
+        [
+          16,
+          8,
+          "random"
+        ],
+        [
+          17,
+          12,
+          "one"
+        ],
+        [
+          18,
+          1,
+          "few"
+        ],
+        [
+          19,
+          3,
+          "distinct"
+        ],
+        [
+          20,
+          5,
+          "twice"
+        ],
+        [
+          21,
+          12,
+          "random"
+        ],
+        [
+          22,
+          1,
+          "one"
+        ],
+        [
+          23,
+          3,
+          "few"
+        ],
+        [
+          24,
+          5,
+          "distinct"
+        ],
+        [
+          25,
+          8,
+          "twice"
+        ],
+        [
+          26,
+          1,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          "random"
+        ],
+        [
+          102,
+          100000,
+          "few"
+        ],
+        [
+          103,
+          100000,
+          "one"
+        ],
+        [
+          104,
+          100000,
+          "random"
+        ],
+        [
+          105,
+          100000,
+          "few"
+        ],
+        [
+          106,
+          100000,
+          "one"
+        ],
+        [
+          107,
+          100000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          "twice"
+        ],
+        [
+          202,
+          100000,
+          "wide"
+        ],
+        [
+          203,
+          100000,
+          "twice"
+        ],
+        [
+          204,
+          100000,
+          "twice"
+        ],
+        [
+          205,
+          100000,
+          "wide"
+        ],
+        [
+          206,
+          100000,
+          "twice"
+        ],
+        [
+          207,
+          100000,
+          "twice"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one house with entries at positions 2, 5 and 9. How can 9 - 2 be written using its neighbouring entries?",
+    "A span is the sum of the gaps between neighbouring entries. A gap counts when both of its ends lie inside l..r.",
+    "Sweep r. When entry r has a previous entry p of the same house, add r - p at position p. Then sum the positions l..r."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "For every question, note the first and last position of each house inside the stretch and add the differences."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n + q)",
+      "summary": "Each gap between neighbouring entries p and r of a house is added at p when r arrives. A question sums positions l..r of a Fenwick tree."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "first-to-last-complaint-span-s-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Every repeated house leaves its gap at the earlier position. The answers are 5 and 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "log",
+          "last",
+          "p",
+          "r",
+          "tree",
+          "answer",
+          "j",
+          "ls"
+        ],
+        "steps": {
+          "entry": {
+            "caption": "Entry {r} is house {log[r-1]}; its previous entry is at {p} (0 means none).",
+            "focus": {
+              "layer": "log",
+              "at": "r - 1"
+            }
+          },
+          "gap": {
+            "caption": "The gap {r} - {p} is stored at position {p}.",
+            "focus": {
+              "layer": "log",
+              "at": "p - 1"
+            }
+          },
+          "ask": {
+            "caption": "Question ending at {r}: the gaps starting from {ls[j]} on sum to {answer[j]}.",
+            "focus": {
+              "layer": "answer",
+              "at": "j"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "log",
+            "layer": "array",
+            "label": "complaint register",
+            "value": "log"
+          },
+          {
+            "id": "answer",
+            "layer": "array",
+            "label": "answers so far",
+            "value": "answer"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "r",
+              "p"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sum of (last - first position) over all values inside l..r.",
+    "back": "It equals the sum of gaps between neighbouring copies with both ends inside. Sweep r, add r-p at p, query positions l..r. O((n+q) log n)."
+  },
+  "related": [
+    "stock-days-queries",
+    "houses-complaining-at-least-k-times"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Saare gharon ki pareshani kitni lambi chali",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `n` house ids. Agli `q` lines me se har ek me `l` aur `r`.",
+      "output_format": "`q` lines print karo, har sawaal ka ek jod.",
+      "constraints": "- `1 ≤ n ≤ 100000`\n- `1 ≤ q ≤ 20000`\n- `1 ≤ house id ≤ 100000`\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Hisse me har ghar ki ek hi entry ho to 0 print karo.",
+        "ties": "Har ghar ek baar gina jaata hai, apni pehli aur aakhri entry ke saath."
+      },
+      "hints": [
+        "Ek ghar lo jiski entries positions 2, 5 aur 9 par hain. 9 - 2 ko uski padosi entries se kaise likhoge?",
+        "Span padosi entries ke beech ke gaps ka jod hai. Gap tab gina jaata hai jab uske dono sire l..r ke andar hon.",
+        "r ko sweep karo. Entry r ki usi ghar ki pichhli entry p ho to position p par r - p jodo. Phir positions l..r ka jod lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal par hisse ke andar har ghar ki pehli aur aakhri position note karo aur antar jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kisi ghar ki padosi entries p aur r ka gap, r aane par p par joda jaata hai. Sawaal Fenwick tree ki positions l..r jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Entries 1 se 5 me ghar 4 ka span 5 - 1 = 4 aur ghar 8 ka 4 - 2 = 2 hai. Entries 2 se 4 me sirf ghar 8 do baar hai."
+            },
+            {
+              "explanation": "Ghar 1 ka span 4 - 1 = 3 hai. Entry 2 se aage uski ek hi entry hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "first-to-last-complaint-span-s-run",
+          "alt": "Pehla sample. Har dobara aane wala ghar apna gap pehli position par chhodta hai. Jawab 5 aur 2 hain.",
+          "data": {
+            "steps": {
+              "entry": {
+                "caption": "Entry {r} ghar {log[r-1]} ki hai; pichhli entry {p} par (0 matlab koi nahi)."
+              },
+              "gap": {
+                "caption": "Gap {r} - {p} position {p} par rakha jaata hai."
+              },
+              "ask": {
+                "caption": "{r} par khatam sawaal: {ls[j]} ya baad se shuru gaps ka jod {answer[j]} hai."
+              }
+            },
+            "end": {
+              "caption": "Jawab hain {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "l..r ke andar har value ke (aakhri - pehli position) ka jod.",
+        "back": "Ye padosi copies ke gaps ka jod hai jinke dono sire andar hain. r sweep karo, p par r-p jodo, positions l..r poochho. O((n+q) log n)."
+      }
+    }
+  }
+}
