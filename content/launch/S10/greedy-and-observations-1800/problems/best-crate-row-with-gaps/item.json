@@ -11,18 +11,20 @@
   "tags": {
     "topics": [
       "greedy",
-      "queue"
+      "heap",
+      "dynamic-programming"
     ],
     "patterns": [
       "greedy-next-pick",
-      "monotonic-deque",
-      "lexicographic-greedy"
+      "greedy-with-heap",
+      "lexicographic-greedy",
+      "suffix-feasibility"
     ]
   },
   "authoring": {
     "author": "Parikshaa content team",
     "generated_with": "ai+human",
-    "originality": "Our own story of picking crates from a line for a stall front, with our own numbers and tests; building the lexicographically largest pick one position at a time is a classic idea, changed by a gap between chosen positions.",
+    "originality": "Our own story of picking crates from a line for a stall front, with our own numbers and tests; choosing the best pick one position at a time is a classic idea, changed here so that every crate blocks its own number of places.",
     "review": {
       "state": "self-checked"
     }
@@ -37,38 +39,40 @@
   "statement": {
     "$file": "statement.md"
   },
-  "input_format": "The first line has `n`, `k` and `g`. The second line has `n` integers `a`.",
-  "output_format": "Print the `k` grades of the best choice in order, or `-1`.",
-  "constraints": "- `1 ≤ k ≤ n ≤ 5·10^4`\n- `1 ≤ g ≤ 5·10^4`\n- `1 ≤ a[i] ≤ 10^9`",
+  "input_format": "The first line has `n` and `k`. The second line has the `n` grades `a[i]`. The third line has the `n` widths `d[i]`.",
+  "output_format": "Print the `k` chosen grades in line order, separated by spaces, or `-1`.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 6 * 10^4`\n- `1 ≤ a[i] ≤ 10^6`\n- `1 ≤ d[i] ≤ n`",
   "constraints_structured": [
     {
       "name": "n",
       "type": "int",
       "min": 1,
-      "max": 50000
+      "max": 60000
     },
     {
       "name": "k",
       "type": "int",
       "min": 1,
-      "max": 50000
-    },
-    {
-      "name": "g",
-      "type": "int",
-      "min": 1,
-      "max": 50000
+      "max": 60000,
+      "note": "at most n"
     },
     {
       "name": "a",
       "type": "int",
       "min": 1,
-      "max": 1000000000
+      "max": 1000000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "at most n"
     }
   ],
   "statement_rules": {
-    "output_when_empty": "If even the closest allowed positions do not fit in the line, print -1.",
-    "ties": "Only the grades are printed, so two choices with the same grades are the same answer."
+    "output_when_empty": "If no choice of k crates follows the width rule, print -1.",
+    "ties": "If several choices show the same grades, they print the same line."
   },
   "languages": [
     "c",
@@ -139,39 +143,39 @@
     },
     {
       "role": "wrong",
-      "lang": "python",
+      "lang": "cpp",
       "src": {
-        "$file": "solutions/wrong-rightmost-of-equal.py"
+        "$file": "solutions/wrong-leftmost-of-equal-grades.cpp"
       },
       "expect": "WA",
-      "why": "Takes the rightmost of several equal largest grades, which leaves less room for later picks."
+      "why": "On equal grades it takes the leftmost crate, although a later crate with a smaller width may free the line much earlier."
     },
     {
       "role": "wrong",
       "lang": "python",
       "src": {
-        "$file": "solutions/wrong-stack-counts-every-crate.py"
+        "$file": "solutions/wrong-room-without-widths.py"
       },
       "expect": "WA",
-      "why": "Adapts the usual stack but counts every later crate as usable when it pops, although only one in g can be taken."
+      "why": "It only keeps enough positions free after a pick and forgets that wide crates block more, so it walks into a dead end."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ties-to-the-wider.cpp"
+      },
+      "expect": "WA",
+      "why": "Among equal grades it takes the crate that blocks the line the longest."
     },
     {
       "role": "wrong",
       "lang": "python",
       "src": {
-        "$file": "solutions/wrong-largest-k-values.py"
-      },
-      "expect": "WA",
-      "why": "Takes the largest grades greedily by value and then lists them in line order."
-    },
-    {
-      "role": "wrong",
-      "lang": "python",
-      "src": {
-        "$file": "solutions/wrong-scan-the-window.py"
+        "$file": "solutions/wrong-scan-every-pick.py"
       },
       "expect": "TLE",
-      "why": "Looks through the whole allowed range for every pick, about 300 million steps."
+      "why": "For every pick it scans the whole rest of the line again, which is about n times k steps."
     }
   ],
   "generators": [
@@ -195,14 +199,14 @@
       "hidden": false,
       "tests": [
         {
-          "input": "9 4 2\n3 9 4 8 9 2 7 1 6\n",
-          "expected": "9 9 7 6\n",
-          "explanation": "The first pick may go up to the third crate and takes the 9 at position 2. Then the 9 at position 5, the 7 at position 7 and the 6 at position 9 follow."
+          "input": "6 3\n4 9 2 7 5 8\n1 3 1 2 1 1\n",
+          "expected": "9 5 8\n",
+          "explanation": "Start with grade 9 at position 2. Its width is 3, so the next position is 5 or later. Then only grades 5 and 8 are left, and both are taken."
         },
         {
-          "input": "4 3 2\n5 5 5 5\n",
+          "input": "3 3\n5 6 7\n2 1 1\n",
           "expected": "-1\n",
-          "explanation": "Three crates with a gap of 2 need 5 places in the line, but there are only 4."
+          "explanation": "The crate at position 1 blocks position 2, so three crates can never be taken."
         }
       ]
     },
@@ -211,12 +215,12 @@
       "hidden": true,
       "tests": [
         {
-          "input": "1 1 1\n4\n",
+          "input": "1 1\n5\n1\n",
           "note": "one crate"
         },
         {
-          "input": "2 1 5\n3 8\n",
-          "note": "one of two"
+          "input": "2 2\n3 4\n1 1\n",
+          "note": "two crates, both taken"
         }
       ]
     },
@@ -225,12 +229,12 @@
       "hidden": true,
       "tests": [
         {
-          "input": "5 3 2\n1 9 2 9 3\n",
-          "note": "exactly fits"
+          "input": "2 2\n3 4\n2 1\n",
+          "note": "two crates, the first one too wide"
         },
         {
-          "input": "4 3 2\n1 9 2 9\n",
-          "note": "one place short"
+          "input": "3 2\n1 2 3\n1 1 3\n",
+          "note": "the widest crate is last"
         }
       ]
     },
@@ -239,24 +243,24 @@
       "hidden": true,
       "tests": [
         {
-          "input": "6 3 2\n9 1 9 1 1 8\n",
-          "note": "equal largest grades, the left one is better"
+          "input": "5 3\n9 9 1 1 1\n5 1 1 1 1\n",
+          "note": "equal grades, the narrow one is later"
         },
         {
-          "input": "5 2 3\n5 6 1 1 7\n",
-          "note": "without the gap a stack would keep neighbours"
+          "input": "4 3\n1 2 9 1\n1 1 2 1\n",
+          "note": "a high grade that leaves no room"
         },
         {
-          "input": "7 3 2\n1 2 3 4 5 6 7\n",
-          "note": "increasing grades"
+          "input": "6 3\n7 7 3 2 8 1\n4 1 1 1 1 1\n",
+          "note": "equal grades with widths that differ"
         },
         {
-          "input": "7 3 3\n7 6 5 4 3 2 1\n",
-          "note": "decreasing grades"
+          "input": "5 2\n4 4 4 4 4\n2 2 2 2 2\n",
+          "note": "all equal grades"
         },
         {
-          "input": "5 2 9\n4 4 4 4 4\n",
-          "note": "g is larger than the line"
+          "input": "6 1\n2 8 3 8 1 8\n6 6 6 6 6 6\n",
+          "note": "only one crate wanted"
         }
       ]
     },
@@ -265,8 +269,8 @@
       "hidden": true,
       "tests": [
         {
-          "input": "6 6 1\n1000000000 1 1000000000 2 1000000000 3\n",
-          "note": "take everything"
+          "input": "6 6\n6 5 4 3 2 1\n1 1 1 1 1 1\n",
+          "note": "the whole line is the answer"
         }
       ]
     },
@@ -277,133 +281,143 @@
       "args": [
         [
           1,
-          2,
-          "small"
+          5,
+          "any"
         ],
         [
           2,
-          4,
-          "small"
+          8,
+          "ties"
         ],
         [
           3,
-          6,
-          "few"
+          10,
+          "equal"
         ],
         [
           4,
-          8,
-          "tight"
+          12,
+          "wide"
         ],
         [
           5,
-          9,
+          7,
           "tight"
         ],
         [
           6,
-          10,
-          "small"
+          9,
+          "inc"
         ],
         [
           7,
           11,
-          "small"
+          "dec"
         ],
         [
           8,
-          12,
-          "few"
+          5,
+          "one"
         ],
         [
           9,
-          12,
-          "tight"
+          8,
+          "all"
         ],
         [
           10,
-          7,
-          "tight"
+          10,
+          "half"
         ],
         [
           11,
-          2,
-          "small"
+          12,
+          "traps"
         ],
         [
           12,
-          4,
-          "small"
+          7,
+          "any"
         ],
         [
           13,
-          6,
-          "few"
+          9,
+          "ties"
         ],
         [
           14,
+          11,
+          "equal"
+        ],
+        [
+          15,
+          5,
+          "wide"
+        ],
+        [
+          16,
           8,
           "tight"
         ],
         [
-          15,
-          9,
-          "tight"
-        ],
-        [
-          16,
-          10,
-          "small"
-        ],
-        [
           17,
-          11,
-          "small"
+          10,
+          "inc"
         ],
         [
           18,
           12,
-          "few"
+          "dec"
         ],
         [
           19,
-          12,
-          "tight"
+          7,
+          "one"
         ],
         [
           20,
-          7,
-          "tight"
+          9,
+          "all"
         ],
         [
           21,
-          2,
-          "small"
+          11,
+          "half"
         ],
         [
           22,
-          4,
-          "small"
+          5,
+          "traps"
         ],
         [
           23,
-          6,
-          "few"
+          8,
+          "any"
         ],
         [
           24,
-          8,
-          "tight"
+          10,
+          "ties"
         ],
         [
           25,
+          12,
+          "equal"
+        ],
+        [
+          26,
+          7,
+          "wide"
+        ],
+        [
+          27,
           9,
           "tight"
         ],
         [
-          26,
-          10,
-          "small"
+          28,
+          11,
+          "inc"
         ]
       ]
     },
@@ -414,34 +428,34 @@
       "gen": "gen",
       "args": [
         [
-          100,
-          50000,
-          "random"
-        ],
-        [
           101,
-          50000,
-          "random"
+          60000,
+          "any"
         ],
         [
           102,
-          50000,
-          "asc"
+          60000,
+          "ties"
         ],
         [
           103,
-          50000,
-          "equal"
+          60000,
+          "wide"
         ],
         [
           104,
-          50000,
-          "full"
+          60000,
+          "tight"
         ],
         [
           105,
-          50000,
-          "third"
+          60000,
+          "inc"
+        ],
+        [
+          106,
+          59999,
+          "equal"
         ]
       ]
     },
@@ -452,34 +466,34 @@
       "gen": "gen",
       "args": [
         [
-          200,
-          50000,
-          "desc"
-        ],
-        [
           201,
-          50000,
-          "equal"
+          60000,
+          "half"
         ],
         [
           202,
-          50000,
-          "asc"
+          60000,
+          "traps"
         ],
         [
           203,
-          50000,
-          "desc"
+          60000,
+          "all"
         ],
         [
           204,
-          50000,
-          "third"
+          60000,
+          "dec"
+        ],
+        [
+          205,
+          60000,
+          "one"
         ],
         [
           206,
-          49999,
-          "asc"
+          60000,
+          "ties"
         ]
       ]
     }
@@ -498,22 +512,22 @@
     "memory_mb": 256
   },
   "hints": [
-    "The first chosen crate should be as large as possible, but it must leave room for the other `k - 1`.",
-    "So the `t`-th pick has a range of allowed positions. Take the largest grade in it, and the leftmost one if there are several.",
-    "Both ends of that range only move to the right, so a deque of candidates gives each maximum quickly."
+    "Decide the first grade first. A crate is usable only if enough crates can still follow it.",
+    "From the back, compute for every crate the longest chain that can start there. With `r` picks left, only crates with a chain of at least `r` are usable.",
+    "Keep the usable crates in a heap: highest grade first, and for equal grades the one whose blocked part ends earliest."
   ],
   "approaches": [
     {
       "name": "brute",
-      "time": "O(C(n, k) · k)",
-      "space": "O(k)",
-      "summary": "Try every set of k positions that respects the gap and keep the best list of grades."
+      "time": "O(2^n · k)",
+      "space": "O(n)",
+      "summary": "Try every set of k positions, keep those that obey the widths, and take the largest list of grades."
     },
     {
       "name": "optimal",
-      "time": "O(n)",
+      "time": "O(n log n)",
       "space": "O(n)",
-      "summary": "For each pick, the allowed positions run from the last pick plus g to the last place that leaves room. Keep a deque of decreasing grades and take its front."
+      "summary": "Compute the longest chain from every crate, from the back. For each pick, take from a heap the usable crate with the highest grade, and on equal grades the earliest free position after it."
     }
   ],
   "editorial": {
@@ -527,47 +541,59 @@
     {
       "id": "best-crate-row-with-gaps-run",
       "kind": "dry-run",
-      "alt": "The first sample. Each pick takes the largest grade that still leaves room for the rest.",
+      "alt": "The first sample. The chain lengths are filled from the back, then grades 9, 5 and 8 are taken one by one.",
       "data": {
         "schema": "parikshaa.visual/trace@1",
         "input": {
           "test": "samples-1"
         },
         "watch": [
-          "t",
-          "at",
-          "row",
-          "low",
-          "high",
           "a",
-          "k"
+          "d",
+          "i",
+          "chain",
+          "row",
+          "need",
+          "start"
         ],
         "steps": {
-          "pick": {
-            "caption": "Pick {t + 1}: positions up to index {high} are allowed. The best is grade {a[at]} at index {at}.",
+          "chain": {
+            "caption": "Crate at index {i} has width {d[i]}; the longest chain that starts here has {chain[i]} crates.",
             "focus": {
-              "layer": "a",
-              "at": "at"
+              "layer": "chain",
+              "at": "i"
+            }
+          },
+          "take": {
+            "caption": "With {need} picks needed, take grade {row[len(row) - 1]}. The next pick must be at index {start} or later.",
+            "focus": {
+              "layer": "row",
+              "at": "len(row) - 1"
             }
           }
         },
         "end": {
-          "caption": "Printed {join($out)}: the best row of grades."
+          "caption": "Printed {join($out)}."
         },
         "view": [
           {
-            "id": "a",
+            "id": "chain",
             "layer": "array",
-            "label": "grades in line order",
-            "value": "a"
+            "label": "longest chain from each crate (index from 0)",
+            "value": "chain"
+          },
+          {
+            "id": "row",
+            "layer": "array",
+            "label": "grades chosen so far",
+            "value": "row"
           },
           {
             "id": "vars",
             "layer": "vars",
             "names": [
-              "t",
-              "low",
-              "high"
+              "need",
+              "start"
             ]
           },
           {
@@ -589,8 +615,8 @@
     }
   ],
   "revision_card": {
-    "front": "Pick k items with gaps of at least g, to get the lexicographically largest list.",
-    "back": "Pick one at a time: allowed range is [last + g, n−1−(remaining)·g]; take the leftmost maximum. Both ends only move right, so a deque gives O(n)."
+    "front": "How do you build the best k-pick row when each pick blocks its own number of places?",
+    "back": "From the back compute the longest chain from every position. Pick one at a time: among positions with a long enough chain, take the highest value, then the earliest free end. A heap does it in O(n log n)."
   },
   "related": [
     "fest-props-k-cards",
@@ -603,26 +629,26 @@
       "statement": {
         "$file": "statement.hg.md"
       },
-      "input_format": "Pehli line me `n`, `k` aur `g` hain. Doosri line me `n` integers `a` hain.",
-      "output_format": "Best choice ke `k` grades kram me print karo, ya `-1`.",
-      "constraints": "- `1 ≤ k ≤ n ≤ 5·10^4`\n- `1 ≤ g ≤ 5·10^4`\n- `1 ≤ a[i] ≤ 10^9`",
+      "input_format": "Pehli line me `n` aur `k` hain. Doosri line me `n` grades `a[i]` hain. Teesri line me `n` widths `d[i]` hain.",
+      "output_format": "`k` chune hue grades line ke order me, space se alag, print karo, ya `-1`.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 6 * 10^4`\n- `1 ≤ a[i] ≤ 10^6`\n- `1 ≤ d[i] ≤ n`",
       "statement_rules": {
-        "output_when_empty": "Agar sabse paas allowed positions bhi line me nahi aatin, to -1 print karo.",
-        "ties": "Sirf grades print hote hain, to same grades wali do choices ek hi jawab hain."
+        "output_when_empty": "Agar k crates ki koi choice width ka niyam nahi maanti, to -1 print karo.",
+        "ties": "Agar kai choices ke grades same hain, to unki printed line bhi same hai."
       },
       "hints": [
-        "Pehla chuna crate jitna bada ho sake utna achha, par baaki `k - 1` ke liye jagah bachni chahiye.",
-        "To `t`-ve pick ke liye positions ki ek range hoti hai. Usme sabse bada grade lo, aur kai hon to sabse baayan.",
-        "Is range ke dono sire sirf daayin taraf khisakte hain, to candidates ki deque har maximum jaldi deti hai."
+        "Pehle pehla grade tay karo. Crate tabhi kaam ka hai jab uske baad kaafi crates aa sakein.",
+        "Peeche se har crate ke liye nikaalo ki wahan se sabse lambi chain kitni ban sakti hai. `r` picks baaki hon to sirf kam se kam `r` wali chain ke crates chalenge.",
+        "Chalne wale crates ko heap me rakho: sabse bada grade pehle, aur barabar grade me wo jiska blocked hissa sabse jaldi khatam hota hai."
       ],
       "approaches": [
         {
           "name": "brute",
-          "summary": "Gap maanne wala k positions ka har set aazmao aur grades ki sabse achhi list rakho."
+          "summary": "k positions ke har set ko try karo, width maanne wale rakho, aur grades ki sabse badi list lo."
         },
         {
           "name": "optimal",
-          "summary": "Har pick ke liye allowed positions pichhle pick plus g se us aakhri jagah tak hain jo room chhodti hai. Ghatte grades ki deque rakho aur aage wala lo."
+          "summary": "Peeche se har crate ki sabse lambi chain nikaalo. Har pick ke liye heap se sabse bade grade wala chalne layak crate lo, aur barabari me wo jiske baad jagah sabse jaldi khulti hai."
         }
       ],
       "editorial": {
@@ -633,10 +659,10 @@
           "group": "samples",
           "tests": [
             {
-              "explanation": "Pehla pick teesre crate tak ja sakta hai aur position 2 wala 9 leta hai. Phir position 5 ka 9, position 7 ka 7 aur position 9 ka 6 aate hain."
+              "explanation": "Position 2 ke grade 9 se shuru karo. Uski width 3 hai, to agli position 5 ya baad ki hogi. Phir sirf grade 5 aur 8 bachte hain, aur dono liye jaate hain."
             },
             {
-              "explanation": "2 ke gap ke saath teen crates ko line me 5 jagah chahiye, par sirf 4 hain."
+              "explanation": "Position 1 ka crate position 2 ko rok deta hai, to teen crates kabhi nahi liye ja sakte."
             }
           ]
         }
@@ -644,22 +670,25 @@
       "visuals": [
         {
           "id": "best-crate-row-with-gaps-run",
-          "alt": "Pehla sample. Har pick wo sabse bada grade leta hai jo baaki ke liye jagah chhodta hai.",
+          "alt": "Pehla sample. Chain ki lambaai peeche se bharti hai, phir grade 9, 5 aur 8 ek ek karke liye jaate hain.",
           "data": {
             "steps": {
-              "pick": {
-                "caption": "Pick {t + 1}: index {high} tak ki positions allowed hain. Sabse achha grade {a[at]} hai, index {at} par."
+              "chain": {
+                "caption": "Index {i} wale crate ki width {d[i]} hai; yahan se sabse lambi chain {chain[i]} crates ki hai."
+              },
+              "take": {
+                "caption": "{need} picks chahiye the, grade {row[len(row) - 1]} liya. Agla pick index {start} ya uske baad se hoga."
               }
             },
             "end": {
-              "caption": "Print hua {join($out)}: grades ki sabse achhi line."
+              "caption": "Print hua {join($out)}."
             }
           }
         }
       ],
       "revision_card": {
-        "front": "k items chuno, gap kam se kam g, taaki list lexicographically sabse badi ho.",
-        "back": "Ek-ek karke chuno: range [last + g, n−1−(bache)·g]; sabse baayan maximum lo. Dono sire sirf daayein jaate hain, to deque se O(n)."
+        "front": "Jab har pick apni alag jagah rokta hai, to k picks ki sabse achhi row kaise banaoge?",
+        "back": "Peeche se har position ki sabse lambi chain nikaalo. Ek ek pick lo: lambi chain wali positions me sabse bada grade, phir sabse jaldi khali hone wala. Heap se O(n log n)."
       }
     }
   }

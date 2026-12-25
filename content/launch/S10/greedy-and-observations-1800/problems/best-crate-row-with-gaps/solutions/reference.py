@@ -1,39 +1,37 @@
 import sys
 
 
-def best_row(k, g, a):
-    # Return the list of chosen grades, or an empty list if it is impossible.
+def best_row(k, a, d):
+    # Return the list of grades of the best choice, or [] when k crates cannot be chosen.
     n = len(a)
-    if (k - 1) * g + 1 > n:
+    chain = [0] * n
+    after = [0] * (n + 1)
+    for i in range(n - 1, -1, -1):
+        chain[i] = 1 + after[min(n, i + d[i])]  # viz: chain
+        after[i] = max(after[i + 1], chain[i])
+    if after[0] < k:
         return []
-    line = []
-    head = 0
-    pushed = 0
-    low = 0
-    row = []
-    for t in range(k):
-        high = n - 1 - (k - 1 - t) * g
-        while pushed <= high:
-            while len(line) > head and a[line[-1]] < a[pushed]:
-                line.pop()
-            line.append(pushed)
-            pushed += 1
-        while line[head] < low:
-            head += 1
-        at = line[head]
-        row.append(a[at])  # viz: pick
-        low = at + g
+    ready = [[] for _ in range(k + 1)]
+    for i in range(n):
+        ready[min(k, chain[i])].append(i)
+    heap, start, row = [], 0, []
+    for need in range(k, 0, -1):
+        for i in ready[need]:
+            heapq.heappush(heap, (-a[i], i + d[i], i))
+        while heap[0][2] < start:
+            heapq.heappop(heap)
+        grade, start, _ = heapq.heappop(heap)
+        row.append(-grade)  # viz: take
     return row
 
 
 def main():
-    d = list(map(int, sys.stdin.read().split()))
-    n, k, g = d[:3]
-    row = best_row(k, g, d[3:])
-    if row:
-        print(*row)
-    else:
-        print(-1)
+    v = list(map(int, sys.stdin.read().split()))
+    n, k = v[0], v[1]
+    row = best_row(k, v[2:2 + n], v[2 + n:2 + 2 * n])
+    print(" ".join(map(str, row)) if row else -1)
 
+
+import heapq
 
 main()

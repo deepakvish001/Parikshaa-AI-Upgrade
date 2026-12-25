@@ -1,7 +1,7 @@
-const d = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
 
-// Returns the chosen grades, or an empty list if it is impossible.
-function bestRow(k, g, a) {
+// Return the grades of the best choice, or [] when k crates cannot be chosen.
+function bestRow(k, a, d) {
   // TODO: your code here
   return [];
 }

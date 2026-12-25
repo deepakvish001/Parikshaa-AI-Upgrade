@@ -10,33 +10,40 @@ def arr(n, lo, hi):
 
 
 n, kind = A[1], A[2]
-big = 10**9
-if kind in ("small", "few", "tight"):
-    g = rng.randint(1, 4)
-    k = rng.randint(1, max(1, (n - 1) // g + 1))
-    if kind == "tight":
-        k = (n - 1) // g + 1
-    elif kind == "few":
-        k = min(n, rng.randint(1, (n - 1) // g + 2))
-    a = arr(n, 1, 3 if kind == "few" else 9)
-elif kind == "random":
-    g = rng.randint(1, 20)
-    k = rng.randint(1, (n - 1) // g + 1)
-    a = arr(n, 1, big)
-elif kind == "desc":
-    g, k = 2, n // 4
-    a = sorted(arr(n, 1, big), reverse=True)
-elif kind == "asc":
-    g, k = 2, n // 4
-    a = sorted(arr(n, 1, big))
-elif kind == "equal":
-    g, k = 2, n // 4
-    a = [7] * n
-elif kind == "full":
-    g, k = 1, n
-    a = arr(n, 1, big)
-else:
-    g, k = 3, (n - 1) // 3 + 1
-    a = arr(n, 1, 100)
-print(n, k, g)
+a = arr(n, 1, 10**6)
+d = arr(n, 1, max(1, min(n, 4)))
+k = rng.randint(1, max(1, n // 2))
+if kind == "ties":
+    a = arr(n, 1, 2)
+if kind == "equal":
+    a = [rng.randint(1, 9)] * n
+if kind == "wide":
+    d = arr(n, 1, n)
+    k = rng.randint(1, min(n, 3))
+if kind == "tight":
+    reach = [0] * (n + 1)
+    best = [0] * (n + 1)
+    for i in range(n - 1, -1, -1):
+        reach[i] = 1 + best[min(n, i + d[i])]
+        best[i] = max(best[i + 1], reach[i])
+    k = min(n, best[0] + rng.randint(0, 1))
+if kind == "inc":
+    a = sorted(a)
+if kind == "dec":
+    a = sorted(a, reverse=True)
+if kind == "one":
+    k = 1
+if kind == "all":
+    k = n
+    d = [1] * n
+if kind == "half":
+    d = [1] * n
+    k = n // 2
+    a = sorted(a, reverse=True)
+if kind == "traps":
+    a = [1000000] * n
+    d = [1 if i % 7 == 6 else rng.randint(n // 3 + 1, n) for i in range(n)]
+    k = max(1, n // 7 - 1)
+print(n, k)
 print(*a)
+print(*d)

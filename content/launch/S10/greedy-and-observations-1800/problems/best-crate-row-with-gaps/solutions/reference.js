@@ -1,28 +1,52 @@
-const d = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
 
-// Returns the chosen grades, or an empty list if it is impossible.
-function bestRow(k, g, a) {
+const hg = [], he = [], hi = [];
+function better(x, y) { return hg[x] !== hg[y] ? hg[x] > hg[y] : he[x] < he[y]; }
+function swp(x, y) {
+  for (const h of [hg, he, hi]) { const t = h[x]; h[x] = h[y]; h[y] = t; }
+}
+function push(g, e, i) {
+  let c = hg.length;
+  hg.push(g); he.push(e); hi.push(i);
+  while (c && better(c, (c - 1) >> 1)) { swp(c, (c - 1) >> 1); c = (c - 1) >> 1; }
+}
+function pop() {
+  swp(0, hg.length - 1);
+  hg.pop(); he.pop(); hi.pop();
+  let c = 0;
+  for (;;) {
+    let b = c;
+    const l = 2 * c + 1;
+    if (l < hg.length && better(l, b)) b = l;
+    if (l + 1 < hg.length && better(l + 1, b)) b = l + 1;
+    if (b === c) return;
+    swp(b, c);
+    c = b;
+  }
+}
+// Return the grades of the best choice, or [] when k crates cannot be chosen.
+function bestRow(k, a, d) {
   const n = a.length;
-  if ((k - 1) * g + 1 > n) return [];
-  const line = [];
-  let head = 0;
-  let pushed = 0;
-  let low = 0;
+  const chain = new Int32Array(n), after = new Int32Array(n + 1);
+  for (let i = n - 1; i >= 0; i--) {
+    chain[i] = 1 + after[Math.min(n, i + d[i])];
+    after[i] = Math.max(after[i + 1], chain[i]);
+  }
+  if (after[0] < k) return [];
+  const ready = Array.from({ length: k + 1 }, () => []);
+  for (let i = 0; i < n; i++) ready[Math.min(k, chain[i])].push(i);
   const row = [];
-  for (let t = 0; t < k; t++) {
-    const high = n - 1 - (k - 1 - t) * g;
-    while (pushed <= high) {
-      while (line.length > head && a[line[line.length - 1]] < a[pushed]) line.pop();
-      line.push(pushed);
-      pushed++;
-    }
-    while (line[head] < low) head++;
-    const at = line[head];
-    row.push(a[at]);
-    low = at + g;
+  let start = 0;
+  for (let need = k; need >= 1; need--) {
+    for (const i of ready[need]) push(a[i], i + d[i], i);
+    while (hi[0] < start) pop();
+    row.push(hg[0]);
+    start = he[0];
+    pop();
   }
   return row;
 }
 
-const row = bestRow(d[1], d[2], d.slice(3));
+const n = data[0], k = data[1];
+const row = bestRow(k, data.slice(2, 2 + n), data.slice(2 + n, 2 + 2 * n));
 console.log(row.length ? row.join(" ") : "-1");

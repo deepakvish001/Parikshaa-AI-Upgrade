@@ -2,10 +2,10 @@ import java.io.*;
 import java.util.*;
 
 public class Main {
-    // Returns the chosen grades, or an empty array if it is impossible.
-    static long[] bestRow(int k, long g, long[] a) {
+    // Return the grades of the best choice, or an empty array when k crates cannot be chosen.
+    static int[] bestRow(int k, int[] a, int[] d) {
         // TODO: your code here
-        return new long[0];
+        return new int[0];
     }
 
     public static void main(String[] args) throws IOException {

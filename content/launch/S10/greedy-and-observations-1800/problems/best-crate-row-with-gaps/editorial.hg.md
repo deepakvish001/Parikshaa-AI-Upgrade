@@ -1,38 +1,39 @@
 ## Samasya
 
-**`g` ya zyada door wale `k` crates chuno jinki grade list, aage se compare karne par, sabse badi ho.**
+**Widths maanne wali k grades ki sabse badi list print karo.**
 
 ```text
-Input               Output
-9 4 2               9 9 7 6
-3 9 4 8 9 2 7 1 6
+Input         Output
+6 3           9 5 8
+4 9 2 7 5 8
+1 3 1 2 1 1
 ```
 
-9 crates, 4 picks aur 2 ke gap par chune grade 9, 9, 7 aur 6 hain.
+Grade 9 se 3 crates ki chain ban sakti hai, to wahi pehle liya. Uski width 3 agle pick ko position 5 par le jaati hai. Wahan 5 pehle aata hai, phir 8, aur dono chahiye.
 
 ## Samasya samjho
 
-- Grades line wale kram me rehte hain.
-- Chune crates ki positions me kam se kam `g` ka fark hai.
-- `-1` matlab `k` crates line me aate hi nahi.
+- `d[i]` us crate se gina jaata hai jo tum lete ho.
+- Line ka order nahi badalta.
+- `-1` ka matlab hai ki sabse lambi chain bhi k se chhoti hai.
 
-> **Note:** Line me baad ka bada grade, list ke shuru ke chhote grade ki bharpai nahi kar sakta.
+> **Note:** Bada grade bekaar hai agar uske baad kaafi crates na aa sakein.
 
 ## Hal tak pahuncho
 
-### Example 1: maximum me tie
+### Example 1: do barabar grades, alag widths
 
-Grades 7, 2, 7, 5 lo, `k = 2` aur `g = 2`. Pehla pick pehle do crates me se ho sakta hai, to position 1 wala 7. Doosra position 3 ya 4 par ho sakta hai aur 7 leta hai. Line 7, 7 hai.
+Grades 6, 6, 2, 3, widths 3, 1, 1, 1 aur k = 2 lo. Grade 6 wale dono crates se shuru ho sakta hai. Pehla position 4 khali karta hai, doosra position 3. Doosra behtar hai: uske baad 2 ya 3 dono mil sakte hain, to jawab 6 3 hai.
 
-**Kyun ye example?** Isse pehle pick ki range dikhti hai aur ye ki jagah kyun bachani hai.
+**Kyun ye example?** Isse dikhta hai ki sabse bade grades me se leftmost hamesha sahi nahi hota.
 
 ### Brute force
 
-Positions ka har allowed set aazmao. 50000 crates ke liye sets bahut zyada hain.
+k positions ke har set ko try karo. 60000 crates ke liye ye ginti hazaaron digits ki hai.
 
 ### Optimal
 
-Pehla grade baaki sab se zyada maayne rakhta hai, to use un positions me sabse bada banao jo jagah chhodti hain: `n-1-(k-1)g` tak. Barabar grades me sabse baayan lo, kyunki wo aage ke liye sabse chaudi range chhodta hai. Phir range pick ke `g` aage se shuru karke dohrao. Uska daayan sira har baar `g` badhta hai aur baayan kabhi peeche nahi jaata, to ghatte grades ki deque saare maximum kul linear time me deti hai.
+Pehle `chain[i] = 1 + after[i + d[i]]` nikaalo, jahan `after[j]` position j ya baad se sabse lambi chain hai. Jab r picks baaki hon, to crate tabhi chalega jab uski chain kam se kam r ho. Pehla grade sabse bada hona chahiye, isliye sabse bada chalne wala grade lo. Barabar grades me sirf khali position `i + d[i]` matter karti hai, aur sabse chhoti wali sabse zyada choices chhodti hai. r ghatne par aur crates chalne lagte hain; unhe heap me daalo aur khali position se pehle walon ko hata do.
 
 ## Code likho
 
@@ -44,8 +45,8 @@ Input padho, `bestRow` ko call karo, aur jo wo lautaye use print karo.
 
 [[visual:best-crate-row-with-gaps-run]]
 
-Time complexity O(n) hai aur extra space O(n) hai.
+Time complexity O(n log n) hai aur extra space O(n) hai.
 
-Aam galti: aam stack lagakar baad ke har crate ko usable ginna. Gap ke saath unme se karib `g` me se ek hi liya ja sakta hai, to zarurat se zyada hat jaata hai.
+Aam galti: tie ko position se todna. Jab saari widths barabar thi tab sahi tha, yahan galat hai.
 
-**Sabse badi list ke liye ek-ek jagah pakki karo aur baaki ke liye bas utni jagah rakho.**
+**Pehle dekho ki baaki ho sakta hai, phir jitna chaaho greedy bano.**

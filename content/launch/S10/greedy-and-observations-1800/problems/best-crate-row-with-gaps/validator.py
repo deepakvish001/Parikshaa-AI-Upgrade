@@ -32,8 +32,9 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-n, k, g = ints(3, 1, 50000)
-need(k <= n, "k must be at most n")
-ints(n, 1, 10**9)
+n, k = ints(2, 1, 6 * 10**4)
+need(k <= n, "k is at most n")
+ints(n, 1, 10**6)
+ints(n, 1, n)
 
 need(AT == len(DATA), "extra lines at the end")

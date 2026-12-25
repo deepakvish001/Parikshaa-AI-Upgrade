@@ -1,8 +1,8 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// Returns the chosen grades, or an empty list if it is impossible.
-vector<long long> bestRow(int k, long long g, const vector<long long>& a) {
+// Return the grades of the best choice, or an empty vector when k crates cannot be chosen.
+vector<int> bestRow(int k, const vector<int>& a, const vector<int>& d) {
     // TODO: your code here
     return {};
 }
