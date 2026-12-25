@@ -1,0 +1,472 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-night-telegraph-tape",
+  "version": 1,
+  "title": "The night telegraph tape",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "strings",
+      "string-methods"
+    ],
+    "patterns": [
+      "isdigit-isalpha",
+      "split",
+      "input-validation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of classifying the fields of a record with character tests.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Strings and slices",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line: the tape. It holds only letters, digits, `;`, `-`, `+`, `_` and `.`.",
+  "output_format": "Eight lines: `EMPTY`, `PIN`, `NUMBER`, `STATION`, `WORD`, `CODE`, `JUNK` and `SUM`, each followed by a space and its value.",
+  "constraints": "- `1 ≤ |tape| ≤ 800000`\n- A field made of an optional `-` and digits has at most 15 characters.",
+  "constraints_structured": [
+    {
+      "name": "tape",
+      "type": "string",
+      "min": 1,
+      "max": 800000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "All eight lines are always printed, also when a value is `0`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-upper-without-alpha.py"
+      },
+      "expect": "WA",
+      "why": "`isupper` ignores digits and signs, so a field such as `S7` is called a station."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-minus-is-not-digit.py"
+      },
+      "expect": "WA",
+      "why": "`isdigit` is False for a string with a minus sign, so negative numbers become junk."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lstrip-every-minus.py"
+      },
+      "expect": "RE",
+      "why": "`lstrip` removes all the minus signs, so `--5` passes the test and `int` then fails."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-int-decides.py"
+      },
+      "expect": "WA",
+      "why": "Lets `int` decide what a number is, but `int` also accepts `+5` and `1_000`."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-eats-the-front.py"
+      },
+      "expect": "TLE",
+      "why": "Cuts one field off the front with partition each time, copying the whole rest of the tape for every field."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "560001;-40;NDLS;Mail;S7;\n",
+          "expected": "EMPTY 1\nPIN 1\nNUMBER 1\nSTATION 1\nWORD 1\nCODE 1\nJUNK 0\nSUM -40\n",
+          "explanation": "The last `;` leaves one empty field. `560001` is a PIN, so only `-40` is added."
+        },
+        {
+          "input": "012345;--5;+8;A;abcde;ABCDE;15\n",
+          "expected": "EMPTY 0\nPIN 0\nNUMBER 2\nSTATION 0\nWORD 3\nCODE 0\nJUNK 2\nSUM 12360\n",
+          "explanation": "`012345` starts with `0`, so it is a NUMBER and adds 12345. With 15 the sum is 12360. `--5` and `+8` are junk, and `A` and `ABCDE` are words, not stations."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": ";\n",
+          "note": "one semicolon, two empty fields"
+        },
+        {
+          "input": "q\n",
+          "note": "one letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "999999999999999;-99999999999999;999999999999999\n",
+          "note": "largest and smallest numbers"
+        },
+        {
+          "input": "AB;ABCD;ABCDE;100000;999999;1000000;99999\n",
+          "note": "edges of station length and of PIN length"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "-;--1;+1;1-;-1-;.5;1.0;1_000\n",
+          "note": "signs that are not numbers"
+        },
+        {
+          "input": "S7;AB12;A-B;A1;XY_;NDls\n",
+          "note": "capitals mixed with digits and signs"
+        },
+        {
+          "input": "0;-0;000000;-100000;0000001\n",
+          "note": "zero in many shapes"
+        },
+        {
+          "input": "+5;+000123;1_2\n",
+          "note": "only junk that int would accept"
+        },
+        {
+          "input": ";;x;;\n",
+          "note": "semicolons at both ends"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": ";;;;;\n",
+          "note": "nothing but empty fields"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "few"
+        ],
+        [
+          2,
+          2,
+          "few"
+        ],
+        [
+          3,
+          3,
+          "few"
+        ],
+        [
+          4,
+          4,
+          "few"
+        ],
+        [
+          5,
+          5,
+          "few"
+        ],
+        [
+          6,
+          6,
+          "few"
+        ],
+        [
+          7,
+          7,
+          "few"
+        ],
+        [
+          8,
+          8,
+          "few"
+        ],
+        [
+          9,
+          9,
+          "few"
+        ],
+        [
+          10,
+          10,
+          "few"
+        ],
+        [
+          11,
+          12,
+          "few"
+        ],
+        [
+          12,
+          12,
+          "few"
+        ],
+        [
+          13,
+          15,
+          "few"
+        ],
+        [
+          14,
+          15,
+          "few"
+        ],
+        [
+          15,
+          20,
+          "few"
+        ],
+        [
+          16,
+          25,
+          "few"
+        ],
+        [
+          17,
+          30,
+          "few"
+        ],
+        [
+          18,
+          40,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100000,
+          "mixed"
+        ],
+        [
+          22,
+          200000,
+          "mixed"
+        ],
+        [
+          23,
+          400000,
+          "mixed"
+        ],
+        [
+          24,
+          600000,
+          "mixed"
+        ],
+        [
+          25,
+          800000,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          800000,
+          "semi"
+        ],
+        [
+          32,
+          800000,
+          "ones"
+        ],
+        [
+          33,
+          800000,
+          "shorts"
+        ],
+        [
+          34,
+          800000,
+          "big"
+        ],
+        [
+          35,
+          800000,
+          "oneword"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`isdigit`, `isalpha`, `isalnum` and `isupper` answer about the whole string, and the first three say `False` for an empty one.",
+    "`\"-5\".isdigit()` is `False`, and `\"AB1\".isupper()` is `True`: check the sign and the letters yourself.",
+    "Split the whole tape once with `split(\";\")`. Never keep cutting the front off a long string."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Read the tape one character at a time, keep flags for the current field and judge the field at every `;`."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Split once, then test each field with the string methods in the given order; a sign is removed with a slice before `isdigit`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which traps do `isdigit` and `isupper` hide?",
+    "back": "`\"-5\".isdigit()` and `\"\".isdigit()` are `False`; `\"A1\".isupper()` is `True`. Add `isalpha` when you need letters only."
+  },
+  "related": [
+    "py-station-notice-cut",
+    "py-mailbag-tag-sorter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat ka telegraph tape",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line: tape. Usme sirf letters, digits, `;`, `-`, `+`, `_` aur `.` hain.",
+      "output_format": "Aath lines: `EMPTY`, `PIN`, `NUMBER`, `STATION`, `WORD`, `CODE`, `JUNK` aur `SUM`, har ek ke baad space aur uski value.",
+      "constraints": "- `1 ≤ |tape| ≤ 800000`\n- Optional `-` aur digits wali field mein zyada se zyada 15 characters hain.",
+      "statement_rules": {
+        "output_when_empty": "Aathon lines hamesha print hoti hain, value `0` ho tab bhi."
+      },
+      "hints": [
+        "`isdigit`, `isalpha`, `isalnum` aur `isupper` poori string ke baare mein jawab dete hain, aur pehle teen khaali string par `False` kehte hain.",
+        "`\"-5\".isdigit()` `False` hai, aur `\"AB1\".isupper()` `True`: sign aur letters khud check karo.",
+        "Poore tape ko ek hi baar `split(\";\")` se todo. Lambi string ka aage ka hissa baar baar mat kaato."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Tape ko ek ek character padho, current field ke flags rakho aur har `;` par field ka faisla karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar split karo, phir har field ko diye hue order mein string methods se jaancho; `isdigit` se pehle sign ko slice se hatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Aakhri `;` ek khaali field chhodta hai. `560001` PIN hai, isliye sirf `-40` judta hai."
+            },
+            {
+              "explanation": "`012345` `0` se shuru hai, isliye NUMBER hai aur 12345 jodta hai. 15 ke saath sum 12360. `--5` aur `+8` junk hain, aur `A` aur `ABCDE` words hain, station nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`isdigit` aur `isupper` mein kaunse traps chhupe hain?",
+        "back": "`\"-5\".isdigit()` aur `\"\".isdigit()` `False` hain; `\"A1\".isupper()` `True` hai. Sirf letters chahiye to `isalpha` bhi lagao."
+      }
+    }
+  }
+}
