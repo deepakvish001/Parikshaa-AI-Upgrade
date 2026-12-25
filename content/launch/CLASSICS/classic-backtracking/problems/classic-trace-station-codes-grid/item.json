@@ -1,0 +1,650 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "classic-trace-station-codes-grid",
+  "version": 1,
+  "title": "Station codes on the signal board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "backtracking",
+      "trie",
+      "grid"
+    ],
+    "patterns": [
+      "backtracking",
+      "trie",
+      "grid-dfs",
+      "pruning"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a letter board at a railway cabin, with our own tests; finding listed words as paths in a letter grid is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "interview-classics",
+      "module": "Every choice, tried well",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `R` and `C`. The next `R` lines have `C` capital letters each. Then comes a line with `W`, the number of codes, and `W` lines with one code each.",
+  "output_format": "First print how many codes can be traced. Then print those codes, one per line, in the order of the list.",
+  "constraints": "- `1 ≤ R, C ≤ 10`\n- `1 ≤ W ≤ 3000`\n- `1 ≤ L ≤ 9`, where `L` is the length of a code\n- The grid and the codes have capital letters only",
+  "constraints_structured": [
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no code can be traced, print only 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-uses-a-cell-again.py"
+      },
+      "expect": "WA",
+      "why": "Never marks the cell as used, so a path can step back onto a letter it has already read."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-allows-diagonal-steps.py"
+      },
+      "expect": "WA",
+      "why": "Also steps to the four diagonal cells, which the board rules do not allow."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-at-leaves.py"
+      },
+      "expect": "WA",
+      "why": "Reports a code only when no longer code continues it, so a code that is the start of another one is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reports-every-time.py"
+      },
+      "expect": "WA",
+      "why": "Does not forget a code after finding it, so a code traced along two paths is printed twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-search-per-code.py"
+      },
+      "expect": "TLE",
+      "why": "Searches the whole board again for every code, which is far too slow for hundreds of codes that fail only at the last letters."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3\nRAI\nNOL\n3\nRAIL\nOAR\nNIL\n",
+          "expected": "2\nRAIL\nOAR\n",
+          "explanation": "`RAIL` runs along the top row and then down. `OAR` goes up from `O` to `A` and left to `R`. After `N` no neighbour is `I`."
+        },
+        {
+          "input": "2 2\nAB\nCD\n3\nABDC\nAD\nABA\n",
+          "expected": "1\nABDC\n",
+          "explanation": "`ABDC` goes round the square. `A` and `D` touch only at a corner, and `ABA` would use `A` twice."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nQ\n1\nQ\n",
+          "note": "one cell, the code is there"
+        },
+        {
+          "input": "1 1\nQ\n1\nP\n",
+          "note": "one cell, the code is not there"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 10\nAAAAAAAAAA\nAAAAAAAAAA\nAAAAAAAAAA\nAAAAAAAAAA\nAAAAAAAAAA\nAAAAAAAAAA\nAAAAAAAAAA\nAAAAAAAAAA\nAAAAAAAAAA\nAAAAAAAAAA\n2\nAAAAAAAAA\nAAAAAAAAB\n",
+          "note": "ten by ten of one letter, the longest code"
+        },
+        {
+          "input": "1 9\nABCDEFGHI\n3\nABCDEFGHI\nIHGFEDCBA\nACE\n",
+          "note": "a single row, codes forwards and backwards"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\nAB\n3\nABA\nBAB\nAB\n",
+          "note": "a cell may not be used twice"
+        },
+        {
+          "input": "2 2\nTR\nAK\n4\nTR\nTRK\nTRKA\nT\n",
+          "note": "one code is the start of another"
+        },
+        {
+          "input": "3 3\nAAA\nAAA\nAAA\n3\nAAA\nAA\nA\n",
+          "note": "a code found along many paths"
+        },
+        {
+          "input": "2 2\nXY\nZW\n4\nXW\nZY\nXY\nWY\n",
+          "note": "diagonal letters do not touch"
+        },
+        {
+          "input": "3 3\nMUM\nBAI\nPUN\n4\nMUAI\nMUAIN\nMUAIX\nBAP\n",
+          "note": "two codes share a beginning, one fails at the end"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\nAA\nAA\n3\nB\nAB\nAAAAA\n",
+          "note": "nothing can be traced"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small"
+        ],
+        [
+          2,
+          "small"
+        ],
+        [
+          3,
+          "small"
+        ],
+        [
+          4,
+          "small"
+        ],
+        [
+          5,
+          "small"
+        ],
+        [
+          6,
+          "small"
+        ],
+        [
+          7,
+          "small"
+        ],
+        [
+          8,
+          "small"
+        ],
+        [
+          9,
+          "tiny"
+        ],
+        [
+          10,
+          "tiny"
+        ],
+        [
+          11,
+          "tiny"
+        ],
+        [
+          12,
+          "tiny"
+        ],
+        [
+          13,
+          "line"
+        ],
+        [
+          14,
+          "line"
+        ],
+        [
+          15,
+          "line"
+        ],
+        [
+          16,
+          "line"
+        ],
+        [
+          17,
+          "prefix"
+        ],
+        [
+          18,
+          "prefix"
+        ],
+        [
+          19,
+          "prefix"
+        ],
+        [
+          20,
+          "prefix"
+        ],
+        [
+          21,
+          "prefix"
+        ],
+        [
+          22,
+          "prefix"
+        ],
+        [
+          23,
+          "small"
+        ],
+        [
+          24,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          25,
+          "large",
+          2
+        ],
+        [
+          26,
+          "large",
+          3
+        ],
+        [
+          27,
+          "large",
+          4
+        ],
+        [
+          28,
+          "large",
+          5
+        ],
+        [
+          29,
+          "large",
+          8
+        ],
+        [
+          30,
+          "large",
+          26
+        ],
+        [
+          31,
+          "large",
+          3
+        ],
+        [
+          32,
+          "large",
+          6
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          33,
+          "same",
+          700
+        ],
+        [
+          34,
+          "same",
+          651
+        ],
+        [
+          35,
+          "same",
+          500
+        ],
+        [
+          36,
+          "same",
+          600
+        ],
+        [
+          37,
+          "islands"
+        ],
+        [
+          38,
+          "islands"
+        ],
+        [
+          39,
+          "same",
+          400
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Searching the board once for every code repeats the same beginnings again and again.",
+    "Put all codes in a tree of letters, and walk the board and the tree together.",
+    "From every cell, step to a neighbour only if the tree has that letter next. Mark the cell as used, and unmark it when you come back."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(W · R · C · 3^L), L is the code length",
+      "space": "O(L)",
+      "summary": "For every code, start at every cell and search its letters one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total letters + R · C · 3^L)",
+      "space": "O(total letters)",
+      "summary": "Put every code in a trie, then search the board once from each cell, walking the trie with it and cutting branches that have nothing left to find."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "classic-trace-station-codes-gr-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The search starts from each cell and follows only letters that continue a code in the list.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "j",
+          "ch",
+          "board",
+          "hits",
+          "grid"
+        ],
+        "steps": {
+          "enter": {
+            "caption": "The tree has the letter {ch} next, so cell ({i}, {j}) is taken and marked.",
+            "focus": {
+              "layer": "board",
+              "at": "(i, j)"
+            }
+          }
+        },
+        "end": {
+          "caption": "RAIL and OAR are found. NIL is not, because the cell under I is not a neighbour of N."
+        },
+        "view": [
+          {
+            "id": "board",
+            "layer": "grid",
+            "label": "the board (used cells show #)",
+            "value": "board"
+          },
+          {
+            "id": "hits",
+            "layer": "array",
+            "label": "positions of codes found",
+            "value": "hits"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "ch"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many words, one letter grid. How do you search them all without repeating work?",
+    "back": "Build a trie of the words. From every cell, walk the grid and the trie together, mark used cells and unmark on return, take a word once, and delete empty trie branches."
+  },
+  "related": [
+    "classic-trim-fewest-score-brackets",
+    "classic-split-library-label-sentences"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Signal board par station codes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `R` aur `C` hain. Agli `R` lines me `C` capital letters hain. Phir ek line me `W`, codes ki ginti, aur `W` lines me ek ek code.",
+      "output_format": "Pehle print karo ki kitne codes trace ho sakte hain. Phir wo codes print karo, har line me ek, list ke order me.",
+      "constraints": "- `1 ≤ R, C ≤ 10`\n- `1 ≤ W ≤ 3000`\n- `1 ≤ L ≤ 9`, jahan `L` ek code ki length hai\n- Grid aur codes me sirf capital letters hain",
+      "statement_rules": {
+        "output_when_empty": "Koi code trace na ho to sirf 0 print karo."
+      },
+      "hints": [
+        "Har code ke liye board alag se search karoge to same shuruaat baar baar dohrayi jaati hai.",
+        "Saare codes ko letters ke ek tree me daalo, aur board aur tree par saath saath chalo.",
+        "Har cell se neighbour par tabhi jaao jab tree me wo letter aage ho. Cell ko used mark karo, aur wapas aate waqt unmark karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har code ke liye har cell se shuru karo aur uske letters ek ek karke dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har code trie me daalo, phir har cell se board par ek search chalao jo trie ke saath chale, aur jis branch me kuch dhoondhna baaki na ho use kaat do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`RAIL` upar wali row par chal kar neeche jaata hai. `OAR` `O` se upar `A` aur phir left `R` tak jaata hai. `N` ke baad koi neighbour `I` nahi hai."
+            },
+            {
+              "explanation": "`ABDC` square ke chakkar me chalta hai. `A` aur `D` sirf corner par milte hain, aur `ABA` ko `A` do baar chahiye."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "classic-trace-station-codes-gr-run",
+          "alt": "Pehla sample. Search har cell se shuru hoti hai aur sirf wahi letters follow karti hai jo list ke kisi code ko aage badhate hain.",
+          "data": {
+            "steps": {
+              "enter": {
+                "caption": "Tree me agla letter {ch} hai, to cell ({i}, {j}) le kar mark karte hain."
+              }
+            },
+            "end": {
+              "caption": "RAIL aur OAR mil gaye. NIL nahi mila, kyunki N ke paas I wala cell neighbour nahi hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut saare words, ek letter grid. Bina kaam dohraye sab kaise dhoondhoge?",
+        "back": "Words ka trie banao. Har cell se grid aur trie par saath chalo, used cell mark karo aur lautte waqt unmark, word ek baar lo, aur khaali trie branches hata do."
+      }
+    }
+  }
+}
