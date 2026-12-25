@@ -1,0 +1,586 @@
+=== meta
+n: 6
+slug: classic-signal-halts-one-way-loop
+title: Boards on the ring line
+title_hg: Gol railway line ke boards
+level: L2
+rating: 1600
+topics: arrays, two-pointers
+patterns: fast-slow-pointers, cycle-detection
+fn: hasOneWayLoop
+related: classic-two-kinds-of-trolleys-shift, classic-first-shared-halt-of-routes
+origin: Our own story of a ring railway line with boards at halts, with our own names and tests; finding a one-direction cycle in a circular array of jumps is a classic idea.
+=== statement.en
+A ring line runs around a group of villages. It has `n` halts, numbered `0` to `n - 1` in clockwise order. Each halt has a board with a non-zero number `s`. A trolley standing at halt `i` is sent `s` halts clockwise if `s` is positive, or `-s` halts anticlockwise if `s` is negative. After halt `n - 1` comes halt `0`.
+
+A **one-way loop** is a set of halts that the trolley visits again and again, such that:
+
+- it has **more than one** halt, and
+- every board in it has the **same sign** (the trolley never turns around).
+
+**Decide whether some starting halt leads to a one-way loop.** The path before the loop does not matter.
+
+Write the function `hasOneWayLoop(step)` (in Python and C: `has_one_way_loop`) that returns true or false. Try to use only a constant amount of extra memory; you may change the array `step`.
+=== statement.hg
+Kuch gaon ke chaaron taraf ek gol (ring) line chalti hai. Us par `n` halts hain, clockwise order me `0` se `n - 1` tak number kiye hue. Har halt par ek board hai jisme ek non-zero number `s` likha hai. Halt `i` par khadi trolley ko `s` positive ho to `s` halts clockwise bheja jaata hai, aur `s` negative ho to `-s` halts anticlockwise. Halt `n - 1` ke baad halt `0` aata hai.
+
+**One-way loop** halts ka ek set hai jahan trolley baar-baar aati hai, aisa ki:
+
+- usme **ek se zyada** halts hon, aur
+- uske har board ka **sign same** ho (trolley kabhi mud kar wapas na chale).
+
+**Batao ki kya koi starting halt kisi one-way loop tak le jaata hai.** Loop se pehle ka raasta matter nahi karta.
+
+Function `hasOneWayLoop(step)` likho (Python aur C me: `has_one_way_loop`) jo true ya false lautaye. Koshish karo ki sirf constant extra memory lage; tum array `step` ko badal sakte ho.
+=== input.en
+The first line has one integer `t`, the number of cases. Each case has two lines: an integer `n`, then `n` integers, the boards of halts `0` to `n - 1`.
+=== input.hg
+Pehli line me ek integer `t` hai, cases ki ginti. Har case me do lines hain: pehle integer `n`, phir `n` integers, halts `0` se `n - 1` ke boards.
+=== output.en
+For each case print `YES` or `NO` on its own line.
+=== output.hg
+Har case ke liye alag line par `YES` ya `NO` print karo.
+=== constraints
+- `1 ≤ t ≤ 10^4`
+- `1 ≤ n`, and the sum of `n` over all cases is at most `10^5`
+- `1 ≤ |s| ≤ 10^9`
+=== vars
+t int 1 10000
+n int 1 100000 # halts in one case
+step int -1000000000 1000000000 # never zero
+=== rules.en
+output_when_empty: With one halt, every move comes back to it at once, which is not a loop of more than one halt: NO.
+ties: A halt that sends the trolley to itself does not count as a loop.
+=== rules.hg
+output_when_empty: Ek hi halt ho to har move turant usi par laut aata hai, jo ek se zyada halts ka loop nahi hai: NO.
+ties: Jo halt trolley ko khud par hi bhejta hai, wo loop nahi gina jaata.
+=== hints.en
+- Each halt sends the trolley to exactly one halt. What does a walk on such a structure always end in?
+- Move one pointer by one board and another by two: they meet only inside a loop. Stop if a board has the other sign or sends the trolley to itself.
+- After a failed walk, the halts you passed in that direction can never be in a good loop. Overwrite them with 0 and skip them later.
+=== hints.hg
+- Har halt trolley ko theek ek halt par bhejta hai. Aise structure par chalte-chalte hamesha kya milta hai?
+- Ek pointer ek board aur doosra do board aage badhao: ye sirf loop ke andar milte hain. Board ka sign ulta ho ya khud par bheje to ruk jao.
+- Fail hui walk ke baad us direction me chhue gaye halts kabhi achhe loop me nahi aa sakte. Unhe 0 se overwrite karo aur baad me skip karo.
+=== brute
+time: O(n²)
+space: O(n)
+en: From every halt, follow the boards until a halt repeats, then check the loop found.
+hg: Har halt se boards follow karo jab tak koi halt dobara na aaye, phir mile loop ko check karo.
+code:
+def main():
+    data = sys.stdin.read().split()
+    pos = 1
+    for _ in range(int(data[0])):
+        n = int(data[pos])
+        a = [int(x) for x in data[pos + 1 : pos + 1 + n]]
+        pos += 1 + n
+        found = False
+        for start in range(n):
+            order = {}
+            path = []
+            at = start
+            while at not in order:
+                order[at] = len(path)
+                path.append(at)
+                at = (at + a[at]) % n
+            loop = path[order[at] :]
+            if len(loop) > 1 and (all(a[x] > 0 for x in loop) or all(a[x] < 0 for x in loop)):
+                found = True
+                break
+        print("YES" if found else "NO")
+
+
+main()
+=== optimal
+time: O(n)
+space: O(1)
+en: Run a slow and a fast pointer from each unvisited halt, then zero the halts of a failed walk so that each is walked at most a few times. An interviewer may ask next for the length of the loop.
+hg: Har bina dekhe halt se slow aur fast pointer chalao, phir fail walk ke halts ko zero kar do, taaki har halt kuch hi baar chale. Interviewer aage loop ki length pooch sakta hai.
+=== py
+def has_one_way_loop(step):
+    # step[i] is the board of halt i. You may change the list.
+    #> # TODO: your code here ~ return False
+    n = len(step)
+    for i in range(n):
+        if step[i] == 0:
+            continue
+        forward = step[i] > 0
+
+        def jump(x):
+            if x < 0:
+                return -1
+            y = (x + step[x]) % n
+            if y == x or step[y] == 0 or (step[y] > 0) != forward:
+                return -1
+            return y
+
+        slow = fast = i
+        while True:
+            slow, fast = jump(slow), jump(jump(fast))  # viz: move
+            if slow < 0 or fast < 0:
+                break
+            if slow == fast:
+                return True
+        x = i
+        while step[x] != 0 and (step[x] > 0) == forward:
+            y = (x + step[x]) % n
+            step[x], x = 0, y  # viz: wipe
+    return False
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    data = sys.stdin.read().split()
+    pos = 1
+    for _ in range(int(data[0])):
+        n = int(data[pos])
+        step = [int(x) for x in data[pos + 1 : pos + 1 + n]]
+        pos += 1 + n
+        print("YES" if has_one_way_loop(step) else "NO")
+    #<
+
+
+main()
+=== cpp
+//> 
+// Next halt of the walk from x, or -1 if the walk has to stop there.
+static int jumpFrom(const vector<int>& step, int x, bool forward) {
+    if (x < 0) return -1;
+    int n = step.size();
+    int y = ((x + step[x]) % n + n) % n;
+    if (y == x || step[y] == 0 || (step[y] > 0) != forward) return -1;
+    return y;
+}
+//<
+bool hasOneWayLoop(vector<int>& step) {
+    //> // TODO: your code here ~ return false;
+    int n = step.size();
+    for (int i = 0; i < n; i++) {
+        if (step[i] == 0) continue;
+        bool forward = step[i] > 0;
+        int slow = i, fast = i;
+        while (true) {
+            slow = jumpFrom(step, slow, forward), fast = jumpFrom(step, jumpFrom(step, fast, forward), forward);  // viz: move
+            if (slow < 0 || fast < 0) break;
+            if (slow == fast) return true;
+        }
+        int x = i;
+        while (step[x] != 0 && (step[x] > 0) == forward) {
+            int y = ((x + step[x]) % n + n) % n;
+            step[x] = 0, x = y;  // viz: wipe
+        }
+    }
+    return false;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    int t;
+    cin >> t;
+    while (t--) {
+        int n;
+        cin >> n;
+        vector<int> step(n);
+        for (int& s : step) cin >> s;
+        cout << (hasOneWayLoop(step) ? "YES" : "NO") << '\n';
+    }
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    //> 
+    // Next halt of the walk from x, or -1 if the walk has to stop there.
+    static int jumpFrom(int[] step, int x, boolean forward) {
+        if (x < 0) return -1;
+        int y = Math.floorMod(x + step[x], step.length);
+        if (y == x || step[y] == 0 || (step[y] > 0) != forward) return -1;
+        return y;
+    }
+    //<
+    static boolean hasOneWayLoop(int[] step) {
+        //> // TODO: your code here ~ return false;
+        int n = step.length;
+        for (int i = 0; i < n; i++) {
+            if (step[i] == 0) continue;
+            boolean forward = step[i] > 0;
+            int slow = i, fast = i;
+            while (true) {
+                slow = jumpFrom(step, slow, forward); fast = jumpFrom(step, jumpFrom(step, fast, forward), forward);  // viz: move
+                if (slow < 0 || fast < 0) break;
+                if (slow == fast) return true;
+            }
+            int x = i;
+            while (step[x] != 0 && (step[x] > 0) == forward) {
+                int y = Math.floorMod(x + step[x], n);
+                step[x] = 0; x = y;  // viz: wipe
+            }
+        }
+        return false;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        int t = in.nextInt();
+        StringBuilder out = new StringBuilder();
+        while (t-- > 0) {
+            int n = in.nextInt();
+            int[] step = new int[n];
+            for (int i = 0; i < n; i++) step[i] = in.nextInt();
+            out.append(hasOneWayLoop(step) ? "YES" : "NO").append('\n');
+        }
+        System.out.print(out);
+        //<
+    }
+}
+=== c
+//>
+/* Next halt of the walk from x, or -1 if the walk has to stop there. */
+static int jump_from(const int* step, int n, int x, int forward) {
+    if (x < 0) return -1;
+    int y = ((x + step[x]) % n + n) % n;
+    if (y == x || step[y] == 0 || (step[y] > 0) != forward) return -1;
+    return y;
+}
+//<
+int has_one_way_loop(int* step, int n) {
+    //> /* TODO: your code here */ ~ return 0;
+    for (int i = 0; i < n; i++) {
+        if (step[i] == 0) continue;
+        int forward = step[i] > 0;
+        int slow = i, fast = i;
+        while (1) {
+            slow = jump_from(step, n, slow, forward);
+            fast = jump_from(step, n, jump_from(step, n, fast, forward), forward);
+            if (slow < 0 || fast < 0) break;
+            if (slow == fast) return 1;
+        }
+        int x = i;
+        while (step[x] != 0 && (step[x] > 0) == forward) {
+            int y = ((x + step[x]) % n + n) % n;
+            step[x] = 0;
+            x = y;
+        }
+    }
+    return 0;
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    static int step[100005];
+    int t;
+    if (scanf("%d", &t) != 1) return 0;
+    while (t--) {
+        int n;
+        if (scanf("%d", &n) != 1) return 0;
+        for (int i = 0; i < n; i++) scanf("%d", &step[i]);
+        puts(has_one_way_loop(step, n) ? "YES" : "NO");
+    }
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
+
+//> 
+// Next halt of the walk from x, or -1 if the walk has to stop there.
+function jumpFrom(step, x, forward) {
+  if (x < 0) return -1;
+  const n = step.length;
+  const y = (((x + step[x]) % n) + n) % n;
+  if (y === x || step[y] === 0 || step[y] > 0 !== forward) return -1;
+  return y;
+}
+//<
+function hasOneWayLoop(step) {
+  //> // TODO: your code here ~ return false;
+  const n = step.length;
+  for (let i = 0; i < n; i++) {
+    if (step[i] === 0) continue;
+    const forward = step[i] > 0;
+    let slow = i;
+    let fast = i;
+    while (true) {
+      slow = jumpFrom(step, slow, forward);
+      fast = jumpFrom(step, jumpFrom(step, fast, forward), forward);
+      if (slow < 0 || fast < 0) break;
+      if (slow === fast) return true;
+    }
+    let x = i;
+    while (step[x] !== 0 && step[x] > 0 === forward) {
+      const y = (((x + step[x]) % n) + n) % n;
+      step[x] = 0;
+      x = y;
+    }
+  }
+  return false;
+  //<
+}
+
+//> // read the input, solve, print
+let pos = 1;
+const out = [];
+for (let c = 0; c < data[0]; c++) {
+  const n = data[pos];
+  const step = data.slice(pos + 1, pos + 1 + n);
+  pos += 1 + n;
+  out.push(hasOneWayLoop(step) ? "YES" : "NO");
+}
+console.log(out.join("\n"));
+//<
+=== wrong counts-a-self-loop py WA
+why: Treats a board that sends the trolley back to its own halt as a loop.
+<<<
+            if y == x or step[y] == 0 or (step[y] > 0) != forward:
+---
+            if step[y] == 0 or (step[y] > 0) != forward:
+>>>
+=== wrong ignores-direction py WA
+why: Accepts a loop in which the trolley turns around, because it never compares the signs of the boards.
+<<<
+            if y == x or step[y] == 0 or (step[y] > 0) != forward:
+---
+            if y == x or step[y] == 0:
+>>>
+=== wrong negative-remainder cpp WA
+why: Uses the plain remainder, so anticlockwise moves leave the array when the value is negative and are read as dead ends.
+<<<
+    int y = ((x + step[x]) % n + n) % n;
+    if (y == x
+---
+    int y = (x + step[x]) % n;
+    if (y < 0) return -1;
+    if (y == x
+>>>
+=== wrong restart-every-walk py TLE
+why: Never marks the halts it has already tried, so a long chain is walked again from every halt, about 5 billion steps.
+<<<
+            step[x], x = 0, y  # viz: wipe
+---
+            break
+>>>
+=== gen
+t, n, kind = A[1], A[2], A[3]
+
+
+def one(n):
+    if kind == "small":
+        k = rng.choice([1, 2, 3])
+        return [rng.choice([-1, 1]) * rng.randint(1, k) for _ in range(n)]
+    if kind == "onesign":
+        s = rng.choice([-1, 1])
+        return [s * rng.randint(1, 2 * n) for _ in range(n)]
+    if kind == "selfish":
+        a = [rng.choice([-1, 1]) * n for _ in range(n)]
+        for _ in range(rng.randint(0, 2)):
+            a[rng.randrange(n)] = rng.choice([-1, 1]) * rng.randint(1, n)
+        return a
+    if kind == "flip":
+        return [1 if i % 2 == 0 else -1 for i in range(n)]
+    if kind == "big":
+        return [rng.choice([-1, 1]) * rng.randint(10**8, 10**9) for _ in range(n)]
+    if kind == "chain":
+        return [1] * (n - 1) + [n * (10**9 // n)]
+    if kind == "chainback":
+        return [-n * (10**9 // n)] + [-1] * (n - 1)
+    if kind == "turnend":
+        return [1] * (n - 1) + [-1]
+    if kind == "allforward":
+        return [1] * n
+    if kind == "allback":
+        return [-1] * n
+    if kind == "latepair":
+        if n < 3:
+            return [1] * n
+        return [1] * (n - 1) + [n - 1]
+    if kind == "negpair":
+        if n < 3:
+            return [-1] * n
+        return [-(n - 1)] + [-1] * (n - 1)
+    raise ValueError(kind)
+
+
+print(t)
+for _ in range(t):
+    a = one(n)
+    print(len(a))
+    print(*a)
+=== valid
+t = ints(1, 1, 10**4)[0]
+total = 0
+for _ in range(t):
+    n = ints(1, 1, 10**5)[0]
+    a = ints(n, -10**9, 10**9)
+    need(0 not in a, "a board is zero")
+    total += n
+need(total <= 10**5, "sum of n too large")
+=== dry
+watch: step, i, slow, fast, x, forward
+vars: i, slow, fast
+array: step | boards (0 means already checked)
+step: move | step @ i | Walking from halt {i}: slow is at {slow} and fast at {fast}. A value of -1 means the walk broke. | Halt {i} se walk: slow {slow} par aur fast {fast} par hai. -1 matlab walk toot gayi.
+step: wipe | step @ x | That walk found no one-way loop, so a halt behind us is set to 0 and the next one is {x}. | Us walk me one-way loop nahi mila, to peeche wala halt 0 ho gaya aur agla {x} hai.
+end_en: Printed {join($out)}: slow and fast met, so a one-way loop exists.
+end_hg: Print hua {join($out)}: slow aur fast mil gaye, to one-way loop maujood hai.
+alt_en: The first sample. The walks from halts 0 and 2 break and their halts are set to 0. From halt 3 the two pointers meet in the loop of halts 3 and 5, so the answer is YES.
+alt_hg: Pehla sample. Halt 0 aur 2 se shuru walk toot jaati hai aur unke halts 0 ho jaate hain. Halt 3 se dono pointers halts 3 aur 5 ke loop me milte hain, to jawab YES hai.
+=== sample
+1
+6
+1 1 -2 2 3 4
+->
+YES
+en: Halt 3 sends the trolley to 5, and halt 5 sends it back to 3, both clockwise. That loop has two halts.
+hg: Halt 3 trolley ko 5 par bhejta hai, aur halt 5 wapas 3 par, dono clockwise. Us loop me do halts hain.
+=== sample
+3
+1
+5
+3
+2 -1 2
+4
+-1 -1 -1 -1
+->
+NO
+NO
+YES
+en: One halt cannot make a loop of two. In the second case every walk turns around or returns to the same halt. In the third the trolley goes all the way round anticlockwise.
+hg: Ek halt se do halts ka loop nahi banta. Doosre case me har walk mud jaati hai ya usi halt par lautti hai. Teesre me trolley poora chakkar anticlockwise lagati hai.
+=== tests minimal
+# one halt, small board
+1
+1
+1
+---
+# two halts that send to each other
+1
+2
+1 1
+=== tests boundary
+# two halts with opposite signs
+1
+2
+1 -1
+---
+# boards that are multiples of n send each halt to itself
+1
+3
+3 -6 9
+=== tests edge
+# loop only after a long tail, halts 3 and 4
+1
+5
+1 1 1 1 -1
+---
+# only anticlockwise loop
+1
+6
+2 -1 -2 -1 1 -6
+---
+# huge boards in both directions
+2
+4
+1000000000 -1000000000 999999999 -999999999
+3
+-1000000000 1000000000 -1
+---
+# a loop of three with the same sign after a mixed start
+1
+5
+-1 1 1 -2 3
+---
+# every halt goes to itself except one that points in
+1
+4
+4 4 -4 1
+=== tests output_edge
+# many tiny cases
+6
+1
+1
+1
+-1
+2
+1 1
+2
+2 2
+2
+-1 -1
+3
+1 1 -1
+=== args random_small
+1 4 3 small
+2 4 4 small
+3 5 5 small
+4 3 6 small
+5 5 4 onesign
+6 3 6 onesign
+7 5 5 selfish
+8 3 8 selfish
+9 3 6 flip
+10 3 4 big
+11 3 5 big
+12 3 6 chain
+13 3 7 chainback
+14 3 6 turnend
+15 3 5 allforward
+16 3 5 allback
+17 3 6 latepair
+18 3 6 negpair
+19 8 2 small
+20 5 7 small
+=== args random_large nobrute
+21 1 100000 small
+22 100 1000 onesign
+23 10000 10 small
+24 1 60000 big
+25 2000 50 selfish
+=== args anti nobrute
+31 1 100000 chain
+32 1 100000 chainback
+33 1 100000 turnend
+34 1 100000 latepair
+35 1 100000 negpair
+36 1 100000 flip
+=== card.en
+front: A circular array of signed jumps. How do you find a same-direction loop of length over 1 with O(1) memory?
+back: Slow and fast pointers from every non-zero cell; stop on a sign change or a self-jump. Then zero the failed path. Each cell is walked a few times: O(n).
+=== card.hg
+front: Signed jumps wali circular array. Same direction ka 1 se lamba loop O(1) memory me kaise dhoondoge?
+back: Har non-zero cell se slow aur fast pointer; sign badle ya khud par jump ho to ruko. Phir fail path ko zero karo. Har cell kuch hi baar chalta hai: O(n).
+=== editorial.en
+task: Decide whether some starting halt leads to a loop of more than one halt where all boards have one sign.
+sample: From halt 3 the board `+2` goes to halt 5, and the board `+4` at halt 5 goes five plus four, which is nine, that is halt 3 again. Both boards are positive and there are two halts, so the answer is `YES`.
+points: - The move from halt `i` is `(i + s) mod n`, also for negative `s`.
+- A halt that sends the trolley to itself is a loop of one, which does not count.
+- The loop may be reached after a tail of any signs.
+note: In C, C++, Java and JavaScript the plain remainder of a negative number is negative, so add `n` before using it.
+example: three halts
+walk: Take boards 1, 1, -2. From halt 0 the trolley goes to 1, then to 2. The board at 2 is negative and sends it to halt 0, but the signs differ, so the walk breaks. Every walk breaks like this, so the answer is NO.
+why: The trolley does come back to halt 0, yet it turned around. It shows that returning alone is not enough.
+brute: From every halt, write down the halts visited until one repeats. Then check the loop. With 100000 halts this takes about 5 billion steps.
+optimal: Each halt has one next halt, so a walk ends in a loop. Use slow and fast pointers that move one and two boards. Treat a sign change or a self-move as a dead end. If they meet, the loop is good. If the walk dies, no halt on it can reach a good loop, so set them to 0 and never walk them again. Each halt is handled a few times only, and no extra array is needed.
+mistake: forgetting the sign check or the loop of length one. Both give a YES that should be NO.
+last: With one next step per cell, slow and fast pointers find loops with no extra memory.
+=== editorial.hg
+task: Batao ki kya koi starting halt ek se zyada halts wale aise loop tak le jaata hai jiske saare boards ka sign ek ho.
+sample: Halt 3 ka board `+2` halt 5 par le jaata hai, aur halt 5 ka board `+4` paanch me chaar jod kar nau, yaani phir halt 3 par. Dono boards positive hain aur do halts hain, to jawab `YES` hai.
+points: - Halt `i` se move `(i + s) mod n` hai, negative `s` ke liye bhi.
+- Khud par bhejne wala halt ek lambai ka loop hai, wo nahi gina jaata.
+- Loop tak pahunchne se pehle kisi bhi sign ki tail ho sakti hai.
+note: C, C++, Java aur JavaScript me negative number ka seedha remainder negative hota hai, isliye use karne se pehle `n` jodo.
+example: teen halts
+walk: Boards 1, 1, -2 lo. Halt 0 se trolley 1 par, phir 2 par jaati hai. Halt 2 ka board negative hai aur halt 0 par bhejta hai, par sign alag hai, to walk toot jaati hai. Har walk aise hi tootti hai, to jawab NO hai.
+why: Trolley halt 0 par laut to aati hai, par mud kar. Isse dikhta hai ki sirf lautna kaafi nahi.
+brute: Har halt se visit kiye halts likhte jao jab tak koi repeat na ho, phir loop check karo. 100000 halts par ye karib 5 billion steps leta hai.
+optimal: Har halt ka ek hi agla halt hai, to walk kisi loop me khatam hoti hai. Slow aur fast pointer chalao jo ek aur do boards badhte hain. Sign badalna ya khud par jaana dead end mano. Agar dono milein to loop achha hai. Agar walk mar jaaye to us par koi halt achhe loop tak nahi pahunchta, to unhe 0 karo aur dobara mat chalo. Har halt kuch hi baar chalta hai, aur extra array nahi chahiye.
+mistake: sign check ya ek lambai wala loop bhool jaana. Dono se wo YES aata hai jo NO hona chahiye.
+last: Jab har cell ka ek hi agla step ho, to slow aur fast pointer bina extra memory ke loop dhoondh lete hain.
