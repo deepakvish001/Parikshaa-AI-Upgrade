@@ -1,0 +1,536 @@
+=== meta
+n: 5
+slug: classic-shop-floor-l-tiles-one-gap
+title: L-shaped pavers around the water tap
+title_hg: Nal ke aas-paas L wale paver
+level: L2
+rating: 1600
+topics: divide-and-conquer, recursion, matrix
+patterns: divide-and-conquer, tromino-tiling, quadrant-recursion
+fn: paveFloor
+related: classic-mango-crates-no-middle-average, classic-long-ledger-numbers-product
+origin: Our own story of a farm shop floor with a water tap, with our own tests; the classic idea is covering a deficient power-of-two board with L-shaped trominoes.
+memory: 256
+=== statement.en
+Gurpreet is paving the floor of her farm shop. The floor is a square of `side × side` cells, where `side = 2^k`. A water tap stands in the cell at row `r`, column `c`, so that one cell stays without paving.
+
+Every paver has the shape of the letter **L** and covers exactly three cells: three of the four cells of some `2 × 2` square, turned any way.
+
+**Cover every other cell with pavers, with no overlap and nothing outside the floor.** Number the pavers from `1` up and write on every cell the number of the paver that covers it. The tap's cell gets `0`. A cover always exists; if there are several, print any one.
+
+Write the function `paveFloor(k, r, c)` (in Python and C: `pave_floor`) that fills in the floor.
+=== statement.hg
+Gurpreet apni farm shop ka farsh paver se bharwa rahi hai. Farsh `side × side` cells ka square hai, jahan `side = 2^k`. Row `r`, column `c` wali cell me paani ka nal khada hai, isliye wo ek cell bina paver ke rehti hai.
+
+Har paver letter **L** ke shape ka hai aur theek teen cells dhakta hai: kisi `2 × 2` square ki chaar me se teen cells, kisi bhi taraf ghuma kar.
+
+**Baaki har cell ko paver se dhako, bina overlap ke aur farsh ke bahar kuch nahi.** Paver ko `1` se number do aur har cell par us paver ka number likho jo use dhakta hai. Nal wali cell par `0` aata hai. Aisa cover hamesha hota hai; agar kai hon to koi bhi ek print karo.
+
+Function `paveFloor(k, r, c)` likho (Python aur C me: `pave_floor`) jo farsh bhare.
+=== input.en
+One line with three integers `k`, `r` and `c`. Rows are counted from the top and columns from the left, both starting at `1`.
+=== input.hg
+Ek line me teen integers `k`, `r` aur `c`. Row upar se aur column left se gine jaate hain, dono `1` se shuru.
+=== output.en
+Print `2^k` lines with `2^k` integers each, separated by spaces: the floor from top to bottom. The tap's cell is `0`, every other cell holds a number from `1` to `(4^k - 1) / 3`, and each such number appears in exactly three cells that form an L.
+=== output.hg
+`2^k` lines print karo, har line me space se alag `2^k` integers: farsh upar se neeche. Nal wali cell `0` hai, baaki har cell me `1` se `(4^k - 1) / 3` tak ka number hai, aur har aisa number theek teen cells me aata hai jo L banati hain.
+=== constraints
+- `1 ≤ k ≤ 8`
+- `1 ≤ r, c ≤ 2^k`
+=== vars
+k int 1 8
+r int 1 256 # at most 2^k
+c int 1 256 # at most 2^k
+=== rules.en
+output_when_empty: The floor is never empty: k = 1 needs exactly one paver.
+multiple_answers: Any correct cover with any numbering from 1 to the number of pavers is accepted.
+=== rules.hg
+output_when_empty: Farsh kabhi khali nahi hota: k = 1 me theek ek paver lagta hai.
+multiple_answers: Koi bhi sahi cover aur 1 se paver ki ginti tak koi bhi numbering maani jaati hai.
+=== hints.en
+- A `2 × 2` floor with one tap is just one paver. How can a bigger floor be cut into floors of the same kind?
+- Cut the floor into four quarters. Only one of them has the tap. Can one paver give each of the other three a blocked cell too?
+- Put one paver on the three centre cells that belong to the quarters without the tap, then solve each quarter with its own blocked cell.
+=== hints.hg
+- Ek tap wala `2 × 2` farsh bas ek paver hai. Bade farsh ko isi tarah ke chhote farshon me kaise kaatein?
+- Farsh ko chaar quarters me kaato. Tap sirf ek me hai. Kya ek paver baaki teeno ko bhi ek-ek band cell de sakta hai?
+- Beech ki un teen cells par ek paver rakho jo bina tap wale quarters ki hain, phir har quarter ko uski band cell ke saath solve karo.
+=== brute
+time: exponential in the worst case, at least O(4^(2k))
+space: O(4^k)
+en: Find the first empty cell from the start of the floor, try the four L shapes there, and step back when none fits.
+hg: Farsh ki shuruaat se pehli khali cell dhoondo, wahan chaaron L shapes try karo, aur koi fit na ho to peeche jao.
+code:
+SHAPES = [((0, 1), (1, 0)), ((0, 1), (1, 1)), ((1, 0), (1, 1)), ((1, 0), (1, -1))]
+
+
+def main():
+    k, r, c = map(int, sys.stdin.read().split())
+    side = 1 << k
+    board = [-1] * (side * side)
+    board[(r - 1) * side + c - 1] = 0
+    stack = []
+    shape = 0
+    while True:
+        first = 0
+        while first < side * side and board[first] != -1:
+            first += 1
+        if first == side * side:
+            break
+        row, col = divmod(first, side)
+        placed = False
+        while shape < 4 and not placed:
+            cells = [first]
+            for down, across in SHAPES[shape]:
+                if row + down < side and 0 <= col + across < side and board[first + down * side + across] == -1:
+                    cells.append(first + down * side + across)
+            if len(cells) == 3:
+                placed = True
+                for cell in cells:
+                    board[cell] = len(stack) + 1
+                stack.append((cells, shape))
+            else:
+                shape += 1
+        if placed:
+            shape = 0
+        else:
+            cells, shape = stack.pop()
+            for cell in cells:
+                board[cell] = -1
+            shape += 1
+    for row in range(side):
+        print(*board[row * side:(row + 1) * side])
+
+
+main()
+=== optimal
+time: O(4^k)
+space: O(4^k) for the floor, O(k) for the recursion
+en: Split into quarters, put one paver on the three centre cells of the quarters without the tap, and recurse; an interviewer may next ask why no search is needed, or for a three-coloured cover.
+hg: Quarters me baanto, bina tap wale quarters ki teen beech wali cells par ek paver rakho, aur recursion chalao; interviewer aage pooch sakta hai ki search kyun nahi chahiye, ya teen rangon wala cover.
+=== py
+def pave_floor(k, r, c):
+    # Return the floor as a list of 2^k rows; r and c start at 1.
+    #> # TODO: your code here ~ return []
+    side = 1 << k
+    board = [[0] * side for _ in range(side)]
+    number = 0
+
+    def fill(top, left, size, hole_row, hole_col):
+        nonlocal number
+        if size == 1:
+            return
+        number += 1  # viz: piece
+        mine = number
+        half = size // 2
+        for down in (0, 1):
+            for across in (0, 1):
+                quarter_top = top + down * half
+                quarter_left = left + across * half
+                if quarter_top <= hole_row < quarter_top + half and quarter_left <= hole_col < quarter_left + half:
+                    fill(quarter_top, quarter_left, half, hole_row, hole_col)
+                else:
+                    row = top + half - 1 + down
+                    col = left + half - 1 + across
+                    board[row][col] = mine
+                    fill(quarter_top, quarter_left, half, row, col)
+
+    fill(0, 0, side, r - 1, c - 1)
+    return board
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    k, r, c = map(int, sys.stdin.read().split())
+    for row in pave_floor(k, r, c):
+        print(*row)
+    #<
+
+
+main()
+=== cpp
+//>
+static int number = 0;
+static void fill(vector<vector<int>>& board, int top, int left, int size, int holeRow, int holeCol) {
+    if (size == 1) return;
+    int mine = ++number;  // viz: piece
+    int half = size / 2;
+    for (int down = 0; down < 2; down++) {
+        for (int across = 0; across < 2; across++) {
+            int qTop = top + down * half, qLeft = left + across * half;
+            if (holeRow >= qTop && holeRow < qTop + half && holeCol >= qLeft && holeCol < qLeft + half) {
+                fill(board, qTop, qLeft, half, holeRow, holeCol);
+            } else {
+                int row = top + half - 1 + down, col = left + half - 1 + across;
+                board[row][col] = mine;
+                fill(board, qTop, qLeft, half, row, col);
+            }
+        }
+    }
+}
+//<
+
+// Return the floor as 2^k rows; r and c start at 1.
+vector<vector<int>> paveFloor(int k, int r, int c) {
+    //> // TODO: your code here ~ return {};
+    int side = 1 << k;
+    vector<vector<int>> board(side, vector<int>(side, 0));
+    fill(board, 0, 0, side, r - 1, c - 1);
+    return board;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    int k, r, c;
+    cin >> k >> r >> c;
+    for (const vector<int>& row : paveFloor(k, r, c)) {
+        for (size_t i = 0; i < row.size(); i++) cout << (i ? " " : "") << row[i];
+        cout << '\n';
+    }
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    //>
+    static int number = 0;
+    static void fill(int[][] board, int top, int left, int size, int holeRow, int holeCol) {
+        if (size == 1) return;
+        int mine = ++number;  // viz: piece
+        int half = size / 2;
+        for (int down = 0; down < 2; down++) {
+            for (int across = 0; across < 2; across++) {
+                int qTop = top + down * half, qLeft = left + across * half;
+                if (holeRow >= qTop && holeRow < qTop + half && holeCol >= qLeft && holeCol < qLeft + half) {
+                    fill(board, qTop, qLeft, half, holeRow, holeCol);
+                } else {
+                    int row = top + half - 1 + down, col = left + half - 1 + across;
+                    board[row][col] = mine;
+                    fill(board, qTop, qLeft, half, row, col);
+                }
+            }
+        }
+    }
+    //<
+
+    // Return the floor as 2^k rows; r and c start at 1.
+    static int[][] paveFloor(int k, int r, int c) {
+        //> // TODO: your code here ~ return new int[0][0];
+        int side = 1 << k;
+        int[][] board = new int[side][side];
+        fill(board, 0, 0, side, r - 1, c - 1);
+        return board;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        int k = in.nextInt(), r = in.nextInt(), c = in.nextInt();
+        StringBuilder out = new StringBuilder();
+        for (int[] row : paveFloor(k, r, c)) {
+            for (int i = 0; i < row.length; i++) {
+                if (i > 0) out.append(' ');
+                out.append(row[i]);
+            }
+            out.append('\n');
+        }
+        System.out.print(out);
+        //<
+    }
+}
+=== c
+//>
+static int number = 0;
+static void fill_floor(int* board, int side, int top, int left, int size, int hole_row, int hole_col) {
+    if (size == 1) return;
+    int mine = ++number;
+    int half = size / 2;
+    for (int down = 0; down < 2; down++) {
+        for (int across = 0; across < 2; across++) {
+            int q_top = top + down * half, q_left = left + across * half;
+            if (hole_row >= q_top && hole_row < q_top + half && hole_col >= q_left && hole_col < q_left + half) {
+                fill_floor(board, side, q_top, q_left, half, hole_row, hole_col);
+            } else {
+                int row = top + half - 1 + down, col = left + half - 1 + across;
+                board[row * side + col] = mine;
+                fill_floor(board, side, q_top, q_left, half, row, col);
+            }
+        }
+    }
+}
+//<
+
+/* board has side * side cells, row after row; r and c start at 1. */
+void pave_floor(int k, int r, int c, int* board) {
+    //> /* TODO: your code here */
+    int side = 1 << k;
+    board[(r - 1) * side + c - 1] = 0;
+    fill_floor(board, side, 0, 0, side, r - 1, c - 1);
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    int k, r, c;
+    if (scanf("%d %d %d", &k, &r, &c) != 3) return 0;
+    int side = 1 << k;
+    int* board = (int*)calloc((size_t)side * side, sizeof(int));
+    pave_floor(k, r, c, board);
+    for (int i = 0; i < side; i++) {
+        for (int j = 0; j < side; j++) printf(j ? " %d" : "%d", board[i * side + j]);
+        printf("\n");
+    }
+    free(board);
+    //<
+    return 0;
+}
+=== js
+const [k, r, c] = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
+
+// Return the floor as 2^k rows; r and c start at 1.
+function paveFloor(k, r, c) {
+  //> // TODO: your code here ~ return [];
+  const side = 1 << k;
+  const board = Array.from({ length: side }, () => new Array(side).fill(0));
+  let number = 0;
+  const fill = (top, left, size, holeRow, holeCol) => {
+    if (size === 1) return;
+    const mine = ++number;
+    const half = size / 2;
+    for (let down = 0; down < 2; down++) {
+      for (let across = 0; across < 2; across++) {
+        const qTop = top + down * half;
+        const qLeft = left + across * half;
+        if (holeRow >= qTop && holeRow < qTop + half && holeCol >= qLeft && holeCol < qLeft + half) {
+          fill(qTop, qLeft, half, holeRow, holeCol);
+        } else {
+          const row = top + half - 1 + down;
+          const col = left + half - 1 + across;
+          board[row][col] = mine;
+          fill(qTop, qLeft, half, row, col);
+        }
+      }
+    }
+  };
+  fill(0, 0, side, r - 1, c - 1);
+  return board;
+  //<
+}
+
+//> // read the input, solve, print
+console.log(paveFloor(k, r, c).map((row) => row.join(" ")).join("\n"));
+//<
+=== wrong forgets-the-corner cpp WA
+why: Decides which quarter holds the tap by comparing with half the side only, without adding the corner of the square being solved.
+<<<
+            if (holeRow >= qTop && holeRow < qTop + half && holeCol >= qLeft && holeCol < qLeft + half) {
+---
+            bool here = size == 2 ? (holeRow == qTop && holeCol == qLeft) : ((holeRow >= half) == (down == 1) && (holeCol >= half) == (across == 1));
+            if (here) {
+>>>
+=== wrong first-shape-that-fits py WA
+why: Fills the first empty cell with the first L that fits and never steps back, so some cells are left uncovered.
+def main():
+    k, r, c = map(int, sys.stdin.read().split())
+    side = 1 << k
+    board = [[-1] * side for _ in range(side)]
+    board[r - 1][c - 1] = 0
+    number = 0
+    shapes = [((0, 1), (1, 0)), ((0, 1), (1, 1)), ((1, 0), (1, 1)), ((1, 0), (1, -1))]
+    for row in range(side):
+        for col in range(side):
+            if board[row][col] != -1:
+                continue
+            for shape in shapes:
+                cells = [(row + a, col + b) for a, b in shape]
+                if all(x < side and 0 <= y < side and board[x][y] == -1 for x, y in cells):
+                    number += 1
+                    for x, y in cells + [(row, col)]:
+                        board[x][y] = number
+                    break
+    for line in board:
+        print(*line)
+
+
+main()
+=== wrong search-with-step-back py TLE
+why: Searches for a cover paver by paver and looks for the first empty cell from the start each time, which is hundreds of millions of steps for k = 8.
+from: brute
+=== checker
+import sys
+
+
+def fail(reason):
+    print(reason)
+    sys.exit(1)
+
+
+def main():
+    k, r, c = map(int, open(sys.argv[1]).read().split())
+    given = open(sys.argv[3]).read().split()
+    side = 1 << k
+    pieces = (side * side - 1) // 3
+    if len(given) != side * side:
+        fail("wrong number of cells")
+    try:
+        values = [int(x) for x in given]
+    except ValueError:
+        fail("not an integer")
+    cells = [[] for _ in range(pieces + 1)]
+    for at, value in enumerate(values):
+        if value < 0 or value > pieces:
+            fail("a paver number out of range")
+        cells[value].append(divmod(at, side))
+    if cells[0] != [(r - 1, c - 1)]:
+        fail("only the tap's cell may hold 0")
+    for number in range(1, pieces + 1):
+        three = cells[number]
+        if len(three) != 3:
+            fail(f"paver {number} does not cover exactly three cells")
+        rows = [x for x, _ in three]
+        cols = [y for _, y in three]
+        if max(rows) - min(rows) != 1 or max(cols) - min(cols) != 1:
+            fail(f"paver {number} is not L-shaped")
+
+
+main()
+=== gen
+kind = A[1]
+if kind == "small":
+    k = rng.choice([2, 3, 3, 3])
+    print(k, rng.randint(1, 1 << k), rng.randint(1, 1 << k))
+elif kind == "large":
+    k = rng.choice([6, 7, 8])
+    print(k, rng.randint(1, 1 << k), rng.randint(1, 1 << k))
+else:
+    print(A[2], A[3], A[4])
+=== valid
+k, r, c = ints(3, 1, 256)
+need(k <= 8, "k is at most 8")
+need(r <= 2**k and c <= 2**k, "the tap must be on the floor")
+=== dry
+watch: number, size, top, left, hole_row, hole_col, board
+vars: number, size
+grid: board | paver numbers on the floor
+step: piece | vars @ 'number' | Solve the {size} by {size} square with corner row {top + 1}, column {left + 1}; its blocked cell is row {hole_row + 1}, column {hole_col + 1}. Next paver goes at its centre. | {size} by {size} square solve karo jiska kona row {top + 1}, column {left + 1} hai; band cell row {hole_row + 1}, column {hole_col + 1} hai. Agla paver iske centre par.
+end_en: The floor is full: five pavers, and only the tap's cell holds 0.
+end_hg: Farsh bhar gaya: paanch paver, aur sirf nal wali cell me 0 hai.
+alt_en: First one paver is put at the centre of the 4 by 4 floor, then one paver fills the rest of each 2 by 2 quarter.
+alt_hg: Pehle 4 by 4 farsh ke centre par ek paver lagta hai, phir har 2 by 2 quarter ka bacha hissa ek paver se bharta hai.
+=== sample
+2 1 4
+->
+2 2 3 0
+2 1 3 3
+4 1 1 5
+4 4 5 5
+en: The tap is in the top right corner. Paver 1 takes the three centre cells outside the top right quarter, and pavers 2 to 5 fill the four quarters.
+hg: Nal upar-right kone me hai. Paver 1 upar-right quarter ke bahar wali teen centre cells leta hai, aur paver 2 se 5 chaaron quarters bharte hain.
+=== sample
+1 2 1
+->
+1 1
+0 1
+en: The tap is at row 2, column 1. The other three cells of the 2 by 2 floor are one L.
+hg: Nal row 2, column 1 par hai. 2 by 2 farsh ki baaki teen cells ek L hain.
+=== tests minimal
+# smallest floor, tap top left
+1 1 1
+---
+# smallest floor, tap bottom right
+1 2 2
+=== tests edge
+# tap just below the centre lines
+2 3 3
+---
+# tap on the right edge
+2 2 4
+---
+# eight by eight, tap in a corner
+3 8 8
+---
+# eight by eight, tap next to the centre
+3 4 5
+---
+# eight by eight, tap in the middle of an edge
+3 1 4
+=== args boundary nobrute
+1 fixed 8 1 1
+2 fixed 8 256 256
+=== args output_edge nobrute
+3 fixed 8 129 128
+=== args random_small
+4 small
+5 small
+6 small
+7 small
+8 small
+9 small
+10 small
+11 small
+12 small
+13 small
+14 small
+15 small
+16 small
+17 small
+18 small
+19 small
+20 small
+21 small
+22 small
+23 small
+=== args random_large nobrute
+24 large
+25 large
+26 large
+27 large
+28 large
+=== args anti nobrute
+29 fixed 8 1 256
+30 fixed 8 256 1
+31 fixed 8 128 128
+32 fixed 8 77 200
+33 fixed 8 193 3
+=== card.en
+front: How do you cover a 2^k board with one missing cell using L pieces?
+back: Cut into quarters. One piece at the centre blocks a cell in each of the three other quarters, so all four are the same problem.
+=== card.hg
+front: Ek missing cell wale 2^k board ko L pieces se kaise dhakein?
+back: Quarters me kaato. Centre ka ek piece baaki teen quarters me ek-ek cell band karta hai, to chaaron wahi sawal ban jaate hain.
+=== editorial.en
+task: Cover all cells of a `2^k` square floor except the tap's cell with L-shaped pavers, and print the paver number on every cell.
+sample: The tap is at row 1, column 4. Paver 1 sits on the three middle cells that are not in the tap's quarter. Now every quarter has exactly one blocked cell, so each needs one more paver.
+points:
+- The numbers are only names for pavers; any order of numbering is accepted.
+- Each number must appear three times and fit inside a `2 × 2` square.
+- The tap can be anywhere, not only in a corner.
+note: The number of free cells `4^k - 1` always divides by 3.
+example: Tap at row 3, column 2 of a 4 by 4 floor
+walk: Row 3, column 2 is in the bottom left quarter. So the first paver covers the centre cells of the other three: (2,2), (2,3) and (3,3). Those three cells and the tap are now one blocked cell per quarter. Each quarter is `2 × 2`, so its three free cells take one paver each.
+why: The tap is not in a corner and not in the first quarter, so it shows how the centre paver is chosen.
+brute: Fill the first empty cell with one of four L shapes and step back when stuck. Just finding the empty cell each time costs hundreds of millions of steps at `k = 8`.
+optimal: Split the square into four quarters. The tap is in one. Put one paver on the three centre cells that belong to the other three quarters. Now each quarter has one blocked cell, which is the same problem with half the side. A square of side 1 is already done. Each call places one paver, so the work equals the number of cells.
+mistake: Testing which quarter holds the blocked cell without adding the corner of the current square.
+last: When a rule needs one special cell per part, make the special cells yourself.
+=== editorial.hg
+task: `2^k` side wale farsh ki nal wali cell chhod kar saari cells L wale paver se dhako, aur har cell par paver ka number print karo.
+sample: Nal row 1, column 4 par hai. Paver 1 beech ki un teen cells par baithta hai jo nal wale quarter me nahi hain. Ab har quarter me theek ek band cell hai, isliye har ek ko ek aur paver chahiye.
+points:
+- Number sirf paver ke naam hain; numbering ka koi bhi kram chalta hai.
+- Har number teen baar aana chahiye aur ek `2 × 2` square me fit hona chahiye.
+- Nal kahin bhi ho sakta hai, sirf kone me nahi.
+note: Khali cells ki ginti `4^k - 1` hamesha 3 se divide hoti hai.
+example: 4 by 4 farsh me nal row 3, column 2 par
+walk: Row 3, column 2 neeche-left quarter me hai. To pehla paver baaki teen quarters ki centre cells leta hai: (2,2), (2,3) aur (3,3). Ab nal aur in teen cells se har quarter me ek band cell hai. Har quarter `2 × 2` hai, to uski teen khali cells par ek-ek paver lagta hai.
+why: Nal na kone me hai na pehle quarter me, isliye dikhta hai ki centre paver kaise chunte hain.
+brute: Pehli khali cell ko chaar L shapes me se ek se bharo aur atakne par peeche jao. Sirf har baar khali cell dhoondne me `k = 8` par karodon steps lagte hain.
+optimal: Square ko chaar quarters me baanto. Nal ek me hai. Baaki teen quarters ki teen centre cells par ek paver rakho. Ab har quarter me ek band cell hai, jo aadhi side wala wahi sawal hai. Side 1 ka square already poora hai. Har call ek paver rakhti hai, isliye kaam cells ki ginti jitna hai.
+mistake: Band cell kis quarter me hai ye check karte waqt current square ka kona jodna bhool jaana.
+last: Jab har hisse ko ek special cell chahiye, to wo cells khud bana do.
