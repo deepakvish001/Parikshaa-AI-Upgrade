@@ -1,0 +1,476 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-film-diary-of-shots",
+  "version": 1,
+  "title": "The diary of shots on a film set",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "interfaces"
+    ],
+    "patterns": [
+      "sealed-interfaces",
+      "records"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own film set story and tests; the classic idea of a closed set of types behind one sealed interface.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Inheritance and interfaces",
+      "position": 110
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of `talk pages`, `fight people minutes`, `song minutes rain` (`rain` is `0` or `1`), `retake number` or `total kind`.",
+  "output_format": "One line per command. A command that adds a shot prints its cost. `total` prints the sum. A `retake` of a number that does not exist, or of a retake, prints `no` and adds nothing.",
+  "constraints": "- `1 ≤ q ≤ 100000`\n- `1 ≤ pages ≤ 20`\n- `1 ≤ people ≤ 50`\n- `1 ≤ minutes ≤ 60`\n- `1 ≤ number ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "pages",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "people",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one command. The total of a kind with no shots is `0`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-totals.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the totals in an int, which overflows after enough large fights."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-half-rounded-down.java"
+      },
+      "expect": "WA",
+      "why": "Integer division drops the half rupee of an odd cost."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-walks-the-diary.java"
+      },
+      "expect": "TLE",
+      "why": "Adds up the whole diary again for every total."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\ntalk 2\nfight 3 5\nretake 1\ntotal all\ntotal talk\n",
+          "expected": "750\n4250\n375\n5375\n750\n",
+          "explanation": "The retake costs half of 750. It counts in `all` and in `retake`, not in `talk`."
+        },
+        {
+          "input": "5\nsong 2 1\nretake 1\nretake 2\ntotal song\ntotal fight\n",
+          "expected": "6800\n3400\nno\n6800\n0\n",
+          "explanation": "Shot 2 is itself a retake, so it cannot be retaken. No fight was shot."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ntotal all\n",
+          "note": "one total on an empty diary"
+        },
+        {
+          "input": "1\nretake 1\n",
+          "note": "one retake with nothing to retake"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nfight 50 60\nsong 60 1\ntalk 20\ntotal all\n",
+          "note": "largest costs"
+        },
+        {
+          "input": "5\ntalk 1\nfight 1 1\nsong 1 0\nretake 1\ntotal retake\n",
+          "note": "smallest costs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\ntalk 1\nretake 1\ntotal all\n",
+          "note": "odd cost rounds up"
+        },
+        {
+          "input": "5\ntalk 3\nretake 1\nretake 2\nretake 1\ntotal retake\n",
+          "note": "retake of a retake, then of the original again"
+        },
+        {
+          "input": "5\nretake 1\ntalk 1\nretake 3\nretake 2\ntotal all\n",
+          "note": "a refused retake takes no number"
+        },
+        {
+          "input": "4\nsong 5 0\nsong 5 1\nretake 2\ntotal song\n",
+          "note": "same shot with and without rain"
+        },
+        {
+          "input": "8\ntalk 4\nfight 2 2\nsong 3 0\nretake 3\ntotal talk\ntotal fight\ntotal song\ntotal retake\n",
+          "note": "every kind asked"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\ntotal talk\ntotal fight\ntotal song\ntotal retake\ntotal all\n",
+          "note": "all zeros"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          7,
+          "mix"
+        ],
+        [
+          5,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          9,
+          "mix"
+        ],
+        [
+          7,
+          10,
+          "mix"
+        ],
+        [
+          8,
+          12,
+          "mix"
+        ],
+        [
+          9,
+          6,
+          "odd"
+        ],
+        [
+          10,
+          8,
+          "odd"
+        ],
+        [
+          11,
+          10,
+          "odd"
+        ],
+        [
+          12,
+          12,
+          "odd"
+        ],
+        [
+          13,
+          6,
+          "retakes"
+        ],
+        [
+          14,
+          9,
+          "retakes"
+        ],
+        [
+          15,
+          12,
+          "retakes"
+        ],
+        [
+          16,
+          15,
+          "retakes"
+        ],
+        [
+          17,
+          20,
+          "mix"
+        ],
+        [
+          18,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          61990,
+          "mix"
+        ],
+        [
+          22,
+          61980,
+          "retakes"
+        ],
+        [
+          23,
+          61970,
+          "odd"
+        ],
+        [
+          24,
+          61960,
+          "mix"
+        ],
+        [
+          25,
+          61950,
+          "rich"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          69990,
+          "asks"
+        ],
+        [
+          32,
+          69980,
+          "asksall"
+        ],
+        [
+          33,
+          69970,
+          "asks"
+        ],
+        [
+          34,
+          69960,
+          "asksall"
+        ],
+        [
+          35,
+          69950,
+          "rich"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`sealed interface Shot permits ...` names every class that may implement it; a record is already final.",
+    "Each record gets its own `cost()`. A retake asks the shot inside it.",
+    "Do not walk through the diary for every `total`: keep five running sums and update them in `add`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "For every total, walk through all shots, test the type of each and add the matching costs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Add each cost to the sum of its kind and to the sum of all when the shot is added, so a total is one lookup."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `sealed` add to an interface?",
+    "back": "It lists with `permits` the only classes that may implement it, so the set of types is closed. Records can be among them."
+  },
+  "related": [
+    "java-mess-plate-counter",
+    "java-film-set-call-board"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Film set ki shot diary",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `talk pages`, `fight people minutes`, `song minutes rain` (`rain` `0` ya `1` hai), `retake number` ya `total kind` hai.",
+      "output_format": "Har command ki ek line. Shot add karne wali command uski cost print karti hai. `total` jod print karta hai. Jo number hai hi nahi, ya jo khud retake hai, uska `retake` `no` print karta hai aur kuch add nahi karta.",
+      "constraints": "- `1 ≤ q ≤ 100000`\n- `1 ≤ pages ≤ 20`\n- `1 ≤ people ≤ 50`\n- `1 ≤ minutes ≤ 60`\n- `1 ≤ number ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hoti hai. Jis kind ka koi shot nahi, uska total `0` hai."
+      },
+      "hints": [
+        "`sealed interface Shot permits ...` us par implement kar sakne wali har class ka naam deta hai; record pehle se final hota hai.",
+        "Har record ka apna `cost()` hota hai. Retake andar wale shot se poochhta hai.",
+        "Har `total` par poori diary mat ghoomo: paanch chalte jod rakho aur `add` mein update karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har total par saare shots par chalo, har ek ka type check karo aur match hone wali cost jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Shot add hote hi uski cost apne kind ke jod aur all ke jod mein daal do, phir total ek lookup hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Retake 750 ka aadha hai. Wo `all` aur `retake` mein gina jaata hai, `talk` mein nahi."
+            },
+            {
+              "explanation": "Shot 2 khud retake hai, isliye uska retake nahi hota. Koi fight shoot nahi hui."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Interface par `sealed` lagane se kya hota hai?",
+        "back": "`permits` mein wahi classes likhi jaati hain jo use implement kar sakti hain, to types ka set band ho jaata hai. Records bhi unme ho sakte hain."
+      }
+    }
+  }
+}

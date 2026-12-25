@@ -1,0 +1,532 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-restaurant-table-offers",
+  "version": 1,
+  "title": "Offers on restaurant tables",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "interfaces"
+    ],
+    "patterns": [
+      "strategy",
+      "factory",
+      "default-methods"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own restaurant story and tests; the classic idea of a replaceable rule object built by a factory.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Inheritance and interfaces",
+      "position": 111
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of `add t price`, `offer t word x`, `due t`, `close t` or `more a b`.",
+  "output_format": "`add` prints nothing. `offer` prints `ok`, or `bad offer` for an unknown word, and then the old offer stays. `due` prints the amount. `close` prints `paid` and the amount, and the table starts again as new. `more` prints the number of the table that owes more.",
+  "constraints": "- `1 ≤ q ≤ 100000`, and at least one command is not `add`\n- `1 ≤ t, a, b ≤ 50`\n- `1 ≤ price ≤ 1000`\n- `0 ≤ x ≤ 100`\n- `word` is 1 to 10 small letters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one command prints a line.",
+    "ties": "When both tables of `more` owe the same, print the smaller table number."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-cap.java"
+      },
+      "expect": "WA",
+      "why": "Takes the full percentage off, without the limit of 150."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-flat-needs-more.java"
+      },
+      "expect": "WA",
+      "why": "Uses a strict comparison, so a total of exactly three times x gets nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-star-on-last-dish.java"
+      },
+      "expect": "WA",
+      "why": "Remembers the last dish added instead of the costliest one."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-sums-every-time.java"
+      },
+      "expect": "TLE",
+      "why": "Keeps only the list of dishes and adds it up again for every question."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nadd 1 200\nadd 1 100\noffer 1 percent 10\ndue 1\noffer 1 bogo 1\ndue 1\nclose 1\ndue 1\n",
+          "expected": "ok\n283\nbad offer\n283\npaid 283\n0\n",
+          "explanation": "10% of 300 is 30. The 270 left gets a charge of 13. The unknown offer changes nothing, and closing clears the table."
+        },
+        {
+          "input": "10\noffer 2 flat 100\nadd 2 250\ndue 2\nadd 2 60\ndue 2\nadd 3 220\nmore 2 3\noffer 3 star 50\ndue 3\nmore 2 3\n",
+          "expected": "ok\n262\n220\n3\nok\n115\n2\n",
+          "explanation": "With 250 the flat offer is not reached; with 310 it takes 100 off. After its star offer table 3 owes less than table 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ndue 50\n",
+          "note": "due of an empty table"
+        },
+        {
+          "input": "1\nmore 7 3\n",
+          "note": "two empty tables tie"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\noffer 1 flat 100\nadd 1 300\ndue 1\nclose 1\n",
+          "note": "flat at exactly three times x"
+        },
+        {
+          "input": "5\nadd 50 1000\nadd 50 20\noffer 50 star 100\ndue 50\nclose 50\n",
+          "note": "star takes the whole costliest dish"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd 1 1000\nadd 1 1000\noffer 1 percent 100\ndue 1\nclose 1\n",
+          "note": "the percent cap"
+        },
+        {
+          "input": "4\noffer 4 percent 20\nadd 4 500\nadd 4 100\ndue 4\n",
+          "note": "offer chosen before the food"
+        },
+        {
+          "input": "5\noffer 9 star 50\nadd 9 900\nadd 9 10\ndue 9\nclose 9\n",
+          "note": "the costliest dish is not the last"
+        },
+        {
+          "input": "6\noffer 2 percent 50\nadd 2 400\nclose 2\nadd 2 400\ndue 2\nmore 2 2\n",
+          "note": "closing forgets the offer"
+        },
+        {
+          "input": "3\nadd 8 100\nadd 6 100\nmore 8 6\n",
+          "note": "equal amounts, larger number first"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\noffer 1 flatx 5\noffer 2 gift 0\noffer 3 sale 100\n",
+          "note": "only refused offers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "one"
+        ],
+        [
+          2,
+          6,
+          "one"
+        ],
+        [
+          3,
+          8,
+          "one"
+        ],
+        [
+          4,
+          10,
+          "one"
+        ],
+        [
+          5,
+          12,
+          "one"
+        ],
+        [
+          6,
+          6,
+          "round"
+        ],
+        [
+          7,
+          8,
+          "round"
+        ],
+        [
+          8,
+          10,
+          "round"
+        ],
+        [
+          9,
+          12,
+          "round"
+        ],
+        [
+          10,
+          14,
+          "round"
+        ],
+        [
+          11,
+          16,
+          "round"
+        ],
+        [
+          12,
+          8,
+          "two"
+        ],
+        [
+          13,
+          10,
+          "two"
+        ],
+        [
+          14,
+          12,
+          "two"
+        ],
+        [
+          15,
+          16,
+          "two"
+        ],
+        [
+          16,
+          20,
+          "two"
+        ],
+        [
+          17,
+          8,
+          "rich"
+        ],
+        [
+          18,
+          12,
+          "rich"
+        ],
+        [
+          19,
+          16,
+          "rich"
+        ],
+        [
+          20,
+          10,
+          "mix"
+        ],
+        [
+          21,
+          14,
+          "mix"
+        ],
+        [
+          22,
+          18,
+          "mix"
+        ],
+        [
+          23,
+          25,
+          "mix"
+        ],
+        [
+          24,
+          30,
+          "wide"
+        ],
+        [
+          25,
+          30,
+          "two"
+        ],
+        [
+          26,
+          40,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          61990,
+          "wide"
+        ],
+        [
+          32,
+          61980,
+          "mix"
+        ],
+        [
+          33,
+          61970,
+          "rich"
+        ],
+        [
+          34,
+          61960,
+          "round"
+        ],
+        [
+          35,
+          61950,
+          "two"
+        ],
+        [
+          36,
+          61940,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "long"
+        ],
+        [
+          42,
+          99999,
+          "long"
+        ],
+        [
+          43,
+          99000,
+          "long"
+        ],
+        [
+          44,
+          98000,
+          "long"
+        ],
+        [
+          45,
+          100000,
+          "long"
+        ],
+        [
+          46,
+          97000,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A table should not know which offer it has: it only calls `off` on an `Offer` object.",
+    "`Offer` has one abstract method, so the factory can return a lambda for each word.",
+    "Keep the food total and the costliest price as fields; both change only in `add`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep only the list of prices and compute the total and the costliest dish again for every question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "A table keeps its total, its costliest price and an offer object; the amount is computed from them when asked."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you change the behaviour of an object while it lives?",
+    "back": "Give it a field of an interface type, let a factory build the right object, and replace the field."
+  },
+  "related": [
+    "java-mess-plate-counter",
+    "java-film-set-call-board"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Restaurant ki tables par offers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `add t price`, `offer t word x`, `due t`, `close t` ya `more a b` hai.",
+      "output_format": "`add` kuch print nahi karta. `offer` `ok` print karta hai, ya anjaan word par `bad offer`, aur tab purana offer rehta hai. `due` rakam print karta hai. `close` `paid` aur rakam print karta hai, aur table phir nayi ho jaati hai. `more` us table ka number print karta hai jis par zyada baaki hai.",
+      "constraints": "- `1 ≤ q ≤ 100000`, aur kam se kam ek command `add` nahi hai\n- `1 ≤ t, a, b ≤ 50`\n- `1 ≤ price ≤ 1000`\n- `0 ≤ x ≤ 100`\n- `word` 1 se 10 small letters ka hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command line print karti hai.",
+        "ties": "`more` ki dono tables par barabar baaki ho to chhota table number print karo."
+      },
+      "hints": [
+        "Table ko ye jaanne ki zaroorat nahi ki offer kaunsa hai: wo bas `Offer` object par `off` call karti hai.",
+        "`Offer` mein ek hi abstract method hai, isliye factory har word ke liye lambda lauta sakti hai.",
+        "Khane ka total aur sabse mehnga daam fields mein rakho; dono sirf `add` mein badalte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf daam ki list rakho aur har sawaal par total aur sabse mehngi dish dobara nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Table apna total, sabse mehnga daam aur offer object rakhti hai; rakam poochhne par inhi se banti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "300 ka 10% 30 hai. Bache 270 par 13 charge lagta hai. Anjaan offer kuch nahi badalta, aur close table saaf kar deta hai."
+            },
+            {
+              "explanation": "250 par flat offer nahi lagta; 310 par 100 kam hote hain. Star offer ke baad table 3 par table 2 se kam baaki hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Chalte object ka behaviour kaise badalte ho?",
+        "back": "Use interface type ki ek field do, factory se sahi object banao, aur field badal do."
+      }
+    }
+  }
+}
