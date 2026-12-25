@@ -1,0 +1,720 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "first-commit-that-breaks-the-build",
+  "version": 1,
+  "title": "The first commit that breaks the build",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "graphs",
+      "binary-search"
+    ],
+    "patterns": [
+      "strongly-connected-components",
+      "binary-search-on-answer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an app whose modules gain compile-time and run-time links one commit at a time; cycle detection and binary search on the answer are classic ideas, here with loops that are allowed unless they use a strict link.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has three integers `u`, `v` and `t`, in the order the commits are merged.",
+  "output_format": "Print one integer: the number of the first breaking commit (commits are numbered from `1`), or `0`.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ m ≤ 60000`\n- `1 ≤ u, v ≤ n`\n- `t` is `0` or `1`\n- the same link may be added again",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the build never breaks, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-loop-breaks.py"
+      },
+      "expect": "WA",
+      "why": "Treats every loop as a broken build, also a loop of run-time links only."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compile-links-only.py"
+      },
+      "expect": "WA",
+      "why": "Looks for a loop among compile links only, so a loop closed by a run-time link is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leftovers-of-topological-sort.py"
+      },
+      "expect": "WA",
+      "why": "Removes modules in topological order and calls a compile link looped when both ends are left over, but modules that only hang below or above a loop are left over too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-check-after-every-commit.py"
+      },
+      "expect": "TLE",
+      "why": "Searches the graph again after every commit for every compile link, which is far too slow for 60000 commits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 5\n1 2 0\n2 1 0\n2 3 1\n3 1 0\n1 3 1\n",
+          "expected": "4\n",
+          "explanation": "Commits 1 and 2 make a loop of run-time links, which is fine. Commit 4 lets module 3 reach module 2 again, so the compile link 2 to 3 is on a loop."
+        },
+        {
+          "input": "4 4\n1 2 1\n2 3 0\n3 2 0\n1 4 1\n",
+          "expected": "0\n",
+          "explanation": "The only loop is between modules 2 and 3 and uses run-time links only. No compile link is on it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 1 0\n",
+          "note": "one run-time link to itself"
+        },
+        {
+          "input": "1 1\n1 1 1\n",
+          "note": "one compile link to itself"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1 2 1\n2 1 0\n",
+          "note": "two modules, compile then run-time back"
+        },
+        {
+          "input": "2 3\n1 2 0\n2 1 0\n1 2 0\n",
+          "note": "two modules, run-time only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n1 2 0\n2 3 0\n3 1 0\n2 1 1\n",
+          "note": "run-time loop first, a compile link inside it later"
+        },
+        {
+          "input": "4 4\n1 2 0\n2 1 0\n2 3 1\n3 4 1\n",
+          "note": "compile links below a run-time loop"
+        },
+        {
+          "input": "4 6\n1 2 0\n2 1 0\n3 4 0\n4 3 0\n2 3 1\n4 1 0\n",
+          "note": "compile link between two loops, then the way back"
+        },
+        {
+          "input": "2 3\n1 2 0\n1 2 1\n2 1 0\n",
+          "note": "the same link first run-time, then compile, then back"
+        },
+        {
+          "input": "4 4\n1 2 1\n2 3 1\n3 4 0\n4 3 0\n",
+          "note": "compile links above a run-time loop"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\n1 2 1\n2 3 0\n3 4 0\n4 5 0\n5 1 0\n",
+          "note": "breaks only at the very last commit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random",
+          3,
+          8
+        ],
+        [
+          2,
+          "random",
+          5,
+          12
+        ],
+        [
+          3,
+          "random",
+          6,
+          15
+        ],
+        [
+          4,
+          "random",
+          8,
+          20
+        ],
+        [
+          5,
+          "soft",
+          4,
+          12
+        ],
+        [
+          6,
+          "soft",
+          6,
+          20
+        ],
+        [
+          7,
+          "soft",
+          8,
+          25
+        ],
+        [
+          8,
+          "hard",
+          4,
+          6
+        ],
+        [
+          9,
+          "hard",
+          7,
+          12
+        ],
+        [
+          10,
+          "never",
+          6,
+          12
+        ],
+        [
+          11,
+          "never",
+          9,
+          20
+        ],
+        [
+          12,
+          "below",
+          6,
+          12
+        ],
+        [
+          13,
+          "below",
+          8,
+          16
+        ],
+        [
+          14,
+          "below",
+          10,
+          20
+        ],
+        [
+          15,
+          "below",
+          12,
+          24
+        ],
+        [
+          16,
+          "ring",
+          5,
+          8
+        ],
+        [
+          17,
+          "ring",
+          8,
+          14
+        ],
+        [
+          18,
+          "late",
+          6,
+          10
+        ],
+        [
+          19,
+          "late",
+          9,
+          16
+        ],
+        [
+          20,
+          "softring",
+          6,
+          14
+        ],
+        [
+          21,
+          "softring",
+          10,
+          24
+        ],
+        [
+          22,
+          "nobreak",
+          7,
+          15
+        ],
+        [
+          23,
+          "rev",
+          6,
+          9
+        ],
+        [
+          24,
+          "random",
+          1,
+          4
+        ],
+        [
+          25,
+          "late",
+          12,
+          24
+        ],
+        [
+          26,
+          "softring",
+          8,
+          30
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "random",
+          30000,
+          60000
+        ],
+        [
+          32,
+          "soft",
+          30000,
+          60000
+        ],
+        [
+          33,
+          "never",
+          30000,
+          60000
+        ],
+        [
+          34,
+          "hard",
+          30000,
+          60000
+        ],
+        [
+          35,
+          "below",
+          30000,
+          60000
+        ],
+        [
+          36,
+          "soft",
+          5000,
+          60000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "nobreak",
+          30000,
+          60000
+        ],
+        [
+          42,
+          "rev",
+          30000,
+          30000
+        ],
+        [
+          43,
+          "ring",
+          30000,
+          30000
+        ],
+        [
+          44,
+          "late",
+          30000,
+          60000
+        ],
+        [
+          45,
+          "softring",
+          30000,
+          60000
+        ],
+        [
+          46,
+          "nobreak",
+          29999,
+          60000
+        ],
+        [
+          47,
+          "ring",
+          30000,
+          60000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Once the build is broken, can a later commit repair it? Think what that lets you do.",
+    "For a fixed number of first commits, a compile link is on a loop exactly when its two ends are in the same strongly connected component.",
+    "Binary search on the commit number; for each guess find the components of those links (without deep recursion) and look at every compile link."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m² · (n + m))",
+      "space": "O(n + m)",
+      "summary": "Add the commits one by one. After each, for every compile link search from its v and see if u is reached."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log m)",
+      "space": "O(n + m)",
+      "summary": "Commits only add links, so \"broken\" never turns back. Binary search the first broken prefix; test a prefix with strongly connected components."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "first-commit-that-breaks-the-b-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. The search tries 3, 5 and 4 first commits and finds that commit 4 is the first that breaks the build.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "t",
+          "low",
+          "high",
+          "mid",
+          "comp",
+          "bad"
+        ],
+        "steps": {
+          "begin": {
+            "caption": "The answer is between commit {low} and {high}; {high} would mean never.",
+            "focus": {
+              "layer": "comp",
+              "at": "1"
+            }
+          },
+          "test": {
+            "caption": "With the first {mid} commits, is a compile link on a loop? {bad}.",
+            "focus": {
+              "layer": "comp",
+              "at": "u[mid - 1]"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: commit 4 closes a loop that uses a compile link."
+        },
+        "view": [
+          {
+            "id": "comp",
+            "layer": "array",
+            "label": "loop group of each module (index 0 is not used)",
+            "value": "comp"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "low",
+              "high",
+              "mid",
+              "bad"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Links are only added. Loops are allowed unless they hold a strict link. How to find the first bad addition?",
+    "back": "Bad stays bad, so binary search the prefix. A strict link is on a loop iff both ends are in one strongly connected component. O((n + m) log m)."
+  },
+  "related": [
+    "ant-nest-least-late-room",
+    "kth-in-sorted-price-grid",
+    "earliest-and-latest-gate-turn",
+    "letters-erased-still-hidden"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehla commit jo build tod deta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me teen integers `u`, `v` aur `t` hain, commits ke merge hone ke order me.",
+      "output_format": "Ek integer print karo: pehle todne wale commit ka number (commits `1` se gine jate hain), ya `0`.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ m ≤ 60000`\n- `1 ≤ u, v ≤ n`\n- `t`, `0` ya `1` hai\n- same link dobara bhi aa sakta hai",
+      "statement_rules": {
+        "output_when_empty": "Agar build kabhi nahi toot-ta, to 0 print karo."
+      },
+      "hints": [
+        "Ek baar build toot gaya to kya baad ka koi commit use theek kar sakta hai? Socho isse tum kya kar sakte ho.",
+        "Pehle kuch commits tay karo: compile link loop par tabhi hai jab uske dono sire ek hi strongly connected component me hon.",
+        "Commit number par binary search karo; har guess par un links ke components nikaalo (gehri recursion ke bina) aur har compile link dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Commits ek-ek karke jodo. Har commit ke baad har compile link ke v se search karo aur dekho u milta hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Commits sirf links jodte hain, to \"toota\" kabhi wapas theek nahi hota. Pehle toote prefix par binary search karo; prefix ko strongly connected components se check karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Commit 1 aur 2 run-time links ka loop banate hain, jo theek hai. Commit 4 se module 3 wapas module 2 tak pahunchta hai, to compile link 2 se 3 loop par aa jata hai."
+            },
+            {
+              "explanation": "Loop sirf module 2 aur 3 ke beech hai aur usme sirf run-time links hain. Koi compile link us par nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "first-commit-that-breaks-the-b-run",
+          "alt": "Sample 1. Search pehle 3, 5 aur 4 commits try karta hai aur paata hai ki commit 4 pehla hai jo build todta hai.",
+          "data": {
+            "steps": {
+              "begin": {
+                "caption": "Jawab commit {low} se {high} ke beech hai; {high} matlab kabhi nahi."
+              },
+              "test": {
+                "caption": "Pehle {mid} commits ke saath, kya koi compile link loop par hai? {bad}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: commit 4 compile link wala loop band karta hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Links sirf judte hain. Loop theek hai jab tak usme strict link na ho. Pehla kharab addition kaise milega?",
+        "back": "Kharab hua to kharab rehta hai, to prefix par binary search. Strict link loop par tabhi hai jab dono sire ek strongly connected component me hon. O((n + m) log m)."
+      }
+    }
+  }
+}
