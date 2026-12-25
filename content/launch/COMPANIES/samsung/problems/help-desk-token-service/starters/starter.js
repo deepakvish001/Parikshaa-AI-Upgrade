@@ -7,4 +7,7 @@ class Desk {
   }
 }
 
-// read the commands, call Desk, print
+const desk = new Desk();
+const out = [];
+for (let i = 1; i <= Number(lines[0]); i++) out.push(desk.run(lines[i].trim().split(" "), i));
+console.log(out.join("\n"));

@@ -41,7 +41,7 @@ id se priority aur stamp ka hash map, (priority, stamp, id) ka max heap aur har 
 
 ## Code likho
 
-Input padho, `serve` ko call karo, aur jo wo lautaye use print karo.
+Input padho, `run` ko call karo, aur jo wo lautaye use print karo.
 
 [[code-tabs]]
 
