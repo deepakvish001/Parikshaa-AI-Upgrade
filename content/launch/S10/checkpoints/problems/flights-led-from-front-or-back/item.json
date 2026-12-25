@@ -1,0 +1,666 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "flights-led-from-front-or-back",
+  "version": 1,
+  "title": "Split the parade into flights",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "dp",
+      "stack"
+    ],
+    "patterns": [
+      "dp-over-splits",
+      "monotonic-stack",
+      "prefix-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an academy parade split into flights with a leader at one end, with our own numbers and tests; speeding up a split DP with a monotonic stack is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. The second line has `a[1]`, …, `a[n]`.",
+  "output_format": "Print one integer: the number of ways modulo `10^9 + 7`.",
+  "constraints": "- `1 ≤ n ≤ 80000`\n- `1 ≤ a[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one way: every cadet alone. With one cadet print 1.",
+    "ties": "A first or last cadet whose hours are equal to the largest hours in the flight is good enough."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-both-ends-twice.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the flights led from the front and from the back without removing those led from both."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-front-is-beaten.py"
+      },
+      "expect": "WA",
+      "why": "Removes a cadet from the stack when a later one has equal hours, so a tied front leader no longer counts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-back-leader-only.py"
+      },
+      "expect": "WA",
+      "why": "Allows only flights whose last cadet has the most hours and forgets the front end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checks-every-start.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every start for every end, which is about 3 billion steps for 80000 cadets."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n2 1 3\n",
+          "expected": "4\n",
+          "explanation": "Cut everywhere, or join only 2 and 1, or only 1 and 3, or take the whole line (3 is at the end). That is 4 ways."
+        },
+        {
+          "input": "3\n1 3 2\n",
+          "expected": "3\n",
+          "explanation": "The whole line is not allowed, because 3 is in the middle. The other three ways are fine."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7\n",
+          "note": "one cadet"
+        },
+        {
+          "input": "2\n1 5\n",
+          "note": "two cadets"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n4 4\n",
+          "note": "two equal cadets"
+        },
+        {
+          "input": "3\n1 1000000000 1\n",
+          "note": "three with the largest in the middle"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n5 1 5\n",
+          "note": "equal ends around a smaller cadet"
+        },
+        {
+          "input": "6\n3 3 3 3 3 3\n",
+          "note": "all equal"
+        },
+        {
+          "input": "6\n1 2 3 4 5 6\n",
+          "note": "rising"
+        },
+        {
+          "input": "6\n1 9 1 1 9 1\n",
+          "note": "two peaks inside"
+        },
+        {
+          "input": "5\n4 2 4 1 3\n",
+          "note": "a tie that leads from the front"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "16\n5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5\n",
+          "note": "every cut set works for 16 equal cadets"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "small"
+        ],
+        [
+          2,
+          2,
+          "small"
+        ],
+        [
+          3,
+          3,
+          "small"
+        ],
+        [
+          4,
+          4,
+          "small"
+        ],
+        [
+          5,
+          5,
+          "small"
+        ],
+        [
+          6,
+          6,
+          "small"
+        ],
+        [
+          7,
+          7,
+          "small"
+        ],
+        [
+          8,
+          8,
+          "small"
+        ],
+        [
+          9,
+          9,
+          "small"
+        ],
+        [
+          10,
+          10,
+          "small"
+        ],
+        [
+          11,
+          11,
+          "small"
+        ],
+        [
+          12,
+          12,
+          "small"
+        ],
+        [
+          13,
+          8,
+          "two"
+        ],
+        [
+          14,
+          10,
+          "two"
+        ],
+        [
+          15,
+          12,
+          "two"
+        ],
+        [
+          16,
+          9,
+          "random"
+        ],
+        [
+          17,
+          12,
+          "random"
+        ],
+        [
+          18,
+          7,
+          "same"
+        ],
+        [
+          19,
+          9,
+          "up"
+        ],
+        [
+          20,
+          9,
+          "down"
+        ],
+        [
+          21,
+          10,
+          "valley"
+        ],
+        [
+          22,
+          11,
+          "hill"
+        ],
+        [
+          23,
+          12,
+          "perm"
+        ],
+        [
+          24,
+          10,
+          "perm"
+        ],
+        [
+          25,
+          12,
+          "teeth"
+        ],
+        [
+          26,
+          11,
+          "plateau"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          80000,
+          "random"
+        ],
+        [
+          42,
+          80000,
+          "small"
+        ],
+        [
+          43,
+          80000,
+          "two"
+        ],
+        [
+          44,
+          80000,
+          "perm"
+        ],
+        [
+          45,
+          79999,
+          "teeth"
+        ],
+        [
+          46,
+          80000,
+          "hill"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          80000,
+          "same"
+        ],
+        [
+          52,
+          80000,
+          "up"
+        ],
+        [
+          53,
+          80000,
+          "down"
+        ],
+        [
+          54,
+          80000,
+          "valley"
+        ],
+        [
+          55,
+          80000,
+          "plateau"
+        ],
+        [
+          56,
+          80000,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let ways[r] be the number of ways for the first r cadets. The last flight starts at some l, and ways[r] adds ways[l - 1] for every allowed l.",
+    "Count the starts where the first cadet of the flight is the largest, then the starts where the last one is, then take away those counted twice.",
+    "The starts whose value is never beaten up to r form a stack; keep the sum of their ways. The starts where a[r] is the largest are a range after the last bigger value: use prefix sums. Twice-counted starts are stack entries equal to a[r]."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(n)",
+      "summary": "Try every set of cuts and check each flight by looking at its largest value."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Keep a stack of the starts never beaten so far with the sum of their ways, add the prefix sum after the last bigger value, and subtract the overlap."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "flights-led-from-front-or-back-run",
+      "kind": "dry-run",
+      "alt": "The first sample. At each cadet the beaten starts leave the stack, then the ways for this prefix are added up.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "r",
+          "value",
+          "held",
+          "ways",
+          "same",
+          "after",
+          "prefix"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Cadet with {value} hours ends the flight: front leaders give {held}, back leaders come after place {after}, overlap {same}, so ways = {ways}.",
+            "focus": {
+              "layer": "a",
+              "at": "r"
+            }
+          },
+          "pop": {
+            "caption": "Starts with fewer than {value} hours leave the stack.",
+            "focus": {
+              "layer": "a",
+              "at": "r"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of allowed ways for the whole line."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "hours of the cadets",
+            "value": "a"
+          },
+          {
+            "id": "prefix",
+            "layer": "array",
+            "label": "running sums of ways",
+            "value": "prefix"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "r",
+              "held",
+              "ways"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count splits where each block has its maximum at one of its ends. How?",
+    "back": "dp over the last block = (starts that are suffix-stack members: kept sum) + (starts after the previous greater value: prefix sum) - (stack members equal to a[r]). O(n)."
+  },
+  "related": [
+    "longest-shelf-of-pots-with-least-glaze",
+    "raise-the-railing-keeping-fixed-posts",
+    "campsite-hops-within-a-gain-range",
+    "flattest-fest-stage-plot"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Parade ko flights me baanto",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Doosri line me `a[1]`, …, `a[n]` hain.",
+      "output_format": "Ek integer print karo: tareekon ki ginti modulo `10^9 + 7`.",
+      "constraints": "- `1 ≤ n ≤ 80000`\n- `1 ≤ a[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek tareeka hamesha hota hai: har cadet akeli. Ek cadet ho to 1 print karo.",
+        "ties": "Pehli ya aakhri cadet ke hours flight ke sabse zyada hours ke barabar hon to bhi chalega."
+      },
+      "hints": [
+        "Maan lo ways[r] pehli r cadets ke tareeke hain. Aakhri flight kisi l se shuru hoti hai, aur har allowed l ke liye ways[r] me ways[l - 1] judta hai.",
+        "Wo starts gino jahan flight ki pehli cadet sabse badi ho, phir wo jahan aakhri ho, phir do baar gine hue ghata do.",
+        "Jin starts ki value r tak kabhi nahi haari, wo ek stack banati hain; unke ways ka sum rakho. Jin starts par a[r] sabse bada hai, wo aakhri badi value ke baad ka range hain: prefix sums lagao. Do baar gine gaye wo stack entries hain jo a[r] ke barabar hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Cuts ka har set try karo aur har flight ko uski sabse badi value dekh kar check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ab tak na haare starts ka stack unke ways ke sum ke saath rakho, aakhri badi value ke baad ka prefix sum jodo aur overlap ghatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har jagah kaato, ya sirf 2 aur 1 ko jodo, ya sirf 1 aur 3 ko, ya poori line lo (3 end par hai). Ye 4 tareeke hain."
+            },
+            {
+              "explanation": "Poori line allowed nahi, kyunki 3 beech me hai. Baaki teen tareeke theek hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "flights-led-from-front-or-back-run",
+          "alt": "Pehla sample. Har cadet par haare hue starts stack se nikalte hain, phir is prefix ke tareeke jode jaate hain.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "{value} hours wali cadet par flight khatam: front leaders se {held}, back leaders place {after} ke baad se, overlap {same}, to ways = {ways}."
+              },
+              "pop": {
+                "caption": "{value} se kam hours wale starts stack se nikalte hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: poori line ke allowed tareekon ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Aise splits gino jisme har block ka maximum kisi end par ho. Kaise?",
+        "back": "Aakhri block par dp = (stack wale starts: rakha hua sum) + (pichhli badi value ke baad wale starts: prefix sum) - (a[r] ke barabar stack members). O(n)."
+      }
+    }
+  }
+}
