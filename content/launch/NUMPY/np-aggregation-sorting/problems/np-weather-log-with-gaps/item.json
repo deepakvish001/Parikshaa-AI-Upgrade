@@ -1,0 +1,364 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "np-weather-log-with-gaps",
+  "version": 1,
+  "title": "The weather log with holes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "numpy",
+      "statistics"
+    ],
+    "patterns": [
+      "nan-functions",
+      "argmax",
+      "axis"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own weather station story and tests; the classic idea of statistics that skip missing values.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-numpy",
+      "module": "Working without loops",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `d h`, followed by `d` lines of `h` tokens, each a whole number or `x`.",
+  "output_format": "For each case print `h` lines, `count mean hottest` with the mean to 4 decimals, and then one line with the warmest day.",
+  "constraints": "- `1 ≤ t ≤ 20`\n- `1 ≤ d, h`, and the sum of `d * h` over all cases is at most `20000`\n- every reading is `x` or a whole number with `-50 ≤ value ≤ 60`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": -50,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A station with no reading prints `0 0.0000 0`; a log with no reading prints `0` as the warmest day.",
+    "ties": "The earliest day wins, both for a station and for the warmest day.",
+    "floating": "An answer is accepted if each number is within 0.001 of ours."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-missing-as-zero-in-argmax.py"
+      },
+      "expect": "WA",
+      "why": "Turning NaN into 0 makes a missed day look hotter than readings below zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-over-all-days.py"
+      },
+      "expect": "WA",
+      "why": "nansum divided by the number of days counts every missed reading as a day with 0 degrees."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-warmest-day-by-total.py"
+      },
+      "expect": "WA",
+      "why": "A day with more working sensors gets a bigger total without being warmer."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2\n30 25\n34 29\n32 29\n",
+          "expected": "3 32.0000 2\n3 27.6667 2\n2\n",
+          "explanation": "Nothing is missing. Station 1 is hottest on day 2; station 2 reads 29 on days 2 and 3, so day 2 counts. Day 2 has the highest average."
+        },
+        {
+          "input": "1\n3 3\n-4 x x\nx -6 x\n-2 -8 x\n",
+          "expected": "2 -3.0000 3\n2 -7.0000 2\n0 0.0000 0\n1\n",
+          "explanation": "Station 3 never worked. The day averages are -4, -6 and -5, so day 1 is the warmest."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\nx\n",
+          "note": "one reading that is missing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n-50 60\n60 -50\n",
+          "note": "the ends of the range"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\nx x\nx x\nx x\n",
+          "note": "the whole log is empty"
+        },
+        {
+          "input": "1\n3 2\nx x\nx x\n-7 x\n",
+          "note": "days with no reading at the start"
+        },
+        {
+          "input": "1\n3 1\nx\n-5\n-9\n",
+          "note": "negative readings after a missing first day"
+        },
+        {
+          "input": "1\n2 3\n10 10 10\n25 x x\n",
+          "note": "a day with many sensors against a day with one hot one"
+        },
+        {
+          "input": "3\n1 3\nx 0 x\n2 1\nx\nx\n3 1\n4\nx\n4\n",
+          "note": "several small logs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "holes"
+        ],
+        [
+          2,
+          6,
+          "cold"
+        ],
+        [
+          3,
+          5,
+          "none"
+        ],
+        [
+          4,
+          8,
+          "empty"
+        ],
+        [
+          5,
+          8,
+          "holes"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          1,
+          "big"
+        ],
+        [
+          7,
+          2,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          15,
+          "cold"
+        ],
+        [
+          9,
+          20,
+          "holes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "A normal `mean` or `argmax` is spoiled by a single `NaN`.",
+    "`~np.isnan(temps)` marks the real readings; `nanmean` and `nanargmax` skip the rest, but complain when nothing is left.",
+    "Work only on the columns and rows whose count is above 0, and fill the others yourself."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d * h)",
+      "space": "O(d * h)",
+      "summary": "Collect the real readings of each column and each row into lists, then take their sums and first maxima."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d * h)",
+      "space": "O(d * h)",
+      "summary": "Count real values along each axis, then use the nan functions only where the count is positive."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you take statistics when some values are NaN, and what if a whole slice is NaN?",
+    "back": "Use `np.nanmean`, `np.nanargmax` and friends; first drop the slices with no real value, or `nanargmax` raises an error."
+  },
+  "related": [
+    "np-test-report-numbers",
+    "np-match-award-winners"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhed wala weather log",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, yaani cases ki ginti. Har case `d h` wali line se shuru hota hai, phir `d` lines mein `h` tokens hain, har ek poora number ya `x`.",
+      "output_format": "Har case ke liye `h` lines `count mean hottest` print karo, mean 4 decimals mein, aur phir sabse garam din wali ek line.",
+      "constraints": "- `1 ≤ t ≤ 20`\n- `1 ≤ d, h`, aur saare cases mein `d * h` ka sum zyada se zyada `20000`\n- har reading `x` hai ya poora number, `-50 ≤ value ≤ 60`",
+      "statement_rules": {
+        "output_when_empty": "Bina reading wala station `0 0.0000 0` print karta hai; bina reading wala log sabse garam din `0` print karta hai.",
+        "ties": "Station aur sabse garam din, dono mein sabse pehla din jeetta hai.",
+        "floating": "Har number hamare number se 0.001 ke andar ho to answer accept hota hai."
+      },
+      "hints": [
+        "Ek hi `NaN` normal `mean` ya `argmax` ko kharab kar deta hai.",
+        "`~np.isnan(temps)` asli readings batata hai; `nanmean` aur `nanargmax` baaki chhod dete hain, par kuch na bache to shikayat karte hain.",
+        "Sirf un columns aur rows par kaam karo jinka count 0 se zyada hai, aur baaki khud bharo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har column aur row ki asli readings list mein jama karo, phir unka sum aur pehla maximum nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har axis par asli values gino, phir nan functions sirf wahan lagao jahan count zero se zyada ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kuch missing nahi. Station 1 din 2 par sabse garam hai; station 2 din 2 aur 3 par 29 dikhata hai, isliye din 2 ginte hain. Din 2 ka average sabse bada hai."
+            },
+            {
+              "explanation": "Station 3 kabhi chala hi nahi. Dinon ke average -4, -6 aur -5 hain, isliye din 1 sabse garam hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kuch values NaN hon to statistics kaise nikalte ho, aur poora slice NaN ho to?",
+        "back": "`np.nanmean`, `np.nanargmax` jaise functions lo; pehle bina asli value wale slices hata do, warna `nanargmax` error deta hai."
+      }
+    }
+  }
+}
