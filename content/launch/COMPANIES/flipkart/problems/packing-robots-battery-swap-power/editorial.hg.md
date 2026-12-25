@@ -34,7 +34,7 @@ Ghadi minute-minute badhao aur dobara gino. Jawab karib 2·10^15 minute ho sakta
 
 ### Optimal
 
-Zyada time me kabhi kam parcels nahi bante, isliye time par binary search karo. T ke liye k parcels aur ek change ka block k·a + r minute leta hai; poore blocks jodo aur aakhri hisse ke zyada se zyada k parcels. s sabse bade counts lo. Akela pehla robot ek safe upper bound deta hai.
+Zyada time me kabhi kam parcels nahi bante, isliye time par binary search karo. T ke liye k parcels aur ek change ka block k·a + r minute leta hai; poore blocks jodo aur aakhri hisse ke zyada se zyada k parcels. Kisi robot ko m se zyada ginne ki zaroorat nahi, to har count ko m par rok do; warna bahut bade counts ka sum 64 bit se bahar chala jaata hai. s sabse bade counts lo. Akela pehla robot ek safe upper bound deta hai.
 
 ## Code likho
 

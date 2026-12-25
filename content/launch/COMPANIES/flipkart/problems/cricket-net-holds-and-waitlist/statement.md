@@ -15,7 +15,7 @@ A booking is always in one of these states: `HELD`, `PAID`, `WAITING`, `EXPIRED`
 **How a new booking gets a net** (the first rule that applies):
 
 1. If a net is free, the booking is held: `HELD`.
-2. Else, if some `HELD` booking has a priority **lower** than `pr`, one of them is bumped: it becomes `BUMPED` and the new booking is held on its net. Take the lowest priority; among those, the hold that began **last**. Reply `HELD BUMPED x`, where `x` is the bumped booking. A `PAID` booking is never bumped.
+2. Else, if some `HELD` booking has a priority **lower** than `pr`, one of them is bumped: it becomes `BUMPED` and the new booking is held on its net. Take the lowest priority; among those, the hold that began **last**; if they began at the same minute, the one that became `HELD` later in the order of events. Reply `HELD BUMPED x`, where `x` is the bumped booking. A `PAID` booking is never bumped.
 3. Else the booking joins the waitlist: `WAITING`.
 
 **How a net is filled again.** When a net becomes free (a hold expires, or a `HELD` or `PAID` booking is cancelled), it goes at once to the waiting booking with the highest priority; among equals, the one booked first. That booking becomes `HELD` **at that moment**. A bumped or expired booking never comes back.

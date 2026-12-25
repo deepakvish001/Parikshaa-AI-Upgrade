@@ -35,6 +35,11 @@ elif kind == "quick":
     s = n
     m = 10**9
     bots = [(rng.randint(1, 3), rng.randint(1, top), rng.randint(0, 5)) for _ in range(n)]
+elif kind == "overflow":
+    # one very slow robot (it sets the upper bound) and quick ones: uncapped counts add up past 64 bits
+    s = n
+    m = 10**9
+    bots = [(top, 1, top)] + [(1, top, 0)] * (n - 1)
 elif kind == "maxtime":
     s = 1
     m = 10**9
