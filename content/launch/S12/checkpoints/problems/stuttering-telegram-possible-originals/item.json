@@ -1,0 +1,659 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "stuttering-telegram-possible-originals",
+  "version": 1,
+  "title": "The stuttering telegraph",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "strings",
+      "hashing"
+    ],
+    "patterns": [
+      "longest-common-extension",
+      "anchor-every-length",
+      "repeated-blocks"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a telegraph that sends one block of a message twice, with our own numbers and tests; finding adjacent repeated blocks with anchor positions is a classic idea, here used to count distinct original messages.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with the message `s`, in lowercase English letters.",
+  "output_format": "Print one integer: the number of different originals.",
+  "constraints": "- `1 ≤ |s| ≤ 6·10^4`\n- `a ≤ s[i] ≤ z`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 60000,
+      "note": "lowercase letters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no block of s appears twice in a row, no stutter could give s: print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-run-counts.py"
+      },
+      "expect": "WA",
+      "why": "Counts every run of matching positions, even one shorter than the block, where no copy fits."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-start-counted.py"
+      },
+      "expect": "WA",
+      "why": "Counts every place where a doubled block stands, although neighbouring places give the same original."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-anchor-counted.py"
+      },
+      "expect": "WA",
+      "why": "Moves to the next anchor without leaving the run, so one long run is counted once for every anchor inside it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-left-extension.cpp"
+      },
+      "expect": "WA",
+      "why": "Looks only to the right of an anchor, so runs that start before it are missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-starts-and-lengths.py"
+      },
+      "expect": "TLE",
+      "why": "Walks over every position for every block length, about 900 million steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "abbcbc\n",
+          "expected": "2\n",
+          "explanation": "Removing one `b` of `bb` gives `abcbc`. Removing one `bc` of `bcbc` gives `abbc`. So there are two originals."
+        },
+        {
+          "input": "aaaa\n",
+          "expected": "2\n",
+          "explanation": "The originals are `aaa` (one letter was doubled) and `aa` (two letters were doubled)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\n",
+          "note": "one letter"
+        },
+        {
+          "input": "aa\n",
+          "note": "two equal letters"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "ab\n",
+          "note": "two different letters"
+        },
+        {
+          "input": "abcabc\n",
+          "note": "the whole message is one doubled block"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abacaba\n",
+          "note": "no doubled block at all"
+        },
+        {
+          "input": "aaaaaaa\n",
+          "note": "one long run for length 1"
+        },
+        {
+          "input": "xyabcabcz\n",
+          "note": "the run starts before the anchor"
+        },
+        {
+          "input": "abcdabcxyz\n",
+          "note": "a run one short of the block length"
+        },
+        {
+          "input": "aabaa\n",
+          "note": "two separate places with the same length"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aabbccddeeffgg\n",
+          "note": "many originals in a short message"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "random"
+        ],
+        [
+          2,
+          6,
+          "random"
+        ],
+        [
+          3,
+          8,
+          "random"
+        ],
+        [
+          4,
+          9,
+          "random"
+        ],
+        [
+          5,
+          10,
+          "random"
+        ],
+        [
+          6,
+          12,
+          "random"
+        ],
+        [
+          7,
+          14,
+          "random"
+        ],
+        [
+          8,
+          16,
+          "broken"
+        ],
+        [
+          9,
+          18,
+          "broken"
+        ],
+        [
+          10,
+          20,
+          "broken"
+        ],
+        [
+          11,
+          15,
+          "broken"
+        ],
+        [
+          12,
+          17,
+          "stutter"
+        ],
+        [
+          13,
+          12,
+          "stutter"
+        ],
+        [
+          14,
+          20,
+          "stutter"
+        ],
+        [
+          15,
+          9,
+          "same"
+        ],
+        [
+          16,
+          16,
+          "period"
+        ],
+        [
+          17,
+          21,
+          "period"
+        ],
+        [
+          18,
+          24,
+          "thue"
+        ],
+        [
+          19,
+          27,
+          "squarefree"
+        ],
+        [
+          20,
+          21,
+          "fib"
+        ],
+        [
+          21,
+          31,
+          "zimin"
+        ],
+        [
+          22,
+          13,
+          "wide"
+        ],
+        [
+          23,
+          20,
+          "halves"
+        ],
+        [
+          24,
+          30,
+          "random"
+        ],
+        [
+          25,
+          25,
+          "broken"
+        ],
+        [
+          26,
+          28,
+          "stutter"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          "random"
+        ],
+        [
+          32,
+          60000,
+          "stutter"
+        ],
+        [
+          33,
+          60000,
+          "broken"
+        ],
+        [
+          34,
+          60000,
+          "period"
+        ],
+        [
+          35,
+          60000,
+          "wide"
+        ],
+        [
+          36,
+          60000,
+          "halves"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          60000,
+          "same"
+        ],
+        [
+          42,
+          60000,
+          "thue"
+        ],
+        [
+          43,
+          60000,
+          "squarefree"
+        ],
+        [
+          44,
+          60000,
+          "fib"
+        ],
+        [
+          45,
+          60000,
+          "zimin"
+        ],
+        [
+          46,
+          60000,
+          "broken"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The original is `s` with one of two equal neighbouring blocks removed. Fix the block length `L`. When do two start positions give the same original?",
+    "Mark every `j` where `s[j] = s[j+L]`. A removal of length `L` is allowed where `L` marks stand together, and all places inside one unbroken run of marks give the same original.",
+    "So count the runs of length at least `L`. Such a run covers a multiple of `L`: check only those positions and stretch each to both sides with binary search on a hash."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n^3)",
+      "summary": "For every start and length, check that the block is followed by its copy, remove one of them and put the result in a set."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log^2 n)",
+      "space": "O(n)",
+      "summary": "For each block length, find the long enough runs of positions with s[j] = s[j+L] from anchors placed every L steps, extending by binary search."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "stuttering-telegram-possible-o-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For block length 1 the doubled b gives one original, and for length 2 the doubled bc gives another.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "length",
+          "anchor",
+          "right",
+          "low",
+          "total"
+        ],
+        "steps": {
+          "anchor": {
+            "caption": "Block length {length}: compare the letters at {anchor} and {anchor + length}.",
+            "focus": {
+              "layer": "s",
+              "at": "anchor"
+            }
+          },
+          "found": {
+            "caption": "The run around {anchor} is at least {length} long: one new original, {total} so far.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)} different originals."
+        },
+        "view": [
+          {
+            "id": "s",
+            "layer": "array",
+            "label": "the message that arrived",
+            "value": "s"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "length",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find all places where a block of length L is followed by its copy, for every L?",
+    "back": "Mark s[j] = s[j+L]. You need runs of at least L marks. Such a run holds a multiple of L, so test anchors 0, L, 2L, ... and extend both ways by hashing. Total n/1 + n/2 + ... = O(n log n) anchors."
+  },
+  "related": [
+    "aligned-lamp-posts-pairs",
+    "duplicate-segments-count",
+    "best-pair-same-digit-sum",
+    "most-common-token-anti-hash"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Haklane wala telegraph",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me message `s`, chhote English letters me.",
+      "output_format": "Ek integer print karo: alag originals ki ginti.",
+      "constraints": "- `1 ≤ |s| ≤ 6·10^4`\n- `a ≤ s[i] ≤ z`",
+      "statement_rules": {
+        "output_when_empty": "Agar s ka koi block lagataar do baar nahi aata, to kisi haklahat se s nahi ban sakta: 0 print karo."
+      },
+      "hints": [
+        "Original wahi `s` hai jisme se do barabar padosi blocks me se ek hata diya. Block length `L` fix karo. Do start positions ek hi original kab dete hain?",
+        "Har `j` mark karo jahan `s[j] = s[j+L]`. Length `L` ka block wahan hat sakta hai jahan `L` marks saath hon, aur marks ki ek lagataar run ke andar ki saari jagahein ek hi original deti hain.",
+        "To kam se kam `L` length wali runs gino. Aisi run `L` ke kisi multiple ko cover karti hai: sirf wahi positions dekho aur hash par binary search se dono taraf khincho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har start aur length ke liye dekho ki block ke baad uski copy hai, ek ko hatao aur result set me daalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har block length ke liye s[j] = s[j+L] wali kaafi lambi runs ko har L step par rakhe anchors se dhoondho, aur binary search se khincho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`bb` ka ek `b` hatane se `abcbc` milta hai. `bcbc` ka ek `bc` hatane se `abbc`. To do originals hain."
+            },
+            {
+              "explanation": "Originals `aaa` (ek letter double hua) aur `aa` (do letters double hue) hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "stuttering-telegram-possible-o-run",
+          "alt": "Pehla sample. Block length 1 par doubled b ek original deta hai, aur length 2 par doubled bc doosra.",
+          "data": {
+            "steps": {
+              "anchor": {
+                "caption": "Block length {length}: position {anchor} aur {anchor + length} ke letters milao."
+              },
+              "found": {
+                "caption": "{anchor} ke aas paas ki run kam se kam {length} lambi hai: ek naya original, ab tak {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: itne alag originals."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har L ke liye wo saari jagahein kaise dhoondhoge jahan length L ke block ke baad uski copy hai?",
+        "back": "s[j] = s[j+L] mark karo. Kam se kam L marks ki runs chahiye. Aisi run me L ka multiple hota hai, to anchors 0, L, 2L, ... test karo aur hashing se dono taraf badhao. Total anchors O(n log n)."
+      }
+    }
+  }
+}
