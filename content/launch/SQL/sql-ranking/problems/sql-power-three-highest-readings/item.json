@@ -1,0 +1,200 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-power-three-highest-readings",
+  "version": 1,
+  "title": "Homes on the three highest readings",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions"
+    ],
+    "patterns": [
+      "top-n-distinct-values",
+      "dense-rank"
+    ],
+    "extra": [
+      "ties",
+      "null-handling",
+      "date-filter"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 3
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The electricity board will inspect the homes with the **three highest different** unit readings on October 2026 bills.\n\n**Tables**\n\n`meters`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `meter_no` | TEXT, primary key | Like `'MT0042'` |\n| `consumer` | TEXT, not null | |\n\n`bills` (one row per meter per month)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `bill_id` | INTEGER, primary key | |\n| `meter_no` | TEXT, not null | |\n| `bill_month` | TEXT, not null | Like `'2026-10'` |\n| `units` | INTEGER | Units used; **NULL if the meter could not be read** |\n\n`level` is 1 for the highest unit value in October, 2 for the next different value and 3 for the one after. **Every** meter with one of these values is listed, however many there are. NULL readings and other months are ignored. If October has fewer than three different values, list what there is.\n\n**Task:** return `level`, `meter_no`, `consumer` and `units`. Sort by `level` ascending, then `meter_no` ascending.",
+  "schema_sql": "CREATE TABLE meters (\n  meter_no TEXT PRIMARY KEY,\n  consumer TEXT NOT NULL\n);\nCREATE TABLE bills (\n  bill_id INTEGER PRIMARY KEY,\n  meter_no TEXT NOT NULL REFERENCES meters(meter_no),\n  bill_month TEXT NOT NULL,\n  units INTEGER,\n  UNIQUE (meter_no, bill_month)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO meters VALUES ('MT0001', 'Anil'), ('MT0002', 'Bina'), ('MT0003', 'Chetan'), ('MT0004', 'Deepa'), ('MT0005', 'Esha'), ('MT0006', 'Farid');\nINSERT INTO bills VALUES (1, 'MT0001', '2026-10', 455), (2, 'MT0002', '2026-10', 610), (3, 'MT0003', '2026-10', 390), (4, 'MT0004', '2026-10', 390), (5, 'MT0005', '2026-10', 210), (6, 'MT0006', '2026-10', NULL), (7, 'MT0005', '2026-09', 200);",
+      "explanation": "October values are 610, 455, 390 (two homes) and 210. Farid's meter was not read, and Esha's 200 belongs to September.",
+      "expected": "1\tMT0002\tBina\t610\n2\tMT0001\tAnil\t455\n3\tMT0003\tChetan\t390\n3\tMT0004\tDeepa\t390\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unread-meters",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO meters VALUES ('MT0001', 'C 01'), ('MT0002', 'C 02'), ('MT0003', 'C 03'), ('MT0004', 'C 04'), ('MT0005', 'C 05');\nINSERT INTO bills VALUES (1, 'MT0001', '2026-10', NULL), (2, 'MT0002', '2026-10', NULL), (3, 'MT0003', '2026-10', 120), (4, 'MT0004', '2026-10', 0), (5, 'MT0005', '2026-11', NULL);"
+    },
+    {
+      "id": "tie-on-top",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO meters VALUES ('MT0001', 'C 01'), ('MT0002', 'C 02'), ('MT0003', 'C 03'), ('MT0005', 'C 05'), ('MT0009', 'C 09');\nINSERT INTO bills VALUES (1, 'MT0005', '2026-10', 500), (2, 'MT0002', '2026-10', 500), (3, 'MT0009', '2026-10', 400), (4, 'MT0001', '2026-10', 300), (5, 'MT0003', '2026-10', 200);"
+    },
+    {
+      "id": "many-equal-values",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO meters VALUES ('MT0001', 'C 01'), ('MT0002', 'C 02'), ('MT0003', 'C 03'), ('MT0004', 'C 04'), ('MT0005', 'C 05'), ('MT0006', 'C 06'), ('MT0007', 'C 07'), ('MT0008', 'C 08'), ('MT0009', 'C 09'), ('MT0010', 'C 10');\nINSERT INTO bills VALUES (1, 'MT0001', '2026-10', 700), (2, 'MT0002', '2026-10', 700), (3, 'MT0003', '2026-10', 700), (4, 'MT0004', '2026-10', 700), (5, 'MT0005', '2026-10', 650), (6, 'MT0006', '2026-10', 650), (7, 'MT0007', '2026-10', 600), (8, 'MT0008', '2026-10', 600), (9, 'MT0009', '2026-10', 600), (10, 'MT0010', '2026-10', 10);"
+    },
+    {
+      "id": "only-two-values",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO meters VALUES ('MT0001', 'C 01'), ('MT0002', 'C 02'), ('MT0003', 'C 03');\nINSERT INTO bills VALUES (1, 'MT0001', '2026-10', 88), (2, 'MT0002', '2026-10', 88), (3, 'MT0003', '2026-10', 12), (4, 'MT0001', '2026-09', 500), (5, 'MT0002', '2026-11', 400);"
+    },
+    {
+      "id": "neighbouring-months",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO meters VALUES ('MT0001', 'C 01'), ('MT0002', 'C 02'), ('MT0003', 'C 03'), ('MT0004', 'C 04'), ('MT0005', 'C 05');\nINSERT INTO bills VALUES (1, 'MT0001', '2026-09', 999), (2, 'MT0001', '2025-10', 998), (3, 'MT0002', '2026-10', 0), (4, 'MT0003', '2026-10', 5), (5, 'MT0004', '2026-10', 7), (6, 'MT0005', '2026-10', 6), (7, 'MT0001', '2026-10', 1), (8, 'MT0002', '2026-11', 997);"
+    },
+    {
+      "id": "second-value-shared",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO meters VALUES ('MT0001', 'C 01'), ('MT0002', 'C 02'), ('MT0003', 'C 03'), ('MT0004', 'C 04'), ('MT0005', 'C 05'), ('MT0006', 'C 06');\nINSERT INTO bills VALUES (1, 'MT0001', '2026-10', 900), (2, 'MT0002', '2026-10', 800), (3, 'MT0003', '2026-10', 800), (4, 'MT0004', '2026-10', 800), (5, 'MT0005', '2026-10', 700), (6, 'MT0006', '2026-10', 600);"
+    },
+    {
+      "id": "colony",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 300 25"
+      }
+    },
+    {
+      "id": "whole-town",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 900 400"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-three-values.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-rank-gaps.sql"
+      },
+      "why": "RANK leaves holes after a tie, so a genuine second or third value is pushed past 3."
+    },
+    {
+      "src": {
+        "$file": "wrong-month-filtered-late.sql"
+      },
+      "why": "Ranks every month together, so other months use up levels."
+    },
+    {
+      "src": {
+        "$file": "wrong-limit-without-distinct.sql"
+      },
+      "why": "The subquery takes three rows, not three values, so repeated values leave fewer levels."
+    }
+  ],
+  "starter": "-- level, meter_no, consumer, units for the three highest distinct October readings.\nSELECT 1 AS level, b.meter_no, '' AS consumer, b.units\nFROM bills AS b;",
+  "hints": [
+    "The limit is on different values, not on rows.",
+    "Give each October reading a number that goes up by one only when the value changes.",
+    "Filter October inside a CTE, use `DENSE_RANK() OVER (ORDER BY units DESC)`, then keep numbers up to 3."
+  ],
+  "approaches": [
+    {
+      "name": "DENSE_RANK",
+      "summary": "Rank October readings without gaps and keep levels 1 to 3."
+    },
+    {
+      "name": "Three distinct values",
+      "summary": "Select the three largest distinct values, then join every bill that has one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Which ranking answers \"everyone in the top three different values\"?",
+    "back": "DENSE_RANK: ties share a number and the next value gets the next number. Filter rows before ranking."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen sabse badi readings wale ghar",
+      "stem": "Electricity board un gharon ki inspection karega jinke October 2026 bills par unit reading ki **teen sabse badi alag-alag** values hain.\n\n**Tables**\n\n`meters`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `meter_no` | TEXT, primary key | Jaise `'MT0042'` |\n| `consumer` | TEXT, not null | |\n\n`bills` (har meter ki har month ek row)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `bill_id` | INTEGER, primary key | |\n| `meter_no` | TEXT, not null | |\n| `bill_month` | TEXT, not null | Jaise `'2026-10'` |\n| `units` | INTEGER | Kharch hui units; **NULL agar meter padha nahi ja saka** |\n\n`level` October ki sabse badi unit value ke liye 1 hai, agli alag value ke liye 2 aur uske baad wali ke liye 3. In values wala **har** meter list hoga, chahe kitne bhi hon. NULL readings aur doosre months ignore hote hain. October me teen se kam alag values hon to jitni hain utni list karo.\n\n**Task:** `level`, `meter_no`, `consumer` aur `units` return karo. `level` ascending, phir `meter_no` ascending sort karo.",
+      "hints": [
+        "Limit alag values par hai, rows par nahi.",
+        "Har October reading ko aisa number do jo sirf value badalne par ek badhe.",
+        "CTE ke andar October filter karo, `DENSE_RANK() OVER (ORDER BY units DESC)` lagao, phir 3 tak ke numbers rakho."
+      ],
+      "approaches": [
+        {
+          "name": "DENSE_RANK",
+          "summary": "October readings ko bina gap ke rank do aur level 1 se 3 rakho."
+        },
+        {
+          "name": "Three distinct values",
+          "summary": "Teen sabse badi distinct values chuno, phir un values wale har bill ko join karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "\"Top three alag values wale sab\" ka jawab kaunsi ranking deti hai?",
+        "back": "DENSE_RANK: ties ka number same, agli value ko agla number. Rank se pehle rows filter karo."
+      }
+    }
+  }
+}
