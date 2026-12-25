@@ -1,0 +1,527 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-library-pages-by-type",
+  "version": 1,
+  "title": "Counting the library pages",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "templates",
+      "specialisation"
+    ],
+    "patterns": [
+      "partial-specialisation",
+      "template-specialisation",
+      "recursive-templates"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own library story and tests; the classic idea of a type trait that recurses through containers and pointers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Templates",
+      "position": 13
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each query starts with a code. A list is written as its length `k` followed by `k` items. A missing record is written as `-1` for a number and `-` for a title.\n\n- `1 x`: one number.\n- `2 s`: one title.\n- `3 list`: a shelf of numbers.\n- `4 list`: a shelf of pointers to numbers.\n- `5 r` then `r` lists: a shelf of shelves of titles.\n- `6 list s`: a pair of a shelf of numbers and a pointer to a title.\n- `7 k` then `k` times `s x`: a shelf of pairs of a title and a number.\n- `8 list`: a pointer to a shelf of numbers; a list length of `-1` means the pointer is null.",
+  "output_format": "For every query one line: the label, a space, and the total.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `0 ≤ x ≤ 10^9`\n- a title has `1` to `10` lowercase letters\n- the sum of all list lengths in one test is at most `20000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty shelf and a null pointer have total `0`; the label is still printed in full."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-sum.cpp"
+      },
+      "expect": "WA",
+      "why": "The shelf adds its totals in an int, which overflows for large page numbers."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-pointer-counts-one.cpp"
+      },
+      "expect": "WA",
+      "why": "A pointer that is not null counts as one record instead of asking about what it points to."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-shelf-counts-items.cpp"
+      },
+      "expect": "WA",
+      "why": "A shelf reports how many items it has instead of adding their totals."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-pair-first-only.cpp"
+      },
+      "expect": "WA",
+      "why": "The pair forgets to add its second part."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n1 7\n2 maths\n4 3 5 -1 2\n8 -1\n",
+          "expected": "num 7\ntitle 5\nshelf(ptr(num)) 7\nptr(shelf(num)) 0\n",
+          "explanation": "The title has 5 letters. The shelf of pointers adds 5 and 2 and skips the missing one. The last pointer is null."
+        },
+        {
+          "input": "3\n5 2 2 ab cde 0\n6 2 10 20 xy\n7 2 pen 4 ink 5\n",
+          "expected": "shelf(shelf(title)) 5\npair(shelf(num),ptr(title)) 32\nshelf(pair(title,num)) 15\n",
+          "explanation": "The shelves hold titles of lengths 2 and 3. The pair adds 30 and 2. The last shelf adds 3 + 4 and 3 + 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0\n",
+          "note": "one number"
+        },
+        {
+          "input": "1\n3 0\n",
+          "note": "one empty shelf"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 5 1000000000 1000000000 1000000000 1000000000 1000000000\n4 5 1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "note": "sum far past int"
+        },
+        {
+          "input": "2\n2 abcdefghij\n5 1 2 abcdefghij jihgfedcba\n",
+          "note": "longest titles"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n4 3 -1 -1 -1\n6 0 -\n8 -1\n",
+          "note": "all pointers missing"
+        },
+        {
+          "input": "2\n8 0\n8 -1\n",
+          "note": "empty shelf is not a null pointer"
+        },
+        {
+          "input": "2\n4 3 0 0 0\n4 1 100\n",
+          "note": "a pointer to zero is not missing"
+        },
+        {
+          "input": "2\n5 3 0 1 a 0\n5 0\n",
+          "note": "shelves with empty rows"
+        },
+        {
+          "input": "3\n6 0 hello\n6 3 1 2 3 -\n7 1 a 1000000000\n",
+          "note": "pair with both parts"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n3 0\n4 0\n5 0\n6 0 -\n7 0\n8 -1\n",
+          "note": "every label with total zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small"
+        ],
+        [
+          2,
+          5,
+          "small"
+        ],
+        [
+          3,
+          6,
+          "small"
+        ],
+        [
+          4,
+          7,
+          "small"
+        ],
+        [
+          5,
+          8,
+          "small"
+        ],
+        [
+          6,
+          9,
+          "small"
+        ],
+        [
+          7,
+          10,
+          "small"
+        ],
+        [
+          8,
+          8,
+          "any"
+        ],
+        [
+          9,
+          9,
+          "any"
+        ],
+        [
+          10,
+          10,
+          "any"
+        ],
+        [
+          11,
+          11,
+          "any"
+        ],
+        [
+          12,
+          12,
+          "any"
+        ],
+        [
+          13,
+          8,
+          "null"
+        ],
+        [
+          14,
+          9,
+          "null"
+        ],
+        [
+          15,
+          10,
+          "null"
+        ],
+        [
+          16,
+          8,
+          "empty"
+        ],
+        [
+          17,
+          9,
+          "empty"
+        ],
+        [
+          18,
+          10,
+          "empty"
+        ],
+        [
+          19,
+          8,
+          "big"
+        ],
+        [
+          20,
+          9,
+          "big"
+        ],
+        [
+          21,
+          10,
+          "big"
+        ],
+        [
+          22,
+          8,
+          "zero"
+        ],
+        [
+          23,
+          6,
+          "zero"
+        ],
+        [
+          24,
+          12,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          "any"
+        ],
+        [
+          32,
+          1000,
+          "small"
+        ],
+        [
+          33,
+          1000,
+          "null"
+        ],
+        [
+          34,
+          999,
+          "empty"
+        ],
+        [
+          35,
+          500,
+          "huge"
+        ],
+        [
+          36,
+          1000,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1000,
+          "big"
+        ],
+        [
+          42,
+          1000,
+          "big"
+        ],
+        [
+          43,
+          100,
+          "huge"
+        ],
+        [
+          44,
+          10,
+          "huge"
+        ],
+        [
+          45,
+          3,
+          "huge"
+        ],
+        [
+          46,
+          1000,
+          "null"
+        ],
+        [
+          47,
+          1000,
+          "zero"
+        ],
+        [
+          48,
+          50,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A class template can be specialised for a whole family of types, such as every pointer or every vector.",
+    "`template <class U> struct Pages<U*>` handles all pointers; its body can use `Pages<U>` for the thing pointed to.",
+    "Write the general template, one full specialisation for `std::string` and three partial ones. The recursion happens by itself."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total items)",
+      "space": "O(depth)",
+      "summary": "Write one function for every shape the program uses, repeating the loops and the null checks in each."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total items)",
+      "space": "O(depth)",
+      "summary": "Each specialisation handles one outer layer and asks Pages of the inner type for the rest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does partial specialisation let you do that full specialisation does not?",
+    "back": "Give one body to a whole family of types, such as `T*` or `std::vector<T>`, while still using the inner type `T` inside it."
+  },
+  "related": [
+    "cpp-diwali-diya-triangle-constants",
+    "cpp-railway-best-value-keeper",
+    "cpp-hostel-token-stamp-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Library ke pages ginna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Har query ek code se shuru hoti hai. List apni length `k` aur phir `k` items se likhi jaati hai. Gayab record number ke liye `-1` aur title ke liye `-` likha jaata hai.\n\n- `1 x`: ek number.\n- `2 s`: ek title.\n- `3 list`: numbers ki shelf.\n- `4 list`: numbers ke pointers ki shelf.\n- `5 r` phir `r` lists: titles ki shelves ki shelf.\n- `6 list s`: numbers ki shelf aur title ke pointer ka pair.\n- `7 k` phir `k` baar `s x`: title aur number ke pairs ki shelf.\n- `8 list`: numbers ki shelf ka pointer; list length `-1` matlab pointer null hai.",
+      "output_format": "Har query ke liye ek line: label, ek space, aur total.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `0 ≤ x ≤ 10^9`\n- title mein `1` se `10` lowercase letters\n- ek test ki saari list lengths ka jod zyada se zyada `20000`",
+      "statement_rules": {
+        "output_when_empty": "Khaali shelf aur null pointer ka total `0` hai; label phir bhi poora print hota hai."
+      },
+      "hints": [
+        "Class template ko types ke poore parivaar ke liye specialise kar sakte hain, jaise har pointer ya har vector.",
+        "`template <class U> struct Pages<U*>` saare pointers sambhalta hai; uske andar `Pages<U>` us cheez ke liye use hota hai jise point kiya gaya hai.",
+        "General template likho, `std::string` ke liye ek full specialisation aur teen partial. Recursion apne aap ho jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Program ke har shape ke liye alag function likho, har ek mein loops aur null checks dohrao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har specialisation ek bahari layer sambhalti hai aur baaki ke liye andar wale type ka Pages poochhti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Title mein 5 letters hain. Pointers ki shelf 5 aur 2 jodti hai aur gayab wale ko chhodti hai. Aakhri pointer null hai."
+            },
+            {
+              "explanation": "Shelves mein 2 aur 3 length ke titles hain. Pair 30 aur 2 jodta hai. Aakhri shelf 3 + 4 aur 3 + 5 jodti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Partial specialisation se wo kya hota hai jo full specialisation se nahi?",
+        "back": "Types ke poore parivaar, jaise `T*` ya `std::vector<T>`, ko ek body dena, aur uske andar inner type `T` use karna."
+      }
+    }
+  }
+}

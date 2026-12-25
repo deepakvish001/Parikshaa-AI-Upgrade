@@ -1,0 +1,529 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-hostel-token-stamp-desk",
+  "version": 1,
+  "title": "The hostel token desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "templates",
+      "variadic-templates",
+      "specialisation"
+    ],
+    "patterns": [
+      "static-members",
+      "variadic-templates",
+      "partial-specialisation",
+      "constexpr-functions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel story and tests; the classic idea that every instantiation of a class template has its own static members.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Templates",
+      "position": 14
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines starts with a code:\n\n- `1`: stamp a room.\n- `2`: stamp a room, a name and a fee.\n- `3`: stamp a block and a room.\n- `4`: stamp nothing.\n- `5 a b`: stamp a room pointer, a name and a name pointer. A flag `0` means that pointer is null, `1` means it is not.\n- `6`: stamp two fees and a marks value of type `double`.\n- `7 a`: stamp a fee pointer and a ratio of type `float`; flag `a` as above.\n- `8`: the window itself calls `Desk<int>::take()`; print the number.\n- `9`: print the tokens issued so far for `int`, `long long`, `char`, `std::string`, `double`, `float`.",
+  "output_format": "The first line comes from `nameCount` and is printed by the given program. Then one line for every query.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- flags are `0` or `1`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`stamp()` with no items is printed as `-`, and a queue that gave nothing has `issued()` equal to `0`."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-counter.cpp"
+      },
+      "expect": "WA",
+      "why": "A single counter is shared by every type, so the queues are not separate."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-pointer-own-queue.cpp"
+      },
+      "expect": "WA",
+      "why": "A pointer draws from a queue of its own instead of the queue of the thing it points to."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-lost-takes-token.cpp"
+      },
+      "expect": "WA",
+      "why": "A null pointer still uses up a token of its type."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-others-share.cpp"
+      },
+      "expect": "WA",
+      "why": "All other types are given one common queue because they share the letter X."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n2\n8\n5 1 0\n9\n",
+          "expected": "0 2 1\nR1 N1 F1\n2\n*R3 N2 lost\n3 1 0 2 0 0\n",
+          "explanation": "The window takes room token 2, so the room pointer gets 3 from the same queue. The null name pointer takes nothing."
+        },
+        {
+          "input": "4\n6\n7 0\n4\n9\n",
+          "expected": "0 2 1\nF1 F2 X1\nlost X1\n-\n0 2 0 0 1 1\n",
+          "explanation": "`double` and `float` both print `X`, but they count separately. The null fee pointer takes no fee token."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n",
+          "note": "nothing to stamp"
+        },
+        {
+          "input": "1\n9\n",
+          "note": "report with nothing issued"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1\n1\n1\n8\n1\n9\n",
+          "note": "many of one kind then a report"
+        },
+        {
+          "input": "9\n1\n2\n3\n4\n5 1 1\n6\n7 1\n8\n9\n",
+          "note": "every code once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n5 0 0\n7 0\n5 0 0\n9\n",
+          "note": "all pointers null"
+        },
+        {
+          "input": "5\n5 1 1\n1\n5 1 1\n2\n9\n",
+          "note": "pointers move the value queues"
+        },
+        {
+          "input": "5\n6\n6\n7 0\n7 1\n9\n",
+          "note": "double and float are separate"
+        },
+        {
+          "input": "6\n8\n8\n3\n8\n1\n9\n",
+          "note": "window between stamps"
+        },
+        {
+          "input": "4\n7 1\n6\n7 1\n9\n",
+          "note": "fee pointer and fees"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n4\n4\n4\n",
+          "note": "only dashes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          7,
+          "mix"
+        ],
+        [
+          4,
+          9,
+          "mix"
+        ],
+        [
+          5,
+          11,
+          "mix"
+        ],
+        [
+          6,
+          12,
+          "mix"
+        ],
+        [
+          7,
+          14,
+          "mix"
+        ],
+        [
+          8,
+          15,
+          "mix"
+        ],
+        [
+          9,
+          6,
+          "plain"
+        ],
+        [
+          10,
+          9,
+          "plain"
+        ],
+        [
+          11,
+          12,
+          "plain"
+        ],
+        [
+          12,
+          6,
+          "pointer"
+        ],
+        [
+          13,
+          9,
+          "pointer"
+        ],
+        [
+          14,
+          12,
+          "pointer"
+        ],
+        [
+          15,
+          6,
+          "window"
+        ],
+        [
+          16,
+          9,
+          "window"
+        ],
+        [
+          17,
+          6,
+          "other"
+        ],
+        [
+          18,
+          9,
+          "other"
+        ],
+        [
+          19,
+          12,
+          "other"
+        ],
+        [
+          20,
+          6,
+          "lost"
+        ],
+        [
+          21,
+          9,
+          "lost"
+        ],
+        [
+          22,
+          12,
+          "lost"
+        ],
+        [
+          23,
+          6,
+          "empty"
+        ],
+        [
+          24,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "mix"
+        ],
+        [
+          32,
+          2000,
+          "plain"
+        ],
+        [
+          33,
+          2000,
+          "pointer"
+        ],
+        [
+          34,
+          1999,
+          "other"
+        ],
+        [
+          35,
+          2000,
+          "lost"
+        ],
+        [
+          36,
+          1500,
+          "window"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          2000,
+          "pointer"
+        ],
+        [
+          42,
+          2000,
+          "lost"
+        ],
+        [
+          43,
+          2000,
+          "other"
+        ],
+        [
+          44,
+          2000,
+          "window"
+        ],
+        [
+          45,
+          2000,
+          "empty"
+        ],
+        [
+          46,
+          2000,
+          "mix"
+        ],
+        [
+          47,
+          1000,
+          "pointer"
+        ],
+        [
+          48,
+          1000,
+          "other"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Every instantiation of a class template has its own copy of a static member.",
+    "Stamp one item with a helper, with an overload for pointers, and use a fold over the comma operator to go left to right.",
+    "Give each type its letter through a specialised template; the pointer overload calls the value version of the pointed-to type and adds `*`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Keep a separate counter variable for every type by hand and write one branch for each kind of call."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "A static member of a class template gives one counter per type; a fold stamps the pack in order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How many copies of a static member does a class template have?",
+    "back": "One for every instantiation: `Desk<int>` and `Desk<char>` count separately."
+  },
+  "related": [
+    "cpp-diwali-diya-triangle-constants",
+    "cpp-railway-best-value-keeper",
+    "cpp-library-pages-by-type"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel ka token desk",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek ek code se shuru hoti hai:\n\n- `1`: ek room stamp karo.\n- `2`: room, naam aur fee stamp karo.\n- `3`: block aur room stamp karo.\n- `4`: kuch nahi stamp karo.\n- `5 a b`: room pointer, naam aur naam pointer stamp karo. Flag `0` matlab wo pointer null hai, `1` matlab nahi.\n- `6`: do fees aur `double` type ke marks stamp karo.\n- `7 a`: fee pointer aur `float` type ka ratio stamp karo; flag `a` upar jaisa.\n- `8`: window khud `Desk<int>::take()` call karti hai; number print karo.\n- `9`: ab tak `int`, `long long`, `char`, `std::string`, `double`, `float` ke diye gaye tokens print karo.",
+      "output_format": "Pehli line `nameCount` se aati hai aur diya hua program print karta hai. Phir har query ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- flags `0` ya `1` hain",
+      "statement_rules": {
+        "output_when_empty": "Bina items ke `stamp()` `-` print hota hai, aur jis line ne kuch nahi diya uska `issued()` `0` hai."
+      },
+      "hints": [
+        "Class template ke har instantiation ke paas static member ki apni copy hoti hai.",
+        "Ek item ko helper se stamp karo, pointers ke liye overload rakho, aur left se right jaane ke liye comma operator par fold use karo.",
+        "Har type ka letter specialised template se do; pointer wala overload point kiye type ka value version call karke `*` lagata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har type ke liye alag counter variable haath se rakho aur har tarah ki call ke liye alag branch likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Class template ka static member har type ko apna counter deta hai; fold pack ko order se stamp karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Window room token 2 leti hai, isliye room pointer ko usi line se 3 milta hai. Null naam pointer kuch nahi leta."
+            },
+            {
+              "explanation": "`double` aur `float` dono `X` print karte hain, par alag ginte hain. Null fee pointer fee ka token nahi leta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Class template ke static member ki kitni copies hoti hain?",
+        "back": "Har instantiation ki ek: `Desk<int>` aur `Desk<char>` alag alag ginte hain."
+      }
+    }
+  }
+}

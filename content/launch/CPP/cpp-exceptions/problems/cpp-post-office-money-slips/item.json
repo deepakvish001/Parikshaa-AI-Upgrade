@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-post-office-money-slips",
+  "version": 1,
+  "title": "Money slips at the post office",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "exceptions",
+      "strings"
+    ],
+    "patterns": [
+      "stoi",
+      "invalid-argument",
+      "out-of-range"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic behaviour of std::stoi and its two exceptions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Memory and errors",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Each of the next `n` lines is one slip. A slip can be empty and can start with spaces. It holds only printable characters and spaces.",
+  "output_format": "One line for every slip, then the line `total T`.",
+  "constraints": "- `1 ≤ n ≤ 2000`\n- `0 ≤ length of a slip ≤ 30`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "slip",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The total line is printed even when no slip is accepted (`total 0`)."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-accepts-trailing-junk.cpp"
+      },
+      "expect": "WA",
+      "why": "Never looks at where stoi stopped, so a line such as 50rs is accepted."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-catch-for-both.cpp"
+      },
+      "expect": "WA",
+      "why": "Catches every exception with one handler and reports a huge number as no number."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-reads-as-long.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses stol, which holds values that do not fit in an int."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-first-character-must-be-a-digit.cpp"
+      },
+      "expect": "WA",
+      "why": "Checks the first character by hand and refuses a plus sign or a leading space that stoi accepts."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n250\n-40\n75rs\nabc\n",
+          "expected": "ok 250\nok -40\nextra 2\nno number\ntotal 210\n",
+          "explanation": "250 and -40 are whole numbers and add to 210. In `75rs` two characters are left after 75. `abc` has no digits."
+        },
+        {
+          "input": "3\n3000000000\n   +12\n5 000\n",
+          "expected": "too big\nok 12\nextra 4\ntotal 12\n",
+          "explanation": "Three thousand million does not fit in an int. Leading spaces and a plus sign are fine. After the 5 come a space and three zeros."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n x\n",
+          "note": "one empty-looking slip of one space, then none accepted"
+        },
+        {
+          "input": "1\n0\n",
+          "note": "one zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2147483647\n-2147483648\n",
+          "note": "the largest and smallest int"
+        },
+        {
+          "input": "3\n2147483648\n-2147483649\n2147483647\n",
+          "note": "one past each limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n\n   \n\n7\n",
+          "note": "empty lines and only spaces"
+        },
+        {
+          "input": "5\n+\n-\n+-3\n- 3\n--3\n",
+          "note": "signs that do not make a number"
+        },
+        {
+          "input": "5\n12 \n12.5\n0x1F\n1,000\n4-4\n",
+          "note": "junk after the number"
+        },
+        {
+          "input": "3\n99999999999x\n99999999999999999999999999\n-99999999999 rs\n",
+          "note": "too big wins over junk"
+        },
+        {
+          "input": "3\n2147483647\n2147483647\n2147483647\n",
+          "note": "the total passes the int limit"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nrs 5\n.5\n?\n",
+          "note": "nothing is accepted"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          "clean"
+        ],
+        [
+          4,
+          6,
+          "junk"
+        ],
+        [
+          5,
+          6,
+          "big"
+        ],
+        [
+          6,
+          6,
+          "bad"
+        ],
+        [
+          7,
+          8,
+          "edge"
+        ],
+        [
+          8,
+          8,
+          "edge"
+        ],
+        [
+          9,
+          10,
+          "mix"
+        ],
+        [
+          10,
+          10,
+          "mix"
+        ],
+        [
+          11,
+          7,
+          "big"
+        ],
+        [
+          12,
+          12,
+          "junk"
+        ],
+        [
+          13,
+          9,
+          "edge"
+        ],
+        [
+          14,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "clean"
+        ],
+        [
+          23,
+          2000,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "big"
+        ],
+        [
+          32,
+          2000,
+          "junk"
+        ],
+        [
+          33,
+          2000,
+          "bad"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`stoi` has a second parameter that tells you where it stopped.",
+    "`std::stoi(slip, &used)` sets `used` to the number of characters it used; compare it with the length.",
+    "Two separate `catch` blocks give the two messages; put the check for leftover characters inside `try`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(1)",
+      "summary": "Walk over the characters yourself: skip spaces, read the sign, collect digits and watch for overflow."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(1)",
+      "summary": "Let `stoi` do the reading, take the stop position from its second argument, and catch its two exceptions."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `std::stoi` accept, and what does it throw?",
+    "back": "Leading spaces, a sign, digits; it stops at other text (use the `pos` argument). No digits: `invalid_argument`; too large for int: `out_of_range`."
+  },
+  "related": [
+    "cpp-hostel-blanket-counter",
+    "cpp-cricket-umpire-catch-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Post office ki money slips",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Agli `n` lines mein har ek ek slip hai. Slip khaali ho sakti hai aur spaces se shuru ho sakti hai. Usmein sirf printable characters aur spaces hote hain.",
+      "output_format": "Har slip ke liye ek line, phir line `total T`.",
+      "constraints": "- `1 ≤ n ≤ 2000`\n- `0 ≤ length of a slip ≤ 30`",
+      "statement_rules": {
+        "output_when_empty": "Koi slip accept na ho tab bhi total wali line print hoti hai (`total 0`)."
+      },
+      "hints": [
+        "`stoi` ka ek doosra parameter batata hai ki wo kahan ruka.",
+        "`std::stoi(slip, &used)` `used` mein istemaal hue characters ki ginti rakhta hai; use length se compare karo.",
+        "Do alag `catch` blocks do messages dete hain; bache characters ka check `try` ke andar rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Characters par khud chalo: spaces chhodo, sign padho, digits jodo aur overflow par nazar rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Padhne ka kaam `stoi` se karao, doosre argument se rukne ki jagah lo, aur uski do exceptions catch karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "250 aur -40 poore numbers hain aur jodkar 210 bante hain. `75rs` mein 75 ke baad do characters bachte hain. `abc` mein koi digit nahi."
+            },
+            {
+              "explanation": "Teen sau crore int mein nahi aata. Shuru ke spaces aur plus sign theek hain. 5 ke baad ek space aur teen zero hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`std::stoi` kya accept karta hai aur kya throw karta hai?",
+        "back": "Shuru ke spaces, sign, digits; baaki text par ruk jaata hai (`pos` argument dekho). Digits nahi: `invalid_argument`; int se bada: `out_of_range`."
+      }
+    }
+  }
+}
