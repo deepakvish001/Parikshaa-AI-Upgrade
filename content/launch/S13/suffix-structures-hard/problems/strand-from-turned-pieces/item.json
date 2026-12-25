@@ -1,0 +1,818 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "strand-from-turned-pieces",
+  "version": 1,
+  "title": "A strand built from turned pieces",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2240,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-automaton",
+      "greedy",
+      "binary-lifting"
+    ],
+    "patterns": [
+      "matching-statistics",
+      "greedy-jump",
+      "function-power"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of bead strands cut and glued in a laboratory, with our own numbers and tests; covering a string greedily with substrings of another is the classic idea, changed to pieces that may be turned and to counting all fragments.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs, flows and strings",
+      "position": 203
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `k`. The second line has the string `s` of `n` lowercase letters. The third line has the string `t` of `m` lowercase letters.",
+  "output_format": "Print one integer: the number of pairs `(l, r)` whose part has cost exactly `k`.",
+  "constraints": "- `1 ≤ n, m ≤ 10^5`\n- `1 ≤ k ≤ m`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "at most m"
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "n lowercase letters"
+    },
+    {
+      "name": "t",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "m lowercase letters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no part has cost exactly k, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-pieces-the-same-way.py"
+      },
+      "expect": "WA",
+      "why": "Builds a part only from straight pieces or only from turned pieces, but one part can mix the two."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-length-of-the-state.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses the longest length of the state as the match length, though the matched stretch can be a shorter pattern of the same state."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-count-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the parts in an int, but for one piece there can be about 5 billion of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-jump-at-a-time.cpp"
+      },
+      "expect": "TLE",
+      "why": "Applies the jump k - 1 times, one after another, for every start: billions of steps for a large k."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 6 2\nabc\ncbacab\n",
+          "expected": "5\n",
+          "explanation": "The parts are `cba|c`, `ba|c`, `a|c`, `c|a` and `c|ab`, where `|` marks the glue. `cba` and `ba` are turned pieces. `cbaca` needs three pieces."
+        },
+        {
+          "input": "3 5 1\nabb\nbbxab\n",
+          "expected": "6\n",
+          "explanation": "Single pieces give `b`, `bb`, `b`, `a`, `ab` and `b`, each at its own place `(l, r)`. No part with the bead `x` can be built."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\na\na\n",
+          "note": "one bead, the same type"
+        },
+        {
+          "input": "1 1 1\na\nb\n",
+          "note": "one bead, another type"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4 4\nab\naaaa\n",
+          "note": "k equals the length of t"
+        },
+        {
+          "input": "5 5 1\nabcde\nedcba\n",
+          "note": "the whole design is one turned piece"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 8 2\nabcd\nabcddcba\n",
+          "note": "a part mixes a straight and a turned piece"
+        },
+        {
+          "input": "3 7 2\nabc\nabczabc\n",
+          "note": "a missing bead in the middle stops every jump"
+        },
+        {
+          "input": "1 6 3\ng\ngggggg\n",
+          "note": "the master strand is shorter than the design"
+        },
+        {
+          "input": "3 9 2\nkkk\nkkkkkkkkk\n",
+          "note": "the same beads, longer runs than the master has"
+        },
+        {
+          "input": "7 7 2\nabcabdx\nabcabcx\n",
+          "note": "a match falls back to a shorter one"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 6 3\nabcdef\nabcdef\n",
+          "note": "no part needs that many pieces"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "two",
+          12,
+          "cuts",
+          2
+        ],
+        [
+          2,
+          9,
+          "three",
+          12,
+          "cuts",
+          2
+        ],
+        [
+          3,
+          8,
+          "same",
+          12,
+          "cuts",
+          2
+        ],
+        [
+          4,
+          7,
+          "twice",
+          12,
+          "cuts",
+          2
+        ],
+        [
+          5,
+          6,
+          "fib",
+          12,
+          "cuts",
+          2
+        ],
+        [
+          6,
+          5,
+          "wide",
+          12,
+          "cuts",
+          2
+        ],
+        [
+          1,
+          3,
+          "two",
+          14,
+          "cuts",
+          3
+        ],
+        [
+          2,
+          3,
+          "three",
+          14,
+          "cuts",
+          3
+        ],
+        [
+          3,
+          3,
+          "broken",
+          14,
+          "cuts",
+          3
+        ],
+        [
+          4,
+          3,
+          "period",
+          14,
+          "cuts",
+          3
+        ],
+        [
+          5,
+          3,
+          "mirror",
+          14,
+          "cuts",
+          3
+        ],
+        [
+          6,
+          3,
+          "steps",
+          14,
+          "cuts",
+          3
+        ],
+        [
+          1,
+          2,
+          "two",
+          12,
+          "holes",
+          2
+        ],
+        [
+          2,
+          9,
+          "three",
+          12,
+          "holes",
+          2
+        ],
+        [
+          3,
+          8,
+          "fib",
+          12,
+          "holes",
+          2
+        ],
+        [
+          4,
+          7,
+          "twice",
+          12,
+          "holes",
+          2
+        ],
+        [
+          5,
+          6,
+          "period",
+          12,
+          "holes",
+          2
+        ],
+        [
+          1,
+          2,
+          "two",
+          14,
+          "two",
+          1
+        ],
+        [
+          2,
+          9,
+          "three",
+          14,
+          "two",
+          1
+        ],
+        [
+          3,
+          5,
+          "twice",
+          14,
+          "two",
+          1
+        ],
+        [
+          4,
+          12,
+          "steps",
+          14,
+          "two",
+          1
+        ],
+        [
+          5,
+          8,
+          "tail",
+          14,
+          "two",
+          1
+        ],
+        [
+          1,
+          2,
+          "two",
+          14,
+          "three",
+          4
+        ],
+        [
+          2,
+          3,
+          "same",
+          14,
+          "three",
+          4
+        ],
+        [
+          3,
+          4,
+          "fib",
+          14,
+          "three",
+          4
+        ],
+        [
+          4,
+          5,
+          "mirror",
+          14,
+          "three",
+          4
+        ],
+        [
+          5,
+          6,
+          "period",
+          14,
+          "three",
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "two",
+          100000,
+          "cuts",
+          3
+        ],
+        [
+          42,
+          100000,
+          "wide",
+          100000,
+          "wide",
+          20000
+        ],
+        [
+          43,
+          100000,
+          "fib",
+          100000,
+          "two",
+          1000
+        ],
+        [
+          44,
+          100000,
+          "period",
+          100000,
+          "cuts",
+          2
+        ],
+        [
+          45,
+          1000,
+          "two",
+          100000,
+          "cuts",
+          137
+        ],
+        [
+          46,
+          100000,
+          "three",
+          99999,
+          "holes",
+          5
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100000,
+          "same",
+          100000,
+          "self",
+          1
+        ],
+        [
+          52,
+          26,
+          "wide",
+          100000,
+          "single",
+          50000
+        ],
+        [
+          53,
+          100000,
+          "wide",
+          100000,
+          "single",
+          99999
+        ],
+        [
+          54,
+          100000,
+          "twice",
+          100000,
+          "self",
+          1
+        ],
+        [
+          55,
+          100000,
+          "mirror",
+          100000,
+          "self",
+          1
+        ],
+        [
+          56,
+          3000,
+          "three",
+          100000,
+          "cuts",
+          50
+        ],
+        [
+          57,
+          1,
+          "same",
+          100000,
+          "self",
+          65536
+        ],
+        [
+          58,
+          100000,
+          "steps",
+          100000,
+          "cuts",
+          4
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix `l`. If a part can be built with `k` pieces, what about a shorter part with the same `l`?",
+    "Take the longest possible piece each time. So one number per position is enough: how far a single piece can reach from there, in either direction of reading.",
+    "Let `far[x]` be that reach. The parts from `l` with cost exactly `k` number `far` applied `k` times minus `far` applied `k - 1` times. Apply it by repeated squaring."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m^4 · n)",
+      "space": "O(m)",
+      "summary": "For every part, a table over its prefixes tries every last piece and searches for it in s and in the reversed s."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m log k)",
+      "space": "O(n + m)",
+      "summary": "Walk t from right to left in the automata of s and of the reversed s to get the reach of one piece from every position. Then apply this jump k - 1 times by squaring and count the gain of the last jump."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "strand-from-turned-pieces-run",
+      "kind": "dry-run",
+      "alt": "The first sample. One piece from the six positions reaches 3, 3, 3, 4, 6 and 6. The second jump adds 1, 1, 1, 2, 0 and 0 parts, together 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "t",
+          "k",
+          "i",
+          "turned",
+          "straight",
+          "far"
+        ],
+        "steps": {
+          "reach": {
+            "caption": "From position {i} a turned piece covers {turned[i]} beads and a straight one {straight[i]}. One piece reaches position {far[i]}.",
+            "focus": {
+              "layer": "far",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of parts that need exactly {k} pieces."
+        },
+        "view": [
+          {
+            "id": "t",
+            "layer": "array",
+            "label": "the design strand (counted from 0)",
+            "value": "t"
+          },
+          {
+            "id": "far",
+            "layer": "array",
+            "label": "where one piece from each position can end",
+            "value": "far"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "k"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Every part of t must be covered by the fewest substrings of s. Which single number per position is enough?",
+    "back": "The farthest end of one piece from that position. It never moves left when the position moves right, so the greedy choice is best, and k pieces mean k jumps. Jumps are applied fast by squaring."
+  },
+  "related": [
+    "calm-and-stressed-crystal-patterns",
+    "seed-block-forced-growth",
+    "probe-sites-that-bond"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ghumaaye hue tukdon se strand",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `k` hain. Doosri line me `n` lowercase letters ki string `s` hai. Teesri line me `m` lowercase letters ki string `t` hai.",
+      "output_format": "Ek integer print karo: un pairs `(l, r)` ki ginti jinke hisse ka cost theek `k` hai.",
+      "constraints": "- `1 ≤ n, m ≤ 10^5`\n- `1 ≤ k ≤ m`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi hisse ka cost theek k nahi hai, to 0 print karo."
+      },
+      "hints": [
+        "`l` fix karo. Agar koi hissa `k` pieces se banta hai, to usi `l` wale chhote hisse ka kya?",
+        "Har baar sabse lamba mumkin piece lo. To har position par ek number kaafi hai: ek piece wahan se kitni door jaata hai, chahe kisi bhi disha me padho.",
+        "Maan lo `far[x]` wo pahunch hai. `l` se shuru, cost theek `k` wale hisse utne hain jitna `far` ko `k` baar lagane aur `far` ko `k - 1` baar lagane ka farq hai. Ise baar-baar squaring se lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har hisse ke prefixes par ek table banao, har aakhri piece try karo aur use s aur ulte s me dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "t ko daayein se baayein s aur ulte s ke automata me chalao, har position se ek piece ki pahunch milti hai. Phir is jump ko squaring se k - 1 baar lagao aur aakhri jump ka faayda gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Hisse `cba|c`, `ba|c`, `a|c`, `c|a` aur `c|ab` hain, jahan `|` jod dikhata hai. `cba` aur `ba` ghumaaye hue pieces hain. `cbaca` ko teen pieces chahiye."
+            },
+            {
+              "explanation": "Ek piece se `b`, `bb`, `b`, `a`, `ab` aur `b` bante hain, har ek apni jagah `(l, r)` par. Bead `x` wala koi hissa nahi ban sakta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "strand-from-turned-pieces-run",
+          "alt": "Pehla sample. Chhah positions se ek piece 3, 3, 3, 4, 6 aur 6 tak pahunchta hai. Doosra jump 1, 1, 1, 2, 0 aur 0 hisse jodta hai, kul 5.",
+          "data": {
+            "steps": {
+              "reach": {
+                "caption": "Position {i} se ghumaaya hua piece {turned[i]} beads dhakta hai aur seedha {straight[i]}. Ek piece position {far[i]} tak pahunchta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: un hisson ki ginti jinhe theek {k} pieces chahiye."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "t ka har hissa s ke kam se kam substrings se dhakna hai. Har position par kaunsa ek number kaafi hai?",
+        "back": "Us position se ek piece ka sabse door wala ant. Position daayein jaaye to wo kabhi baayein nahi jaata, isliye greedy sahi hai, aur k pieces matlab k jumps. Jumps squaring se jaldi lagte hain."
+      }
+    }
+  }
+}
