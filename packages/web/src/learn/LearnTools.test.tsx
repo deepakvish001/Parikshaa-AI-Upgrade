@@ -297,7 +297,20 @@ describe("core CS", () => {
     expect(await serious(container)).toEqual([]);
   });
 
-  it("says the courses are on their way while there is no hub, and tries again when a read fails", async () => {
+  it("shows the topics to practise while there is no hub yet", async () => {
+    at("/core-cs");
+    renderLearn();
+    const topics = await screen.findByRole("region", { name: "Practise what you read" });
+    expect(within(topics).getByRole("link", { name: /Deadlock/ })).toHaveAttribute("href", R("/aptitude/cs-os-deadlock"));
+    expect(screen.queryByText("The core CS courses are on their way")).toBeNull();
+  });
+
+  it("says the courses are on their way while there is no hub and no topic, and tries again when a read fails", async () => {
+    const full = api.routes["GET /practice/demo/core-cs"]!;
+    api.routes["GET /practice/demo/core-cs"] = async (url) => {
+      const answer = await full(url);
+      return { ...answer, body: { ...(answer.body as object), topics: [] } };
+    };
     at("/core-cs");
     const { unmount } = renderLearn();
     expect(await screen.findByText("The core CS courses are on their way")).toBeInTheDocument();
