@@ -1,0 +1,943 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "orchard-canal-gate-times",
+  "version": 1,
+  "title": "Gate times in the orchard canals",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2280,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "trees",
+      "heap"
+    ],
+    "patterns": [
+      "slope-trick",
+      "tree-dp",
+      "small-to-large"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of canal gates in an orchard, with our own numbers and tests; adding convex cost functions of the children of a tree by moving bend points between heaps is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard DP",
+      "position": 204
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. The second line has `n` integers `wish[i]`. Each of the next `n - 1` lines describes gate `i = 2, 3, ..., n` with three integers: `parent[i]`, `low[i]` and `high[i]`. The parent's number is always smaller than `i`.",
+  "output_format": "Print one integer: the smallest total number of complaints.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `0 ≤ wish[i] ≤ 10^6`\n- `1 ≤ parent[i] < i`\n- `0 ≤ low[i] ≤ high[i] ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "wish",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 39999,
+      "note": "smaller than the gate's own number"
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "high",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If all wishes already fit the limits, the answer is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-melt-and-swap-once.cpp"
+      },
+      "expect": "WA",
+      "why": "Melts the heaps of the same side together and then exchanges only one pair of tops; many bend points can be on the wrong side."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-before-sunrise.py"
+      },
+      "expect": "WA",
+      "why": "Allows only minutes from 0 up, although a gate may open before sunrise and that can please many gates below it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gate-by-gate.py"
+      },
+      "expect": "WA",
+      "why": "Fixes gate 1 at its wish, then every gate at the allowed minute nearest to its own wish; one gate that gives way could please a whole branch below it."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-total-in-32-bits.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the total in 32 bits; 40000 gates can miss their wishes by almost a million minutes each."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-into-the-parent.py"
+      },
+      "expect": "TLE",
+      "why": "Always moves the child's points into the parent, even when the child's part is the big one; in one long canal every point is moved again at every gate."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n10 14 5 20 13\n1 2 5\n1 1 4\n2 1 3\n2 0 2\n",
+          "expected": "10\n",
+          "explanation": "Open gate 1 at 10 and gate 2 at 14 as wished. Gate 3 can open at 11 (6 complaints), gate 4 at 17 (3) and gate 5 at 14 (1). In all 10."
+        },
+        {
+          "input": "3\n5 8 9\n1 1 3\n2 1 1\n",
+          "expected": "0\n",
+          "explanation": "Gate 2 opens 3 minutes after gate 1, and gate 3 opens 1 minute after gate 2. All wishes fit."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n42\n",
+          "note": "one gate"
+        },
+        {
+          "input": "2\n7 7\n1 2 5\n",
+          "note": "two gates that wish the same minute"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0 1000000\n1 0 0\n",
+          "note": "both gates must open together"
+        },
+        {
+          "input": "2\n0 1000000\n1 1000 1000\n",
+          "note": "the longest wait"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n0 9 9 9 9 9\n1 0 1\n1 0 1\n1 0 1\n1 0 1\n1 0 1\n",
+          "note": "many children pull the river gate away"
+        },
+        {
+          "input": "7\n5 0 0 0 9 9 9\n1 0 0\n1 0 0\n1 0 0\n1 0 0\n1 0 0\n1 0 0\n",
+          "note": "two groups of children disagree"
+        },
+        {
+          "input": "4\n0 0 0 0\n1 5 6\n1 5 6\n1 5 6\n",
+          "note": "negative minutes are best"
+        },
+        {
+          "input": "6\n9 7 5 3 1 0\n1 1 2\n2 1 2\n3 1 2\n4 1 2\n5 1 2\n",
+          "note": "one line, each gate wishes to open earlier than the one before"
+        },
+        {
+          "input": "8\n4 1 8 0 9 9 2 2\n1 1 3\n2 0 2\n3 1 1\n1 2 3\n1 0 4\n5 1 2\n5 0 0\n",
+          "note": "a deep branch against a wide one"
+        },
+        {
+          "input": "5\n3 8 1 9 2\n1 2 2\n1 1 1\n3 4 4\n3 0 0\n",
+          "note": "all limits exact"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n0 2 3 6 3\n1 2 2\n1 3 3\n3 3 3\n3 0 0\n",
+          "note": "wishes and limits fit exactly"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          6,
+          4,
+          "exact",
+          "path"
+        ],
+        [
+          2,
+          4,
+          12,
+          1,
+          "ends",
+          "star"
+        ],
+        [
+          3,
+          5,
+          12,
+          3,
+          "late",
+          "binary"
+        ],
+        [
+          4,
+          6,
+          3,
+          2,
+          "fall",
+          "deep"
+        ],
+        [
+          5,
+          7,
+          3,
+          4,
+          "zero",
+          "comb"
+        ],
+        [
+          6,
+          8,
+          9,
+          1,
+          "fit",
+          "random"
+        ],
+        [
+          7,
+          9,
+          9,
+          3,
+          "rise",
+          "random"
+        ],
+        [
+          8,
+          2,
+          6,
+          2,
+          "rand",
+          "path"
+        ],
+        [
+          9,
+          3,
+          6,
+          4,
+          "exact",
+          "star"
+        ],
+        [
+          10,
+          4,
+          12,
+          1,
+          "ends",
+          "binary"
+        ],
+        [
+          11,
+          5,
+          12,
+          3,
+          "late",
+          "deep"
+        ],
+        [
+          12,
+          6,
+          3,
+          2,
+          "fall",
+          "comb"
+        ],
+        [
+          13,
+          7,
+          3,
+          4,
+          "zero",
+          "random"
+        ],
+        [
+          14,
+          8,
+          9,
+          1,
+          "fit",
+          "random"
+        ],
+        [
+          15,
+          9,
+          9,
+          3,
+          "rise",
+          "path"
+        ],
+        [
+          16,
+          2,
+          6,
+          2,
+          "rand",
+          "star"
+        ],
+        [
+          17,
+          3,
+          6,
+          4,
+          "exact",
+          "binary"
+        ],
+        [
+          18,
+          4,
+          12,
+          1,
+          "ends",
+          "deep"
+        ],
+        [
+          19,
+          5,
+          12,
+          3,
+          "late",
+          "comb"
+        ],
+        [
+          20,
+          6,
+          3,
+          2,
+          "fall",
+          "random"
+        ],
+        [
+          21,
+          7,
+          3,
+          4,
+          "zero",
+          "random"
+        ],
+        [
+          22,
+          8,
+          9,
+          1,
+          "fit",
+          "path"
+        ],
+        [
+          23,
+          9,
+          9,
+          3,
+          "rise",
+          "star"
+        ],
+        [
+          24,
+          2,
+          6,
+          2,
+          "rand",
+          "binary"
+        ],
+        [
+          25,
+          3,
+          6,
+          4,
+          "exact",
+          "deep"
+        ],
+        [
+          26,
+          4,
+          12,
+          1,
+          "ends",
+          "comb"
+        ],
+        [
+          27,
+          5,
+          12,
+          3,
+          "late",
+          "random"
+        ],
+        [
+          28,
+          6,
+          3,
+          2,
+          "fall",
+          "random"
+        ],
+        [
+          29,
+          7,
+          3,
+          4,
+          "zero",
+          "path"
+        ],
+        [
+          30,
+          8,
+          9,
+          1,
+          "fit",
+          "star"
+        ],
+        [
+          31,
+          9,
+          9,
+          3,
+          "rise",
+          "binary"
+        ],
+        [
+          32,
+          2,
+          6,
+          2,
+          "rand",
+          "deep"
+        ],
+        [
+          33,
+          3,
+          6,
+          4,
+          "exact",
+          "comb"
+        ],
+        [
+          34,
+          4,
+          12,
+          1,
+          "ends",
+          "random"
+        ],
+        [
+          35,
+          5,
+          12,
+          3,
+          "late",
+          "random"
+        ],
+        [
+          36,
+          6,
+          3,
+          2,
+          "fall",
+          "path"
+        ],
+        [
+          37,
+          7,
+          3,
+          4,
+          "zero",
+          "star"
+        ],
+        [
+          38,
+          8,
+          9,
+          1,
+          "fit",
+          "binary"
+        ],
+        [
+          39,
+          9,
+          9,
+          3,
+          "rise",
+          "deep"
+        ],
+        [
+          40,
+          2,
+          6,
+          2,
+          "rand",
+          "comb"
+        ],
+        [
+          41,
+          3,
+          6,
+          4,
+          "exact",
+          "random"
+        ],
+        [
+          42,
+          4,
+          12,
+          1,
+          "ends",
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          40000,
+          1000000,
+          1000,
+          "rand",
+          "random"
+        ],
+        [
+          102,
+          40000,
+          1000000,
+          1000,
+          "rand",
+          "binary"
+        ],
+        [
+          103,
+          40000,
+          1000000,
+          10,
+          "ends",
+          "star"
+        ],
+        [
+          104,
+          40000,
+          1000000,
+          1000,
+          "rise",
+          "deep"
+        ],
+        [
+          105,
+          40000,
+          20,
+          3,
+          "rand",
+          "random"
+        ],
+        [
+          106,
+          39999,
+          1000000,
+          1000,
+          "late",
+          "brush"
+        ],
+        [
+          107,
+          40000,
+          1000000,
+          1000,
+          "fit",
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          40000,
+          1000000,
+          1000,
+          "rand",
+          "path"
+        ],
+        [
+          202,
+          40000,
+          1000000,
+          1000,
+          "fall",
+          "path"
+        ],
+        [
+          203,
+          40000,
+          1000000,
+          0,
+          "ends",
+          "path"
+        ],
+        [
+          204,
+          40000,
+          1000000,
+          1000,
+          "rand",
+          "comb"
+        ],
+        [
+          205,
+          40000,
+          1000000,
+          1000,
+          "exact",
+          "brush"
+        ],
+        [
+          206,
+          32767,
+          1000000,
+          1000,
+          "ends",
+          "binary"
+        ],
+        [
+          207,
+          40000,
+          1000000,
+          1,
+          "ends",
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one gate, think of the fewest complaints in its part of the tree as a function of its opening minute. What shape does this function have?",
+    "It is convex, so two heaps of bend points hold it. Moving from a gate to its parent shifts one heap by `high` and the other by `low`.",
+    "The parent has to add the functions of all its children. Putting heaps together is not enough, because their lowest points differ: add the bend points of the smaller function one by one to the larger function."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · T · H), T is the range of minutes, H the widest limit",
+      "space": "O(n · T)",
+      "summary": "For every gate and every minute in a wide range, add for each child the best allowed minute by trying them all."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log^2 n)",
+      "space": "O(n)",
+      "summary": "Keep each subtree's convex function in two heaps with lazy shifts and add the smaller function's bend points one by one to the larger one, always restoring the two sides."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "orchard-canal-gate-times-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Gates 5, 4, 3 and 2 are added to their parents one after another, and the complaints that cannot be avoided grow to 10.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "p",
+          "total",
+          "wish",
+          "parent",
+          "low",
+          "high"
+        ],
+        "steps": {
+          "gate": {
+            "caption": "Gate {v} opens {low[v]} to {high[v]} minutes after gate {p}, so its cost function moves by that much and is added to the one of gate {p}. Complaints that cannot be avoided so far: {total}.",
+            "focus": {
+              "layer": "wish",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the lowest value of the function of gate 1."
+        },
+        "view": [
+          {
+            "id": "wish",
+            "layer": "array",
+            "label": "wished minute of each gate (index 0 is not used)",
+            "value": "wish"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "p",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "On a tree, `x[child] - x[parent]` lies in [low, high] and every node pays `|x - a|`. How do you join the functions of the children?",
+    "back": "Shift the child's left points by -high and its right points by -low. Then add every bend point of the smaller function to the larger one as a hinge: push it on one side, move that side's top across. O(n log² n)."
+  },
+  "related": [
+    "chilli-sacks-bazaar-street",
+    "tea-leaf-roads-to-factory",
+    "bank-flow-window-median"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Baag ki nehron me gate ka time",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Doosri line me `n` integers `wish[i]` hain. Agli `n - 1` lines me har ek gate `i = 2, 3, ..., n` ko teen integers se batati hai: `parent[i]`, `low[i]` aur `high[i]`. Parent ka number hamesha `i` se chhota hota hai.",
+      "output_format": "Ek integer print karo: shikayaton ka sabse kam total.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `0 ≤ wish[i] ≤ 10^6`\n- `1 ≤ parent[i] < i`\n- `0 ≤ low[i] ≤ high[i] ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Agar saari wishes pehle se limits me fit hain, to jawab 0 hai."
+      },
+      "hints": [
+        "Ek gate ke liye, uske hisse ke tree ki sabse kam shikayaton ko uske khulne ke minute ka function socho. Is function ka shape kaisa hai?",
+        "Wo convex hai, isliye bend points ke do heaps use rakh lete hain. Gate se parent tak jaane par ek heap `high` se aur doosra `low` se shift hota hai.",
+        "Parent ko apne saare children ke functions jodne hain. Heaps ko bas mila dena kaafi nahi, kyunki unke lowest points alag hain: chhote function ke bend points ek ek karke bade function me jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har gate aur ek badi range ke har minute ke liye, har child ka best allowed minute sab try karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har subtree ka convex function lazy shift wale do heaps me rakho aur chhote function ke bend points ek ek karke bade me jodo, har baar dono sides theek karte hue."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gate 1 ko 10 par aur gate 2 ko 14 par wish ke hisaab se kholo. Gate 3, 11 par khul sakta hai (6 shikayatein), gate 4, 17 par (3) aur gate 5, 14 par (1). Kul 10."
+            },
+            {
+              "explanation": "Gate 2, gate 1 ke 3 minute baad khulta hai, aur gate 3, gate 2 ke 1 minute baad. Saari wishes fit hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "orchard-canal-gate-times-run",
+          "alt": "Pehla sample. Gate 5, 4, 3 aur 2 ek ke baad ek apne parent me jodte hain, aur na bachne wali shikayatein 10 tak pahunchti hain.",
+          "data": {
+            "steps": {
+              "gate": {
+                "caption": "Gate {v}, gate {p} ke {low[v]} se {high[v]} minute baad khulta hai, to uska cost function utna shift hokar gate {p} wale me judta hai. Ab tak na bachne wali shikayatein: {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: gate 1 ke function ki sabse chhoti value."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree par `x[child] - x[parent]` [low, high] me hai aur har node `|x - a|` deta hai. Children ke functions kaise jodoge?",
+        "back": "Child ke left points ko -high se aur right points ko -low se shift karo. Phir chhote function ka har bend point bade me hinge ki tarah jodo: ek side me push karo, us side ka top doosri side bhejo. O(n log² n)."
+      }
+    }
+  }
+}
