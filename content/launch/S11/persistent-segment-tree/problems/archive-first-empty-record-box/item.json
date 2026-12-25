@@ -1,0 +1,706 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "archive-first-empty-record-box",
+  "version": 1,
+  "title": "The first empty box in any edition",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "segment-tree",
+      "data-structures"
+    ],
+    "patterns": [
+      "persistent-segment-tree",
+      "path-copying",
+      "segment-tree-descent"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a state archive that keeps every edition of its box register; finding the first free position in a versioned tree is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced data structures",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. Each of the next `q` lines has `t v p`, in the order the orders are given.",
+  "output_format": "Print one integer on its own line for every order with `t = 1`.",
+  "constraints": "- `1 ≤ n ≤ 10^9`\n- `1 ≤ q ≤ 40000`\n- `t` is `1` or `2`, `0 ≤ v < i`, `1 ≤ p ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 0,
+      "max": 39999,
+      "note": "smaller than the order's number"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no order has t = 1, print nothing.",
+    "no_answer": "Print -1 when every box from p to n is full in edition v."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-always-the-latest-edition.cpp"
+      },
+      "expect": "WA",
+      "why": "Builds every order on the newest edition instead of edition v."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ignores-the-start-box.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the first empty box of the whole row and forgets that it must be at least p."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-edition-when-nothing-fits.cpp"
+      },
+      "expect": "WA",
+      "why": "Saves no edition when there is no empty box, so all later edition numbers shift."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-replay-the-history.py"
+      },
+      "expect": "TLE",
+      "why": "Rebuilds the set of full boxes from the history for every order, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 6\n1 0 2\n1 1 2\n1 0 2\n2 2 2\n1 4 1\n1 2 2\n",
+          "expected": "2\n3\n2\n1\n4\n",
+          "explanation": "Order 3 starts from edition 0, so box 2 is empty again. Order 4 empties box 2 of edition 2, and order 6 still sees boxes 2 and 3 full in edition 2."
+        },
+        {
+          "input": "2 4\n1 0 2\n1 1 2\n2 2 1\n1 3 1\n",
+          "expected": "2\n-1\n1\n",
+          "explanation": "Box 2 is full after order 1, so order 2 has no box from 2 on. Box 1 was empty already, so order 3 changes nothing, and order 4 takes box 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 0 1\n",
+          "note": "one box, one order"
+        },
+        {
+          "input": "1 1\n2 0 1\n",
+          "note": "only an emptying order, so no output"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\n1 0 1\n1 1 1\n1 0 1\n",
+          "note": "the only box is full on the second try"
+        },
+        {
+          "input": "1000000000 3\n1 0 1000000000\n1 1 1000000000\n1 1 999999999\n",
+          "note": "the largest n, the last box twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 5\n2 0 1\n1 1 1\n1 2 1\n1 3 1\n2 4 2\n",
+          "note": "empty an already empty box, then count stays right"
+        },
+        {
+          "input": "3 4\n1 0 3\n1 1 3\n2 2 3\n1 3 3\n",
+          "note": "an edition made by a failed order is used later"
+        },
+        {
+          "input": "4 4\n1 0 2\n1 1 3\n1 2 4\n1 3 2\n",
+          "note": "the empty box is left of p, so it does not count"
+        },
+        {
+          "input": "8 7\n1 0 1\n1 1 1\n1 2 1\n1 3 1\n1 4 1\n1 5 2\n2 6 3\n",
+          "note": "the next empty box is far to the right across a full block"
+        },
+        {
+          "input": "6 5\n1 0 4\n1 1 4\n1 1 4\n1 3 4\n1 2 4\n",
+          "note": "two branches from the same edition"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 8\n1 0 1\n1 1 1\n1 2 1\n1 3 1\n1 4 2\n1 5 3\n1 3 3\n1 2 3\n",
+          "note": "every order fails after the row is full"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "random"
+        ],
+        [
+          2,
+          2,
+          10,
+          "random"
+        ],
+        [
+          3,
+          3,
+          12,
+          "near"
+        ],
+        [
+          4,
+          4,
+          14,
+          "end"
+        ],
+        [
+          5,
+          5,
+          20,
+          "random"
+        ],
+        [
+          6,
+          5,
+          25,
+          "near"
+        ],
+        [
+          7,
+          6,
+          25,
+          "clear"
+        ],
+        [
+          8,
+          8,
+          30,
+          "latest"
+        ],
+        [
+          9,
+          8,
+          30,
+          "stack"
+        ],
+        [
+          10,
+          10,
+          30,
+          "end"
+        ],
+        [
+          11,
+          10,
+          40,
+          "branch"
+        ],
+        [
+          12,
+          12,
+          40,
+          "random"
+        ],
+        [
+          13,
+          3,
+          30,
+          "clear"
+        ],
+        [
+          14,
+          16,
+          40,
+          "near"
+        ],
+        [
+          15,
+          7,
+          35,
+          "latest"
+        ],
+        [
+          16,
+          9,
+          45,
+          "branch"
+        ],
+        [
+          17,
+          20,
+          50,
+          "random"
+        ],
+        [
+          18,
+          2,
+          20,
+          "end"
+        ],
+        [
+          19,
+          1000000000,
+          20,
+          "random"
+        ],
+        [
+          20,
+          1000000000,
+          30,
+          "end"
+        ],
+        [
+          21,
+          6,
+          50,
+          "near"
+        ],
+        [
+          22,
+          15,
+          60,
+          "clear"
+        ],
+        [
+          23,
+          32,
+          60,
+          "latest"
+        ],
+        [
+          24,
+          33,
+          60,
+          "branch"
+        ],
+        [
+          25,
+          11,
+          45,
+          "random"
+        ],
+        [
+          26,
+          13,
+          45,
+          "near"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000000000,
+          40000,
+          "random"
+        ],
+        [
+          32,
+          40000,
+          40000,
+          "latest"
+        ],
+        [
+          33,
+          1000,
+          40000,
+          "near"
+        ],
+        [
+          34,
+          1000000000,
+          40000,
+          "end"
+        ],
+        [
+          35,
+          100000,
+          40000,
+          "clear"
+        ],
+        [
+          36,
+          1000000000,
+          40000,
+          "branch"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1000000000,
+          40000,
+          "stack"
+        ],
+        [
+          42,
+          40000,
+          40000,
+          "stack"
+        ],
+        [
+          43,
+          20000,
+          40000,
+          "stack"
+        ],
+        [
+          44,
+          1000000000,
+          40000,
+          "branch"
+        ],
+        [
+          45,
+          30000,
+          40000,
+          "branch"
+        ],
+        [
+          46,
+          1,
+          40000,
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You cannot copy a whole register for every order. How much of it really changes in one order?",
+    "Keep a segment tree over the box numbers with the count of full boxes. An update makes new nodes only on one path, so each edition is just a new root. Missing nodes mean \"all empty\".",
+    "Walk down towards `p`. Remember the deepest right child you passed that is not full. If box `p` is full, go to that child and take its leftmost empty box."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q²)",
+      "space": "O(q)",
+      "summary": "For every order, walk back through the parent editions, replay the changes to get the set of full boxes, then try p, p+1, and so on."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log n)",
+      "space": "O(q log n)",
+      "summary": "A persistent segment tree over 1..n counts full boxes; each order copies one path, and a descent finds the first node that is not full."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "archive-first-empty-record-box-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Five of the six orders file something, and they get boxes 2, 3, 2, 1 and 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "answers",
+          "i",
+          "box",
+          "base"
+        ],
+        "steps": {
+          "order": {
+            "caption": "Order {i + 1} starts from an older edition and the descent gives box {answers[len(answers) - 1]}.",
+            "focus": {
+              "layer": "answers",
+              "at": "len(answers) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "boxes given so far",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "box"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "You need the first free position at or after p in any old version. What do you store?",
+    "back": "A persistent segment tree with the count of used positions. One root per version, one new path per change. Descend: skip nodes whose count equals their size. O(log n)."
+  },
+  "related": [
+    "boss-chain-depths",
+    "stock-days-queries"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kisi bhi edition me pehla khaali box",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Agli har `q` lines me `t v p` hai, orders ke kram me.",
+      "output_format": "Har `t = 1` order ke liye apni line par ek integer print karo.",
+      "constraints": "- `1 ≤ n ≤ 10^9`\n- `1 ≤ q ≤ 40000`\n- `t` ya to `1` hai ya `2`, `0 ≤ v < i`, `1 ≤ p ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi order me t = 1 nahi hai, to kuch print mat karo.",
+        "no_answer": "Jab edition v me p se n tak har box bhara ho, to -1 print karo."
+      },
+      "hints": [
+        "Har order par poora register copy nahi kar sakte. Ek order me uska kitna hissa sach me badalta hai?",
+        "Box numbers par segment tree rakho jisme bhare boxes ki ginti ho. Update sirf ek raaste par naye nodes banata hai, to har edition bas ek naya root hai. Jo node nahi hai, uska matlab sab khaali.",
+        "`p` ki taraf neeche utro. Raaste me jo sabse gehra right child bhara hua nahi hai, use yaad rakho. Agar box `p` bhara hai, to us child me jao aur uska sabse left khaali box lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har order par parent editions se peeche jao, badlav dobara chalakar bhare boxes ka set banao, phir p, p+1 aise aazmao."
+        },
+        {
+          "name": "optimal",
+          "summary": "1..n par persistent segment tree bhare boxes ginta hai; har order ek raasta copy karta hai, aur ek descent pehla node dhoondta hai jo bhara nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Order 3 edition 0 se shuru hota hai, to box 2 phir khaali hai. Order 4 edition 2 ka box 2 khaali karta hai, aur order 6 ko edition 2 me box 2 aur 3 ab bhi bhare dikhte hain."
+            },
+            {
+              "explanation": "Order 1 ke baad box 2 bhara hai, to order 2 ko 2 se aage koi box nahi milta. Box 1 pehle se khaali tha, to order 3 kuch nahi badalta, aur order 4 box 1 leta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "archive-first-empty-record-box-run",
+          "alt": "Pehla sample. Chhe me se paanch orders file rakhte hain, aur unhe box 2, 3, 2, 1 aur 4 milte hain.",
+          "data": {
+            "steps": {
+              "order": {
+                "caption": "Order {i + 1} ek purane edition se shuru hota hai aur descent box {answers[len(answers) - 1]} deta hai."
+              }
+            },
+            "end": {
+              "caption": "Jawab hain {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kisi bhi purane version me p se aage pehli khaali jagah chahiye. Kya store karoge?",
+        "back": "Persistent segment tree jisme bhari jagahon ki ginti ho. Har version ka ek root, har badlav par ek naya raasta. Descend: jis node ki ginti uske size ke barabar ho use chhodo. O(log n)."
+      }
+    }
+  }
+}
