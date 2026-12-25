@@ -25,6 +25,8 @@ import {
   type CatalogCodeLang,
   type CatalogIndex,
   type CatalogStats,
+  type ChapterStep,
+  type ChapterView,
   type CourseCard,
   type CourseDetail,
   type CourseSection,
@@ -41,7 +43,8 @@ import {
 } from "@parikshaa/core";
 import type { CatalogItemRow, CatalogNodeRow, Learner, LearnCatalogStore, PracticeSite, StoredCatalogNode } from "@parikshaa/store";
 import { CatalogItemMissing, CatalogMoveCycle, CatalogNodeMissing, CatalogOrderWrong, CatalogSlugTaken, practiceLearner, practiceStaff } from "@parikshaa/store";
-import { CURRICULA } from "./content/curricula.js";
+import { CURRICULA, type CurriculumModule } from "./content/curricula.js";
+import { OUTLINES } from "./content/outlines.js";
 import { PracticeError } from "./practice.js";
 import type { ItemView, PrepService } from "./prep.js";
 import { refusalOf, type Actor, type Permission, type Refusal } from "./staff-auth.js";
@@ -51,9 +54,14 @@ import { refusalOf, type Actor, type Permission, type Refusal } from "./staff-au
  * hubs, roadmaps, courses and sheets, as a learner reads them, and the console's read of the tree.
  *
  * A course or a sheet filled from a track is laid out from that track's view (`PrepService.track`, the learner's
- * standing and Plus locks included), its modules placed in stages by their first lesson that is a curriculum chapter
- * (web courses.ts `courseModules`, the same rule), and its items those of its code language. Every number is counted
- * from what is published; a course with nothing published is not `live`, and Learn does not list it.
+ * standing and Plus locks included), its modules placed in stages by their first lesson that is a curriculum chapter,
+ * else as the curriculum's module of their title (web courses.ts `courseModules`, the same rule), and its items those
+ * of its code language. Every number is counted from what is published; a course with nothing published is not `live`,
+ * and Learn does not list it.
+ *
+ * A chapter whose lesson is not published yet has its outline (content/outlines.ts): its title with the course, what it
+ * will teach on its own page (`chapter`), at the address its lesson will have. It is never a lesson: no item, no
+ * number, no progress counts it. Only on a site that publishes the course's track: another has no such lesson coming.
  *
  * A site with no catalog rows is served the built-in launch catalog (learn-catalog-default.ts), exactly what Learn
  * showed before; once it has rows (the console's "Use the launch courses" copies the built-in one in), those, and only
@@ -79,7 +87,7 @@ interface Tree {
 type TrackView = Awaited<ReturnType<PrepService["track"]>>;
 /** A request's track views by slug, and every published track's slug. */
 type Tracks = ((slug: string) => Promise<TrackView | null>) & { readonly slugs: () => Promise<readonly string[]> };
-type Item = TrackView["modules"][number]["items"][number] & Pick<ItemView, "quiz">;
+type Item = TrackView["modules"][number]["items"][number] & Pick<ItemView, "quiz" | "chapter">;
 
 /**
  * What Learn counts (owner, 17 Dec 2026): a lesson, and a code problem. An MCQ (or numeric) problem is a quiz: it
@@ -102,22 +110,33 @@ interface Reading {
 interface Stage {
   readonly id: string;
   readonly chapters: readonly string[];
-  readonly modules: readonly string[];
+  readonly modules: readonly CurriculumModule[];
 }
 
 const stagesOf = (track: string): readonly Stage[] =>
-  (CURRICULA[track]?.stages ?? []).map((s) => ({ id: s.id, chapters: s.modules.flatMap((m) => m.chapters), modules: s.modules.map((m) => m.slug) }));
+  (CURRICULA[track]?.stages ?? []).map((s) => ({ id: s.id, chapters: s.modules.flatMap((m) => m.chapters), modules: s.modules }));
+
+/** Whether a course in `lang` has a chapter: not one written in another language. */
+const chapterIn = (chapter: string, lang: CatalogCodeLang | null, langOnly: Tree["langOnly"]) => lang === null || (langOnly[chapter] ?? lang) === lang;
+
+/** The chapters whose lesson the site has published, each with its item. */
+const lessonsOf = (view: TrackView | null): ReadonlyMap<string, Item> =>
+  new Map((view?.modules ?? []).flatMap((m) => (m.items as readonly Item[]).flatMap((i) => (i.kind === "lesson" ? [[i.slug, i] as const] : []))));
+
+/** A chapter still to come, as the course lists it: with an outline, and no lesson published. */
+const isToCome = (chapter: string, written: ReadonlyMap<string, Item>) => OUTLINES[chapter] !== undefined && !written.has(chapter);
 
 /** Whether a course in `lang` shows an item: a lesson always, a problem offered in `lang` or naming no language. */
 const inLanguage = (item: Item, lang: CatalogCodeLang | null) => lang === null || item.kind === "lesson" || item.languages.length === 0 || item.languages.includes(lang);
 
-/** A module's items in `lang`: its language's problems, and no chapter written in another language (its lesson and the problems after it). */
+/** A module's items in `lang`: its language's problems, and no chapter written in another language (its lesson and its problems). */
 function itemsIn(items: readonly Item[], lang: CatalogCodeLang | null, langOnly: Tree["langOnly"]): readonly Item[] {
   if (lang === null) return items;
   const out: Item[] = [];
   let skipping = false;
   for (const item of items) {
-    if (item.kind === "lesson") skipping = (langOnly[item.slug] ?? lang) !== lang;
+    const chapter = item.kind === "lesson" ? item.slug : item.chapter;
+    if (chapter !== undefined) skipping = !chapterIn(chapter, lang, langOnly);
     if (!skipping && inLanguage(item, lang)) out.push(item);
   }
   return out;
@@ -132,17 +151,18 @@ export interface PlacedModule {
 
 /**
  * The track's modules a course holds, in the curriculum's order (web courses.ts `courseModules`): a module is placed
- * by its first lesson that is a curriculum chapter; one outside [from, to] is left out; one that cannot be placed
+ * by its first lesson that is a curriculum chapter, else where the curriculum has it (`slug`); one outside [from, to] is left out; one that cannot be placed
  * shows only in a course of every stage (or one with no range); a module left with no item is left out.
  */
 export function placeModules(view: TrackView | null, stages: readonly Stage[], range: readonly [number, number] | null, lang: CatalogCodeLang | null, langOnly: Tree["langOnly"]): readonly PlacedModule[] {
   const at = new Map(stages.flatMap((s, stage) => s.chapters.map((slug) => [slug, stage] as const)).map(([slug, stage], i) => [slug, { stage, at: i }]));
+  const starts = new Map(stages.flatMap((s) => s.modules.map((m) => [m.slug, at.get(m.chapters[0] ?? "")] as const)));
   const [from, to] = range ?? [0, Math.max(0, stages.length - 1)];
   const everyStage = range === null || (from === 0 && to === stages.length - 1);
   const placed: { module: PlacedModule; at: number; index: number }[] = [];
   const other: PlacedModule[] = [];
   (view?.modules ?? []).forEach((m, index) => {
-    const place = (m.items as readonly Item[]).flatMap((item) => (item.kind === "lesson" ? (at.get(item.slug) ?? []) : []))[0];
+    const place = (m.items as readonly Item[]).flatMap((item) => (item.kind === "lesson" ? (at.get(item.slug) ?? []) : []))[0] ?? (m.slug === undefined ? undefined : starts.get(m.slug));
     if (place === undefined ? !everyStage : place.stage < from || place.stage > to) return;
     const items = itemsIn(m.items as readonly Item[], lang, langOnly);
     if (items.length === 0) return;
@@ -225,7 +245,7 @@ export class LearnCatalog {
   }
 
   async #card(node: Node, tree: Tree, track: Tracks, learner: Learner | null, reading: Reading, site: PracticeSite): Promise<CourseCard | SheetCard> {
-    const { source, meta, modules } = await this.#filled(node, tree, track, reading, site, learner);
+    const { source, meta, modules, stages, range } = await this.#filled(node, tree, track, reading, site, learner);
     const items = modules.flatMap((m) => m.items);
     const sections = tree.nodes.filter((n) => n.parentId === node.id && n.kind === "section").length;
     const stats: CatalogStats = {
@@ -256,7 +276,11 @@ export class LearnCatalog {
       textLanguages: text.textLanguages,
       pinnable: meta.pinnable,
     };
-    return node.kind === "course" ? { ...base, kind: "course", from: source?.from ?? null, to: source?.to ?? null, default: meta.default } : { ...base, kind: "sheet" };
+    if (node.kind !== "course") return { ...base, kind: "sheet" };
+    const view = source === null ? null : await track(source.track);
+    const written = lessonsOf(view);
+    const outlined = view !== null && stages.some((s, i) => (range === null || (i >= range[0] && i <= range[1])) && s.chapters.some((c) => isToCome(c, written) && chapterIn(c, meta.codeLang, tree.langOnly)));
+    return { ...base, kind: "course", from: source?.from ?? null, to: source?.to ?? null, default: meta.default, outlined };
   }
 
   #find(tree: Tree, kind: string, slug: string): Node {
@@ -350,6 +374,8 @@ export class LearnCatalog {
     const source = readCatalogSource("course", node.source);
     const stages = source === null ? [] : stagesOf(source.track);
     const lang = meta.codeLang;
+    const view = source === null ? null : await track(source.track);
+    const written = lessonsOf(view);
     const sections: CourseSection[] = tree.nodes
       .filter((n) => n.published && n.kind === "section" && n.parentId === node.id)
       .sort((a, b) => a.position - b.position)
@@ -360,12 +386,69 @@ export class LearnCatalog {
           id: s.id,
           stage: stage?.id ?? null,
           title: catalogText({ ...s, translations: readCatalogTranslations(s.translations, s.textLanguage) }, reading.textLang ?? null).title,
-          plannedChapters: (stage?.chapters ?? []).filter((c) => lang === null || (tree.langOnly[c] ?? lang) === lang),
-          modules: stage?.modules ?? [],
+          plannedChapters: (stage?.chapters ?? []).filter((c) => chapterIn(c, lang, tree.langOnly)),
+          modules: (stage?.modules ?? []).map((m) => m.slug),
+          toCome: (view === null ? [] : (stage?.modules ?? [])).flatMap((m) => {
+            const chapters = m.chapters.filter((c) => isToCome(c, written) && chapterIn(c, lang, tree.langOnly)).map((slug) => ({ slug, title: OUTLINES[slug]!.title }));
+            return chapters.length === 0 ? [] : [{ slug: m.slug, title: m.title_en ?? m.title, chapters }];
+          }),
         };
       });
     const text = catalogText({ ...node, faq: meta.faq, translations: readCatalogTranslations(node.translations, node.textLanguage) }, reading.textLang ?? null);
     return { ...card, body: text.body, faq: text.faq, sections, langOnly: tree.langOnly };
+  }
+
+  /**
+   * GET /practice/:site/catalog/chapters/:slug: a chapter whose lesson is not published yet: what it will teach, its
+   * published problems with the learner's standing, and the chapters around it that can be opened. In a course (`course`),
+   * the course's chapters and code language; else the whole curriculum's. Not found once its lesson is published: the
+   * lesson has the same address.
+   */
+  async chapter(site: PracticeSite, slug: string, courseSlug: string | undefined, learner: Learner | null, reading: Reading = {}): Promise<ChapterView> {
+    const missing = () => new PracticeError("not_found", "No such chapter");
+    const outline = Object.hasOwn(OUTLINES, slug) ? OUTLINES[slug]! : undefined;
+    const trackSlug = Object.keys(CURRICULA).find((id) => CURRICULA[id]!.stages.some((s) => s.modules.some((m) => m.chapters.includes(slug))));
+    if (outline === undefined || trackSlug === undefined) throw missing();
+    const tree = await this.#tree(site);
+    const track = this.#tracks(site, learner, reading);
+    const view = await track(trackSlug);
+    const written = lessonsOf(view);
+    if (view === null || written.has(slug)) throw missing();
+    const stages = stagesOf(trackSlug);
+    // A course that does not have the chapter (an old link, another track) is no course here.
+    const node = courseSlug === undefined ? undefined : tree.nodes.find((n) => n.published && n.kind === "course" && n.slug === courseSlug);
+    const source = node === undefined ? null : readCatalogSource("course", node.source);
+    const index = (id: string | null) => stages.findIndex((s) => s.id === id);
+    const lang = node === undefined ? null : readCatalogMeta("course", node.meta).codeLang;
+    const chaptersIn = (list: readonly Stage[]) => list.flatMap((s) => s.chapters).filter((c) => chapterIn(c, lang, tree.langOnly));
+    const own = source === null || source.track !== trackSlug ? [] : chaptersIn(source.from === null || index(source.from) < 0 || index(source.to) < 0 ? stages : stages.slice(index(source.from), index(source.to) + 1));
+    const inCourse = own.includes(slug);
+    const all = inCourse ? own : stages.flatMap((s) => s.chapters);
+    const at = all.indexOf(slug);
+    const step = (chapters: readonly string[]): ChapterStep | null => {
+      const next = chapters.find((c) => written.has(c) || OUTLINES[c] !== undefined);
+      return next === undefined ? null : { slug: next, title: written.get(next)?.title ?? OUTLINES[next]!.title, written: written.has(next) };
+    };
+    const stage = stages.find((s) => s.chapters.includes(slug))!;
+    const module = stage.modules.find((m) => m.chapters.includes(slug))!;
+    const problems = view.modules.flatMap((m) => m.items as readonly Item[]).filter((i) => i.chapter === slug && inLanguage(i, inCourse ? lang : null));
+    return {
+      slug,
+      title: outline.title,
+      track: trackSlug,
+      course: inCourse ? courseSlug! : null,
+      stage: stage.id,
+      module: module.title_en ?? module.title,
+      about: outline.about,
+      outcomes: outline.outcomes,
+      sections: outline.sections,
+      examples: outline.examples,
+      mistakes: outline.mistakes,
+      problems: problems.map((i) => ({ kind: i.kind, slug: i.slug, title: i.title, difficulty: i.difficulty, estMinutes: i.estMinutes, status: i.status, locked: i.locked, languages: i.languages })),
+      progress: progressOf(problems),
+      prev: step(all.slice(0, at).reverse()),
+      next: step(all.slice(at + 1)),
+    };
   }
 
   /** GET /practice/:site/catalog/sheets/:slug: sections (stages) of sub-sections (modules) of items, levels, next. */

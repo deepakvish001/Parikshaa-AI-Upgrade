@@ -1,5 +1,5 @@
 import { LAUNCH_CATALOG, type TextLanguage } from "@parikshaa/core";
-import type { CourseChapter, CourseOrder } from "@parikshaa/store";
+import type { CourseChapter, CourseModule, CourseOrder } from "@parikshaa/store";
 import { titleIn } from "./content-view.js";
 import { CURRICULA } from "./content/curricula.js";
 
@@ -13,6 +13,10 @@ export const COURSE_TRACK = "dsa-cp";
 
 const STAGES = CURRICULA[COURSE_TRACK]!.stages;
 export const COURSE_CHAPTERS: readonly CourseChapter[] = STAGES.flatMap((s) => s.modules.flatMap((m) => m.chapters.map((slug) => ({ slug, stage: s.id }))));
+/** The curriculum's modules by each title a module's row may have: where one stands whose lessons are not written yet. */
+export const COURSE_MODULES: readonly CourseModule[] = STAGES.flatMap((s) =>
+  s.modules.flatMap((m) => [...new Set([m.title, m.title_en ?? m.title])].map((title) => ({ title, stage: s.id, at: COURSE_CHAPTERS.findIndex((c) => c.slug === m.chapters[0]) + 1 }))),
+);
 
 /** The stages' built-in titles: the sections of the built-in sheet of the course, else the curriculum's own. */
 const BUILT_IN = new Map(

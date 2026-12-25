@@ -27,6 +27,7 @@ const TITLES = {
   S10: "CP 2: Specialist to Expert (CF 1600-1900)",
   S11: "CP 3: Expert to Candidate Master (CF 1900-2200)",
   S12: "Contest craft and ICPC: team, notebook and regionals",
+  S13: "CP 4: Candidate Master to Master (CF 2200-2500)",
 };
 
 /**
@@ -34,14 +35,14 @@ const TITLES = {
  * from, to, English title, Hinglish title, English line, Hinglish line, tone, motif, label].
  */
 const COURSES = [
-  ["track-cpp", "track", "cpp", "S0", "S12", "C++, DSA and CP", "C++, DSA aur CP", "All 13 stages in C++: from your first program to interviews, contests and ICPC.", "Saare 13 stage C++ me: pehle program se interview, contest aur ICPC tak.", "pen", "grid", "C++ · DSA · CP"],
-  ["track-java", "track", "java", "S0", "S12", "Java, DSA and CP", "Java, DSA aur CP", "All 13 stages in Java: from your first program to interviews, contests and ICPC.", "Saare 13 stage Java me: pehle program se interview, contest aur ICPC tak.", "pen", "dots", "Java · DSA · CP"],
+  ["track-cpp", "track", "cpp", "S0", "S13", "C++, DSA and CP", "C++, DSA aur CP", "All 14 stages in C++: from your first program to interviews, contests and ICPC.", "Saare 14 stage C++ me: pehle program se interview, contest aur ICPC tak.", "pen", "grid", "C++ · DSA · CP"],
+  ["track-java", "track", "java", "S0", "S13", "Java, DSA and CP", "Java, DSA aur CP", "All 14 stages in Java: from your first program to interviews, contests and ICPC.", "Saare 14 stage Java me: pehle program se interview, contest aur ICPC tak.", "pen", "dots", "Java · DSA · CP"],
   ["cpp", "lang", "cpp", "S0", "S3", "C++ from zero", "C++ shuru se", "From your first program to STL, complexity and a first contest, with C++ code only.", "Pehle program se STL, complexity aur pehle contest tak, sirf C++ code ke saath.", "coin", "grid", "C++"],
   ["java", "lang", "java", "S0", "S3", "Java from zero", "Java shuru se", "From your first program to Collections, complexity and a first contest, with Java code only.", "Pehle program se Collections, complexity aur pehle contest tak, sirf Java code ke saath.", "coin", "dots", "Java"],
   ["dsa-cpp", "dsa", "cpp", "S4", "S8", "DSA in C++", "DSA, C++ me", "Array techniques to trees, graphs, DP and interview rounds, in C++.", "Array techniques se trees, graphs, DP aur interview rounds tak, C++ me.", "teal", "grid", "DSA · C++"],
   ["dsa-java", "dsa", "java", "S4", "S8", "DSA in Java", "DSA, Java me", "Array techniques to trees, graphs, DP and interview rounds, in Java.", "Array techniques se trees, graphs, DP aur interview rounds tak, Java me.", "teal", "dots", "DSA · Java"],
-  ["cp-cpp", "cp", "cpp", "S9", "S12", "CP in C++", "CP, C++ me", "Codeforces 1300 to 2200, contest craft and ICPC, in C++.", "Codeforces 1300 se 2200, contest craft aur ICPC, C++ me.", "ai", "grid", "CP · C++"],
-  ["cp-java", "cp", "java", "S9", "S12", "CP in Java", "CP, Java me", "Codeforces 1300 to 2200, contest craft and ICPC, in Java.", "Codeforces 1300 se 2200, contest craft aur ICPC, Java me.", "ai", "dots", "CP · Java"],
+  ["cp-cpp", "cp", "cpp", "S9", "S13", "CP in C++", "CP, C++ me", "Codeforces 1300 to 2500, contest craft and ICPC, in C++.", "Codeforces 1300 se 2500, contest craft aur ICPC, C++ me.", "ai", "grid", "CP · C++"],
+  ["cp-java", "cp", "java", "S9", "S13", "CP in Java", "CP, Java me", "Codeforces 1300 to 2500, contest craft and ICPC, in Java.", "Codeforces 1300 se 2500, contest craft aur ICPC, Java me.", "ai", "dots", "CP · Java"],
 ];
 
 /** What Aaj and the bare /course follow while a device has opened no course (the catalog's default course). */
@@ -51,8 +52,8 @@ const DEFAULT_COURSE = "track-cpp";
 const STEPS = [
   ["Start with a language", "Ek bhasha se shuru karo", "C++ or Java from zero: programs, arrays, strings, STL or Collections.", "C++ ya Java shuru se: program, arrays, strings, STL ya Collections.", ["course:cpp", "course:java"]],
   ["Learn DSA", "DSA seekho", "Array techniques to graphs and DP, then interview rounds.", "Array techniques se graphs aur DP, phir interview rounds.", ["course:dsa-cpp", "course:dsa-java", "sheet:dsa-cp"]],
-  ["Compete", "Contest karo", "Codeforces 1300 to 2200, contest craft and ICPC.", "Codeforces 1300 se 2200, contest craft aur ICPC.", ["course:cp-cpp", "course:cp-java"]],
-  ["Everything in one", "Sab ek saath", "All 13 stages in one course, in C++ or in Java.", "Saare 13 stage ek course me, C++ ya Java me.", ["course:track-cpp", "course:track-java"]],
+  ["Compete", "Contest karo", "Codeforces 1300 to 2500, contest craft and ICPC.", "Codeforces 1300 se 2500, contest craft aur ICPC.", ["course:cp-cpp", "course:cp-java"]],
+  ["Everything in one", "Sab ek saath", "All 14 stages in one course, in C++ or in Java.", "Saare 14 stage ek course me, C++ ya Java me.", ["course:track-cpp", "course:track-java"]],
 ];
 
 /**

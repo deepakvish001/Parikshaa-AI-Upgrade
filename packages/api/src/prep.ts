@@ -119,6 +119,8 @@ export interface ItemView {
   readonly languages: readonly string[];
   /** A lesson's quiz questions (0 for none); absent on a problem. */
   readonly quiz?: number;
+  /** A problem's chapter in the track's curriculum, only while that chapter's lesson is not published (then the lesson before it says it). */
+  readonly chapter?: string;
   /** Asked with a reading language (`textLang`) only: the reading languages the item has (its title is in the one asked for where it has it). */
   readonly textLanguages?: readonly TextLanguage[];
 }
@@ -314,6 +316,7 @@ export class PrepService {
     const missing: string[] = [];
     const modules = track.modules.map((m) => ({
       title: m.title,
+      place: state.places.get(m.id),
       items: m.items.flatMap((item): (ItemView & { id: string })[] => {
         if (item.problemId !== null) {
           const p = state.problems.get(item.problemId);
@@ -332,6 +335,7 @@ export class PrepService {
               status: state.solved.has(p.id) ? "done" : state.attempted.has(p.id) ? "attempted" : null,
               locked: false,
               languages: p.languages,
+              ...(state.places.get(m.id)?.chapters.has(p.id) === true ? { chapter: state.places.get(m.id)!.chapters.get(p.id)! } : {}),
             },
           ];
         }
@@ -436,7 +440,7 @@ export class PrepService {
     if (found === undefined) return null;
     const shown = want === undefined ? null : localizeTrack(found, want);
     const track = shown?.value ?? found;
-    const modules = this.#items(track, state, locked).map((m) => ({ title: m.title, items: m.items.map((i) => (want === undefined ? i : this.#itemTitle(i, state, want))).map(({ id: _, ...item }) => item) }));
+    const modules = this.#items(track, state, locked).map((m) => ({ title: m.title, ...(m.place === undefined ? {} : { slug: m.place.slug }), items: m.items.map((i) => (want === undefined ? i : this.#itemTitle(i, state, want))).map(({ id: _, ...item }) => item) }));
     const items = modules.flatMap((m) => m.items);
     return {
       slug: track.slug,

@@ -5,6 +5,8 @@ import { orgId, type OrgId } from "@parikshaa/core";
 import { ContentStore, IdentityStore, pgliteExecutor, PracticeStore, practiceStaff, PrepStore } from "@parikshaa/store";
 import { ContentUploads, orderByKeys } from "./content-uploads.js";
 import { CURRICULA } from "./content/curricula.js";
+import { OUTLINES } from "./content/outlines.js";
+import { curriculumPlaces } from "./curriculum-places.js";
 import { bundleJson, dsaItem, fakeRunner, lessonItem, MANIFEST, prose } from "./testing/content-fixtures.js";
 import { freshDatabase } from "./testing/harness.js";
 
@@ -114,6 +116,15 @@ describe("the dsa-cp track across stage bundles", () => {
     );
   });
 
+  it("has the outline of every chapter of S6 to S13, as docs/content/curriculum/outlines has it", () => {
+    const dir = new URL("../../../docs/content/curriculum/outlines/", import.meta.url);
+    const written = Object.assign({}, ...readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(new URL(f, dir), "utf8")) as object)) as Record<string, Record<string, unknown>>;
+    const shown = ({ title, about, outcomes, sections, examples, mistakes }: Record<string, unknown>) => ({ title, about, outcomes, sections, examples, mistakes });
+    expect(OUTLINES, "run node scripts/content-schemas.mjs").toEqual(Object.fromEntries(Object.entries(written).map(([slug, o]) => [slug, shown(o)])));
+    // In the curriculum's order, each its chapter's slug.
+    expect(Object.keys(OUTLINES)).toEqual(CURRICULA["dsa-cp"]!.stages.slice(6).flatMap((s) => s.modules.flatMap((m) => m.chapters)));
+  });
+
   it("knows each launch stage's modules by the English title its manifest gives them, so another stage may name them", () => {
     // Stage bundles carry only their own modules: a stage or checkpoint in another bundle names one by the curriculum's title_en.
     const launch = new URL("../../../content/launch/", import.meta.url);
@@ -196,6 +207,32 @@ describe("the dsa-cp track across stage bundles", () => {
       ["Making decisions: if-else", 0],
       ["Doing things again and again: loops", 0],
     ]);
+  });
+
+  it("keeps each item's place, which says a problem's chapter while its lesson is not published", async () => {
+    const S6: [string, string][] = [["Binary trees", "Binary trees"]];
+    const at = (slug: string, position: number) => dsaItem({ slug, title: `Problem ${slug}`, statement: `${prose(slug, 60)} ${own(slug)}`, placement: [{ track: "dsa-cp", module: S6[0]![0], position }] });
+    const places = async () => {
+      const [track] = await prep.tracks(practiceStaff(ORG), { withTranslations: true });
+      const lessons = new Map((await prep.lessonBriefs(practiceStaff(ORG))).map((l) => [l.id, l]));
+      const slugs = new Map((await practice.problems(practiceStaff(ORG))).map((p) => [p.id, p.slug]));
+      const module = track!.modules[0]!;
+      const own = curriculumPlaces(track!, lessons).get(module.id)!;
+      return { track: track!, module: own.slug, items: module.items.map((i) => (i.lessonId === null ? [slugs.get(i.problemId!), i.place, own.chapters.get(i.problemId!)] : [lessons.get(i.lessonId)!.slug, i.place])) };
+    };
+    await publish([at("trie-of-names", 101)], stage("s6", S6));
+    await publish([at("stall-row-tree", 2)], { ...stage("s6", S6), version: 2 });
+    // The module is known by its title alone; its problems by their positions: 100 a chapter.
+    const [first, second] = CURRICULA["dsa-cp"]!.stages[6]!.modules[0]!.chapters;
+    const before = await places();
+    expect(before).toMatchObject({ module: "s6-binary-trees", items: [["stall-row-tree", 2, first], ["trie-of-names", 101, second]] });
+    // Saved whole by hand, in another order: each keeps its place.
+    const { id, slug, title, description, position, published, modules } = before.track;
+    await prep.saveTrack(ORG, id, { slug, title, description, position, published, modules: modules.map((m) => ({ title: m.title, items: [...m.items].reverse().map((i) => ({ problemId: i.problemId! })) })) });
+    expect((await places()).items).toEqual([["trie-of-names", 101, second], ["stall-row-tree", 2, first]]);
+    // The second chapter's lesson comes: its problems follow it, and only the first chapter is still said.
+    await publish([chapter(second!, S6[0]![0], 100)], { ...stage("s6", S6), version: 3 });
+    expect((await places()).items).toEqual([["stall-row-tree", 2, first], [second, 100], [`${second!}-add-two`, 100.001, undefined], ["trie-of-names", 101, undefined]]);
   });
 
   it("re-publishing a stage adds what is new and moves nothing else", async () => {

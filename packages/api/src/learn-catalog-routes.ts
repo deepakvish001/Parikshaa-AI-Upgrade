@@ -58,7 +58,7 @@ const cardBase = {
   textLanguages: z.array(lang).readonly(),
   pinnable: z.boolean(),
 };
-export const courseCard = z.object({ ...cardBase, kind: z.literal("course"), from: z.string().nullable(), to: z.string().nullable(), default: z.boolean() });
+export const courseCard = z.object({ ...cardBase, kind: z.literal("course"), from: z.string().nullable(), to: z.string().nullable(), default: z.boolean(), outlined: z.boolean().optional().describe("Has chapters whose lesson is still to come, each with what it will teach (`toCome`): its page opens though it is not `live`.") });
 export const sheetCard = z.object({ ...cardBase, kind: z.literal("sheet") });
 const widget = z.union([
   z.object({ type: z.literal("topics"), tags: z.array(z.string()).readonly() }),
@@ -112,10 +112,48 @@ const courseDetail = courseCard.extend({
         title: z.string(),
         plannedChapters: z.array(z.string()).readonly().describe("The curriculum's chapter slugs it plans in the course's language, in order."),
         modules: z.array(z.string()).readonly(),
+        toCome: z
+          .array(z.object({ slug: z.string(), title: z.string(), chapters: z.array(z.object({ slug: z.string(), title: z.string() })).readonly() }))
+          .readonly()
+          .optional()
+          .describe("Its chapters whose lesson is not published yet, by module, in order, in English: each has GET …/catalog/chapters/{chapter}. They count in no number."),
       }),
     )
     .readonly(),
   langOnly: z.record(z.string(), z.enum(CODE_LANGS)).describe("Chapters written in one code language: only in that language's courses."),
+});
+
+const chapterStep = z.object({ slug: z.string(), title: z.string(), written: z.boolean().describe("Its lesson is published; else it has an outline as this one.") }).nullable();
+const chapterView = z.object({
+  slug: z.string(),
+  title: z.string(),
+  track: z.string(),
+  course: z.string().nullable().describe("The course asked for, when it has the chapter."),
+  stage: z.string(),
+  module: z.string(),
+  about: z.string().describe("Inline Markdown, in English, as every text here."),
+  outcomes: z.array(z.string()).readonly(),
+  sections: z.array(z.object({ title: z.string(), detail: z.string(), points: z.array(z.string()).readonly() })).readonly(),
+  examples: z.array(z.object({ title: z.string(), idea: z.string() })).readonly(),
+  mistakes: z.array(z.string()).readonly(),
+  problems: z
+    .array(
+      z.object({
+        kind: z.enum(["problem", "lesson"]),
+        slug: z.string(),
+        title: z.string(),
+        difficulty: z.enum(["easy", "medium", "hard"]).nullable(),
+        estMinutes: z.number(),
+        status: z.enum(["done", "attempted"]).nullable(),
+        locked: z.boolean(),
+        languages: z.array(z.string()).readonly(),
+      }),
+    )
+    .readonly()
+    .describe("Its published problems, in order; signed in, with the learner's standing."),
+  progress: z.object({ done: z.number(), total: z.number() }),
+  prev: chapterStep,
+  next: chapterStep,
 });
 
 const tier = z.union([z.literal(1), z.literal(2), z.literal(3)]);
@@ -282,6 +320,26 @@ export function registerLearnCatalogRoutes(routes: Routes, deps: LearnCatalogRou
     async (request, reply) => {
       const site = await siteOf(request);
       return sendTagged(request, reply, await catalog.course(site, request.params.slug, await maybeLearner(site, request), { textLang: request.query.textLang }));
+    },
+  );
+
+  routes.get(
+    "/practice/:site/catalog/chapters/:chapter",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "A chapter whose lesson is still to come: what it will teach, and its problems",
+        description:
+          "Open. Only while the chapter's lesson is not published on a site that publishes its track; else 404 (the lesson is then GET /practice/:site/lessons/:lesson, at the same slug). `course`: the course it is read in, for its problems' code language and the chapters before and after. `textLang`: the problems' titles.",
+        security: OPEN,
+        params: siteParams.extend({ chapter: z.string().min(1).max(120) }),
+        querystring: readingQuery.extend({ course: z.string().min(1).max(41).optional() }),
+        response: { 200: chapterView, 304: notModified, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const site = await siteOf(request);
+      return sendTagged(request, reply, await catalog.chapter(site, request.params.chapter, request.query.course, await maybeLearner(site, request), { textLang: request.query.textLang }));
     },
   );
 

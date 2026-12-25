@@ -51,6 +51,7 @@ const itemView = z.object({
     .readonly()
     .describe("A code problem's languages (`sql` for an SQL one); empty for a lesson and any other problem. A course in one language shows the items offered in it."),
   quiz: z.number().optional().describe("A lesson's quiz questions (0 for none); absent on a problem."),
+  chapter: z.string().optional().describe("A problem's chapter in the track's curriculum, only while that chapter's lesson is not published: then GET /practice/{site}/catalog/chapters/{chapter} says what it will teach."),
   textLanguages: servedText.textLanguages.describe("With `textLang` only: the reading languages the item has; its title is in the one asked for where it has it."),
 });
 /** `items` and `done` count every item; what a learner reads as progress is this. */
@@ -63,7 +64,7 @@ const trackView = z.object({
   items: z.number(),
   done: z.number(),
   progress: itemProgress,
-  modules: z.array(z.object({ title: z.string(), done: z.number(), progress: itemProgress, items: z.array(itemView).readonly() })).readonly(),
+  modules: z.array(z.object({ title: z.string(), slug: z.string().optional().describe("The curriculum module it is, where the track has a curriculum."), done: z.number(), progress: itemProgress, items: z.array(itemView).readonly() })).readonly(),
   ...servedText,
 });
 const lessonView = z.object({
