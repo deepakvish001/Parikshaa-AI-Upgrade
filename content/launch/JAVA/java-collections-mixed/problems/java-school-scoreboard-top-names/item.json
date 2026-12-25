@@ -1,0 +1,483 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-school-scoreboard-top-names",
+  "version": 1,
+  "title": "The house quiz scoreboard",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "collections"
+    ],
+    "patterns": [
+      "hash-map",
+      "tree-set",
+      "defensive-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic leaderboard kept in two collections at once.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 302
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `add name points`, `drop name`, `score name`, `top k` or `last`.",
+  "output_format": "`score` prints the score or `-`. `top k` prints the names on one line, or `-` if the board is empty. `last` prints again the list of the most recent `top` (`-` if there was none or it was empty).",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `-1000 ≤ points ≤ 1000`\n- `1 ≤ k ≤ 5`\n- `1 ≤ |name| ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no command prints anything, the output is empty.",
+    "ties": "Equal scores are listed in alphabetical order."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-update-inside-the-set.java"
+      },
+      "expect": "WA",
+      "why": "The score is changed while the name is still in the sorted set, so the old entry cannot be found and the order breaks."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-ties-collapse.java"
+      },
+      "expect": "WA",
+      "why": "The comparator looks only at the score, so the sorted set keeps one pupil for each score."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-shared-list.java"
+      },
+      "expect": "WA",
+      "why": "`top` returns the same list every time it is filled, so an earlier answer changes later; here it keeps a live list that `drop` edits."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-sort-every-time.java"
+      },
+      "expect": "TLE",
+      "why": "Sorting all pupils for every `top` is far too slow."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nadd ravi 10\nadd asha 10\ntop 2\nadd ravi 5\nlast\ntop 1\n",
+          "expected": "asha ravi\nasha ravi\nravi\n",
+          "explanation": "At 10 each, `asha` comes first by the alphabet. `last` still shows the old list after `ravi` moved ahead."
+        },
+        {
+          "input": "5\nadd meena -3\nscore meena\ndrop meena\nscore meena\ntop 3\n",
+          "expected": "-3\n-\n-\n",
+          "explanation": "After the drop, the pupil is gone and the board is empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nlast\n",
+          "note": "last with no top before"
+        },
+        {
+          "input": "1\nscore a\n",
+          "note": "score of nobody"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd abcdefghij 1000\nadd b -1000\nadd b -1000\ntop 5\nscore b\n",
+          "note": "largest and smallest points, longest name"
+        },
+        {
+          "input": "3\nadd z 0\ntop 1\nscore z\n",
+          "note": "zero points still puts the pupil on the board"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd c 4\nadd a 4\nadd b 4\ntop 5\ntop 2\n",
+          "note": "three equal scores"
+        },
+        {
+          "input": "4\nadd a 1\ndrop b\ntop 5\nscore a\n",
+          "note": "drop of a missing pupil"
+        },
+        {
+          "input": "5\nadd a 50\ndrop a\nadd a 2\nscore a\ntop 1\n",
+          "note": "comes back after a drop, starting at zero"
+        },
+        {
+          "input": "6\nadd a 1\nadd b 2\ntop 2\ndrop a\ndrop b\nlast\n",
+          "note": "old list after its pupils leave"
+        },
+        {
+          "input": "6\nadd a 9\nadd b 5\ntop 1\nadd a -8\ntop 2\nlast\n",
+          "note": "score falls below another"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ntop 1\nlast\ntop 5\nscore q\n",
+          "note": "empty board answers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          12,
+          "ties"
+        ],
+        [
+          3,
+          14,
+          "mix"
+        ],
+        [
+          4,
+          14,
+          "ties"
+        ],
+        [
+          5,
+          16,
+          "mix"
+        ],
+        [
+          6,
+          16,
+          "ties"
+        ],
+        [
+          7,
+          18,
+          "mix"
+        ],
+        [
+          8,
+          18,
+          "ties"
+        ],
+        [
+          9,
+          20,
+          "mix"
+        ],
+        [
+          10,
+          20,
+          "ties"
+        ],
+        [
+          11,
+          25,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          "ties"
+        ],
+        [
+          13,
+          30,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          "ties"
+        ],
+        [
+          15,
+          40,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          "ties"
+        ],
+        [
+          17,
+          60,
+          "ties"
+        ],
+        [
+          18,
+          8,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          30000,
+          "ties"
+        ],
+        [
+          23,
+          40000,
+          "mix"
+        ],
+        [
+          24,
+          40000,
+          "ties"
+        ],
+        [
+          25,
+          50000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          "big"
+        ],
+        [
+          32,
+          60000,
+          "big"
+        ],
+        [
+          33,
+          59999,
+          "big"
+        ],
+        [
+          34,
+          50000,
+          "big"
+        ],
+        [
+          35,
+          50000,
+          "ties"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One collection answers \"what is this pupil's score\", another must answer \"who is best\". Keep both.",
+    "A `HashMap` for scores and a `TreeSet` ordered by score, then name.",
+    "Before a score changes, take the old entry out of the `TreeSet`; after it changes, put the new one in."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n log n)",
+      "space": "O(n)",
+      "summary": "Sort all pupils again for every `top`; with tens of thousands of pupils this is far too slow."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log n)",
+      "space": "O(n)",
+      "summary": "A map holds scores and a sorted set holds the ranking; both are updated together."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why must an item be removed from a `TreeSet` before its sort key changes?",
+    "back": "The set finds items by the order; after the key changes it searches in the wrong place."
+  },
+  "related": [
+    "java-library-shelf-window-photo",
+    "java-farm-tractor-job-queue"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "House quiz ka scoreboard",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein `add name points`, `drop name`, `score name`, `top k` ya `last` hota hai.",
+      "output_format": "`score` score ya `-` print karta hai. `top k` naam ek line mein print karta hai, board khali ho to `-`. `last` sabse haal ke `top` ki list dobara print karta hai (koi nahi tha ya khali thi to `-`).",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `-1000 ≤ points ≤ 1000`\n- `1 ≤ k ≤ 5`\n- `1 ≤ |name| ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi command kuch print nahi karta, to output khali hai.",
+        "ties": "Barabar score alphabetical order mein aate hain."
+      },
+      "hints": [
+        "Ek collection batata hai \"is pupil ka score kya hai\", doosra batata hai \"sabse aage kaun\". Dono rakho.",
+        "Score ke liye `HashMap` aur ek `TreeSet` jo score, phir naam se ordered ho.",
+        "Score badalne se pehle purani entry `TreeSet` se nikaalo; badalne ke baad nayi daalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har `top` par saare pupils dobara sort karo; hazaaron pupils ke saath ye bahut slow hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Map score rakhta hai aur sorted set ranking; dono saath update hote hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono 10 par hain to alphabet se `asha` pehle. `ravi` ke aage nikalne ke baad bhi `last` purani list dikhata hai."
+            },
+            {
+              "explanation": "Drop ke baad pupil nahi raha aur board khali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`TreeSet` ki item ki sort key badalne se pehle use nikalna kyun zaroori hai?",
+        "back": "Set item ko order se dhoondhta hai; key badalne ke baad wo galat jagah dhoondhta hai."
+      }
+    }
+  }
+}
