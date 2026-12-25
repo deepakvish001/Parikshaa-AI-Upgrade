@@ -1,0 +1,477 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-library-overdue-notice-printer",
+  "version": 1,
+  "title": "Overdue notices for the reading room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "shell-scripting"
+    ],
+    "patterns": [
+      "here-documents",
+      "parameter-expansion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of filling a text template with a here document.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Scripts",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n grace rate cap`. Each of the next `n` lines is `reader|book|days|note`. The note may be empty.",
+  "output_format": "The `n` notices in input order, then one line `Total: Rs S from P readers`, where `S` is the sum of the fines and `P` counts the notices with a fine above `0`. This last line is printed for you.",
+  "constraints": "- `1 ≤ n ≤ 300`\n- `0 ≤ grace, days ≤ 1000`, `1 ≤ rate ≤ 100`, `0 ≤ cap ≤ 100000`\n- reader, book and note have at most `40` printable characters, none of them `|`; reader and book are not empty; no field starts or ends with a space or has two spaces together",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "grace",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "rate",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "days",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one notice."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-dollar-expanded.sh"
+      },
+      "expect": "WA",
+      "why": "The pay line is in an unquoted here document, so `$DESK` is replaced by nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-negative-fine.sh"
+      },
+      "expect": "WA",
+      "why": "Days inside the free period give a negative fine."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-cap.sh"
+      },
+      "expect": "WA",
+      "why": "The fine is never cut down to `cap`."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 5 2 100\nAsha|Blue River|3|renew?\n",
+          "expected": "== NOTICE 1 ==\nDear Asha,\n\"Blue River\" is 3 day(s) late.\nFine: Rs 0\nNote: renew?\n== END ==\nTotal: Rs 0 from 0 readers\n",
+          "explanation": "3 days is inside the 5 free days, so the fine is 0 and there is no pay line."
+        },
+        {
+          "input": "1 2 10 50\nRavi|Sky Maps|9|\n",
+          "expected": "== NOTICE 1 ==\nDear Ravi,\n\"Sky Maps\" is 9 day(s) late.\nFine: Rs 50\nPay at the $DESK counter.\nNote: -\n== END ==\nTotal: Rs 50 from 1 readers\n",
+          "explanation": "7 days are charged, which would be Rs 70, but the cap is 50. The note is empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1 0\na|b|0|\n",
+          "note": "nothing late"
+        },
+        {
+          "input": "1 0 1 1\na|b|1|c\n",
+          "note": "one day, one rupee"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 7 3 100\nA|B|7|x\n",
+          "note": "exactly at grace"
+        },
+        {
+          "input": "1 0 100 100000\nA|B|1000|x\n",
+          "note": "largest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 7 3 100\nA|B|8|x\n",
+          "note": "one day past grace"
+        },
+        {
+          "input": "2 0 5 20\nA|B|4|\nC|D|5|\n",
+          "note": "exactly at the cap and above it"
+        },
+        {
+          "input": "1 0 9 0\nA|B|10|y\n",
+          "note": "cap is zero"
+        },
+        {
+          "input": "1 0 1 9\n$HOME|a `b` \"c\"|2|$(date) \\n *\n",
+          "note": "dollars and quotes in the text"
+        },
+        {
+          "input": "1 0 2 9\nR\\t|B\\\\C|3|a\\b\\\n",
+          "note": "a note with backslashes"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 30 4 50\nA|B|0|\nC|D|29|\nE|F|30|\n",
+          "note": "nobody pays, every note empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          "plain"
+        ],
+        [
+          4,
+          2,
+          "capped"
+        ],
+        [
+          5,
+          3,
+          "free"
+        ],
+        [
+          6,
+          2,
+          "nograce"
+        ],
+        [
+          7,
+          4,
+          "long"
+        ],
+        [
+          8,
+          5,
+          "mix"
+        ],
+        [
+          9,
+          3,
+          "capped"
+        ],
+        [
+          10,
+          1,
+          "mix"
+        ],
+        [
+          11,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          "plain"
+        ],
+        [
+          13,
+          2,
+          "capped"
+        ],
+        [
+          14,
+          3,
+          "free"
+        ],
+        [
+          15,
+          2,
+          "nograce"
+        ],
+        [
+          16,
+          4,
+          "long"
+        ],
+        [
+          17,
+          5,
+          "mix"
+        ],
+        [
+          18,
+          3,
+          "capped"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          300,
+          "mix"
+        ],
+        [
+          102,
+          300,
+          "plain"
+        ],
+        [
+          103,
+          300,
+          "long"
+        ],
+        [
+          104,
+          299,
+          "capped"
+        ],
+        [
+          105,
+          300,
+          "nograce"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          300,
+          "mix"
+        ],
+        [
+          202,
+          300,
+          "capped"
+        ],
+        [
+          203,
+          300,
+          "free"
+        ],
+        [
+          204,
+          300,
+          "nograce"
+        ],
+        [
+          205,
+          300,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A here document prints many lines as they are written, with variables filled in.",
+    "In `cat <<EOF` every `$name` is replaced; a `\\` before the `$` keeps it as text.",
+    "Print the notice in parts: the top, then the pay line only when `fine` is positive, then the rest with `${5:--}`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "One `echo` for every line of the notice; right, but quotes and the dollar sign are easy to get wrong."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Compute the fine with arithmetic, then let here documents print the template with the values filled in."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In a here document, when is `$name` replaced and when is it kept as text?",
+    "back": "With `<<EOF` it is replaced; with `<<'EOF'` or with `\\$name` it stays as text."
+  },
+  "related": [
+    "sh-library-scan-path-catalog-card",
+    "sh-library-shift-closing-slip",
+    "sh-library-shelf-box-archive"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Reading room ke overdue notice",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n grace rate cap` hain. Agli `n` lines mein har ek `reader|book|days|note` hai. Note khaali ho sakta hai.",
+      "output_format": "`n` notices input ke order mein, phir ek line `Total: Rs S from P readers`, jahan `S` saare fines ka jod hai aur `P` `0` se upar fine wale notices ki ginti. Ye aakhri line aapke liye print hoti hai.",
+      "constraints": "- `1 ≤ n ≤ 300`\n- `0 ≤ grace, days ≤ 1000`, `1 ≤ rate ≤ 100`, `0 ≤ cap ≤ 100000`\n- reader, book aur note mein zyada se zyada `40` printable characters hain, `|` koi nahi; reader aur book khaali nahi; koi field space se shuru ya khatam nahi hoti aur usme do space saath nahi",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek notice hamesha hota hai."
+      },
+      "hints": [
+        "Here document kai lines ko waise hi print karta hai jaise likhi hain, variables bharkar.",
+        "`cat <<EOF` mein har `$name` badal jaata hai; `$` se pehle `\\` use text hi rakhta hai.",
+        "Notice hisson mein print karo: upar ka hissa, phir pay line sirf jab `fine` positive ho, phir baaki `${5:--}` ke saath."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Notice ki har line ke liye ek `echo`; sahi hai, par quotes aur dollar sign mein galti aasaan hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Arithmetic se fine nikalo, phir here documents template ko values bharkar print karein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "3 din 5 free dinon ke andar hain, isliye fine 0 hai aur pay line nahi."
+            },
+            {
+              "explanation": "7 din ka paisa lagta hai, yaani Rs 70, par cap 50 hai. Note khaali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Here document mein `$name` kab badalta hai aur kab text rehta hai?",
+        "back": "`<<EOF` mein badal jaata hai; `<<'EOF'` ya `\\$name` se text hi rehta hai."
+      }
+    }
+  }
+}
