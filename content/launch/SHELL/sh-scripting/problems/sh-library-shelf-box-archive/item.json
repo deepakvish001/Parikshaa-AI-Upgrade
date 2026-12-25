@@ -1,0 +1,541 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-library-shelf-box-archive",
+  "version": 1,
+  "title": "Boxing up the record shelves",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "shell-scripting",
+      "files",
+      "archives"
+    ],
+    "patterns": [
+      "tar",
+      "temporary-folder",
+      "parameter-expansion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of archiving files and restoring them without harming newer ones.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Scripts",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is a command: `put SHELF NAME TEXT`, `pack SHELF BOX`, `open BOX`, `list BOX` or `show SHELF`.",
+  "output_format": "The lines of every command except `put`, in order. The program reads the commands and calls your functions.",
+  "constraints": "- `1 ≤ q ≤ 200`\n- `SHELF`, `NAME` and `BOX` are `1` to `8` lower case letters or digits\n- `TEXT` is `1` to `30` lower case letters and single spaces, with no space at either end",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "SHELF",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "NAME",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "BOX",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "TEXT",
+      "type": "string",
+      "min": 1,
+      "max": 30
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every command is a `put`, nothing is printed.",
+    "ties": "Names are ordered by plain byte order, so digits come before letters; records in a list are ordered by shelf, then by name."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-open-overwrites.sh"
+      },
+      "expect": "WA",
+      "why": "Unpacking replaces a newer record on the shelf with the old one from the box."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-counts-the-whole-box.sh"
+      },
+      "expect": "WA",
+      "why": "Reports every record in the box, also the ones that stayed on the shelf."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-empty-pack-replaces-box.sh"
+      },
+      "expect": "WA",
+      "why": "Packing an empty shelf writes an empty box over the old one."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-put-appends.sh"
+      },
+      "expect": "WA",
+      "why": "`>>` adds to the old record instead of replacing it, so the first line stays."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nput s1 ravi two books\nput s1 asha no dues\npack s1 may\nshow s1\nlist may\n",
+          "expected": "pack may: 2\nshow s1: empty\nlist may: s1/asha s1/ravi\n",
+          "explanation": "Both records move into the box `may`, so the shelf is empty afterwards."
+        },
+        {
+          "input": "7\nput s1 ravi old\npack s1 may\nput s1 ravi new\nopen may\nshow s1\npack s2 may\nopen june\n",
+          "expected": "pack may: 1\nopen may: 0\nravi: new\npack may: nothing\nopen june: missing\n",
+          "explanation": "The newer record of `ravi` is kept, so nothing comes back. The empty shelf `s2` leaves the box alone."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nshow a\n",
+          "note": "one show of an empty shelf"
+        },
+        {
+          "input": "1\nput a b c\n",
+          "note": "one put, nothing printed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nput abcdefgh 12345678 abcdefghij abcdefghij abcdefgh\npack abcdefgh zzzzzzzz\nopen zzzzzzzz\nshow abcdefgh\n",
+          "note": "longest names and text"
+        },
+        {
+          "input": "7\nput a 2 x\nput a 10 y\nput a b z\nput a 1 w\nshow a\npack a x\nlist x\n",
+          "note": "names in byte order"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nopen x\nlist x\npack a x\n",
+          "note": "missing box"
+        },
+        {
+          "input": "8\nput a n one\nput a m two\npack a x\nput a n three\nopen x\nshow a\nlist x\nopen x\n",
+          "note": "part of a box comes back"
+        },
+        {
+          "input": "6\nput a n one\npack a x\npack a x\nlist x\nopen x\nshow a\n",
+          "note": "empty pack keeps the old box"
+        },
+        {
+          "input": "7\nput a n one\nput b m two\npack a x\npack b x\nlist x\nopen x\nshow a\n",
+          "note": "a box is replaced by another shelf"
+        },
+        {
+          "input": "9\nput a n one\nput b n two\npack a x\npack b y\nopen y\nopen x\nshow a\nshow b\nlist y\n",
+          "note": "one box per shelf, same name of record"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nput a b c\nput a b d\nput b b e\n",
+          "note": "only puts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "one"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          "pack"
+        ],
+        [
+          4,
+          12,
+          "open"
+        ],
+        [
+          5,
+          6,
+          "bare"
+        ],
+        [
+          6,
+          10,
+          "put"
+        ],
+        [
+          7,
+          12,
+          "look"
+        ],
+        [
+          8,
+          15,
+          "many"
+        ],
+        [
+          9,
+          20,
+          "one"
+        ],
+        [
+          10,
+          5,
+          "one"
+        ],
+        [
+          11,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          10,
+          "pack"
+        ],
+        [
+          13,
+          12,
+          "open"
+        ],
+        [
+          14,
+          6,
+          "bare"
+        ],
+        [
+          15,
+          10,
+          "put"
+        ],
+        [
+          16,
+          12,
+          "look"
+        ],
+        [
+          17,
+          15,
+          "many"
+        ],
+        [
+          18,
+          20,
+          "one"
+        ],
+        [
+          19,
+          5,
+          "one"
+        ],
+        [
+          20,
+          8,
+          "mix"
+        ],
+        [
+          21,
+          10,
+          "pack"
+        ],
+        [
+          22,
+          12,
+          "open"
+        ],
+        [
+          23,
+          6,
+          "bare"
+        ],
+        [
+          24,
+          10,
+          "put"
+        ],
+        [
+          25,
+          12,
+          "look"
+        ],
+        [
+          26,
+          15,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200,
+          "mix"
+        ],
+        [
+          102,
+          200,
+          "open"
+        ],
+        [
+          103,
+          200,
+          "pack"
+        ],
+        [
+          104,
+          200,
+          "many"
+        ],
+        [
+          105,
+          200,
+          "look"
+        ],
+        [
+          106,
+          200,
+          "put"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200,
+          "one"
+        ],
+        [
+          202,
+          200,
+          "open"
+        ],
+        [
+          203,
+          150,
+          "one"
+        ],
+        [
+          204,
+          200,
+          "bare"
+        ],
+        [
+          205,
+          200,
+          "many"
+        ],
+        [
+          206,
+          200,
+          "pack"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`tar -czf` makes a compressed box, `-tzf` lists it and `-xzf` unpacks it; `-C` chooses the folder.",
+    "Store paths such as `SHELF/NAME.txt` by giving them to `tar` from inside `shelves`.",
+    "`--skip-old-files` keeps files that exist; count the missing ones before unpacking."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Copy each box into a folder of its own and copy files back one by one; more folders to keep and clean."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "A glob finds the records, one `tar` call packs them, and `--skip-old-files` restores only what is gone."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you restore an archive without overwriting newer files?",
+    "back": "`tar -xzf box.tar.gz --skip-old-files -C dir`; list what is inside first with `tar -tzf`."
+  },
+  "related": [
+    "sh-library-night-rack-tidy",
+    "sh-library-shift-closing-slip",
+    "sh-library-scan-path-catalog-card"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Record shelves ko box karna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek command hai: `put SHELF NAME TEXT`, `pack SHELF BOX`, `open BOX`, `list BOX` ya `show SHELF`.",
+      "output_format": "`put` ko chhod har command ki lines, order mein. Commands padhna aur functions call karna program karta hai.",
+      "constraints": "- `1 ≤ q ≤ 200`\n- `SHELF`, `NAME` aur `BOX` `1` se `8` lower case letters ya digits ke hain\n- `TEXT` `1` se `30` lower case letters aur single spaces ka hai, dono siron par space nahi",
+      "statement_rules": {
+        "output_when_empty": "Saari commands `put` hon to kuch print nahi hota.",
+        "ties": "Naam seedhe byte order mein hain, isliye digits letters se pehle; list mein records pehle shelf se, phir naam se."
+      },
+      "hints": [
+        "`tar -czf` compressed box banata hai, `-tzf` uski list deta hai aur `-xzf` kholta hai; `-C` folder chunta hai.",
+        "`SHELF/NAME.txt` jaise paths rakhne ke liye `tar` ko `shelves` ke andar se wo naam do.",
+        "`--skip-old-files` maujood files ko bachata hai; kholne se pehle gayab files gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har box ko apne folder mein copy karke rakho aur files ek ek karke wapas copy karo; zyada folders sambhalne padte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Glob records dhundhta hai, ek `tar` call unhe pack karti hai, aur `--skip-old-files` sirf gayab records wapas lata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono records box `may` mein chale jaate hain, isliye baad mein shelf khaali hai."
+            },
+            {
+              "explanation": "`ravi` ka naya record bacha rehta hai, isliye kuch wapas nahi aata. Khaali shelf `s2` box ko nahi chhuta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Naye files ko overwrite kiye bina archive kaise restore karte ho?",
+        "back": "`tar -xzf box.tar.gz --skip-old-files -C dir`; andar kya hai ye pehle `tar -tzf` se dekho."
+      }
+    }
+  }
+}

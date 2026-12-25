@@ -1,0 +1,464 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-library-scan-path-catalog-card",
+  "version": 1,
+  "title": "Catalogue cards from scan paths",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "shell-scripting"
+    ],
+    "patterns": [
+      "parameter-expansion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of cutting a file path into parts with the shell.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Scripts",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Each of the next `n` lines is `path;author`. The author may be empty.",
+  "output_format": "For every scan one line, in the input order.",
+  "constraints": "- `1 ≤ n ≤ 2000`\n- a path has at most `4` parts and `80` characters\n- a part uses letters, digits, `_`, `.` and `-`; the file name starts with a letter and does not end with a dot\n- the author has at most `30` letters and spaces, with no space at either end",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "min": 1,
+      "max": 80
+    },
+    {
+      "name": "author",
+      "type": "string",
+      "min": 0,
+      "max": 30
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one scan."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-dot-from-whole-path.sh"
+      },
+      "expect": "WA",
+      "why": "Looks for the extension in the whole path, so a dot in a folder name is taken when the file has none."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-cuts-at-first-dot.sh"
+      },
+      "expect": "WA",
+      "why": "`%%.*` removes everything from the first dot, not only the last extension."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-one-underscore.sh"
+      },
+      "expect": "WA",
+      "why": "A single slash in the replacement changes only the first underscore."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\nhistory/indus_valley.pdf;Ravi Rao\natlas.txt;Meena\n",
+          "expected": "history|indus valley|pdf|Ravi Rao|12\n-|atlas|txt|Meena|5\n",
+          "explanation": "The first path has the folder `history`; its title `indus valley` has 12 characters. The second has no folder."
+        },
+        {
+          "input": "2\nscience.old/lab/optics_part_2;\na1/b/notes.v2.txt;Asha\n",
+          "expected": "science.old|optics part 2|none|Unknown|13\na1|notes.v2|txt|Asha|8\n",
+          "explanation": "The dot of `science.old` belongs to a folder, so the first file has no type. Only the last extension is removed from the second."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na;\n",
+          "note": "one letter, no author"
+        },
+        {
+          "input": "1\nb/c;D\n",
+          "note": "one letter in a folder"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na/b/c/d.pdf;X\n",
+          "note": "four parts"
+        },
+        {
+          "input": "1\nx.txt;abcdefghij abcdefghij abcdefgh\n",
+          "note": "longest author"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nv1.2/readme;\na.b/c.d/e;Q\n",
+          "note": "dot in folder, no extension"
+        },
+        {
+          "input": "2\ns/a.b.c.d.e;\na.tar.gz;Om\n",
+          "note": "many dots in the name"
+        },
+        {
+          "input": "2\na__b___c.pdf;\nr/x_y_z_;Z\n",
+          "note": "many underscores"
+        },
+        {
+          "input": "1\nold_books/new_copy.pdf;\n",
+          "note": "folder with underscore stays as it is"
+        },
+        {
+          "input": "2\nrack-9/a-1-2.3;\nrack-9/a-1-2;\n",
+          "note": "hyphen and digits"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\na___.pdf;\nb__;\nc_.d_;\n",
+          "note": "a title that ends with spaces"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          "deep"
+        ],
+        [
+          4,
+          5,
+          "flat"
+        ],
+        [
+          5,
+          4,
+          "noext"
+        ],
+        [
+          6,
+          5,
+          "dots"
+        ],
+        [
+          7,
+          6,
+          "under"
+        ],
+        [
+          8,
+          4,
+          "anon"
+        ],
+        [
+          9,
+          8,
+          "long"
+        ],
+        [
+          10,
+          2,
+          "mix"
+        ],
+        [
+          11,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          4,
+          "deep"
+        ],
+        [
+          13,
+          5,
+          "flat"
+        ],
+        [
+          14,
+          4,
+          "noext"
+        ],
+        [
+          15,
+          5,
+          "dots"
+        ],
+        [
+          16,
+          6,
+          "under"
+        ],
+        [
+          17,
+          4,
+          "anon"
+        ],
+        [
+          18,
+          8,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          2000,
+          "mix"
+        ],
+        [
+          102,
+          2000,
+          "deep"
+        ],
+        [
+          103,
+          1500,
+          "long"
+        ],
+        [
+          104,
+          2000,
+          "noext"
+        ],
+        [
+          105,
+          2000,
+          "under"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          2000,
+          "noext"
+        ],
+        [
+          202,
+          2000,
+          "dots"
+        ],
+        [
+          203,
+          2000,
+          "under"
+        ],
+        [
+          204,
+          1000,
+          "anon"
+        ],
+        [
+          205,
+          2000,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The shell can cut a string by itself; no other program is needed.",
+    "`#` and `##` cut from the front, `%` and `%%` cut from the end; two signs cut the longest match.",
+    "Take the file name first with `${1##*/}`, and look for the dot only in that name."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * length)",
+      "space": "O(1)",
+      "summary": "Start `cut`, `basename` and `sed` for every line; right, but each line starts several programs and the script gets slow."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * length)",
+      "space": "O(1)",
+      "summary": "Parameter expansion does every cut inside bash, so no program is started for a line."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you get the name and the extension out of a path in bash?",
+    "back": "`${p##*/}` is the file name, `${name%.*}` drops the last extension, `${name##*.}` is that extension; test for a dot first."
+  },
+  "related": [
+    "sh-library-shift-closing-slip",
+    "sh-library-night-rack-tidy",
+    "sh-library-shelf-box-archive"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scan paths se catalogue card",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Agli `n` lines mein har ek `path;author` hai. Author khaali ho sakta hai.",
+      "output_format": "Har scan ke liye ek line, input ke order mein.",
+      "constraints": "- `1 ≤ n ≤ 2000`\n- path mein zyada se zyada `4` hisse aur `80` characters hain\n- har hisse mein letters, digits, `_`, `.` aur `-` hain; file name letter se shuru hota hai aur dot par khatam nahi hota\n- author mein zyada se zyada `30` letters aur spaces hain, dono siron par space nahi",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek scan hamesha hota hai."
+      },
+      "hints": [
+        "Shell string ko khud kaat sakta hai; kisi aur program ki zaroorat nahi.",
+        "`#` aur `##` aage se kaatte hain, `%` aur `%%` peeche se; do nishaan sabse lamba match kaatte hain.",
+        "Pehle `${1##*/}` se file name nikalo, aur dot sirf us naam mein dhundho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har line ke liye `cut`, `basename` aur `sed` chalao; sahi hai, par har line kai programs shuru karti hai aur script dheemi ho jaati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Parameter expansion har kaat bash ke andar hi karta hai, isliye kisi line ke liye koi program shuru nahi hota."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle path mein folder `history` hai; uska title `indus valley` 12 characters ka hai. Doosre mein folder nahi."
+            },
+            {
+              "explanation": "`science.old` ka dot folder ka hai, isliye pehli file ka koi type nahi. Doosri se sirf aakhri extension hatta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bash mein path se naam aur extension kaise nikalte ho?",
+        "back": "`${p##*/}` file name hai, `${name%.*}` aakhri extension hatata hai, `${name##*.}` wahi extension hai; pehle dot check karo."
+      }
+    }
+  }
+}
