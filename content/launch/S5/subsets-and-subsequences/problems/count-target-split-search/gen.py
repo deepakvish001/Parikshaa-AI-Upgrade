@@ -6,6 +6,7 @@
 #   pairs  the values come in pairs v, -v (n is made even by the caller), k = 0.
 #   few    the values are drawn from only 3 numbers in lo..hi: many equal sums; k is a random subset's sum.
 #   mid    k is half the total of all values (rounded down).
+#   inside k is the sum of a random non-empty subset of the first half: the right part is empty.
 #   any    k is uniform in the range of possible sums (often no subset hits it).
 import random
 import sys
@@ -37,6 +38,8 @@ elif mode in ("zero", "pairs"):
     k = 0
 elif mode == "mid":
     k = sum(a) // 2
+elif mode == "inside":
+    k = sum(rng.sample(a[:n // 2], rng.randint(1, max(1, n // 2))))
 elif mode == "any":
     k = rng.randint(sum(v for v in a if v < 0), sum(v for v in a if v > 0))
 else:

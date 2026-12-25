@@ -5,6 +5,8 @@
 #   bound   a random list L, then k is its rank, or the rank of a neighbour: the last list of a
 #           block and the first of the next ([j] alone), where off-by-one mistakes show.
 #   ends    k is 1, 2^n - 1, 2^(n-1) (the last list starting with 1) or 2^(n-1) + 1 (the list [2]).
+#   power   k is 2^m - 1, 2^m or 2^m + 1: exactly at block ends, where > and >= differ.
+#   precise the rank of a random list with k above 2^53 (n >= 55), where a double loses the low bits.
 #   short   k is the rank of a list of 1 to 3 numbers, often ending with n.
 import random
 import sys
@@ -42,6 +44,12 @@ for _ in range(t):
         k = min(max(k, 1), top)
     elif mode == "ends":
         k = rng.choice([1, top, 1 << (n - 1), min(top, (1 << (n - 1)) + 1)])
+    elif mode == "power":
+        k = (1 << rng.randint(1, n - 1 if n > 1 else 1)) + rng.choice((-1, 0, 1))
+        k = min(max(k, 1), top)
+    elif mode == "precise":
+        assert n >= 55
+        k = rng.randint((1 << 53) + 1, top) | 1
     elif mode == "short":
         size = rng.randint(1, min(3, n))
         lst = sorted(rng.sample(range(1, n + 1), size))
