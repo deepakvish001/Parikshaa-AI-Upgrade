@@ -1,0 +1,467 @@
+=== meta
+n: 6
+slug: classic-shelf-code-word-rank
+title: The place of a shelf code
+title_hg: Shelf code ka number
+level: L3
+rating: 1800
+topics: combinatorics, strings, number-theory
+patterns: permutation-rank, modular-inverse, multiset-counting
+fn: wordRank
+related: classic-reading-room-tablet-dot-locks, classic-signboard-letter-squares
+origin: Our own story of a library catalogue, with our own numbers and tests; the dictionary rank of a word with repeated letters is a classic idea.
+=== statement.en
+A library labels its shelves with codes. To make the codes for one hall, the librarian takes the letters of a single word and writes down **every different arrangement** of those letters, using each letter as many times as it appears in the word. The list is in dictionary order and the positions start at `1`.
+
+For example, the letters of `aab` give the list `aab`, `aba`, `baa`.
+
+**Given the word, find the position of the word itself in this list.** The position can be huge, so give it modulo `1000000007` (a prime).
+
+Write the function `wordRank(word)` (in Python and C: `word_rank`) that returns this number.
+=== statement.hg
+Ek library apni shelves par codes lagati hai. Ek hall ke codes banane ke liye librarian ek word ke letters leta hai aur un letters ke **saare alag alag arrangements** likhta hai, har letter utni hi baar jitni baar wo word me hai. List dictionary order me hai aur positions `1` se shuru hoti hain.
+
+Jaise `aab` ke letters se list `aab`, `aba`, `baa` banti hai.
+
+**Word diya hai, batao ki wo word is list me kis position par hai.** Position bahut badi ho sakti hai, to use `1000000007` (ek prime) se modulo karke do.
+
+Function `wordRank(word)` likho (Python aur C me: `word_rank`) jo ye number lautaye.
+=== input.en
+One line with the word, made of lowercase English letters.
+=== input.hg
+Ek line me word, jo lowercase English letters se bana hai.
+=== output.en
+Print the position modulo `1000000007`.
+=== output.hg
+Position ko `1000000007` se modulo karke print karo.
+=== constraints
+- `1 ≤ length of the word ≤ 10^5`
+- the letters are `a` to `z`
+=== vars
+word string 1 1e5
+=== rules.en
+output_when_empty: The word always has at least one letter. A word of one letter is alone in its list, so print 1.
+=== rules.hg
+output_when_empty: Word me hamesha kam se kam ek letter hota hai. Ek letter wala word apni list me akela hai, to 1 print karo.
+=== hints.en
+- Count the arrangements that come before the word: they first differ from it at some place, with a smaller letter there.
+- If the letters left have `W` arrangements and `L` is how many letters are left, then `W · c / L` of them start with a letter that appears `c` times.
+- Keep `W` and update it after each place. Divide by `L` with a modular inverse; add up `W · smaller / L`, then add 1.
+=== hints.hg
+- Word se pehle aane wale arrangements gino: wo kisi jagah par pehli baar alag hote hain, wahan chhota letter rakh kar.
+- Agar bache letters ke `W` arrangements hain aur `L` letters bache hain, to `W · c / L` unme se us letter se shuru hote hain jo `c` baar aata hai.
+- `W` rakho aur har jagah ke baad update karo. `L` se bhaag modular inverse se do; `W · smaller / L` jodo, phir 1 jodo.
+=== brute
+time: O(n! · n)
+space: O(n! · n)
+en: Make every arrangement, remove the duplicates, sort them and look for the word.
+hg: Saare arrangements banao, duplicates hatao, sort karo aur word dhundo.
+code:
+def main():
+    word = sys.stdin.readline().strip()
+    order = sorted(set(itertools.permutations(word)))
+    print((order.index(tuple(word)) + 1) % 1000000007)
+
+
+import itertools
+main()
+=== optimal
+time: O(26 · n)
+space: O(n)
+en: Keep the number of arrangements of the letters that are left. At each place add the share that starts with a smaller letter, then shrink the number to the share of the real letter, using modular inverses. An interviewer may next ask for the reverse: the word at position k.
+hg: Bache letters ke arrangements ki ginti rakho. Har jagah chhote letter se shuru hone wala hissa jodo, phir ginti ko asli letter wale hisse tak ghatao, modular inverse se. Interviewer aage ulta pooch sakta hai: position k par kaun sa word hai.
+=== py
+def word_rank(word):
+    # Return the position of word among all arrangements of its letters, modulo 1000000007.
+    #> # TODO: your code here ~ return 0
+    MOD = 1000000007
+    n = len(word)
+    inv = [0, 1] + [0] * n
+    for i in range(2, n + 1):
+        inv[i] = (MOD - MOD // i) * inv[MOD % i] % MOD
+    left = [0] * 26
+    ways = 1
+    for i, ch in enumerate(word):
+        c = ord(ch) - 97
+        left[c] += 1
+        ways = ways * (i + 1) % MOD * inv[left[c]] % MOD
+    rank = 1
+    for i, ch in enumerate(word):
+        c = ord(ch) - 97
+        size = n - i
+        smaller = sum(left[:c])
+        rank = (rank + ways * smaller % MOD * inv[size]) % MOD
+        ways = ways * left[c] % MOD * inv[size] % MOD  # viz: pick
+        left[c] -= 1
+    return rank
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    print(word_rank(sys.stdin.readline().strip()))
+    #<
+
+
+main()
+=== cpp
+// Return the position of word among all arrangements of its letters, modulo 1000000007.
+long long wordRank(const string& word) {
+    //> // TODO: your code here ~ return 0;
+    const long long MOD = 1000000007;
+    int n = word.size();
+    vector<long long> inv(n + 2, 1);
+    for (int i = 2; i <= n; i++) inv[i] = (MOD - MOD / i) * inv[MOD % i] % MOD;
+    int left[26] = {0};
+    long long ways = 1;
+    for (int i = 0; i < n; i++) {
+        int c = word[i] - 'a';
+        left[c]++;
+        ways = ways * (i + 1) % MOD * inv[left[c]] % MOD;
+    }
+    long long rank = 1;
+    for (int i = 0; i < n; i++) {
+        int c = word[i] - 'a';
+        int size = n - i;
+        long long smaller = 0;
+        for (int d = 0; d < c; d++) smaller += left[d];
+        rank = (rank + ways * smaller % MOD * inv[size]) % MOD;
+        ways = ways * left[c] % MOD * inv[size] % MOD;  // viz: pick
+        left[c]--;
+    }
+    return rank;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    string word;
+    cin >> word;
+    cout << wordRank(word) << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    // Return the position of word among all arrangements of its letters, modulo 1000000007.
+    static long wordRank(String word) {
+        //> // TODO: your code here ~ return 0;
+        final long MOD = 1000000007L;
+        int n = word.length();
+        long[] inv = new long[n + 2];
+        inv[1] = 1;
+        for (int i = 2; i <= n; i++) inv[i] = (MOD - MOD / i) * inv[(int) (MOD % i)] % MOD;
+        int[] left = new int[26];
+        long ways = 1;
+        for (int i = 0; i < n; i++) {
+            int c = word.charAt(i) - 'a';
+            left[c]++;
+            ways = ways * (i + 1) % MOD * inv[left[c]] % MOD;
+        }
+        long rank = 1;
+        for (int i = 0; i < n; i++) {
+            int c = word.charAt(i) - 'a';
+            int size = n - i;
+            long smaller = 0;
+            for (int d = 0; d < c; d++) smaller += left[d];
+            rank = (rank + ways * smaller % MOD * inv[size]) % MOD;
+            ways = ways * left[c] % MOD * inv[size] % MOD;  // viz: pick
+            left[c]--;
+        }
+        return rank;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        String word = in.next();
+        System.out.println(wordRank(word));
+        //<
+    }
+}
+=== c
+/* Return the position of word among all arrangements of its letters, modulo 1000000007. */
+long long word_rank(const char* word) {
+    //> /* TODO: your code here */ ~ return 0;
+    const long long MOD = 1000000007;
+    int n = (int)strlen(word);
+    long long* inv = (long long*)calloc(n + 2, sizeof(long long));
+    inv[1] = 1;
+    for (int i = 2; i <= n; i++) inv[i] = (MOD - MOD / i) * inv[MOD % i] % MOD;
+    int left[26] = {0};
+    long long ways = 1;
+    for (int i = 0; i < n; i++) {
+        int c = word[i] - 'a';
+        left[c]++;
+        ways = ways * (i + 1) % MOD * inv[left[c]] % MOD;
+    }
+    long long rank = 1;
+    for (int i = 0; i < n; i++) {
+        int c = word[i] - 'a';
+        int size = n - i;
+        long long smaller = 0;
+        for (int d = 0; d < c; d++) smaller += left[d];
+        rank = (rank + ways * smaller % MOD * inv[size]) % MOD;
+        ways = ways * left[c] % MOD * inv[size] % MOD;
+        left[c]--;
+    }
+    free(inv);
+    return rank;
+    //<
+}
+
+static char word_buffer[100005];
+
+int main(void) {
+    //> /* read the input, solve, print */
+    if (scanf("%100004s", word_buffer) != 1) return 0;
+    printf("%lld\n", word_rank(word_buffer));
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean);
+
+// Return the position of word among all arrangements of its letters, modulo 1000000007.
+function wordRank(word) {
+  //> // TODO: your code here ~ return 0;
+  const MOD = 1000000007;
+  const mul = (a, b) => (((a * (b >>> 16)) % MOD) * 65536 + a * (b & 65535)) % MOD;
+  const n = word.length;
+  const inv = new Array(n + 2).fill(1);
+  for (let i = 2; i <= n; i++) inv[i] = mul(MOD - Math.floor(MOD / i), inv[MOD % i]);
+  const left = new Array(26).fill(0);
+  let ways = 1;
+  for (let i = 0; i < n; i++) {
+    const c = word.charCodeAt(i) - 97;
+    left[c]++;
+    ways = mul(mul(ways, i + 1), inv[left[c]]);
+  }
+  let rank = 1;
+  for (let i = 0; i < n; i++) {
+    const c = word.charCodeAt(i) - 97;
+    const size = n - i;
+    let smaller = 0;
+    for (let d = 0; d < c; d++) smaller += left[d];
+    rank = (rank + mul(mul(ways, smaller), inv[size])) % MOD;
+    ways = mul(mul(ways, left[c]), inv[size]);
+    left[c]--;
+  }
+  return rank;
+  //<
+}
+
+//> // read the input, solve, print
+console.log(String(wordRank(data[0])));
+//<
+=== wrong all-letters-different py WA
+why: Counts (length - 1) factorial arrangements for every smaller letter, which is only right when no letter repeats.
+import sys
+
+word = sys.stdin.readline().strip()
+MOD = 1000000007
+n = len(word)
+fact = [1] * (n + 1)
+for i in range(1, n + 1):
+    fact[i] = fact[i - 1] * i % MOD
+left = [0] * 26
+for ch in word:
+    left[ord(ch) - 97] += 1
+rank = 1
+for i, ch in enumerate(word):
+    c = ord(ch) - 97
+    rank = (rank + sum(left[:c]) * fact[n - i - 1]) % MOD
+    left[c] -= 1
+print(rank)
+=== wrong one-per-smaller-letter cpp WA
+why: Counts each smaller letter once, although a letter with many copies heads many more arrangements.
+<<<
+for (int d = 0; d < c; d++) smaller += left[d];
+---
+for (int d = 0; d < c; d++) smaller += left[d] > 0;
+>>>
+=== wrong plain-division cpp WA
+why: Divides the remainder by the length with ordinary division, which is wrong once the values are reduced by the modulus.
+<<<
+rank = (rank + ways * smaller % MOD * inv[size]) % MOD;
+        ways = ways * left[c] % MOD * inv[size] % MOD;  // viz: pick
+---
+rank = (rank + ways * smaller / size) % MOD;
+        ways = ways * left[c] / size;
+>>>
+=== wrong recount-every-place py TLE
+why: Counts the arrangements of the remaining letters again from nothing at every place, which is billions of steps.
+import sys
+
+word = sys.stdin.readline().strip()
+MOD = 1000000007
+n = len(word)
+inv = [0, 1] + [0] * n
+for i in range(2, n + 1):
+    inv[i] = (MOD - MOD // i) * inv[MOD % i] % MOD
+rank = 1
+for i, ch in enumerate(word):
+    left = [0] * 26
+    ways = 1
+    for j in range(i, n):
+        c = ord(word[j]) - 97
+        left[c] += 1
+        ways = ways * (j - i + 1) % MOD * inv[left[c]] % MOD
+    smaller = sum(left[:ord(ch) - 97])
+    rank = (rank + ways * smaller % MOD * inv[n - i]) % MOD
+print(rank)
+=== gen
+n, kind = A[1], A[2]
+letters = "abcdefghijklmnopqrstuvwxyz"
+if kind == "same":
+    word = [rng.choice(letters)] * n
+elif kind == "two":
+    word = [rng.choice("ab") for _ in range(n)]
+elif kind == "few":
+    word = [rng.choice("abc") for _ in range(n)]
+elif kind == "sorted":
+    word = sorted(rng.choice(letters) for _ in range(n))
+elif kind == "reversed":
+    word = sorted((rng.choice(letters) for _ in range(n)), reverse=True)
+elif kind == "distinct":
+    word = rng.sample(letters, min(n, 26))
+elif kind == "bigfirst":
+    word = ["z"] + [rng.choice(letters) for _ in range(n - 1)]
+elif kind == "blocks":
+    word = [letters[25 - i * 26 // n] for i in range(n)]
+else:
+    word = [rng.choice(letters) for _ in range(n)]
+print("".join(word))
+=== valid
+w = line()
+need(1 <= len(w) <= 10**5, "length out of range")
+need(all("a" <= ch <= "z" for ch in w), "only lowercase letters")
+=== dry
+watch: word, ways, rank, i, c, size, smaller
+vars: i, smaller, ways, rank
+array: list(word) | the word
+step: pick | list(word) @ i | Place {i + 1} holds {word[i]}. {smaller} letters left are smaller, so the position is now at {rank}. The letters after it have {ways} arrangements. | Jagah {i + 1} par {word[i]} hai. Bache {smaller} letters isse chhote hain, to position ab {rank} hai. Iske baad wale letters ke {ways} arrangements hain.
+end_en: Printed {join($out)}: the word is at this position.
+end_hg: Print hua {join($out)}: word isi position par hai.
+alt_en: The first sample. d skips 18 codes, c skips 4 more, and a and b skip none. So the position is 23.
+alt_hg: Pehla sample. d 18 codes chhodta hai, c 4 aur, aur a aur b kuch nahi. To position 23 hai.
+=== sample
+dcab
+->
+23
+en: Each of `a`, `b`, `c` at the front heads 6 codes, 18 in all. After `d`, the codes starting `da` and `db` are 4 more. The word is next, at 23.
+hg: Aage `a`, `b`, `c` rakhne par har ek ke 6 codes hain, kul 18. `d` ke baad `da` aur `db` wale 4 codes aur. Word agla hai, 23 par.
+=== sample
+baba
+->
+5
+en: The arrangements are `aabb`, `abab`, `abba`, `baab`, `baba`, `bbaa`. The word is the fifth.
+hg: Arrangements hain `aabb`, `abab`, `abba`, `baab`, `baba`, `bbaa`. Word paanchvan hai.
+=== tests minimal
+# one letter
+a
+---
+# two letters in reverse order
+ba
+=== tests boundary
+# the same letter many times, only one arrangement
+zzzzzzzz
+---
+# the largest letters, first in the list
+yyzz
+=== tests edge
+# the word is first
+aabbcc
+---
+# the word is last
+ccbbaa
+---
+# one letter repeats among distinct ones
+abaca
+---
+# a single large letter at the front of many equal ones
+baaaaaaa
+---
+# the single small letter at the end
+bbbbbbba
+=== tests output_edge
+# nine different letters in reverse order, the last position
+ihgfedcba
+=== args random_small
+1 1 random
+2 2 random
+3 3 two
+4 4 two
+5 5 few
+6 6 few
+7 7 few
+8 8 two
+9 8 random
+10 7 distinct
+11 8 distinct
+12 6 same
+13 8 sorted
+14 8 reversed
+15 7 bigfirst
+16 8 bigfirst
+17 8 blocks
+18 5 random
+19 6 two
+20 8 few
+21 7 random
+22 4 few
+23 8 two
+24 3 distinct
+25 7 two
+26 6 distinct
+=== args random_large nobrute
+41 100000 random
+42 100000 few
+43 100000 two
+44 50000 random
+45 13 reversed
+46 20000 bigfirst
+=== args anti nobrute
+51 100000 reversed
+52 100000 blocks
+53 99999 bigfirst
+54 100000 sorted
+55 100000 same
+56 100000 random
+=== card.en
+front: How do you find the rank of a word with repeated letters without listing the arrangements?
+back: Keep W, the arrangements of the letters left (size L). Add W · smaller / L, then W = W · count[letter] / L. Divide with modular inverses. Add 1.
+=== card.hg
+front: Repeat letters wale word ki rank arrangements likhe bina kaise nikaaloge?
+back: W rakho: bache letters (ginti L) ke arrangements. W · chhote / L jodo, phir W = W · count[letter] / L. Bhaag modular inverse se. Aakhir me 1 jodo.
+=== editorial.en
+task: Find the position of a word among all different arrangements of its letters, modulo a prime.
+sample: With `dcab`, any code starting with `a`, `b` or `c` comes first: 3 · 6 = 18. Then `da` and `db` give 4 more. So the position is 23.
+points: - Equal letters do not make new codes: swapping two of them changes nothing.
+- The position starts at 1, so it is the number of codes before the word, plus 1.
+- Only the answer is reduced by the prime; the list itself can be far longer.
+note: Arrangements of 100000 letters cannot be listed, so they must be counted.
+example: a short word with one repeated letter
+walk: Take `baca`. Its letters have 12 arrangements. At place 1, two letters are smaller than `b`, so add 12 · 2 / 4 = 6. Then `a`, `c`, `a` remain with 3 arrangements. Place 2 has `a`, so add 0, and 2 arrangements remain. Place 3 has `c` with one smaller letter, so add 2 · 1 / 2 = 1. The position is 1 + 6 + 1 = 8.
+why: It shows that each place adds only the codes with a smaller letter there.
+brute: Build all arrangements, drop duplicates, sort and search. Even 12 different letters give 479001600 codes.
+optimal: Let `W` be the number of different arrangements of the letters left, and `L` their count. The share that starts with a letter appearing `c` times is `W · c / L`. So at each place add `W · smaller / L`, where `smaller` counts the copies of smaller letters. Then set `W = W · c / L` for the letter really used. The prime is larger than any `L`, so dividing by `L` means multiplying by its inverse, and all inverses up to `n` come from one loop. Each place costs 26 steps.
+mistake: Using `(L - 1)!` for every smaller letter. It counts equal letters as different.
+last: A rank is the count of everything that branches off earlier with a smaller choice.
+=== editorial.hg
+task: Word ke letters ke saare alag arrangements me uski position nikaalo, ek prime se modulo karke.
+sample: `dcab` me `a`, `b` ya `c` se shuru hone wale codes pehle aate hain: 3 · 6 = 18. Phir `da` aur `db` wale 4 aur. To position 23 hai.
+points: - Barabar letters se naye codes nahi bante: do ko aapas me badalne se kuch nahi badalta.
+- Position 1 se shuru hoti hai, to wo word se pehle wale codes ki ginti plus 1 hai.
+- Sirf jawab prime se reduce hota hai; asli list bahut lambi ho sakti hai.
+note: 100000 letters ke arrangements likhe nahi ja sakte, to unhe ginna padega.
+example: ek chhota word jisme ek letter repeat hota hai
+walk: `baca` lo. Iske letters ke 12 arrangements hain. Jagah 1 par `b` se chhote do letters hain, to 12 · 2 / 4 = 6 jodo. Ab `a`, `c`, `a` bache jinke 3 arrangements hain. Jagah 2 par `a` hai, to 0 judta hai aur 2 arrangements bachte hain. Jagah 3 par `c` hai jisse ek letter chhota hai, to 2 · 1 / 2 = 1 jodo. Position 1 + 6 + 1 = 8 hai.
+why: Isse dikhta hai ki har jagah sirf wahan chhote letter wale codes judte hain.
+brute: Saare arrangements banao, duplicates hatao, sort karke dhundo. 12 alag letters par hi 479001600 codes ho jaate hain.
+optimal: `W` bache letters ke alag arrangements ki ginti ho aur `L` bache letters. `c` baar aane wale letter se shuru hone wala hissa `W · c / L` hai. To har jagah `W · smaller / L` jodo, jahan `smaller` chhote letters ki copies gin raha hai. Phir asli letter ke liye `W = W · c / L` karo. Prime har `L` se bada hai, to `L` se bhaag dena uske inverse se guna karna hai, aur `n` tak ke saare inverses ek loop me ban jaate hain. Har jagah par 26 steps.
+mistake: Har chhote letter ke liye `(L - 1)!` lagana. Ye barabar letters ko alag ginta hai.
+last: Rank matlab pehle chhoti choice lekar alag hone wali saari cheezon ki ginti.
