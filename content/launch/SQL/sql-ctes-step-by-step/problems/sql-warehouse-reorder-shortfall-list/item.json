@@ -1,0 +1,206 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-warehouse-reorder-shortfall-list",
+  "version": 1,
+  "title": "Warehouse reorder list: what has run low",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "cte",
+      "joins",
+      "aggregation"
+    ],
+    "patterns": [
+      "aggregate-before-join",
+      "named-steps"
+    ],
+    "extra": [
+      "fan-out"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "CTEs and recursion",
+      "position": 3
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A warehouse wants its reorder list: every item whose stock on hand has fallen below its reorder level.\n\n**Table** `skus` (one row per item)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `sku` | TEXT, primary key | Item code |\n| `item` | TEXT, not null | Item name |\n| `reorder_level` | INTEGER, not null | Stock the warehouse wants to hold at least |\n\n**Tables** `inward` (goods received) and `outward` (goods dispatched)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `receipt_id` / `dispatch_id` | INTEGER, primary key | `receipt_id` in `inward`, `dispatch_id` in `outward` |\n| `sku` | TEXT, not null | Refers to `skus` |\n| `qty` | INTEGER | Units. NULL means not counted yet; it adds nothing |\n\nFor each item, `total_in` is the sum of its `inward` quantities and `total_out` the sum of its `outward` quantities, each 0 when there is nothing to add. `stock` = `total_in` − `total_out`, and it may be negative.\n\n**Task:** list the items with `stock` **strictly below** `reorder_level`, including items that never moved. Return `sku`, `item`, `total_in`, `total_out`, `stock` and `shortfall` = `reorder_level` − `stock`. Sort by `shortfall` from largest to smallest, then by `sku`. If nothing is low, return no rows.",
+  "schema_sql": "CREATE TABLE skus (\n  sku TEXT PRIMARY KEY,\n  item TEXT NOT NULL,\n  reorder_level INTEGER NOT NULL\n);\nCREATE TABLE inward (\n  receipt_id INTEGER PRIMARY KEY,\n  sku TEXT NOT NULL REFERENCES skus(sku),\n  qty INTEGER\n);\nCREATE TABLE outward (\n  dispatch_id INTEGER PRIMARY KEY,\n  sku TEXT NOT NULL REFERENCES skus(sku),\n  qty INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO skus VALUES ('BX-10','Carton box',50), ('TP-22','Packing tape',20), ('BW-35','Bubble wrap',10); INSERT INTO inward VALUES (1,'BX-10',100), (2,'TP-22',40), (3,'BW-35',30), (4,'BW-35',5); INSERT INTO outward VALUES (1,'BX-10',70), (2,'TP-22',20);",
+      "expected": "BX-10\tCarton box\t100\t70\t30\t20\n",
+      "explanation": "BX-10 has 100 - 70 = 30, which is 20 short of 50. TP-22 has 20, equal to its level, so it is not low. BW-35 has 35 and is fine."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO skus VALUES ('GL-01','Glue can',5), ('ST-07','Stapler pins',100); INSERT INTO inward VALUES (1,'GL-01',12), (2,'ST-07',80); INSERT INTO outward VALUES (1,'GL-01',10), (2,'ST-07',75);",
+      "expected": "ST-07\tStapler pins\t80\t75\t5\t95\nGL-01\tGlue can\t12\t10\t2\t3\n",
+      "explanation": "Both are low. ST-07 is short by 95 and comes before GL-01, which is short by 3."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "uncounted-slips",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO skus VALUES ('A1','Alpha',10), ('B2','Bravo',10), ('C3','Charlie',10); INSERT INTO inward VALUES (1,'A1',20), (2,'A1',NULL), (3,'B2',NULL), (4,'C3',50); INSERT INTO outward VALUES (1,'A1',NULL), (2,'A1',15), (3,'C3',NULL);"
+    },
+    {
+      "id": "same-shortfall",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO skus VALUES ('Z9','Zulu',10), ('M5','Mike',10), ('A1','Alpha',10), ('K2','Kilo',10); INSERT INTO inward VALUES (1,'Z9',4), (2,'M5',4), (3,'A1',4), (4,'K2',10); INSERT INTO outward VALUES (1,'K2',1);"
+    },
+    {
+      "id": "many-slips",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO skus VALUES ('A1','Alpha',10), ('B2','Bravo',10), ('C3','Charlie',10); INSERT INTO inward VALUES (1,'A1',10), (2,'A1',10), (3,'A1',10), (4,'B2',20), (5,'C3',8), (6,'C3',8); INSERT INTO outward VALUES (1,'A1',8), (2,'A1',8), (3,'A1',8), (4,'B2',15), (5,'B2',1), (6,'C3',8);"
+    },
+    {
+      "id": "never-moved",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO skus VALUES ('A1','Alpha',10), ('B2','Bravo',0), ('C3','Charlie',1);"
+    },
+    {
+      "id": "one-sided",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO skus VALUES ('A1','Alpha',10), ('B2','Bravo',10), ('C3','Charlie',10); INSERT INTO inward VALUES (1,'A1',5), (2,'A1',2); INSERT INTO outward VALUES (1,'B2',3), (2,'B2',4);"
+    },
+    {
+      "id": "negative-and-zero",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO skus VALUES ('A1','Alpha',0), ('B2','Bravo',0), ('C3','Charlie',5); INSERT INTO inward VALUES (1,'A1',3), (2,'B2',3), (3,'C3',9); INSERT INTO outward VALUES (1,'A1',3), (2,'B2',5), (3,'C3',4);"
+    },
+    {
+      "id": "on-the-line",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO skus VALUES ('A1','Alpha',10), ('B2','Bravo',10), ('C3','Charlie',10); INSERT INTO inward VALUES (1,'A1',25), (2,'B2',19), (3,'C3',11); INSERT INTO outward VALUES (1,'A1',15), (2,'B2',10), (3,'C3',0);"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-union-all.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-double-join.sql"
+      },
+      "why": "Joins both movement tables before summing, so each side is multiplied by the row count of the other."
+    },
+    {
+      "src": {
+        "$file": "wrong-inner-join.sql"
+      },
+      "why": "Inner joins drop items that have no receipts or no dispatches."
+    },
+    {
+      "src": {
+        "$file": "wrong-at-the-level.sql"
+      },
+      "why": "Uses <= and reports items that sit exactly on their reorder level."
+    }
+  ],
+  "starter": "-- sku, item, total_in, total_out, stock, shortfall. Largest shortfall first, then sku.\nSELECT sku, item\nFROM skus\nORDER BY sku;",
+  "hints": [
+    "An item can have many receipts and many dispatches. Think what happens to the rows if both tables are joined to it at once.",
+    "Total `inward` by `sku` in one CTE and `outward` by `sku` in another, so each has at most one row per item.",
+    "Start from `skus`, `LEFT JOIN` both totals, turn a missing total into 0, then keep the rows with stock below the level."
+  ],
+  "approaches": [
+    {
+      "name": "Total each side first",
+      "summary": "One CTE per movement table, both left joined to the item list, then a filter on the computed stock."
+    },
+    {
+      "name": "Stack the movements",
+      "summary": "Put receipts and dispatches under each other with UNION ALL, total once per item and compare."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Warehouse reorder list: kya mangwana hai",
+      "stem": "Ek warehouse ko apni reorder list chahiye: har wo item jiska maujooda stock uske reorder level se neeche gir gaya hai.\n\n**Table** `skus` (har item ki ek row)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `sku` | TEXT, primary key | Item code |\n| `item` | TEXT, not null | Item ka naam |\n| `reorder_level` | INTEGER, not null | Warehouse kam se kam itna stock rakhna chahta hai |\n\n**Tables** `inward` (aaya hua maal) aur `outward` (bheja hua maal)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `receipt_id` / `dispatch_id` | INTEGER, primary key | `inward` me `receipt_id`, `outward` me `dispatch_id` |\n| `sku` | TEXT, not null | `skus` ko refer karta hai |\n| `qty` | INTEGER | Units. NULL matlab abhi gina nahi gaya; ye kuch nahi jodta |\n\nHar item ke liye `total_in` uski `inward` quantities ka sum hai aur `total_out` uski `outward` quantities ka sum, jodne ko kuch na ho to 0. `stock` = `total_in` − `total_out`, aur ye negative ho sakta hai.\n\n**Task:** wo items list karo jinka `stock` `reorder_level` se **strictly neeche** hai, un items samet jo kabhi hile hi nahi. `sku`, `item`, `total_in`, `total_out`, `stock` aur `shortfall` = `reorder_level` − `stock` return karo. `shortfall` se bade se chhote, phir `sku` se sort karo. Kuch low na ho to koi row return mat karo.",
+      "hints": [
+        "Ek item ke kai receipts aur kai dispatches ho sakte hain. Socho dono tables ek saath join karne par rows ka kya hoga.",
+        "`inward` ko `sku` par ek CTE me total karo aur `outward` ko `sku` par doosre me, taaki dono me har item ki zyada se zyada ek row ho.",
+        "`skus` se shuru karo, dono totals `LEFT JOIN` karo, gayab total ko 0 banao, phir level se neeche stock wali rows rakho."
+      ],
+      "approaches": [
+        {
+          "name": "Total each side first",
+          "summary": "Har movement table ka ek CTE, dono item list se left join, phir nikale hue stock par filter."
+        },
+        {
+          "name": "Stack the movements",
+          "summary": "Receipts aur dispatches ko UNION ALL se ek ke neeche ek rakho, har item ka ek baar total karo aur compare karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
